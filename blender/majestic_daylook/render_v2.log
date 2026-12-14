@@ -1,0 +1,227 @@
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [01:30:00.271, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [01:30:00.271, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [01:30:00.272, client_lib.py:164]
+Created history step 941b66af-4ca5-4444-85a2-0f17a1c95586
+ℹ️  blendkit: Created new search history step [01:30:00.273, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [01:30:00.273, download.py:470]
+00:00.329  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/motion/blender/majestic_daylook/CH01_majestic_blender_v2.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [01:30:00.420, download.py:470]
+GPU: ['Apple M5 Pro (GPU - 16 cores)']
+SCENE CH01 Majestic Blender 1 288 96 -> majestic_daylook/frames_v2/f_####
+00:00.944  render           | Rendering animation (frames 1..288)
+00:00.944  render           | Rendering frame 1
+00:00.945  render           | Start rendering: CH01 Majestic Blender, ViewLayer
+00:00.945  render           | Engine: Cycles
+00:01.392  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_buildings
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+Scene switch for render: 'CH01 Majestic Blender' in file: '/Users/abhishek/Documents/ACV-CLAUDE-Tools/motion/blender/majestic_daylook/CH01_majestic_blender_v2.blend'
+00:01.392  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_areas_footway
+00:01.392  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_roads_tertiary
+00:01.392  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_roads_secondary
+00:01.392  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_railways
+00:01.392  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_paths_footway
+00:01.392  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_roads_service
+00:01.392  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_roads_primary
+00:01.393  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_paths_steps
+00:01.393  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_roads_pedestrian
+00:01.393  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_roads_unclassified
+00:01.393  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_roads_track
+00:01.393  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_paths_cycleway
+00:01.393  render           | Fra: 1 | Mem: 1M | Synchronizing object | European Maple Acer Campreste.002
+00:01.393  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_vegetation
+00:01.393  render           | Fra: 1 | Mem: 1M | Synchronizing object | majestic_big.osm_water
+00:01.393  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_busstand
+00:01.402  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_src_broad
+00:01.404  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_bus_vajra
+00:01.404  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_bus_sarige_dkblue
+00:01.404  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_bus_sarige_turq
+00:01.405  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_bus_sarige_ltblue
+00:01.405  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_bus_astra_violet
+00:01.405  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_bus_astra_turq
+00:01.405  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_ground
+00:01.405  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_haze
+00:01.406  render           | Fra: 1 | Mem: 1M | Synchronizing object | Bent Coconut Palm Tree
+00:01.406  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_trees
+00:01.415  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_auto
+00:01.415  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_traffic
+00:01.415  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_scooter_dark
+00:01.415  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_scooter_blue
+00:01.415  render           | Fra: 1 | Mem: 1M | Synchronizing object | ACV_scooter_cream
+00:01.415  render           | Fra: 1 | Mem: 1M | Synchronizing object | Circle.002
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | Circle.003
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | Circle.006
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | Circle.007
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | Circle
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | Circle.001
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | Circle.004
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | Circle.005
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | Cube.001
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | Low poly box truck
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | Cube.002
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | TFL
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | TFL.001
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | TFL.003
+00:01.416  render           | Fra: 1 | Mem: 1M | Synchronizing object | TFL.004
+00:01.433  render           | Fra: 1 | Mem: 1M | Initializing
+00:01.438  render           | Fra: 1 | Mem: 1M | Updating Images | Loading tire.png
+00:01.438  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Bark001_2K_NormalGL.jpg.002
+00:01.438  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Bark001_2K_Roughness.jpg.002
+00:01.438  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Bark001_2K_Color.jpg.002
+00:01.438  render           | Fra: 1 | Mem: 1M | Updating Images | Loading T_Tree_NorSpruceSet_01_Bark_ARM.tga
+00:01.438  render           | Fra: 1 | Mem: 1M | Updating Images | Loading T_Tree_NorSpruceSet_01_Bark_N.tga
+00:01.439  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Tree_Leaves_01_OP.jpg
+00:01.439  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Tree_Leaves_01_RH.jpg
+00:01.440  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Tree_Leaves_01_BC.jpg
+00:01.440  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Tree_Leaves_01_SS.jpg
+00:01.440  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut Palm leaves_Bake_PBR_Normal
+00:01.440  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut Palm leaves_Bake_PBR_Alpha
+00:01.440  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut Palm leaves_Bake_PBR_Roughness
+00:01.446  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut Palm leaves_Bake_PBR_Diffuse
+00:01.447  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut Palm trunk upper_Bake_PBR_Normal
+00:01.447  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut Palm trunk upper_Bake_PBR_Alpha
+00:01.447  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut Palm trunk upper_Bake_PBR_Roughness
+00:01.447  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut Palm trunk upper_Bake_PBR_Diffuse
+00:01.448  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut dried_Bake_PBR_Normal
+00:01.449  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut dried_Bake_PBR_Alpha
+00:01.449  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut dried_Bake_PBR_Roughness
+00:01.449  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut dried_Bake_PBR_Diffuse
+00:01.450  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut ripe_Bake_PBR_Normal
+00:01.454  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut ripe_Bake_PBR_Alpha
+00:01.454  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut ripe_Bake_PBR_Roughness
+00:01.456  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut ripe_Bake_PBR_Diffuse
+00:01.456  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut green_Bake_PBR_Normal
+00:01.456  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut green_Bake_PBR_Alpha
+00:01.457  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut green_Bake_PBR_Roughness
+00:01.459  render           | Fra: 1 | Mem: 1M | Updating Images | Loading Coconut green_Bake_PBR_Diffuse
+00:01.459  render           | Fra: 1 | Mem: 1M | Updating Images | Loading colour_truck.png
+00:01.459  render           | Fra: 1 | Mem: 1M | Updating Images | Loading box
+00:01.477  render           | Fra: 1 | Mem: 1M | Waiting for render to start
+00:01.477  render           | Fra: 1 | Mem: 1M | Updating Scene
+00:01.477  render           | Fra: 1 | Mem: 1M | Updating Shaders
+00:01.478  render           | Fra: 1 | Mem: 1M | Loading render kernels (may take a few minutes the first time)
+00:01.529  render           | Fra: 1 | Mem: 1M | Updating Procedurals
+00:01.529  render           | Fra: 1 | Mem: 1M | Updating Background
+00:01.529  render           | Fra: 1 | Mem: 1M | Updating Scene Attribute
+00:01.529  render           | Fra: 1 | Mem: 1M | Updating Camera
+00:01.529  render           | Fra: 1 | Mem: 1M | Updating Meshes Flags
+00:01.529  render           | Fra: 1 | Mem: 1M | Updating Objects
+00:01.530  render           | Fra: 1 | Mem: 1M | Updating Objects | Copying Transformations to device
+00:01.530  render           | Fra: 1 | Mem: 7M | Updating Particle Systems
+00:01.530  render           | Fra: 1 | Mem: 7M | Updating Particle Systems | Copying Particles to device
+00:01.530  render           | Fra: 1 | Mem: 7M | Updating Meshes
+00:01.577  render           | Fra: 1 | Mem: 7M | Updating Displacement Images
+00:01.665  render           | Fra: 1 | Mem: 542M | Updating Mesh | Computing normals
+00:01.668  render           | Fra: 1 | Mem: 542M | Updating Mesh | Copying Mesh to device
+00:01.671  render           | Fra: 1 | Mem: 576M | Updating Objects | Applying Static Transformations
+00:01.673  render           | Fra: 1 | Mem: 576M | Updating Mesh | Computing attributes
+00:01.684  render           | Fra: 1 | Mem: 576M | Updating Mesh | Copying Attributes to device
+00:01.749  render           | Fra: 1 | Mem: 689M | Updating Mesh | Computing Displacement ACV_src_broad
+00:01.777  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH backgroundlight 56/55 | Building BVH
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building BVH
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |     511 tris | majestic_big.osm_areas_footway
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |    2996 tris | majestic_big.osm_roads_tertiary
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |     610 tris | majestic_big.osm_vegetation
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |    5644 tris | majestic_big.osm_railways
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |    8552 tris | majestic_big.osm_paths_footway
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |     275 tris | majestic_big.osm_water
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |    7898 tris | majestic_big.osm_roads_service
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |     736 tris | majestic_big.osm_forest
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |     453 tris | majestic_big.osm_areas_railways
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |     330 tris | majestic_big.osm_paths_steps
+00:01.780  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS |   14008 tris | majestic_big.osm_roads_residential
+00:01.781  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.006 55/55 | Building mesh BLAS | 1128914 tris | majestic_big.osm_buildings
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH majestic_big.osm_roads_pedestrian 16/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH majestic_big.osm_roads_unclassified 17/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH majestic_big.osm_roads_unclassified 17/55 | Building mesh BLAS |      24 tris | majestic_big.osm_roads_pedestrian
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH majestic_big.osm_roads_unclassified 17/55 | Building mesh BLAS |     214 tris | majestic_big.osm_roads_unclassified
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH majestic_big.osm_areas_service 18/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH majestic_big.osm_areas_service 18/55 | Building mesh BLAS |     246 tris | majestic_big.osm_areas_service
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH majestic_big.osm_roads_track 20/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_bus_sarige_dkblue 26/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_busstand_mesh.001 22/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Plane 31/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_src_broad 24/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_src_broad 24/55 | Building mesh BLAS |       2 tris | Plane
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_src_broad 24/55 | Building mesh BLAS |    6772 tris | ACV_bus_sarige_dkblue
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_src_broad 24/55 | Building mesh BLAS |      52 tris | majestic_big.osm_paths_cycleway
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_src_broad 24/55 | Building mesh BLAS |    6772 tris | ACV_bus_astra_violet
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_src_broad 24/55 | Building mesh BLAS |    6772 tris | ACV_bus_sarige_ltblue
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_sun 32/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_haze 33/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_haze 33/55 | Building mesh BLAS |      12 tris | ACV_haze
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_haze 33/55 | Building mesh BLAS |      28 tris | Cylinder.005
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_haze 33/55 | Building mesh BLAS |    6772 tris | ACV_bus_astra_turq
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_trees 34/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_trees 34/55 | Building mesh BLAS |   94324 tris | ACV_busstand_mesh.001
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH mesh_2470.001 35/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_traffic 36/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH 520-european_maple_acer-campreste-001-00003 23/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_scooter_dark 38/55 | Building mesh BLAS |    4390 tris | mesh_2470.001
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_scooter_cream 40/55 | Building BVH
+00:01.782  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_scooter_blue 39/55 | Building BVH
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH ACV_scooter_blue 39/55 | Building mesh BLAS |    1928 tris | ACV_scooter_dark
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.003 42/55 | Building mesh BLAS |    1928 tris | ACV_scooter_blue
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.003 42/55 | Building mesh BLAS |  118723 tris | ACV_src_broad
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.006 43/55 | Building BVH
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.006 43/55 | Building mesh BLAS |     704 tris | Circle.003
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.006 43/55 | Building mesh BLAS |    1870 tris | Circle.008
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.006 43/55 | Building mesh BLAS |     704 tris | Circle.006
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.001 53/55 | Building BVH
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.001 53/55 | Building mesh BLAS |      28 tris | Cylinder.001
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle 45/55 | Building BVH
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle 45/55 | Building mesh BLAS |     704 tris | Circle
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.001 46/55 | Building BVH
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.004 47/55 | Building BVH
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.009 48/55 | Building BVH
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.009 48/55 | Building mesh BLAS |    1870 tris | Circle.010
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Circle.009 48/55 | Building mesh BLAS |    1873 tris | Circle.001
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cube.001 49/55 | Building mesh BLAS |    1870 tris | Circle.009
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cube.002 50/55 | Building BVH
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cube.002 50/55 | Building mesh BLAS |     124 tris | Cube.002
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cube.004 51/55 | Building BVH
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cube.004 51/55 | Building mesh BLAS |     196 tris | Cube.004
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cube.004 51/55 | Building mesh BLAS |    3067 tris | Cube.001
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.002 52/55 | Building BVH
+00:01.783  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.002 52/55 | Building mesh BLAS |      28 tris | Cylinder.002
+00:01.784  render           | Fra: 1 | Mem: 542M | Updating Geometry BVH Cylinder.002 52/55 | Building mesh BLAS |  730006 tris | 520-european_maple_acer-campreste-001-00003
+00:01.785  render           | Fra: 1 | Mem: 542M | Updating Scene BVH | Building
+00:01.847  render           | Fra: 1 | Mem: 542M | Updating Scene BVH | Building TLAS      |   26841 instances
+00:01.849  render           | Fra: 1 | Mem: 653M | Updating Scene BVH | Copying BVH to device
+00:01.849  render           | Fra: 1 | Mem: 653M | Updating Mesh | Computing attributes
+00:01.860  render           | Fra: 1 | Mem: 653M | Updating Mesh | Copying Attributes to device
+00:01.868  render           | Fra: 1 | Mem: 775M | Updating Mesh | Computing normals
+00:01.870  render           | Fra: 1 | Mem: 775M | Updating Mesh | Copying Mesh to device
+00:01.872  render           | Fra: 1 | Mem: 808M | Updating Objects Flags
+00:01.872  render           | Fra: 1 | Mem: 808M | Updating Primitive Offsets
+00:01.872  render           | Fra: 1 | Mem: 808M | Updating Images
+00:01.872  render           | Fra: 1 | Mem: 808M | Updating Images | Loading concrete_floor_worn_001_rough_2k.jpg
+00:01.872  render           | Fra: 1 | Mem: 808M | Updating Images | Loading kloofendal_48d_partly_cloudy_puresky_2k.hdr
+00:01.872  render           | Fra: 1 | Mem: 808M | Updating Images | Loading asphalt_02_diff_2k.jpg
+00:01.872  render           | Fra: 1 | Mem: 808M | Updating Images | Loading gravelly_sand_rough_2k.jpg
+00:01.926  render           | Fra: 1 | Mem: 944M | Updating Volume
+00:01.933  render           | Fra: 1 | Mem: 944M | Updating Volume | Evaluating density for ACV_haze
+00:01.936  render           | Fra: 1 | Mem: 944M | Updating Volume | Building octree for ACV_haze
+00:01.936  render           | Fra: 1 | Mem: 944M | Updating Camera Volume
+00:01.936  render           | Fra: 1 | Mem: 944M | Updating Lookup Tables
+00:01.936  render           | Fra: 1 | Mem: 945M | Updating Lights
+00:01.936  render           | Fra: 1 | Mem: 945M | Updating Lights | Importance map
+00:02.008  render           | Fra: 1 | Mem: 1009M | Updating Lights | Computing tree
+00:02.011  render           | Fra: 1 | Mem: 1010M | Updating Integrator
+00:02.011  render           | Fra: 1 | Mem: 1010M | Updating Film
+00:02.011  render           | Fra: 1 | Mem: 1009M | Updating Lookup Tables
+00:02.011  render           | Fra: 1 | Mem: 1010M | Updating Baking
+00:02.011  render           | Fra: 1 | Mem: 1010M | Updating Device | Writing constant memory
+00:02.025  render           | Fra: 1 | Mem: 1010M | Loading denoising kernels (may take a few minutes the first time)
+00:02.030  render           | Fra: 1 | Mem: 7730M | Sample 0/96 (Using optimized kernels)
+00:02.470  render           | Fra: 1 | Remaining: 00:41.80 | Mem: 7960M | Sample 1/96 (Using optimized kernels)
+00:02.710  render           | Fra: 1 | Remaining: 00:31.97 | Mem: 7960M | Sample 2/96 (Using optimized kernels)
+00:03.123  render           | Fra: 1 | Remaining: 00:25.14 | Mem: 7960M | Sample 4/96 (Using optimized kernels)
+00:03.881  render           | Fra: 1 | Remaining: 00:20.35 | Mem: 7960M | Sample 8/96 (Using optimized kernels)
+00:05.282  render           | Fra: 1 | Remaining: 00:16.26 | Mem: 7960M | Sample 16/96 (Using optimized kernels)
+00:07.939  render           | Fra: 1 | Remaining: 00:11.81 | Mem: 7960M | Sample 32/96 (Using optimized kernels)
+00:13.155  render           | Fra: 1 | Remaining: 00:05.56 | Mem: 7960M | Sample 64/96 (Using optimized kernels)
+00:15.828  render           | Fra: 1 | Remaining: 00:02.75 | Mem: 7960M | Sample 80/96 (Using optimized kernels)

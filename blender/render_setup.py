@@ -9,10 +9,11 @@ frames_dir = argv[0]
 os.makedirs(frames_dir, exist_ok=True)
 
 cp = bpy.context.preferences.addons["cycles"].preferences
-cp.compute_device_type = "OPTIX"
+GPU = "METAL" if sys.platform == "darwin" else "OPTIX"   # Mac M5 Pro / PC RTX 3060
+cp.compute_device_type = GPU
 cp.get_devices()
 for d in cp.devices:
-    d.use = d.type == "OPTIX"
+    d.use = d.type == GPU
 print("GPU:", [d.name for d in cp.devices if d.use], flush=True)
 
 sc = bpy.context.scene
