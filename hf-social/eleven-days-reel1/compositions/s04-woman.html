@@ -3,48 +3,162 @@
     @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
     #root { position: absolute; inset: 0; }
     #w-title { position: absolute; left: 120px; top: 620px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 400; font-size: 76px; letter-spacing: 0.42em; color: #f3ede2; text-indent: 0.42em; }
-    #w-pair { position: absolute; left: 120px; top: 470px; width: 768px; height: 460px; overflow: visible; }
-    .w-name { font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.2em; fill: #f3ede2; }
-    .w-small { font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.16em; }
-    #w-tag { position: absolute; left: 120px; top: 962px; width: 768px; display: flex; justify-content: center; }
+    #w-net { position: absolute; left: 120px; top: 410px; width: 768px; height: 560px; overflow: visible; }
+    .w-nm { font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 30px; letter-spacing: 0.06em; fill: #f3ede2; }
+    .w-ini { font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 30px; letter-spacing: 0.04em; fill: #f3ede2; }
+    .w-lab { font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.12em; fill: rgba(243,237,226,0.62); }
+    .w-red { fill: #e0563f; }
+    #w-tag { position: absolute; left: 120px; top: 1000px; width: 768px; display: flex; justify-content: center; }
     #w-tag span { font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.18em; color: #e0563f; border: 1.5px solid rgba(224,86,63,0.8); padding: 10px 18px 9px; border-radius: 3px; }
   </style>
   <div id="root" data-composition-id="s04" data-width="1080" data-height="1920" data-layout-allow-overlap>
     <div id="w-title">A WOMAN.</div>
-    <svg id="w-pair" viewBox="0 0 768 460">
-      <line id="w-link" x1="268" y1="200" x2="500" y2="200" stroke="#c44032" stroke-width="2.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
-      <g id="w-left">
-        <circle id="w-lc" cx="150" cy="200" r="118" fill="rgba(243,237,226,0.03)" stroke="#f3ede2" stroke-opacity="0.75" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 150 200)" />
-        <text class="w-name" x="150" y="190" text-anchor="middle">JENSEN</text>
-        <text class="w-name" x="150" y="226" text-anchor="middle">HUANG</text>
+
+    <!-- The web around Alice Huang. Top row reads as the story: Jensen - Alice - Chinese intelligence.
+         Bottom row is the business link: Nvidia - Megaspeed. -->
+    <svg id="w-net" viewBox="0 0 768 560">
+      <defs>
+        <clipPath id="w-ai-clip"><rect id="w-ai-wipe" x="430" y="120" width="0" height="40" /></clipPath>
+      </defs>
+
+      <!-- business layer (dims when the spy claim arrives) -->
+      <g id="w-biz">
+        <line id="w-jn" x1="100" y1="186" x2="100" y2="354" stroke="#f3ede2" stroke-opacity="0.5" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <line id="w-am" x1="384" y1="186" x2="384" y2="354" stroke="#f3ede2" stroke-opacity="0.5" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <line id="w-nm" x1="146" y1="400" x2="338" y2="400" stroke="#f3ede2" stroke-opacity="0.5" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <text id="w-ceo" class="w-lab" x="116" y="280">CEO</text>
+        <text id="w-key" class="w-lab" x="400" y="280">KEY FIGURE</text>
+        <text id="w-4b" class="w-nm" x="242" y="384" text-anchor="middle" style="font-size:28px">$4B+</text>
+        <text id="w-chips" class="w-lab" x="242" y="436" text-anchor="middle" style="letter-spacing:0.06em">IN CHIPS</text>
+        <g id="w-flow">
+          <rect class="w-bit" x="150" y="396" width="8" height="8" fill="#f3ede2" opacity="0" />
+          <rect class="w-bit" x="150" y="396" width="8" height="8" fill="#f3ede2" opacity="0" />
+          <rect class="w-bit" x="150" y="396" width="8" height="8" fill="#f3ede2" opacity="0" />
+          <rect class="w-bit" x="150" y="396" width="8" height="8" fill="#f3ede2" opacity="0" />
+        </g>
+        <!-- Nvidia: a chip -->
+        <g id="w-n">
+          <rect id="w-nbox" x="54" y="354" width="92" height="92" rx="10" fill="rgba(243,237,226,0.03)" stroke="#f3ede2" stroke-opacity="0.75" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+          <g id="w-nglyph" stroke="#f3ede2" stroke-opacity="0.8" stroke-width="2" fill="none">
+            <rect x="82" y="382" width="36" height="36" rx="3" />
+            <path d="M90 376v6M100 376v6M110 376v6M90 418v6M100 418v6M110 418v6M76 390h6M76 400h6M76 410h6M118 390h6M118 400h6M118 410h6" />
+          </g>
+          <text id="w-nname" class="w-nm" x="100" y="490" text-anchor="middle">NVIDIA</text>
+        </g>
+        <!-- Megaspeed: a server rack -->
+        <g id="w-m">
+          <rect id="w-mbox" x="338" y="354" width="92" height="92" rx="10" fill="rgba(243,237,226,0.03)" stroke="#f3ede2" stroke-opacity="0.75" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+          <g id="w-mglyph" stroke="#f3ede2" stroke-opacity="0.8" stroke-width="2" fill="none">
+            <rect x="364" y="378" width="40" height="12" rx="2" /><rect x="364" y="394" width="40" height="12" rx="2" /><rect x="364" y="410" width="40" height="12" rx="2" />
+            <path d="M396 384h2M396 400h2M396 416h2" stroke-width="3" />
+          </g>
+          <text id="w-mname" class="w-nm" x="384" y="490" text-anchor="middle">MEGASPEED</text>
+          <text id="w-msub" class="w-lab" x="384" y="526" text-anchor="middle">SINGAPORE</text>
+        </g>
       </g>
-      <g id="w-right">
-        <circle id="w-rc" cx="618" cy="200" r="118" fill="rgba(243,237,226,0.03)" stroke="#f3ede2" stroke-opacity="0.75" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 618 200)" />
-        <text class="w-name" x="618" y="190" text-anchor="middle">ALICE</text>
-        <text class="w-name" x="618" y="226" text-anchor="middle">HUANG</text>
+
+      <!-- Jensen - Alice -->
+      <line id="w-ja" x1="146" y1="140" x2="338" y2="140" stroke="#c44032" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+      <text id="w-affair" class="w-nm w-red" x="242" y="122" text-anchor="middle" style="font-size:28px; letter-spacing:0.14em">AFFAIR</text>
+      <text id="w-adm" class="w-lab" x="242" y="180" text-anchor="middle">ADMITTED</text>
+
+      <!-- Alice - Chinese intelligence (dashed, drawn by a wipe) -->
+      <g clip-path="url(#w-ai-clip)">
+        <line id="w-ai" x1="430" y1="140" x2="602" y2="140" stroke="#e0563f" stroke-width="3" stroke-dasharray="10 8" />
       </g>
-      <text id="w-ceo" class="w-small" x="150" y="362" text-anchor="middle" fill="rgba(243,237,226,0.62)">NVIDIA CEO</text>
-      <text id="w-mega" class="w-small" x="618" y="362" text-anchor="middle" fill="rgba(243,237,226,0.62)">MEGASPEED</text>
-      <text id="w-norel" class="w-small" x="384" y="252" style="font-size:24px" text-anchor="middle" fill="rgba(243,237,226,0.62)">NO RELATION</text>
+      <text id="w-asset" class="w-nm w-red" x="516" y="122" text-anchor="middle" style="font-size:28px; letter-spacing:0.14em">ASSET</text>
+      <text id="w-alleged" class="w-lab" x="516" y="180" text-anchor="middle">ALLEGED</text>
+
+      <!-- people -->
+      <g id="w-j">
+        <circle id="w-jc" cx="100" cy="140" r="46" fill="rgba(243,237,226,0.04)" stroke="#f3ede2" stroke-opacity="0.8" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 100 140)" />
+        <text id="w-jini" class="w-ini" x="100" y="151" text-anchor="middle">JH</text>
+        <text id="w-jn1" class="w-nm" x="100" y="30" text-anchor="middle">JENSEN</text>
+        <text id="w-jn2" class="w-nm" x="100" y="66" text-anchor="middle">HUANG</text>
+      </g>
+      <g id="w-a">
+        <circle id="w-apulse1" cx="384" cy="140" r="46" fill="none" stroke="#e0563f" stroke-width="2" opacity="0" />
+        <circle id="w-apulse2" cx="384" cy="140" r="46" fill="none" stroke="#e0563f" stroke-width="2" opacity="0" />
+        <circle id="w-ac" cx="384" cy="140" r="46" fill="rgba(243,237,226,0.04)" stroke="#f3ede2" stroke-opacity="0.8" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 384 140)" />
+        <text id="w-aini" class="w-ini" x="384" y="151" text-anchor="middle">AH</text>
+        <text id="w-an1" class="w-nm" x="384" y="30" text-anchor="middle">ALICE</text>
+        <text id="w-an2" class="w-nm" x="384" y="66" text-anchor="middle">HUANG</text>
+      </g>
+      <!-- Chinese intelligence: a red dashed ring that turns slowly -->
+      <g id="w-i">
+        <g id="w-ispin"><circle id="w-iring" cx="648" cy="140" r="46" fill="rgba(196,64,50,0.08)" stroke="#e0563f" stroke-width="2" stroke-dasharray="6 7" opacity="0" /></g>
+        <circle id="w-idot" cx="648" cy="140" r="11" fill="#e0563f" opacity="0" />
+        <text id="w-in1" class="w-nm" x="648" y="30" text-anchor="middle">CHINESE</text>
+        <text id="w-in2" class="w-nm" x="648" y="66" text-anchor="middle">INTELLIGENCE</text>
+      </g>
     </svg>
     <div id="w-tag"><span>REPORTED · THE NEW YORK TIMES</span></div>
   </div>
   <script>
-    // reel 17.0 = 0 s here. Narration: "A woman." 0.28; "...affair with" 3.40; "according to The NYT" 5.20; "Chinese intelligence" 9.74
+    // reel 17.0 = 0 s here. Narration (local s): "A woman." 0.28 | "admitted" 2.44, "affair" 3.40 |
+    // "And a woman who" 4.44, "New York Times" 5.66 | "American officials" 6.96, "concluded" 8.18 | "Chinese intelligence" 9.74
     const tl = gsap.timeline({ paused: true });
+    const D = 11.2;
+
+    // "A WOMAN."
     tl.fromTo("#w-title", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, 0.2);
-    tl.to("#w-title", { opacity: 0, duration: 0.35, ease: "power1.in" }, 1.15);
-    tl.fromTo("#w-lc", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 1.5);
-    tl.fromTo("#w-left text", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.8);
-    tl.fromTo("#w-rc", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 1.75);
-    tl.fromTo("#w-right text", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.05);
-    tl.fromTo(["#w-ceo", "#w-mega"], { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.3);
-    tl.fromTo("#w-link", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" }, 3.2);
-    tl.fromTo("#w-norel", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 3.9);
-    tl.fromTo("#w-tag", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 5.1);
-    tl.to("#w-rc", { stroke: "#e0563f", strokeOpacity: 1, fill: "rgba(196,64,50,0.10)", duration: 0.8, ease: "power1.inOut" }, 9.6);
-    tl.to("#w-mega", { fill: "#e0563f", duration: 0.6 }, 9.7);
-    tl.to("#root", { opacity: 0, duration: 0.3, ease: "power1.in" }, 10.9);
+    tl.to("#w-title", { opacity: 0, scale: 0.98, duration: 0.35, ease: "power1.in" }, 1.1);
+
+    // the whole web drifts in slowly
+    tl.fromTo("#w-net", { scale: 0.985 }, { scale: 1.035, duration: D - 1.4, ease: "none", transformOrigin: "50% 30%" }, 1.4);
+
+    // two people
+    tl.fromTo("#w-jc", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" }, 1.45);
+    tl.fromTo(["#w-jini", "#w-jn1", "#w-jn2"], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.06 }, 1.65);
+    tl.fromTo("#w-ac", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" }, 1.75);
+    tl.fromTo(["#w-aini", "#w-an1", "#w-an2"], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.06 }, 1.95);
+
+    // the affair: a red line joins them
+    tl.fromTo("#w-ja", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.75, ease: "power3.inOut" }, 2.6);
+    tl.fromTo("#w-affair", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)", transformOrigin: "50% 50%" }, 3.35);
+    tl.fromTo("#w-adm", { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 3.6);
+
+    // the business link: Nvidia sold chips to Megaspeed, where Alice was a key figure
+    tl.fromTo("#w-jn", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.4, ease: "power2.inOut" }, 4.4);
+    tl.set(["#w-nbox", "#w-mbox", "#w-jc", "#w-ac"], { fillOpacity: 0 }, 0);
+    tl.to("#w-jc", { fillOpacity: 1, duration: 0.5 }, 1.6);
+    tl.to("#w-ac", { fillOpacity: 1, duration: 0.5 }, 1.9);
+    tl.to("#w-nbox", { fillOpacity: 1, duration: 0.5 }, 4.7);
+    tl.to("#w-mbox", { fillOpacity: 1, duration: 0.5 }, 5.05);
+    tl.fromTo("#w-nbox", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, 4.6);
+    tl.fromTo(["#w-nglyph", "#w-nname"], { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.08 }, 4.75);
+    tl.fromTo("#w-ceo", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.4 }, 4.7);
+    tl.fromTo("#w-am", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.4, ease: "power2.inOut" }, 4.75);
+    tl.fromTo("#w-mbox", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, 4.95);
+    tl.fromTo(["#w-mglyph", "#w-mname", "#w-msub"], { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.08 }, 5.1);
+    tl.fromTo("#w-key", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.4 }, 5.05);
+    tl.fromTo("#w-nm", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, 5.3);
+    tl.fromTo(["#w-4b", "#w-chips"], { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", stagger: 0.1 }, 5.5);
+    // chips travel Nvidia -> Megaspeed, steadily until the scene ends
+    gsap.utils.toArray("#w-flow .w-bit").forEach((b, i) => {
+      const t0 = 5.7 + i * 0.4, dur = 1.6;
+      const reps = Math.floor((D - 0.35 - t0) / dur) - 1;
+      tl.set(b, { opacity: 0.85 }, t0);
+      tl.fromTo(b, { x: 0 }, { x: 172, duration: dur, ease: "none", repeat: reps }, t0);
+    });
+    tl.fromTo("#w-tag", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 5.65);
+
+    // "American officials had concluded ..." - the business layer steps back, a dashed red line reaches out from Alice
+    tl.to("#w-biz", { opacity: 0.28, duration: 0.6, ease: "power1.inOut" }, 6.9);
+    tl.to(["#w-j", "#w-ja", "#w-affair", "#w-adm"], { opacity: 0.55, duration: 0.6, ease: "power1.inOut" }, 6.9);
+    tl.fromTo("#w-ai-wipe", { attr: { width: 0 } }, { attr: { width: 172 }, duration: 0.9, ease: "power2.inOut" }, 7.05);
+    tl.fromTo("#w-iring", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.6)", svgOrigin: "648 140" }, 7.75);
+    tl.fromTo("#w-idot", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.5)", svgOrigin: "648 140" }, 7.9);
+    tl.fromTo("#w-ispin", { rotation: 0 }, { rotation: 75, duration: D - 7.75, ease: "none", svgOrigin: "648 140", immediateRender: false }, 7.75);
+    tl.fromTo("#w-asset", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)", transformOrigin: "50% 50%" }, 8.2);
+    tl.fromTo("#w-alleged", { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 8.4);
+    // "... Chinese intelligence."
+    tl.fromTo(["#w-in1", "#w-in2"], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.12 }, 9.7);
+    tl.to("#w-ac", { stroke: "#e0563f", strokeOpacity: 1, fill: "rgba(196,64,50,0.14)", duration: 0.6, ease: "power1.inOut" }, 9.8);
+    tl.fromTo("#w-apulse1", { attr: { r: 46 }, opacity: 0.7 }, { attr: { r: 96 }, opacity: 0, duration: 1.1, ease: "power2.out", immediateRender: false }, 9.85);
+    tl.fromTo("#w-apulse2", { attr: { r: 46 }, opacity: 0.6 }, { attr: { r: 96 }, opacity: 0, duration: 1.1, ease: "power2.out", immediateRender: false }, 10.25);
+
+    tl.to("#root", { opacity: 0, duration: 0.3, ease: "power1.in" }, D - 0.3);
     window.__timelines["s04"] = tl;
   </script>
 </template>

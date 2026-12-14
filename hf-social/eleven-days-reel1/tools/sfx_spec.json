@@ -1,0 +1,7 @@
+{"sounds": [
+ {"name": "tick", "want": "a bright dry tick when a number changes", "sound": "tick/key", "n": 4},
+ {"name": "thump", "want": "a short low soft thump when a card appears", "sound": "thump/door", "n": 3},
+ {"name": "hit", "want": "a low hit when a title word lands", "sound": "title/bag", "n": 2},
+ {"name": "logo", "want": "a low logo hit on the end card", "sound": "logo/bag"},
+ {"name": "whoosh", "want": "a soft broom sweep whoosh for a transition", "sound": "whoosh/sweep", "n": 2}
+]}

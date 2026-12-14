@@ -51,6 +51,8 @@
       <!-- Sound: narration from the film's VO stem, score from its score stem -->
       <audio id="vo" class="clip" src="assets/media/vo.wav" data-start="0" data-duration="84" data-track-index="3" data-volume="1"></audio>
       <audio id="score" class="clip" src="assets/media/score.wav" data-start="0" data-duration="84" data-track-index="4" data-volume="1"></audio>
+      <!-- Sound effects (earshot, placed by tools/mix_sfx.py) -->
+      <audio id="sfx" class="clip" src="assets/media/sfx.wav" data-start="0" data-duration="84" data-track-index="5" data-volume="1"></audio>
 
       <div id="vignette"></div>
       <div id="grain"></div>
@@ -62,6 +64,24 @@
         const x = -((i * 137) % 64), y = -((i * 211) % 64);
         tl.set("#grain", { x, y }, i / 15);
       }
+      // Scene transitions: a soft focus pull. The outgoing scene settles back and softens as it fades,
+      // the next one arrives slightly large and out of focus, then sharpens. Footage scenes get the
+      // scale only (no blur over the picture).
+      const SC = [["s01",0,4.9,1],["s02",4.9,5.4,0],["s03",10.3,6.7,1],["s04",17,11.2,0],["s05",28.2,9,0],["s06",37.2,6.2,0],
+                  ["s07",43.4,4.8,0],["s08",48.2,10.9,0],["s09",59.1,6.8,0],["s10",65.9,6.9,1],["s11",72.8,7.1,0],["s12",79.9,4.1,0]];
+      SC.forEach(([id, st, du, foot], i) => {
+        const el = "#" + id;
+        if (st > 0) {
+          const a = foot ? { scale: 1.03 } : { scale: 1.03, filter: "blur(10px)" };
+          const b = foot ? { scale: 1 } : { scale: 1, filter: "blur(0px)" };
+          tl.fromTo(el, a, { ...b, duration: 0.55, ease: "power2.out", immediateRender: false }, st);
+        }
+        if (i < SC.length - 1) {
+          const a = foot ? { scale: 1 } : { scale: 1, filter: "blur(0px)" };
+          const b = foot ? { scale: 0.985 } : { scale: 0.985, filter: "blur(6px)" };
+          tl.fromTo(el, a, { ...b, duration: 0.3, ease: "power1.in", immediateRender: false }, st + du - 0.3);
+        }
+      });
       tl.fromTo("#hdr", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power1.in" }, 79.4);
       window.__timelines["main"] = tl;
     </script>
