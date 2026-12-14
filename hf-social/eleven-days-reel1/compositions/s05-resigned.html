@@ -1,0 +1,37 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    #root { position: absolute; inset: 0; }
+    .ctr { position: absolute; right: 192px; top: 372px; width: 200px; height: 110px; text-align: right; }
+    .ctr .lab { font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.24em; color: rgba(243,237,226,0.62); }
+    .ctr .num { position: absolute; right: 0; top: 26px; font-family: "IBM Plex Mono", monospace; font-size: 76px; line-height: 1; color: #f3ede2; opacity: 0; }
+    .mono { font-family: "IBM Plex Mono", monospace; }
+    .sans { font-family: "IBM Plex Sans", sans-serif; }
+    #r-word { position: absolute; left: 120px; top: 600px; width: 768px; text-align: center; font-size: 100px; font-weight: 500; letter-spacing: 0.16em; text-indent: 0.16em; color: #f3ede2; }
+    #r-date { position: absolute; left: 120px; top: 740px; width: 768px; text-align: center; font-size: 30px; letter-spacing: 0.3em; color: #e0563f; }
+    #r-roles { position: absolute; left: 120px; top: 830px; width: 768px; text-align: center; font-size: 28px; letter-spacing: 0.18em; color: rgba(243,237,226,0.62); }
+    #r-roles span { opacity: 0; }
+    #r-since { position: absolute; left: 120px; top: 900px; width: 768px; text-align: center; font-size: 28px; letter-spacing: 0.18em; color: rgba(243,237,226,0.62); }
+  </style>
+  <div id="root" data-composition-id="s05" data-width="1080" data-height="1920">
+    <div class="ctr" id="r-ctr"><div class="lab" data-layout-ignore>DAY</div><div class="num" id="r-n0">00</div></div>
+    <div id="r-word" class="sans">RESIGNED</div>
+    <div id="r-date" class="mono">12 NOV 2026</div>
+    <div id="r-roles" class="mono"><span id="r-a">PRESIDENT</span><span id="r-b"> · CEO</span><span id="r-c"> · DIRECTOR</span></div>
+    <div id="r-since" class="mono">THE COMPANY HE FOUNDED IN 1993</div>
+  </div>
+  <script>
+    // reel 28.2 = 0 s. "November 12th" 0.36; "resigns" 2.12; president 3.10; chief executive 4.08; director 4.92; "33 years" 6.38
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#r-ctr", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.1);
+    tl.fromTo("#r-n0", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.3);
+    tl.fromTo("#r-date", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.4);
+    tl.fromTo("#r-word", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, 2.0);
+    tl.fromTo("#r-a", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 3.1);
+    tl.fromTo("#r-b", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 4.08);
+    tl.fromTo("#r-c", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 4.92);
+    tl.fromTo("#r-since", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 6.3);
+    tl.to(["#r-word", "#r-date", "#r-roles", "#r-since"], { opacity: 0, duration: 0.3, ease: "power1.in" }, 8.7);
+    window.__timelines["s05"] = tl;
+  </script>
+</template>

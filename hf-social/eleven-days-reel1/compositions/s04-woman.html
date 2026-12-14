@@ -1,0 +1,50 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    #root { position: absolute; inset: 0; }
+    #w-title { position: absolute; left: 120px; top: 620px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 400; font-size: 76px; letter-spacing: 0.42em; color: #f3ede2; text-indent: 0.42em; }
+    #w-pair { position: absolute; left: 120px; top: 470px; width: 768px; height: 460px; overflow: visible; }
+    .w-name { font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.2em; fill: #f3ede2; }
+    .w-small { font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.16em; }
+    #w-tag { position: absolute; left: 120px; top: 962px; width: 768px; display: flex; justify-content: center; }
+    #w-tag span { font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.18em; color: #e0563f; border: 1.5px solid rgba(224,86,63,0.8); padding: 10px 18px 9px; border-radius: 3px; }
+  </style>
+  <div id="root" data-composition-id="s04" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div id="w-title">A WOMAN.</div>
+    <svg id="w-pair" viewBox="0 0 768 460">
+      <line id="w-link" x1="268" y1="200" x2="500" y2="200" stroke="#c44032" stroke-width="2.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+      <g id="w-left">
+        <circle id="w-lc" cx="150" cy="200" r="118" fill="rgba(243,237,226,0.03)" stroke="#f3ede2" stroke-opacity="0.75" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 150 200)" />
+        <text class="w-name" x="150" y="190" text-anchor="middle">JENSEN</text>
+        <text class="w-name" x="150" y="226" text-anchor="middle">HUANG</text>
+      </g>
+      <g id="w-right">
+        <circle id="w-rc" cx="618" cy="200" r="118" fill="rgba(243,237,226,0.03)" stroke="#f3ede2" stroke-opacity="0.75" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 618 200)" />
+        <text class="w-name" x="618" y="190" text-anchor="middle">ALICE</text>
+        <text class="w-name" x="618" y="226" text-anchor="middle">HUANG</text>
+      </g>
+      <text id="w-ceo" class="w-small" x="150" y="362" text-anchor="middle" fill="rgba(243,237,226,0.62)">NVIDIA CEO</text>
+      <text id="w-mega" class="w-small" x="618" y="362" text-anchor="middle" fill="rgba(243,237,226,0.62)">MEGASPEED</text>
+      <text id="w-norel" class="w-small" x="384" y="252" style="font-size:24px" text-anchor="middle" fill="rgba(243,237,226,0.62)">NO RELATION</text>
+    </svg>
+    <div id="w-tag"><span>REPORTED · THE NEW YORK TIMES</span></div>
+  </div>
+  <script>
+    // reel 17.0 = 0 s here. Narration: "A woman." 0.28; "...affair with" 3.40; "according to The NYT" 5.20; "Chinese intelligence" 9.74
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#w-title", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, 0.2);
+    tl.to("#w-title", { opacity: 0, duration: 0.35, ease: "power1.in" }, 1.15);
+    tl.fromTo("#w-lc", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 1.5);
+    tl.fromTo("#w-left text", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.8);
+    tl.fromTo("#w-rc", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 1.75);
+    tl.fromTo("#w-right text", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.05);
+    tl.fromTo(["#w-ceo", "#w-mega"], { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.3);
+    tl.fromTo("#w-link", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" }, 3.2);
+    tl.fromTo("#w-norel", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 3.9);
+    tl.fromTo("#w-tag", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 5.1);
+    tl.to("#w-rc", { stroke: "#e0563f", strokeOpacity: 1, fill: "rgba(196,64,50,0.10)", duration: 0.8, ease: "power1.inOut" }, 9.6);
+    tl.to("#w-mega", { fill: "#e0563f", duration: 0.6 }, 9.7);
+    tl.to("#root", { opacity: 0, duration: 0.3, ease: "power1.in" }, 10.9);
+    window.__timelines["s04"] = tl;
+  </script>
+</template>

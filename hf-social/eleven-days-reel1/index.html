@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+      /* Eleven Days palette, taken from the film */
+      :root {
+        --ground: #0b0b0b;
+        --ink: #f3ede2;
+        --dim: rgba(243, 237, 226, 0.5);
+        --red: #c44032;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; background: radial-gradient(ellipse 80% 55% at 50% 40%, #181716 0%, #0d0d0d 60%, #080808 100%); }
+      #grain { position: absolute; inset: -64px; background: url("assets/grain.png"); opacity: 0.055; mix-blend-mode: overlay; z-index: 50; pointer-events: none; }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 60% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%); z-index: 49; pointer-events: none; }
+      #hdr { position: absolute; left: 120px; top: 296px; width: 768px; height: 40px; z-index: 40; display: flex; align-items: center; justify-content: space-between; }
+      #hdr-logo { width: 64px; height: 22px; display: block; }
+      #hdr-title { font-family: "IBM Plex Mono", monospace; font-size: 24px; letter-spacing: 0.3em; color: var(--dim); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="84" data-width="1080" data-height="1920">
+      <!-- Scenes, back to back -->
+      <div id="s01" data-composition-id="s01" data-composition-src="compositions/s01-elvis.html" data-start="0" data-duration="4.9" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s02" data-composition-id="s02" data-composition-src="compositions/s02-question.html" data-start="4.9" data-duration="5.4" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s03" data-composition-id="s03" data-composition-src="compositions/s03-witness.html" data-start="10.3" data-duration="6.7" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s04" data-composition-id="s04" data-composition-src="compositions/s04-woman.html" data-start="17" data-duration="11.2" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s05" data-composition-id="s05" data-composition-src="compositions/s05-resigned.html" data-start="28.2" data-duration="9" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s06" data-composition-id="s06" data-composition-src="compositions/s06-crash.html" data-start="37.2" data-duration="6.2" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s07" data-composition-id="s07" data-composition-src="compositions/s07-call.html" data-start="43.4" data-duration="4.8" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s08" data-composition-id="s08" data-composition-src="compositions/s08-board.html" data-start="48.2" data-duration="10.9" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s09" data-composition-id="s09" data-composition-src="compositions/s09-rebound.html" data-start="59.1" data-duration="6.8" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s10" data-composition-id="s10" data-composition-src="compositions/s10-sherlock.html" data-start="65.9" data-duration="6.9" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s11" data-composition-id="s11" data-composition-src="compositions/s11-one-eleven.html" data-start="72.8" data-duration="7.1" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s12" data-composition-id="s12" data-composition-src="compositions/s12-endcard.html" data-start="79.9" data-duration="4.1" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- Header: logo mark + film title, over every scene but the end card -->
+      <div id="hdr" class="clip" data-start="0" data-duration="79.9" data-track-index="1">
+        <svg id="hdr-logo" viewBox="189 455 873 295"><g fill="#f3ede2" fill-opacity="0.85" stroke="#f3ede2" stroke-opacity="0.85" stroke-width="8" stroke-linejoin="round"><polygon points="337,481 201,720 475,720" /><polygon points="720,467 489,605 720,738" /><polygon points="779,483 916,722 1050,483" /></g></svg>
+        <div id="hdr-title" data-layout-ignore>ELEVEN DAYS</div>
+      </div>
+
+      <!-- Captions -->
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="84" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 45"></div>
+
+      <!-- Sound: narration from the film's VO stem, score from its score stem -->
+      <audio id="vo" class="clip" src="assets/media/vo.wav" data-start="0" data-duration="84" data-track-index="3" data-volume="1"></audio>
+      <audio id="score" class="clip" src="assets/media/score.wav" data-start="0" data-duration="84" data-track-index="4" data-volume="1"></audio>
+
+      <div id="vignette"></div>
+      <div id="grain"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // Film grain: the texture jumps to a new offset 15 times a second (a function of time only)
+      for (let i = 0; i < 84 * 15; i++) {
+        const x = -((i * 137) % 64), y = -((i * 211) % 64);
+        tl.set("#grain", { x, y }, i / 15);
+      }
+      tl.fromTo("#hdr", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power1.in" }, 79.4);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

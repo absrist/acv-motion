@@ -1,0 +1,38 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    #root { position: absolute; inset: 0; }
+    .ctr { position: absolute; right: 192px; top: 372px; width: 200px; height: 110px; text-align: right; }
+    .ctr .lab { font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.24em; color: rgba(243,237,226,0.62); }
+    .ctr .num { position: absolute; right: 0; top: 26px; font-family: "IBM Plex Mono", monospace; font-size: 76px; line-height: 1; color: #f3ede2; opacity: 0; }
+    .mono { font-family: "IBM Plex Mono", monospace; }
+    .sans { font-family: "IBM Plex Sans", sans-serif; }
+    #c-chart { position: absolute; left: 120px; top: 560px; width: 768px; height: 340px; overflow: visible; }
+    #c-big { position: absolute; left: 120px; top: 900px; width: 768px; font-size: 96px; color: #e0563f; letter-spacing: 0.02em; }
+    #c-big span { position: absolute; left: 0; top: 0; opacity: 0; }
+    #c-lab { position: absolute; left: 120px; top: 512px; font-size: 28px; letter-spacing: 0.24em; color: rgba(243,237,226,0.62); }
+  </style>
+  <div id="root" data-composition-id="s06" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div class="ctr"><div class="lab" data-layout-ignore>DAY</div><div class="num" id="c-n0" style="opacity:1">00</div><div class="num" id="c-n4">04</div><div class="num" id="c-n8">08</div></div>
+    <div id="c-lab" class="mono">NVDA</div>
+    <svg id="c-chart" viewBox="0 0 768 340">
+      <line x1="0" y1="338" x2="768" y2="338" stroke="#f3ede2" stroke-opacity="0.14" stroke-width="1" />
+      <path id="c-line" opacity="0" d="M0 40 L64 52 L128 48 L192 78 L256 96 L320 118 L384 140 L448 160 L512 186 L560 210 L600 236 L640 300 L700 312" fill="none" stroke="#c44032" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+      <circle id="c-dot" cx="700" cy="312" r="7" fill="#e0563f" />
+    </svg>
+    <div id="c-big" class="mono"><span id="c-p0">−0%</span><span id="c-p4">−4%</span><span id="c-p9">−9%</span><span id="c-p12">−12%</span><span id="c-p14">−14%</span></div>
+  </div>
+  <script>
+    // reel 37.2 = 0 s. "Day eight" 0.41; "falls" 3.05; "14%" 4.18; "single session" 5.4
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#c-n0", { opacity: 0 }, 0.41); tl.set("#c-n4", { opacity: 1 }, 0.41);
+    tl.set("#c-n4", { opacity: 0 }, 0.55); tl.set("#c-n8", { opacity: 1 }, 0.55);
+    tl.fromTo("#c-lab", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.9);
+    tl.set("#c-line", { opacity: 1 }, 1.0); tl.fromTo("#c-line", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 3.0, ease: "power1.inOut" }, 1.0);
+    tl.fromTo("#c-dot", { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3 }, 3.95);
+    const steps = [["#c-p0", 3.3], ["#c-p4", 3.55], ["#c-p9", 3.8], ["#c-p12", 4.0], ["#c-p14", 4.18]];
+    steps.forEach(([id, t], i) => { tl.set(id, { opacity: 1 }, t); if (i > 0) tl.set(steps[i - 1][0], { opacity: 0 }, t); });
+    tl.to(["#c-chart", "#c-big", "#c-lab"], { opacity: 0, duration: 0.3, ease: "power1.in" }, 5.9);
+    window.__timelines["s06"] = tl;
+  </script>
+</template>

@@ -1,0 +1,32 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    #root { position: absolute; inset: 0; }
+    .k-small { position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.18em; text-indent: 0.34em; color: rgba(243,237,226,0.62); }
+    .k-big { position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 400; font-size: 132px; line-height: 1; letter-spacing: 0.22em; text-indent: 0.22em; }
+    #k-when { top: 430px; color: #e0563f; }
+    #k-l1 { top: 560px; } #k-one { top: 610px; color: #f3ede2; }
+    #k-l2 { top: 840px; } #k-eleven { top: 890px; color: #e0563f; }
+    #k-rule { position: absolute; left: 474px; top: 790px; width: 60px; height: 1.5px; background: rgba(243,237,226,0.3); }
+  </style>
+  <div id="root" data-composition-id="s11" data-width="1080" data-height="1920">
+    <div id="k-when" class="k-small">NOV 2026</div>
+    <div id="k-l1" class="k-small">LOST IT IN</div>
+    <div id="k-one" class="k-big">ONE</div>
+    <div id="k-rule"></div>
+    <div id="k-l2" class="k-small">WON IT BACK IN</div>
+    <div id="k-eleven" class="k-big">ELEVEN</div>
+  </div>
+  <script>
+    // reel 72.8 = 0 s. "In November 2026" 0.35; "lost it in" 2.58; "one" 3.10; "won it back" 4.06; "eleven" 5.78
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#k-when", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.3);
+    tl.fromTo("#k-l1", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 2.5);
+    tl.fromTo("#k-one", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, 3.0);
+    tl.fromTo("#k-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 3.8);
+    tl.fromTo("#k-l2", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 4.0);
+    tl.fromTo("#k-eleven", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, 5.65);
+    tl.to("#root", { opacity: 0, duration: 0.4, ease: "power1.in" }, 6.7);
+    window.__timelines["s11"] = tl;
+  </script>
+</template>

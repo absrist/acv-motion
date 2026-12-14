@@ -1,0 +1,42 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    #root { position: absolute; inset: 0; }
+    .ctr { position: absolute; right: 192px; top: 372px; width: 200px; height: 110px; text-align: right; }
+    .ctr .lab { font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.24em; color: rgba(243,237,226,0.62); }
+    .ctr .num { position: absolute; right: 0; top: 26px; font-family: "IBM Plex Mono", monospace; font-size: 76px; line-height: 1; color: #f3ede2; opacity: 0; }
+    .mono { font-family: "IBM Plex Mono", monospace; }
+    .sans { font-family: "IBM Plex Sans", sans-serif; }
+    #p-icon { position: absolute; left: 384px; top: 500px; width: 240px; height: 360px; overflow: visible; }
+    #p-who { position: absolute; left: 120px; top: 900px; width: 768px; text-align: center; font-size: 28px; letter-spacing: 0.18em; color: rgba(243,237,226,0.62); }
+    #p-what { position: absolute; left: 120px; top: 944px; width: 768px; text-align: center; font-size: 22px; letter-spacing: 0.3em; color: #e0563f; }
+  </style>
+  <div id="root" data-composition-id="s07" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div class="ctr"><div class="lab" data-layout-ignore>DAY</div><div class="num" style="opacity:0.35">08</div></div>
+    <svg id="p-icon" viewBox="0 0 240 360">
+      <circle id="p-ring1" cx="120" cy="180" r="120" fill="none" stroke="#f3ede2" stroke-width="1.5" />
+      <circle id="p-ring2" cx="120" cy="180" r="120" fill="none" stroke="#f3ede2" stroke-width="1.5" />
+      <rect x="70" y="90" width="100" height="180" rx="16" fill="#111" stroke="#f3ede2" stroke-width="2.5" />
+      <rect x="78" y="112" width="84" height="132" rx="3" fill="none" stroke="#f3ede2" stroke-opacity="0.35" stroke-width="1" />
+      <line x1="106" y1="101" x2="134" y2="101" stroke="#f3ede2" stroke-width="2.5" stroke-linecap="round" />
+      <circle cx="120" cy="257" r="5" fill="none" stroke="#f3ede2" stroke-opacity="0.7" stroke-width="1.5" />
+      <circle id="p-dot" cx="120" cy="178" r="9" fill="#e0563f" />
+    </svg>
+    <div id="p-who" class="mono">THE PRESIDENT</div>
+    <div id="p-what" class="mono">WANTS HIM BACK</div>
+  </div>
+  <script>
+    // reel 43.4 = 0 s. "President Trump" 0.36; "again and again" 1.75; "wants Huang back" 3.89
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#p-icon", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.1);
+    tl.fromTo("#p-who", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.4);
+    [0.6, 1.5, 2.4, 3.3].forEach((t, i) => {
+      const r = i % 2 ? "#p-ring2" : "#p-ring1";
+      tl.fromTo(r, { scale: 0.55, opacity: 0.7, transformOrigin: "50% 50%" }, { scale: 1.25, opacity: 0, duration: 1.2, ease: "power1.out" }, t);
+    });
+    tl.fromTo("#p-dot", { opacity: 0.3 }, { opacity: 1, duration: 0.45, ease: "sine.inOut", yoyo: true, repeat: 7 }, 0.4);
+    tl.fromTo("#p-what", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 3.85);
+    tl.to(["#p-icon", "#p-who", "#p-what"], { opacity: 0, duration: 0.3, ease: "power1.in" }, 4.5);
+    window.__timelines["s07"] = tl;
+  </script>
+</template>
