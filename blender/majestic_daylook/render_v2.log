@@ -3806,3 +3806,8 @@ Scene switch for render: 'CH01 Majestic Blender' in file: '/Users/abhishek/Docum
 24:44.962  render           | Fra: 70 | Mem: 7960M | Updating Baking
 24:44.962  render           | Fra: 70 | Mem: 7960M | Updating Device | Writing constant memory
 24:44.969  render           | Fra: 70 | Mem: 7960M | Sample 0/96 (Using optimized kernels)
+24:45.274  render           | Fra: 70 | Remaining: 00:28.96 | Mem: 7960M | Sample 1/96 (Using optimized kernels)
+24:45.559  render           | Fra: 70 | Remaining: 00:27.71 | Mem: 7960M | Sample 2/96 (Using optimized kernels)
+24:46.033  render           | Fra: 70 | Remaining: 00:24.45 | Mem: 7960M | Sample 4/96 (Using optimized kernels)
+24:46.902  render           | Fra: 70 | Remaining: 00:21.25 | Mem: 7960M | Sample 8/96 (Using optimized kernels)
+24:48.621  render           | Fra: 70 | Remaining: 00:18.25 | Mem: 7960M | Sample 16/96 (Using optimized kernels)
