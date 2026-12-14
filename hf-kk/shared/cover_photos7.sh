@@ -1,0 +1,10 @@
+#!/bin/bash
+# v7 (user, Dec 14): Premada + Radha again, skin like Usire (clear, smooth, even, light wheatish glow).
+cd /d/Comfy-Desktop/ACV-Tools/scripts
+PY=/d/Comfy-Desktop/ComfyUI-Installs/ComfyUI/standalone-env/python.exe
+C="Candid 35mm film photograph, an unposed stolen moment, premium editorial photo, real photo, natural colours, shot on Fujifilm, 50mm lens, eye level. She is not looking at the camera and does not notice it."
+B="a beautiful curvy young Indian woman in her twenties with a fuller, slightly thick figure, soft natural curves, full bust and wide hips, an attractive face with soft features, kajal-lined eyes, clear smooth flawless skin with an even light wheatish tone and a soft healthy glow"
+F="Empty calm space on the left side of the frame. Relaxed natural body language, realistic skin and cloth texture, natural proportions, correct hands with five fingers, photorealistic, no text, no logo, no signboards."
+run() { $PY -I zimage_t2i_job.py "$C $2 $F" 1920 1088 kk/$1 111 222 333 444 555 666 && echo "done $1"; }
+run cv7_premada "Early misty morning in a small Malnad village in Karnataka, a mud lane between red-tiled houses and areca palms, soft fog. On the right side of the frame $B, a long glossy braid, a tiny nose stud, in an elegant mustard silk half-saree with a fitted sleeveless designer blouse with a sweetheart neckline, her waist showing, caught mid-moment tucking a jasmine string into her braid, eyes lowered, a small private smile, face in three-quarter profile looking down the lane."
+run cv7_radha "Dusk on a temple street in a Karnataka town during a festival, rows of small oil lamps along the road, a decorated wooden temple chariot far down the street, warm glow. On the right side of the frame $B, hair in a braid with jasmine, gold jhumkas, in a royal blue silk saree with a fitted designer blouse with a low back, her waist showing, walking slowly along the lamps, turning her head to look back at the chariot, face in profile, the warm lamplight on her skin."

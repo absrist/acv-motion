@@ -1,0 +1,268 @@
+[
+ {
+  "section": "Verse 1: Male",
+  "text": "ಮೊದಲ ಮಳೆಯ ಹನಿಯಂತೆ",
+  "start": 22.3,
+  "end": 25.5,
+  "score": 0.84
+ },
+ {
+  "section": "Verse 1: Male",
+  "text": "ಮೆಲ್ಲಗೆ ಬಂದೆ ನನ್ನೊಳಗೆ",
+  "start": 25.5,
+  "end": 28.46,
+  "score": 0.95
+ },
+ {
+  "section": "Verse 1: Male",
+  "text": "ಹೆಸರೇ ಗೊತ್ತಿರದ ಹಾಡೊಂದು",
+  "start": 28.46,
+  "end": 32.66,
+  "score": 0.85
+ },
+ {
+  "section": "Verse 1: Male",
+  "text": "ಗುನುಗುತಿದೆ ಈ ತುಟಿಯೊಳಗೆ",
+  "start": 34.22,
+  "end": 37.02,
+  "score": 0.86
+ },
+ {
+  "section": "Verse 1: Male",
+  "text": "ನೀನು ನಡೆದ ದಾರಿಯಲಿ",
+  "start": 37.02,
+  "end": 40.1,
+  "score": 0.88
+ },
+ {
+  "section": "Verse 1: Male",
+  "text": "ಹೂವಾಗಿ ಅರಳಿದೆ ನೆರಳು",
+  "start": 40.1,
+  "end": 43.86,
+  "score": 0.94
+ },
+ {
+  "section": "Pre-Chorus: Female",
+  "text": "ಮಾತಿಗಿಂತ ಮುಂಚೆಯೇ",
+  "start": 45.78,
+  "end": 48.5,
+  "score": 0.87
+ },
+ {
+  "section": "Pre-Chorus: Female",
+  "text": "ಮನಸು ಎಲ್ಲ ಹೇಳಿತು",
+  "start": 48.5,
+  "end": 51.38,
+  "score": 0.97
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಕಣ್ಣಲ್ಲೇ ಒಂದು ಕವಿತೆ",
+  "start": 51.38,
+  "end": 54.6,
+  "score": 0.88
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಬರೆದೆ ನೀನು ಸುಮ್ಮನೆ",
+  "start": 54.6,
+  "end": 57.04,
+  "score": 0.94
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಓದುತ್ತಾ ಓದುತ್ತಾ ನಾನು",
+  "start": 57.04,
+  "end": 61.3,
+  "score": 1.0
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಕಳೆದುಹೋದೆ ನಿನ್ನಲೇ",
+  "start": 62.86,
+  "end": 65.88,
+  "score": 0.79
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಈ ಜನ್ಮ ಸಾಲದು ಒಲವೇ",
+  "start": 65.88,
+  "end": 68.94,
+  "score": 0.79
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ನಿನ್ನ ಪ್ರೀತಿ ಓದಲು",
+  "start": 68.94,
+  "end": 72.62,
+  "score": 0.75
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ಸಂಜೆಯ ಕೆಂಪು ಬಾನಲ್ಲಿ",
+  "start": 98.5,
+  "end": 101.3,
+  "score": 1.0
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ನಿನ್ನ ನಗುವ ಕಂಡೆ ನಾನು",
+  "start": 101.3,
+  "end": 107.14,
+  "score": 0.84
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ಕಾಯುವ ಪ್ರತಿ ಕ್ಷಣದಲ್ಲೂ",
+  "start": 110.12,
+  "end": 112.92,
+  "score": 0.95
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ಜೊತೆಯಾಗಿ ನಿಂತೆ ನೀನು",
+  "start": 112.92,
+  "end": 118.58,
+  "score": 0.76
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ದೂರವಿದ್ದರೂ ಹತ್ತಿರ",
+  "start": 120.46,
+  "end": 122.84,
+  "score": 0.94
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ಉಸಿರಿನಷ್ಟು ಹತ್ತಿರ",
+  "start": 122.84,
+  "end": 125.74,
+  "score": 0.94
+ },
+ {
+  "section": "Pre-Chorus: Male",
+  "text": "ಮಾತಿಗಿಂತ ಮುಂಚೆಯೇ",
+  "start": 125.74,
+  "end": 128.66,
+  "score": 0.93
+ },
+ {
+  "section": "Pre-Chorus: Male",
+  "text": "ಮನಸು ಎಲ್ಲ ಹೇಳಿತು",
+  "start": 128.66,
+  "end": 131.82,
+  "score": 0.97
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಕಣ್ಣಲ್ಲೇ ಒಂದು ಕವಿತೆ",
+  "start": 131.82,
+  "end": 135.04,
+  "score": 0.88
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಬರೆದೆ ನೀನು ಸುಮ್ಮನೆ",
+  "start": 135.04,
+  "end": 137.54,
+  "score": 0.84
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಓದುತ್ತಾ ಓದುತ್ತಾ ನಾನು",
+  "start": 137.54,
+  "end": 141.58,
+  "score": 1.0
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಕಳೆದುಹೋದೆ ನಿನ್ನಲೇ",
+  "start": 143.38,
+  "end": 146.28,
+  "score": 0.81
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಈ ಜನ್ಮ ಸಾಲದು ಒಲವೇ",
+  "start": 146.28,
+  "end": 148.86,
+  "score": 0.75
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ನಿನ್ನ ಪ್ರೀತಿ ಓದಲು",
+  "start": 149.42,
+  "end": 153.04,
+  "score": 0.84
+ },
+ {
+  "section": "Bridge: Male and Female",
+  "text": "ನೂರು ಜನ್ಮ ಬಂದರೂ",
+  "start": 166.28,
+  "end": 169.18,
+  "score": 0.86
+ },
+ {
+  "section": "Bridge: Male and Female",
+  "text": "ನಿನ್ನನೇ ಹುಡುಕುವೆ",
+  "start": 169.18,
+  "end": 171.36,
+  "score": 0.8
+ },
+ {
+  "section": "Bridge: Male and Female",
+  "text": "ಪ್ರತಿ ಜನ್ಮದಲ್ಲೂ ನಾನು",
+  "start": 171.36,
+  "end": 174.5,
+  "score": 0.94
+ },
+ {
+  "section": "Bridge: Male and Female",
+  "text": "ನಿನಗೇ ಸೋಲುವೆ",
+  "start": 174.5,
+  "end": 177.76,
+  "score": 0.82
+ },
+ {
+  "section": "Final Chorus: Male and Female",
+  "text": "ಕಣ್ಣಲ್ಲೇ ಒಂದು ಕವಿತೆ",
+  "start": 177.76,
+  "end": 181.04,
+  "score": 1.0
+ },
+ {
+  "section": "Final Chorus: Male and Female",
+  "text": "ಬರೆದೆ ನೀನು ಸುಮ್ಮನೆ",
+  "start": 181.04,
+  "end": 183.46,
+  "score": 0.84
+ },
+ {
+  "section": "Final Chorus: Male and Female",
+  "text": "ಓದುತ್ತಾ ಓದುತ್ತಾ ನಾನು",
+  "start": 183.46,
+  "end": 187.7,
+  "score": 0.84
+ },
+ {
+  "section": "Final Chorus: Male and Female",
+  "text": "ಕಳೆದುಹೋದೆ ನಿನ್ನಲೇ",
+  "start": 189.72,
+  "end": 192.06,
+  "score": 0.88
+ },
+ {
+  "section": "Final Chorus: Male and Female",
+  "text": "ಈ ಜನ್ಮ ಸಾಲದು ಒಲವೇ",
+  "start": 192.06,
+  "end": 195.38,
+  "score": 0.79
+ },
+ {
+  "section": "Final Chorus: Male and Female",
+  "text": "ನಿನ್ನ ಪ್ರೀತಿ ಓದಲು",
+  "start": 195.38,
+  "end": 199.02,
+  "score": 0.84
+ }
+]

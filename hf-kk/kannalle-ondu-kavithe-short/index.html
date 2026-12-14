@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/kkrt.js"></script>
+<style>
+@font-face { font-family: "Noto Serif Kannada"; src: url("assets/fonts/NotoSerifKannada.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Caveat"; src: url("assets/fonts/Caveat-700-latin.woff2"); font-weight: 700; }
+@font-face { font-family: "Noto Serif Kannada"; src: url("assets/fonts/NotoSerifKannada.ttf"); font-weight: 100 900; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:#000; }
+#root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#000; }
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:translate(-1486.7px,0) scale(1.7778)}
+.photo, .photo .pin { position:absolute; inset:0; overflow:hidden; }
+.photo img { position:absolute; inset:0; width:1920px; height:1080px; object-fit:cover; }
+#shade { position:absolute; inset:0; z-index:30; background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 25%,rgba(0,0,0,0) 45%,rgba(0,0,0,.45) 75%,rgba(0,0,0,.55)); }
+.partwrap { position:absolute; inset:0; z-index:31; } .particles { position:absolute; inset:0; width:1920px; height:1080px; }
+.doodle { position:absolute; inset:0; width:1920px; height:1080px; z-index:40; overflow:visible; }
+.doodle .d { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.ly { position:absolute; white-space:nowrap; z-index:60; font-family:"Noto Serif Kannada", sans-serif; }
+.ly .in { display:inline-block; } .ly .w { display:inline-block; margin-right:.26em; } .ly .w:last-child { margin-right:0; }
+.side-left { left:140px; } .side-right { right:120px; text-align:right; } .side-center { left:0; width:1080px; text-align:center; }
+#mark { position:absolute; bottom:38px; left:0; width:1080px; text-align:center; color:rgba(255,250,240,.72); font:600 20px/1 Georgia,serif; letter-spacing:.5em; z-index:80; text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.55); }
+#vtitle { position:absolute; top:150px; left:0; width:1080px; text-align:center; z-index:80; }
+#vtitle .vt { font-family:"Noto Serif Kannada"; font-weight:700; font-size:64px; color:#fff; text-shadow:0 3px 18px rgba(0,0,0,.6); }
+#vtitle .vs { margin-top:14px; font:600 20px/1 Georgia,serif; letter-spacing:.5em; color:rgba(255,255,255,.8); }
+#endwrap { position:absolute; inset:0; z-index:100; pointer-events:none; } #endfade { position:absolute; inset:0; background:#000; opacity:0; }
+.card { position:absolute; inset:0; z-index:85; } .cwrap { position:absolute; inset:0; }
+.ctext { position:absolute; left:0; width:1080px; top:840px; text-align:center; }
+.ctitle { display:inline-block; } .csub { margin-top:22px; }
+.card-weave .half { position:absolute; top:0; width:542px; height:1920px;
+  background:
+   repeating-linear-gradient(90deg, rgba(122,20,36,.0) 0 22px, rgba(255,197,49,.22) 22px 24px),
+   repeating-linear-gradient(0deg, rgba(122,20,36,.0) 0 22px, rgba(255,197,49,.22) 22px 24px),
+   linear-gradient(#b3192e,#a3142a); }
+.card-weave .hl { left:0; box-shadow: inset -28px 0 0 #5c0d1a, inset -34px 0 0 #ffc531, inset -60px 0 0 #7a1424, inset -64px 0 0 #ffc531; }
+.card-weave .hr { right:0; box-shadow: inset 28px 0 0 #5c0d1a, inset 34px 0 0 #ffc531, inset 60px 0 0 #7a1424, inset 64px 0 0 #ffc531; }
+.card-weave .ctext { z-index:2; }
+.card-paper .paper { position:absolute; left:20px; top:630px; width:1040px; height:600px; border-radius:6px;
+  background: linear-gradient(90deg, rgba(0,0,0,0) 110px, rgba(220,80,90,.45) 110px 113px, rgba(0,0,0,0) 113px),
+   repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 47px, rgba(70,110,170,.28) 47px 49px), #fbf6ea;
+  box-shadow: 0 30px 80px rgba(0,0,0,.45); transform: rotate(-1.5deg); }
+#band { position:absolute; left:0; bottom:0; width:1080px; height:64px; z-index:55;
+  background: repeating-linear-gradient(90deg, #ffc531 0 14px, #7a1424 14px 28px) top / 100% 10px no-repeat, linear-gradient(180deg, #7a1424 10px, #5c0d1a 64px); }
+#band::after { content:""; position:absolute; left:0; right:0; top:18px; height:22px;
+  background: repeating-linear-gradient(90deg, transparent 0 8px, #ffc531 8px 10px, transparent 10px 18px), linear-gradient(180deg, transparent 9px, #ffc531 9px 13px, transparent 13px); opacity:.9; }
+#bandglow { position:absolute; inset:-6px 0 0 0; background:linear-gradient(180deg, rgba(255,214,90,.9), rgba(255,197,49,0)); opacity:0; mix-blend-mode:screen; }
+.ly .in{color:#fffaf0;text-shadow:0 2px 20px rgba(10,14,20,.55)} .r1 .in{font-size:88px;font-weight:600} .r2 .in{font-size:68px;font-weight:400;color:#ffe9a8} .her .in{color:#ffe0ea} .her.r2 .in{color:#ffc2d1} .chorus.r1 .in{font-size:92px} .ctitle{font-family:'Noto Serif Kannada';font-weight:600;font-size:96px;color:#24345a} .csub{font:600 20px/1 Georgia,serif;letter-spacing:.5em;color:#5a6a8a}
+
+#vtitle{top:auto;bottom:110px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="28" data-width="1080" data-height="1920">
+<audio id="song" class="clip" src="assets/song.mp3" data-start="0" data-duration="28" data-track-index="0" data-volume="1" data-media-start="45"></audio>
+<div id="stage">
+<div id="ph1" class="clip photo" data-start="0" data-duration="28" data-track-index="2" data-z0="1.05" data-z1="1.0" data-fadein="0" style="z-index:2"><div class="pin"><img src="assets/img/hero.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph2" class="clip photo" data-start="26.9" data-duration="1.1" data-track-index="3" data-z0="1.0" data-z1="1.05" data-fadein="1.1" style="z-index:3"><div class="pin"><img src="assets/img/kn_cafe.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="shade" class="clip" data-start="0" data-duration="28" data-track-index="5"></div>
+<div id="partwrap0" class="clip partwrap" data-start="0" data-duration="28" data-track-index="6"><svg id="particles0" class="particles" viewBox="0 0 1920 1080" data-kind="rain" data-n="70" data-on="0:6.4"></svg></div>
+<div id="partwrap1" class="clip partwrap" data-start="0" data-duration="28" data-track-index="7"><svg id="particles1" class="particles" viewBox="0 0 1920 1080" data-kind="petals" data-n="26" data-on="6.4:28"></svg></div>
+<svg id="dd3" class="clip doodle" data-start="0" data-duration="0.6" data-track-index="20" data-fstagger="0.04" data-fat="0.1" data-ox="600" data-oy="760" viewBox="0 0 1920 1080"><g class="fade"><g transform="translate(600 760) scale(1)"><g class="anim"><g class="pulse"><g class="boil"><ellipse class="f" cx="0" cy="-14.0" rx="8.0" ry="14.0" transform="rotate(0 0 0)" style="fill:#ffd23f"/><ellipse class="f" cx="0" cy="-14.0" rx="8.0" ry="14.0" transform="rotate(72 0 0)" style="fill:#ffd23f"/><ellipse class="f" cx="0" cy="-14.0" rx="8.0" ry="14.0" transform="rotate(144 0 0)" style="fill:#ffd23f"/><ellipse class="f" cx="0" cy="-14.0" rx="8.0" ry="14.0" transform="rotate(216 0 0)" style="fill:#ffd23f"/><ellipse class="f" cx="0" cy="-14.0" rx="8.0" ry="14.0" transform="rotate(288 0 0)" style="fill:#ffd23f"/><circle class="f" cx="0" cy="0" r="6" style="fill:#ff9f1c"/><ellipse class="f" cx="110" cy="47.4" rx="7.2" ry="12.6" transform="rotate(0 110 60)" style="fill:#ffb3c1"/><ellipse class="f" cx="110" cy="47.4" rx="7.2" ry="12.6" transform="rotate(72 110 60)" style="fill:#ffb3c1"/><ellipse class="f" cx="110" cy="47.4" rx="7.2" ry="12.6" transform="rotate(144 110 60)" style="fill:#ffb3c1"/><ellipse class="f" cx="110" cy="47.4" rx="7.2" ry="12.6" transform="rotate(216 110 60)" style="fill:#ffb3c1"/><ellipse class="f" cx="110" cy="47.4" rx="7.2" ry="12.6" transform="rotate(288 110 60)" style="fill:#ffb3c1"/><circle class="f" cx="110" cy="60" r="5" style="fill:#ff9f1c"/><ellipse class="f" cx="230" cy="114.6" rx="8.8" ry="15.4" transform="rotate(0 230 130)" style="fill:#fffaf0"/><ellipse class="f" cx="230" cy="114.6" rx="8.8" ry="15.4" transform="rotate(72 230 130)" style="fill:#fffaf0"/><ellipse class="f" cx="230" cy="114.6" rx="8.8" ry="15.4" transform="rotate(144 230 130)" style="fill:#fffaf0"/><ellipse class="f" cx="230" cy="114.6" rx="8.8" ry="15.4" transform="rotate(216 230 130)" style="fill:#fffaf0"/><ellipse class="f" cx="230" cy="114.6" rx="8.8" ry="15.4" transform="rotate(288 230 130)" style="fill:#fffaf0"/><circle class="f" cx="230" cy="130" r="7" style="fill:#ff9f1c"/><ellipse class="f" cx="-120" cy="-51.2" rx="6.4" ry="11.2" transform="rotate(0 -120 -40)" style="fill:#ffd23f"/><ellipse class="f" cx="-120" cy="-51.2" rx="6.4" ry="11.2" transform="rotate(72 -120 -40)" style="fill:#ffd23f"/><ellipse class="f" cx="-120" cy="-51.2" rx="6.4" ry="11.2" transform="rotate(144 -120 -40)" style="fill:#ffd23f"/><ellipse class="f" cx="-120" cy="-51.2" rx="6.4" ry="11.2" transform="rotate(216 -120 -40)" style="fill:#ffd23f"/><ellipse class="f" cx="-120" cy="-51.2" rx="6.4" ry="11.2" transform="rotate(288 -120 -40)" style="fill:#ffd23f"/><circle class="f" cx="-120" cy="-40" r="5" style="fill:#ff9f1c"/><ellipse class="f" cx="340" cy="176.0" rx="8.0" ry="14.0" transform="rotate(0 340 190)" style="fill:#ffb3c1"/><ellipse class="f" cx="340" cy="176.0" rx="8.0" ry="14.0" transform="rotate(72 340 190)" style="fill:#ffb3c1"/><ellipse class="f" cx="340" cy="176.0" rx="8.0" ry="14.0" transform="rotate(144 340 190)" style="fill:#ffb3c1"/><ellipse class="f" cx="340" cy="176.0" rx="8.0" ry="14.0" transform="rotate(216 340 190)" style="fill:#ffb3c1"/><ellipse class="f" cx="340" cy="176.0" rx="8.0" ry="14.0" transform="rotate(288 340 190)" style="fill:#ffb3c1"/><circle class="f" cx="340" cy="190" r="6" style="fill:#ff9f1c"/></g></g></g></g></g></svg>
+<svg id="dd4" class="clip doodle" data-start="0.8" data-duration="5.5" data-track-index="20" data-draw="0.6" data-stagger="0.45" data-anim="drift" data-dx="0" data-dy="-150" data-ox="1340" data-oy="430" viewBox="0 0 1920 1080"><g class="fade"><g transform="translate(1340 430) scale(0.7)"><g class="anim"><g class="pulse"><g class="boil"><path class="d" d="M 0 15.399999999999999 C -7.0 2.8, -28.0 2.8, -28.0 -12.6 C -28.0 -26.599999999999998, -8.399999999999999 -29.4, 0 -15.399999999999999 C 8.399999999999999 -29.4, 28.0 -26.599999999999998, 28.0 -12.6 C 28.0 2.8, 7.0 2.8, 0 15.399999999999999 Z" style="stroke:#ff5a6e;stroke-width:5"/><path class="d" d="M 60 -49.0 C 55.0 -58.0, 40.0 -58.0, 40.0 -69.0 C 40.0 -79.0, 54.0 -81.0, 60 -71.0 C 66.0 -81.0, 80.0 -79.0, 80.0 -69.0 C 80.0 -58.0, 65.0 -58.0, 60 -49.0 Z" style="stroke:#ff5a6e;stroke-width:5"/><path class="d" d="M -50 -81.2 C -54.0 -88.4, -66.0 -88.4, -66.0 -97.2 C -66.0 -105.2, -54.8 -106.8, -50 -98.8 C -45.2 -106.8, -34.0 -105.2, -34.0 -97.2 C -34.0 -88.4, -46.0 -88.4, -50 -81.2 Z" style="stroke:#ff5a6e;stroke-width:5"/></g></g></g></g></g></svg>
+<svg id="dd5" class="clip doodle" data-start="9.9" data-duration="17.9" data-track-index="20" data-draw="1.2" data-stagger="0.9" data-ox="880" data-oy="868" viewBox="0 0 1920 1080"><g class="fade"><g transform="translate(880 868) scale(1)"><g class="anim"><g class="pulse"><g class="boil"><path class="d" d="M 0 0 C 126.9 -12, 253.8 12, 385.4 -4 S 451.2 -16, 470 0" style="stroke:#ffe9a8;stroke-width:5"/><path class="d" d="M 470 0 c 20 20 50 -10 30 -24 c -14 -10 -30 10 -14 22" style="stroke:#ffe9a8;stroke-width:4"/></g></g></g></g></g></svg>
+<svg id="dd6" class="clip doodle" data-start="17.9" data-duration="9.9" data-track-index="21" data-draw="0.6" data-stagger="0.45" data-anim="drift" data-dx="0" data-dy="-150" data-ox="1340" data-oy="430" viewBox="0 0 1920 1080"><g class="fade"><g transform="translate(1340 430) scale(0.6)"><g class="anim"><g class="pulse"><g class="boil"><path class="d" d="M 0 15.399999999999999 C -7.0 2.8, -28.0 2.8, -28.0 -12.6 C -28.0 -26.599999999999998, -8.399999999999999 -29.4, 0 -15.399999999999999 C 8.399999999999999 -29.4, 28.0 -26.599999999999998, 28.0 -12.6 C 28.0 2.8, 7.0 2.8, 0 15.399999999999999 Z" style="stroke:#ff8fa8;stroke-width:5"/><path class="d" d="M 60 -49.0 C 55.0 -58.0, 40.0 -58.0, 40.0 -69.0 C 40.0 -79.0, 54.0 -81.0, 60 -71.0 C 66.0 -81.0, 80.0 -79.0, 80.0 -69.0 C 80.0 -58.0, 65.0 -58.0, 60 -49.0 Z" style="stroke:#ff8fa8;stroke-width:5"/><path class="d" d="M -50 -81.2 C -54.0 -88.4, -66.0 -88.4, -66.0 -97.2 C -66.0 -105.2, -54.8 -106.8, -50 -98.8 C -45.2 -106.8, -34.0 -105.2, -34.0 -97.2 C -34.0 -88.4, -46.0 -88.4, -50 -81.2 Z" style="stroke:#ff8fa8;stroke-width:5"/></g></g></g></g></g></svg>
+<svg id="dd7" class="clip doodle" data-start="20.9" data-duration="6.9" data-track-index="22" data-anim="drift" data-dx="30" data-dy="-140" data-draw="0.6" data-stagger="0.3" data-ox="1380" data-oy="200" viewBox="0 0 1920 1080"><g class="fade"><g transform="translate(1380 200) scale(0.7)"><g class="anim"><g class="pulse"><g class="boil"><ellipse class="f" cx="0" cy="0" rx="13" ry="10" transform="rotate(-20 0 0)" style="fill:#fffaf0"/><path class="d" d="M 12 -2 L 12 -62 Q 30 -52 34 -36" style="stroke:#fffaf0;stroke-width:4"/><ellipse class="f" cx="70" cy="-50" rx="13" ry="10" transform="rotate(-20 70 -50)" style="fill:#fffaf0"/><path class="d" d="M 82 -52 L 82 -112 Q 100 -102 104 -86" style="stroke:#fffaf0;stroke-width:4"/></g></g></g></g></g></svg>
+</div>
+<div id="ly2_0" class="clip ly side-center r1 him" data-start="0" data-duration="0.26" data-track-index="60" data-mode="ink" data-span="2.31" data-maxw="960" data-pop="" style="top:1290px"><div class="in"><span class="w">ನೀನು</span><span class="w">ನಡೆದ</span><span class="w">ದಾರಿಯಲಿ</span></div></div>
+<div id="ly2_1" class="clip ly side-center r2 him" data-start="0" data-duration="0.26" data-track-index="61" data-mode="ink" data-span="2.4" data-maxw="960" data-pop="" style="top:1406px"><div class="in"><span class="w">ಹೂವಾಗಿ</span><span class="w">ಅರಳಿದೆ</span><span class="w">ನೆರಳು</span></div></div>
+<div id="ly3_0" class="clip ly side-center r1 her" data-start="0.63" data-duration="5.55" data-track-index="60" data-mode="ink" data-span="2.04" data-maxw="960" data-pop="" style="top:1290px"><div class="in"><span class="w">ಮಾತಿಗಿಂತ</span><span class="w">ಮುಂಚೆಯೇ</span></div></div>
+<div id="ly3_1" class="clip ly side-center r2 her" data-start="3.35" data-duration="2.83" data-track-index="61" data-mode="ink" data-span="2.16" data-maxw="960" data-pop="" style="top:1406px"><div class="in"><span class="w">ಮನಸು</span><span class="w">ಎಲ್ಲ</span><span class="w">ಹೇಳಿತು</span></div></div>
+<div id="ly4_0" class="clip ly side-center r1 chorus" data-start="6.23" data-duration="5.61" data-track-index="60" data-mode="ink" data-span="2.4" data-maxw="960" data-pop="" style="top:1290px"><div class="in"><span class="w">ಕಣ್ಣಲ್ಲೇ</span><span class="w">ಒಂದು</span><span class="w">ಕವಿತೆ</span></div></div>
+<div id="ly4_1" class="clip ly side-center r2 chorus" data-start="9.45" data-duration="2.39" data-track-index="61" data-mode="ink" data-span="1.83" data-maxw="960" data-pop="" style="top:1406px"><div class="in"><span class="w">ಬರೆದೆ</span><span class="w">ನೀನು</span><span class="w">ಸುಮ್ಮನೆ</span></div></div>
+<div id="ly5_0" class="clip ly side-center r1 chorus" data-start="11.89" data-duration="8.79" data-track-index="60" data-mode="ink" data-span="2.4" data-maxw="960" data-pop="0:12.04,1:12.94" style="top:1290px"><div class="in"><span class="w">ಓದುತ್ತಾ</span><span class="w">ಓದುತ್ತಾ</span><span class="w">ನಾನು</span></div></div>
+<div id="ly5_1" class="clip ly side-center r2 chorus" data-start="17.71" data-duration="2.97" data-track-index="61" data-mode="ink" data-span="2.265" data-maxw="960" data-pop="" style="top:1406px"><div class="in"><span class="w">ಕಳೆದುಹೋದೆ</span><span class="w">ನಿನ್ನಲೇ</span></div></div>
+<div id="ly6_0" class="clip ly side-center r1 chorus" data-start="20.73" data-duration="7.27" data-track-index="60" data-mode="ink" data-span="2.295" data-maxw="960" data-pop="" style="top:1290px"><div class="in"><span class="w">ಈ</span><span class="w">ಜನ್ಮ</span><span class="w">ಸಾಲದು</span><span class="w">ಒಲವೇ</span></div></div>
+<div id="ly6_1" class="clip ly side-center r2 chorus" data-start="23.79" data-duration="4.21" data-track-index="61" data-mode="ink" data-span="2.4" data-maxw="960" data-pop="" style="top:1406px"><div class="in"><span class="w">ನಿನ್ನ</span><span class="w">ಪ್ರೀತಿ</span><span class="w">ಓದಲು</span></div></div>
+<div id="vtitle" class="clip" data-start="0" data-duration="28" data-track-index="97"><div class="vt">ಕಣ್ಣಲ್ಲೇ ಒಂದು ಕವಿತೆ</div><div class="vs">KANNADA KLUB</div></div>
+
+<div id="endwrap" class="clip" data-start="0" data-duration="28" data-track-index="99"><div id="endfade" data-fat="26.8" data-fd="1.2"></div></div>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  kkBuild(tl);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+[
+ {
+  "slug": "premada",
+  "file": "Premada Oorali Lofi",
+  "titleKn": "ಪ್ರೇಮದ ಊರಲಿ",
+  "titleEn": "Premada Oorali",
+  "fx": "motes",
+  "brandLine": "LOFI · MISTY VILLAGE",
+  "date": "Dec 15",
+  "durationSec": 212.76,
+  "pick": "cv8_premada_s676",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "cassette",
+  "accent": "#d9a441",
+  "thumb": {
+   "titleKn": "ಪ್ರೇಮದ\nಊರಲಿ",
+   "titleSize": 200,
+   "kickerTop": 552
+  },
+  "short": {
+   "audioStart": 32.5,
+   "focusX": 1100,
+   "seconds": 45.25
+  }
+ },
+ {
+  "slug": "jeevahoova",
+  "file": "Jeeva Hoovagide Lofi",
+  "titleKn": "ಜೀವ ಹೂವಾಗಿದೆ",
+  "titleEn": "Jeeva Hoovagide",
+  "fx": "motes",
+  "brandLine": "LOFI · MYSURU DUSK",
+  "date": "Dec 16",
+  "durationSec": 188.0,
+  "pick": "cv4_jeevahoova_s404",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "vinyl",
+  "accent": "#8e2a3a",
+  "thumb": {
+   "titleKn": "ಜೀವ\nಹೂವಾಗಿದೆ",
+   "titleSize": 190,
+   "kickerTop": 529
+  },
+  "short": {
+   "audioStart": 24.75,
+   "focusX": 1340,
+   "seconds": 54.0
+  }
+ },
+ {
+  "slug": "hoovina",
+  "file": "Hoovina Baana Lofi",
+  "titleKn": "ಹೂವಿನ ಬಾಣ",
+  "titleEn": "Hoovina Baana",
+  "fx": "motes",
+  "brandLine": "LOFI · GOLDEN FIELDS",
+  "date": "Dec 17",
+  "durationSec": 213.6,
+  "pick": "cv4_hoovina_s404",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "polaroid",
+  "accent": "#d9661f",
+  "thumb": {
+   "titleKn": "ಹೂವಿನ\nಬಾಣ",
+   "titleSize": 200,
+   "kickerTop": 552
+  },
+  "short": {
+   "audioStart": 87.25,
+   "focusX": 1120,
+   "seconds": 48.75
+  }
+ },
+ {
+  "slug": "usire",
+  "file": "Usire Usire Lofi",
+  "titleKn": "ಉಸಿರೇ ಉಸಿರೇ",
+  "titleEn": "Usire Usire",
+  "fx": "rain",
+  "brandLine": "LOFI · RAINY NIGHT",
+  "date": "Dec 18",
+  "durationSec": 207.96,
+  "pick": "cv3_usire_s222",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "glass",
+  "accent": "#9fc3ff",
+  "thumb": {
+   "titleKn": "ಉಸಿರೇ\nಉಸಿರೇ",
+   "titleSize": 200,
+   "kickerTop": 552
+  },
+  "short": {
+   "audioStart": 74.75,
+   "focusX": 1000,
+   "seconds": 46.75
+  }
+ },
+ {
+  "slug": "neene",
+  "file": "Neene Neenene Lofi",
+  "titleKn": "ನೀನೇ ನೀನೇನೆ",
+  "titleEn": "Neene Neenene",
+  "fx": "rain",
+  "brandLine": "LOFI · CAFE RAIN",
+  "date": "Dec 19",
+  "durationSec": 203.16,
+  "pick": "cv2_neene_s101",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "ipod",
+  "accent": "#e58aa0",
+  "thumb": {
+   "titleKn": "ನೀನೇ\nನೀನೇನೆ",
+   "titleSize": 200,
+   "kickerTop": 552
+  },
+  "short": {
+   "audioStart": 25.25,
+   "focusX": 1150,
+   "seconds": 48.0
+  }
+ },
+ {
+  "slug": "naane",
+  "file": "Naane Neenanthe Lofi",
+  "titleKn": "ನಾನೇ ನೀನಂತೆ",
+  "titleEn": "Naane Neenanthe",
+  "fx": "motes",
+  "brandLine": "LOFI · COORG MIST",
+  "date": "Dec 20",
+  "durationSec": 254.56,
+  "pick": "cv5_naane_s111",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "minimal",
+  "accent": "#ffffff",
+  "thumb": {
+   "titleKn": "ನಾನೇ\nನೀನಂತೆ",
+   "titleSize": 200,
+   "kickerTop": 552
+  },
+  "short": {
+   "audioStart": 58.75,
+   "focusX": 1200,
+   "seconds": 60.0
+  }
+ },
+ {
+  "slug": "taare",
+  "file": "Taare Bindigeya Lofi",
+  "titleKn": "ತಾರೆ ಬಿಂದಿಗೆಯ",
+  "titleEn": "Taare Bindigeya",
+  "fx": "motes",
+  "brandLine": "LOFI · HAMPI SUNSET",
+  "date": "Dec 21",
+  "durationSec": 223.6,
+  "pick": "cv4_taare_s404",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "film",
+  "accent": "#f0a040",
+  "thumb": {
+   "titleKn": "ತಾರೆ\nಬಿಂದಿಗೆಯ",
+   "titleSize": 190,
+   "kickerTop": 529,
+   "fg": "kkcv/none_fg.png"
+  },
+  "short": {
+   "audioStart": 132.5,
+   "focusX": 1260,
+   "seconds": 50.0
+  }
+ },
+ {
+  "slug": "aakasha",
+  "file": "Aakaasha Deepavu Lofi",
+  "titleKn": "ಆಕಾಶ ದೀಪವು",
+  "titleEn": "Aakaasha Deepavu",
+  "fx": "motes",
+  "brandLine": "LOFI · DEEPAVALI NIGHT",
+  "date": "Dec 22",
+  "durationSec": 202.32,
+  "pick": "cv4_aakasha_s404",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "widget",
+  "accent": "#ffb347",
+  "thumb": {
+   "titleKn": "ಆಕಾಶ\nದೀಪವು",
+   "titleSize": 190,
+   "kickerTop": 529,
+   "fg": "kkcv/none_fg.png"
+  },
+  "short": {
+   "audioStart": 72.0,
+   "focusX": 1200,
+   "seconds": 55.0
+  }
+ },
+ {
+  "slug": "radha",
+  "file": "Radha Lofi",
+  "titleKn": "ರಾಧಾ",
+  "titleEn": "Radha",
+  "fx": "motes",
+  "brandLine": "LOFI · TEMPLE STREET",
+  "date": "Dec 23",
+  "durationSec": 218.24,
+  "pick": "cv8_radha_s676",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "notebook",
+  "accent": "#1d5f8a",
+  "thumb": {
+   "titleKn": "ರಾಧಾ",
+   "titleSize": 230,
+   "kickerTop": 356
+  },
+  "short": {
+   "audioStart": 138.75,
+   "focusX": 1150,
+   "seconds": 50.0
+  }
+ },
+ {
+  "slug": "swathi",
+  "file": "Swathi Lofi",
+  "titleKn": "ಸ್ವಾತಿ",
+  "titleEn": "Swathi",
+  "fx": "rain",
+  "brandLine": "LOFI · MONSOON",
+  "date": "Dec 24",
+  "durationSec": 211.56,
+  "pick": "cv4_swathi_s404",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "cassette",
+  "accent": "#3f9a96",
+  "thumb": {
+   "titleKn": "ಸ್ವಾತಿ",
+   "titleSize": 230,
+   "kickerTop": 356
+  },
+  "short": {
+   "audioStart": 46.0,
+   "focusX": 1400,
+   "seconds": 46.25
+  }
+ },
+ {
+  "slug": "jotheyali",
+  "file": "Jotheyali Lofi",
+  "titleKn": "ಜೊತೆಯಲಿ",
+  "titleEn": "Jotheyali",
+  "fx": "motes",
+  "brandLine": "LOFI · TRAIN WINDOW",
+  "date": "Dec 25",
+  "durationSec": 222.4,
+  "pick": "cv4_jotheyali_s404",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "ticket",
+  "accent": "#b5462a",
+  "thumb": {
+   "titleKn": "ಜೊತೆಯಲಿ",
+   "titleSize": 210,
+   "kickerTop": 333
+  },
+  "short": {
+   "audioStart": 130.5,
+   "focusX": 1140,
+   "seconds": 55.5
+  }
+ },
+ {
+  "slug": "obbanti",
+  "file": "Obbantiyaade Naa Lofi",
+  "titleKn": "ಒಬ್ಬಂಟಿಯಾದೆ ನಾ",
+  "titleEn": "Obbantiyaade Naa",
+  "fx": "none",
+  "brandLine": "LOFI · ALONE BY THE SEA",
+  "date": "Dec 26",
+  "durationSec": 222.0,
+  "pick": "cv6_obbanti_s444",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "nowbar",
+  "accent": "#7fb6d6",
+  "thumb": {
+   "titleKn": "ಒಬ್ಬಂಟಿಯಾದೆ\nನಾ",
+   "titleSize": 120,
+   "kickerTop": 368,
+   "fg": "kkcv/none_fg.png"
+  },
+  "short": {
+   "audioStart": 118.5,
+   "focusX": 1010,
+   "seconds": 50.0
+  }
+ },
+ {
+  "slug": "nannajeeva",
+  "file": "Nanna Jeeva Lofi",
+  "titleKn": "ನನ್ನ ಜೀವ",
+  "titleEn": "Nanna Jeeva",
+  "fx": "motes",
+  "brandLine": "LOFI · ABOVE THE CLOUDS",
+  "date": "Dec 27",
+  "durationSec": 220.8,
+  "pick": "cv4_nannajeeva_s404",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "glass",
+  "accent": "#ffd39a",
+  "thumb": {
+   "titleKn": "ನನ್ನ\nಜೀವ",
+   "titleSize": 210,
+   "kickerTop": 575,
+   "fg": "kkcv/none_fg.png"
+  },
+  "short": {
+   "audioStart": 141.0,
+   "focusX": 1200,
+   "seconds": 48.25
+  }
+ },
+ {
+  "slug": "classic",
+  "file": "Jeeva Hoovagide Classic Lofi",
+  "titleKn": "ಜೀವ ಹೂವಾಗಿದೆ",
+  "titleEn": "Jeeva Hoovagide (Classic)",
+  "fx": "motes",
+  "brandLine": "CLASSIC LOFI",
+  "date": "Dec 28",
+  "durationSec": 193.08,
+  "pick": "cv4_classic_s404",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "radio",
+  "accent": "#c9a35a",
+  "thumb": {
+   "titleKn": "ಜೀವ\nಹೂವಾಗಿದೆ",
+   "titleSize": 145,
+   "kickerTop": 440
+  },
+  "short": {
+   "audioStart": 109.25,
+   "focusX": 1200,
+   "seconds": 43.25
+  }
+ },
+ {
+  "slug": "roadtrip",
+  "file": "Kannada Roadtrip Mashup Lofi",
+  "titleKn": "ಕನ್ನಡ ರೋಡ್ ಟ್ರಿಪ್",
+  "titleEn": "Kannada Roadtrip Mashup",
+  "fx": "none",
+  "brandLine": "LOFI MASHUP · GHAT ROAD",
+  "date": "Dec 29",
+  "durationSec": 226.0,
+  "pick": "cv4_roadtrip_s404",
+  "glowPoints": [],
+  "origin": "65% 35%",
+  "skin": "nowbar",
+  "accent": "#ff9f43",
+  "thumb": {
+   "titleKn": "ಕನ್ನಡ\nರೋಡ್ ಟ್ರಿಪ್",
+   "titleSize": 180,
+   "kickerTop": 505
+  },
+  "short": {
+   "audioStart": 145.0,
+   "focusX": 1320,
+   "seconds": 47.0
+  }
+ }
+]

@@ -1,0 +1,305 @@
+[
+ {
+  "section": "Verse 1",
+  "text": "ಸಂತೆಗೆ ಹೋಗುವ ದಾರಿಯಲಿ",
+  "start": 26.58,
+  "end": 29.8,
+  "score": 1.0
+ },
+ {
+  "section": "Verse 1",
+  "text": "ನಿನ್ನ ಹೆಗಲೇ ನನ್ನ ಅಂಬಾರಿ",
+  "start": 29.8,
+  "end": 33.04,
+  "score": 0.9
+ },
+ {
+  "section": "Verse 1",
+  "text": "ಕಾಲು ನೋವಾದರೂ ಹೇಳದೆ",
+  "start": 33.04,
+  "end": 36.62,
+  "score": 0.88
+ },
+ {
+  "section": "Verse 1",
+  "text": "ನಡೆದೆ ನೀನು ಊರಿಂದ ಊರಿಗೆ",
+  "start": 36.62,
+  "end": 39.86,
+  "score": 0.86
+ },
+ {
+  "section": "Verse 1",
+  "text": "ಹರಿದ ಚಪ್ಪಲಿ ನಿನಗೇ ಇರಲಿ",
+  "start": 39.86,
+  "end": 43.08,
+  "score": 0.89
+ },
+ {
+  "section": "Verse 1",
+  "text": "ಹೊಸ ಬಟ್ಟೆ ನನಗೇ ತಂದೆ",
+  "start": 43.08,
+  "end": 46.46,
+  "score": 0.94
+ },
+ {
+  "section": "Verse 1",
+  "text": "ಜೇಬು ಖಾಲಿ ಇದ್ದ ದಿನವೂ",
+  "start": 46.46,
+  "end": 49.78,
+  "score": 0.94
+ },
+ {
+  "section": "Verse 1",
+  "text": "\"ಏನೂ ಬೇಡ್ವಾ ಮಗಾ?\" ಅಂದೆ",
+  "start": 49.78,
+  "end": 52.92,
+  "score": 0.6
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "ಮಾತಲಿ ಹೇಳದ ಪ್ರೀತಿ ನಿನ್ನದು",
+  "start": 53.46,
+  "end": 57.4,
+  "score": 0.9
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "ಮೌನದಲೇ ಎಲ್ಲ ಕೊಟ್ಟೆ ನೀನು",
+  "start": 57.4,
+  "end": 60.96,
+  "score": 0.85
+ },
+ {
+  "section": "Chorus",
+  "text": "ಅಪ್ಪಾ… ನಿನ್ನ ಹೆಗಲು",
+  "start": 60.96,
+  "end": 64.3,
+  "score": 0.87
+ },
+ {
+  "section": "Chorus",
+  "text": "ನನ್ನ ಮೊದಲ ಆಕಾಶ",
+  "start": 64.3,
+  "end": 67.24,
+  "score": 0.88
+ },
+ {
+  "section": "Chorus",
+  "text": "ಅಪ್ಪಾ… ನಿನ್ನ ಬೆವರು",
+  "start": 68.8,
+  "end": 70.94,
+  "score": 0.72
+ },
+ {
+  "section": "Chorus",
+  "text": "ನನ್ನ ಬದುಕಿನ ಬೆಳಕು",
+  "start": 70.94,
+  "end": 73.52,
+  "score": 0.93
+ },
+ {
+  "section": "Chorus",
+  "text": "ನೀನು ಬಿದ್ದರೂ ನಾನು ಬೀಳದಂತೆ",
+  "start": 73.52,
+  "end": 77.58,
+  "score": 0.78
+ },
+ {
+  "section": "Chorus",
+  "text": "ಹಿಡಿದೆ ನನ್ನ ಕೈಯನ್ನು",
+  "start": 77.58,
+  "end": 81.06,
+  "score": 0.94
+ },
+ {
+  "section": "Verse 2",
+  "text": "ಬಸ್ ನಿಲ್ದಾಣದಲಿ ನಿಂತು",
+  "start": 109.38,
+  "end": 111.68,
+  "score": 0.94
+ },
+ {
+  "section": "Verse 2",
+  "text": "ಕೈ ಬೀಸಿದೆ ನಾ ಹೊರಟಾಗ",
+  "start": 111.68,
+  "end": 115.18,
+  "score": 0.88
+ },
+ {
+  "section": "Verse 2",
+  "text": "ಕಣ್ಣೀರು ಕಾಣಬಾರದು ಅಂತ",
+  "start": 115.18,
+  "end": 118.42,
+  "score": 0.83
+ },
+ {
+  "section": "Verse 2",
+  "text": "ಮುಖ ತಿರುಗಿಸಿದೆ ಆಗ",
+  "start": 118.42,
+  "end": 121.68,
+  "score": 0.81
+ },
+ {
+  "section": "Verse 2",
+  "text": "ಮೊದಲ ಸಂಬಳ ಬಂದ ದಿನ",
+  "start": 121.68,
+  "end": 124.64,
+  "score": 0.93
+ },
+ {
+  "section": "Verse 2",
+  "text": "ನಿನಗೇನು ಕೊಡಲಿ ಹೇಳು",
+  "start": 124.64,
+  "end": 127.74,
+  "score": 0.94
+ },
+ {
+  "section": "Verse 2",
+  "text": "\"ನೀನು ಚೆನ್ನಾಗಿದ್ರೆ ಸಾಕು ಮಗಾ\"",
+  "start": 127.74,
+  "end": 131.44,
+  "score": 0.8
+ },
+ {
+  "section": "Verse 2",
+  "text": "ಅಂತೀಯ ಮತ್ತೆ ನೀನು",
+  "start": 131.44,
+  "end": 134.94,
+  "score": 0.86
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "ಮಾತಲಿ ಹೇಳದ ಪ್ರೀತಿ ನಿನ್ನದು",
+  "start": 134.94,
+  "end": 138.8,
+  "score": 0.95
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "ಮೌನದಲೇ ಎಲ್ಲ ಕೊಟ್ಟೆ ನೀನು",
+  "start": 138.8,
+  "end": 142.18,
+  "score": 0.9
+ },
+ {
+  "section": "Chorus",
+  "text": "ಅಪ್ಪಾ… ನಿನ್ನ ಹೆಗಲು",
+  "start": 142.18,
+  "end": 145.56,
+  "score": 0.87
+ },
+ {
+  "section": "Chorus",
+  "text": "ನನ್ನ ಮೊದಲ ಆಕಾಶ",
+  "start": 145.56,
+  "end": 148.62,
+  "score": 0.88
+ },
+ {
+  "section": "Chorus",
+  "text": "ಅಪ್ಪಾ… ನಿನ್ನ ಬೆವರು",
+  "start": 148.62,
+  "end": 152.36,
+  "score": 0.93
+ },
+ {
+  "section": "Chorus",
+  "text": "ನನ್ನ ಬದುಕಿನ ಬೆಳಕು",
+  "start": 152.36,
+  "end": 154.92,
+  "score": 1.0
+ },
+ {
+  "section": "Chorus",
+  "text": "ನೀನು ಬಿದ್ದರೂ ನಾನು ಬೀಳದಂತೆ",
+  "start": 154.92,
+  "end": 159.14,
+  "score": 0.79
+ },
+ {
+  "section": "Chorus",
+  "text": "ಹಿಡಿದೆ ನನ್ನ ಕೈಯನ್ನು",
+  "start": 159.14,
+  "end": 162.5,
+  "score": 1.0
+ },
+ {
+  "section": "Bridge",
+  "text": "ನಿನ್ನ ಕೂದಲು ಬೆಳ್ಳಿಯಾಗಿದೆ",
+  "start": 188.4,
+  "end": 192.7,
+  "score": 0.95
+ },
+ {
+  "section": "Bridge",
+  "text": "ನಿನ್ನ ನಡಿಗೆ ನಿಧಾನವಾಗಿದೆ",
+  "start": 192.7,
+  "end": 195.98,
+  "score": 1.0
+ },
+ {
+  "section": "Bridge",
+  "text": "ಈಗ ನನ್ನ ಸರದಿ ಅಪ್ಪಾ",
+  "start": 197.6,
+  "end": 199.0,
+  "score": 0.5
+ },
+ {
+  "section": "Bridge",
+  "text": "ನನ್ನ ಹೆಗಲು ನಿನಗಾಗಿದೆ",
+  "start": 199.0,
+  "end": 203.08,
+  "score": 0.86
+ },
+ {
+  "section": "Final Chorus",
+  "text": "ಅಪ್ಪಾ… ನಿನ್ನ ಹೆಗಲು",
+  "start": 203.08,
+  "end": 206.62,
+  "score": 0.87
+ },
+ {
+  "section": "Final Chorus",
+  "text": "ನನ್ನ ಮೊದಲ ಆಕಾಶ",
+  "start": 206.62,
+  "end": 209.66,
+  "score": 0.88
+ },
+ {
+  "section": "Final Chorus",
+  "text": "ಅಪ್ಪಾ… ನಿನ್ನ ಬೆವರು",
+  "start": 209.66,
+  "end": 213.54,
+  "score": 0.93
+ },
+ {
+  "section": "Final Chorus",
+  "text": "ನನ್ನ ಬದುಕಿನ ಬೆಳಕು",
+  "start": 213.54,
+  "end": 215.98,
+  "score": 0.93
+ },
+ {
+  "section": "Final Chorus",
+  "text": "ನೀನು ಬಿದ್ದರೂ ನಾನು ಬೀಳದಂತೆ",
+  "start": 215.98,
+  "end": 220.0,
+  "score": 0.86
+ },
+ {
+  "section": "Final Chorus",
+  "text": "ಹಿಡಿದೆ ನನ್ನ ಕೈಯನ್ನು",
+  "start": 220.0,
+  "end": 227.0,
+  "score": 1.0
+ },
+ {
+  "section": "Outro",
+  "text": "ಹಿಡಿದೆ ನನ್ನ ಕೈಯನ್ನು",
+  "start": 249.8,
+  "end": 253.5,
+  "score": 0.0,
+  "guessed": false,
+  "echo": true
+ }
+]

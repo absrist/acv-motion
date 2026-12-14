@@ -1,0 +1,2756 @@
+[hyperframes] check: the report is saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\appana-hegalu\.hyperframes\artifacts\checks\e8335417-c475-40d2-8f55-981ce1477ae7.json when the check ends, unless a warning says it could not be saved
+[hyperframes] check: starting Chrome
+[hyperframes] check: loading the page
+[hyperframes] check: waiting for the page to be ready
+[hyperframes] check: checking samples
+[hyperframes] check: samples 3/10
+[hyperframes] check: samples 6/10
+[hyperframes] check: samples 9/10
+[hyperframes] check: samples 10/10
+[hyperframes] check: running the overlap pass
+[hyperframes] check: craft 150/599
+[hyperframes] check: craft 300/599
+[hyperframes] check: craft 450/599
+[hyperframes] check: craft 599/599
+[hyperframes] check: overlap 6/21
+[hyperframes] check: overlap 12/21
+[hyperframes] check: overlap 18/21
+[hyperframes] check: overlap 21/21
+[hyperframes] check: checking samples
+[hyperframes] check: analyze 0/3
+[hyperframes] check: analyzing the samples
+[hyperframes] check: analyze 1/3
+[hyperframes] check: analyze 2/3
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 63,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 2 matching img entries with the same source/start/duration (src=\"assets/img/ap_side.jpg\", data-start=\"\", data-duration=\"\").",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 6 matching img entries with the same source/start/duration (src=\"assets/img/hero.jpg\", data-start=\"\", data-duration=\"\").",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 2 matching img entries with the same source/start/duration (src=\"assets/img/ap_together.jpg\", data-start=\"\", data-duration=\"\").",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 122 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph2\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph2",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph3\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph3",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph4\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph4",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph4\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph5\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph5",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph5\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph6\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph6",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph6\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph7\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph7",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph7\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph8\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph8",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph8\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph9\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph9",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph9\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph10\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph10",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph10\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph11\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph11",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph11\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ph12\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ph12",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ph12\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"partwrap0\"> is a timeline element that contains nested <svg id=\"particles0\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#partwrap0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"partwrap0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly0_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly0_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly0_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly0_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly0_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly0_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly1_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly1_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly1_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly1_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly1_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly1_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly2_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly2_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly2_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly2_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly2_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly2_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly3_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly3_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly3_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly3_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly3_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly3_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly4_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly4_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly4_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly4_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly4_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly4_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly5_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly5_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly5_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly5_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly5_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly5_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly6_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly6_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly6_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly6_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly6_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly6_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly7_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly7_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly7_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly7_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly7_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly7_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly8_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly8_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly8_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly8_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly8_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly8_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly9_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly9_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly9_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly9_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly9_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly9_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly10_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly10_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly10_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly10_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly10_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly10_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly11_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly11_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly11_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly11_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly11_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly11_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly12_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly12_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly12_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly12_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly12_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly12_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly13_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly13_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly13_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly13_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly13_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly13_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly14_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly14_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly14_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly14_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly14_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly14_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly15_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly15_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly15_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly15_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly15_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly15_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly16_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly16_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly16_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly16_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly16_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly16_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly17_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly17_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly17_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly17_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly17_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly17_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly18_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly18_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly18_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly18_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly18_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly18_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly19_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly19_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly19_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly19_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly19_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly19_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly20_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly20_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly20_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly20_1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly20_1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly20_1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"ly21_0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#ly21_0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"ly21_0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"card0\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#card0",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"card0\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"endwrap\"> is a timeline element that contains nested <div id=\"endfade\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#endwrap",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"endwrap\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 23,
+    "infoCount": 10,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(5)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -499.92,
+          "top": 352.28,
+          "right": -495.68,
+          "bottom": 356.52,
+          "width": 4.23,
+          "height": 4.23
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 499.92
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -499.92,
+          "y": 352.28,
+          "width": 4.23,
+          "height": 4.23
+        },
+        "firstSeen": 14.327,
+        "lastSeen": 257.847,
+        "occurrences": 10,
+        "heldMs": 0,
+        "times": [
+          14.327,
+          42.98,
+          71.633,
+          100.287,
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(18)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1866.49,
+          "top": -464.19,
+          "right": -1860.51,
+          "bottom": -458.21,
+          "width": 5.98,
+          "height": 5.98
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1866.49,
+          "top": 464.19
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -1866.49,
+          "y": -464.19,
+          "width": 5.98,
+          "height": 5.98
+        },
+        "firstSeen": 14.327,
+        "lastSeen": 257.847,
+        "occurrences": 10,
+        "heldMs": 0,
+        "times": [
+          14.327,
+          42.98,
+          71.633,
+          100.287,
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(6)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1555.25,
+          "top": -150.45,
+          "right": -1547.95,
+          "bottom": -143.15,
+          "width": 7.31,
+          "height": 7.31
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1555.25,
+          "top": 150.45
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -1555.25,
+          "y": -150.45,
+          "width": 7.31,
+          "height": 7.31
+        },
+        "firstSeen": 42.98,
+        "lastSeen": 257.847,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          42.98,
+          71.633,
+          100.287,
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(36)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1766.17,
+          "top": 245.73,
+          "right": -1760.23,
+          "bottom": 251.67,
+          "width": 5.94,
+          "height": 5.94
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1766.17
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -1766.17,
+          "y": 245.73,
+          "width": 5.94,
+          "height": 5.94
+        },
+        "firstSeen": 42.98,
+        "lastSeen": 257.847,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          42.98,
+          71.633,
+          100.287,
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(2)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -185.44,
+          "top": 196.36,
+          "right": -178.76,
+          "bottom": 203.04,
+          "width": 6.67,
+          "height": 6.67
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 185.44
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -185.44,
+          "y": 196.36,
+          "width": 6.67,
+          "height": 6.67
+        },
+        "firstSeen": 71.633,
+        "lastSeen": 257.847,
+        "occurrences": 8,
+        "heldMs": 0,
+        "times": [
+          71.633,
+          100.287,
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(8)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -450.43,
+          "top": 768.17,
+          "right": -445.17,
+          "bottom": 773.43,
+          "width": 5.27,
+          "height": 5.27
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 450.43
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -450.43,
+          "y": 768.17,
+          "width": 5.27,
+          "height": 5.27
+        },
+        "firstSeen": 71.633,
+        "lastSeen": 257.847,
+        "occurrences": 8,
+        "heldMs": 0,
+        "times": [
+          71.633,
+          100.287,
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(7)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -903.36,
+          "top": -539.56,
+          "right": -900.04,
+          "bottom": -536.24,
+          "width": 3.31,
+          "height": 3.31
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 903.36,
+          "top": 539.56
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -903.36,
+          "y": -539.56,
+          "width": 3.31,
+          "height": 3.31
+        },
+        "firstSeen": 100.287,
+        "lastSeen": 257.847,
+        "occurrences": 7,
+        "heldMs": 0,
+        "times": [
+          100.287,
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(11)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -81.28,
+          "top": 332.52,
+          "right": -77.32,
+          "bottom": 336.48,
+          "width": 3.97,
+          "height": 3.97
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 81.28
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -81.28,
+          "y": 332.52,
+          "width": 3.97,
+          "height": 3.97
+        },
+        "firstSeen": 100.287,
+        "lastSeen": 257.847,
+        "occurrences": 7,
+        "heldMs": 0,
+        "times": [
+          100.287,
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(12)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1790.99,
+          "top": -479.59,
+          "right": -1786.81,
+          "bottom": -475.41,
+          "width": 4.17,
+          "height": 4.17
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1790.99,
+          "top": 479.59
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -1790.99,
+          "y": -479.59,
+          "width": 4.17,
+          "height": 4.17
+        },
+        "firstSeen": 100.287,
+        "lastSeen": 257.847,
+        "occurrences": 7,
+        "heldMs": 0,
+        "times": [
+          100.287,
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(20)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1756.54,
+          "top": 265.86,
+          "right": -1751.26,
+          "bottom": 271.14,
+          "width": 5.28,
+          "height": 5.28
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1756.54
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -1756.54,
+          "y": 265.86,
+          "width": 5.28,
+          "height": 5.28
+        },
+        "firstSeen": 128.94,
+        "lastSeen": 257.847,
+        "occurrences": 6,
+        "heldMs": 0,
+        "times": [
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(23)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1710.34,
+          "top": 708.16,
+          "right": -1706.06,
+          "bottom": 712.44,
+          "width": 4.27,
+          "height": 4.27
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1710.34
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -1710.34,
+          "y": 708.16,
+          "width": 4.27,
+          "height": 4.27
+        },
+        "firstSeen": 128.94,
+        "lastSeen": 257.847,
+        "occurrences": 6,
+        "heldMs": 0,
+        "times": [
+          128.94,
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(26)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1536.3,
+          "top": 764.4,
+          "right": -1531.7,
+          "bottom": 769,
+          "width": 4.6,
+          "height": 4.6
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1536.3
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -1536.3,
+          "y": 764.4,
+          "width": 4.6,
+          "height": 4.6
+        },
+        "firstSeen": 157.593,
+        "lastSeen": 257.847,
+        "occurrences": 5,
+        "heldMs": 0,
+        "times": [
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(30)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 566.3,
+          "top": -18.4,
+          "right": 573.7,
+          "bottom": -11,
+          "width": 7.39,
+          "height": 7.39
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 18.4
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 566.3,
+          "y": -18.4,
+          "width": 7.39,
+          "height": 7.39
+        },
+        "firstSeen": 157.593,
+        "lastSeen": 257.847,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          157.593,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(13)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1096.35,
+          "top": -110.55,
+          "right": -1089.25,
+          "bottom": -103.45,
+          "width": 7.09,
+          "height": 7.09
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1096.35,
+          "top": 110.55
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -1096.35,
+          "y": -110.55,
+          "width": 7.09,
+          "height": 7.09
+        },
+        "firstSeen": 186.247,
+        "lastSeen": 257.847,
+        "occurrences": 4,
+        "heldMs": 0,
+        "times": [
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(17)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -424.05,
+          "top": -186.85,
+          "right": -417.55,
+          "bottom": -180.35,
+          "width": 6.5,
+          "height": 6.5
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 424.05,
+          "top": 186.85
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -424.05,
+          "y": -186.85,
+          "width": 6.5,
+          "height": 6.5
+        },
+        "firstSeen": 214.9,
+        "lastSeen": 257.847,
+        "occurrences": 3,
+        "heldMs": 0,
+        "times": [
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(9)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 793.95,
+          "top": -239.85,
+          "right": 801.25,
+          "bottom": -232.55,
+          "width": 7.3,
+          "height": 7.3
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 239.85
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 793.95,
+          "y": -239.85,
+          "width": 7.3,
+          "height": 7.3
+        },
+        "firstSeen": 243.553,
+        "lastSeen": 257.847,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(10)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -167.3,
+          "top": -373.2,
+          "right": -163.5,
+          "bottom": -369.4,
+          "width": 3.79,
+          "height": 3.79
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 167.3,
+          "top": 373.2
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -167.3,
+          "y": -373.2,
+          "width": 3.79,
+          "height": 3.79
+        },
+        "firstSeen": 243.553,
+        "lastSeen": 257.847,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(15)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 898.6,
+          "top": -449.7,
+          "right": 903.8,
+          "bottom": -444.5,
+          "width": 5.21,
+          "height": 5.21
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 449.7
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 898.6,
+          "y": -449.7,
+          "width": 5.21,
+          "height": 5.21
+        },
+        "firstSeen": 243.553,
+        "lastSeen": 257.847,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(16)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 282.65,
+          "top": -309.35,
+          "right": 286.55,
+          "bottom": -305.45,
+          "width": 3.89,
+          "height": 3.89
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 309.35
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 282.65,
+          "y": -309.35,
+          "width": 3.89,
+          "height": 3.89
+        },
+        "firstSeen": 243.553,
+        "lastSeen": 257.847,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(28)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1410.62,
+          "top": -185.98,
+          "right": 1417.78,
+          "bottom": -178.82,
+          "width": 7.15,
+          "height": 7.15
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 185.98
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1410.62,
+          "y": -185.98,
+          "width": 7.15,
+          "height": 7.15
+        },
+        "firstSeen": 243.553,
+        "lastSeen": 257.847,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(33)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 750.86,
+          "top": -330.84,
+          "right": 756.34,
+          "bottom": -325.36,
+          "width": 5.48,
+          "height": 5.48
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 330.84
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 750.86,
+          "y": -330.84,
+          "width": 5.48,
+          "height": 5.48
+        },
+        "firstSeen": 243.553,
+        "lastSeen": 257.847,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(34)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 353.46,
+          "top": -387.14,
+          "right": 357.74,
+          "bottom": -382.86,
+          "width": 4.28,
+          "height": 4.28
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 387.14
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 353.46,
+          "y": -387.14,
+          "width": 4.28,
+          "height": 4.28
+        },
+        "firstSeen": 243.553,
+        "lastSeen": 257.847,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 257.847,
+        "selector": "#particles0 > circle:nth-of-type(31)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 590.23,
+          "top": -157.37,
+          "right": 596.57,
+          "bottom": -151.03,
+          "width": 6.34,
+          "height": 6.34
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 157.37
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 590.23,
+          "y": -157.37,
+          "width": 6.34,
+          "height": 6.34
+        },
+        "firstSeen": 257.847,
+        "lastSeen": 257.847,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 14.327,
+        "selector": "#ph0 > div:nth-of-type(1) > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -40.34,
+          "top": -10.31,
+          "right": 1953,
+          "bottom": 1110.94,
+          "width": 1993.34,
+          "height": 1121.26
+        },
+        "containerSelector": "#ph0 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 40.34,
+          "right": 33,
+          "top": 10.31,
+          "bottom": 30.94
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-1",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -40.34,
+          "y": -10.31,
+          "width": 1993.34,
+          "height": 1121.26
+        },
+        "firstSeen": 14.327,
+        "lastSeen": 14.327,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.327
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 42.98,
+        "selector": "#ph2 > div:nth-of-type(1) > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -81.75,
+          "top": -27.89,
+          "right": 1972.27,
+          "bottom": 1127.49,
+          "width": 2054.02,
+          "height": 1155.38
+        },
+        "containerSelector": "#ph2 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 81.75,
+          "right": 52.27,
+          "top": 27.89,
+          "bottom": 47.49
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-3",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -81.75,
+          "y": -27.89,
+          "width": 2054.02,
+          "height": 1155.38
+        },
+        "firstSeen": 42.98,
+        "lastSeen": 42.98,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          42.98
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 71.633,
+        "selector": "#ph4 > div:nth-of-type(1) > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -33.73,
+          "top": -11.51,
+          "right": 1941.57,
+          "bottom": 1099.6,
+          "width": 1975.3,
+          "height": 1111.1
+        },
+        "containerSelector": "#ph4 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 33.73,
+          "right": 21.57,
+          "top": 11.51,
+          "bottom": 19.6
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-5",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -33.73,
+          "y": -11.51,
+          "width": 1975.3,
+          "height": 1111.1
+        },
+        "firstSeen": 71.633,
+        "lastSeen": 71.633,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          71.633
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 100.287,
+        "selector": "#ph5 > div:nth-of-type(1) > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -33.6,
+          "top": -18.9,
+          "right": 1953.6,
+          "bottom": 1098.9,
+          "width": 1987.2,
+          "height": 1117.8
+        },
+        "containerSelector": "#ph5 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 33.6,
+          "right": 33.6,
+          "top": 18.9,
+          "bottom": 18.9
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-6",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -33.6,
+          "y": -18.9,
+          "width": 1987.2,
+          "height": 1117.8
+        },
+        "firstSeen": 100.287,
+        "lastSeen": 100.287,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          100.287
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 128.94,
+        "selector": "#ph6 > div:nth-of-type(1) > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -10.37,
+          "top": -5.83,
+          "right": 1930.37,
+          "bottom": 1085.83,
+          "width": 1940.74,
+          "height": 1091.66
+        },
+        "containerSelector": "#ph6 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 10.37,
+          "right": 10.37,
+          "top": 5.83,
+          "bottom": 5.83
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-7",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -10.37,
+          "y": -5.83,
+          "width": 1940.74,
+          "height": 1091.66
+        },
+        "firstSeen": 128.94,
+        "lastSeen": 128.94,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          128.94
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 157.593,
+        "selector": "#ph7 > div:nth-of-type(1) > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -39.84,
+          "top": -22.41,
+          "right": 1959.84,
+          "bottom": 1102.41,
+          "width": 1999.68,
+          "height": 1124.82
+        },
+        "containerSelector": "#ph7 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 39.84,
+          "right": 39.84,
+          "top": 22.41,
+          "bottom": 22.41
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-8",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -39.84,
+          "y": -22.41,
+          "width": 1999.68,
+          "height": 1124.82
+        },
+        "firstSeen": 157.593,
+        "lastSeen": 157.593,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          157.593
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 157.593,
+        "selector": "#particles0 > circle:nth-of-type(21)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -420.27,
+          "top": 37.23,
+          "right": -415.13,
+          "bottom": 42.37,
+          "width": 5.14,
+          "height": 5.14
+        },
+        "containerSelector": "#particles0",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 420.27
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -420.27,
+          "y": 37.23,
+          "width": 5.14,
+          "height": 5.14
+        },
+        "firstSeen": 157.593,
+        "lastSeen": 257.847,
+        "occurrences": 5,
+        "heldMs": 0,
+        "times": [
+          157.593,
+          186.247,
+          214.9,
+          243.553,
+          257.847
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 186.247,
+        "selector": "#ph8 > div:nth-of-type(1) > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -3.55,
+          "top": -2,
+          "right": 1923.55,
+          "bottom": 1082,
+          "width": 1927.1,
+          "height": 1084
+        },
+        "containerSelector": "#ph8 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 3.55,
+          "right": 3.55
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-9",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -3.55,
+          "y": -2,
+          "width": 1927.1,
+          "height": 1084
+        },
+        "firstSeen": 186.247,
+        "lastSeen": 186.247,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          186.247
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 214.9,
+        "selector": "#ph10 > div:nth-of-type(1) > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -3.07,
+          "top": -1.73,
+          "right": 1923.07,
+          "bottom": 1081.73,
+          "width": 1926.14,
+          "height": 1083.46
+        },
+        "containerSelector": "#ph10 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 3.07,
+          "right": 3.07
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-11",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -3.07,
+          "y": -1.73,
+          "width": 1926.14,
+          "height": 1083.46
+        },
+        "firstSeen": 214.9,
+        "lastSeen": 214.9,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          214.9
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 243.553,
+        "selector": "#ph12 > div:nth-of-type(1) > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -21.5,
+          "top": -12.1,
+          "right": 1941.5,
+          "bottom": 1092.1,
+          "width": 1963.01,
+          "height": 1104.19
+        },
+        "containerSelector": "#ph12 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 21.5,
+          "right": 21.5,
+          "top": 12.1,
+          "bottom": 12.1
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-13",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -21.5,
+          "y": -12.1,
+          "width": 1963.01,
+          "height": 1104.19
+        },
+        "firstSeen": 243.553,
+        "lastSeen": 243.553,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          243.553
+        ]
+      }
+    ],
+    "duration": 257.88,
+    "samples": [
+      14.327,
+      42.98,
+      71.633,
+      100.287,
+      128.94,
+      157.593,
+      186.247,
+      214.9,
+      243.553,
+      257.847
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 33,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      14.327,
+      71.633,
+      128.94,
+      186.247,
+      243.553
+    ],
+    "checked": 10,
+    "passed": 10
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"KANNADA KLUB\" renders at 24 px for 6.03 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "KANNADA KLUB",
+        "selector": "div.csub",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1361.06,
+          "y": 350.41,
+          "width": 337.86,
+          "height": 31
+        },
+        "time": 4.305,
+        "times": [
+          4.305
+        ],
+        "fontPx": 24,
+        "floorPx": 28,
+        "seconds": 6.028,
+        "elements": [
+          {
+            "selector": "div.csub",
+            "text": "KANNADA KLUB",
+            "fontPx": 24,
+            "time": 4.305,
+            "seconds": 6.028
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.4309999999999832,
+    "samples": 599
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "e8335417-c475-40d2-8f55-981ce1477ae7",
+    "revision": "55609846-8f66-41b7-833e-88105a8cd04a",
+    "report": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-kk\\appana-hegalu\\.hyperframes\\artifacts\\checks\\e8335417-c475-40d2-8f55-981ce1477ae7.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.10.43",
+    "latestVersion": "0.10.43",
+    "updateAvailable": false,
+    "checkedAt": "2026-12-14T07:01:51.784Z",
+    "skillsOutdated": 3,
+    "skillsMissing": 2
+  }
+}
+[hyperframes] check: report saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\appana-hegalu\.hyperframes\artifacts\checks\e8335417-c475-40d2-8f55-981ce1477ae7.json

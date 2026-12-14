@@ -1,0 +1,208 @@
+[
+ {
+  "section": "Verse 1: Male",
+  "text": "ಇಳಕಲ್ ಸೀರಿ ಉಟ್ಕೊಂಡು",
+  "start": 30.0,
+  "end": 31.34,
+  "score": 0.88
+ },
+ {
+  "section": "Verse 1: Male",
+  "text": "ಕೆರಿ ದಂಡೀಗೆ ಬಂದಾಕಿ",
+  "start": 31.34,
+  "end": 34.9,
+  "score": 0.94
+ },
+ {
+  "section": "Verse 1: Male",
+  "text": "ಕೊಡ ಹೊತ್ಕೊಂಡು ನಡದರ",
+  "start": 34.9,
+  "end": 38.28,
+  "score": 0.94
+ },
+ {
+  "section": "Verse 1: Male",
+  "text": "ಊರೇ ತಿರುಗಿ ನೋಡತೈತಿ",
+  "start": 38.28,
+  "end": 40.7,
+  "score": 0.71
+ },
+ {
+  "section": "Verse 1: Male",
+  "text": "ಕಾಲ್ಗೆಜ್ಜಿ ಸದ್ದಿಗೆ ನನ್ನ",
+  "start": 40.7,
+  "end": 44.6,
+  "score": 0.9
+ },
+ {
+  "section": "Verse 1: Male",
+  "text": "ಎದಿ ಢಮ ಢಮ ಅಂತೈತಿ",
+  "start": 44.6,
+  "end": 48.02,
+  "score": 0.58
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಏ ಇಳಕಲ್ ಸೀರಿ ಹುಡುಗಿ",
+  "start": 48.02,
+  "end": 51.38,
+  "score": 0.5
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ನನ್ನ ಮನಸಿನ ಗೊಂಬಿ",
+  "start": 51.38,
+  "end": 53.08,
+  "score": 0.64
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಒಮ್ಮೆ ನಕ್ಕು ನೋಡಬಾರ್ದೇನ",
+  "start": 53.08,
+  "end": 55.42,
+  "score": 0.84
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ನಾ ನಿನ್ನವನೇ ಚಿನ್ನ",
+  "start": 55.42,
+  "end": 58.76,
+  "score": 0.9
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ಸುಮ್ಮನ ಹಿಂದ ಬರಬ್ಯಾಡ",
+  "start": 82.0,
+  "end": 84.5,
+  "score": 0.0,
+  "guessed": false
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ಊರ ಮಂದಿ ನೋಡತಾರ",
+  "start": 84.6,
+  "end": 88.6,
+  "score": 0.0,
+  "guessed": false
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ಮನಸು ಇದ್ರ ಮನಿಗೆ ಬಾರೋ",
+  "start": 89.5,
+  "end": 92.18,
+  "score": 1.0
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ಅಪ್ಪನ ಹತ್ರ ಕೇಳು ನೀನು",
+  "start": 92.18,
+  "end": 96.12,
+  "score": 0.88
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ಜಾತ್ರಿ ಮುಗಿಯೋದರಾಗ",
+  "start": 96.12,
+  "end": 99.72,
+  "score": 0.97
+ },
+ {
+  "section": "Verse 2: Female",
+  "text": "ತಾಳಿ ತಂದರ ನಾ ನಿನ್ನಾಕಿ",
+  "start": 99.72,
+  "end": 103.24,
+  "score": 0.89
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಏ ಇಳಕಲ್ ಸೀರಿ ಹುಡುಗಿ",
+  "start": 103.24,
+  "end": 106.62,
+  "score": 0.75
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ನನ್ನ ಮನಸಿನ ಗೊಂಬಿ",
+  "start": 106.62,
+  "end": 108.46,
+  "score": 0.86
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ಒಮ್ಮೆ ನಕ್ಕು ನೋಡಬಾರ್ದೇನ",
+  "start": 108.46,
+  "end": 110.84,
+  "score": 0.77
+ },
+ {
+  "section": "Chorus: Male and Female",
+  "text": "ನಾ ನಿನ್ನವನೇ ಚಿನ್ನ",
+  "start": 110.84,
+  "end": 113.9,
+  "score": 1.0
+ },
+ {
+  "section": "Chorus echo",
+  "text": "ನಾ ನಿನ್ನವನೇ ಚಿನ್ನ",
+  "start": 131.9,
+  "end": 134.6,
+  "score": 0.9,
+  "echo": true
+ },
+ {
+  "section": "Bridge: Male",
+  "text": "ಬನಶಂಕರಿ ಜಾತ್ರಿಯಾಗ",
+  "start": 134.66,
+  "end": 137.38,
+  "score": 1.0
+ },
+ {
+  "section": "Bridge: Male",
+  "text": "ತೇರು ಎಳೆಯೋ ಹೊತ್ತಿನ್ಯಾಗ",
+  "start": 137.38,
+  "end": 141.1,
+  "score": 0.82
+ },
+ {
+  "section": "Bridge: Male",
+  "text": "ಹಸಿರು ಬಳಿ ತೊಡಿಸತೀನಿ",
+  "start": 141.1,
+  "end": 145.5,
+  "score": 0.8
+ },
+ {
+  "section": "Bridge: Male",
+  "text": "ನಿನ್ನ ಕೈಯ ಹಿಡಿಯತೀನಿ",
+  "start": 145.5,
+  "end": 148.24,
+  "score": 0.81
+ },
+ {
+  "section": "Final Chorus: Male and Female",
+  "text": "ಏ ಇಳಕಲ್ ಸೀರಿ ಹುಡುಗಿ",
+  "start": 148.24,
+  "end": 150.94,
+  "score": 0.84
+ },
+ {
+  "section": "Final Chorus: Male and Female",
+  "text": "ನನ್ನ ಮನಸಿನ ಗೊಂಬಿ",
+  "start": 150.94,
+  "end": 152.84,
+  "score": 0.79
+ },
+ {
+  "section": "Final Chorus: Male and Female",
+  "text": "ಒಮ್ಮೆ ನಕ್ಕು ನೋಡಬಾರ್ದೇನ",
+  "start": 152.84,
+  "end": 155.34,
+  "score": 0.73
+ },
+ {
+  "section": "Final Chorus: Male and Female",
+  "text": "ನಾ ನಿನ್ನವನೇ ಚಿನ್ನ",
+  "start": 155.34,
+  "end": 158.48,
+  "score": 0.79
+ }
+]
