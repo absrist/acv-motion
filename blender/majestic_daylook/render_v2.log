@@ -225,3 +225,54 @@ Scene switch for render: 'CH01 Majestic Blender' in file: '/Users/abhishek/Docum
 00:07.939  render           | Fra: 1 | Remaining: 00:11.81 | Mem: 7960M | Sample 32/96 (Using optimized kernels)
 00:13.155  render           | Fra: 1 | Remaining: 00:05.56 | Mem: 7960M | Sample 64/96 (Using optimized kernels)
 00:15.828  render           | Fra: 1 | Remaining: 00:02.75 | Mem: 7960M | Sample 80/96 (Using optimized kernels)
+00:21.268  render           | Fra: 1 | Mem: 7960M | Sample 96/96 (Using optimized kernels)
+00:21.268  render           | Fra: 1 | Mem: 7960M | Finished
+00:21.530  render           | Saved: 'majestic_daylook/frames_v2/f_0001.png'
+00:21.530  render           | Time: 00:20.58 (Saving: 00:00.26)
+00:21.530  render           | Rendering frame 2
+00:21.531  render           | Start rendering: CH01 Majestic Blender, ViewLayer
+00:21.531  render           | Engine: Cycles
+00:21.534  render           | Fra: 2 | Mem: 7960M | Synchronizing object | ACV_sun
+00:21.543  render           | Fra: 2 | Mem: 7960M | Synchronizing object | ACV_traffic
+00:21.559  render           | Fra: 2 | Mem: 7960M | Initializing
+00:21.563  render           | Fra: 2 | Mem: 7960M | Waiting for render to start
+00:21.563  render           | Fra: 2 | Mem: 7960M | Updating Scene
+00:21.563  render           | Fra: 2 | Mem: 7960M | Updating Shaders
+00:21.564  render           | Fra: 2 | Mem: 7960M | Updating Background
+00:21.564  render           | Fra: 2 | Mem: 7960M | Updating Scene Attribute
+00:21.564  render           | Fra: 2 | Mem: 7960M | Updating Camera
+00:21.564  render           | Fra: 2 | Mem: 7960M | Updating Meshes Flags
+00:21.564  render           | Fra: 2 | Mem: 7960M | Updating Objects
+00:21.564  render           | Fra: 2 | Mem: 7960M | Updating Objects | Copying Transformations to device
+00:21.564  render           | Fra: 2 | Mem: 7960M | Updating Particle Systems
+00:21.564  render           | Fra: 2 | Mem: 7960M | Updating Meshes
+00:21.564  render           | Fra: 2 | Mem: 7805M | Updating Objects | Applying Static Transformations
+00:21.572  render           | Fra: 2 | Mem: 7805M | Updating Geometry BVH backgroundlight 3/2 | Building BVH
+00:21.572  render           | Fra: 2 | Mem: 7805M | Updating Geometry BVH ACV_traffic 2/2 | Building BVH
+00:21.572  render           | Fra: 2 | Mem: 7805M | Updating Scene BVH | Building
+00:21.610  render           | Fra: 2 | Mem: 7805M | Updating Scene BVH | Building TLAS      |   26841 instances
+00:21.619  render           | Fra: 2 | Mem: 7805M | Updating Scene BVH | Copying BVH to device
+00:21.619  render           | Fra: 2 | Mem: 7805M | Updating Mesh | Computing attributes
+00:21.637  render           | Fra: 2 | Mem: 7805M | Updating Mesh | Copying Attributes to device
+00:21.648  render           | Fra: 2 | Mem: 7927M | Updating Mesh | Computing normals
+00:21.654  render           | Fra: 2 | Mem: 7927M | Updating Mesh | Copying Mesh to device
+00:21.656  render           | Fra: 2 | Mem: 7960M | Updating Objects Flags
+00:21.657  render           | Fra: 2 | Mem: 7960M | Updating Primitive Offsets
+00:21.657  render           | Fra: 2 | Mem: 7960M | Updating Images
+00:21.657  render           | Fra: 2 | Mem: 7960M | Updating Volume
+00:21.657  render           | Fra: 2 | Mem: 7960M | Updating Camera Volume
+00:21.657  render           | Fra: 2 | Mem: 7960M | Updating Lookup Tables
+00:21.657  render           | Fra: 2 | Mem: 7960M | Updating Lights
+00:21.657  render           | Fra: 2 | Mem: 7959M | Updating Lights | Computing tree
+00:21.661  render           | Fra: 2 | Mem: 7960M | Updating Integrator
+00:21.661  render           | Fra: 2 | Mem: 7960M | Updating Film
+00:21.661  render           | Fra: 2 | Mem: 7960M | Updating Lookup Tables
+00:21.661  render           | Fra: 2 | Mem: 7960M | Updating Baking
+00:21.661  render           | Fra: 2 | Mem: 7960M | Updating Device | Writing constant memory
+00:21.668  render           | Fra: 2 | Mem: 7960M | Sample 0/96 (Using optimized kernels)
+00:22.115  render           | Fra: 2 | Remaining: 00:42.51 | Mem: 7960M | Sample 1/96 (Using optimized kernels)
+00:22.355  render           | Fra: 2 | Remaining: 00:32.28 | Mem: 7960M | Sample 2/96 (Using optimized kernels)
+00:22.771  render           | Fra: 2 | Remaining: 00:25.37 | Mem: 7960M | Sample 4/96 (Using optimized kernels)
+00:23.529  render           | Fra: 2 | Remaining: 00:20.47 | Mem: 7960M | Sample 8/96 (Using optimized kernels)
+00:24.940  render           | Fra: 2 | Remaining: 00:16.36 | Mem: 7960M | Sample 16/96 (Using optimized kernels)
+00:27.616  render           | Fra: 2 | Remaining: 00:11.89 | Mem: 7960M | Sample 32/96 (Using optimized kernels)
