@@ -41,7 +41,7 @@
       tl.fromTo("#s03-l2", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0 + 0.05);
     }
     tl.to("#root", { opacity: 0, duration: 0.25, ease: "power1.in" }, 6.7 - 0.25);
-    tl.fromTo("#s03-zoom", { scale: 1.0 }, { scale: 1.07, duration: 6.7, ease: "none", transformOrigin: "50% 40%" }, 0);
+    // no push inside a footage box (Frame Rules 5)
     window.__timelines["s03"] = tl;
   </script>
 </template>
