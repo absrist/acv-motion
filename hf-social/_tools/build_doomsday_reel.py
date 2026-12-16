@@ -40,12 +40,12 @@ FOOT = {
 SCENES = [
     dict(id="d01", kind="deep", start=0, dur=4.8, media="cinema", kick="INDIA \u00b7 BEFORE DAY ONE",
          big="12 lakh+", big_top=905, big_size=168, t_big=0.0, sub="1.2 million tickets sold", sub_top=790, t_sub=1.0),
-    dict(id="d02", kind="deep", start=4.8, dur=3.5, media="ticket", kick="AVENGERS: DOOMSDAY",
-         big="17 Dec", big_top=600, big_size=200, t_big=1.2, sub="opens in India", sub_top=1000, t_sub=1.6),
+    dict(id="d02", kind="deep", start=4.8, dur=3.5, media="ticket", ms=4.4, kick="AVENGERS: DOOMSDAY",
+         big="17 Dec", big_top=600, big_size=200, t_big=1.2, sub="opens in India", sub_top=830, t_sub=1.6),
     dict(id="d03", kind="bars", start=8.3, dur=5.4, kick="FIRST WEEKEND IN AMERICA"),
     dict(id="d04", kind="deep", start=13.7, dur=6.3, media="booth", kick="REPORTED BUDGET",
-         big="$400M", big_top=900, big_size=220, t_big=3.0, count=(0, 400, "${:.0f}M"), sub="to make, by most estimates", sub_top=800, t_sub=3.6),
-    dict(id="d05", kind="onscreen", start=20.0, dur=6.3, media="screen", kick="BACK FOR THE FIFTH AVENGERS FILM",
+         big="$400M", big_top=810, big_size=220, t_big=3.0, count=(0, 400, "${:.0f}M"), sub="to make, by most estimates", sub_top=720, t_sub=3.6),
+    dict(id="d05", kind="onscreen", start=20.0, dur=6.3, media="screen", kick="BACK FOR THE FIFTH AVENGERS FILM", kick_ink="rgba(243,237,226,0.95); text-shadow: 0 0 10px rgba(0,0,0,0.95), 0 0 24px rgba(0,0,0,0.8)",
          lines=[(0.5, "THE RUSSO BROTHERS", "directors of Endgame"), (2.8, "ROBERT DOWNEY JR.", "as Doctor Doom")]),
     dict(id="d06", kind="num", start=26.3, dur=4.3, kick="AVENGERS: ENDGAME \u00b7 2019", big="$2.8 bn", count=(0, 2.8, "${:.1f} bn"),
          t_num=1.0, sub="worldwide"),
@@ -56,13 +56,13 @@ SCENES = [
          big="$1.28 bn", big_top=600, big_size=150, t_big=4.0, count=(0, 1.28, "${:.2f} bn"), sub="its biggest year ever", sub_top=1000, t_sub=5.4),
     dict(id="d09", kind="deep", start=44.9, dur=3.6, media="cinema2", kick="", big="one room", big_top=640, big_size=150, t_big=0.9),
     dict(id="d10", kind="deep", start=48.5, dur=5.5, media="screen2", kick=""),
-    dict(id="d11", kind="end", start=54.0, dur=4.6, t1="THE BIG SCREEN", t2="BET", cta="Follow for the next story"),
+    dict(id="d11", kind="end", start=54.0, dur=4.6, t1="AVENGERS: DOOMSDAY", t2="THE BIG SCREEN BET", cta="Follow for the next story"),
 ]
 
 FIXES = {2: "1.2", 3: None, 12: "show.", 13: "Avengers:", 31: "$400", 32: "million.", 42: "$400", 63: "$2.8", 64: None, 65: "billion.",
          74: "Dune:", 76: "Three,", 93: "2025,", 106: "room."}
 GROUPS = [0, 5, 9, 13, 15, 18, 20, 22, 25, 27, 31, 33, 38, 41, 44, 46, 50, 52, 55, 58, 61, 63, 66, 70, 74, 77, 80, 83, 86, 88, 92, 94, 97,
-          100, 104, 107, 110, 113, 116, 120, 123, 125, 128]
+          100, 104, 107, 110, 116, 120, 125, 128]
 
 CFG = dict(vo="Doomsday_VO_v1", dur=DUR, vo_path=str(REEL / "VO" / "Doomsday_VO_v1.wav"),
            words_json=str(REEL / "VO" / "Doomsday_VO_v1_words.json"),
@@ -147,7 +147,7 @@ def onscreen(sc):
         nxt = sc["lines"][i + 1][0] if i + 1 < len(sc["lines"]) else None
         if nxt:
             js.append(f'tl.to("#{sid}-l{i}", {{ opacity: 0, duration: 0.4, ease: "power1.in" }}, {nxt - 0.45:.2f});')
-    parts.append(f'    <div id="{sid}-k" class="kick" style="color:rgba(243,237,226,0.86); z-index:5">{html.escape(sc["kick"])}</div>')
+    parts.append(f'    <div id="{sid}-k" class="kick" style="color:{sc.get("kick_ink", "rgba(243,237,226,0.86)")}; z-index:5">{html.escape(sc["kick"])}</div>')
     js.append(nk.kick_in(f"#{sid}-k", 0.2))
     return nk.comp(sid, css, "\n".join(parts), "\n    ".join(js), dur)
 
