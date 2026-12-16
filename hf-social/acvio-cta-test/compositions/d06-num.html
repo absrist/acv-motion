@@ -1,0 +1,66 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .kick { position: absolute; left: 156px; top: 300px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 30px; line-height: 36px; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }
+    .paperbg { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 47% 38%, #F5EEE1 0%, #EFE6D6 55%, #DFD2BC 100%); }
+    .darkbg { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 55% at 47% 36%, #1b1a18 0%, #0e0e0d 60%, #070707 100%); }
+    .num { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1; color: #1E1B18; font-variant-numeric: lining-nums tabular-nums; }
+    .sub { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 40px; line-height: 1.3; color: #1E1B18; }
+    .leg { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.08em; color: #6B6257; }
+
+
+  </style>
+  <div id="root" data-composition-id="d06" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div class="paperbg"></div>
+    <div id="d06-k" class="kick" style="color:#5E554B">AVENGERS: ENDGAME · 2019</div>
+    <div id="d06-n" class="num" style="top: 610px; font-size: 230px">$0.0 bn</div>
+    <div id="d06-s" class="sub" style="top: 880px">worldwide</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#d06-k", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.15);
+    tl.fromTo("#d06-n", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.3);
+    tl.fromTo("#d06-s", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 2.1);
+    tl.set("#d06-n", { textContent: "$0.1 bn" }, 1.518);
+    tl.set("#d06-n", { textContent: "$0.2 bn" }, 1.537);
+    tl.set("#d06-n", { textContent: "$0.2 bn" }, 1.555);
+    tl.set("#d06-n", { textContent: "$0.3 bn" }, 1.574);
+    tl.set("#d06-n", { textContent: "$0.4 bn" }, 1.594);
+    tl.set("#d06-n", { textContent: "$0.5 bn" }, 1.613);
+    tl.set("#d06-n", { textContent: "$0.5 bn" }, 1.633);
+    tl.set("#d06-n", { textContent: "$0.6 bn" }, 1.654);
+    tl.set("#d06-n", { textContent: "$0.7 bn" }, 1.674);
+    tl.set("#d06-n", { textContent: "$0.8 bn" }, 1.695);
+    tl.set("#d06-n", { textContent: "$0.9 bn" }, 1.717);
+    tl.set("#d06-n", { textContent: "$0.9 bn" }, 1.739);
+    tl.set("#d06-n", { textContent: "$1.0 bn" }, 1.761);
+    tl.set("#d06-n", { textContent: "$1.1 bn" }, 1.784);
+    tl.set("#d06-n", { textContent: "$1.2 bn" }, 1.807);
+    tl.set("#d06-n", { textContent: "$1.2 bn" }, 1.831);
+    tl.set("#d06-n", { textContent: "$1.3 bn" }, 1.856);
+    tl.set("#d06-n", { textContent: "$1.4 bn" }, 1.881);
+    tl.set("#d06-n", { textContent: "$1.5 bn" }, 1.907);
+    tl.set("#d06-n", { textContent: "$1.6 bn" }, 1.933);
+    tl.set("#d06-n", { textContent: "$1.6 bn" }, 1.961);
+    tl.set("#d06-n", { textContent: "$1.7 bn" }, 1.989);
+    tl.set("#d06-n", { textContent: "$1.8 bn" }, 2.019);
+    tl.set("#d06-n", { textContent: "$1.9 bn" }, 2.049);
+    tl.set("#d06-n", { textContent: "$1.9 bn" }, 2.081);
+    tl.set("#d06-n", { textContent: "$2.0 bn" }, 2.115);
+    tl.set("#d06-n", { textContent: "$2.1 bn" }, 2.150);
+    tl.set("#d06-n", { textContent: "$2.2 bn" }, 2.187);
+    tl.set("#d06-n", { textContent: "$2.3 bn" }, 2.227);
+    tl.set("#d06-n", { textContent: "$2.3 bn" }, 2.269);
+    tl.set("#d06-n", { textContent: "$2.4 bn" }, 2.316);
+    tl.set("#d06-n", { textContent: "$2.5 bn" }, 2.367);
+    tl.set("#d06-n", { textContent: "$2.6 bn" }, 2.425);
+    tl.set("#d06-n", { textContent: "$2.6 bn" }, 2.494);
+    tl.set("#d06-n", { textContent: "$2.7 bn" }, 2.583);
+    tl.set("#d06-n", { textContent: "$2.8 bn" }, 2.800);
+    tl.to({}, { duration: 0.01 }, 4.48);
+    window.__timelines["d06"] = tl;
+  </script>
+</template>

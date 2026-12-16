@@ -1,0 +1,77 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #cta-wrap { position: absolute; left: 305px; top: 884px; width: 470px; height: 118px; }
+    #cta-pill { position: absolute; inset: 0; border-radius: 999px; isolation: isolate; overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.12) 100%), rgba(18,20,24,0.22);
+      backdrop-filter: url(#cta-lg) blur(14px) saturate(200%) brightness(1.06); -webkit-backdrop-filter: blur(14px) saturate(200%) brightness(1.06);
+      box-shadow: 0 22px 60px rgba(0,0,0,0.45), 0 3px 10px rgba(0,0,0,0.25), inset 0 0 26px rgba(255,255,255,0.12); }
+    #cta-rim { position: absolute; inset: 0; border-radius: 999px; padding: 2px; pointer-events: none; z-index: 5;
+      background: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.30) 24%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.25) 76%, rgba(255,255,255,0.85) 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+    #cta-sheen { position: absolute; left: 8%; right: 8%; top: 3px; height: 44%; border-radius: 999px; z-index: 2;
+      background: linear-gradient(180deg, rgba(255,255,255,0.26), rgba(255,255,255,0)); }
+    #cta-glint { position: absolute; top: -20%; height: 140%; width: 34%; left: -40%; z-index: 3; transform: skewX(-18deg);
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.38) 50%, rgba(255,255,255,0) 100%); }
+    #cta-fill { position: absolute; inset: 0; border-radius: 999px; z-index: 1; opacity: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f1f4 100%); }
+    .row { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 20px; }
+    .disc { width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+    #cta-row-a .disc { background: rgba(255,255,255,0.16); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.08); }
+    #cta-row-b .disc { background: #1d1d1f; }
+    .disc svg { width: 48px; height: 48px; fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+    #cta-row-a svg { stroke: #ffffff; }
+    #cta-row-b svg { stroke: #ffffff; }
+    .word { font-family: "Inter", sans-serif; font-weight: 650; font-size: 46px; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+    #cta-row-a .word { color: #ffffff; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.30)); }
+    #cta-row-b .word { color: #1d1d1f; }
+    #cta-row-b { opacity: 0; }
+    #cta-tap { position: absolute; width: 112px; height: 112px; border-radius: 50%; left: 625px; top: 887px; opacity: 0;
+      background: radial-gradient(circle, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.10) 62%, rgba(255,255,255,0) 72%);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.55); }
+    #cta-check { stroke-dasharray: 30; stroke-dashoffset: 30; }
+  </style>
+  <svg width="0" height="0" style="position:absolute">
+    <filter id="cta-lg" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.02" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+  <div id="root" data-composition-id="cta" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div id="cta-wrap">
+      <div id="cta-pill">
+        <div id="cta-fill"></div>
+        <div id="cta-sheen"></div>
+        <div id="cta-glint"></div>
+        <div id="cta-row-a" class="row"><div class="disc"><svg id="cta-icon" viewBox="0 0 40 40"><path d="M20 5.5c-5.3 0-9 4-9 9.2v6.3l-3 4.3h24l-3-4.3v-6.3c0-5.2-3.7-9.2-9-9.2z"/><path d="M16.2 29.5a3.9 3.9 0 0 0 7.6 0"/></svg></div><div class="word">Subscribe</div></div>
+        <div id="cta-row-b" class="row"><div class="disc"><svg viewBox="0 0 40 40"><path id="cta-check" d="M10.5 20.5l6.5 6.5 13-14"/></svg></div><div class="word">Subscribed</div></div>
+      </div>
+      <div id="cta-rim"></div>
+    </div>
+    <div id="cta-tap"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const T = 1.7;
+    // in: out of a soft blur, a gentle spring
+    tl.fromTo("#cta-wrap", { opacity: 0, scale: 0.82, y: 18, filter: "blur(14px)" },
+      { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "back.out(1.5)" }, 0);
+    // a specular glint crosses the glass
+    tl.fromTo("#cta-glint", { left: "-40%" }, { left: "120%", duration: 0.9, ease: "power2.inOut" }, 0.55);
+    // fingertip tap
+    tl.fromTo("#cta-tap", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.28, ease: "power2.out" }, T - 0.3);
+    tl.to("#cta-wrap", { scale: 0.95, duration: 0.12, ease: "power2.out" }, T - 0.04);
+    tl.to("#cta-tap", { scale: 0.82, duration: 0.12, ease: "power2.out" }, T - 0.04);
+    tl.to("#cta-wrap", { scale: 1, duration: 0.5, ease: "back.out(2.2)" }, T + 0.08);
+    tl.to("#cta-tap", { opacity: 0, scale: 1.5, duration: 0.45, ease: "power2.out" }, T + 0.08);
+    // on state: white fill, dark word, drawn check
+    tl.to("#cta-fill", { opacity: 1, duration: 0.22, ease: "power1.out" }, T);
+    tl.to("#cta-row-a", { opacity: 0, duration: 0.14, ease: "power1.out" }, T);
+    tl.fromTo("#cta-row-b", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, T + 0.06);
+    tl.to("#cta-check", { strokeDashoffset: 0, duration: 0.32, ease: "power2.out" }, T + 0.16);
+    tl.fromTo("#cta-glint", { left: "-40%", opacity: 0.6 }, { left: "120%", duration: 0.7, ease: "power2.inOut" }, T + 0.5);
+    // rest, then ease out with the reel
+    tl.to("#cta-wrap", { opacity: 0, y: -8, duration: 0.35, ease: "power2.in" }, 6.1 - 0.4);
+    window.__timelines["cta"] = tl;
+  </script>
+</template>

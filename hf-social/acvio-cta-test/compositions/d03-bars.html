@@ -1,0 +1,48 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .kick { position: absolute; left: 156px; top: 300px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 30px; line-height: 36px; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }
+    .paperbg { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 47% 38%, #F5EEE1 0%, #EFE6D6 55%, #DFD2BC 100%); }
+    .darkbg { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 55% at 47% 36%, #1b1a18 0%, #0e0e0d 60%, #070707 100%); }
+    .num { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1; color: #1E1B18; font-variant-numeric: lining-nums tabular-nums; }
+    .sub { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 40px; line-height: 1.3; color: #1E1B18; }
+    .leg { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.08em; color: #6B6257; }
+
+
+  </style>
+  <div id="root" data-composition-id="d03" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div class="paperbg"></div>
+    <div id="d03-k" class="kick" style="color:#5E554B">FIRST WEEKEND IN AMERICA</div>
+    <div id="d03-n" class="num" style="top: 392px; font-size: 200px">$400M</div>
+    <div id="d03-s" class="sub" style="top: 600px; font-size: 36px">the highest forecast, against the biggest openings</div>
+    <div id="d03-lab0" class="leg" style="top:706px; text-align:left; left:156px; color:#4A4239">Avengers: Endgame · 2019</div>
+    <div id="d03-bar0" style="position:absolute; left:156px; top:750px; width:685px; height:44px; border-radius:4px; box-sizing:border-box; background: #B4502F; transform-origin:0 50%"></div>
+    <div id="d03-val0" class="leg" style="top:756px; left:156px; width:669px; text-align:right; color:#F5EEE1; font-weight:600">$357M</div>
+    <div id="d03-lab1" class="leg" style="top:856px; text-align:left; left:156px; color:#4A4239">Spider-Man: Brand New Day · 2026</div>
+    <div id="d03-bar1" style="position:absolute; left:156px; top:900px; width:682px; height:44px; border-radius:4px; box-sizing:border-box; background: #8C7F70; transform-origin:0 50%"></div>
+    <div id="d03-val1" class="leg" style="top:906px; left:156px; width:666px; text-align:right; color:#F5EEE1; font-weight:600">$355M</div>
+    <div id="d03-lab2" class="leg" style="top:1006px; text-align:left; left:156px; color:#4A4239">Avengers: Doomsday · forecast</div>
+    <div id="d03-bar2" style="position:absolute; left:156px; top:1050px; width:768px; height:44px; border-radius:4px; box-sizing:border-box; border: 3px dashed #c44032; background: rgba(196,64,50,0.10); transform-origin:0 50%"></div>
+    <div id="d03-val2" class="leg" style="top:1056px; left:156px; width:752px; text-align:right; color:#c44032; font-weight:600">up to $400M</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#d03-k", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.15);
+    tl.set(["#d03-n", "#d03-s"], { opacity: 0 }, 0);
+    tl.fromTo(["#d03-n", "#d03-s"], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.12 }, 3.0);
+    tl.fromTo("#d03-lab0", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+    tl.fromTo("#d03-bar0", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.out" }, 0.30000000000000004);
+    tl.fromTo("#d03-val0", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.0);
+    tl.fromTo("#d03-lab1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.9);
+    tl.fromTo("#d03-bar1", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.out" }, 1.0);
+    tl.fromTo("#d03-val1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.7000000000000002);
+    tl.fromTo("#d03-lab2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.9);
+    tl.fromTo("#d03-bar2", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.out" }, 3.0);
+    tl.fromTo("#d03-val2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 3.7);
+    tl.to({}, { duration: 0.01 }, 5.28);
+    window.__timelines["d03"] = tl;
+  </script>
+</template>

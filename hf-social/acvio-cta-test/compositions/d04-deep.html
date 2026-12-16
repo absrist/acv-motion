@@ -1,0 +1,78 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .kick { position: absolute; left: 156px; top: 300px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 30px; line-height: 36px; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }
+    .paperbg { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 47% 38%, #F5EEE1 0%, #EFE6D6 55%, #DFD2BC 100%); }
+    .darkbg { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 55% at 47% 36%, #1b1a18 0%, #0e0e0d 60%, #070707 100%); }
+    .num { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1; color: #1E1B18; font-variant-numeric: lining-nums tabular-nums; }
+    .sub { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 40px; line-height: 1.3; color: #1E1B18; }
+    .leg { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.08em; color: #6B6257; }
+
+
+    .bigt { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1;
+      color: #F2E9DA; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums;
+      text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35); transform-origin: 50% 60%; }
+    .bigsplit { width: 0; height: 1em; transform-origin: 0 60%; }
+    .bigsplit span { position: absolute; top: 0; white-space: nowrap; }
+    .subt { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
+      font-size: 40px; line-height: 1.3; color: rgba(242,233,218,0.9); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+    .topshade { position: absolute; left: 0; top: 0; width: 1080px; height: 520px; background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0)); }
+
+  </style>
+  <div id="root" data-composition-id="d04" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <video id="d04-v" class="clip" src="assets/media/booth.mp4" data-start="0" data-duration="5.5" data-media-start="0.0" data-track-index="0" muted playsinline style="position:absolute; left:-4.0px; top:0.0px; width:1088.0px; height:1920.0px; z-index:1"></video>
+    <div class="topshade" style="z-index:2"></div>
+    <div id="d04-big" class="bigt" style="top:810px; font-size:220px; z-index:2; opacity:0">$0M</div>
+    <video id="d04-fg" class="clip" src="assets/media/booth_fg.webm" data-start="0" data-duration="5.5" data-media-start="0.0" data-track-index="1" muted playsinline style="position:absolute; left:0.0px; top:0.0px; width:1080.0px; height:1920.0px; z-index:3"></video>
+    <div id="d04-sub" class="subt" style="top:720px; z-index:4; opacity:0">to make, by most estimates</div>
+    <div id="d04-k" class="kick" style="color:rgba(243,237,226,0.86); z-index:5">REPORTED BUDGET</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#d04-big", { opacity: 0, y: 26 }, { opacity: 0.95, y: 0, duration: 0.9, ease: "power2.out" }, 2.9);
+    tl.fromTo("#d04-big", { scale: 1 }, { scale: 1.045, duration: 2.60, ease: "none" }, 2.9);
+    tl.set("#d04-big", { textContent: "$11M" }, 3.018);
+    tl.set("#d04-big", { textContent: "$22M" }, 3.037);
+    tl.set("#d04-big", { textContent: "$33M" }, 3.055);
+    tl.set("#d04-big", { textContent: "$44M" }, 3.074);
+    tl.set("#d04-big", { textContent: "$56M" }, 3.094);
+    tl.set("#d04-big", { textContent: "$67M" }, 3.113);
+    tl.set("#d04-big", { textContent: "$78M" }, 3.133);
+    tl.set("#d04-big", { textContent: "$89M" }, 3.154);
+    tl.set("#d04-big", { textContent: "$100M" }, 3.174);
+    tl.set("#d04-big", { textContent: "$111M" }, 3.195);
+    tl.set("#d04-big", { textContent: "$122M" }, 3.217);
+    tl.set("#d04-big", { textContent: "$133M" }, 3.239);
+    tl.set("#d04-big", { textContent: "$144M" }, 3.261);
+    tl.set("#d04-big", { textContent: "$156M" }, 3.284);
+    tl.set("#d04-big", { textContent: "$167M" }, 3.307);
+    tl.set("#d04-big", { textContent: "$178M" }, 3.331);
+    tl.set("#d04-big", { textContent: "$189M" }, 3.356);
+    tl.set("#d04-big", { textContent: "$200M" }, 3.381);
+    tl.set("#d04-big", { textContent: "$211M" }, 3.407);
+    tl.set("#d04-big", { textContent: "$222M" }, 3.433);
+    tl.set("#d04-big", { textContent: "$233M" }, 3.461);
+    tl.set("#d04-big", { textContent: "$244M" }, 3.489);
+    tl.set("#d04-big", { textContent: "$256M" }, 3.519);
+    tl.set("#d04-big", { textContent: "$267M" }, 3.549);
+    tl.set("#d04-big", { textContent: "$278M" }, 3.581);
+    tl.set("#d04-big", { textContent: "$289M" }, 3.615);
+    tl.set("#d04-big", { textContent: "$300M" }, 3.650);
+    tl.set("#d04-big", { textContent: "$311M" }, 3.687);
+    tl.set("#d04-big", { textContent: "$322M" }, 3.727);
+    tl.set("#d04-big", { textContent: "$333M" }, 3.769);
+    tl.set("#d04-big", { textContent: "$344M" }, 3.816);
+    tl.set("#d04-big", { textContent: "$356M" }, 3.867);
+    tl.set("#d04-big", { textContent: "$367M" }, 3.925);
+    tl.set("#d04-big", { textContent: "$378M" }, 3.994);
+    tl.set("#d04-big", { textContent: "$389M" }, 4.083);
+    tl.set("#d04-big", { textContent: "$400M" }, 4.300);
+    tl.fromTo("#d04-sub", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 3.5);
+    tl.fromTo("#d04-k", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.2);
+    tl.to({}, { duration: 0.01 }, 5.48);
+    window.__timelines["d04"] = tl;
+  </script>
+</template>
