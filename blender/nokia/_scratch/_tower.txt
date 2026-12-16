@@ -1,0 +1,89 @@
+def build_tower():
+    M = mats()
+    sc, sun = base_scene("NK_tower", 159, sun_elev=32, sun_az=-60)
+    g = ground(sc, "NK_t_ground", 1600, M["ground"], hills=18, hill_scale=120, res=260)
+    TX, TY = 20, 150
+    me = g.data
+    for v in me.vertices:   # a lake to the north behind the tower, a hill for the tower
+        u = min(1, max(0, (v.co.y - 270) / 40))
+        v.co.z -= 30 * u * u * (3 - 2 * u)
+        hx, hy = v.co.x - TX, v.co.y - TY
+        v.co.z += 30 * math.exp(-(hx * hx + hy * hy) / (2 * 60 * 60))
+    me.update()
+    mesh_obj(sc, "NK_t_lake", [(-800, 250, 1.0), (800, 250, 1.0), (800, 800, 1.0), (-800, 800, 1.0)], [(0, 1, 2, 3)], water_material("NK_t_water"))
+    random.seed(11)
+    n = 0
+    streets = []
+    for row in range(5):
+        y = -40 + row * 26
+        for k in range(13):
+            x = -170 + k * 27 + random.uniform(-5, 5) + (row % 2) * 12
+            if abs(x - TX) < 45 and y > 50:
+                continue
+            house(sc, f"NK_t_h{n}", (x, y, height_at(g, x, y) - 0.3), random.uniform(7, 11), random.uniform(9, 14), random.uniform(4.5, 8),
+                  math.radians(random.uniform(-10, 10)), M["wall"], M["roof"], roof_h=random.uniform(2.6, 4.2))
+            n += 1
+        streets.append(y - 12.5)
+    for i, cy in enumerate(streets):   # streets laid on the ground
+        xs = [-200 + k * 4 for k in range(101)]
+        verts = []
+        for x in xs:
+            for dy in (-2.4, 2.4):
+                verts.append((x, cy + dy, height_at(g, x, cy + dy) + 0.12))
+        faces = [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(len(xs) - 1)]
+        mesh_obj(sc, f"NK_t_street{i}", verts, faces, M["road"])
+    for i in range(900):
+        x = random.uniform(-520, 520); y = random.uniform(-260, 270)
+        if -200 < x < 200 and -60 < y < 90:
+            continue
+        if abs(x - TX) < 16 and abs(y - TY) < 16:
+            continue
+        tree(sc, "pine" if random.random() < 0.7 else "round", (x, y, height_at(g, x, y) - 0.2), random.uniform(2.6, 4.4))
+    tz = height_at(g, TX, TY) - 0.5
+    Ht, base, top = 62.0, 5.5, 1.4
+    corners = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
+    lat = M["accent_flat"]
+    for i, (sx, sy) in enumerate(corners):
+        cyl(sc, f"NK_t_leg{i}", (TX + sx * base, TY + sy * base, tz), (TX + sx * top, TY + sy * top, tz + Ht), 0.45, lat, 8)
+    levels = 9
+    for l in range(levels):
+        z0 = tz + l * Ht / levels; z1 = tz + (l + 1) * Ht / levels
+        w0 = base + (top - base) * l / levels; w1 = base + (top - base) * (l + 1) / levels
+        for i in range(4):
+            a, b2 = corners[i], corners[(i + 1) % 4]
+            cyl(sc, f"NK_t_br{l}_{i}a", (TX + a[0] * w0, TY + a[1] * w0, z0), (TX + b2[0] * w1, TY + b2[1] * w1, z1), 0.2, lat, 6)
+            cyl(sc, f"NK_t_br{l}_{i}b", (TX + b2[0] * w0, TY + b2[1] * w0, z0), (TX + a[0] * w1, TY + a[1] * w1, z1), 0.2, lat, 6)
+            cyl(sc, f"NK_t_ring{l}_{i}", (TX + a[0] * w1, TY + a[1] * w1, z1), (TX + b2[0] * w1, TY + b2[1] * w1, z1), 0.2, lat, 6)
+    cyl(sc, "NK_t_mast", (TX, TY, tz + Ht - 2), (TX, TY, tz + Ht + 9), 0.4, M["metal"], 8)
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + 0.4
+        p = box(sc, f"NK_t_panel{k}", (TX + math.cos(a) * 2.4, TY + math.sin(a) * 2.4, tz + Ht + 2.5), (0.6, 1.6, 5.0), M["bench"], 0.08)
+        p.rotation_euler = (0, 0, a)
+    rl = emission_material("NK_t_redlight", "#E0583C", 30.0)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.5, location=(TX, TY, tz + Ht + 9.4))
+    s = bpy.context.active_object; s.data.materials.append(rl)
+    for c in list(s.users_collection): c.objects.unlink(s)
+    sc.collection.objects.link(s)
+    # signal: thin terracotta rings that widen from the antennas over the town and fade
+    for k in range(3):
+        rm, nt, bsdf = new_material(f"NK_t_sig{k}")
+        nt.nodes.remove(bsdf); out = nt.nodes["Material Output"]
+        em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = hexrgb("#D9805E"); em.inputs["Strength"].default_value = 1.6
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mx = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs["Surface"])
+        bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=0.006, major_segments=160, minor_segments=6, location=(TX, TY, tz + Ht + 2.5))
+        ring = bpy.context.active_object; ring.name = f"NK_t_sig{k}"; ring.data.materials.append(rm)
+        for c in list(ring.users_collection): c.objects.unlink(ring)
+        sc.collection.objects.link(ring)
+        ring.visible_shadow = False
+        f0 = 6 + k * 50
+        for f, r, a in ((f0, 3, 0.0), (f0 + 8, 10, 0.9), (f0 + 110, 260, 0.0)):
+            ring.scale = (r, r, 40); ring.keyframe_insert("scale", frame=f)
+            mx.inputs["Fac"].default_value = a; mx.inputs["Fac"].keyframe_insert("default_value", frame=f)
+    haze(sc, "NK_t", 3000, 300, 0.0006)
+    camera(sc, "NK_t_cam", [(1, (75, -150, 150), (20, 140, 58)), (159, (64, -112, 134), (20, 142, 60))],
+           lens=50, fstop=0.012, shift_y=-0.1)
+    return sc
+
+

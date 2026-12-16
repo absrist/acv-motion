@@ -63,7 +63,7 @@ def cyl(sc, name, p0, p1, r, mat, verts=8):
     bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=(p1 - p0).length, location=(p0 + p1) / 2)
     ob = bpy.context.active_object; ob.name = name
     ob.rotation_mode = "QUATERNION"; ob.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(p1 - p0)
-    for c in ob.users_collection: c.objects.unlink(ob)
+    for c in list(ob.users_collection): c.objects.unlink(ob)
     sc.collection.objects.link(ob)
     if mat: ob.data.materials.append(mat)
     return ob
@@ -109,23 +109,29 @@ def tree(sc, kind, p, scale):
 def ground(sc, name, size, mat, hills=0.0, hill_scale=60.0, res=200, z=0.0):
     bpy.ops.mesh.primitive_grid_add(x_subdivisions=res, y_subdivisions=res, size=size, location=(0, 0, z))
     g = bpy.context.active_object; g.name = name
-    for c in g.users_collection: c.objects.unlink(g)
+    for c in list(g.users_collection): c.objects.unlink(g)
     sc.collection.objects.link(g)
     g.data.materials.append(mat)
     if hills:
         tex = bpy.data.textures.new(name + "_tex", "CLOUDS"); tex.noise_scale = hill_scale; tex.noise_depth = 2
         d = g.modifiers.new("hills", "DISPLACE"); d.texture = tex; d.strength = hills; d.mid_level = 0.35
         d.texture_coords = "GLOBAL"
-        bpy.ops.object.select_all(action="DESELECT")
-    bpy.context.view_layer.objects.active = g
     return g
 
 
+BVH = {}
+
+
 def height_at(g, x, y):
-    """Ground height under (x, y), from the evaluated (displaced) mesh."""
-    dg = bpy.context.evaluated_depsgraph_get()
-    ok, loc, n, i = g.evaluated_get(dg).ray_cast(Vector((x, y, 500)), Vector((0, 0, -1)))
-    return loc.z if ok else 0.0
+    """Ground height under (x, y), from the displaced mesh (built once per ground, after its edits)."""
+    if g.name not in BVH:
+        from mathutils.bvhtree import BVHTree
+        sc = g.users_scene[0]
+        dg = sc.view_layers[0].depsgraph
+        dg.update()
+        BVH[g.name] = BVHTree.FromObject(g.evaluated_get(dg), dg)
+    loc, n, i, d = BVH[g.name].ray_cast(Vector((x, y, 500)), Vector((0, 0, -1)))
+    return loc.z if loc is not None else 0.0
 
 
 def water_material(name, rapids=False):
@@ -139,15 +145,15 @@ def water_material(name, rapids=False):
     fcu = mp.inputs["Location"].driver_add("default_value", 0)
     fcu.driver.expression = "-frame*0.12" if rapids else "-frame*0.02"
     wave = nt.nodes.new("ShaderNodeTexNoise"); wave.noise_dimensions = "4D"
-    wave.inputs["Scale"].default_value = 0.35 if rapids else 0.12; wave.inputs["Detail"].default_value = 6
+    wave.inputs["Scale"].default_value = 0.5 if rapids else 0.12; wave.inputs["Detail"].default_value = 6
     wd = wave.inputs["W"].driver_add("default_value"); wd.driver.expression = "frame*0.02"
     L.new(mp.outputs["Vector"], wave.inputs["Vector"])
     bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.35 if rapids else 0.15
     L.new(wave.outputs["Fac"], bump.inputs["Height"]); L.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.5 if rapids else 0.62
+    ramp.color_ramp.elements[0].position = 0.6 if rapids else 0.7
     ramp.color_ramp.elements[0].color = hexrgb(P["water"])
-    ramp.color_ramp.elements[1].position = 0.66 if rapids else 0.75
+    ramp.color_ramp.elements[1].position = 0.7 if rapids else 0.8
     ramp.color_ramp.elements[1].color = hexrgb("#EEF1EE")
     L.new(wave.outputs["Fac"], ramp.inputs["Fac"]); L.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
     return m
@@ -178,8 +184,8 @@ def camera(sc, name, keys, lens=50, fstop=None, focus=None, shift_y=-0.1, sensor
 
 def base_scene(name, frames, sun_elev, sun_az, samples=64, world_strength=0.9):
     sc = bpy.data.scenes.new(name)
-    bpy.context.window.scene = sc if bpy.context.window else sc
     setup_light_and_render(sc, sun_elev=sun_elev, sun_azimuth=sun_az, samples=samples)
+    sc.world = sc.world.copy(); sc.world.name = name + "_world"
     # setup_light_and_render reuses one sun object; give each scene its own
     sun = bpy.data.objects["ACV_sun"]
     s2 = sun.copy(); s2.data = sun.data.copy(); s2.name = name + "_sun"
@@ -241,53 +247,46 @@ def mats():
 # ---------- shot 1: the factory hall, lights going off row by row ----------
 def build_factory():
     M = mats()
-    sc, sun = base_scene("NK_factory", 87, sun_elev=14, sun_az=-130, world_strength=0.35)
-    sun.data.energy = 1.4
+    sc, sun = base_scene("NK_factory", 87, sun_elev=9, sun_az=-150, world_strength=0.22)
+    sun.data.energy = 0.7
     ground(sc, "NK_f_ground", 600, M["ground"], res=2)
-    L, Wd, Hh, t = 64.0, 34.0, 7.0, 0.6
+    L, Wd, Hh, t = 40.0, 26.0, 6.5, 0.5
     box(sc, "NK_f_floor", (0, 0, 0.1), (L, Wd, 0.2), M["floor"])
-    # walls: cut-away diorama (no roof, front wall low)
-    box(sc, "NK_f_wall_back", (0, Wd / 2, Hh / 2), (L + t, t, Hh), M["wall"], 0.08)
-    box(sc, "NK_f_wall_l", (-L / 2, 0, Hh / 2), (t, Wd, Hh), M["wall"], 0.08)
-    box(sc, "NK_f_wall_r", (L / 2, 0, Hh / 2), (t, Wd, Hh), M["wall"], 0.08)
-    box(sc, "NK_f_wall_front", (0, -Wd / 2, 0.6), (L + t, t, 1.2), M["wall_plain"], 0.08)
-    # roof trusses, terracotta (the one accent)
-    for i in range(9):
-        x = -L / 2 + 4 + i * (L - 8) / 8
-        box(sc, f"NK_f_truss{i}", (x, 0, Hh + 0.2), (0.5, Wd, 0.5), M["accent_flat"], 0.05)
-    # 8 rows of long assembly benches, a lamp bar over each; lamps go off from the far row to the near one
-    rows = 8
-    lamp_mats = []
+    # cut-away diorama: no roof, two full walls at the back, low walls at the front
+    box(sc, "NK_f_wall_back", (0, Wd / 2, Hh / 2), (L + t, t, Hh), M["wall"], 0.06)
+    box(sc, "NK_f_wall_l", (-L / 2, 0, Hh / 2), (t, Wd, Hh), M["wall"], 0.06)
+    box(sc, "NK_f_wall_r", (L / 2, 0, 0.6), (t, Wd, 1.2), M["wall_plain"], 0.06)
+    box(sc, "NK_f_wall_front", (0, -Wd / 2, 0.6), (L + t, t, 1.2), M["wall_plain"], 0.06)
+    for i in range(6):   # roof trusses, the terracotta accent
+        x = -L / 2 + 3 + i * (L - 6) / 5
+        box(sc, f"NK_f_truss{i}", (x, 0, Hh + 0.2), (0.4, Wd, 0.4), M["accent_flat"], 0.04)
+    rows = 6
     for r in range(rows):
-        y = Wd / 2 - 4 - r * (Wd - 8) / (rows - 1)
-        box(sc, f"NK_f_bench{r}", (0, y, 0.95), (L - 10, 1.6, 0.12), M["bench"], 0.03)
-        for k in range(12):
-            x = -L / 2 + 6 + k * (L - 12) / 11
-            box(sc, f"NK_f_leg{r}_{k}", (x, y, 0.5), (0.12, 1.4, 0.9), M["metal"])
-            box(sc, f"NK_f_tray{r}_{k}", (x + 1.3, y, 1.06), (1.6, 0.9, 0.1), M["wall_plain"])
-            box(sc, f"NK_f_stool{r}_{k}", (x + 1.3, y - 1.4, 0.35), (0.55, 0.55, 0.7), M["bench"], 0.08)
-        lm = emission_material(f"NK_f_lamp{r}", "#FFE2B8", 14.0)
-        lamp_mats.append(lm)
-        box(sc, f"NK_f_lamp{r}", (0, y, 4.6), (L - 12, 0.35, 0.12), lm)
-        # a warm point light under each bar so the bench lights up
-        for k in range(4):
-            ld = bpy.data.lights.new(f"NK_f_pl{r}_{k}", "POINT"); ld.energy = 900; ld.color = (1, 0.86, 0.68); ld.shadow_soft_size = 1.2
-            lo = bpy.data.objects.new(ld.name, ld); lo.location = (-L / 2 + 10 + k * (L - 20) / 3, y, 4.3); link(sc, lo)
-            off = 8 + r * 9
-            for f, e in ((off, 900), (off + 3, 0)):
+        y = Wd / 2 - 3.5 - r * (Wd - 7) / (rows - 1)
+        box(sc, f"NK_f_bench{r}", (0, y, 0.95), (L - 8, 1.5, 0.12), M["bench"], 0.03)
+        for k in range(9):
+            x = -L / 2 + 5 + k * (L - 10) / 8
+            box(sc, f"NK_f_leg{r}_{k}", (x, y, 0.5), (0.12, 1.3, 0.9), M["metal"])
+            box(sc, f"NK_f_tray{r}_{k}", (x + 1.4, y, 1.06), (1.5, 0.85, 0.1), M["wall_plain"])
+            box(sc, f"NK_f_stool{r}_{k}", (x + 1.4, y - 1.35, 0.35), (0.5, 0.5, 0.7), M["bench"], 0.08)
+        lm = emission_material(f"NK_f_lamp{r}", "#FFE2B8", 4.0)
+        box(sc, f"NK_f_lamp{r}", (0, y, 4.4), (L - 10, 0.3, 0.1), lm)
+        off = 10 + r * 11
+        for k in range(3):
+            ld = bpy.data.lights.new(f"NK_f_pl{r}_{k}", "AREA"); ld.shape = "RECTANGLE"; ld.size = 10; ld.size_y = 0.6
+            ld.energy = 500; ld.color = (1, 0.86, 0.68)
+            lo = bpy.data.objects.new(ld.name, ld); lo.location = (-L / 2 + 9 + k * (L - 18) / 2, y, 4.3); link(sc, lo)
+            for f, e in ((off, 500.0), (off + 3, 0.0)):
                 ld.energy = e; ld.keyframe_insert("energy", frame=f)
-        bsdf = lm.node_tree.nodes["Principled BSDF"]
-        off = 8 + r * 9
-        for f, e in ((off, 14.0), (off + 3, 0.0)):
-            bsdf.inputs["Emission Strength"].default_value = e
-            bsdf.inputs["Emission Strength"].keyframe_insert("default_value", frame=f)
-    # a few trees outside
+        sock = lm.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+        for f, e in ((off, 4.0), (off + 3, 0.0)):
+            sock.default_value = e; sock.keyframe_insert("default_value", frame=f)
     random.seed(3)
-    for i in range(30):
-        a = random.uniform(0, 2 * math.pi); d = random.uniform(48, 90)
-        tree(sc, "round", (math.cos(a) * d * 1.3, math.sin(a) * d, 0), random.uniform(1.6, 2.4))
-    camera(sc, "NK_f_cam", [(1, (0, -58, 48), (0, 2, 0)), (87, (0, -53, 44), (0, 2, 0))],
-           lens=40, fstop=0.9, shift_y=-0.08)
+    for i in range(40):
+        a = random.uniform(0, 2 * math.pi); d = random.uniform(34, 80)
+        tree(sc, "round", (math.cos(a) * d * 1.2, math.sin(a) * d, 0), random.uniform(1.4, 2.2))
+    camera(sc, "NK_f_cam", [(1, (30, -44, 44), (0, 1, 0)), (87, (27, -40, 40), (0, 1, 0))],
+           lens=32, fstop=0.02, shift_y=-0.06)
     return sc
 
 
@@ -298,21 +297,21 @@ def build_mill():
     g = ground(sc, "NK_m_ground", 900, M["ground"], hills=10, hill_scale=55, res=220)
     # river channel along x, cut by a lower water plane; banks of rock
     wm = water_material("NK_m_water", rapids=True)
-    w = mesh_obj(sc, "NK_m_river", [(-450, -14, 1.2), (450, -14, 1.2), (450, 14, 1.2), (-450, 14, 1.2)], [(0, 1, 2, 3)], wm)
+    w = mesh_obj(sc, "NK_m_river", [(-450, -60, 1.2), (450, -60, 1.2), (450, 60, 1.2), (-450, 60, 1.2)], [(0, 1, 2, 3)], wm)
     # flatten the ground along the river with a second displace weight: simplest is a ground cut, so lower the terrain there
     vg = g.vertex_groups.new(name="river")
     # sink the river bed: shrink terrain to below the water inside the channel via a hook-free edit
     me = g.data
     for v in me.vertices:
-        if abs(v.co.y) < 22:
-            v.co.z -= 14 * max(0, 1 - (abs(v.co.y) / 22) ** 2)
+        if abs(v.co.y) < 25:
+            v.co.z -= 18 * max(0, 1 - (abs(v.co.y) / 25) ** 2)
     me.update()
     random.seed(7)
     for i in range(40):  # rocks in the rapids
         x = random.uniform(-60, 60); y = random.uniform(-12, 12)
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=random.uniform(0.6, 1.6), location=(x, y, 1.0))
         r = bpy.context.active_object; r.scale.z = 0.55; r.data.materials.append(M["rock"])
-        for c in r.users_collection: c.objects.unlink(r)
+        for c in list(r.users_collection): c.objects.unlink(r)
         sc.collection.objects.link(r)
     # the mill: the terracotta accent building, timber hall with a gable roof, on the north bank
     by = 22
@@ -320,22 +319,22 @@ def build_mill():
     house(sc, "NK_m_store", (-20, by + 10, height_at(g, -20, by + 10) - 0.3), 9, 14, 6, math.radians(90), M["wall"], M["roof"], roof_h=4)
     house(sc, "NK_m_house", (24, by + 16, height_at(g, 24, by + 16) - 0.3), 7, 9, 5, math.radians(10), M["wall"], M["roof"], roof_h=3.5)
     # brick chimney
-    cz = height_at(g, -6, by + 2)
-    cyl(sc, "NK_m_chimney", (-6, by + 2, cz - 1), (-6, by + 2, cz + 26), 1.3, M["accent_flat"], verts=12)
+    cz = height_at(g, -11, by + 2)
+    cyl(sc, "NK_m_chimney", (-11, by + 2, cz - 1), (-11, by + 2, cz + 26), 1.3, M["accent_flat"], verts=12)
     # water wheel on the river side of the mill, turning with the current
-    wheel = bpy.data.objects.new("NK_m_wheel", None); wheel.location = (4, 14.2, 3.6); link(sc, wheel)
-    rim = cyl(sc, "NK_m_wheel_rim", (4, 13.6, 3.6), (4, 14.8, 3.6), 4.2, M["trunk"], verts=24)
+    wheel = bpy.data.objects.new("NK_m_wheel", None); wheel.location = (4, 17.5, 3.6); link(sc, wheel)
+    rim = cyl(sc, "NK_m_wheel_rim", (4, 16.9, 3.6), (4, 18.1, 3.6), 4.2, M["trunk"], verts=24)
     rim.parent = wheel; rim.matrix_parent_inverse = wheel.matrix_world.inverted()
     for k in range(12):
         a = k * math.pi / 6
-        p = box(sc, f"NK_m_paddle{k}", (4 + math.cos(a) * 3.4, 14.2, 3.6 + math.sin(a) * 3.4), (2.0, 1.4, 0.25), M["trunk"])
+        p = box(sc, f"NK_m_paddle{k}", (4 + math.cos(a) * 3.4, 17.5, 3.6 + math.sin(a) * 3.4), (2.0, 1.4, 0.25), M["trunk"])
         p.rotation_euler = (0, -a, 0); p.parent = wheel; p.matrix_parent_inverse = wheel.matrix_world.inverted()
+    prefs = bpy.context.preferences.edit; old = prefs.keyframe_new_interpolation_type; prefs.keyframe_new_interpolation_type = "LINEAR"
     wheel.rotation_euler = (0, 0, 0); wheel.keyframe_insert("rotation_euler", frame=1)
     wheel.rotation_euler = (0, math.radians(-150), 0); wheel.keyframe_insert("rotation_euler", frame=159)
-    for fc in wheel.animation_data.action.fcurves if hasattr(wheel.animation_data.action, "fcurves") else []:
-        for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+    prefs.keyframe_new_interpolation_type = old
     # a timber race carrying water from upstream to the wheel
-    box(sc, "NK_m_race", (-14, 14.2, 7.8), (36, 2.0, 0.5), M["trunk"])
+    box(sc, "NK_m_race", (-14, 17.5, 7.8), (36, 2.0, 0.5), M["trunk"])
     # pine forest on both banks, thinner near the mill
     for i in range(520):
         x = random.uniform(-260, 260); y = random.choice((-1, 1)) * random.uniform(24, 260)
@@ -344,96 +343,97 @@ def build_mill():
         tree(sc, "pine" if random.random() < 0.85 else "round", (x, y, height_at(g, x, y) - 0.2), random.uniform(2.2, 4.2))
     haze(sc, "NK_m", 1400, 180, 0.0016)
     camera(sc, "NK_m_cam", [(1, (60, -110, 62), (2, 18, 6)), (159, (46, -84, 48), (2, 18, 6))],
-           lens=45, fstop=1.0, shift_y=-0.1)
+           lens=55, fstop=0.012, shift_y=-0.1)
     return sc
 
 
 # ---------- shot 3: a network tower over a small lakeside town ----------
 def build_tower():
     M = mats()
-    sc, sun = base_scene("NK_tower", 159, sun_elev=30, sun_az=-55)
-    g = ground(sc, "NK_t_ground", 1400, M["ground"], hills=26, hill_scale=120, res=240)
-    lake = mesh_obj(sc, "NK_t_lake", [(-700, -700, 2.5), (700, -700, 2.5), (700, -160, 2.5), (-700, -160, 2.5)], [(0, 1, 2, 3)],
-                    water_material("NK_t_water"))
+    sc, sun = base_scene("NK_tower", 159, sun_elev=32, sun_az=-60)
+    g = ground(sc, "NK_t_ground", 1600, M["ground"], hills=18, hill_scale=120, res=260)
+    TX, TY = 20, 150
     me = g.data
-    for v in me.vertices:   # a lake basin to the south, a hill for the tower in the north
-        if v.co.y < -150:
-            v.co.z -= 30
-        hx, hy = v.co.x - 20, v.co.y - 120
-        v.co.z += 34 * math.exp(-(hx * hx + hy * hy) / (2 * 70 * 70))
+    for v in me.vertices:   # a lake to the north behind the tower, a hill for the tower
+        u = min(1, max(0, (v.co.y - 270) / 40))
+        v.co.z -= 30 * u * u * (3 - 2 * u)
+        hx, hy = v.co.x - TX, v.co.y - TY
+        v.co.z += 30 * math.exp(-(hx * hx + hy * hy) / (2 * 60 * 60))
     me.update()
+    mesh_obj(sc, "NK_t_lake", [(-800, 250, 1.0), (800, 250, 1.0), (800, 800, 1.0), (-800, 800, 1.0)], [(0, 1, 2, 3)], water_material("NK_t_water"))
     random.seed(11)
-    # town on the slope between lake and hill: houses along a few curved streets
     n = 0
-    for row in range(6):
-        y = -130 + row * 30
-        for k in range(14):
-            x = -190 + k * 28 + random.uniform(-6, 6) + (row % 2) * 12
-            if abs(x - 20) < 40 and y > 40:
+    streets = []
+    for row in range(5):
+        y = -40 + row * 26
+        for k in range(13):
+            x = -170 + k * 27 + random.uniform(-5, 5) + (row % 2) * 12
+            if abs(x - TX) < 45 and y > 50:
                 continue
-            z = height_at(g, x, y) - 0.3
-            house(sc, f"NK_t_h{n}", (x, y, z), random.uniform(7, 11), random.uniform(9, 15), random.uniform(4.5, 8),
-                  math.radians(random.uniform(-12, 12)), M["wall"], M["roof"], roof_h=random.uniform(2.6, 4.2))
+            house(sc, f"NK_t_h{n}", (x, y, height_at(g, x, y) - 0.3), random.uniform(7, 11), random.uniform(9, 14), random.uniform(4.5, 8),
+                  math.radians(random.uniform(-10, 10)), M["wall"], M["roof"], roof_h=random.uniform(2.6, 4.2))
             n += 1
-        cy = y - 13
-        road = mesh_obj(sc, f"NK_t_road{row}", [(-220, cy - 2.5, 0), (220, cy - 2.5, 0), (220, cy + 2.5, 0), (-220, cy + 2.5, 0)], [(0, 1, 2, 3)], M["road"])
-        sw = road.modifiers.new("sub", "SUBSURF"); sw.subdivision_type = "SIMPLE"; sw.levels = 5
-        sh = road.modifiers.new("onto", "SHRINKWRAP"); sh.target = g; sh.wrap_method = "PROJECT"; sh.use_project_z = True
-        sh.use_negative_direction = True; sh.offset = 0.08
-    for i in range(600):
-        x = random.uniform(-500, 500); y = random.uniform(-150, 500)
-        if -220 < x < 220 and -150 < y < 50:
+        streets.append(y - 12.5)
+    for i, cy in enumerate(streets):   # streets laid on the ground
+        xs = [-200 + k * 4 for k in range(101)]
+        verts = []
+        for x in xs:
+            for dy in (-2.4, 2.4):
+                verts.append((x, cy + dy, height_at(g, x, cy + dy) + 0.12))
+        faces = [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(len(xs) - 1)]
+        mesh_obj(sc, f"NK_t_street{i}", verts, faces, M["road"])
+    for i in range(900):
+        x = random.uniform(-520, 520); y = random.uniform(-260, 270)
+        if -200 < x < 200 and -60 < y < 90:
             continue
-        if abs(x - 20) < 14 and abs(y - 120) < 14:
+        if abs(x - TX) < 16 and abs(y - TY) < 16:
             continue
-        tree(sc, "pine" if random.random() < 0.7 else "round", (x, y, height_at(g, x, y) - 0.2), random.uniform(2.6, 4.6))
-    # lattice tower on the hilltop, terracotta accent; white antenna panels; three slow rings leave the top
-    tx, ty = 20, 120
-    tz = height_at(g, tx, ty) - 0.5
-    Ht, base, top = 58.0, 5.0, 1.3
+        tree(sc, "pine" if random.random() < 0.7 else "round", (x, y, height_at(g, x, y) - 0.2), random.uniform(2.6, 4.4))
+    tz = height_at(g, TX, TY) - 0.5
+    Ht, base, top = 62.0, 5.5, 1.4
     corners = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
     lat = M["accent_flat"]
     for i, (sx, sy) in enumerate(corners):
-        cyl(sc, f"NK_t_leg{i}", (tx + sx * base, ty + sy * base, tz), (tx + sx * top, ty + sy * top, tz + Ht), 0.32, lat, 6)
+        cyl(sc, f"NK_t_leg{i}", (TX + sx * base, TY + sy * base, tz), (TX + sx * top, TY + sy * top, tz + Ht), 0.45, lat, 8)
     levels = 9
     for l in range(levels):
         z0 = tz + l * Ht / levels; z1 = tz + (l + 1) * Ht / levels
         w0 = base + (top - base) * l / levels; w1 = base + (top - base) * (l + 1) / levels
         for i in range(4):
             a, b2 = corners[i], corners[(i + 1) % 4]
-            cyl(sc, f"NK_t_br{l}_{i}a", (tx + a[0] * w0, ty + a[1] * w0, z0), (tx + b2[0] * w1, ty + b2[1] * w1, z1), 0.14, lat, 5)
-            cyl(sc, f"NK_t_br{l}_{i}b", (tx + b2[0] * w0, ty + b2[1] * w0, z0), (tx + a[0] * w1, ty + a[1] * w1, z1), 0.14, lat, 5)
-            cyl(sc, f"NK_t_ring{l}_{i}", (tx + a[0] * w1, ty + a[1] * w1, z1), (tx + b2[0] * w1, ty + b2[1] * w1, z1), 0.14, lat, 5)
-    cyl(sc, "NK_t_mast", (tx, ty, tz + Ht - 2), (tx, ty, tz + Ht + 8), 0.35, M["metal"], 8)
+            cyl(sc, f"NK_t_br{l}_{i}a", (TX + a[0] * w0, TY + a[1] * w0, z0), (TX + b2[0] * w1, TY + b2[1] * w1, z1), 0.2, lat, 6)
+            cyl(sc, f"NK_t_br{l}_{i}b", (TX + b2[0] * w0, TY + b2[1] * w0, z0), (TX + a[0] * w1, TY + a[1] * w1, z1), 0.2, lat, 6)
+            cyl(sc, f"NK_t_ring{l}_{i}", (TX + a[0] * w1, TY + a[1] * w1, z1), (TX + b2[0] * w1, TY + b2[1] * w1, z1), 0.2, lat, 6)
+    cyl(sc, "NK_t_mast", (TX, TY, tz + Ht - 2), (TX, TY, tz + Ht + 9), 0.4, M["metal"], 8)
     for k in range(3):
         a = k * 2 * math.pi / 3 + 0.4
-        p = box(sc, f"NK_t_panel{k}", (tx + math.cos(a) * 2.2, ty + math.sin(a) * 2.2, tz + Ht + 2.5), (0.5, 1.4, 4.6), M["bench"], 0.08)
+        p = box(sc, f"NK_t_panel{k}", (TX + math.cos(a) * 2.4, TY + math.sin(a) * 2.4, tz + Ht + 2.5), (0.6, 1.6, 5.0), M["bench"], 0.08)
         p.rotation_euler = (0, 0, a)
     rl = emission_material("NK_t_redlight", "#E0583C", 30.0)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.45, location=(tx, ty, tz + Ht + 8.4))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.5, location=(TX, TY, tz + Ht + 9.4))
     s = bpy.context.active_object; s.data.materials.append(rl)
-    for c in s.users_collection: c.objects.unlink(s)
+    for c in list(s.users_collection): c.objects.unlink(s)
     sc.collection.objects.link(s)
-    # signal rings: thin terracotta circles that widen from the top and fade
+    # signal: thin terracotta rings that widen from the antennas over the town and fade
     for k in range(3):
         rm, nt, bsdf = new_material(f"NK_t_sig{k}")
         nt.nodes.remove(bsdf); out = nt.nodes["Material Output"]
-        em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = hexrgb("#D9805E"); em.inputs["Strength"].default_value = 2.0
+        em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = hexrgb("#D9805E"); em.inputs["Strength"].default_value = 1.6
         tr = nt.nodes.new("ShaderNodeBsdfTransparent")
         mx = nt.nodes.new("ShaderNodeMixShader")
         nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs["Surface"])
-        bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=0.012, major_segments=96, minor_segments=6, location=(tx, ty, tz + Ht + 2.5))
+        bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=0.006, major_segments=160, minor_segments=6, location=(TX, TY, tz + Ht + 2.5))
         ring = bpy.context.active_object; ring.name = f"NK_t_sig{k}"; ring.data.materials.append(rm)
-        for c in ring.users_collection: c.objects.unlink(ring)
+        for c in list(ring.users_collection): c.objects.unlink(ring)
         sc.collection.objects.link(ring)
         ring.visible_shadow = False
-        f0 = 10 + k * 48
-        for f, r, a in ((f0, 3, 0.0), (f0 + 6, 8, 0.85), (f0 + 100, 220, 0.0)):
-            ring.scale = (r, r, r * 30); ring.keyframe_insert("scale", frame=f)
+        f0 = 6 + k * 50
+        for f, r, a in ((f0, 3, 0.0), (f0 + 8, 10, 0.9), (f0 + 110, 260, 0.0)):
+            ring.scale = (r, r, 40); ring.keyframe_insert("scale", frame=f)
             mx.inputs["Fac"].default_value = a; mx.inputs["Fac"].keyframe_insert("default_value", frame=f)
-    haze(sc, "NK_t", 2600, 260, 0.0012)
-    camera(sc, "NK_t_cam", [(1, (150, -330, 120), (16, 60, 34)), (159, (120, -255, 104), (18, 80, 40))],
-           lens=45, fstop=1.4, shift_y=-0.1)
+    haze(sc, "NK_t", 3000, 300, 0.0006)
+    camera(sc, "NK_t_cam", [(1, (75, -150, 150), (20, 140, 58)), (159, (64, -112, 134), (20, 142, 60))],
+           lens=50, fstop=0.012, shift_y=-0.1)
     return sc
 
 

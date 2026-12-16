@@ -12,7 +12,7 @@ import build_blr_reels as b
 
 NAME = "acvio-nokia"
 REEL = pathlib.Path(r"D:\ACViO\Reels\Nokia - The Phone Left")
-T2V = pathlib.Path(r"D:\Comfy-Desktop\ComfyUI-Shared\output\nokia\t2v")
+BL = REEL / "Blender"
 PROJ = b.SOCIAL / NAME
 W, H = 1080, 1920
 CX = 504                        # words centre (reels safe area)
@@ -20,38 +20,33 @@ INK, PAPER_INK, RED, BLUE = "#f3ede2", "#1E1B18", "#B4502F", "#3F6E8C"
 DUR = 49.3
 
 
-def pick(name, take):
-    fs = sorted(T2V.glob(f"{name}_take{take}_raw_*.mp4"))
-    return fs[-1] if fs else None
-
-
-FOOT = {  # media name -> (shot, take)
-    "factory": ("NK_S04_empty_factory_hall", "A"),
-    "mill": ("NK_S06_paper_mill_rapids_1865", "A"),
-    "tower": ("NK_S07_network_tower_dusk", "A"),
+FOOT = {  # media name -> Blender render (motion/blender/nokia, ACV day look), encoded from its frames
+    "factory": BL / "NK_factory_v1.mp4",
+    "mill": BL / "NK_mill_v1.mp4",
+    "tower": BL / "NK_tower_v1.mp4",
 }
 
 SCENES = [
     dict(id="s01", kind="phones", start=0, dur=4.0, kick="SMARTPHONES SHIPPED \u00b7 2007", mode="fill"),
     dict(id="s02", kind="twophones", start=4.0, dur=6.6, kick="JUNE 2007"),
     dict(id="s03", kind="price", start=10.6, dur=8.3, kick="SEPTEMBER 2013", year=2013, big0="2013", big="\u20ac5.44 bn",
-         count=(0, 5.44, "\u20ac{:.2f} bn"), t_num=4.7, sub="Nokia's phone business,<br>sold to Microsoft", t_sub=1.6),
+         count=(0, 5.44, "\u20ac{:.2f} bn"), t_num=5.5, sub="Nokia's phone business,<br>sold to Microsoft", t_sub=2.2),
     dict(id="s04", kind="price", start=18.9, dur=5.1, kick="JULY 2015", year=2015, big0="2015", big="$7.6 bn",
-         count=(0, 7.6, "${:.1f} bn"), t_num=2.7, sub="written down<br>by Microsoft", t_sub=1.9),
-    dict(id="s05", kind="footage", start=24.0, dur=3.6, kick="UP TO 7,800 JOBS", media="factory", ms=0.6),
+         count=(0, 7.6, "${:.1f} bn"), t_num=3.2, sub="written down<br>by Microsoft", t_sub=2.4),
+    dict(id="s05", kind="footage", start=24.0, dur=3.6, kick="UP TO 7,800 JOBS", media="factory", ms=0, ink="light"),
     dict(id="s06", kind="phones", start=27.6, dur=5.0, kick="2007 \u2192 2015", mode="empty"),
-    dict(id="s07", kind="footage", start=32.6, dur=6.6, kick="FINLAND \u00b7 1865", media="mill", ms=0.8),
-    dict(id="s08", kind="footage", start=39.2, dur=6.6, kick="TODAY \u00b7 MOBILE NETWORKS", media="tower", ms=0.6),
+    dict(id="s07", kind="footage", start=32.6, dur=6.6, kick="FINLAND \u00b7 1865", media="mill", ms=0, ink="dark"),
+    dict(id="s08", kind="footage", start=39.2, dur=6.6, kick="TODAY \u00b7 MOBILE NETWORKS", media="tower", ms=0, ink="dark"),
     dict(id="s09", kind="end", start=45.8, dur=3.5),
 ]
 
 CFG = dict(vo="Nokia_VO_v1", dur=DUR,
            vo_path=str(REEL / "VO" / "Nokia_VO_v1.wav"),
            music_path=str(b.MUSIC / "BLR_temp_pulse_traffic_money_v1.mp3"),
-           fixes={5: "smartphones", 8: "Earth", 10: "Nokias.", 18: "sale.", 22: "keyboard.", 32: "Microsoft.", 36: "5.44", 37: None,
+           fixes={5: "smartphones", 8: "Earth", 10: "Nokias.", 18: "sale.", 22: "keyboard.", 32: "Microsoft.", 36: "\u20ac5.44", 37: None,
                   39: "euros.", 47: "$7.6", 48: None, 49: "billion.", 54: "7,800", 55: None, 56: "jobs.", 63: "write-off,", 64: None,
                   67: "years.", 72: "disappear.", 76: "1865,", 82: "Finland.", 92: "on.", 95: "left.", 96: "The", 98: "stayed."},
-           groups=[0, 2, 6, 11, 13, 16, 19, 23, 26, 31, 33, 36, 40, 44, 47, 50, 57, 61, 65, 68, 73, 77, 83, 86, 89, 93, 96])
+           groups=[0, 4, 7, 11, 13, 16, 19, 23, 26, 29, 31, 33, 36, 40, 44, 47, 50, 54, 57, 61, 65, 68, 70, 73, 77, 81, 83, 86, 89, 93, 96])
 
 FONTS = b.FONTS
 BASE = f"""
@@ -94,7 +89,7 @@ def phones(sc):
     sid = sc["id"]
     cols, rows, cw, ch, sx, sy = 23, 5, 26, 44, 31, 54
     gw = (cols - 1) * sx + cw
-    x0, y0 = CX - gw / 2, 800
+    x0, y0 = CX - gw / 2, 742
     cells = []
     nokia = set()
     order = [(c, r) for c in range(cols) for r in range(rows)]     # column by column, left to right
@@ -110,10 +105,10 @@ def phones(sc):
     css = ""
     body = f"""    <div class="paperbg"></div>
     <div id="{sid}-k" class="kick" style="color:#5E554B">{html.escape(sc['kick'])}</div>
-    <div id="{sid}-n" class="num" style="top: 430px; font-size: 200px">{big}</div>
-    <div id="{sid}-s" class="sub" style="top: 664px">{sub}</div>
+    <div id="{sid}-n" class="num" style="top: 392px; font-size: 200px">{big}</div>
+    <div id="{sid}-s" class="sub" style="top: 618px">{sub}</div>
     <svg width="{W}" height="{H}" style="position:absolute; left:0; top:0">{''.join(cells)}</svg>
-    <div class="leg" style="top: 1076px"><span style="display:inline-block; width:16px; height:28px; border-radius:4px; background:{RED}; vertical-align:-5px; margin-right:12px"></span>NOKIA<span style="display:inline-block; width:44px"></span><span style="display:inline-block; width:16px; height:28px; border-radius:4px; border:2px solid #A79C8C; box-sizing:border-box; vertical-align:-5px; margin-right:12px"></span>EVERYONE ELSE</div>"""
+    <div class="leg" style="top: 1022px"><span style="display:inline-block; width:16px; height:28px; border-radius:4px; background:{RED}; vertical-align:-5px; margin-right:12px"></span>NOKIA<span style="display:inline-block; width:44px"></span><span style="display:inline-block; width:16px; height:28px; border-radius:4px; border:2px solid #A79C8C; box-sizing:border-box; vertical-align:-5px; margin-right:12px"></span>EVERYONE ELSE</div>"""
     js = [kick_in(f"#{sid}-k", 0.0 if not empty else 0.15)]
     nk = [p for p in order if p in nokia]
     if not empty:   # frame 0 is the hook: number and empty grid already on screen; Nokias fill column by column
@@ -180,7 +175,7 @@ def price(sc):
     </svg>
     {labs}
     <div id="{sid}-b0" class="num" style="top: 640px; font-size: 220px">{sc['big0']}</div>
-    <div id="{sid}-b1" class="num" style="top: 640px; font-size: 200px; opacity: 0">{fmt.format(a)}</div>
+    <div id="{sid}-b1" class="num" style="top: 650px; font-size: 168px; opacity: 0">{fmt.format(a)}</div>
     <div id="{sid}-s" class="sub" style="top: 900px; opacity: 0">{sc['sub']}</div>"""
     js = [kick_in(f"#{sid}-k"),
           f'tl.set("#{sid}-d2007", {{ attr: {{ fill: "{RED}", stroke: "{RED}" }} }}, 0);',
@@ -202,9 +197,9 @@ def price(sc):
 def footage(sc):
     sid = sc["id"]
     m = sc["media"]
-    body = f"""    <video id="{sid}-v" class="clip" src="assets/media/{m}.mp4" data-start="0" data-duration="{sc['dur']}" data-media-start="{sc.get('ms', 0)}" data-track-index="0" muted playsinline style="position:absolute; left:-4px; top:0; width:1088px; height:1920px"></video>
-    <div style="position:absolute; left:0; top:0; width:{W}px; height:640px; background:linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0) 100%)"></div>
-    <div id="{sid}-k" class="kick" style="color:rgba(243,237,226,0.9)">{html.escape(sc['kick'])}</div>"""
+    kc = "rgba(243,237,226,0.92)" if sc.get("ink") == "light" else "#4A4239"
+    body = f"""    <video id="{sid}-v" class="clip" src="assets/media/{m}.mp4" data-start="0" data-duration="{sc['dur']}" data-media-start="{sc.get('ms', 0)}" data-track-index="0" muted playsinline style="position:absolute; left:0; top:0; width:{W}px; height:{H}px"></video>
+    <div id="{sid}-k" class="kick" style="color:{kc}">{html.escape(sc['kick'])}</div>"""
     js = f"""{kick_in(f"#{sid}-k", 0.2)}
     // no push or zoom inside footage (Frame Rules 5); the camera move is the clip's own"""
     return comp(sid, "", body, js, sc["dur"])
@@ -241,15 +236,15 @@ def glass_captions():
     #root {{ position: absolute; inset: 0; pointer-events: none; }}
     .capgroup {{ position: absolute; left: 120px; width: 768px; top: 1110px; height: 140px; display: flex; align-items: flex-start; justify-content: center; overflow: visible; }}
     .glass {{ position: relative; max-width: 768px; padding: 12px 22px 14px; border-radius: 36px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.07) 55%, rgba(255,255,255,0.12) 100%), rgba(16,16,18,0.30);
+      background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.07) 55%, rgba(255,255,255,0.12) 100%), rgba(22,20,18,0.46);
       backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%);
       border: 1.5px solid rgba(255,255,255,0.38);
       box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.15), 0 12px 34px rgba(0,0,0,0.28); }}
     .lens {{ position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 22px; opacity: 0;
       background: linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.16) 100%);
       border: 1px solid rgba(255,255,255,0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 14px rgba(0,0,0,0.18); }}
-    .capline {{ position: relative; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 48px; line-height: 1.34; letter-spacing: -0.005em; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.25); }}
-    .cw {{ display: inline-block; padding: 0 7px; opacity: 0.6; }}
+    .capline {{ position: relative; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 48px; line-height: 1.34; letter-spacing: -0.005em; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.35); }}
+    .cw {{ display: inline-block; padding: 0 7px; opacity: 0.72; }}
   </style>
   <div id="root" data-composition-id="captions" data-width="{W}" data-height="{H}">
 {chr(10).join(lines)}
@@ -268,7 +263,6 @@ def glass_captions():
         tl.to(w, {{ opacity: 1, duration: 0.1, ease: "none" }}, t);
       }});
       tl.to(g, {{ opacity: 0, duration: 0.12, ease: "power2.in" }}, end - 0.12);
-      tl.set(g, {{ opacity: 0, visibility: "hidden" }}, end);
     }});
     window.__timelines["captions"] = tl;
   </script>
@@ -339,14 +333,10 @@ def build():
     if not (PROJ / "meta.json").exists():
         (PROJ / "meta.json").write_text(json.dumps({"id": NAME, "name": NAME, "createdAt": "2026-12-16T22:00:00.000Z"}, indent=2) + "\n", encoding="utf-8")
     missing = []
-    for m, (shot, take) in FOOT.items():
-        src = pick(shot, take)
-        if src is None:
-            missing.append(shot); continue
+    for m, src in FOOT.items():
+        if not src.exists():
+            missing.append(src.name); continue
         shutil.copy2(src, PROJ / "assets/media" / f"{m}.mp4")
-        dst = REEL / "AI Visuals" / f"{shot}_take{take}_v1.mp4"
-        if not dst.exists():
-            shutil.copy2(src, dst)
     fn = {"phones": phones, "twophones": twophones, "price": price, "footage": footage, "end": end}
     for s in SCENES:
         (PROJ / "compositions" / f"{s['id']}-{s['kind']}.html").write_text(fn[s["kind"]](s), encoding="utf-8")
@@ -357,7 +347,7 @@ def build():
     for s in SCENES:
         assert abs(s["start"] - t) < 1e-6, (s["id"], s["start"], t); t = s["start"] + s["dur"]
     assert abs(t - DUR) < 1e-6, t
-    print("built", NAME, DUR, "s; missing AI clips:", missing or "none")
+    print("built", NAME, DUR, "s; missing Blender clips:", missing or "none")
 
 
 if __name__ == "__main__":
