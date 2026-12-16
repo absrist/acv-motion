@@ -1,0 +1,77 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .kick { position: absolute; left: 156px; top: 300px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 30px; line-height: 36px; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }
+    .paperbg { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 47% 38%, #F5EEE1 0%, #EFE6D6 55%, #DFD2BC 100%); }
+    .darkbg { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 55% at 47% 36%, #1b1a18 0%, #0e0e0d 60%, #070707 100%); }
+    .num { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1; color: #1E1B18; font-variant-numeric: lining-nums tabular-nums; }
+    .sub { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 40px; line-height: 1.3; color: #1E1B18; }
+    .leg { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.08em; color: #6B6257; }
+
+
+    .bigt { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1;
+      color: #F2E9DA; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums;
+      text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35); transform-origin: 50% 60%; }
+    .bigsplit { width: 0; height: 1em; transform-origin: 0 60%; }
+    .bigsplit span { position: absolute; top: 0; white-space: nowrap; }
+    .subt { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
+      font-size: 40px; line-height: 1.3; color: rgba(242,233,218,0.9); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+    .topshade { position: absolute; left: 0; top: 0; width: 1080px; height: 520px; background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0)); }
+
+  </style>
+  <div id="root" data-composition-id="d08" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <video id="d08-v" class="clip" src="assets/media/theatre.mp4" data-start="0" data-duration="7.8" data-media-start="0.0" data-track-index="0" muted playsinline style="position:absolute; left:-4.0px; top:0.0px; width:1088.0px; height:1920.0px; z-index:1"></video>
+    <div class="topshade" style="z-index:2"></div>
+    <div id="d08-big" class="bigt" style="top:600px; font-size:150px; z-index:2; opacity:0">$0.00 bn</div>
+    <div id="d08-sub" class="subt" style="top:1000px; z-index:4; opacity:0">its biggest year ever</div>
+    <div id="d08-k" class="kick" style="color:rgba(243,237,226,0.86); z-index:5">IMAX · 2025</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#d08-big", { opacity: 0, y: 26 }, { opacity: 0.95, y: 0, duration: 0.9, ease: "power2.out" }, 5.0);
+    tl.fromTo("#d08-big", { scale: 1 }, { scale: 1.045, duration: 2.80, ease: "none" }, 5.0);
+    tl.set("#d08-big", { textContent: "$0.04 bn" }, 5.118);
+    tl.set("#d08-big", { textContent: "$0.07 bn" }, 5.137);
+    tl.set("#d08-big", { textContent: "$0.11 bn" }, 5.155);
+    tl.set("#d08-big", { textContent: "$0.14 bn" }, 5.174);
+    tl.set("#d08-big", { textContent: "$0.18 bn" }, 5.194);
+    tl.set("#d08-big", { textContent: "$0.21 bn" }, 5.213);
+    tl.set("#d08-big", { textContent: "$0.25 bn" }, 5.233);
+    tl.set("#d08-big", { textContent: "$0.28 bn" }, 5.254);
+    tl.set("#d08-big", { textContent: "$0.32 bn" }, 5.274);
+    tl.set("#d08-big", { textContent: "$0.36 bn" }, 5.295);
+    tl.set("#d08-big", { textContent: "$0.39 bn" }, 5.317);
+    tl.set("#d08-big", { textContent: "$0.43 bn" }, 5.339);
+    tl.set("#d08-big", { textContent: "$0.46 bn" }, 5.361);
+    tl.set("#d08-big", { textContent: "$0.50 bn" }, 5.384);
+    tl.set("#d08-big", { textContent: "$0.53 bn" }, 5.407);
+    tl.set("#d08-big", { textContent: "$0.57 bn" }, 5.431);
+    tl.set("#d08-big", { textContent: "$0.60 bn" }, 5.456);
+    tl.set("#d08-big", { textContent: "$0.64 bn" }, 5.481);
+    tl.set("#d08-big", { textContent: "$0.68 bn" }, 5.507);
+    tl.set("#d08-big", { textContent: "$0.71 bn" }, 5.533);
+    tl.set("#d08-big", { textContent: "$0.75 bn" }, 5.561);
+    tl.set("#d08-big", { textContent: "$0.78 bn" }, 5.589);
+    tl.set("#d08-big", { textContent: "$0.82 bn" }, 5.619);
+    tl.set("#d08-big", { textContent: "$0.85 bn" }, 5.649);
+    tl.set("#d08-big", { textContent: "$0.89 bn" }, 5.681);
+    tl.set("#d08-big", { textContent: "$0.92 bn" }, 5.715);
+    tl.set("#d08-big", { textContent: "$0.96 bn" }, 5.750);
+    tl.set("#d08-big", { textContent: "$1.00 bn" }, 5.787);
+    tl.set("#d08-big", { textContent: "$1.03 bn" }, 5.827);
+    tl.set("#d08-big", { textContent: "$1.07 bn" }, 5.869);
+    tl.set("#d08-big", { textContent: "$1.10 bn" }, 5.916);
+    tl.set("#d08-big", { textContent: "$1.14 bn" }, 5.967);
+    tl.set("#d08-big", { textContent: "$1.17 bn" }, 6.025);
+    tl.set("#d08-big", { textContent: "$1.21 bn" }, 6.094);
+    tl.set("#d08-big", { textContent: "$1.24 bn" }, 6.183);
+    tl.set("#d08-big", { textContent: "$1.28 bn" }, 6.400);
+    tl.fromTo("#d08-sub", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 5.9);
+    tl.fromTo("#d08-k", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.2);
+    tl.to({}, { duration: 0.01 }, 7.78);
+    window.__timelines["d08"] = tl;
+  </script>
+</template>

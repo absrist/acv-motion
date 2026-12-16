@@ -1,0 +1,77 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .kick { position: absolute; left: 156px; top: 300px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 30px; line-height: 36px; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }
+    .paperbg { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 47% 38%, #F5EEE1 0%, #EFE6D6 55%, #DFD2BC 100%); }
+    .darkbg { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 55% at 47% 36%, #1b1a18 0%, #0e0e0d 60%, #070707 100%); }
+    .num { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1; color: #1E1B18; font-variant-numeric: lining-nums tabular-nums; }
+    .sub { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 40px; line-height: 1.3; color: #1E1B18; }
+    .leg { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.08em; color: #6B6257; }
+
+
+    .bigt { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1;
+      color: #F2E9DA; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums;
+      text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35); transform-origin: 50% 60%; }
+    .bigsplit { width: 0; height: 1em; transform-origin: 0 60%; }
+    .bigsplit span { position: absolute; top: 0; white-space: nowrap; }
+    .subt { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
+      font-size: 40px; line-height: 1.3; color: rgba(242,233,218,0.9); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+    .topshade { position: absolute; left: 0; top: 0; width: 1080px; height: 520px; background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0)); }
+
+  </style>
+  <div id="root" data-composition-id="s05" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <video id="s05-v" class="clip" src="assets/media/factory.mp4" data-start="0" data-duration="3.4" data-media-start="0.0" data-track-index="0" muted playsinline style="position:absolute; left:-4.0px; top:0.0px; width:1088.0px; height:1920.0px; z-index:1"></video>
+    <div class="topshade" style="z-index:2"></div>
+    <div id="s05-big" class="bigt" style="top:600px; font-size:230px; z-index:2; opacity:0">0</div>
+    <div id="s05-sub" class="subt" style="top:880px; z-index:4; opacity:0">jobs cut</div>
+    <div id="s05-k" class="kick" style="color:rgba(243,237,226,0.86); z-index:5">MICROSOFT · JULY 2015</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s05-big", { opacity: 0, y: 26 }, { opacity: 0.95, y: 0, duration: 0.9, ease: "power2.out" }, 0.7);
+    tl.fromTo("#s05-big", { scale: 1 }, { scale: 1.045, duration: 2.70, ease: "none" }, 0.7);
+    tl.set("#s05-big", { textContent: "217" }, 0.818);
+    tl.set("#s05-big", { textContent: "433" }, 0.837);
+    tl.set("#s05-big", { textContent: "650" }, 0.855);
+    tl.set("#s05-big", { textContent: "867" }, 0.874);
+    tl.set("#s05-big", { textContent: "1,083" }, 0.894);
+    tl.set("#s05-big", { textContent: "1,300" }, 0.913);
+    tl.set("#s05-big", { textContent: "1,517" }, 0.933);
+    tl.set("#s05-big", { textContent: "1,733" }, 0.954);
+    tl.set("#s05-big", { textContent: "1,950" }, 0.974);
+    tl.set("#s05-big", { textContent: "2,167" }, 0.995);
+    tl.set("#s05-big", { textContent: "2,383" }, 1.017);
+    tl.set("#s05-big", { textContent: "2,600" }, 1.039);
+    tl.set("#s05-big", { textContent: "2,817" }, 1.061);
+    tl.set("#s05-big", { textContent: "3,033" }, 1.084);
+    tl.set("#s05-big", { textContent: "3,250" }, 1.107);
+    tl.set("#s05-big", { textContent: "3,467" }, 1.131);
+    tl.set("#s05-big", { textContent: "3,683" }, 1.156);
+    tl.set("#s05-big", { textContent: "3,900" }, 1.181);
+    tl.set("#s05-big", { textContent: "4,117" }, 1.207);
+    tl.set("#s05-big", { textContent: "4,333" }, 1.233);
+    tl.set("#s05-big", { textContent: "4,550" }, 1.261);
+    tl.set("#s05-big", { textContent: "4,767" }, 1.289);
+    tl.set("#s05-big", { textContent: "4,983" }, 1.319);
+    tl.set("#s05-big", { textContent: "5,200" }, 1.349);
+    tl.set("#s05-big", { textContent: "5,417" }, 1.381);
+    tl.set("#s05-big", { textContent: "5,633" }, 1.415);
+    tl.set("#s05-big", { textContent: "5,850" }, 1.450);
+    tl.set("#s05-big", { textContent: "6,067" }, 1.487);
+    tl.set("#s05-big", { textContent: "6,283" }, 1.527);
+    tl.set("#s05-big", { textContent: "6,500" }, 1.569);
+    tl.set("#s05-big", { textContent: "6,717" }, 1.616);
+    tl.set("#s05-big", { textContent: "6,933" }, 1.667);
+    tl.set("#s05-big", { textContent: "7,150" }, 1.725);
+    tl.set("#s05-big", { textContent: "7,367" }, 1.794);
+    tl.set("#s05-big", { textContent: "7,583" }, 1.883);
+    tl.set("#s05-big", { textContent: "7,800" }, 2.100);
+    tl.fromTo("#s05-sub", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.3);
+    tl.fromTo("#s05-k", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.2);
+    tl.to({}, { duration: 0.01 }, 3.38);
+    window.__timelines["s05"] = tl;
+  </script>
+</template>
