@@ -619,8 +619,10 @@ def mix_audio(proj, cfg):
     ms = int(VO_OFFSET * 1000)
     fc = (f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms},apad=whole_dur={dur},asplit[vo][key];"
           f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{dur},asetpts=N/SR/TB,volume=-11dB,"
-          f"afade=t=in:st=0:d=0.8,afade=t=out:st={dur - 3.2}:d=3.2[m];"
-          f"[m][key]sidechaincompress=threshold=0.04:ratio=5:attack=25:release=450[md];"
+          f"afade=t=in:st=0:d=0.8,afade=t=out:st={dur - cfg.get('music_fade', 3.2)}:d={cfg.get('music_fade', 3.2)}[m];"
+          f"[m][key]sidechaincompress=threshold=0.04:ratio=5:attack=25:release=450"
+          + (f",volume='1+{10 ** (cfg['music_lift'][1] / 20) - 1:.3f}*clip((t-{cfg['music_lift'][0]})/0.8,0,1)':eval=frame" if cfg.get("music_lift") else "")
+          + "[md];"
           f"[vo][md]amix=inputs=2:normalize=0,atrim=0:{dur},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]")
     subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(vo), "-i", str(mus),
                     "-filter_complex", fc, "-map", "[out]", "-c:a", "pcm_s16le", str(proj / "assets/media/mix.wav")], check=True)
