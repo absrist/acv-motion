@@ -74,6 +74,8 @@ DEEP_CSS = f"""
     .bigt {{ position: absolute; left: 0; width: 1008px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1;
       color: #F2E9DA; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums;
       text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35); transform-origin: 50% 60%; }}
+    .bigsplit {{ width: 0; height: 1em; transform-origin: 0 60%; }}
+    .bigsplit span {{ position: absolute; top: 0; white-space: nowrap; }}
     .subt {{ position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
       font-size: 40px; line-height: 1.3; color: rgba(242,233,218,0.9); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }}
     .topshade {{ position: absolute; left: 0; top: 0; width: 1080px; height: 520px; background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0)); }}
@@ -108,13 +110,23 @@ def deep(sc):
     js = []
     if sc.get("big"):
         first = nk.html.escape(sc["count"][2].format(sc["count"][0])) if sc.get("count") else html.escape(sc["big"])
-        parts.append(f'    <div id="{sid}-big" class="bigt" style="top:{sc["big_top"]}px; font-size:{sc["big_size"]}px; z-index:2; opacity:0">{first}</div>')
+        if sc.get("split"):   # word split around an object (chimney, mast): the object stands in the gap
+            L, R, g = sc["split"]; x0 = sc["track"][0][1] if sc.get("track") else 504
+            parts.append(f'    <div id="{sid}-big" class="bigt bigsplit" style="top:{sc["big_top"]}px; left:{x0}px; font-size:{sc["big_size"]}px; z-index:2; opacity:0">'
+                         f'<span style="right:{g / 2:.0f}px">{html.escape(L)}</span><span style="left:{g / 2:.0f}px">{html.escape(R)}</span></div>')
+            tr = sc.get("track") or []
+            for (t1, c1), (t2, c2) in zip(tr, tr[1:]):
+                js.append(f'tl.to("#{sid}-big", {{ x: {c2 - x0}, duration: {t2 - t1:.2f}, ease: "none" }}, {t1:.2f});')
+        else:
+            parts.append(f'    <div id="{sid}-big" class="bigt" style="top:{sc["big_top"]}px; font-size:{sc["big_size"]}px; z-index:2; opacity:0">{first}</div>')
         tb = sc.get("t_big", 0.3)
         if tb == 0:
             js.append(f'tl.set("#{sid}-big", {{ opacity: 0.95, y: 0 }}, 0);')
         else:
             js.append(f'tl.fromTo("#{sid}-big", {{ opacity: 0, y: 26 }}, {{ opacity: 0.95, y: 0, duration: 0.9, ease: "power2.out" }}, {tb});')
         js.append(f'tl.fromTo("#{sid}-big", {{ scale: 1 }}, {{ scale: 1.045, duration: {dur - tb:.2f}, ease: "none" }}, {tb});')
+        if sc.get("t_out"):
+            js.append(f'tl.to("#{sid}-big", {{ opacity: 0, duration: 0.8, ease: "power1.in" }}, {sc["t_out"]});')
         if sc.get("count"):
             a, c, fmt = sc["count"]
             js += steps(f"#{sid}-big", a, c, fmt, tb + 0.1)
