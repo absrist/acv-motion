@@ -1,0 +1,30 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+
+    #root { position: absolute; inset: 0; }
+    .kick { position: absolute; left: 120px; top: 312px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; line-height: 34px; letter-spacing: 0.2em; text-indent: 0.2em; color: rgba(243,237,226,0.62); white-space: nowrap; }
+    .panel { position: absolute; left: 120px; top: 368px; width: 768px; height: 680px; overflow: hidden; background: #050505; }
+    .paper { position: absolute; left: 120px; top: 368px; width: 768px; height: 680px; overflow: hidden; background: radial-gradient(ellipse 85% 80% at 50% 45%, #F3EBDD 0%, #EFE6D6 60%, #E2D6C2 100%); }
+    .frame { position: absolute; left: 106px; top: 354px; width: 796px; height: 708px; overflow: visible; }
+
+    #s08-t1, #s08-t2 { position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 42px; line-height: 1; letter-spacing: 0.3em; text-indent: 0.3em; color: #f3ede2; }
+    #s08-rule { position: absolute; left: 474.0px; top: 802px; width: 60px; height: 2px; background: #c44032; }
+    #s08-cta { position: absolute; left: 120px; top: 840px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 400; font-size: 38px; line-height: 1; color: rgba(243,237,226,0.62); }
+  </style>
+  <div id="root" data-composition-id="s08" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div id="s08-t1" style="top: 672px">THE CITY</div>
+    <div id="s08-t2" style="top: 730px">RUNNING OUT OF ROOM</div>
+    <div id="s08-rule"></div>
+    <div id="s08-cta">Full film soon on YouTube</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(["#s08-t1", "#s08-t2"], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.15 }, 0.25);
+    tl.fromTo("#s08-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.9);
+    tl.fromTo("#s08-cta", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 1.15);
+    tl.to({}, { duration: 0.01 }, 3.98);
+    window.__timelines["s08"] = tl;
+  </script>
+</template>

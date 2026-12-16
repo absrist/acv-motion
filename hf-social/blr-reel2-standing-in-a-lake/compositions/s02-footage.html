@@ -1,0 +1,38 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+
+    #root { position: absolute; inset: 0; }
+    .kick { position: absolute; left: 120px; top: 312px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; line-height: 34px; letter-spacing: 0.2em; text-indent: 0.2em; color: rgba(243,237,226,0.62); white-space: nowrap; }
+    .panel { position: absolute; left: 120px; top: 368px; width: 768px; height: 680px; overflow: hidden; background: #050505; }
+    .paper { position: absolute; left: 120px; top: 368px; width: 768px; height: 680px; overflow: hidden; background: radial-gradient(ellipse 85% 80% at 50% 45%, #F3EBDD 0%, #EFE6D6 60%, #E2D6C2 100%); }
+    .frame { position: absolute; left: 106px; top: 354px; width: 796px; height: 708px; overflow: visible; }
+
+
+  </style>
+  <div id="root" data-composition-id="s02" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div id="s02-k0" class="kick" style="opacity:0">KEMPEGOWDA&#x27;S TANKS</div>
+    <div id="s02-k1" class="kick" style="opacity:0">DHARMAMBUDHI TANK</div>
+    <div id="s02-k2" class="kick" style="opacity:0">1969 · KEMPEGOWDA BUS STATION</div>
+    <div id="s02-pic" class="panel">
+      <video id="s02-v0" class="clip" src="assets/media/fort_tank.mp4" data-start="0" data-duration="4.4" data-track-index="0" muted playsinline style="position:absolute; left:-216.0px; top:0.0px; width:1200.0px; height:680.0px"></video>
+      <video id="s02-v1" class="clip" src="assets/media/majestic_3d.mp4" data-start="4.4" data-duration="11.6" data-track-index="0" muted playsinline style="position:absolute; left:-270.8px; top:0.0px; width:1208.9px; height:680.0px"></video>
+    </div>
+    <svg id="s02-frame" class="frame" viewBox="0 0 796 708"><rect id="s02-rect" x="0.75" y="0.75" width="794.5" height="706.5" fill="none" stroke="#f3ede2" stroke-opacity="0.4" stroke-width="1.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0" /><g id="s02-corners" stroke="#f3ede2" stroke-width="3" fill="none"><path d="M0 22 V0 H22" /><path d="M774 0 H796 V22" /><path d="M796 686 V708 H774" /><path d="M22 708 H0 V686" /></g></svg>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s02-rect", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 0);
+    tl.fromTo("#s02-corners", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.3);
+    tl.fromTo("#s02-pic", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0.05);
+    tl.fromTo("#s02-k0", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.15);
+    tl.to("#s02-k0", { opacity: 0, duration: 0.2, ease: "power1.in" }, 4.20);
+    tl.fromTo("#s02-k1", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, 4.42);
+    tl.to("#s02-k1", { opacity: 0, duration: 0.2, ease: "power1.in" }, 12.70);
+    tl.fromTo("#s02-k2", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, 12.92);
+    // no push inside a footage box (Frame Rules 5)
+    tl.to({}, { duration: 0.01 }, 15.98);
+    window.__timelines["s02"] = tl;
+  </script>
+</template>

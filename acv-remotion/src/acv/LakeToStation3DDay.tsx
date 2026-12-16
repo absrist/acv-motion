@@ -411,7 +411,7 @@ const Steps: React.FC<{ frame: number; last: string }> = ({ frame, last }) => {
   );
 };
 
-export type StoryProps = { finish?: Finish; scene?: string; place?: string; lakeName?: string; newName?: string; newSub?: string; step?: string };
+export type StoryProps = { finish?: Finish; scene?: string; place?: string; lakeName?: string; newName?: string; newSub?: string; step?: string; bare?: boolean };
 export const LakeToStation3DDay: React.FC<StoryProps> = ({
   finish = "matte",
   scene: sceneFile = "majestic/scene.json",
@@ -420,6 +420,7 @@ export const LakeToStation3DDay: React.FC<StoryProps> = ({
   newName = "KEMPEGOWDA BUS STATION",
   newSub = "ON THE OLD LAKE BED",
   step = "BUS STATION",
+  bare = false,
 }) => {
   const frame = useCurrentFrame();
   const [scene, setScene] = useState<Scene | null>(null);
@@ -451,21 +452,21 @@ export const LakeToStation3DDay: React.FC<StoryProps> = ({
         <div style={{ position: "absolute", left: 0, bottom: 0, width: W, height: 400, backdropFilter: "blur(4.5px)", WebkitMaskImage: "linear-gradient(to top, black 0%, black 30%, transparent 100%)", maskImage: "linear-gradient(to top, black 0%, black 30%, transparent 100%)" }} />
         {/* light vignette + scrims for the type */}
         <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 75% at 50% 52%, rgba(0,0,0,0) 55%, rgba(70,52,34,0.22) 100%)" }} />
-        <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(233,228,218,0.82) 0px, rgba(233,228,218,0) 210px, rgba(233,228,218,0) 900px, rgba(233,228,218,0.75) 1080px)" }} />
+        {!bare && <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(233,228,218,0.82) 0px, rgba(233,228,218,0) 210px, rgba(233,228,218,0) 900px, rgba(233,228,218,0.75) 1080px)" }} />}
         <Grain frame={frame} />
 
-        {scene && lakeTop && (
+        {!bare && scene && lakeTop && (
           <>
             <Callout at={proj(lakeTop[0] * 0.55, 0.5, -lakeTop[1] * 0.55)} dx={150} dy={-170} title={lakeName} show={calloutA} color={D.shore} />
             <Callout at={proj(0, 14, 0)} dx={300} dy={-170} title={newName} sub={newSub} show={calloutB} color={D.accent} />
           </>
         )}
-        <Steps frame={frame} last={step} />
+        {!bare && <Steps frame={frame} last={step} />}
 
-        <div style={{ position: "absolute", left: 96, top: 70, fontFamily: sans, fontWeight: 500, fontSize: 20, letterSpacing: "0.3em", color: D.ink }}>
+        {!bare && <div style={{ position: "absolute", left: 96, top: 70, fontFamily: sans, fontWeight: 500, fontSize: 20, letterSpacing: "0.3em", color: D.ink }}>
           {place}
           <div style={{ fontFamily: mono, fontWeight: 400, fontSize: 16, letterSpacing: "0.2em", color: D.mute, marginTop: 6 }}>BENGALURU</div>
-        </div>
+        </div>}
       </AbsoluteFill>
     </AbsoluteFill>
   );

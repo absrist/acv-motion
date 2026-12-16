@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/data/growth.js"></script>
+    <script src="assets/data/map.js"></script>
+    <style>
+      @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+      @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0b; }
+      #main { position: relative; width: 100%; height: 100%; background: radial-gradient(ellipse 80% 55% at 50% 40%, #181716 0%, #0d0d0d 60%, #080808 100%); }
+      #grain { position: absolute; inset: -64px; background: url("assets/grain.png"); opacity: 0.055; mix-blend-mode: overlay; z-index: 50; pointer-events: none; }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 60% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%); z-index: 49; pointer-events: none; }
+      .kick { position: absolute; left: 120px; top: 312px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; line-height: 34px; letter-spacing: 0.2em; text-indent: 0.2em; color: rgba(243,237,226,0.62); white-space: nowrap; }
+      .paper { position: absolute; left: 120px; top: 368px; width: 768px; height: 680px; overflow: hidden; background: radial-gradient(ellipse 85% 80% at 50% 45%, #F3EBDD 0%, #EFE6D6 60%, #E2D6C2 100%); }
+      #m-row { position: absolute; left: 0; top: 30px; width: 768px; display: flex; justify-content: center; align-items: center; gap: 26px; color: #1E1B18; }
+      #m-num { width: 262px; text-align: right; font-family: "Fraunces", serif; font-weight: 700; font-size: 128px; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+      #m-lab { font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 32px; line-height: 1.25; }
+      #m-map { position: absolute; left: 134.0px; top: 172px; width: 500px; height: 500px; }
+      #m-map canvas, #m-map svg { position: absolute; left: 0; top: 0; width: 500px; height: 500px; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="40.2" data-width="1080" data-height="1920">
+      <!-- s01: built-up map, drawn on each frame from the OSM/Landsat timemap (same data as CH03-S03) -->
+      <div id="s01" class="clip" data-start="0" data-duration="14.9" data-track-index="0" data-track-kind="graphics" style="position:absolute; inset:0">
+        <div id="m-kick" class="kick">BENGALURU · 1973</div>
+        <div class="paper">
+          <div id="m-row">
+            <div id="m-num">8%</div>
+            <div id="m-lab">of Bengaluru<br>built over</div>
+          </div>
+          <div id="m-map">
+            <canvas id="land" width="1000" height="1000"></canvas>
+            <canvas id="roads" width="1800" height="1800"></canvas>
+            <canvas id="bld" width="1800" height="1800"></canvas>
+            <svg id="ink" viewBox="0 0 1000 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <defs><clipPath id="cityclip"><path id="clip-d" d="" /></clipPath></defs>
+              <g id="ink-in">
+                <g clip-path="url(#cityclip)">
+                  <g id="rad"></g>
+                  <path id="nice" d="" stroke="#B4502F" stroke-width="4" opacity="0.75" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+                  <path id="orr-h" d="" stroke="#E3D9C5" stroke-width="9" opacity="0.7" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+                  <path id="orr" d="" stroke="#B4502F" stroke-width="5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+                </g>
+                <g id="lakes"></g>
+              </g>
+              <path id="outline" d="" stroke="#1E1B18" stroke-width="5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div id="s02" data-composition-id="s02" data-composition-src="compositions/s02-footage.html" data-start="14.9" data-duration="7.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s03" data-composition-id="s03" data-composition-src="compositions/s03-dots.html" data-start="22.4" data-duration="8.8" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s04" data-composition-id="s04" data-composition-src="compositions/s04-footage.html" data-start="31.2" data-duration="5.0" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s05" data-composition-id="s05" data-composition-src="compositions/s05-end.html" data-start="36.2" data-duration="4.0" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- Captions -->
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="40.2" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 45"></div>
+
+      <!-- Sound: narration (Chatterbox clone, reference B) + temp ACE-Step score, mixed by build_blr_reels.py -->
+      <audio id="mix" class="clip" src="assets/media/mix.wav" data-start="0" data-duration="40.2" data-track-index="3" data-volume="1"></audio>
+
+      <div id="vignette"></div>
+      <div id="grain"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      for (let i = 0; i < 603; i++) {
+        const x = -((i * 137) % 64), y = -((i * 211) % 64);
+        tl.set("#grain", { x, y }, i / 15);
+      }
+      // soft focus pull between scenes; footage scenes get the scale only (no blur over the picture)
+      const SC = [["s01", 0, 14.9, 0], ["s02", 14.9, 7.5, 1], ["s03", 22.4, 8.8, 0], ["s04", 31.2, 5.0, 1], ["s05", 36.2, 4.0, 0]];
+      SC.forEach(([id, st, du, foot], i) => {
+        const el = "#" + id;
+        if (st > 0) {
+          const a = foot ? { scale: 1.03 } : { scale: 1.03, filter: "blur(10px)" };
+          const b = foot ? { scale: 1 } : { scale: 1, filter: "blur(0px)" };
+          tl.fromTo(el, a, { ...b, duration: 0.55, ease: "power2.out", immediateRender: false }, st);
+        }
+        if (i < SC.length - 1) {
+          const a = foot ? { scale: 1 } : { scale: 1, filter: "blur(0px)" };
+          const b = foot ? { scale: 0.985 } : { scale: 0.985, filter: "blur(6px)" };
+          tl.fromTo(el, a, { ...b, duration: 0.3, ease: "power1.in", immediateRender: false }, st + du - 0.3);
+        }
+      });
+      tl.to({}, { duration: 0.01 }, 40.18);
+      window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["map"] = new Promise((res) => (window.__mapReady = res));
+      window.__timelines["main"] = tl;
+    </script>
+    <script type="module">
+      import { prepTimemap, levelForShare, landImage, drawRoads, drawBuildings } from "./assets/js/growthDraw.js";
+      // reel time: 8% in 1973 is on screen from frame 0; "By 2022" (4.7 s) the city fills to 87% by 6.4 s
+      const STEPS = [[1973, 8.05], [1999, 35.51], [2005, 48.52], [2014, 69.42], [2022, 86.63]];
+      const T0 = 4.75, T1 = 6.45;
+      const io = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+      const SC = 0.9, R = 2;
+      const $ = (id) => document.getElementById(id);
+      $("clip-d").setAttribute("d", MAP.outline); $("outline").setAttribute("d", MAP.outline);
+      $("orr").setAttribute("d", INK.orr); $("orr-h").setAttribute("d", INK.orr); $("nice").setAttribute("d", INK.nice);
+      const NS = "http://www.w3.org/2000/svg";
+      for (const d of INK.rad) { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("stroke", "rgba(30,27,24,0.5)"); p.setAttribute("stroke-width", "2.4"); $("rad").appendChild(p); }
+      const lakeEls = LAKES3.map((l) => {
+        const g = document.createElementNS(NS, "g"), r = (5 + Math.min(6, Math.sqrt(l.ha) * 0.55)) / SC;
+        g.innerHTML = `<circle cx="${l.x}" cy="${l.y}" r="${r}" fill="#3F6E8C" stroke="#274C63" stroke-width="${1.4 / SC}"/>`;
+        $("lakes").appendChild(g); return { g, c: g.lastChild, r };
+      });
+      let tm = null, lakeLv = [], lastThr = -1;
+      const land = $("land").getContext("2d"), rc = $("roads").getContext("2d"), bc = $("bld").getContext("2d");
+      const clip = new Path2D(MAP.outline);
+      const lin = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+      const renderAt = (t) => {
+        if (!tm) return;
+        const pct = STEPS[0][1] + (STEPS[4][1] - STEPS[0][1]) * io(lin(t, T0, T1));
+        let year = 1973;
+        for (let i = 1; i < STEPS.length; i++) if (pct > STEPS[i - 1][1]) year = STEPS[i - 1][0] + ((Math.min(pct, STEPS[i][1]) - STEPS[i - 1][1]) / (STEPS[i][1] - STEPS[i - 1][1])) * (STEPS[i][0] - STEPS[i - 1][0]);
+        year = Math.round(year);
+        $("m-num").textContent = Math.round(pct) + "%";
+        $("m-kick").textContent = "BENGALURU \u00b7 " + year;
+        const orr = lin(year, 1996, 2003), nice = lin(year, 2004, 2012);
+        $("orr").setAttribute("stroke-dashoffset", 1 - orr); $("orr-h").setAttribute("stroke-dashoffset", 1 - orr); $("nice").setAttribute("stroke-dashoffset", 1 - nice);
+        const thr = levelForShare(tm.cum, Math.max(0.0001, pct / 100));
+        if (thr !== lastThr) {
+          land.putImageData(landImage(tm, thr, land.createImageData(tm.n, tm.n)), 0, 0);
+          const T = { s: SC * R, ox: 0, oy: 0, lw: R * 1.6, bs: R };
+          rc.clearRect(0, 0, 1800, 1800); rc.save(); rc.setTransform(T.s, 0, 0, T.s, 0, 0); rc.clip(clip); rc.setTransform(1, 0, 0, 1, 0, 0);
+          drawRoads(rc, GROWTH.roads, thr, T); rc.restore();
+          bc.clearRect(0, 0, 1800, 1800); drawBuildings(bc, GROWTH.bld, thr, T, { px: 1.6 });
+          lakeEls.forEach((L, i) => { const a = Math.max(0, Math.min(1, (thr - lakeLv[i]) / 6)); L.g.setAttribute("opacity", 1 - a); L.c.setAttribute("r", L.r * (1 - 0.3 * a)); });
+          lastThr = thr;
+        }
+      };
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      const img = new Image();
+      img.onload = () => {
+        tm = prepTimemap(img);
+        const cap = levelForShare(tm.cum, 0.84);
+        lakeLv = LAKES3.map((l) => (l.lost ? Math.min(tm.lvl[Math.round(l.y) * tm.n + Math.round(l.x)] || cap, cap) : 999));
+        (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
+          renderAt(0);
+          window.__mapReady();
+        });
+      };
+      img.src = "assets/timemap.png";
+    </script>
+  </body>
+</html>

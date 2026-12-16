@@ -1,0 +1,45 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+
+    #root { position: absolute; inset: 0; }
+    .kick { position: absolute; left: 120px; top: 312px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; line-height: 34px; letter-spacing: 0.2em; text-indent: 0.2em; color: rgba(243,237,226,0.62); white-space: nowrap; }
+    .panel { position: absolute; left: 120px; top: 368px; width: 768px; height: 680px; overflow: hidden; background: #050505; }
+    .paper { position: absolute; left: 120px; top: 368px; width: 768px; height: 680px; overflow: hidden; background: radial-gradient(ellipse 85% 80% at 50% 45%, #F3EBDD 0%, #EFE6D6 60%, #E2D6C2 100%); }
+    .frame { position: absolute; left: 106px; top: 354px; width: 796px; height: 708px; overflow: visible; }
+
+    .city { position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 64px; line-height: 1; letter-spacing: 0.12em; text-indent: 0.12em; color: #f3ede2; }
+    .rname { position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 26px; letter-spacing: 0.24em; text-indent: 0.24em; }
+    .wave { position: absolute; left: 244.0px; width: 520px; height: 36px; overflow: visible; }
+  </style>
+  <div id="root" data-composition-id="s01" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div id="s01-k0" class="kick" style="opacity:0">CITIES AND THEIR RIVERS</div>
+    <div id="s01-c0" class="city" style="top:420px; opacity:0">DELHI</div>
+    <svg class="wave" style="top:504px" viewBox="0 0 520 36"><path id="s01-w0" d="M0.0,18.0 L8.1,19.8 L16.2,21.4 L24.4,23.0 L32.5,24.4 L40.6,25.5 L48.8,26.3 L56.9,26.8 L65.0,27.0 L73.1,26.8 L81.2,26.3 L89.4,25.5 L97.5,24.4 L105.6,23.0 L113.8,21.4 L121.9,19.8 L130.0,18.0 L138.1,16.2 L146.2,14.6 L154.4,13.0 L162.5,11.6 L170.6,10.5 L178.8,9.7 L186.9,9.2 L195.0,9.0 L203.1,9.2 L211.2,9.7 L219.4,10.5 L227.5,11.6 L235.6,13.0 L243.8,14.6 L251.9,16.2 L260.0,18.0 L268.1,19.8 L276.2,21.4 L284.4,23.0 L292.5,24.4 L300.6,25.5 L308.8,26.3 L316.9,26.8 L325.0,27.0 L333.1,26.8 L341.2,26.3 L349.4,25.5 L357.5,24.4 L365.6,23.0 L373.8,21.4 L381.9,19.8 L390.0,18.0 L398.1,16.2 L406.2,14.6 L414.4,13.0 L422.5,11.6 L430.6,10.5 L438.8,9.7 L446.9,9.2 L455.0,9.0 L463.1,9.2 L471.2,9.7 L479.4,10.5 L487.5,11.6 L495.6,13.0 L503.8,14.6 L511.9,16.2 L520.0,18.0" fill="none" stroke="#6FA3C8" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity="0" /></svg>
+    <div id="s01-r0" class="rname" style="top:560px; color:#6FA3C8; opacity:0">YAMUNA</div>
+    <div id="s01-c1" class="city" style="top:640px; opacity:0">KOLKATA</div>
+    <svg class="wave" style="top:724px" viewBox="0 0 520 36"><path id="s01-w1" d="M0.0,26.7 L8.1,27.0 L16.2,26.9 L24.4,26.5 L32.5,25.8 L40.6,24.8 L48.8,23.5 L56.9,22.1 L65.0,20.4 L73.1,18.7 L81.2,16.9 L89.4,15.2 L97.5,13.6 L105.6,12.1 L113.8,10.9 L121.9,10.0 L130.0,9.3 L138.1,9.0 L146.2,9.1 L154.4,9.5 L162.5,10.2 L170.6,11.2 L178.8,12.5 L186.9,13.9 L195.0,15.6 L203.1,17.3 L211.2,19.1 L219.4,20.8 L227.5,22.4 L235.6,23.9 L243.8,25.1 L251.9,26.0 L260.0,26.7 L268.1,27.0 L276.2,26.9 L284.4,26.5 L292.5,25.8 L300.6,24.8 L308.8,23.5 L316.9,22.1 L325.0,20.4 L333.1,18.7 L341.2,16.9 L349.4,15.2 L357.5,13.6 L365.6,12.1 L373.8,10.9 L381.9,10.0 L390.0,9.3 L398.1,9.0 L406.2,9.1 L414.4,9.5 L422.5,10.2 L430.6,11.2 L438.8,12.5 L446.9,13.9 L455.0,15.6 L463.1,17.3 L471.2,19.1 L479.4,20.8 L487.5,22.4 L495.6,23.9 L503.8,25.1 L511.9,26.0 L520.0,26.7" fill="none" stroke="#6FA3C8" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity="0" /></svg>
+    <div id="s01-r1" class="rname" style="top:780px; color:#6FA3C8; opacity:0">HOOGHLY</div>
+    <div id="s01-c2" class="city" style="top:860px; opacity:0">BENGALURU</div>
+    <svg class="wave" style="top:944px" viewBox="0 0 520 36"><g id="s01-w2"><path d="M0,18 L520,18" fill="none" stroke="#c44032" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round" /></g></svg>
+    <div id="s01-r2" class="rname" style="top:1000px; color:#c44032; opacity:0">NO RIVER</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s01-k0", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.15);
+    tl.fromTo("#s01-c0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.30);
+    tl.set("#s01-w0", { attr: { opacity: 1 } }, 0.85);
+    tl.to("#s01-w0", { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power2.inOut" }, 0.85);
+    tl.fromTo("#s01-r0", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 1.20);
+    tl.fromTo("#s01-c1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 2.20);
+    tl.set("#s01-w1", { attr: { opacity: 1 } }, 2.77);
+    tl.to("#s01-w1", { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power2.inOut" }, 2.77);
+    tl.fromTo("#s01-r1", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 3.12);
+    tl.fromTo("#s01-c2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 4.08);
+    tl.fromTo("#s01-w2", { opacity: 0, scaleX: 0.2, transformOrigin: "50% 50%" }, { opacity: 1, scaleX: 1, duration: 0.6, ease: "power2.out" }, 4.67);
+    tl.fromTo("#s01-r2", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 5.02);
+    tl.to({}, { duration: 0.01 }, 6.58);
+    window.__timelines["s01"] = tl;
+  </script>
+</template>

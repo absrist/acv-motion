@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+      @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0b; }
+      #main { position: relative; width: 100%; height: 100%; background: radial-gradient(ellipse 80% 55% at 50% 40%, #181716 0%, #0d0d0d 60%, #080808 100%); }
+      #grain { position: absolute; inset: -64px; background: url("assets/grain.png"); opacity: 0.055; mix-blend-mode: overlay; z-index: 50; pointer-events: none; }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 60% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%); z-index: 49; pointer-events: none; }
+      .kick { position: absolute; left: 120px; top: 312px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; line-height: 34px; letter-spacing: 0.2em; text-indent: 0.2em; color: rgba(243,237,226,0.62); white-space: nowrap; }
+      .paper { position: absolute; left: 120px; top: 368px; width: 768px; height: 680px; overflow: hidden; background: radial-gradient(ellipse 85% 80% at 50% 45%, #F3EBDD 0%, #EFE6D6 60%, #E2D6C2 100%); }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="39.2" data-width="1080" data-height="1920">
+      <div id="s01" data-composition-id="s01" data-composition-src="compositions/s01-footage.html" data-start="0" data-duration="6.6" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s02" data-composition-id="s02" data-composition-src="compositions/s02-footage.html" data-start="6.6" data-duration="16.0" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s03" data-composition-id="s03" data-composition-src="compositions/s03-footage.html" data-start="22.6" data-duration="7.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s04" data-composition-id="s04" data-composition-src="compositions/s04-footage.html" data-start="30.1" data-duration="5.1" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s05" data-composition-id="s05" data-composition-src="compositions/s05-end.html" data-start="35.2" data-duration="4.0" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- Captions -->
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="39.2" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 45"></div>
+
+      <!-- Sound: narration (Chatterbox clone, reference B) + temp ACE-Step score, mixed by build_blr_reels.py -->
+      <audio id="mix" class="clip" src="assets/media/mix.wav" data-start="0" data-duration="39.2" data-track-index="3" data-volume="1"></audio>
+
+      <div id="vignette"></div>
+      <div id="grain"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      for (let i = 0; i < 588; i++) {
+        const x = -((i * 137) % 64), y = -((i * 211) % 64);
+        tl.set("#grain", { x, y }, i / 15);
+      }
+      // soft focus pull between scenes; footage scenes get the scale only (no blur over the picture)
+      const SC = [["s01", 0, 6.6, 1], ["s02", 6.6, 16.0, 1], ["s03", 22.6, 7.5, 1], ["s04", 30.1, 5.1, 1], ["s05", 35.2, 4.0, 0]];
+      SC.forEach(([id, st, du, foot], i) => {
+        const el = "#" + id;
+        if (st > 0) {
+          const a = foot ? { scale: 1.03 } : { scale: 1.03, filter: "blur(10px)" };
+          const b = foot ? { scale: 1 } : { scale: 1, filter: "blur(0px)" };
+          tl.fromTo(el, a, { ...b, duration: 0.55, ease: "power2.out", immediateRender: false }, st);
+        }
+        if (i < SC.length - 1) {
+          const a = foot ? { scale: 1 } : { scale: 1, filter: "blur(0px)" };
+          const b = foot ? { scale: 0.985 } : { scale: 0.985, filter: "blur(6px)" };
+          tl.fromTo(el, a, { ...b, duration: 0.3, ease: "power1.in", immediateRender: false }, st + du - 0.3);
+        }
+      });
+      tl.to({}, { duration: 0.01 }, 39.18);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
