@@ -67,7 +67,7 @@ GROUPS = [0, 5, 9, 13, 15, 18, 20, 22, 25, 27, 31, 33, 38, 41, 44, 46, 50, 52, 5
 
 CFG = dict(vo="Doomsday_VO_v1", dur=DUR, vo_path=str(REEL / "VO" / "Doomsday_VO_v1.wav"),
            words_json=str(REEL / "VO" / "Doomsday_VO_v1_words.json"),
-           music_path=str(REEL / "Music" / "doomsday_bigscreen_score_v1.mp3"),
+           music_path=str(REEL / "Music" / "doomsday_suno_score_v1.mp3"),
            fixes=FIXES, groups=GROUPS)
 
 DEEP_CSS = f"""
