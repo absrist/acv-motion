@@ -42,7 +42,7 @@ SCENES = [S["s01"], S["s02"], S["s03"], S["s04"],
 def main():
     dm.FGDIR = REEL / "Mattes"
     nk.FOOT, nk.SCENES = FOOT, SCENES
-    nk.CFG["music_path"] = str(REEL / "Music" / "nokia_retro_synth_score_v3.mp3")
+    nk.CFG["music_path"] = str(REEL / "Music" / "nokia_suno_cover_v1.mp3")
     nk.KINDS.update(deep=dm.deep)
     nk.EXTRA_ASSETS.clear()
     light = [(x["start"], x["start"] + x["dur"]) for x in SCENES if x["kind"] in ("phones", "price")]
