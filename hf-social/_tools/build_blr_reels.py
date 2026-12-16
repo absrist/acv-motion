@@ -23,6 +23,7 @@ ED = SOCIAL / "eleven-days-reel1"
 FFMPEG = r"C:\Users\ACV\Documents\ACV-CLAUDE-Tools\bin\ffmpeg.exe"
 WORDS = json.loads(pathlib.Path(r"C:\Users\ACV\AppData\Local\Temp\claude\s\171988934443\scratchpad\words.json").read_text(encoding="utf-8"))
 VO_OFFSET = 0.3
+EXTRA_KINDS = {}  # other reel scripts add scene kinds here
 
 # panel geometry
 PX, PY, PW, PH = 120, 368, 768, 680
@@ -367,10 +368,10 @@ def end_scene(sc):
     css = f"""    #{sid}-t1, #{sid}-t2 {{ position: absolute; left: {PX}px; width: {PW}px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 42px; line-height: 1; letter-spacing: 0.3em; text-indent: 0.3em; color: {INK}; }}
     #{sid}-rule {{ position: absolute; left: {CX - 30}px; top: 802px; width: 60px; height: 2px; background: {RED}; }}
     #{sid}-cta {{ position: absolute; left: {PX}px; top: 840px; width: {PW}px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 400; font-size: 38px; line-height: 1; color: {DIM}; }}"""
-    body = f"""    <div id="{sid}-t1" style="top: 672px">THE CITY</div>
-    <div id="{sid}-t2" style="top: 730px">RUNNING OUT OF ROOM</div>
+    body = f"""    <div id="{sid}-t1" style="top: 672px">{html.escape(sc.get("t1", "THE CITY"))}</div>
+    <div id="{sid}-t2" style="top: 730px">{html.escape(sc.get("t2", "RUNNING OUT OF ROOM"))}</div>
     <div id="{sid}-rule"></div>
-    <div id="{sid}-cta">Full film soon on YouTube</div>"""
+    <div id="{sid}-cta">{html.escape(sc.get("cta", "Full film soon on YouTube"))}</div>"""
     js = f"""tl.fromTo(["#{sid}-t1", "#{sid}-t2"], {{ opacity: 0, y: 8 }}, {{ opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.15 }}, 0.25);
     tl.fromTo("#{sid}-rule", {{ scaleX: 0 }}, {{ scaleX: 1, duration: 0.5, ease: "power2.out" }}, 0.9);
     tl.fromTo("#{sid}-cta", {{ opacity: 0, y: 6 }}, {{ opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }}, 1.15);"""
@@ -612,8 +613,8 @@ def index_file(name, cfg):
 
 
 def mix_audio(proj, cfg):
-    vo = VO_DIR / f"{cfg['vo']}.wav"
-    mus = MUSIC / cfg["music"]
+    vo = pathlib.Path(cfg.get("vo_path") or VO_DIR / f"{cfg['vo']}.wav")
+    mus = pathlib.Path(cfg.get("music_path") or MUSIC / cfg["music"])
     dur = cfg["dur"]
     ms = int(VO_OFFSET * 1000)
     fc = (f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms},apad=whole_dur={dur},asplit[vo][key];"
@@ -653,7 +654,8 @@ def build(name):
             shutil.copy2(BUILTMAP / "assets/timemap.png", proj / "assets/timemap.png")
             continue
         page = {"footage": lambda: footage_scene(s, used), "dots": lambda: dots_scene(s), "grid": lambda: grid_scene(s),
-                "wells": lambda: wells_scene(s), "rivers": lambda: rivers_scene(s), "end": lambda: end_scene(s)}[k]()
+                "wells": lambda: wells_scene(s), "rivers": lambda: rivers_scene(s), "end": lambda: end_scene(s),
+                **{kk: (lambda f=f: f(s)) for kk, f in EXTRA_KINDS.items()}}[k]()
         (proj / "compositions" / f"{s['id']}-{k}.html").write_text(page, encoding="utf-8")
     for m in used:
         dst = proj / "assets/media" / f"{m}.mp4"
