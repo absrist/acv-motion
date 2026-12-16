@@ -1,0 +1,64 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    .capgroup { position: absolute; left: 120px; width: 768px; top: 1110px; height: 140px; display: flex; align-items: flex-start; justify-content: center; overflow: visible; }
+    .glass { position: relative; max-width: 768px; padding: 12px 22px 14px; border-radius: 36px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.07) 55%, rgba(255,255,255,0.12) 100%), rgba(16,16,18,0.30);
+      backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%);
+      border: 1.5px solid rgba(255,255,255,0.38);
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.15), 0 12px 34px rgba(0,0,0,0.28); }
+    .lens { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 22px; opacity: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.16) 100%);
+      border: 1px solid rgba(255,255,255,0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 14px rgba(0,0,0,0.18); }
+    .capline { position: relative; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 48px; line-height: 1.34; letter-spacing: -0.005em; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+    .cw { display: inline-block; padding: 0 7px; opacity: 0.6; }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="cap-g0" class="clip capgroup" data-start="0.0" data-duration="1.72" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="0.30">In</span> <span class="cw" data-t="0.60">2007,</span></div></div></div>
+    <div id="cap-g1" class="clip capgroup" data-start="1.74" data-duration="0.94" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="1.86">about</span> <span class="cw" data-t="1.96">half</span> <span class="cw" data-t="2.28">the</span> <span class="cw" data-t="2.46">smartphones</span></div></div></div>
+    <div id="cap-g2" class="clip capgroup" data-start="2.7" data-duration="1.3" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="2.82">sold</span> <span class="cw" data-t="3.12">on</span> <span class="cw" data-t="3.28">Earth</span> <span class="cw" data-t="3.46">were</span> <span class="cw" data-t="3.64">Nokias.</span></div></div></div>
+    <div id="cap-g3" class="clip capgroup" data-start="4.02" data-duration="2.0" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="4.14">That</span> <span class="cw" data-t="5.32">June,</span></div></div></div>
+    <div id="cap-g4" class="clip capgroup" data-start="6.04" data-duration="1.02" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="6.16">Apple&#x27;s</span> <span class="cw" data-t="6.60">first</span> <span class="cw" data-t="6.80">iPhone</span></div></div></div>
+    <div id="cap-g5" class="clip capgroup" data-start="7.08" data-duration="0.7" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="7.20">went</span> <span class="cw" data-t="7.48">on</span> <span class="cw" data-t="7.66">sale.</span></div></div></div>
+    <div id="cap-g6" class="clip capgroup" data-start="7.8" data-duration="2.82" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="7.92">It</span> <span class="cw" data-t="8.92">had</span> <span class="cw" data-t="9.10">no</span> <span class="cw" data-t="9.30">keyboard.</span></div></div></div>
+    <div id="cap-g7" class="clip capgroup" data-start="11.02" data-duration="1.76" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="11.14">Six</span> <span class="cw" data-t="11.78">years</span> <span class="cw" data-t="12.06">later,</span></div></div></div>
+    <div id="cap-g8" class="clip capgroup" data-start="12.8" data-duration="1.38" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="12.92">Nokia</span> <span class="cw" data-t="13.18">sold</span> <span class="cw" data-t="13.58">its</span> <span class="cw" data-t="13.76">phone</span> <span class="cw" data-t="14.00">business</span></div></div></div>
+    <div id="cap-g9" class="clip capgroup" data-start="14.2" data-duration="0.64" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="14.32">to</span> <span class="cw" data-t="14.50">Microsoft.</span></div></div></div>
+    <div id="cap-g10" class="clip capgroup" data-start="14.86" data-duration="1.44" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="14.98">The</span> <span class="cw" data-t="16.04">price</span> <span class="cw" data-t="16.24">was</span></div></div></div>
+    <div id="cap-g11" class="clip capgroup" data-start="16.32" data-duration="2.74" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="16.44">5.44</span> <span class="cw" data-t="17.24">billion</span> <span class="cw" data-t="17.68">euros.</span></div></div></div>
+    <div id="cap-g12" class="clip capgroup" data-start="19.32" data-duration="1.78" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="19.44">Two</span> <span class="cw" data-t="20.08">years</span> <span class="cw" data-t="20.26">after</span> <span class="cw" data-t="20.56">that,</span></div></div></div>
+    <div id="cap-g13" class="clip capgroup" data-start="21.12" data-duration="0.92" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="21.24">Microsoft</span> <span class="cw" data-t="21.66">wrote</span> <span class="cw" data-t="21.98">down</span></div></div></div>
+    <div id="cap-g14" class="clip capgroup" data-start="22.06" data-duration="2.08" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="22.18">$7.6</span> <span class="cw" data-t="23.06">billion.</span></div></div></div>
+    <div id="cap-g15" class="clip capgroup" data-start="24.16" data-duration="3.38" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="24.28">And</span> <span class="cw" data-t="24.92">cut</span> <span class="cw" data-t="25.10">up</span> <span class="cw" data-t="25.22">to</span> <span class="cw" data-t="25.34">7,800</span> <span class="cw" data-t="26.06">jobs.</span></div></div></div>
+    <div id="cap-g16" class="clip capgroup" data-start="28.26" data-duration="1.16" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="28.38">From</span> <span class="cw" data-t="28.90">half</span> <span class="cw" data-t="29.16">the</span> <span class="cw" data-t="29.30">market</span></div></div></div>
+    <div id="cap-g17" class="clip capgroup" data-start="29.44" data-duration="0.68" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="29.56">to</span> <span class="cw" data-t="29.76">a</span> <span class="cw" data-t="29.88">write-off,</span></div></div></div>
+    <div id="cap-g18" class="clip capgroup" data-start="30.14" data-duration="2.18" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="30.26">in</span> <span class="cw" data-t="30.82">eight</span> <span class="cw" data-t="31.06">years.</span></div></div></div>
+    <div id="cap-g19" class="clip capgroup" data-start="32.86" data-duration="2.24" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="32.98">But</span> <span class="cw" data-t="33.50">Nokia</span> <span class="cw" data-t="33.76">did</span> <span class="cw" data-t="34.00">not</span> <span class="cw" data-t="34.14">disappear.</span></div></div></div>
+    <div id="cap-g20" class="clip capgroup" data-start="35.12" data-duration="1.72" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="35.24">It</span> <span class="cw" data-t="35.76">began</span> <span class="cw" data-t="36.06">in</span> <span class="cw" data-t="36.24">1865,</span></div></div></div>
+    <div id="cap-g21" class="clip capgroup" data-start="36.86" data-duration="2.56" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="36.98">as</span> <span class="cw" data-t="37.64">a</span> <span class="cw" data-t="37.78">paper</span> <span class="cw" data-t="37.94">mill</span> <span class="cw" data-t="38.16">in</span> <span class="cw" data-t="38.42">Finland.</span></div></div></div>
+    <div id="cap-g22" class="clip capgroup" data-start="39.44" data-duration="1.02" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="39.56">Today,</span> <span class="cw" data-t="40.18">it</span> <span class="cw" data-t="40.36">builds</span></div></div></div>
+    <div id="cap-g23" class="clip capgroup" data-start="40.48" data-duration="0.92" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="40.60">the</span> <span class="cw" data-t="40.82">mobile</span> <span class="cw" data-t="41.06">networks</span></div></div></div>
+    <div id="cap-g24" class="clip capgroup" data-start="41.42" data-duration="1.02" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="41.54">that</span> <span class="cw" data-t="41.80">phones</span> <span class="cw" data-t="42.08">run</span> <span class="cw" data-t="42.32">on.</span></div></div></div>
+    <div id="cap-g25" class="clip capgroup" data-start="42.46" data-duration="1.76" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="42.58">The</span> <span class="cw" data-t="43.42">phone</span> <span class="cw" data-t="43.62">left.</span></div></div></div>
+    <div id="cap-g26" class="clip capgroup" data-start="44.24" data-duration="1.66" data-track-index="0"><div class="glass"><div class="lens"></div><div class="capline"><span class="cw" data-t="44.36">The</span> <span class="cw" data-t="44.48">company</span> <span class="cw" data-t="44.72">stayed.</span></div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    document.querySelectorAll("#root .capgroup").forEach((g) => {
+      const s = parseFloat(g.dataset.start), d = parseFloat(g.dataset.duration), end = s + d;
+      const lens = g.querySelector(".lens");
+      tl.fromTo(g, { opacity: 0, y: 10, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: s === 0 ? 0.01 : 0.2, ease: "power2.out" }, s);
+      g.querySelectorAll(".cw").forEach((w, i) => {
+        const t = parseFloat(w.dataset.t);
+        const box = { x: () => w.offsetLeft + 22 - 2, y: () => w.offsetTop + 12 + 4, width: () => w.offsetWidth + 4, height: () => w.offsetHeight - 6 };
+        if (i === 0) tl.set(lens, { ...box, opacity: 1 }, Math.max(s, t - 0.04));
+        else tl.to(lens, { ...box, duration: 0.14, ease: "power2.out" }, t - 0.04);
+        tl.to(w, { opacity: 1, duration: 0.1, ease: "none" }, t);
+      });
+      tl.to(g, { opacity: 0, duration: 0.12, ease: "power2.in" }, end - 0.12);
+      tl.set(g, { opacity: 0, visibility: "hidden" }, end);
+    });
+    window.__timelines["captions"] = tl;
+  </script>
+</template>
