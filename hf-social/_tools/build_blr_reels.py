@@ -601,6 +601,8 @@ def index_file(name, cfg):
           tl.fromTo(el, a, {{ ...b, duration: 0.3, ease: "power1.in", immediateRender: false }}, st + du - 0.3);
         }}
       }});
+      // the map card breathes: a slow 5% drift-in over the scene (graphics only, never footage)
+      {'tl.fromTo("#m-map", { scale: 1 }, { scale: 1.05, duration: 14.9, ease: "none" }, 0);' if has_map else ''}
       tl.to({{}}, {{ duration: 0.01 }}, {dur - 0.02});
       {ready}
     </script>{MAP_JS if has_map else ''}
