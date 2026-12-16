@@ -1,0 +1,683 @@
+[hyperframes] check: the report is saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-social\acvio-nokia-v4\.hyperframes\artifacts\checks\64a16fa9-a0c9-4a57-b347-b2c6c126caf3.json when the check ends, unless a warning says it could not be saved
+[hyperframes] check: starting Chrome
+[hyperframes] check: loading the page
+[hyperframes] check: waiting for the page to be ready
+[hyperframes] check: checking samples
+[hyperframes] check: samples 3/10
+[hyperframes] check: samples 6/10
+[hyperframes] check: samples 9/10
+[hyperframes] check: samples 10/10
+[hyperframes] check: running the overlap pass
+[hyperframes] check: craft 101/404
+[hyperframes] check: craft 202/404
+[hyperframes] check: craft 303/404
+[hyperframes] check: craft 404/404
+[hyperframes] check: overlap 6/23
+[hyperframes] check: overlap 12/23
+[hyperframes] check: overlap 18/23
+[hyperframes] check: overlap 23/23
+[hyperframes] check: checking samples
+[hyperframes] check: analyze 0/3
+[hyperframes] check: analyzing the samples
+[hyperframes] check: analyze 1/3
+[hyperframes] check: analyze 2/3
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 31 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-nokia-v4\\compositions\\captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "composition_heavy_overlay_count_high",
+        "severity": "warning",
+        "message": "This composition has 31 elements carrying \"heavy overlay\" CSS (filter:blur, radial-gradient, or clip-path). Field signal: a composition with ~40 such elements (including opacity:0 / visibility:hidden ones) captures solid-black for the first ~half of the render, recovering near the end. Reproduces identically via drawElement, forced screenshot capture, and snapshot, so the capture layer itself is the offender (not encoder/mux). Independent of duration. Presence alone matters; only display:none elements are excluded here.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-nokia-v4\\compositions\\captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into per-transition mini-compositions and concat the pieces (FFmpeg or the runtime's slideshow) so each capture only sees a small subset of heavy overlays at once. Even hidden overlays (opacity:0 / visibility:hidden) contribute: either remove truly unused ones from the source or scope them into their own per-transition sub-composition. If an overlay is genuinely inert for the whole clip, use display:none so it never enters the render tree. Field ref ts=1784040753 (#hyperframes-cli-feedback)."
+      }
+    ],
+    "filesScanned": 11
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 7,
+    "infoCount": 6,
+    "findings": [
+      {
+        "selector": "#s02-l2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s02-twophones.html",
+        "bbox": {
+          "x": 615.27,
+          "y": 1076,
+          "width": 209.45,
+          "height": 37
+        },
+        "time": 8.417,
+        "rect": {
+          "left": 615.27,
+          "top": 1076,
+          "right": 824.72,
+          "bottom": 1113,
+          "width": 209.45,
+          "height": 37
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "NO KEYBOARD",
+        "message": "<div> \"NO KEYBOARD\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 8.417,
+        "lastSeen": 8.417,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.417
+        ]
+      },
+      {
+        "selector": "#s03-b0",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03-price.html",
+        "bbox": {
+          "x": 273.41,
+          "y": 614,
+          "width": 533.17,
+          "height": 271
+        },
+        "time": 14.028,
+        "rect": {
+          "left": 273.41,
+          "top": 614,
+          "right": 806.58,
+          "bottom": 885,
+          "width": 533.17,
+          "height": 271
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "2013",
+        "message": "<div> \"2013\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 14.028,
+        "lastSeen": 14.028,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.028
+        ]
+      },
+      {
+        "selector": "#s06-n",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s06-phones.html",
+        "bbox": {
+          "x": 181.41,
+          "y": 368,
+          "width": 717.17,
+          "height": 247
+        },
+        "time": 30.861,
+        "rect": {
+          "left": 181.41,
+          "top": 368,
+          "right": 898.58,
+          "bottom": 615,
+          "width": 717.17,
+          "height": 247
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "8 years",
+        "message": "<div> \"8 years\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 30.861,
+        "lastSeen": 30.861,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          30.861
+        ]
+      },
+      {
+        "selector": "#s07-big > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07-deep.html",
+        "bbox": {
+          "x": 662.17,
+          "y": 456.66,
+          "width": 227.3,
+          "height": 228.69
+        },
+        "time": 36.472,
+        "rect": {
+          "left": 662.17,
+          "top": 456.66,
+          "right": 889.47,
+          "bottom": 685.35,
+          "width": 227.3,
+          "height": 228.69
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "65",
+        "message": "<span> \"65\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 36.472,
+        "lastSeen": 36.472,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          36.472
+        ]
+      },
+      {
+        "selector": "#s08-big > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s08-deep.html",
+        "bbox": {
+          "x": 598.71,
+          "y": 816.38,
+          "width": 328.98,
+          "height": 230.78
+        },
+        "time": 42.083,
+        "rect": {
+          "left": 598.71,
+          "top": 816.38,
+          "right": 927.69,
+          "bottom": 1047.16,
+          "width": 328.98,
+          "height": 230.78
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "day",
+        "message": "<span> \"day\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 42.083,
+        "lastSeen": 42.083,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          42.083
+        ]
+      },
+      {
+        "selector": "#captions",
+        "dataAttributes": {
+          "data-composition-file": "compositions/captions.html",
+          "data-composition-id": "captions",
+          "data-start": "0",
+          "data-track-index": "2",
+          "data-track-kind": "captions",
+          "data-width": "1080",
+          "data-height": "1920",
+          "data-hf-authored-duration": "50.5"
+        },
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 218.13,
+          "y": 1175,
+          "width": 643.75,
+          "height": 54
+        },
+        "time": 42.083,
+        "rect": {
+          "left": 218.13,
+          "top": 1175,
+          "right": 861.88,
+          "bottom": 1229,
+          "width": 643.75,
+          "height": 54
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "it builds the mobile networks",
+        "message": "<div> \"it builds the mobile networks\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 42.083,
+        "lastSeen": 42.083,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          42.083
+        ]
+      },
+      {
+        "selector": "#s09-t2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s09-end.html",
+        "bbox": {
+          "x": 197.19,
+          "y": 763,
+          "width": 697.06,
+          "height": 57
+        },
+        "time": 47.694,
+        "rect": {
+          "left": 197.19,
+          "top": 763,
+          "right": 894.25,
+          "bottom": 820,
+          "width": 697.06,
+          "height": 57
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "THE COMPANY STAYED.",
+        "message": "<div> \"THE COMPANY STAYED.\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 47.694,
+        "lastSeen": 50.467,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          47.694,
+          50.467
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 25.25,
+        "selector": "#s05-v",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -4,
+          "top": 0,
+          "right": 1084,
+          "bottom": 1920,
+          "width": 1088,
+          "height": 1920
+        },
+        "containerSelector": "#s05 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 4,
+          "right": 4
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s05-v",
+          "data-start": "0",
+          "data-duration": "3.4",
+          "data-media-start": "0.0",
+          "data-track-index": "0",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s05-deep.html",
+        "bbox": {
+          "x": -4,
+          "y": 0,
+          "width": 1088,
+          "height": 1920
+        },
+        "firstSeen": 25.25,
+        "lastSeen": 25.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          25.25
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 36.472,
+        "selector": "#s07-big > span:nth-of-type(1)",
+        "message": "Text sits partly behind a transparent video's matte; its most covered word \"18\" is 10% hidden.",
+        "rect": {
+          "left": 299.27,
+          "top": 456.66,
+          "right": 505.7,
+          "bottom": 685.35,
+          "width": 206.43,
+          "height": 228.69
+        },
+        "containerSelector": "#s07-fg",
+        "text": "18",
+        "coveredFraction": 0.1,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07-deep.html",
+        "bbox": {
+          "x": 299.27,
+          "y": 456.66,
+          "width": 206.43,
+          "height": 228.69
+        },
+        "firstSeen": 36.472,
+        "lastSeen": 36.472,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          36.472
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 36.472,
+        "selector": "#s07-big > span:nth-of-type(2)",
+        "message": "Text sits partly behind a transparent video's matte; its most covered word \"65\" is 22% hidden.",
+        "rect": {
+          "left": 662.17,
+          "top": 456.66,
+          "right": 889.47,
+          "bottom": 685.35,
+          "width": 227.3,
+          "height": 228.69
+        },
+        "containerSelector": "#s07-fg",
+        "text": "65",
+        "coveredFraction": 0.22,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07-deep.html",
+        "bbox": {
+          "x": 662.17,
+          "y": 456.66,
+          "width": 227.3,
+          "height": 228.69
+        },
+        "firstSeen": 36.472,
+        "lastSeen": 36.472,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          36.472
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 36.472,
+        "selector": "#s07-v",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -4,
+          "top": 0,
+          "right": 1084,
+          "bottom": 1920,
+          "width": 1088,
+          "height": 1920
+        },
+        "containerSelector": "#s07 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 4,
+          "right": 4
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s07-v",
+          "data-start": "0",
+          "data-duration": "6.8",
+          "data-media-start": "1.0",
+          "data-track-index": "0",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s07-deep.html",
+        "bbox": {
+          "x": -4,
+          "y": 0,
+          "width": 1088,
+          "height": 1920
+        },
+        "firstSeen": 36.472,
+        "lastSeen": 36.472,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          36.472
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 42.083,
+        "selector": "#s08-v",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -6.09,
+          "top": -72,
+          "right": 1163.5,
+          "bottom": 1992,
+          "width": 1169.59,
+          "height": 2064
+        },
+        "containerSelector": "#s08 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 6.09,
+          "right": 83.5,
+          "top": 72,
+          "bottom": 72
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s08-v",
+          "data-start": "0",
+          "data-duration": "5.8",
+          "data-media-start": "0.0",
+          "data-track-index": "0",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s08-deep.html",
+        "bbox": {
+          "x": -6.09,
+          "y": -72,
+          "width": 1169.59,
+          "height": 2064
+        },
+        "firstSeen": 42.083,
+        "lastSeen": 42.083,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          42.083
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 42.083,
+        "selector": "#s08-fg",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1.8,
+          "top": -72,
+          "right": 1159.2,
+          "bottom": 1992,
+          "width": 1161,
+          "height": 2064
+        },
+        "containerSelector": "#s08 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "right": 79.2,
+          "top": 72,
+          "bottom": 72
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s08-fg",
+          "data-start": "0",
+          "data-duration": "5.8",
+          "data-media-start": "0.0",
+          "data-track-index": "1",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s08-deep.html",
+        "bbox": {
+          "x": -1.8,
+          "y": -72,
+          "width": 1161,
+          "height": 2064
+        },
+        "firstSeen": 42.083,
+        "lastSeen": 42.083,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          42.083
+        ]
+      }
+    ],
+    "duration": 50.5,
+    "samples": [
+      2.806,
+      8.417,
+      14.028,
+      19.639,
+      25.25,
+      30.861,
+      36.472,
+      42.083,
+      47.694,
+      50.467
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 13,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 16,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      2.806,
+      14.028,
+      25.25,
+      36.472,
+      47.694
+    ],
+    "checked": 17,
+    "passed": 17
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 404
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "64a16fa9-a0c9-4a57-b347-b2c6c126caf3",
+    "revision": "a23a5ff2-1097-4db9-b32f-14b17930144e",
+    "report": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-nokia-v4\\.hyperframes\\artifacts\\checks\\64a16fa9-a0c9-4a57-b347-b2c6c126caf3.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.10.46",
+    "latestVersion": "0.10.46",
+    "updateAvailable": false,
+    "checkedAt": "2026-12-16T20:10:18.270Z",
+    "skillsOutdated": 3,
+    "skillsMissing": 2,
+    "updateNotice": "For the user: 3 installed HyperFrames skills are out of date and 2 core skills are missing (this run is HyperFrames CLI 0.10.46). To update them, run: npx hyperframes update"
+  }
+}
+[hyperframes] check: report saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-social\acvio-nokia-v4\.hyperframes\artifacts\checks\64a16fa9-a0c9-4a57-b347-b2c6c126caf3.json
