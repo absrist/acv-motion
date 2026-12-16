@@ -1,0 +1,839 @@
+[hyperframes] check: the report is saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-social\acvio-doomsday\.hyperframes\artifacts\checks\0436e92f-2262-43c0-be8c-980052e2c292.json when the check ends, unless a warning says it could not be saved
+[hyperframes] check: starting Chrome
+[hyperframes] check: loading the page
+[hyperframes] check: waiting for the page to be ready
+[hyperframes] check: checking samples
+[hyperframes] check: samples 3/10
+[hyperframes] check: samples 6/10
+[hyperframes] check: samples 9/10
+[hyperframes] check: samples 10/10
+[hyperframes] check: running the overlap pass
+[hyperframes] check: craft 118/469
+[hyperframes] check: craft 236/469
+[hyperframes] check: craft 354/469
+[hyperframes] check: craft 469/469
+[hyperframes] check: overlap 6/23
+[hyperframes] check: overlap 12/23
+[hyperframes] check: overlap 18/23
+[hyperframes] check: overlap 23/23
+[hyperframes] check: checking samples
+[hyperframes] check: analyze 0/3
+[hyperframes] check: analyzing the samples
+[hyperframes] check: analyze 1/3
+[hyperframes] check: still analyzing the samples (0 s in this step)
+[hyperframes] check: analyze 2/3
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 43 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-doomsday\\compositions\\captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "composition_heavy_overlay_count_high",
+        "severity": "warning",
+        "message": "This composition has 43 elements carrying \"heavy overlay\" CSS (filter:blur, radial-gradient, or clip-path). Field signal: a composition with ~40 such elements (including opacity:0 / visibility:hidden ones) captures solid-black for the first ~half of the render, recovering near the end. Reproduces identically via drawElement, forced screenshot capture, and snapshot, so the capture layer itself is the offender (not encoder/mux). Independent of duration. Presence alone matters; only display:none elements are excluded here.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-doomsday\\compositions\\captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into per-transition mini-compositions and concat the pieces (FFmpeg or the runtime's slideshow) so each capture only sees a small subset of heavy overlays at once. Even hidden overlays (opacity:0 / visibility:hidden) contribute: either remove truly unused ones from the source or scope them into their own per-transition sub-composition. If an overlay is genuinely inert for the whole clip, use display:none so it never enters the render tree. Field ref ts=1784040753 (#hyperframes-cli-feedback)."
+      }
+    ],
+    "filesScanned": 13
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 11,
+    "findings": [
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 3.256,
+        "selector": "#d01-big",
+        "message": "Text sits partly behind a transparent video's matte; its most covered word \"12\" is 20% hidden.",
+        "rect": {
+          "left": 157.64,
+          "top": 856.34,
+          "right": 850.36,
+          "bottom": 1069.61,
+          "width": 692.72,
+          "height": 213.27
+        },
+        "containerSelector": "#d01-fg",
+        "text": "12 lakh+",
+        "coveredFraction": 0.2,
+        "dataAttributes": {},
+        "sourceFile": "compositions/d01-deep.html",
+        "bbox": {
+          "x": 157.64,
+          "y": 856.34,
+          "width": 692.72,
+          "height": 213.27
+        },
+        "firstSeen": 3.256,
+        "lastSeen": 3.256,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          3.256
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 3.256,
+        "selector": "#d01-v",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -4,
+          "top": 0,
+          "right": 1084,
+          "bottom": 1920,
+          "width": 1088,
+          "height": 1920
+        },
+        "containerSelector": "#d01 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 4,
+          "right": 4
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "d01-v",
+          "data-start": "0",
+          "data-duration": "4.8",
+          "data-media-start": "0.0",
+          "data-track-index": "0",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/d01-deep.html",
+        "bbox": {
+          "x": -4,
+          "y": 0,
+          "width": 1088,
+          "height": 1920
+        },
+        "firstSeen": 3.256,
+        "lastSeen": 3.256,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          3.256
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 3.256,
+        "selector": "#d01-big",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -15.27,
+          "top": 876.95,
+          "right": 1023.27,
+          "bottom": 1050.04,
+          "width": 1038.54,
+          "height": 173.09
+        },
+        "containerSelector": "#d01 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 15.27
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/d01-deep.html",
+        "bbox": {
+          "x": -15.27,
+          "y": 876.95,
+          "width": 1038.54,
+          "height": 173.09
+        },
+        "firstSeen": 3.256,
+        "lastSeen": 3.256,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          3.256
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 16.278,
+        "selector": "#d04-v",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -4,
+          "top": 0,
+          "right": 1084,
+          "bottom": 1920,
+          "width": 1088,
+          "height": 1920
+        },
+        "containerSelector": "#d04 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 4,
+          "right": 4
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "d04-v",
+          "data-start": "0",
+          "data-duration": "6.3",
+          "data-media-start": "0.0",
+          "data-track-index": "0",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/d04-deep.html",
+        "bbox": {
+          "x": -4,
+          "y": 0,
+          "width": 1088,
+          "height": 1920
+        },
+        "firstSeen": 16.278,
+        "lastSeen": 16.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          16.278
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 22.789,
+        "selector": "#d05-v",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -4,
+          "top": 0,
+          "right": 1084,
+          "bottom": 1920,
+          "width": 1088,
+          "height": 1920
+        },
+        "containerSelector": "#d05 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 4,
+          "right": 4
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "d05-v",
+          "data-start": "0",
+          "data-duration": "6.3",
+          "data-media-start": "0.0",
+          "data-track-index": "0",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/d05-onscreen.html",
+        "bbox": {
+          "x": -4,
+          "y": 0,
+          "width": 1088,
+          "height": 1920
+        },
+        "firstSeen": 22.789,
+        "lastSeen": 22.789,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.789
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 35.811,
+        "selector": "#d07-big",
+        "message": "Text sits partly behind a transparent video's matte; its most covered word \"Dune\" is 13% hidden.",
+        "rect": {
+          "left": 166.93,
+          "top": 704.38,
+          "right": 841.07,
+          "bottom": 1023.02,
+          "width": 674.14,
+          "height": 318.64
+        },
+        "containerSelector": "#d07-fg",
+        "text": "Dune",
+        "coveredFraction": 0.13,
+        "dataAttributes": {},
+        "sourceFile": "compositions/d07-deep.html",
+        "bbox": {
+          "x": 166.93,
+          "y": 704.38,
+          "width": 674.14,
+          "height": 318.64
+        },
+        "firstSeen": 35.811,
+        "lastSeen": 35.811,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          35.811
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 35.811,
+        "selector": "#d07-v",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -4,
+          "top": 0,
+          "right": 1084,
+          "bottom": 1920,
+          "width": 1088,
+          "height": 1920
+        },
+        "containerSelector": "#d07 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 4,
+          "right": 4
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "d07-v",
+          "data-start": "0",
+          "data-duration": "6.8",
+          "data-media-start": "0.0",
+          "data-track-index": "0",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/d07-deep.html",
+        "bbox": {
+          "x": -4,
+          "y": 0,
+          "width": 1088,
+          "height": 1920
+        },
+        "firstSeen": 35.811,
+        "lastSeen": 35.811,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          35.811
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 35.811,
+        "selector": "#d07-big",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -15.72,
+          "top": 735.32,
+          "right": 1023.72,
+          "bottom": 993.12,
+          "width": 1039.45,
+          "height": 257.8
+        },
+        "containerSelector": "#d07 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 15.72
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/d07-deep.html",
+        "bbox": {
+          "x": -15.72,
+          "y": 735.32,
+          "width": 1039.45,
+          "height": 257.8
+        },
+        "firstSeen": 35.811,
+        "lastSeen": 35.811,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          35.811
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 42.322,
+        "selector": "#d08-v",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -4,
+          "top": 0,
+          "right": 1084,
+          "bottom": 1920,
+          "width": 1088,
+          "height": 1920
+        },
+        "containerSelector": "#d08 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 4,
+          "right": 4
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "d08-v",
+          "data-start": "0",
+          "data-duration": "7.5",
+          "data-media-start": "0.0",
+          "data-track-index": "0",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/d08-deep.html",
+        "bbox": {
+          "x": -4,
+          "y": 0,
+          "width": 1088,
+          "height": 1920
+        },
+        "firstSeen": 42.322,
+        "lastSeen": 42.322,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          42.322
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 42.322,
+        "selector": "#d08-big",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -5.85,
+          "top": 598.96,
+          "right": 1013.85,
+          "bottom": 750.7,
+          "width": 1019.69,
+          "height": 151.74
+        },
+        "containerSelector": "#d08 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 5.85
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/d08-deep.html",
+        "bbox": {
+          "x": -5.85,
+          "y": 598.96,
+          "width": 1019.69,
+          "height": 151.74
+        },
+        "firstSeen": 42.322,
+        "lastSeen": 42.322,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          42.322
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 48.833,
+        "selector": "#d10-v",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -5.41,
+          "top": -2.5,
+          "right": 1085.41,
+          "bottom": 1922.5,
+          "width": 1090.83,
+          "height": 1924.99
+        },
+        "containerSelector": "#d10 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -1.4,
+          "top": -2.5,
+          "right": 1081.4,
+          "bottom": 1922.5,
+          "width": 1082.81,
+          "height": 1924.99
+        },
+        "overflow": {
+          "left": 4.01,
+          "right": 4.01
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "d10-v",
+          "data-start": "0",
+          "data-duration": "5.5",
+          "data-media-start": "0.0",
+          "data-track-index": "0",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/d10-deep.html",
+        "bbox": {
+          "x": -5.41,
+          "y": -2.5,
+          "width": 1090.83,
+          "height": 1924.99
+        },
+        "firstSeen": 48.833,
+        "lastSeen": 48.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          48.833
+        ]
+      }
+    ],
+    "duration": 58.6,
+    "samples": [
+      3.256,
+      9.767,
+      16.278,
+      22.789,
+      29.3,
+      35.811,
+      42.322,
+      48.833,
+      55.344,
+      58.567
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 11,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 21,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.73:1; WCAG AA requires 3:1.",
+        "text": "$2.8",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(203,196,183)",
+        "ratio": 1.73,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(108,108,108)",
+        "large": true,
+        "selector": "div > div:nth-of-type(12) > div > div:nth-of-type(22) > div > div:nth-of-type(2) > span:nth-of-type(1)",
+        "dataAttributes": {
+          "data-t": "27.32"
+        },
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 366.171875,
+          "y": 1124,
+          "width": 99.796875,
+          "height": 62
+        },
+        "time": 29.3,
+        "times": [
+          29.3
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.62:1; WCAG AA requires 3:1.",
+        "text": "billion.",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(209,203,190)",
+        "ratio": 1.62,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(113,113,113)",
+        "large": true,
+        "selector": "div > div:nth-of-type(12) > div > div:nth-of-type(22) > div > div:nth-of-type(2) > span:nth-of-type(2)",
+        "dataAttributes": {
+          "data-t": "28.16"
+        },
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 491.0625,
+          "y": 1124,
+          "width": 150.765625,
+          "height": 62
+        },
+        "time": 29.3,
+        "times": [
+          29.3
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      3.256,
+      16.278,
+      29.3,
+      42.322,
+      55.344
+    ],
+    "checked": 21,
+    "passed": 19
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 is covered by #d01-fg: an opaque element over the canvas hides every other clip, and the first frame is the thumbnail on social players. Move it below the content; see canvas_covered.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"and holds the IMAX screens for three weeks\" (8 words) is on screen 2.13 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "and holds the IMAX screens for three weeks",
+        "selector": "#d07-sub",
+        "dataAttributes": {},
+        "sourceFile": "compositions/d07-deep.html",
+        "bbox": {
+          "x": 220.95,
+          "y": 1003.16,
+          "width": 566.0999999999999,
+          "height": 51.999999999999886
+        },
+        "time": 32.736,
+        "words": 8,
+        "seconds": 2.132,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 32.361,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.486,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.611,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.736,
+            "opacity": 0.61,
+            "heightPx": 52
+          },
+          {
+            "time": 32.861,
+            "opacity": 0.85,
+            "heightPx": 52
+          },
+          {
+            "time": 32.986,
+            "opacity": 0.98,
+            "heightPx": 52
+          },
+          {
+            "time": 33.111,
+            "opacity": 1,
+            "heightPx": 52
+          },
+          {
+            "time": 34.485,
+            "opacity": 1,
+            "heightPx": 52
+          },
+          {
+            "time": 34.61,
+            "opacity": 1,
+            "heightPx": 52
+          },
+          {
+            "time": 34.735,
+            "opacity": 1,
+            "heightPx": 52
+          },
+          {
+            "time": 34.86,
+            "opacity": 0.69,
+            "heightPx": 52
+          },
+          {
+            "time": 34.985,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 35.11,
+            "opacity": 0.44,
+            "heightPx": 104
+          },
+          {
+            "time": 35.235,
+            "opacity": 0.83,
+            "heightPx": 104
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 469
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "0436e92f-2262-43c0-be8c-980052e2c292",
+    "revision": null,
+    "report": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-doomsday\\.hyperframes\\artifacts\\checks\\0436e92f-2262-43c0-be8c-980052e2c292.json",
+    "attribution": "unversioned"
+  },
+  "_meta": {
+    "version": "0.10.46",
+    "latestVersion": "0.10.46",
+    "updateAvailable": false,
+    "checkedAt": "2026-12-16T17:43:04.113Z",
+    "skillsOutdated": 3,
+    "skillsMissing": 2
+  }
+}
+[hyperframes] check: report saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-social\acvio-doomsday\.hyperframes\artifacts\checks\0436e92f-2262-43c0-be8c-980052e2c292.json
