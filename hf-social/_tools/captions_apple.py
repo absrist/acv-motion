@@ -64,7 +64,8 @@ def html_for(cfg, b, top=1160, size=44, light=()):
     const tl = gsap.timeline({{ paused: true }});
     document.querySelectorAll("#root .capgroup").forEach((g) => {{
       const s = parseFloat(g.dataset.start), d = parseFloat(g.dataset.duration), end = s + d;
-      tl.fromTo(g, {{ opacity: 0, y: 12, scale: 0.96 }}, {{ opacity: 1, y: 0, scale: 1, duration: s === 0 ? 0.01 : 0.24, ease: "power3.out" }}, s);
+      if (s === 0) tl.set(g, {{ opacity: 1, y: 0, scale: 1 }}, 0);
+      else tl.fromTo(g, {{ opacity: 0, y: 12, scale: 0.96 }}, {{ opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "power3.out" }}, s);
       g.querySelectorAll(".cw").forEach((w) => {{
         const t = parseFloat(w.dataset.t), f = parseFloat(w.dataset.f);
         tl.fromTo(w, {{ backgroundPosition: "100% 0%" }}, {{ backgroundPosition: "0% 0%", duration: f, ease: "none" }}, Math.max(s, t - 0.03));

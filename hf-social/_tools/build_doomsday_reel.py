@@ -32,8 +32,8 @@ FOOT = {
     "booth": clip("DM_projection_booth", "A"),
     "screen": clip("DM_giant_screen_back_row", "A"),
     "avtitle": REEL / "Footage" / "DM_av_title_v1.mp4",
-    "avdoom": REEL / "Footage" / "DM_av_doom_v1.mp4",
-    "dune": REEL / "Footage" / "DM_dune_v1.mp4",
+    "avdoom": REEL / "Footage" / "DM_av_doom_v2.mp4",
+    "dune": REEL / "Footage" / "DM_dune_v2.mp4",
     "theatre": clip("DM_single_screen_theatre_rain", "A"),
     "cinema2": clip("DM_empty_cinema_projector_beam", "A") if (T2V.glob("DM_empty_cinema_projector_beam_takeA_raw_*.mp4") and list(T2V.glob("DM_empty_cinema_projector_beam_takeA_raw_*.mp4"))) else clip("DM_empty_cinema_projector_beam", "B"),
     "screen2": clip("DM_giant_screen_back_row", "B"),
@@ -110,7 +110,10 @@ def deep(sc):
         first = nk.html.escape(sc["count"][2].format(sc["count"][0])) if sc.get("count") else html.escape(sc["big"])
         parts.append(f'    <div id="{sid}-big" class="bigt" style="top:{sc["big_top"]}px; font-size:{sc["big_size"]}px; z-index:2; opacity:0">{first}</div>')
         tb = sc.get("t_big", 0.3)
-        js.append(f'tl.fromTo("#{sid}-big", {{ opacity: 0, y: 26 }}, {{ opacity: 0.95, y: 0, duration: {0.01 if tb == 0 else 0.9}, ease: "power2.out" }}, {tb});')
+        if tb == 0:
+            js.append(f'tl.set("#{sid}-big", {{ opacity: 0.95, y: 0 }}, 0);')
+        else:
+            js.append(f'tl.fromTo("#{sid}-big", {{ opacity: 0, y: 26 }}, {{ opacity: 0.95, y: 0, duration: 0.9, ease: "power2.out" }}, {tb});')
         js.append(f'tl.fromTo("#{sid}-big", {{ scale: 1 }}, {{ scale: 1.045, duration: {dur - tb:.2f}, ease: "none" }}, {tb});')
         if sc.get("count"):
             a, c, fmt = sc["count"]
@@ -127,7 +130,7 @@ def deep(sc):
             js.append(f'tl.to("#{sid}-sub", {{ opacity: 1, duration: 0.4 }}, {t2:.2f});')
     if sc.get("kick"):
         parts.append(f'    <div id="{sid}-k" class="kick" style="color:rgba(243,237,226,0.86); z-index:5">{html.escape(sc["kick"])}</div>')
-        js.append(nk.kick_in(f"#{sid}-k", 0.0 if sc["start"] == 0 else 0.2))
+        js.append(f'tl.set("#{sid}-k", {{ opacity: 1, y: 0 }}, 0);' if sc["start"] == 0 else nk.kick_in(f"#{sid}-k", 0.2))
     return nk.comp(sid, DEEP_CSS, "\n".join(parts), "\n    ".join(js), dur)
 
 
@@ -158,13 +161,14 @@ def trailer(sc):
     sid, m, dur = sc["id"], sc["media"], sc["dur"]
     v, _ = video_tags(sid, m, dur)
     k0 = sc["kicks"][0][1]
-    parts = [v, f'    <div id="{sid}-k" class="kick" style="color:rgba(243,237,226,0.92); text-shadow: 0 0 12px rgba(0,0,0,0.9); z-index:5">{html.escape(k0)}</div>']
+    parts = [v, '    <div class="topshade" style="z-index:2; height:440px; background: linear-gradient(to bottom, rgba(0,0,0,0.62), rgba(0,0,0,0))"></div>',
+             f'    <div id="{sid}-k" class="kick" style="color:rgba(243,237,226,0.94); text-shadow: 0 0 12px rgba(0,0,0,0.9); z-index:5">{html.escape(k0)}</div>']
     js = [nk.kick_in(f"#{sid}-k", 0.0 if sc["start"] == 0 else 0.15)]
     for t, txt in sc["kicks"][1:]:
         js += [f'tl.to("#{sid}-k", {{ opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }}, {t - 0.2:.2f});',
                f'tl.set("#{sid}-k", {{ textContent: "{txt}", y: 6 }}, {t:.2f});',
                f'tl.to("#{sid}-k", {{ opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }}, {t:.2f});']
-    return nk.comp(sid, "", "\n".join(parts), "\n    ".join(js), dur)
+    return nk.comp(sid, DEEP_CSS, "\n".join(parts), "\n    ".join(js), dur)
 
 
 def bars(sc):
