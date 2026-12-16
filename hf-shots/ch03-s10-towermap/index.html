@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>CH03 S10 - The towers came first, on the Bengaluru map (HyperFrames)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="assets/data/growth.js"></script>
+    <script src="assets/data/map.js"></script>
+    <style>
+      @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+      html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #EFE6D6; }
+      #root { position: relative; width: 1920px; height: 1080px; background: #EFE6D6; }
+      #scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #words { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .nm { position: absolute; width: 300px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 17px; letter-spacing: 0.22em; color: #6B6257; text-shadow: 0 0 4px #EFE6D6, 0 0 8px #EFE6D6; }
+      .lb { position: absolute; width: 200px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 20px; letter-spacing: 0.26em; text-shadow: 0 0 4px #EFE6D6, 0 0 10px #EFE6D6; }
+      .q { position: absolute; width: 60px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 40px; line-height: 60px; color: #9B3B24; }
+      #fade { position: absolute; left: 0; top: 880px; width: 1920px; height: 200px; background: linear-gradient(rgba(239,230,214,0), rgba(239,230,214,0.92) 45%); opacity: 0; }
+      #end { position: absolute; left: 0; top: 930px; width: 1920px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-size: 38px; color: #1E1B18; opacity: 0; }
+      #end span { color: #9B3B24; }
+      #vignette { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(40,25,10,0.28) 100%); }
+      #grain { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; pointer-events: none; }
+      #grain-tex { position: absolute; left: -256px; top: -256px; width: 2432px; height: 1592px; opacity: 0.10; mix-blend-mode: multiply;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E"); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
+      <canvas id="scene" class="clip" width="1920" height="1080" data-start="0" data-duration="30" data-track-index="1"></canvas>
+      <div id="words" class="clip" data-start="0" data-duration="30" data-track-index="2" data-layout-ignore>
+        <div class="nm" id="n-BELLANDUR">BELLANDUR</div>
+        <div class="nm" id="n-MARATHAHALLI">MARATHAHALLI</div>
+        <div class="nm" id="n-VARTHUR">VARTHUR</div>
+        <div class="nm" id="n-SARJAPUR ROAD">SARJAPUR ROAD</div>
+        <div class="nm" id="n-GUNJUR">GUNJUR</div>
+        <div class="nm" id="n-HARALUR">HARALUR</div>
+        <div class="lb" id="lw" style="color: #4F86AD">WATER</div>
+        <div class="lb" id="lr" style="color: #1E1B18">ROAD</div>
+        <div class="lb" id="ld" style="color: #7A6F62">DRAIN</div>
+        <div class="q" id="qw">?</div>
+        <div class="q" id="qr">?</div>
+        <div class="q" id="qd">?</div>
+      </div>
+      <div id="endcard" class="clip" data-start="0" data-duration="30" data-track-index="3">
+        <div id="fade"></div>
+        <div id="end">Every new tower needs all three. <span>The towers came first.</span></div>
+      </div>
+      <div id="vignette" class="clip" data-start="0" data-duration="30" data-track-index="4" data-layout-ignore></div>
+      <div id="grain" class="clip" data-start="0" data-duration="30" data-track-index="5" data-layout-ignore><div id="grain-tex"></div></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["map"] = new Promise((res) => (window.__mapReady = res));
+    </script>
+
+    <script type="module">
+      import { prepTowerScene, drawTowerScene, towerLabels, towerNames } from "./assets/js/growthDraw.js";
+      const FPS = 24, DUR = 30;
+      const OFF = { w: [-70, 0], r: [-70, 0], d: [20, 34] };
+      const P = prepTowerScene(MAP, GROWTH);
+      const ctx = document.getElementById("scene").getContext("2d");
+      const el = (id) => document.getElementById(id);
+      const renderAt = (t) => {
+        const frame = Math.round(t * FPS);
+        drawTowerScene(ctx, P, frame);
+        for (const a of towerNames(frame)) { const e = el("n-" + a.n); e.style.left = a.x - 150 + "px"; e.style.top = a.y - 11 + "px"; e.style.opacity = a.o; }
+        for (const n of ["BELLANDUR", "MARATHAHALLI", "VARTHUR", "SARJAPUR ROAD", "GUNJUR", "HARALUR"]) if (!towerNames(frame).some((a) => a.n === n)) el("n-" + n).style.opacity = 0;
+        for (const l of towerLabels(frame)) {
+          if (l.text === "?") { const e = el(l.k); e.style.left = l.x - 30 + "px"; e.style.top = l.y - 30 + "px"; e.style.opacity = l.o; }
+          else { const e = el("l" + l.side), o = OFF[l.side]; e.style.left = l.x - 100 + o[0] + "px"; e.style.top = l.y - 12 + o[1] + "px"; e.style.opacity = l.o; }
+        }
+        el("grain-tex").style.transform = `translate(${(frame * 7919) % 256}px, ${(frame * 104729) % 256}px)`;
+      };
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+
+      const tl = gsap.timeline({ paused: true });
+      tl.to(["#fade", "#end"], { opacity: 1, duration: 26 / FPS, ease: "none" }, 560 / FPS);
+      tl.to({}, { duration: 0.01 }, DUR - 0.02);
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
+        renderAt(0);
+        window.__timelines["main"] = tl;
+        window.__mapReady();
+      });
+    </script>
+  </body>
+</html>
