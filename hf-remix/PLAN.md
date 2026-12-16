@@ -1,0 +1,21 @@
+# Remix film shots in HyperFrames (Mac) - plan, paused 2026-12-17
+
+Film: "Why Every Bollywood Hit Is Now a Remix" (@acvbeats). Look map: `~/ACViO/<film>/03 Storyboard/Prompts/Remix_look_map_v2.md`.
+Script: v3. Storyboard v2 sheet: `03 Storyboard/Frames/Storyboard v2/`. Storyboard source code to reuse: `03 Storyboard/Prompts/themes_mix.html`, `Remix_storyboard_frames_v1.html`.
+
+## Done
+- `_kit/data/rxw.js`: real data of Ranjha x Waalian: 1400-bin peak + RMS waveform (335.97 s) and YouTube's real "most replayed" heatmap (100 points; peak after the intro is at 67 s = 1:07, so label it "MOST REPLAYED · 1:07" instead of the storyboard's "1:04 best drop").
+
+## First batch = cold open (stills first, video only after the user's yes, Frame Rules 12)
+- **CH00_S01** (15 s): black -> real waveform rises, playhead over the 1:07 drop (played part yellow), heatmap curve above it, counter rolls up to 27,410,597 (keep that number; re-check before final), "UPLOADED 11 MAR 2022". Session bar "● RANJHA x WAALIAN · ACV MASHUP ... CH 00 / 08".
+- **CH00_S02**: real capture of the @acvbeats videos page (not built yet).
+- **CH00_S03** (20 s): timeline clip "Ishq Jalakar (Karvaan) · 2025" opens; inside it the old song "Na To Caravan Ki Talash Hai · Barsaat Ki Raat · 1960" ("old songs, wearing new clothes"). Waveform of the 1960 song = stand-in until the real clip is picked.
+- **CH00_S04** (20 s): our own chart list (no Spotify UI), Dhurandhar's 11 tracks in album order light up one by one; the 6 built on old songs get a tag: Title Track <- Na Dil De Pardesi Nu 1995 (+ Jogi 2003); Ishq Jalakar <- Barsaat Ki Raat 1960; Teri Ni Kararan <- Lal Chand Yamla Jatt (year unknown); Run Down the City - Monica <- Piya Tu Ab To Aja, Caravan 1971; Move - Yeh Ishq Ishq <- Barsaat Ki Raat 1960; Ramba Ho <- Rambha Ho Ho Ho, Armaan 1981. No chart positions (none found). CHECK: does "every track" mean the 11-track extended album or the 6-track standard one? (Wikipedia, Dhurandhar (soundtrack); Times of India 19 Dec 2025, News18 18 Dec 2025.)
+- **CH00_S05** (~8 s): plain title card; then the logo triangles (theme.tsx `Logo` polygons) as transport buttons, middle one lights yellow = rewind, year counter 2026 -> 1994, into CH01 (this is storyboard frame 01 "logo rewind").
+
+## Setup notes
+- One project per shot under `hf-remix/<shot>/`, shared `_kit` copied in by a small builder. Pattern: `hf-shots/ch03-s03-builtmap/index.html` (data-composition-id root, clips, `hf-seek` listener, `window.__timelines["main"]`).
+- Fonts in `assets/fonts`: Fraunces + IBM Plex Sans (copy from hf-shots), Caveat (hf-kk) for FEED handwriting. No IBM Plex Mono file on the Mac: try HyperFrames' built-in one, check in a snapshot.
+- Colours: bg #0b0b0c, ink #ece6da, yellow #ffd900, paper #efe5d3. Grain total <= 15-18 %.
+- CLI on the Mac: `HYPERFRAMES_TELEMETRY_DISABLED=1 npx --yes hyperframes@0.10.33 snapshot --at ... -o snaps/x`, `check --json`, `render -o renders/x.mp4 --fps 24`.
+- User, 2026-12-17: don't touch the PC while this runs (no ssh). Project Notes on the PC need these decisions copied in later.
