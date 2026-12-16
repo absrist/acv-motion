@@ -26,13 +26,13 @@ def clip(shot, take="A"):
 
 
 FOOT = {
-    "cinema": clip("DM_empty_cinema_projector_beam", "A"),
+    "cinema": clip("DM_empty_cinema_projector_beam", "B"),
     "ticket": clip("DM_ticket_window_night", "A"),
     "booth": clip("DM_projection_booth", "A"),
     "screen": clip("DM_giant_screen_back_row", "A"),
     "dunes": clip("DM_desert_dunes_dusk", "A"),
     "theatre": clip("DM_single_screen_theatre_rain", "A"),
-    "cinema2": clip("DM_empty_cinema_projector_beam", "B"),
+    "cinema2": clip("DM_empty_cinema_projector_beam", "A") if (T2V.glob("DM_empty_cinema_projector_beam_takeA_raw_*.mp4") and list(T2V.glob("DM_empty_cinema_projector_beam_takeA_raw_*.mp4"))) else clip("DM_empty_cinema_projector_beam", "B"),
     "screen2": clip("DM_giant_screen_back_row", "B"),
 }
 
