@@ -41,7 +41,7 @@ SCENES = [
 ]
 
 CFG = dict(vo="Nokia_VO_v1", dur=DUR,
-           vo_path=str(REEL / "VO" / "Nokia_VO_v1.wav"),
+           vo_path=str(REEL / "VO" / "Nokia_VO_v1.wav"), words_json=str(REEL / "VO" / "Nokia_VO_v1_words.json"),
            music_path=str(b.MUSIC / "BLR_temp_pulse_traffic_money_v1.mp3"),
            fixes={5: "smartphones", 8: "Earth", 10: "Nokias.", 18: "sale.", 22: "keyboard.", 32: "Microsoft.", 36: "\u20ac5.44", 37: None,
                   39: "euros.", 47: "$7.6", 48: None, 49: "billion.", 54: "7,800", 55: None, 56: "jobs.", 63: "write-off,", 64: None,
@@ -223,7 +223,7 @@ def end(sc):
 
 def glass_captions():
     """Frosted glass pill (Liquid Glass look); a lighter glass lens slides to each spoken word."""
-    b.WORDS[CFG["vo"]] = json.loads((pathlib.Path(r"C:\Users\ACV\AppData\Local\Temp\claude\s\171988934443\scratchpad") / "Nokia_VO_v1_words.json").read_text())["Nokia_VO_v1"]
+    b.WORDS[CFG["vo"]] = json.loads(pathlib.Path(CFG["words_json"]).read_text())[CFG["vo"]]
     groups = b.caption_groups(CFG)
     lines = []
     for gi, (ws, ends, start, endt) in enumerate(groups):
@@ -320,6 +320,10 @@ def index():
 """
 
 
+KINDS = {}   # scene kinds added by other reel scripts
+EXTRA_ASSETS = []   # (src, dst rel path) copied by build()
+
+
 def build():
     (PROJ / "compositions").mkdir(parents=True, exist_ok=True)
     (PROJ / "assets/media").mkdir(parents=True, exist_ok=True)
@@ -337,11 +341,13 @@ def build():
         if not src.exists():
             missing.append(src.name); continue
         shutil.copy2(src, PROJ / "assets/media" / f"{m}.mp4")
-    fn = {"phones": phones, "twophones": twophones, "price": price, "footage": footage, "end": end}
+    fn = {"phones": phones, "twophones": twophones, "price": price, "footage": footage, "end": end, **KINDS}
     for s in SCENES:
         (PROJ / "compositions" / f"{s['id']}-{s['kind']}.html").write_text(fn[s["kind"]](s), encoding="utf-8")
     (PROJ / "compositions/captions.html").write_text(glass_captions(), encoding="utf-8")
     (PROJ / "index.html").write_text(index(), encoding="utf-8")
+    for src, rel in EXTRA_ASSETS:
+        (PROJ / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src, PROJ / rel)
     b.mix_audio(PROJ, CFG)
     t = 0
     for s in SCENES:
