@@ -1,7 +1,7 @@
 """ACVIO reel: Nokia, the phone left, the company stayed. Full-screen 9:16 layout with glass captions.
 
 Frame Rules 1.8 / 1.9 (user, 2026-12-16): footage and graphics fill the whole 1080x1920 frame; words and key
-action stay inside the buffer (x 120-960, y 288-1500, words inside Instagram's UI-safe area, centred on x 504);
+action stay inside the buffer (x 120-960, y 288-1500, words inside Instagram's UI-safe area, centred on the frame, x 540 (user, 2026-12-17));
 captions on a frosted glass pill with a lighter glass lens that slides to the spoken word. No logo.
 
 Run: python -I build_nokia_reel.py   -> hf-social/acvio-nokia
@@ -15,7 +15,7 @@ REEL = pathlib.Path(r"D:\ACViO\Reels\Nokia - The Phone Left")
 BL = REEL / "Blender"
 PROJ = b.SOCIAL / NAME
 W, H = 1080, 1920
-CX = 504                        # words centre (reels safe area)
+CX = 540                        # words centre = frame centre (user, 2026-12-17)
 INK, PAPER_INK, RED, BLUE = "#f3ede2", "#1E1B18", "#B4502F", "#3F6E8C"
 DUR = 49.3
 
@@ -51,12 +51,12 @@ CFG = dict(vo="Nokia_VO_v1", dur=DUR,
 FONTS = b.FONTS
 BASE = f"""
     #root {{ position: absolute; inset: 0; overflow: hidden; }}
-    .kick {{ position: absolute; left: 120px; top: 300px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 30px; line-height: 36px; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }}
+    .kick {{ position: absolute; left: 156px; top: 300px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 30px; line-height: 36px; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }}
     .paperbg {{ position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 47% 38%, #F5EEE1 0%, #EFE6D6 55%, #DFD2BC 100%); }}
     .darkbg {{ position: absolute; inset: 0; background: radial-gradient(ellipse 85% 55% at 47% 36%, #1b1a18 0%, #0e0e0d 60%, #070707 100%); }}
-    .num {{ position: absolute; left: 0; width: 1008px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1; color: {PAPER_INK}; font-variant-numeric: lining-nums tabular-nums; }}
-    .sub {{ position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 40px; line-height: 1.3; color: {PAPER_INK}; }}
-    .leg {{ position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.08em; color: #6B6257; }}
+    .num {{ position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1; color: {PAPER_INK}; font-variant-numeric: lining-nums tabular-nums; }}
+    .sub {{ position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 40px; line-height: 1.3; color: {PAPER_INK}; }}
+    .leg {{ position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.08em; color: #6B6257; }}
 """
 
 
@@ -160,7 +160,7 @@ def twophones(sc):
 def price(sc):
     """Timeline 2007 - 2013 - 2015 on paper; big year, then the money."""
     sid = sc["id"]
-    x0, x1, ty = 224, 784, 470
+    x0, x1, ty = 260, 820, 470
     yrs = [(2007, x0), (2013, x0 + (x1 - x0) * 6 / 8), (2015, x1)]
     tx = dict(yrs)[sc["year"]]
     dots = "".join(f'<circle id="{sid}-d{y}" cx="{x}" cy="{ty}" r="9" fill="#EFE6D6" stroke="#A79C8C" stroke-width="3" />' for y, x in yrs)
@@ -207,9 +207,9 @@ def footage(sc):
 
 def end(sc):
     sid = sc["id"]
-    css = f"""    .t {{ position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 44px; line-height: 1; letter-spacing: 0.26em; text-indent: 0.26em; color: {INK}; }}
+    css = f"""    .t {{ position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 44px; line-height: 1; letter-spacing: 0.26em; text-indent: 0.26em; color: {INK}; }}
     #{sid}-rule {{ position: absolute; left: {CX - 30}px; top: 842px; width: 60px; height: 2px; background: {RED}; }}
-    #{sid}-cta {{ position: absolute; left: 120px; top: 882px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-size: 38px; color: rgba(243,237,226,0.62); }}"""
+    #{sid}-cta {{ position: absolute; left: 156px; top: 882px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-size: 38px; color: rgba(243,237,226,0.62); }}"""
     body = f"""    <div class="darkbg"></div>
     <div id="{sid}-t1" class="t" style="top: 710px">THE PHONE LEFT.</div>
     <div id="{sid}-t2" class="t" style="top: 770px">THE COMPANY STAYED.</div>
@@ -234,7 +234,7 @@ def glass_captions():
   <style>
     @font-face {{ font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }}
     #root {{ position: absolute; inset: 0; pointer-events: none; }}
-    .capgroup {{ position: absolute; left: 120px; width: 768px; top: 1110px; height: 140px; display: flex; align-items: flex-start; justify-content: center; overflow: visible; }}
+    .capgroup {{ position: absolute; left: 156px; width: 768px; top: 1110px; height: 140px; display: flex; align-items: flex-start; justify-content: center; overflow: visible; }}
     .glass {{ position: relative; max-width: 768px; padding: 12px 22px 14px; border-radius: 36px;
       background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.07) 55%, rgba(255,255,255,0.12) 100%), rgba(22,20,18,0.46);
       backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%);

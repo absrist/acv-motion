@@ -30,7 +30,7 @@ def html_for(cfg, b, top=1160, size=44, light=()):
     return f"""<template>
   <style>
     #root {{ position: absolute; inset: 0; pointer-events: none; }}
-    .capgroup {{ position: absolute; left: 120px; width: 768px; top: {top}px; height: 160px; display: flex; align-items: flex-start; justify-content: center; overflow: visible; }}
+    .capgroup {{ position: absolute; left: 156px; width: 768px; top: {top}px; height: 160px; display: flex; align-items: flex-start; justify-content: center; overflow: visible; }}
     .lg {{ position: relative; max-width: 768px; padding: 13px 28px 15px; border-radius: 999px; isolation: isolate;
       background: linear-gradient(180deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.04) 48%, rgba(255,255,255,0.08) 100%), rgba(16,18,22,0.16);
       backdrop-filter: url(#acv-lg) blur(9px) saturate(190%) brightness(1.04); -webkit-backdrop-filter: blur(9px) saturate(190%) brightness(1.04);

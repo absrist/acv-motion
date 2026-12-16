@@ -35,7 +35,7 @@ SCENES = [S["s01"], S["s02"], S["s03"], S["s04"],
           dict(id="s07", kind="deep", start=32.6, dur=6.6, media="mill", ms=1.4, kick="FINLAND \u00b7 A PAPER MILL",
                big="1865", split=("18", "65", 155), track=[(2.45, 590), (2.7, 583), (2.95, 577), (3.2, 571), (3.45, 565), (3.7, 559), (3.95, 555), (4.2, 551), (4.45, 547), (4.7, 545), (4.95, 541), (5.2, 537), (5.45, 533), (5.7, 527), (5.95, 519), (6.2, 511), (6.45, 503), (6.7, 497)], big_top=470, big_size=185, t_big=2.4),
           dict(id="s08", kind="deep", start=39.2, dur=6.6, media="tower", kick="NOKIA \u00b7 MOBILE NETWORKS",
-               big="Today", split=("To", "day", 115), track=[(0, 504)], big_top=840, big_size=185, t_big=0.4, t_out=5.0),
+               big="Today", split=("To", "day", 115), track=[(0, 540)], vx=504, big_top=840, big_size=185, t_big=0.4, t_out=5.0),
           S["s09"]]
 
 

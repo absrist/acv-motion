@@ -18,7 +18,7 @@ T2V = pathlib.Path(r"D:\Comfy-Desktop\ComfyUI-Shared\output\doomsday\t2v")
 FGDIR = REEL / "Mattes"
 DUR = 58.6
 INK, RED = "#f3ede2", "#c44032"
-CX = 504
+CX = 540
 
 
 def clip(shot, take="A"):
@@ -71,12 +71,12 @@ CFG = dict(vo="Doomsday_VO_v1", dur=DUR, vo_path=str(REEL / "VO" / "Doomsday_VO_
            fixes=FIXES, groups=GROUPS)
 
 DEEP_CSS = f"""
-    .bigt {{ position: absolute; left: 0; width: 1008px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1;
+    .bigt {{ position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1;
       color: #F2E9DA; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums;
       text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35); transform-origin: 50% 60%; }}
     .bigsplit {{ width: 0; height: 1em; transform-origin: 0 60%; }}
     .bigsplit span {{ position: absolute; top: 0; white-space: nowrap; }}
-    .subt {{ position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
+    .subt {{ position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
       font-size: 40px; line-height: 1.3; color: rgba(242,233,218,0.9); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }}
     .topshade {{ position: absolute; left: 0; top: 0; width: 1080px; height: 520px; background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0)); }}
 """
@@ -91,27 +91,31 @@ def steps(sel, a, c, fmt, t0, dur=1.3, n=36):
     return out
 
 
-def video_tags(sid, m, dur, ms=0.0):
+def video_tags(sid, m, dur, ms=0.0, vx=None):
+    """vx: the subject's x in the frame; when given, video and its matte are scaled 1.075 so the subject sits on the centre (x 540)."""
     fg = FGDIR / f"{m}_fg.webm"
+    a = 1.075 if vx is not None else 1.0
+    bx = 540 - vx * a if vx is not None else 0.0
+    by = 960 - 960 * a
     v = (f'    <video id="{sid}-v" class="clip" src="assets/media/{m}.mp4" data-start="0" data-duration="{dur}" data-media-start="{ms}" '
-         f'data-track-index="0" muted playsinline style="position:absolute; left:-4px; top:0; width:1088px; height:1920px; z-index:1"></video>')
+         f'data-track-index="0" muted playsinline style="position:absolute; left:{-4 * a + bx:.1f}px; top:{by:.1f}px; width:{1088 * a:.1f}px; height:{1920 * a:.1f}px; z-index:1"></video>')
     f = ""
     if fg.exists():
         nk.EXTRA_ASSETS.append((fg, f"assets/media/{m}_fg.webm"))
         f = (f'    <video id="{sid}-fg" class="clip" src="assets/media/{m}_fg.webm" data-start="0" data-duration="{dur}" data-media-start="{ms}" '
-             f'data-track-index="1" muted playsinline style="position:absolute; left:0; top:0; width:1080px; height:1920px; z-index:3"></video>')
+             f'data-track-index="1" muted playsinline style="position:absolute; left:{bx:.1f}px; top:{by:.1f}px; width:{1080 * a:.1f}px; height:{1920 * a:.1f}px; z-index:3"></video>')
     return v, f
 
 
 def deep(sc):
     sid, m, dur = sc["id"], sc["media"], sc["dur"]
-    v, f = video_tags(sid, m, dur, sc.get("ms", 0.0))
+    v, f = video_tags(sid, m, dur, sc.get("ms", 0.0), sc.get("vx"))
     parts = [v, '    <div class="topshade" style="z-index:2"></div>']
     js = []
     if sc.get("big"):
         first = nk.html.escape(sc["count"][2].format(sc["count"][0])) if sc.get("count") else html.escape(sc["big"])
         if sc.get("split"):   # word split around an object (chimney, mast): the object stands in the gap
-            L, R, g = sc["split"]; x0 = sc["track"][0][1] if sc.get("track") else 504
+            L, R, g = sc["split"]; x0 = sc["track"][0][1] if sc.get("track") else 540
             parts.append(f'    <div id="{sid}-big" class="bigt bigsplit" style="top:{sc["big_top"]}px; left:{x0}px; font-size:{sc["big_size"]}px; z-index:2; opacity:0">'
                          f'<span style="right:{g / 2:.0f}px">{html.escape(L)}</span><span style="left:{g / 2:.0f}px">{html.escape(R)}</span></div>')
             tr = sc.get("track") or []
@@ -151,7 +155,7 @@ def onscreen(sc):
     sid, m, dur = sc["id"], sc["media"], sc["dur"]
     v, _ = video_tags(sid, m, dur)
     css = DEEP_CSS + f"""
-    .proj {{ position: absolute; left: 120px; width: 768px; text-align: center; mix-blend-mode: screen; color: #DDE8F2; z-index: 2;
+    .proj {{ position: absolute; left: 156px; width: 768px; text-align: center; mix-blend-mode: screen; color: #DDE8F2; z-index: 2;
       text-shadow: 0 0 18px rgba(200,225,255,0.55); }}
     .proj .a {{ font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 56px; letter-spacing: 0.14em; text-indent: 0.14em; }}
     .proj .b {{ font-family: "IBM Plex Sans", sans-serif; font-weight: 400; font-size: 36px; margin-top: 14px; opacity: 0.85; }}"""
@@ -189,7 +193,7 @@ def bars(sc):
     rows = [("Avengers: Endgame \u00b7 2019", 357, "$357M", False, 0.2),
             ("Spider-Man: Brand New Day \u00b7 2026", 355, "$355M", False, 0.9),
             ("Avengers: Doomsday \u00b7 forecast", 400, "up to $400M", True, 2.9)]
-    x0, wmax, y0, gap = 120, 640, 690, 150
+    x0, wmax, y0, gap = 156, 768, 690, 150
     body = [f'    <div class="paperbg"></div>',
             f'    <div id="{sid}-k" class="kick" style="color:#5E554B">{html.escape(sc["kick"])}</div>',
             f'    <div id="{sid}-n" class="num" style="top: 392px; font-size: 200px">$400M</div>',
@@ -225,9 +229,9 @@ def num(sc):
 
 def end(sc):
     sid = sc["id"]
-    css = f"""    .t {{ position: absolute; left: 120px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 44px; line-height: 1; letter-spacing: 0.26em; text-indent: 0.26em; color: {INK}; }}
+    css = f"""    .t {{ position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 44px; line-height: 1; letter-spacing: 0.26em; text-indent: 0.26em; color: {INK}; }}
     #{sid}-rule {{ position: absolute; left: {CX - 30}px; top: 842px; width: 60px; height: 2px; background: {RED}; }}
-    #{sid}-cta {{ position: absolute; left: 120px; top: 882px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-size: 38px; color: rgba(243,237,226,0.62); }}"""
+    #{sid}-cta {{ position: absolute; left: 156px; top: 882px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-size: 38px; color: rgba(243,237,226,0.62); }}"""
     body = f"""    <div class="darkbg"></div>
     <div id="{sid}-t1" class="t" style="top: 710px">{sc['t1']}</div>
     <div id="{sid}-t2" class="t" style="top: 770px">{sc['t2']}</div>
