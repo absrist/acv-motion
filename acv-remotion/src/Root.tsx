@@ -7,6 +7,7 @@ import { BOUNDARY_FRAMES, Boundary, BuiltSteps, CH3_CARD_FRAMES, ChapterCardBuil
 import { CENSUS_FRAMES, CH2_CARD_FRAMES, CensusSheet, ChapterCardMagnet, INST_FRAMES, Institutions, POP_FRAMES, Population, TIMELINE_FRAMES, Timeline2 } from "./acv/Ch2";
 import { CH1_CARD_FRAMES, CITY1973_FRAMES, ChapterCardPaper, City1973, NORIVER_FRAMES, NoRiverMap, TANKS_FRAMES, TankChain } from "./acv/Ch1Maps";
 import { Composition } from "remotion";
+import { BUILTMAP_FRAMES, BuiltMap, TOWERMAP_FRAMES, TowerMap } from "./acv/growth/Ch3Growth";
 import { RegMaps } from "./acv/V2Maps";
 import { RegWater } from "./acv/V2Water";
 import { RegIllus } from "./acv/V2Illus";
@@ -59,6 +60,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CH02-S07-Census" component={CensusSheet} durationInFrames={CENSUS_FRAMES} fps={24} width={1920} height={1080} />
       <Composition id="CH03-S01-ChapterCard" component={ChapterCardBuild} durationInFrames={CH3_CARD_FRAMES} fps={24} width={1920} height={1080} />
       <Composition id="CH03-S03-BuiltSteps" component={BuiltSteps} durationInFrames={STEPS_FRAMES} fps={24} width={1920} height={1080} />
+      <Composition id="CH03-S03-BuiltMap" component={BuiltMap} durationInFrames={BUILTMAP_FRAMES} fps={24} width={1920} height={1080} />
+      <Composition id="CH03-S10-TowerMap" component={TowerMap} durationInFrames={TOWERMAP_FRAMES} fps={24} width={1920} height={1080} />
       <Composition id="CH03-S05-LakesVanish" component={LakesVanish} durationInFrames={LAKES_FRAMES} fps={24} width={1920} height={1080} />
       <Composition id="CH03-S06-Edge" component={Edge} durationInFrames={EDGE_FRAMES} fps={24} width={1920} height={1080} />
       <Composition id="CH03-S09-Boundary" component={Boundary} durationInFrames={BOUNDARY_FRAMES} fps={24} width={1920} height={1080} />

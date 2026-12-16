@@ -249,13 +249,13 @@ export const inside = (pts: [number, number][], x: number, y: number) => {
 // Use inside an <svg>/<g> that is in box units. orr / nice / mains are 0..1 reveals (draw-on), so a history map can
 // bring each road in when it was built (ORR 1996-2002, NICE from 2006).
 export const lonLatToBox = (b: CityBase["box"], lon: number, lat: number): [number, number] => [(lon * b.kx - b.minx) * b.sc + b.ox, (-lat - b.miny) * b.sc + b.oy];
-export const InkRoads: React.FC<{ o?: number; orr?: number; nice?: number; mains?: number; labels?: boolean; k?: number; col?: string; ring?: string; halo?: string; clipD?: string; id?: string; orrAt?: [number, number] }> = ({ o = 1, orr = 1, nice = 1, mains = 1, labels = true, k = 1, col = "rgba(30,27,24,0.5)", ring = "#B4502F", halo = "#EFE6D6", clipD, id = "inkroads", orrAt = [77.546, 13.036] }) => {
+export const InkRoads: React.FC<{ o?: number; orr?: number; nice?: number; mains?: number; labels?: boolean; k?: number; col?: string; ring?: string; halo?: string; clipD?: string; id?: string; orrAt?: [number, number]; niceAt?: [number, number] }> = ({ o = 1, orr = 1, nice = 1, mains = 1, labels = true, k = 1, col = "rgba(30,27,24,0.5)", ring = "#B4502F", halo = "#EFE6D6", clipD, id = "inkroads", orrAt = [77.546, 13.036], niceAt = [77.487, 12.99] }) => {
   const cb = useCityBase();
   const g = useMemo(() => {
     if (!cb) return null;
     const p: Proj = (lon, lat) => lonLatToBox(cb.box, lon, lat);
-    return { orr: dOf(cb.orr_loop, p) + "Z", nice: dOf(cb.nice_loop, p), rad: cb.radials.map((r) => dOf(r.pts, p)), lo: p(orrAt[0], orrAt[1]), ln: p(77.487, 12.99) };
-  }, [cb, orrAt[0], orrAt[1]]);
+    return { orr: dOf(cb.orr_loop, p) + "Z", nice: dOf(cb.nice_loop, p), rad: cb.radials.map((r) => dOf(r.pts, p)), lo: p(orrAt[0], orrAt[1]), ln: p(niceAt[0], niceAt[1]) };
+  }, [cb, orrAt[0], orrAt[1], niceAt[0], niceAt[1]]);
   if (!cb || !g) return null;
   const dash = (t: number) => ({ pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - Math.max(0, Math.min(1, t)) });
   const lab = (x: number, y: number, t: string, a: number, c: string) => (
