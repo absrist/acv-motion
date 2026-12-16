@@ -4,9 +4,7 @@ Every reel is made twice from the same cut:
   kind="follow"     -> Instagram reel:  glass capsule "Follow"    -> tap -> "Following" + check
   kind="subscribe"  -> YouTube Short:   glass capsule "Subscribe" -> tap -> "Subscribed" + check, bell rings
 
-Look (v2, user 2026-12-17 "looks more glossy, make it a bit more retro"): matte frosted glass with a warm cream tint and
-light grain, thin cream rim, no shine or glint; IBM Plex Sans caps letter-spaced like the end-card titles; on state =
-cream fill, dark text, channel-red disc with a cream check. Glossy v1 kept in _bak_2026-12-17/cta_glass_v1_glossy.py.
+Look: Apple iOS 26 Liquid Glass (same glass recipe as captions_apple.py, a little stronger), Inter, centred on x 540.
 Motion: springs in out of a soft blur, a specular glint sweeps across, a glass fingertip taps it, the capsule fills
 white with dark text (the iOS "on" state), the icon turns into a drawn check, then it rests and fades with the reel.
 
@@ -18,7 +16,7 @@ That writes compositions/cta.html and adds one host to index.html (z-index 46, a
 import pathlib, re
 
 W, H = 1080, 1920
-PILL_W, PILL_H = 520, 112
+PILL_W, PILL_H = 470, 118
 
 ICONS = {
     # 40 px stroked glyphs, white, round caps (SF Symbols feel)
@@ -34,31 +32,35 @@ def html_for(kind, dur, top=884, tap=1.7):
     left = (W - PILL_W) // 2
     return f"""<template>
   <style>
-    @font-face {{ font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }}
     #root {{ position: absolute; inset: 0; pointer-events: none; }}
     #cta-wrap {{ position: absolute; left: {left}px; top: {top}px; width: {PILL_W}px; height: {PILL_H}px; }}
-    /* matte frosted glass, warm cream tint, no shine (user 2026-12-17: "looks more glossy, make it a bit more retro") */
     #cta-pill {{ position: absolute; inset: 0; border-radius: 999px; isolation: isolate; overflow: hidden;
-      background: rgba(243,237,226,0.075);
-      backdrop-filter: blur(20px) saturate(115%); -webkit-backdrop-filter: blur(20px) saturate(115%);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.38), inset 0 1px 0 rgba(243,237,226,0.10), inset 0 -2px 6px rgba(0,0,0,0.18); }}
-    #cta-rim {{ position: absolute; inset: 0; border-radius: 999px; pointer-events: none; z-index: 5;
-      box-shadow: inset 0 0 0 1.5px rgba(243,237,226,0.30); }}
-    #cta-grain {{ position: absolute; inset: -40px; z-index: 2; background: url("assets/grain.png"); opacity: 0.22; mix-blend-mode: overlay; }}
-    #cta-fill {{ position: absolute; inset: 0; border-radius: 999px; z-index: 1; opacity: 0; background: #ece4d4; }}
-    .row {{ position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 22px; }}
-    .disc {{ width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }}
-    #cta-row-a .disc {{ box-shadow: inset 0 0 0 1.5px rgba(243,237,226,0.45); }}
-    #cta-row-b .disc {{ background: #c44032; }}
-    .disc svg {{ width: 44px; height: 44px; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }}
-    #cta-row-a svg {{ stroke: #f3ede2; }}
-    #cta-row-b svg {{ stroke: #f6f0e4; stroke-width: 3; }}
-    .word {{ font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 36px; letter-spacing: 0.2em; text-indent: 0.2em; text-transform: uppercase; line-height: 1; white-space: nowrap; }}
-    #cta-row-a .word {{ color: #f3ede2; }}
-    #cta-row-b .word {{ color: #1e1b18; }}
+      background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.12) 100%), rgba(18,20,24,0.22);
+      backdrop-filter: url(#cta-lg) blur(14px) saturate(200%) brightness(1.06); -webkit-backdrop-filter: blur(14px) saturate(200%) brightness(1.06);
+      box-shadow: 0 22px 60px rgba(0,0,0,0.45), 0 3px 10px rgba(0,0,0,0.25), inset 0 0 26px rgba(255,255,255,0.12); }}
+    #cta-rim {{ position: absolute; inset: 0; border-radius: 999px; padding: 2px; pointer-events: none; z-index: 5;
+      background: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.30) 24%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.25) 76%, rgba(255,255,255,0.85) 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }}
+    #cta-sheen {{ position: absolute; left: 8%; right: 8%; top: 3px; height: 44%; border-radius: 999px; z-index: 2;
+      background: linear-gradient(180deg, rgba(255,255,255,0.26), rgba(255,255,255,0)); }}
+    #cta-glint {{ position: absolute; top: -20%; height: 140%; width: 34%; left: -40%; z-index: 3; transform: skewX(-18deg);
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.38) 50%, rgba(255,255,255,0) 100%); }}
+    #cta-fill {{ position: absolute; inset: 0; border-radius: 999px; z-index: 1; opacity: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f1f4 100%); }}
+    .row {{ position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 20px; }}
+    .disc {{ width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }}
+    #cta-row-a .disc {{ background: rgba(255,255,255,0.16); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.08); }}
+    #cta-row-b .disc {{ background: #1d1d1f; }}
+    .disc svg {{ width: 48px; height: 48px; fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }}
+    #cta-row-a svg {{ stroke: #ffffff; }}
+    #cta-row-b svg {{ stroke: #ffffff; }}
+    .word {{ font-family: "Inter", sans-serif; font-weight: 650; font-size: 46px; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }}
+    #cta-row-a .word {{ color: #ffffff; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.30)); }}
+    #cta-row-b .word {{ color: #1d1d1f; }}
     #cta-row-b {{ opacity: 0; }}
-    #cta-tap {{ position: absolute; width: 104px; height: 104px; border-radius: 50%; left: {left + PILL_W - 146}px; top: {top + PILL_H // 2 - 52}px; opacity: 0;
-      background: rgba(243,237,226,0.12); box-shadow: inset 0 0 0 1.5px rgba(243,237,226,0.5); }}
+    #cta-tap {{ position: absolute; width: 112px; height: 112px; border-radius: 50%; left: {left + PILL_W - 150}px; top: {top + PILL_H // 2 - 56}px; opacity: 0;
+      background: radial-gradient(circle, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.10) 62%, rgba(255,255,255,0) 72%);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.55); }}
     #cta-check {{ stroke-dasharray: 30; stroke-dashoffset: 30; }}
   </style>
   <svg width="0" height="0" style="position:absolute">
@@ -71,7 +73,8 @@ def html_for(kind, dur, top=884, tap=1.7):
     <div id="cta-wrap">
       <div id="cta-pill">
         <div id="cta-fill"></div>
-        <div id="cta-grain"></div>
+        <div id="cta-sheen"></div>
+        <div id="cta-glint"></div>
         <div id="cta-row-a" class="row"><div class="disc"><svg id="cta-icon" viewBox="0 0 40 40">{icon}</svg></div><div class="word">{a}</div></div>
         <div id="cta-row-b" class="row"><div class="disc"><svg viewBox="0 0 40 40"><path id="cta-check" d="M10.5 20.5l6.5 6.5 13-14"/></svg></div><div class="word">{b}</div></div>
       </div>
@@ -83,8 +86,10 @@ def html_for(kind, dur, top=884, tap=1.7):
     const tl = gsap.timeline({{ paused: true }});
     const T = {tap};
     // in: out of a soft blur, a gentle spring
-    tl.fromTo("#cta-wrap", {{ opacity: 0, scale: 0.9, y: 14, filter: "blur(10px)" }},
-      {{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.8, ease: "power3.out" }}, 0);
+    tl.fromTo("#cta-wrap", {{ opacity: 0, scale: 0.82, y: 18, filter: "blur(14px)" }},
+      {{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "back.out(1.5)" }}, 0);
+    // a specular glint crosses the glass
+    tl.fromTo("#cta-glint", {{ left: "-40%" }}, {{ left: "120%", duration: 0.9, ease: "power2.inOut" }}, 0.55);
     // fingertip tap
     tl.fromTo("#cta-tap", {{ opacity: 0, scale: 1.35 }}, {{ opacity: 1, scale: 1, duration: 0.28, ease: "power2.out" }}, T - 0.3);
     tl.to("#cta-wrap", {{ scale: 0.95, duration: 0.12, ease: "power2.out" }}, T - 0.04);
@@ -96,6 +101,7 @@ def html_for(kind, dur, top=884, tap=1.7):
     tl.to("#cta-row-a", {{ opacity: 0, duration: 0.14, ease: "power1.out" }}, T);
     tl.fromTo("#cta-row-b", {{ opacity: 0, y: 6 }}, {{ opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }}, T + 0.06);
     tl.to("#cta-check", {{ strokeDashoffset: 0, duration: 0.32, ease: "power2.out" }}, T + 0.16);
+    tl.fromTo("#cta-glint", {{ left: "-40%", opacity: 0.6 }}, {{ left: "120%", duration: 0.7, ease: "power2.inOut" }}, T + 0.5);
     // rest, then ease out with the reel
     tl.to("#cta-wrap", {{ opacity: 0, y: -8, duration: 0.35, ease: "power2.in" }}, {dur} - 0.4);
     window.__timelines["cta"] = tl;
