@@ -10,6 +10,7 @@ import html, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_blr_reels as b
 import build_nokia_reel as nk
+import captions_apple
 
 NAME = "acvio-doomsday"
 REEL = pathlib.Path(r"D:\ACViO\Reels\Avengers Doomsday - The Big Screen Bet")
@@ -30,7 +31,9 @@ FOOT = {
     "ticket": clip("DM_ticket_window_night", "A"),
     "booth": clip("DM_projection_booth", "A"),
     "screen": clip("DM_giant_screen_back_row", "A"),
-    "dunes": clip("DM_desert_dunes_dusk", "A"),
+    "avtitle": REEL / "Footage" / "DM_av_title_v1.mp4",
+    "avdoom": REEL / "Footage" / "DM_av_doom_v1.mp4",
+    "dune": REEL / "Footage" / "DM_dune_v1.mp4",
     "theatre": clip("DM_single_screen_theatre_rain", "A"),
     "cinema2": clip("DM_empty_cinema_projector_beam", "A") if (T2V.glob("DM_empty_cinema_projector_beam_takeA_raw_*.mp4") and list(T2V.glob("DM_empty_cinema_projector_beam_takeA_raw_*.mp4"))) else clip("DM_empty_cinema_projector_beam", "B"),
     "screen2": clip("DM_giant_screen_back_row", "B"),
@@ -40,18 +43,16 @@ FOOT = {
 SCENES = [
     dict(id="d01", kind="deep", start=0, dur=4.8, media="cinema", kick="INDIA \u00b7 BEFORE DAY ONE",
          big="12 lakh+", big_top=905, big_size=168, t_big=0.0, sub="1.2 million tickets sold", sub_top=790, t_sub=1.0),
-    dict(id="d02", kind="deep", start=4.8, dur=3.5, media="ticket", ms=4.4, kick="AVENGERS: DOOMSDAY",
-         big="17 Dec", big_top=600, big_size=200, t_big=1.2, sub="opens in India", sub_top=830, t_sub=1.6),
+    dict(id="d02", kind="trailer", start=4.8, dur=3.5, media="avtitle", kicks=[(0.0, "IN CINEMAS \u00b7 17 DECEMBER")]),
     dict(id="d03", kind="bars", start=8.3, dur=5.4, kick="FIRST WEEKEND IN AMERICA"),
     dict(id="d04", kind="deep", start=13.7, dur=6.3, media="booth", kick="REPORTED BUDGET",
          big="$400M", big_top=810, big_size=220, t_big=3.0, count=(0, 400, "${:.0f}M"), sub="to make, by most estimates", sub_top=720, t_sub=3.6),
-    dict(id="d05", kind="onscreen", start=20.0, dur=6.3, media="screen", kick="BACK FOR THE FIFTH AVENGERS FILM", kick_ink="rgba(243,237,226,0.95); text-shadow: 0 0 10px rgba(0,0,0,0.95), 0 0 24px rgba(0,0,0,0.8)",
-         lines=[(0.5, "THE RUSSO BROTHERS", "directors of Endgame"), (2.8, "ROBERT DOWNEY JR.", "as Doctor Doom")]),
+    dict(id="d05", kind="trailer", start=20.0, dur=6.3, media="avdoom",
+         kicks=[(0.0, "THE RUSSO BROTHERS \u00b7 ENDGAME"), (2.7, "ROBERT DOWNEY JR. \u00b7 DOCTOR DOOM")]),
     dict(id="d06", kind="num", start=26.3, dur=4.3, kick="AVENGERS: ENDGAME \u00b7 2019", big="$2.8 bn", count=(0, 2.8, "${:.1f} bn"),
          t_num=1.0, sub="worldwide"),
-    dict(id="d07", kind="deep", start=30.6, dur=6.8, media="dunes", kick="18 DECEMBER \u00b7 SAME DAY",
-         big="Dune", big_top=775, big_size=250, t_big=1.6, sub="Part Three opens the same day", sub_top=1000, t_sub=2.0,
-         sub2=(3.5, "and holds the IMAX screens for three weeks")),
+    dict(id="d07", kind="trailer", start=30.6, dur=6.8, media="dune",
+         kicks=[(0.0, "18 DECEMBER \u00b7 SAME DAY"), (2.6, "IMAX SCREENS \u00b7 THREE WEEKS")]),
     dict(id="d08", kind="deep", start=37.4, dur=7.5, media="theatre", kick="IMAX \u00b7 2025",
          big="$1.28 bn", big_top=600, big_size=150, t_big=4.0, count=(0, 1.28, "${:.2f} bn"), sub="its biggest year ever", sub_top=1000, t_sub=5.4),
     dict(id="d09", kind="deep", start=44.9, dur=3.6, media="cinema2", kick="", big="one room", big_top=640, big_size=150, t_big=0.9),
@@ -152,6 +153,20 @@ def onscreen(sc):
     return nk.comp(sid, css, "\n".join(parts), "\n    ".join(js), dur)
 
 
+def trailer(sc):
+    """Official trailer piece, already laid out 9:16 by ffmpeg (sharp band over its own blurred copy); kicker lines swap."""
+    sid, m, dur = sc["id"], sc["media"], sc["dur"]
+    v, _ = video_tags(sid, m, dur)
+    k0 = sc["kicks"][0][1]
+    parts = [v, f'    <div id="{sid}-k" class="kick" style="color:rgba(243,237,226,0.92); text-shadow: 0 0 12px rgba(0,0,0,0.9); z-index:5">{html.escape(k0)}</div>']
+    js = [nk.kick_in(f"#{sid}-k", 0.0 if sc["start"] == 0 else 0.15)]
+    for t, txt in sc["kicks"][1:]:
+        js += [f'tl.to("#{sid}-k", {{ opacity: 0, y: -4, duration: 0.2, ease: "power1.in" }}, {t - 0.2:.2f});',
+               f'tl.set("#{sid}-k", {{ textContent: "{txt}", y: 6 }}, {t:.2f});',
+               f'tl.to("#{sid}-k", {{ opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }}, {t:.2f});']
+    return nk.comp(sid, "", "\n".join(parts), "\n    ".join(js), dur)
+
+
 def bars(sc):
     """US opening weekends: Endgame 2019 $357M, Spider-Man: Brand New Day 2026 $355M, Doomsday forecast up to $400M."""
     sid = sc["id"]
@@ -211,7 +226,8 @@ def end(sc):
 def main():
     nk.NAME, nk.REEL, nk.PROJ, nk.DUR = NAME, REEL, b.SOCIAL / NAME, DUR
     nk.SCENES, nk.CFG, nk.FOOT = SCENES, CFG, FOOT
-    nk.KINDS.update(deep=deep, onscreen=onscreen, bars=bars, num=num, end=end)
+    nk.KINDS.update(deep=deep, onscreen=onscreen, trailer=trailer, bars=bars, num=num, end=end)
+    nk.glass_captions = lambda: captions_apple.html_for(CFG, nk.b, top=1160)
     nk.EXTRA_ASSETS.clear()
     nk.build()
 
