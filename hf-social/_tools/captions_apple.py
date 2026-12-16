@@ -12,7 +12,8 @@ import html, json, pathlib
 W, H = 1080, 1920
 
 
-def html_for(cfg, b, top=1160, size=44):
+def html_for(cfg, b, top=1160, size=44, light=()):
+    """light: (start, end) spans of light backgrounds (paper cards): glass turns light, text dark, as on iOS."""
     b.WORDS[cfg["vo"]] = json.loads(pathlib.Path(cfg["words_json"]).read_text())[cfg["vo"]]
     groups = b.caption_groups(cfg)
     lines = []
@@ -22,7 +23,9 @@ def html_for(cfg, b, top=1160, size=44):
             nxt = ws[k + 1][1] if k + 1 < len(ws) else e
             fill = max(0.12, min(0.55, nxt - t))
             spans.append(f'<span class="cw" data-t="{t:.2f}" data-f="{fill:.2f}">{html.escape(w)}</span>')
-        lines.append(f'    <div id="cap-g{gi}" class="clip capgroup" data-start="{start}" data-duration="{round(endt - start, 2)}" data-track-index="0">'
+        mid = (start + endt) / 2
+        cls = " onlight" if any(a <= mid < z for a, z in light) else ""
+        lines.append(f'    <div id="cap-g{gi}" class="clip capgroup{cls}" data-start="{start}" data-duration="{round(endt - start, 2)}" data-track-index="0">'
                      f'<div class="lg"><div class="capline">{" ".join(spans)}</div></div></div>')
     return f"""<template>
   <style>
@@ -42,6 +45,11 @@ def html_for(cfg, b, top=1160, size=44):
     .cw {{ display: inline-block; padding: 0 5px; color: transparent; -webkit-background-clip: text; background-clip: text;
       background-image: linear-gradient(90deg, #ffffff 0%, #ffffff 46%, rgba(255,255,255,0.42) 54%, rgba(255,255,255,0.42) 100%);
       background-size: 220% 100%; background-position: 100% 0; }}
+    .onlight .lg {{ background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.30) 100%);
+      box-shadow: 0 10px 30px rgba(60,40,20,0.16), 0 1px 4px rgba(60,40,20,0.12), inset 0 0 18px rgba(255,255,255,0.35); }}
+    .onlight .lg::before {{ background: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.5) 30%, rgba(120,100,80,0.18) 60%, rgba(255,255,255,0.9) 100%); }}
+    .onlight .capline {{ filter: none; }}
+    .onlight .cw {{ background-image: linear-gradient(90deg, #1d1d1f 0%, #1d1d1f 46%, rgba(29,29,31,0.34) 54%, rgba(29,29,31,0.34) 100%); }}
   </style>
   <svg width="0" height="0" style="position:absolute">
     <filter id="acv-lg" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">

@@ -227,7 +227,8 @@ def main():
     nk.NAME, nk.REEL, nk.PROJ, nk.DUR = NAME, REEL, b.SOCIAL / NAME, DUR
     nk.SCENES, nk.CFG, nk.FOOT = SCENES, CFG, FOOT
     nk.KINDS.update(deep=deep, onscreen=onscreen, trailer=trailer, bars=bars, num=num, end=end)
-    nk.glass_captions = lambda: captions_apple.html_for(CFG, nk.b, top=1160)
+    light = [(x["start"], x["start"] + x["dur"]) for x in SCENES if x["kind"] in ("bars", "num")]
+    nk.glass_captions = lambda: captions_apple.html_for(CFG, nk.b, top=1160, light=light)
     nk.EXTRA_ASSETS.clear()
     nk.build()
 
