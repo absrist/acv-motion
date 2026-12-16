@@ -1,0 +1,78 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    .capgroup { position: absolute; left: 120px; width: 768px; top: 1160px; height: 160px; display: flex; align-items: flex-start; justify-content: center; overflow: visible; }
+    .lg { position: relative; max-width: 768px; padding: 13px 28px 15px; border-radius: 999px; isolation: isolate;
+      background: linear-gradient(180deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.04) 48%, rgba(255,255,255,0.08) 100%), rgba(16,18,22,0.16);
+      backdrop-filter: url(#acv-lg) blur(9px) saturate(190%) brightness(1.04); -webkit-backdrop-filter: blur(9px) saturate(190%) brightness(1.04);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.30), 0 2px 6px rgba(0,0,0,0.18), inset 0 0 22px rgba(255,255,255,0.10); }
+    .lg::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.6px; pointer-events: none;
+      background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.28) 22%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.22) 78%, rgba(255,255,255,0.75) 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+    .lg::after { content: ""; position: absolute; left: 7%; right: 7%; top: 2px; height: 42%; border-radius: 999px; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0)); }
+    .capline { position: relative; z-index: 1; text-align: center; font-family: "Inter", sans-serif; font-weight: 700; font-size: 44px; line-height: 1.32; letter-spacing: -0.012em;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.28)); }
+    .cw { display: inline-block; padding: 0 5px; color: transparent; -webkit-background-clip: text; background-clip: text;
+      background-image: linear-gradient(90deg, #ffffff 0%, #ffffff 46%, rgba(255,255,255,0.42) 54%, rgba(255,255,255,0.42) 100%);
+      background-size: 220% 100%; background-position: 100% 0; }
+    .onlight .lg { background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.30) 100%);
+      box-shadow: 0 10px 30px rgba(60,40,20,0.16), 0 1px 4px rgba(60,40,20,0.12), inset 0 0 18px rgba(255,255,255,0.35); }
+    .onlight .lg::before { background: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.5) 30%, rgba(120,100,80,0.18) 60%, rgba(255,255,255,0.9) 100%); }
+    .onlight .capline { filter: none; }
+    .onlight .cw { background-image: linear-gradient(90deg, #1d1d1f 0%, #1d1d1f 46%, rgba(29,29,31,0.34) 54%, rgba(29,29,31,0.34) 100%); }
+  </style>
+  <svg width="0" height="0" style="position:absolute">
+    <filter id="acv-lg" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.022" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="cap-g0" class="clip capgroup onlight" data-start="0.0" data-duration="1.23" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="0.45" data-f="0.12">In</span> <span class="cw" data-t="0.56" data-f="0.55">2007,</span></div></div></div>
+    <div id="cap-g1" class="clip capgroup onlight" data-start="1.25" data-duration="1.22" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="1.37" data-f="0.42">about</span> <span class="cw" data-t="1.79" data-f="0.29">half</span> <span class="cw" data-t="2.08" data-f="0.15">the</span> <span class="cw" data-t="2.23" data-f="0.23">smartphones</span></div></div></div>
+    <div id="cap-g2" class="clip capgroup onlight" data-start="2.49" data-duration="0.77" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="2.61" data-f="0.44">sold</span> <span class="cw" data-t="3.05" data-f="0.15">on</span> <span class="cw" data-t="3.20" data-f="0.12">Earth</span></div></div></div>
+    <div id="cap-g3" class="clip capgroup onlight" data-start="3.28" data-duration="1.79" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="3.40" data-f="0.22">were</span> <span class="cw" data-t="3.62" data-f="0.55">Nokias.</span></div></div></div>
+    <div id="cap-g4" class="clip capgroup" data-start="5.29" data-duration="0.8" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="5.41" data-f="0.18">That</span> <span class="cw" data-t="5.59" data-f="0.50">June,</span></div></div></div>
+    <div id="cap-g5" class="clip capgroup" data-start="6.11" data-duration="0.93" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="6.23" data-f="0.35">Apple&#x27;s</span> <span class="cw" data-t="6.58" data-f="0.25">first</span> <span class="cw" data-t="6.83" data-f="0.21">iPhone</span></div></div></div>
+    <div id="cap-g6" class="clip capgroup" data-start="7.06" data-duration="1.97" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="7.18" data-f="0.42">went</span> <span class="cw" data-t="7.60" data-f="0.25">on</span> <span class="cw" data-t="7.85" data-f="0.55">sale.</span></div></div></div>
+    <div id="cap-g7" class="clip capgroup" data-start="9.07" data-duration="1.9" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="9.19" data-f="0.12">It</span> <span class="cw" data-t="9.31" data-f="0.12">had</span> <span class="cw" data-t="9.43" data-f="0.18">no</span> <span class="cw" data-t="9.62" data-f="0.55">keyboard.</span></div></div></div>
+    <div id="cap-g8" class="clip capgroup onlight" data-start="11.31" data-duration="0.78" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="11.43" data-f="0.12">Six</span> <span class="cw" data-t="11.51" data-f="0.26">years</span> <span class="cw" data-t="11.77" data-f="0.32">later,</span></div></div></div>
+    <div id="cap-g9" class="clip capgroup onlight" data-start="12.11" data-duration="1.74" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="12.23" data-f="0.48">Nokia</span> <span class="cw" data-t="12.71" data-f="0.34">sold</span> <span class="cw" data-t="13.05" data-f="0.34">its</span> <span class="cw" data-t="13.39" data-f="0.29">phone</span> <span class="cw" data-t="13.67" data-f="0.17">business</span></div></div></div>
+    <div id="cap-g10" class="clip capgroup onlight" data-start="13.87" data-duration="1.72" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="13.99" data-f="0.31">to</span> <span class="cw" data-t="14.30" data-f="0.55">Microsoft.</span></div></div></div>
+    <div id="cap-g11" class="clip capgroup onlight" data-start="15.69" data-duration="0.48" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="15.81" data-f="0.12">The</span> <span class="cw" data-t="15.90" data-f="0.14">price</span> <span class="cw" data-t="16.04" data-f="0.13">was</span></div></div></div>
+    <div id="cap-g12" class="clip capgroup onlight" data-start="16.19" data-duration="3.24" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="16.31" data-f="0.55">€5.44</span> <span class="cw" data-t="17.65" data-f="0.45">billion</span> <span class="cw" data-t="18.10" data-f="0.55">euros.</span></div></div></div>
+    <div id="cap-g13" class="clip capgroup onlight" data-start="20.03" data-duration="0.78" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="20.15" data-f="0.12">Two</span> <span class="cw" data-t="20.24" data-f="0.13">years</span> <span class="cw" data-t="20.37" data-f="0.28">after</span> <span class="cw" data-t="20.65" data-f="0.16">that,</span></div></div></div>
+    <div id="cap-g14" class="clip capgroup onlight" data-start="20.83" data-duration="1.01" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="20.95" data-f="0.35">Microsoft</span> <span class="cw" data-t="21.30" data-f="0.43">wrote</span> <span class="cw" data-t="21.74" data-f="0.12">down</span></div></div></div>
+    <div id="cap-g15" class="clip capgroup onlight" data-start="21.86" data-duration="2.23" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="21.98" data-f="0.55">$7.6</span> <span class="cw" data-t="22.82" data-f="0.55">billion.</span></div></div></div>
+    <div id="cap-g16" class="clip capgroup" data-start="24.79" data-duration="0.54" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="24.91" data-f="0.12">And</span> <span class="cw" data-t="24.99" data-f="0.17">cut</span> <span class="cw" data-t="25.16" data-f="0.19">up</span> <span class="cw" data-t="25.35" data-f="0.12">to</span></div></div></div>
+    <div id="cap-g17" class="clip capgroup" data-start="25.35" data-duration="2.17" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="25.47" data-f="0.55">7,800</span> <span class="cw" data-t="26.18" data-f="0.55">jobs.</span></div></div></div>
+    <div id="cap-g18" class="clip capgroup onlight" data-start="28.19" data-duration="1.48" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="28.31" data-f="0.12">From</span> <span class="cw" data-t="28.42" data-f="0.27">half</span> <span class="cw" data-t="28.69" data-f="0.14">the</span> <span class="cw" data-t="28.83" data-f="0.55">market</span></div></div></div>
+    <div id="cap-g19" class="clip capgroup onlight" data-start="29.69" data-duration="1.3" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="29.81" data-f="0.12">to</span> <span class="cw" data-t="29.92" data-f="0.12">a</span> <span class="cw" data-t="30.03" data-f="0.49">write-off,</span></div></div></div>
+    <div id="cap-g20" class="clip capgroup onlight" data-start="31.01" data-duration="1.72" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="31.13" data-f="0.13">in</span> <span class="cw" data-t="31.26" data-f="0.16">8</span> <span class="cw" data-t="31.42" data-f="0.55">years.</span></div></div></div>
+    <div id="cap-g21" class="clip capgroup" data-start="33.53" data-duration="0.5" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="33.65" data-f="0.12">But</span> <span class="cw" data-t="33.76" data-f="0.27">Nokia</span></div></div></div>
+    <div id="cap-g22" class="clip capgroup" data-start="34.05" data-duration="1.48" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="34.17" data-f="0.19">did</span> <span class="cw" data-t="34.36" data-f="0.25">not</span> <span class="cw" data-t="34.60" data-f="0.55">disappear.</span></div></div></div>
+    <div id="cap-g23" class="clip capgroup" data-start="35.55" data-duration="2.12" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="35.67" data-f="0.12">It</span> <span class="cw" data-t="35.78" data-f="0.28">began</span> <span class="cw" data-t="36.06" data-f="0.23">in</span> <span class="cw" data-t="36.29" data-f="0.55">1865,</span></div></div></div>
+    <div id="cap-g24" class="clip capgroup" data-start="37.69" data-duration="1.07" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="37.81" data-f="0.16">as</span> <span class="cw" data-t="37.96" data-f="0.26">a</span> <span class="cw" data-t="38.22" data-f="0.34">paper</span> <span class="cw" data-t="38.56" data-f="0.20">mill</span></div></div></div>
+    <div id="cap-g25" class="clip capgroup" data-start="38.78" data-duration="1.53" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="38.90" data-f="0.26">in</span> <span class="cw" data-t="39.15" data-f="0.55">Finland.</span></div></div></div>
+    <div id="cap-g26" class="clip capgroup" data-start="40.33" data-duration="0.96" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="40.45" data-f="0.55">Today,</span></div></div></div>
+    <div id="cap-g27" class="clip capgroup" data-start="41.31" data-duration="1.25" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="41.43" data-f="0.12">it</span> <span class="cw" data-t="41.54" data-f="0.26">builds</span> <span class="cw" data-t="41.80" data-f="0.12">the</span> <span class="cw" data-t="41.88" data-f="0.21">mobile</span> <span class="cw" data-t="42.10" data-f="0.46">networks</span></div></div></div>
+    <div id="cap-g28" class="clip capgroup" data-start="42.58" data-duration="2.33" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="42.70" data-f="0.41">that</span> <span class="cw" data-t="43.11" data-f="0.32">phones</span> <span class="cw" data-t="43.43" data-f="0.24">work</span> <span class="cw" data-t="43.67" data-f="0.55">on.</span></div></div></div>
+    <div id="cap-g29" class="clip capgroup" data-start="46.09" data-duration="1.18" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="46.21" data-f="0.12">The</span> <span class="cw" data-t="46.33" data-f="0.15">phone</span> <span class="cw" data-t="46.48" data-f="0.55">left.</span></div></div></div>
+    <div id="cap-g30" class="clip capgroup" data-start="47.29" data-duration="1.82" data-track-index="0"><div class="lg"><div class="capline"><span class="cw" data-t="47.41" data-f="0.12">The</span> <span class="cw" data-t="47.53" data-f="0.28">company</span> <span class="cw" data-t="47.81" data-f="0.55">stayed.</span></div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    document.querySelectorAll("#root .capgroup").forEach((g) => {
+      const s = parseFloat(g.dataset.start), d = parseFloat(g.dataset.duration), end = s + d;
+      if (s === 0) tl.set(g, { opacity: 1, y: 0, scale: 1 }, 0);
+      else tl.fromTo(g, { opacity: 0, y: 12, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "power3.out" }, s);
+      g.querySelectorAll(".cw").forEach((w) => {
+        const t = parseFloat(w.dataset.t), f = parseFloat(w.dataset.f);
+        tl.fromTo(w, { backgroundPosition: "100% 0%" }, { backgroundPosition: "0% 0%", duration: f, ease: "none" }, Math.max(s, t - 0.03));
+      });
+      tl.to(g, { opacity: 0, y: -6, duration: 0.14, ease: "power2.in" }, end - 0.14);
+    });
+    window.__timelines["captions"] = tl;
+  </script>
+</template>
