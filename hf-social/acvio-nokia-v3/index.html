@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #070707; }
+      #main { position: relative; width: 100%; height: 100%; overflow: hidden; background: #070707; }
+      #grain { position: absolute; inset: -64px; background: url("assets/grain.png"); opacity: 0.05; mix-blend-mode: overlay; z-index: 50; pointer-events: none; }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 62% at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%); z-index: 49; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="50.5" data-width="1080" data-height="1920">
+      <div id="s01" data-composition-id="s01" data-composition-src="compositions/s01-phones.html" data-start="0" data-duration="4.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s02" data-composition-id="s02" data-composition-src="compositions/s02-twophones.html" data-start="4.5" data-duration="6.6" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s03" data-composition-id="s03" data-composition-src="compositions/s03-price.html" data-start="11.1" data-duration="8.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s04" data-composition-id="s04" data-composition-src="compositions/s04-price.html" data-start="19.6" data-duration="5.0" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s05" data-composition-id="s05" data-composition-src="compositions/s05-deep.html" data-start="24.6" data-duration="3.4" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s06" data-composition-id="s06" data-composition-src="compositions/s06-phones.html" data-start="28.0" data-duration="5.4" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s07" data-composition-id="s07" data-composition-src="compositions/s07-deep.html" data-start="33.4" data-duration="6.8" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s08" data-composition-id="s08" data-composition-src="compositions/s08-deep.html" data-start="40.2" data-duration="5.8" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s09" data-composition-id="s09" data-composition-src="compositions/s09-end.html" data-start="46.0" data-duration="4.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- Captions: glass pill -->
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="50.5" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 45"></div>
+
+      <!-- Sound: narration (Chatterbox clone, reference B) + temp ACE-Step score -->
+      <audio id="mix" class="clip" src="assets/media/mix.wav" data-start="0" data-duration="50.5" data-track-index="3" data-volume="1"></audio>
+
+      <div id="vignette"></div>
+      <div id="grain"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      for (let i = 0; i < 758; i++) {
+        const x = -((i * 137) % 64), y = -((i * 211) % 64);
+        tl.set("#grain", { x, y }, i / 15);
+      }
+      // full-screen cuts: the next scene settles in from 4% larger with a short fade; the outgoing one fades its last 0.2 s
+      const SC = [["s01", 0, 4.5], ["s02", 4.5, 6.6], ["s03", 11.1, 8.5], ["s04", 19.6, 5.0], ["s05", 24.6, 3.4], ["s06", 28.0, 5.4], ["s07", 33.4, 6.8], ["s08", 40.2, 5.8], ["s09", 46.0, 4.5]];
+      SC.forEach(([id, st, du], i) => {
+        if (st > 0) tl.fromTo("#" + id, { scale: 1.04, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, st);
+        if (i < SC.length - 1) tl.fromTo("#" + id, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power1.in", immediateRender: false }, st + du - 0.2);
+      });
+      tl.to({}, { duration: 0.01 }, 50.48);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
