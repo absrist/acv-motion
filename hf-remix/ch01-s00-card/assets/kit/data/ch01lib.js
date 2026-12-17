@@ -31,12 +31,13 @@ window.C1 = (() => {
   // o: { a: keyboard appear 0..1 (or fn(i)), yr: playhead year (float, may be < 1994), phA, phText, down: [years], lit: fn(i)->0..1, glow, panel: 0..1 }
   function clock(t, o) {
     const ka = o.a === undefined ? 1 : o.a;
-    K.pianoSet("yk", (i) => ({ a: typeof ka === "function" ? ka(i) : ka, press: (o.down || []).includes(T0 + i), lit: o.lit ? o.lit(i) : 0 }));
-    if (window.KEYNOTES && C1.shot) K.pianoPlay("yk", t, window.KEYNOTES[C1.shot], 48);
+    const kn = window.KEYNOTES && C1.shot ? window.KEYNOTES[C1.shot] : null, busy = K.pianoBusy(t, kn);
+    K.pianoSet("yk", (i) => { const dn = (o.down || []).includes(T0 + i); return { a: typeof ka === "function" ? ka(i) : ka, press: dn && !busy, lit: (o.lit ? o.lit(i) : 0) + (dn && busy ? 0.22 : 0) }; });
+    if (kn) K.pianoPlay("yk", t, kn, 48);
     $("ykcase").setAttribute("opacity", typeof ka === "function" ? ka(0) : ka);
     const yr = o.yr === undefined ? T0 : o.yr;
     const x = yr < T0 ? KX + kw * 0.5 : KX + (Math.min(yr, 2026) - T0 + 0.5) * kw;
-    K.pianoGlow("yk", x, o.glow || 0);
+    K.pianoGlow("yk", x, (o.glow || 0) * (busy ? 0.35 : 1));
     const ph = $("c1ph"); ph.style.left = x + "px"; ph.style.opacity = (o.phA || 0).toFixed(3);
     const txt = o.phText || (yr < T0 ? "BEFORE 1994" : String(Math.floor(yr + 1e-6)));
     if (ph.textContent !== txt) ph.textContent = txt;

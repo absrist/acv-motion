@@ -52,16 +52,22 @@ def loop(name, t0, t1, fade=True):
         out += at(t0 + k * L, ph, v); k += 1
     return [n for n in out if n[0] < t1]
 
+# Melody phrases parked (user, 2026-12-17: "Its completely off, lets skip this step"). Only the year keys sound when they go down.
 SHOTS = {
     "ch01-s00-card": [],
     "ch01-s01-birmingham": [],
-    "ch01-s02-flashback": key(0.9, 1994) + at(10.7, phrase("chura_liya")) + back(phrase_end(10.7, "chura_liya"), 1994),
-    "ch01-s03-shop": key(6.0, 2002) + at(17.3, phrase("kaanta_laga")) + back(phrase_end(17.3, "kaanta_laga"), 2002),
-    "ch01-s04-borrowed": at(7.6, phrase("mehbooba")) + at(11.7, phrase("say_you_love_me", 0.55)),
-    "ch01-s05-back": at(3.1, phrase("thoda_resham")) + back(phrase_end(3.1, "thoda_resham"), 2002) + key(2.4, 2002) + key(15.4, 2005) + at(15.95, phrase("yeh_mera_dil")),
-    "ch01-s06-circles": loop("chura_loop", 11.2, 16.6),
+    "ch01-s02-flashback": key(0.9, 1994),
+    "ch01-s03-shop": key(6.0, 2002),
+    "ch01-s04-borrowed": [],
+    "ch01-s05-back": key(2.4, 2002) + key(15.4, 2005),
+    "ch01-s06-circles": [],
+    "ch03-s00-card": key(3.6, 2019),
+    "ch03-s01-exposure": [],
+    "ch03-s02-nostalgia": [],
+    "ch03-s03-reels": key(0.8, 2020),
+    "ch03-s04-young": key(1.2, 2022),
 }
-DUR = {"ch01-s00-card": 6, "ch01-s01-birmingham": 15, "ch01-s02-flashback": 24, "ch01-s03-shop": 36, "ch01-s04-borrowed": 15, "ch01-s05-back": 22, "ch01-s06-circles": 17}
+DUR = {"ch01-s00-card": 6, "ch01-s01-birmingham": 15, "ch01-s02-flashback": 24, "ch01-s03-shop": 36, "ch01-s04-borrowed": 15, "ch01-s05-back": 22, "ch01-s06-circles": 17, "ch03-s00-card": 6, "ch03-s01-exposure": 25, "ch03-s02-nostalgia": 30, "ch03-s03-reels": 12, "ch03-s04-young": 23}
 
 only = sys.argv[1:]
 js = {s: [[n[0], n[1], n[2]] + ([1] if len(n) > 4 else []) for n in v] for s, v in SHOTS.items()}

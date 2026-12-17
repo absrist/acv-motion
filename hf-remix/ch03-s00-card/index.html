@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH03 card - Why we press repeat</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #ttl { position: absolute; left: 0; width: 1920px; top: 330px; text-align: center; font: 800 132px/1 "Poppins"; color: #ece6da; letter-spacing: -0.02em; opacity: 0; }
+  #ill { position: absolute; left: 760px; top: 510px; width: 400px; height: 200px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="6" data-track-index="1"><span><span class="dot">●</span>SESSION · WHY WE PRESS REPEAT</span><span>CH 03 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="2">
+    <div id="ttl">Why we press repeat</div>
+    <canvas id="ill" width="800" height="400"></canvas>
+  </div>
+  <audio id="keys" class="clip" src="assets/audio/ch03-s00-card_keys.wav" data-start="0" data-duration="6" data-track-index="8" data-volume="1"></audio>
+  <div id="vig" class="clip" data-start="0" data-duration="6" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+const { lin, io, out, mix, $, grain, boot } = K;
+C1.shot = "ch03-s00-card";
+C1.setup({ canvases: "" });
+const c = $("ill").getContext("2d"), S = 2, TAU = Math.PI * 2;
+// a repeat loop: a dot runs round a stadium-shaped track; every lap the track warms and brightens
+const cx = 100, cy = 100, hw = 62, r = 38;
+function pt(u) { // u 0..1 round the track, clockwise from the top-left of the straight
+  const L1 = 2 * hw, L2 = Math.PI * r, tot = 2 * L1 + 2 * L2; let d = (((u % 1) + 1) % 1) * tot;
+  if (d < L1) return [cx - hw + d, cy - r];
+  d -= L1; if (d < L2) { const a = -Math.PI / 2 + d / r; return [cx + hw + Math.cos(a) * r, cy + Math.sin(a) * r]; }
+  d -= L2; if (d < L1) return [cx + hw - d, cy + r];
+  d -= L1; const a = Math.PI / 2 + d / r; return [cx - hw + Math.cos(a) * r, cy + Math.sin(a) * r];
+}
+const warm = (k) => { const a = [120, 150, 190], b = [255, 217, 0]; const f = Math.min(1, k / 3); return `rgb(${a.map((v, i) => Math.round(mix(v, b[i], f))).join(",")})`; };
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const ta = out(lin(t, 0.25, 1.1)); $("ttl").style.opacity = ta; $("ttl").style.transform = `translateY(${(1 - ta) * 18}px)`;
+  c.clearRect(0, 0, 800, 400);
+  const ia = out(lin(t, 0.9, 1.4)); if (ia <= 0) { C1.clock(t, { yr: 2019, phA: out(lin(t, 0, 0.8)), panel: 0 }); return; }
+  // laps speed up: lap k takes 1.3 * 0.8^k s, from 1.2 s
+  let tt = Math.max(0, t - 1.2), k = 0, dur = 1.3; while (tt > dur && k < 12) { tt -= dur; k++; dur *= 0.8; }
+  const u = tt / dur;
+  // the track, drawn once per finished lap, each one warmer
+  c.lineCap = "round";
+  for (let j = 0; j <= Math.min(k, 4); j++) {
+    c.strokeStyle = warm(j); c.globalAlpha = ia * (j === Math.min(k, 4) ? 0.9 : 0.16); c.lineWidth = (2 + j * 0.6) * S;
+    c.beginPath(); for (let q = 0; q <= 120; q++) { const [x, y] = pt(q / 120); q ? c.lineTo(x * S, y * S) : c.moveTo(x * S, y * S); } c.closePath(); c.stroke();
+  }
+  c.globalAlpha = ia;
+  // arrow head on the loop
+  const [ax, ay] = pt(0.52), [bx, by] = pt(0.5);
+  const ang = Math.atan2(ay - by, ax - bx);
+  c.save(); c.translate(ax * S, ay * S); c.rotate(ang); c.fillStyle = warm(Math.min(k, 4)); c.beginPath(); c.moveTo(9 * S, 0); c.lineTo(-5 * S, -7 * S); c.lineTo(-5 * S, 7 * S); c.fill(); c.restore();
+  // the runner
+  const [x, y] = pt(u);
+  C1.dot(c, "rgba(255,217,0,0.6)", x * S, y * S, (20 + k * 3) * S, 0.5 + 0.1 * Math.min(k, 4));
+  c.fillStyle = "#ffd900"; c.beginPath(); c.arc(x * S, y * S, 5.5 * S, 0, TAU); c.fill();
+  // the year keyboard: playhead to 2019, its key goes down
+  C1.clock(t, { yr: mix(2018, 2019, io(lin(t, 2.8, 3.6))), down: t >= 3.6 ? [2019] : [], phA: 1, panel: 0, glow: out(lin(t, 3.6, 4.1)) * 0.24 });
+}
+boot(6, renderAt);
+</script>
+</body>
+</html>
