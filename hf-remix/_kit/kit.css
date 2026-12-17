@@ -1,0 +1,19 @@
+/* Remix film kit: session spine look (acvbeats black + yellow). Shared by every shot. */
+@font-face { font-family: "Fraunces"; src: url("../fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "IBM Plex Sans"; src: url("../fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+@font-face { font-family: "Caveat"; src: url("../fonts/Caveat-700-latin.woff2") format("woff2"); font-weight: 700; }
+:root { --bg: #0b0b0c; --ink: #ece6da; --dim: #8d8a83; --mute: #6a6862; --line: #1d1d1f; --yel: #ffd900; --paper: #efe5d3; }
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+#root { position: relative; width: 1920px; height: 1080px; background: var(--bg); color: var(--ink); font-family: "IBM Plex Sans", sans-serif; overflow: hidden; }
+.mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.08em; }
+.abs { position: absolute; }
+/* session bar: never leaves the screen */
+#bar { position: absolute; left: 96px; right: 96px; top: 56px; height: 28px; display: flex; justify-content: space-between; align-items: center;
+  font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 20px; letter-spacing: 0.1em; color: var(--dim); z-index: 40; }
+#bar .dot { color: var(--yel); margin-right: 18px; }
+/* stage light + vignette + grain (grain about 10 %, total stays under 15-18 %) */
+#vig { position: absolute; inset: 0; pointer-events: none; z-index: 50;
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%); }
+#grain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 60; }
+#grain-tex { position: absolute; left: -256px; top: -256px; width: 2432px; height: 1592px; opacity: 0.10; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }

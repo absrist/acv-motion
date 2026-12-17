@@ -1,4 +1,4 @@
-# Remix film shots in HyperFrames (Mac) - plan, paused 2026-12-17
+# Remix film shots in HyperFrames (Mac)
 
 Film: "Why Every Bollywood Hit Is Now a Remix" (@acvbeats). Look map: `~/ACViO/<film>/03 Storyboard/Prompts/Remix_look_map_v2.md`.
 Script: v3. Storyboard v2 sheet: `03 Storyboard/Frames/Storyboard v2/`. Storyboard source code to reuse: `03 Storyboard/Prompts/themes_mix.html`, `Remix_storyboard_frames_v1.html`.
@@ -19,3 +19,11 @@ Script: v3. Storyboard v2 sheet: `03 Storyboard/Frames/Storyboard v2/`. Storyboa
 - Colours: bg #0b0b0c, ink #ece6da, yellow #ffd900, paper #efe5d3. Grain total <= 15-18 %.
 - CLI on the Mac: `HYPERFRAMES_TELEMETRY_DISABLED=1 npx --yes hyperframes@0.10.33 snapshot --at ... -o snaps/x`, `check --json`, `render -o renders/x.mp4 --fps 24`.
 - User, 2026-12-17: don't touch the PC while this runs (no ssh). Project Notes on the PC need these decisions copied in later.
+
+## Status 2026-12-17 (resumed, matched to script v4)
+- Built: `ch00-s01-counter` (9 s), `ch00-s03-new-clothes` (23 s), `ch00-s04-dhurandhar-chart` (34 s, ends on the session timeline: playhead at 1994, flag 21 AUG 2026, five empty lanes), `ch00-s05-title` (6 s, plain title + the drop's waveform as the small moving picture; follows the light intro). Logo rewind dropped (v4: the light intro carries the logo).
+- Edit shots in `_src/<shot>.html` (and `_kit/`), then `python3 build.py` makes the projects.
+- Stills v1 shown: `~/ACViO/<film>/05 Videos/Motion Graphics/Tests/CH00_coldopen_stills_v1/` (+ `CH00_coldopen_sheet_v1.jpg`). Videos not rendered yet: waiting for the user's yes (Frame Rules 12).
+- S03 waveforms inside the clips are stand-ins (drawn), replace with the real songs' waveforms once the clips are picked. S04 "11 / 11" still to CHECK (extended 11 tracks or standard 6).
+- S02 (channel grid) not built: needs a capture of the @acvbeats videos page.
+- HyperFrames check: remaining notes are by design (labels under 28 px / 3.5:1 contrast, old songs hidden under the new skins until they open).

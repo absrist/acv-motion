@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH00 S03 - Old songs, wearing new clothes</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/data/dhurandhar.js"></script>
+<script src="assets/kit/kit.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .lane { position: absolute; left: 96px; width: 1728px; height: 1px; background: var(--line); }
+  .lno { position: absolute; left: 96px; font-size: 15px; color: var(--mute); }
+  .rt { position: absolute; top: 196px; font-size: 13px; color: var(--mute); transform: translateX(-50%); }
+  .rtick { position: absolute; top: 218px; width: 1px; height: 8px; background: #2a2a2c; }
+  .cl { position: absolute; height: 56px; }
+  .cl > div { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; }
+  .skin { background: #161618; border: 1px solid #2c2c2e; box-sizing: border-box; }
+  .skin.hero { background: var(--yel); border-color: var(--yel); }
+  .old { background: var(--paper); box-sizing: border-box; border: 1px solid #d8cdb8; }
+  .ttl { position: absolute; left: 9px; right: 9px; top: 5px; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #bdb8ae; }
+  .hero .ttl { color: #0b0b0c; font-weight: 600; }
+  .old .ttl { color: #2a2621; left: 58px; }
+  .yr { position: absolute; left: 9px; top: 6px; font-size: 14px; font-weight: 700; color: #2a2621; letter-spacing: 0.04em; }
+  .sub { position: absolute; left: 58px; top: 22px; font-size: 8px; color: #6b6257; letter-spacing: 0.14em; white-space: nowrap; }
+  .cl svg { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 18px; width: calc(100% - 8px); }
+  #ph { position: absolute; top: 186px; width: 2px; height: 800px; background: var(--yel); }
+  #phk { position: absolute; top: 178px; width: 14px; height: 14px; margin-left: -6px; background: var(--yel); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="23" data-width="1920" data-height="1080">
+  <div id="stage" class="clip" data-start="0" data-duration="23" data-track-index="1"></div>
+  <div id="bar" class="clip" data-start="0" data-duration="23" data-track-index="2"><span><span class="dot">●</span>ARRANGEMENT · NEW ALBUM · 2025</span><span>CH 00 / 08</span></div>
+  <div id="vig" class="clip" data-start="0" data-duration="23" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="23" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+const { lin, io, out, mix, $, grain, boot, clamp } = K;
+const DUR = 23, FPS = 24;
+const TOTAL = DHU.reduce((a, d) => a + d.len, 0);          // 2334 s = 38:54
+const LX = 200, LW = 1624, LY = 236, LH = 70, CH = 56;
+const MAXLEN = 362; // the longest track fills the width; every lane starts at 0:00, like stems
+const HERO = 1;                                            // Ishq Jalakar (Karvaan)
+// seeded random
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+// stand-in waveforms (until the real clips are picked): modern = dense and loud, old = soft and breathing
+function wave(w, seed, kind) {
+  const r = rng(seed), pitch = kind === "old" ? 2.6 : 2.0, n = Math.floor(w / pitch); let d = "";
+  for (let i = 0; i < n; i++) {
+    const u = i / n; let a;
+    if (kind === "old") a = (0.5 + 0.38 * Math.sin(u * 9 + seed) * Math.sin(u * 3.1 + seed * 0.7) ** 2 + 0.2 * r()) * Math.min(1, u * 8, (1 - u) * 8);
+    else a = (0.72 + 0.22 * r()) * Math.min(1, u * 30, (1 - u) * 30) * (r() < 0.04 ? 0.5 : 1);
+    a = clamp(a, 0.06, 1); const h = a * 11; const x = i * pitch;
+    d += `M${x.toFixed(1)} ${(11 - h).toFixed(2)}h${(pitch * 0.62).toFixed(2)}v${(2 * h).toFixed(2)}h-${(pitch * 0.62).toFixed(2)}Z`;
+  }
+  return `<svg viewBox="0 0 ${w - 8} 22" preserveAspectRatio="none"><path d="${d}" fill="${kind === "old" ? "#2a2621" : "currentColor"}"/></svg>`;
+}
+// build the arrangement
+let html = "", start = 0;
+for (let m = 0; m <= 6; m += 1) { const x = LX + (m * 60 / MAXLEN) * LW; html += `<div class="rt mono" style="left:${x}px">${m}:00</div><div class="rtick" style="left:${x}px"></div>`; }
+const CLIPS = [];
+DHU.forEach((d, i) => {
+  const y = LY + i * LH, x = LX, w = (d.len / MAXLEN) * LW;
+  html += `<div class="lno mono" style="top:${y + 20}px">${String(d.n).padStart(2, "0")}</div><div class="lane" style="top:${y + LH - 4}px"></div>`;
+  const hero = i === HERO;
+  let old = "";
+  if (d.src) old = `<div class="old"><div class="ttl" style="${d.src.y ? "" : "left:9px"}">${d.src.song || d.src.what}</div><div class="yr mono">${d.src.y}</div>${hero ? `<div class="sub mono">BARSAAT KI RAAT</div>` : ""}${wave(w, 100 + i, "old")}</div>`;
+  html += `<div class="cl" id="c${i}" style="left:${x}px;top:${y + 4}px;width:${w}px">${old}<div class="skin${hero ? " hero" : ""}" id="s${i}" style="color:${hero ? "#0b0b0c" : "#5d5a55"}"><div class="ttl">${d.t}</div>${wave(w, 7 + i, "new")}</div></div>`;
+  CLIPS.push({ x, y: y + 4, w, src: !!d.src });
+});
+html += `<div id="ph"></div><div id="phk"></div>`;
+$("stage").innerHTML = html;
+const H = CLIPS[HERO], HC = { x: H.x + 400, y: H.y + CH / 2 }, ZS = 2.3;
+const ORDER = CLIPS.map((c, i) => i).filter((i) => CLIPS[i].src && i !== HERO);
+
+function peel(i, u) { // the new skin slides up and off, like a sleeve
+  const s = $("s" + i); if (!s) return;
+  s.style.transform = `translateY(${-u * 40}px) rotate(${-u * 1.2}deg)`;
+  s.style.opacity = 1 - out(clamp((u - 0.15) / 0.85));
+}
+function renderAt(t) {
+  grain(Math.round(t * FPS));
+  // arrangement fades in, clips one by one
+  CLIPS.forEach((c, i) => ($("c" + i).style.opacity = out(lin(t, 0.3 + i * 0.07, 0.9 + i * 0.07))));
+  // camera: zoom into the hero clip ("listen closely"), then back out
+  const z = io(lin(t, 9.6, 13.6)) * (1 - io(lin(t, 16.8, 19.2)));
+  const s = Math.exp(Math.log(ZS) * z);
+  const cx = mix(960, HC.x, z), cy = mix(560, HC.y, z);
+  $("stage").style.transform = `translate(${960 - cx * s}px, ${560 - cy * s}px) scale(${s})`;
+  // other clips dim while we listen to one
+  CLIPS.forEach((c, i) => { if (i !== HERO) $("c" + i).style.filter = `brightness(${1 - 0.55 * z})`; });
+  // the hero opens in the long beat; the other five follow on "wearing new clothes"
+  peel(HERO, io(lin(t, 14.4, 15.9)));
+  ORDER.forEach((i, k) => peel(i, io(lin(t, 19.6 + k * 0.42, 20.6 + k * 0.42))));
+  // playhead: the thread that carries every scene
+  const px = LX + 30 + t * 12.5;
+  $("ph").style.left = px - 1 + "px"; $("phk").style.left = px + "px";
+  $("ph").style.opacity = $("phk").style.opacity = lin(t, 0.6, 1.2);
+  $("bar").style.opacity = lin(t, 0.1, 0.7);
+}
+boot(DUR, renderAt);
+</script>
+</body>
+</html>
