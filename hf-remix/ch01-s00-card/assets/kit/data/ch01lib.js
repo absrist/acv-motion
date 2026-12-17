@@ -3,7 +3,7 @@
 window.C1 = (() => {
   const { $, lin, io, out, mix } = K;
   const T0 = 1994, NK = 33, KX = 96, KW = 1728, KY = 904, KH = 100, kw = KW / NK;
-  const PX = 96, PY = 118, PW = 1728, PH = 742;
+  const PX = 96, PY = 118, PW = 1728, PH = 728;
   const cl = (v) => Math.max(0, Math.min(1, v));
   function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
@@ -32,6 +32,7 @@ window.C1 = (() => {
   function clock(t, o) {
     const ka = o.a === undefined ? 1 : o.a;
     K.pianoSet("yk", (i) => ({ a: typeof ka === "function" ? ka(i) : ka, press: (o.down || []).includes(T0 + i), lit: o.lit ? o.lit(i) : 0 }));
+    if (window.KEYNOTES && C1.shot) K.pianoPlay("yk", t, window.KEYNOTES[C1.shot], 48);
     $("ykcase").setAttribute("opacity", typeof ka === "function" ? ka(0) : ka);
     const yr = o.yr === undefined ? T0 : o.yr;
     const x = yr < T0 ? KX + kw * 0.5 : KX + (Math.min(yr, 2026) - T0 + 0.5) * kw;

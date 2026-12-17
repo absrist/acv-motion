@@ -32,6 +32,7 @@ window.C1 = (() => {
   function clock(t, o) {
     const ka = o.a === undefined ? 1 : o.a;
     K.pianoSet("yk", (i) => ({ a: typeof ka === "function" ? ka(i) : ka, press: (o.down || []).includes(T0 + i), lit: o.lit ? o.lit(i) : 0 }));
+    if (window.KEYNOTES && C1.shot) K.pianoPlay("yk", t, window.KEYNOTES[C1.shot], 48);
     $("ykcase").setAttribute("opacity", typeof ka === "function" ? ka(0) : ka);
     const yr = o.yr === undefined ? T0 : o.yr;
     const x = yr < T0 ? KX + kw * 0.5 : KX + (Math.min(yr, 2026) - T0 + 0.5) * kw;

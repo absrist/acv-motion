@@ -6,6 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <script src="assets/kit/kit.js"></script>
 <script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
 <link rel="stylesheet" href="assets/kit/kit.css" />
 <style>
   #ttl { position: absolute; left: 0; width: 1920px; top: 330px; text-align: center; font: 800 132px/1 "Poppins"; color: #ece6da; letter-spacing: -0.02em; opacity: 0; }
@@ -19,11 +20,13 @@
     <div id="ttl">Where it began</div>
     <canvas id="ill" width="1200" height="340"></canvas>
   </div>
+  <audio id="keys" class="clip" src="assets/audio/ch01-s00-card_keys.wav" data-start="0" data-duration="6" data-track-index="8" data-volume="1"></audio>
   <div id="vig" class="clip" data-start="0" data-duration="6" data-track-index="3" data-layout-ignore></div>
   <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
 </div>
 <script>
 const { lin, io, out, mix, $, grain, boot } = K;
+C1.shot = "ch01-s00-card";
 C1.setup({ canvases: "" });
 const c = $("ill").getContext("2d"), S = 2; // drawn at 2x for crispness
 // two places and a tune that travels between them: out along the top arc, back along the bottom one

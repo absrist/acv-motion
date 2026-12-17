@@ -6,12 +6,14 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <script src="assets/kit/kit.js"></script>
 <script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
 <link rel="stylesheet" href="assets/kit/kit.css" />
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080">
   <div id="bar" class="clip" data-start="0" data-duration="15" data-track-index="1"><span><span class="dot">●</span>SESSION · WHERE IT BEGAN</span><span>CH 01 / 08</span></div>
   <div id="stage" class="clip" data-start="0" data-duration="15" data-track-index="2"></div>
+  <audio id="keys" class="clip" src="assets/audio/ch01-s01-birmingham_keys.wav" data-start="0" data-duration="15" data-track-index="8" data-volume="1"></audio>
   <div id="vig" class="clip" data-start="0" data-duration="15" data-track-index="3" data-layout-ignore></div>
   <div id="grain" class="clip" data-start="0" data-duration="15" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
 </div>
@@ -21,6 +23,7 @@
    5.4 A boy born in Delhi, and raised in the UK,  8.4 is putting his parents' old Hindi songs over club beats.  11.8 His name is Bally Sagoo. */
 const { lin, io, out, mix, $, grain, boot } = K;
 const { PW, PH, cl, rng, rr, dot, glow } = C1;
+C1.shot = "ch01-s01-birmingham";
 C1.setup({ inner: `<div class="c1tag" id="tag1" style="left:28px;top:26px"><b>BIRMINGHAM</b> · ENGLAND</div><div class="c1tag" id="tag2" style="left:28px;top:26px">BORN IN DELHI · RAISED IN THE UK</div>` });
 const cv = $("cv"), c = cv.getContext("2d");
 const TAU = Math.PI * 2;

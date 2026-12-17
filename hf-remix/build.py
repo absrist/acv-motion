@@ -19,6 +19,9 @@ def build(name):
     for f in ("kit.css", "kit.js"):
         shutil.copy2(KIT / f, kit / f)
     shutil.copytree(KIT / "data", kit / "data", dirs_exist_ok=True)
+    aud = HERE / "_audio" / f"{name}_keys.wav"
+    if aud.exists():
+        (proj / "assets" / "audio").mkdir(exist_ok=True); shutil.copy2(aud, proj / "assets" / "audio" / aud.name)
     shutil.copy2(src, proj / "index.html")
     (proj / "hyperframes.json").write_text(json.dumps({
         "$schema": "https://hyperframes.heygen.com/schema/hyperframes.json",
