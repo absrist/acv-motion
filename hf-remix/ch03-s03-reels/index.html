@@ -8,12 +8,14 @@
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
 <link rel="stylesheet" href="assets/kit/kit.css" />
+<script src="assets/kit/data/overlay.js"></script>
+<script src="assets/preview.js"></script>
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080">
   <div id="bar" class="clip" data-start="0" data-duration="12" data-track-index="1"><span><span class="dot">●</span>SESSION · WHY WE PRESS REPEAT</span><span>CH 03 / 08</span></div>
   <div id="stage" class="clip" data-start="0" data-duration="12" data-track-index="2"></div>
-  
+  <audio id="keys" class="clip" src="assets/audio/ch03-s03-reels_keys.wav" data-start="0" data-duration="12" data-track-index="8" data-volume="1"></audio>
   <div id="vig" class="clip" data-start="0" data-duration="12" data-track-index="3" data-layout-ignore></div>
   <div id="grain" class="clip" data-start="0" data-duration="12" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
 </div>
@@ -24,6 +26,7 @@
 const { lin, io, out, mix, $, grain, boot } = K;
 const { PW, PH, cl, rr, dot, rng } = C1;
 C1.shot = "ch03-s03-reels";
+OV.on();
 C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>2020</b> · REELS & SHORTS</div>` });
 const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
 // the feed: swipes come faster and faster until the familiar hook arrives at 7.2 s and holds
@@ -69,7 +72,7 @@ function timer(t) { // a 15-second ring that resets with every swipe; the hook g
 }
 function renderAt(t) {
   grain(Math.round(t * 24));
-  c.fillStyle = "#08090b"; c.fillRect(0, 0, PW, PH);
+  c.clearRect(0, 0, PW, PH); dot(c, "rgba(45,91,124,0.9)", PW / 2, PH * 0.5, 760, 0.22);
   dot(c, "rgba(255,202,87,0.6)", PW / 2, PH * 0.5, 700, 0.06 + 0.1 * lin(t, 7.2, 8.0));
   // the phone
   rr(c, PHX - 6, PHY - 6, PHW + 12, PHH + 12, 46); c.fillStyle = "#1b1b1e"; c.fill(); c.strokeStyle = "#34343a"; c.lineWidth = 2; c.stroke();

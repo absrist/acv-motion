@@ -8,6 +8,8 @@
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
 <link rel="stylesheet" href="assets/kit/kit.css" />
+<script src="assets/kit/data/overlay.js"></script>
+<script src="assets/preview.js"></script>
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
@@ -27,6 +29,7 @@
 const { lin, io, out, mix, $, grain, boot } = K;
 const { PW, PH, cl, rr, dot, rng } = C1;
 C1.shot = "ch03-s02-nostalgia";
+OV.on();
 C1.setup({});
 const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
 const paper = c.createPattern(C1.noiseTex(256, 256, 3, 30, [26, 22, 19], 14, [1, 0.9, 0.8]), "repeat");
@@ -103,7 +106,7 @@ function memories(t, a) {
     c.save(); rr(c, x, CY, CW, CH, 14); c.clip(); fn(x, CY, t);
     c.fillStyle = `rgba(8,8,9,${1 - lit})`; c.fillRect(x, CY, CW, CH); c.restore();
     rr(c, x, CY, CW, CH, 14); c.strokeStyle = lit > 0.9 ? "rgba(255,202,87,0.55)" : "rgba(255,255,255,0.08)"; c.lineWidth = 1.5; c.stroke();
-    c.globalAlpha = a * app * mix(0.4, 1, lit); c.fillStyle = lit > 0.9 ? "#ffc857" : "#8d8a83"; c.font = "600 17px Poppins"; c.textAlign = "center"; C1.spacedC(c, label, x + CW / 2, CY + CH + 44, 5); c.textAlign = "left";
+    c.globalAlpha = a * app * mix(0.55, 1, lit); c.shadowColor = "rgba(0,0,0,0.8)"; c.shadowBlur = 18; c.fillStyle = lit > 0.9 ? "#ffc857" : "#b9c9d6"; c.font = "600 17px Poppins"; c.textAlign = "center"; C1.spacedC(c, label, x + CW / 2, CY + CH + 44, 5); c.textAlign = "left";
     c.restore();
   });
   // party: a kick-drum wave runs through all three
@@ -118,19 +121,19 @@ function wrap(txt, maxW) { const out2 = []; let line = ""; for (const w of txt.s
 function comments(t, a) {
   if (a <= 0) return;
   c.save(); c.globalAlpha = a;
-  c.fillStyle = paper; c.fillRect(0, 0, PW, PH); c.fillStyle = "rgba(8,8,9,0.55)"; c.fillRect(0, 0, PW, PH);
-  // header: the song card
+  // header (over footage: soft shadow under the type)
+  c.shadowColor = "rgba(0,0,0,0.8)"; c.shadowBlur = 18; // the song card
   const hx = 330, hw = PW - 660;
   c.fillStyle = "#ece6da"; c.font = "800 34px Poppins"; c.fillText("RANJHA x WAALIAN", hx, 96);
   c.fillStyle = "#8d8a83"; c.font = "600 15px Poppins"; C1.spaced(c, "TOP COMMENTS", hx, 130, 5);
-  c.fillStyle = "#ffc857"; c.fillRect(hx, 146, 70, 3);
+  c.fillStyle = "#ffc857"; c.fillRect(hx, 146, 70, 3); c.shadowBlur = 0;
   const focus = out(lin(t, 19.4, 20.2));
   COMMENTS.forEach((cm, i) => {
     const app = out(lin(t, 16.0 + i * 0.5, 16.8 + i * 0.5)), y0 = 180 + i * 200 + (1 - app) * 24;
     const isF = i === 1, sc = isF ? 1 + 0.06 * focus : 1, dim = isF ? 1 : 1 - 0.55 * focus;
     c.save(); c.globalAlpha = a * app * dim; c.translate(hx, y0); c.scale(sc, sc);
-    rr(c, 0, 0, hw, 170, 14); c.fillStyle = "rgba(16,16,18,0.92)"; c.fill(); c.strokeStyle = isF && focus > 0.5 ? "rgba(255,202,87,0.5)" : "rgba(255,255,255,0.08)"; c.lineWidth = 1.5; c.stroke();
-    c.fillStyle = "#2a2a2e"; c.beginPath(); c.arc(46, 46, 22, 0, TAU); c.fill(); // a blank avatar: no names, no faces
+    OV.glass(c, 0, 0, hw, 170, 16, isF && focus > 0.5 ? { edge: "rgba(255,202,87,0.6)", lw: 2 } : {});
+    c.fillStyle = "#2d5b7c"; c.beginPath(); c.arc(46, 46, 22, 0, TAU); c.fill(); // a blank avatar: no names, no faces
     c.font = "500 28px Poppins"; const lines = wrap(cm.text, hw - 130);
     lines.forEach((ln, k) => {
       let xx = 92; const yy = 54 + k * 40;
@@ -142,7 +145,7 @@ function comments(t, a) {
       if (cm.hi) for (const [ph, th] of cm.hi) { const idx = ln.indexOf(ph); if (idx < 0) continue; const hA = lin(t, th + 0.15, th + 0.3); if (hA > 0) { const pre = c.measureText(ln.slice(0, idx)).width; c.fillStyle = `rgba(11,11,12,${hA})`; c.fillText(ph, xx + pre, yy); } }
     });
     // likes
-    c.fillStyle = "#8d8a83"; c.font = "600 18px Poppins"; c.fillText("♥  " + cm.likes, 92, 54 + lines.length * 40 + 12);
+    c.fillStyle = "#7fa9c9"; c.font = "600 18px Poppins"; c.fillText("♥  " + cm.likes, 92, 54 + lines.length * 40 + 12);
     c.restore();
   });
   // "aren't about the beat": a small struck-through tag
@@ -152,12 +155,13 @@ function comments(t, a) {
 }
 function renderAt(t) {
   grain(Math.round(t * 24));
-  c.fillStyle = paper; c.fillRect(0, 0, PW, PH); c.fillStyle = "rgba(8,8,9,0.35)"; c.fillRect(0, 0, PW, PH);
-  dot(c, "rgba(255,200,80,0.6)", PW / 2, PH * 0.45, 900, 0.14);
+  c.clearRect(0, 0, PW, PH); c.shadowBlur = 0;
+  dot(c, "rgba(45,91,124,0.9)", PW / 2, PH * 0.5, 820, 0.2);
+  dot(c, "rgba(255,200,80,0.6)", PW / 2, PH * 0.45, 700, 0.08);
   const mA = 1 - lin(t, 14.8, 15.6), kA = out(lin(t, 15.2, 16.0));
   // "an old song isn't just a song": a song card that splits into three memories
   const sA = out(lin(t, 0.2, 0.8)) * (1 - lin(t, 0.9, 1.5));
-  if (sA > 0) { c.globalAlpha = sA; rr(c, PW / 2 - 160, 260, 320, 120, 14); c.fillStyle = "#1a1917"; c.fill(); c.fillStyle = "#ece6da"; c.font = "800 26px Poppins"; c.textAlign = "center"; c.fillText("AN OLD SONG", PW / 2, 330); c.textAlign = "left"; c.globalAlpha = 1; }
+  if (sA > 0) { c.globalAlpha = sA; OV.glass(c, PW / 2 - 160, 260, 320, 120, 16); c.fillStyle = "#ece6da"; c.font = "800 26px Poppins"; c.textAlign = "center"; c.fillText("AN OLD SONG", PW / 2, 330); c.textAlign = "left"; c.globalAlpha = 1; }
   memories(t, mA);
   comments(t, kA);
   C1.clock(t, { yr: 2019, down: [2019], phA: 1, glow: 0.22 + 0.05 * Math.sin(t * 2.4) });

@@ -8,12 +8,14 @@
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
 <link rel="stylesheet" href="assets/kit/kit.css" />
+<script src="assets/kit/data/overlay.js"></script>
+<script src="assets/preview.js"></script>
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="23" data-width="1920" data-height="1080">
   <div id="bar" class="clip" data-start="0" data-duration="23" data-track-index="1"><span><span class="dot">●</span>SESSION · WHY WE PRESS REPEAT</span><span>CH 03 / 08</span></div>
   <div id="stage" class="clip" data-start="0" data-duration="23" data-track-index="2"></div>
-  
+  <audio id="keys" class="clip" src="assets/audio/ch03-s04-young_keys.wav" data-start="0" data-duration="23" data-track-index="8" data-volume="1"></audio>
   <div id="vig" class="clip" data-start="0" data-duration="23" data-track-index="3" data-layout-ignore></div>
   <div id="grain" class="clip" data-start="0" data-duration="23" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
 </div>
@@ -26,6 +28,7 @@
 const { lin, io, out, mix, $, grain, boot } = K;
 const { PW, PH, cl, rr, dot } = C1;
 C1.shot = "ch03-s04-young";
+OV.on();
 C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>SPOTIFY RESEARCH</b> · AS REPORTED IN INDIA</div>` });
 const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
 // ---------- a young listener in profile, headphones on; a 1960s record turns in the ear cup's shine ----------
@@ -110,7 +113,7 @@ function triangle(t, a) {
 }
 function renderAt(t) {
   grain(Math.round(t * 24));
-  c.fillStyle = "#08090b"; c.fillRect(0, 0, PW, PH);
+  c.clearRect(0, 0, PW, PH); dot(c, "rgba(45,91,124,0.9)", PW / 2, PH * 0.5, 760, 0.22);
   dot(c, "rgba(255,193,60,0.6)", PW * 0.42, PH * 0.48, 800, 0.09);
   listener(t, out(lin(t, 0.0, 0.7)) * (1 - lin(t, 5.8, 6.4)));
   ages(t, out(lin(t, 6.2, 6.8)) * (1 - lin(t, 11.4, 12.0)));
