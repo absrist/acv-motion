@@ -5,6 +5,7 @@ Script: v3. Storyboard v2 sheet: `03 Storyboard/Frames/Storyboard v2/`. Storyboa
 
 ## Who builds what (PC + Mac, 2026-12-17 16:55)
 - **PC: CH02 "The remake machine" (CH02_S01-S07).** Files: `_src/ch02-*.html`, `_kit/data/ch02lib.js`, `ch02-*/` only; built with `python build.py ch02-<shot>`. The PC does not edit `_kit/kit.js`, `kit.css`, `keynotes.js`, `keys_build.py` or other chapters' files.
+- **User away (17:00): keep going without waiting; for any either/or, build both and show both.** Suggested split: Mac CH03 + CH04; PC CH06 + CH07 after CH02; CH08 to whoever is free first (claim first).
 - **Mac: cold open, CH01, CH05, piano-key melodies and sound.** Next free chapter for the Mac: CH03 or later. Claim a chapter here (and in `current-work.md`) before starting it.
 
 ## Done
