@@ -14,6 +14,27 @@ import html, json, pathlib
 
 W, H = 1080, 1920
 BLOCK_GAP = 0.9
+MAX_CHARS = 28   # 2026-12-17: longer lines ran past the glass pill ("the text comes out the glass background")
+
+
+def split_long(groups, max_chars=MAX_CHARS):
+    """Split any caption line longer than max_chars into two lines at the word break nearest the middle."""
+    out = []
+    for g in groups:
+        ws, ends = g[0], g[1]
+        text = " ".join(w for w, *_ in ws)
+        if len(text) <= max_chars or len(ws) < 2:
+            out.append(g)
+            continue
+        best, bk = None, 1
+        for k in range(1, len(ws)):
+            a = len(" ".join(w for w, *_ in ws[:k])); b2 = len(" ".join(w for w, *_ in ws[k:]))
+            sc = max(a, b2)
+            if best is None or sc < best:
+                best, bk = sc, k
+        for part_ws, part_ends in ((ws[:bk], ends[:bk]), (ws[bk:], ends[bk:])):
+            out.extend(split_long([(part_ws, part_ends, part_ws[0][1], part_ends[-1]) + tuple(g[4:])], max_chars))
+    return out
 
 
 def blocks_of(groups):
@@ -29,7 +50,7 @@ def blocks_of(groups):
 
 def html_for(cfg, b, top=1160, size=44):
     b.WORDS[cfg["vo"]] = json.loads(pathlib.Path(cfg["words_json"]).read_text())[cfg["vo"]]
-    groups = b.caption_groups(cfg)
+    groups = split_long(b.caption_groups(cfg))
     blocks = blocks_of(groups)
     rows, js_lines = [], []
     gi = 0
@@ -54,8 +75,8 @@ def html_for(cfg, b, top=1160, size=44):
     return f"""<template>
   <style>
     #root {{ position: absolute; inset: 0; pointer-events: none; }}
-    .capblock {{ position: absolute; left: 120px; width: 840px; top: {top}px; height: 160px; display: flex; align-items: flex-start; justify-content: center; overflow: visible; }}
-    .lg {{ position: relative; display: grid; max-width: 840px; padding: 13px 30px 15px; border-radius: 999px; isolation: isolate;
+    .capblock {{ position: absolute; left: 40px; width: 1000px; top: {top}px; height: 160px; display: flex; align-items: flex-start; justify-content: center; overflow: visible; }}
+    .lg {{ position: relative; display: grid; max-width: 1000px; padding: 13px 36px 15px; border-radius: 999px; isolation: isolate;
       background: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.04) 100%), rgba(18,20,24,0.34);
       backdrop-filter: blur(18px) saturate(120%); -webkit-backdrop-filter: blur(18px) saturate(120%);
       box-shadow: 0 12px 34px rgba(0,0,0,0.26), inset 0 0 0 1px rgba(255,255,255,0.10); }}
