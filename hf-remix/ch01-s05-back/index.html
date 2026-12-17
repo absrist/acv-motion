@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH01 S05 - The West borrowed back</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="22" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="22" data-track-index="1"><span><span class="dot">●</span>SESSION · WHERE IT BEGAN</span><span>CH 01 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="22" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="22" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="22" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH01_S05; retime to the recording)
+   0.2 So the West borrowed back.  2.4 In 2002, an American R&B song called Addictive  5.4 used Lata Mangeshkar's voice from a 1981 film song.
+   8.8 Saregama, which owned it, went to court,  11.2 and asked for five hundred million dollars.  13.8 [Beat]
+   14.8 Three years later, the Black Eyed Peas built a song on two Asha Bhosle tracks,  19.6 and won a Grammy. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>2002</b> · A US R&amp;B SINGLE</div>
+  <div class="c1tag" id="tg2" style="left:28px;top:26px"><b>SAREGAMA</b> · WENT TO COURT</div>
+  <div class="c1tag" id="tg3" style="left:28px;top:26px"><b>2005</b> · BLACK EYED PEAS</div>` });
+const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
+const desk = c.createPattern(C1.noiseTex(512, 512, 23, 80, [26, 22, 20], 10, [1, 0.9, 0.8]), "repeat");
+const paperTex = c.createPattern(C1.noiseTex(256, 256, 29, 3, [236, 229, 214], 14, [1, 1, 0.95]), "repeat");
+
+function sleeve(x, y, S, o, a) { // o: {bg:[a,b], title:[lines], sub, year, ink}
+  c.globalAlpha = a;
+  c.fillStyle = "rgba(0,0,0,0.55)"; c.filter = "blur(18px)"; c.fillRect(x + 10, y + 18, S, S); c.filter = "none";
+  const g = c.createLinearGradient(x, y, x + S, y + S); g.addColorStop(0, o.bg[0]); g.addColorStop(1, o.bg[1]); c.fillStyle = g; c.fillRect(x, y, S, S);
+  if (o.deco) { c.save(); c.beginPath(); c.rect(x, y, S, S); c.clip(); o.deco(x, y, S); c.restore(); }
+  c.fillStyle = o.ink; c.textAlign = "center";
+  o.title.forEach((ln, i) => { c.font = `800 ${o.tsz}px Poppins`; c.fillText(ln, x + S / 2, y + S * 0.36 + i * o.tsz * 1.02); });
+  c.font = `600 ${Math.round(S * 0.042)}px Poppins`; C1.spacedC(c, o.sub, x + S / 2, y + S * 0.82, 4);
+  c.font = `500 ${Math.round(S * 0.038)}px Poppins`; C1.spacedC(c, o.year, x + S / 2, y + S * 0.9, 5);
+  c.textAlign = "left";
+  const sh = c.createLinearGradient(x, y, x + S, y + S); sh.addColorStop(0, "rgba(255,255,255,0.14)"); sh.addColorStop(0.45, "rgba(255,255,255,0)"); c.fillStyle = sh; c.fillRect(x, y, S, S);
+  c.globalAlpha = 1;
+}
+const HINDI81 = { bg: ["#f7d35b", "#c2421a"], ink: "#2a1206", tsz: 46, title: ["THODA RESHAM", "LAGTA HAI"], sub: "JYOTI · FILM SONG", year: "1981",
+  deco: (x, y, S) => { c.fillStyle = "rgba(255,255,255,0.18)"; for (let k = 0; k < 9; k++) { c.beginPath(); c.arc(x + S * 0.5, y + S * 1.05, S * (0.2 + k * 0.08), Math.PI, 0); c.lineWidth = 3; c.strokeStyle = "rgba(255,240,200,0.25)"; c.stroke(); } } };
+const US02 = { bg: ["#151515", "#3a3a3a"], ink: "#f2f2f2", tsz: 70, title: ["ADDICTIVE"], sub: "US R&B SINGLE", year: "2002",
+  deco: (x, y, S) => { c.fillStyle = "#c1121f"; c.fillRect(x, y + S * 0.48, S, S * 0.05); } };
+const BEP = { bg: ["#0e1a2b", "#24406b"], ink: "#f2f2f2", tsz: 40, title: ["DON'T PHUNK", "WITH MY HEART"], sub: "BLACK EYED PEAS", year: "2005",
+  deco: (x, y, S) => { c.strokeStyle = "rgba(255,217,0,0.35)"; c.lineWidth = 3; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(x, y + S * (0.62 + k * 0.03)); for (let u = 0; u <= 1.001; u += 0.05) c.lineTo(x + S * u, y + S * (0.62 + k * 0.03) + Math.sin(u * 12 + k) * 6); c.stroke(); } } };
+const ASHA1 = { bg: ["#e9e2cf", "#bfae86"], ink: "#2a1d08", tsz: 30, title: ["YEH MERA DIL"], sub: "DON · ASHA BHOSLE", year: "1978" };
+const ASHA2 = { bg: ["#d8e6d0", "#8fae84"], ink: "#132a10", tsz: 22, title: ["AE NAUJAWAN HAI", "SAB KUCHH YAHAN"], sub: "APRADH · ASHA BHOSLE", year: "1972" };
+
+function thread(x0, y0, x1, y1, u, col, lift = 60, label, la = 0) {
+  const n = 44; c.fillStyle = col;
+  for (let k = 0; k <= n * u; k++) { const v = k / n, x = mix(x0, x1, v), y = mix(y0, y1, v) - Math.sin(Math.PI * v) * lift; c.beginPath(); c.arc(x, y, 2.6, 0, TAU); c.fill(); }
+  if (u > 0 && u < 1) { const x = mix(x0, x1, u), y = mix(y0, y1, u) - Math.sin(Math.PI * u) * lift; dot(c, "rgba(255,217,0,0.8)", x, y, 30, 0.8); }
+  if (label && la > 0) { c.globalAlpha = la; c.font = "600 16px Poppins"; c.fillStyle = "#ece6da"; C1.spacedC(c, label, (x0 + x1) / 2, Math.min(y0, y1) - lift - 22, 4); c.globalAlpha = 1; }
+}
+function courtPaper(t) {
+  const a = out(lin(t, 8.6, 9.2)), x = 520, y = 40 + (1 - a) * 30, w = 690, h = 640;
+  c.globalAlpha = a;
+  c.fillStyle = "rgba(0,0,0,0.55)"; c.filter = "blur(22px)"; c.fillRect(x + 14, y + 24, w, h); c.filter = "none";
+  c.fillStyle = paperTex; c.fillRect(x, y, w, h);
+  c.fillStyle = "#2a2621"; c.font = "700 22px Poppins"; c.textAlign = "center"; C1.spacedC(c, "COMPLAINT", x + w / 2, y + 70, 8); c.textAlign = "left";
+  c.fillStyle = "rgba(42,38,33,0.55)"; c.fillRect(x + 60, y + 92, w - 120, 2);
+  const R = rng(3); for (let k = 0; k < 16; k++) { const ww = (w - 120) * (0.55 + R() * 0.45); c.fillStyle = "rgba(42,38,33,0.32)"; c.fillRect(x + 60, y + 130 + k * 26, ww, 7); }
+  c.fillStyle = "rgba(42,38,33,0.32)"; c.fillRect(x + 60, y + h - 80, 220, 2); c.fillRect(x + w - 280, y + h - 80, 220, 2);
+  // the stamp comes down at 11.6, the mark is exactly under its base
+  const mx = x + w / 2, my = y + 420, mw = 470, mh = 104;
+  const down = lin(t, 11.4, 11.75), up = io(lin(t, 12.3, 13.0)), hit = t >= 11.75;
+  if (hit) { c.save(); c.translate(mx, my); c.rotate(-0.06); c.globalAlpha = a * 0.88;
+    c.strokeStyle = "#b3141c"; c.lineWidth = 6; c.strokeRect(-mw / 2, -mh / 2, mw, mh); c.lineWidth = 2; c.strokeRect(-mw / 2 + 10, -mh / 2 + 10, mw - 20, mh - 20);
+    c.fillStyle = "#b3141c"; c.font = "800 58px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("$500,000,000", 0, 4); c.textBaseline = "alphabetic"; c.textAlign = "left";
+    // ink texture: knock out specks
+    c.globalCompositeOperation = "destination-out"; const Rk = rng(9); for (let k = 0; k < 260; k++) { c.fillStyle = `rgba(0,0,0,${0.3 + Rk() * 0.5})`; c.fillRect(-mw / 2 + Rk() * mw, -mh / 2 + Rk() * mh, 1 + Rk() * 3, 1 + Rk() * 2); }
+    c.globalCompositeOperation = "source-over"; c.restore();
+    c.globalAlpha = a; }
+  // the stamp itself (its base exactly the size and angle of the mark)
+  const sy = my - mh / 2 - (1 - io(down)) * 380 - up * 420, sAlpha = a * (t < 13.0 ? 1 : 0);
+  if (sAlpha > 0 && t > 10.6) { c.save(); c.translate(mx, sy + mh / 2); c.rotate(-0.06); c.globalAlpha = sAlpha * out(lin(t, 10.6, 11.0));
+    const lift = (my - mh / 2 - sy); if (lift > 4) { c.fillStyle = `rgba(0,0,0,${(0.22 * Math.max(0, 1 - lift / 420)).toFixed(3)})`; c.filter = "blur(16px)"; c.fillRect(-mw / 2 + lift * 0.08, -mh / 2 + lift * 0.9, mw * 0.95, mh * 0.6); c.filter = "none"; }
+    c.fillStyle = "#3a2a1c"; c.fillRect(-mw / 2, -mh / 2 - 26, mw, 26 + 6); c.fillStyle = "#1c1410"; c.fillRect(-mw / 2, mh / 2 - mh, mw, mh * 0.12);
+    rr(c, -mw / 2 + 30, -mh / 2 - 60, mw - 60, 40, 8); c.fillStyle = "#5a3a22"; c.fill();
+    c.fillStyle = "#6b4426"; c.beginPath(); c.moveTo(-40, -mh / 2 - 60); c.lineTo(-24, -mh / 2 - 190); c.lineTo(24, -mh / 2 - 190); c.lineTo(40, -mh / 2 - 60); c.fill();
+    c.beginPath(); c.ellipse(0, -mh / 2 - 210, 62, 34, 0, 0, TAU); c.fill(); c.fillStyle = "rgba(255,255,255,0.12)"; c.beginPath(); c.ellipse(-16, -mh / 2 - 220, 26, 12, 0, 0, TAU); c.fill();
+    c.restore(); }
+  c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = desk; c.fillRect(0, 0, PW, PH);
+  const v = c.createRadialGradient(PW / 2, PH * 0.45, 100, PW / 2, PH * 0.45, PW * 0.7); v.addColorStop(0, "rgba(255,210,160,0.06)"); v.addColorStop(1, "rgba(0,0,0,0.6)"); c.fillStyle = v; c.fillRect(0, 0, PW, PH);
+  // 1. the voice travels from a 1981 film song into a 2002 US single
+  const A = 1 - io(lin(t, 8.3, 8.8));
+  if (A > 0) { const S = 400;
+    sleeve(200, 150, S, HINDI81, out(lin(t, 0.6, 1.3)) * A);
+    sleeve(1130, 150, S, US02, out(lin(t, 2.6, 3.3)) * A);
+    c.globalAlpha = A; thread(200 + S + 20, 350, 1130 - 20, 350, io(lin(t, 5.6, 7.4)), "rgba(255,217,0,0.9)", 80, "LATA MANGESHKAR'S VOICE", out(lin(t, 6.2, 6.8))); c.globalAlpha = 1; }
+  // 2. the court paper
+  const B = out(lin(t, 8.6, 9.0)) * (1 - io(lin(t, 14.0, 14.6)));
+  if (B > 0) { c.globalAlpha = B; courtPaper(t); c.globalAlpha = 1; }
+  // 3. 2005: two Asha Bhosle songs into one hit, and a Grammy
+  if (t > 14.4) { const a = out(lin(t, 14.6, 15.3));
+    sleeve(170, 90, 260, ASHA1, a); sleeve(170, 390, 260, ASHA2, out(lin(t, 15.0, 15.7)));
+    sleeve(1060, 130, 430, BEP, out(lin(t, 15.6, 16.3)));
+    thread(450, 220, 1040, 300, io(lin(t, 16.4, 18.0)), "rgba(255,217,0,0.9)", 40);
+    thread(450, 520, 1040, 420, io(lin(t, 16.8, 18.4)), "rgba(255,217,0,0.9)", -40);
+    const g = out(lin(t, 19.7, 20.2)); if (g > 0) { c.save(); c.translate(1275, 610); c.scale(0.8 + 0.2 * g, 0.8 + 0.2 * g); c.globalAlpha = g;
+      rr(c, -150, -30, 300, 60, 30); const gg = c.createLinearGradient(0, -30, 0, 30); gg.addColorStop(0, "#ffe27a"); gg.addColorStop(1, "#c99a1a"); c.fillStyle = gg; c.fill();
+      c.fillStyle = "#2a1d04"; c.font = "800 22px Poppins"; c.textAlign = "center"; C1.spacedC(c, "WON A GRAMMY", 0, 8, 5); c.textAlign = "left"; c.restore();
+      dot(c, "rgba(255,217,0,0.6)", 1275, 610, 220, 0.25 * g); } }
+  $("tg1").style.opacity = out(lin(t, 2.6, 3.1)) * (1 - lin(t, 8.0, 8.4));
+  $("tg2").style.opacity = out(lin(t, 9.0, 9.5)) * (1 - lin(t, 13.6, 14.0));
+  $("tg3").style.opacity = out(lin(t, 15.0, 15.5)) * (1 - lin(t, 21.4, 21.8));
+  // the clock: 1970s -> 2002 (steady), then 2002 -> 2005
+  const yr = t < 14 ? mix(1993, 2002, lin(t, 0.2, 2.4)) : mix(2002, 2005, lin(t, 14.2, 15.4));
+  const down = t >= 15.4 ? [2005] : t >= 2.4 ? [2002] : [];
+  C1.clock(t, { yr, down, phA: 1, phText: t < 0.4 ? "1970s" : undefined, glow: down.length ? 0.24 + 0.05 * Math.sin(t * 2.4) : 0, lit: (i) => (i === 8 && t >= 15.4 ? 0.3 : 0) });
+}
+boot(22, renderAt);
+</script>
+</body>
+</html>

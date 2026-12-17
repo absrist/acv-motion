@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH01 S06 - Round in circles</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/worlddots.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="17" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="17" data-track-index="1"><span><span class="dot">●</span>SESSION · WHERE IT BEGAN</span><span>CH 01 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="17" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="17" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="17" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH01_S06; retime to the recording)
+   0.2 Music has always travelled.  2.4 A tune leaves one country, and comes back changed.  5.8 That's not the problem.  7.4 [Beat]
+   8.4 The problem starts when the tune stops travelling,  11.4 [Long beat]  13.8 and just goes round in circles. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+C1.setup({});
+const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
+// equirectangular, cropped: lon -135..135, lat 72..-40
+const L0 = -132, L1 = 140, B0 = 70, B1 = -42;
+const px = (lon, lat) => [((lon - L0) / (L1 - L0)) * PW, ((B0 - lat) / (B0 - B1)) * PH];
+const DOTS = WORLD_DOTS.filter(([lo, la]) => lo > L0 - 1 && lo < L1 + 1 && la < B0 + 1 && la > B1 - 1).map(([lo, la]) => { const [x, y] = px(lo, la); return { x, y, d: Math.hypot(x - PW * 0.62, y - PH * 0.45) }; });
+const IN = px(77.2, 28.6), UK = px(-1.9, 52.5), GR = px(23.7, 37.98), US = px(-77, 38.9);
+const PLACES = [[IN, "INDIA", 1], [UK, "UK", -1], [GR, "GREECE", 1], [US, "US", -1]];
+function arcPath(A, B, lift) { return (u) => { const x = mix(A[0], B[0], u), y = mix(A[1], B[1], u) - Math.sin(Math.PI * u) * lift; return [x, y]; }; }
+function drawArc(f, u0, u1, col, w, dash) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); for (let k = 0; k <= 80; k++) { const u = mix(u0, u1, k / 80); const [x, y] = f(u); k ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.setLineDash([]); }
+function note(x, y, s, a) { c.save(); c.translate(x, y); c.scale(s, s); c.globalAlpha = a; c.fillStyle = "#ffd900"; c.beginPath(); c.ellipse(-3, 6, 6.2, 4.6, -0.45, 0, TAU); c.fill(); c.fillRect(2, -14, 2.2, 20); c.beginPath(); c.moveTo(4.2, -14); c.quadraticCurveTo(13, -9, 10, 0); c.quadraticCurveTo(11, -7, 4.2, -8); c.fill(); c.restore(); }
+// the journeys told in this chapter, drawn faint first
+const OLD = [[arcPath(GR, IN, 70), 0.6], [arcPath(IN, US, 80), 1.0], [arcPath(IN, US, 125), 1.3]];
+const OUT = arcPath(IN, UK, 150), BACK = arcPath(UK, IN, -90);
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = "#08090b"; c.fillRect(0, 0, PW, PH);
+  const dim = 1 - 0.55 * io(lin(t, 8.2, 9.4));
+  // land, dot by dot
+  for (const d of DOTS) { const a = cl((t * 900 - d.d) / 300) * dim; if (a <= 0) continue; c.fillStyle = `rgba(236,230,218,${(0.30 * a).toFixed(3)})`; c.fillRect(d.x - 1.6, d.y - 1.6, 3.2, 3.2); }
+  // places
+  const pa = out(lin(t, 1.0, 1.6)) * dim;
+  c.font = "600 15px Poppins";
+  for (const [[x, y], name, side] of PLACES) { c.fillStyle = `rgba(236,230,218,${pa})`; c.beginPath(); c.arc(x, y, 4.5, 0, TAU); c.fill(); c.fillStyle = `rgba(141,138,131,${pa})`; c.textAlign = side > 0 ? "left" : "right"; C1.spaced; c.fillText(name, x + side * 14, y + 5); }
+  c.textAlign = "left";
+  // older journeys (Greece -> India, India -> US twice), faint
+  const oa = out(lin(t, 1.4, 2.4)) * (1 - 0.6 * io(lin(t, 5.8, 6.6))) * dim;
+  OLD.forEach(([f], i) => drawArc(f, 0, io(lin(t, 1.4 + i * 0.25, 2.6 + i * 0.25)), `rgba(236,230,218,${0.35 * oa})`, 1.5, [3, 6]));
+  // a tune leaves India and comes back changed
+  const u1 = io(lin(t, 2.6, 4.2)), u2 = io(lin(t, 4.2, 5.6));
+  const ja = 1 - 0.6 * io(lin(t, 5.8, 6.6));
+  if (u1 > 0) drawArc(OUT, 0, u1, `rgba(255,217,0,${0.9 * ja * dim})`, 2.5);
+  if (u2 > 0) drawArc(BACK, 0, u2, `rgba(255,140,60,${0.9 * ja * dim})`, 2.5);
+  if (u1 > 0 && u1 < 1) { const [x, y] = OUT(u1); dot(c, "rgba(255,217,0,0.6)", x, y, 30, 0.8); note(x, y - 6, 1.3, 1); }
+  if (u2 > 0 && u2 < 1) { const [x, y] = BACK(u2); dot(c, "rgba(255,140,60,0.6)", x, y, 30, 0.8); note(x, y - 6, 1.3, 1); }
+  const ca = out(lin(t, 4.6, 5.0)) * (1 - lin(t, 6.0, 6.4)); if (ca > 0) { c.globalAlpha = ca; c.font = "600 16px Poppins"; c.fillStyle = "#ffb070"; C1.spaced(c, "BACK, CHANGED", IN[0] + 22, IN[1] + 40, 5); c.globalAlpha = 1; }
+  // the tune stops travelling: it leaves India, stalls, and starts to circle
+  if (t > 8.4) {
+    const [ix, iy] = IN, st = out(lin(t, 8.6, 10.2));
+    // the push into India
+    const zoom = 1 + 1.4 * io(lin(t, 10.6, 14.0));
+    c.save(); c.translate(ix, iy); c.scale(zoom, zoom); c.translate(-ix, -iy);
+    const loops = Math.max(0, t - 11.2) * 0.85;
+    const R0 = 70 - Math.min(30, loops * 6);
+    // every pass leaves a groove
+    for (let k = 0; k < Math.floor(loops); k++) { c.strokeStyle = `rgba(255,217,0,${0.10 + 0.05 * Math.min(k, 6)})`; c.lineWidth = 1.6; c.beginPath(); c.arc(ix, iy, 70 - Math.min(30, k * 6), 0, TAU); c.stroke(); }
+    let nx, ny;
+    if (t < 11.2) { const u = st; nx = ix + u * 110; ny = iy - Math.sin(u * Math.PI * 0.5) * 70; c.strokeStyle = "rgba(255,217,0,0.8)"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(ix, iy); c.quadraticCurveTo(ix + 50, iy - 70, nx, ny); c.stroke(); }
+    else { const a = -Math.PI / 2 + (loops % 1) * TAU; nx = ix + Math.cos(a) * R0; ny = iy + Math.sin(a) * R0;
+      c.strokeStyle = "rgba(255,217,0,0.9)"; c.lineWidth = 2.5; c.beginPath(); c.arc(ix, iy, R0, -Math.PI / 2, a); c.stroke(); }
+    dot(c, "rgba(255,217,0,0.6)", nx, ny, 26 / zoom * 1.2, 0.8); note(nx, ny - 6, 1.2 / Math.sqrt(zoom), 1);
+    c.restore();
+  }
+  // the clock: the chapter ends on 2005, the key held
+  C1.clock(t, { yr: 2005, down: [2005], phA: 1, glow: 0.22 + 0.05 * Math.sin(t * 2.4) });
+}
+boot(17, renderAt);
+</script>
+</body>
+</html>
