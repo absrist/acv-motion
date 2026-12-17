@@ -62,7 +62,7 @@ function renderAt(t) {
   const cy = PH / 2, ca = out(lin(t, 0.4, 1.2));
   if (split < 1) {
     const h = 150;
-    c.globalAlpha = ca * (1 - split); rr(c, X - 20, cy - h / 2, W + 40, h, 14); c.fillStyle = "#16140b"; c.fill(); c.strokeStyle = "rgba(255,200,87,0.5)"; c.lineWidth = 2; c.stroke();
+    c.globalAlpha = ca * (1 - split); rr(c, X - 20, cy - h / 2, W + 40, h, 14); c.fillStyle = "#16140b"; c.fill(); c.strokeStyle = "rgba(255,202,87,0.5)"; c.lineWidth = 2; c.stroke();
     M.lights(c, t, PW, PH, ca * (1 - split) * 0.7, 81, [M.C.mag, M.C.cya, M.C.org]);
     wave(X, cy, W, 52, M.spectrum(c, X, 0, X + W, 0), ca * (1 - split), io(lin(t, 0.6, 3.0)));
     const na = out(lin(t, 5.4, 6.0)) * (1 - split);

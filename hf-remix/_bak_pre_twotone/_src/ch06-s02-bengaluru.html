@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH06 S02 - Bengaluru, a radio in a shop</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #foot { position: absolute; left: 0; top: 0; width: 1100px; height: 619px; object-fit: cover; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="17" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="17" data-track-index="1"><span><span class="dot">●</span>SESSION · ONE SONG, FIVE LANGUAGES</span><span>CH 06 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="17" data-track-index="2"></div>
+  <!--FOOTAGE-->
+  <div id="vig" class="clip" data-start="0" data-duration="17" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="17" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH06_S02; retime to the recording)
+   0.2 I'm from Bengaluru.  2.0 Hearing a big film song in Kannada felt good.  4.6 I'll admit that.
+   6.0 That's the pan-India model.  8.0 One tune, rewritten for every language, sold to the whole country at once.
+   12.4 It's a remake too.  14.0 Just across languages, instead of across time.
+   VARIANT A: Bengaluru at dusk drawn in code (skyline, a shop with a radio). VARIANT B: our own Bengaluru dusk clip in a box, the radio beside it.
+   Then: five language lanes released on one day; then two axes, ACROSS TIME and ACROSS LANGUAGES. */
+const VARIANT = "A";
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, T, shadow, beam, label } = C2;
+C1.shot = VARIANT === "A" ? "ch06-s02-bengaluru" : "ch06-s02-bengaluru-real";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>BENGALURU</b> · DUSK</div>
+  <div class="c1tag" id="tg2" style="left:28px;top:26px"><b>THE PAN-INDIA MODEL</b></div>
+  <div class="c1tag" id="tg3" style="left:28px;top:26px"><b>A REMAKE TOO</b></div>` });
+const c = $("cv").getContext("2d");
+const IND = '"Nirmala UI", "Noto Sans Kannada", "Noto Sans Telugu", "Kannada Sangam MN", sans-serif';
+const R0 = rng(21), SKY = []; { let x = -20; while (x < PW + 40) { const w = 40 + R0() * 90, h = 60 + R0() * 230 * (R0() < 0.25 ? 1.6 : 1); SKY.push({ x, w, h, win: R0() }); x += w + 4 + R0() * 10; } }
+const R1 = rng(33), TREES = Array.from({ length: 22 }, () => ({ x: R1() * PW, r: 30 + R1() * 50 }));
+const R2 = rng(44), WINS = Array.from({ length: 260 }, () => ({ b: Math.floor(R2() * SKY.length), u: R2(), v: R2(), t: 0.5 + R2() * 6 }));
+function dusk(t, a) { // code-made Bengaluru at dusk
+  c.globalAlpha = a;
+  const sky = c.createLinearGradient(0, 0, 0, PH); sky.addColorStop(0, "#2a1d3f"); sky.addColorStop(0.45, "#a34d4a"); sky.addColorStop(0.7, "#e59a52"); sky.addColorStop(1, "#3a2518"); c.fillStyle = sky; c.fillRect(0, 0, PW, PH);
+  dot(c, "rgba(255,200,120,0.9)", PW * 0.62, PH * 0.6, 260, a * 0.5);
+  const base = PH * 0.74, drift = t * 6;
+  // far towers with cranes, then the dome, then near buildings with lit windows
+  for (const b of SKY) { const x = b.x - drift * 0.4; c.fillStyle = "#3b2530"; c.fillRect(x, base - b.h * 0.75, b.w, b.h * 0.75); }
+  c.strokeStyle = "#2c1b24"; c.lineWidth = 4; for (const cx of [380, 1250]) { const x = cx - drift * 0.4; c.beginPath(); c.moveTo(x, base); c.lineTo(x, base - 360); c.lineTo(x + 220, base - 360); c.moveTo(x - 60, base - 360); c.lineTo(x, base - 360); c.stroke(); }
+  // a domed building (a civic dome shape, generic)
+  { const x = 860 - drift * 0.6; c.fillStyle = "#24151c"; c.fillRect(x - 160, base - 120, 320, 120); c.beginPath(); c.ellipse(x, base - 120, 70, 70, 0, Math.PI, 0); c.fill(); c.fillRect(x - 4, base - 220, 8, 30); }
+  for (const b of SKY) { const x = b.x - drift * 0.7; c.fillStyle = "#1a1016"; c.fillRect(x, base - b.h * 0.45, b.w, b.h * 0.45); }
+  for (const w of WINS) { const b = SKY[w.b], x = b.x - drift * 0.7 + 6 + w.u * (b.w - 12), y = base - b.h * 0.45 + 8 + w.v * (b.h * 0.45 - 16); if (Math.sin(t * 0.7 + w.t) > -0.3) { c.fillStyle = "rgba(255,200,120,0.7)"; c.fillRect(x, y, 5, 4); } }
+  for (const tr of TREES) { const x = tr.x - drift; c.fillStyle = "#120b0c"; c.beginPath(); c.arc(x, base + 4, tr.r, Math.PI, 0); c.fill(); }
+  c.fillStyle = "#0d0809"; c.fillRect(0, base, PW, PH - base);
+  c.globalAlpha = 1;
+}
+function radio(x, y, s, t, a) { // a shop radio with a glowing dial and sound rings
+  c.save(); c.translate(x, y); c.scale(s, s); c.globalAlpha = a;
+  shadow(c, -160, -100, 320, 200, 20, 0.6);
+  rr(c, -160, -100, 320, 200, 20); const g = c.createLinearGradient(0, -100, 0, 100); g.addColorStop(0, "#6b3f22"); g.addColorStop(1, "#3a2010"); c.fillStyle = g; c.fill();
+  rr(c, -140, -80, 170, 160, 12); c.fillStyle = "#1c120a"; c.fill();
+  c.fillStyle = "rgba(255,255,255,0.05)"; for (let k = 0; k < 9; k++) c.fillRect(-130, -70 + k * 17, 150, 6); // grille
+  rr(c, 50, -70, 90, 50, 8); c.fillStyle = "#ffcf6a"; c.fill(); dot(c, "rgba(255,200,90,0.9)", 95, -45, 60, a * 0.7);
+  c.fillStyle = "#3a2010"; c.fillRect(70 + Math.sin(t * 0.5) * 10, -68, 3, 46);
+  for (const kx of [72, 118]) { c.fillStyle = "#24140a"; c.beginPath(); c.arc(kx, 30, 18, 0, TAU); c.fill(); c.fillStyle = "#c9a26a"; c.fillRect(kx - 2, 14, 4, 14); }
+  c.strokeStyle = "#24140a"; c.lineWidth = 5; c.beginPath(); c.moveTo(100, -100); c.lineTo(160, -190); c.stroke();
+  // sound rings from the speaker
+  for (let k = 0; k < 4; k++) { const ph = ((t * 0.8 + k / 4) % 1); c.strokeStyle = M.hexA(M.SPEC[(k * 2 + Math.floor(t * 0.8)) % 8], 0.75 * (1 - ph) * a); c.lineWidth = 4; c.beginPath(); c.arc(-55, 0, 120 + ph * 260, -0.9, 0.9, false); c.stroke(); c.beginPath(); c.arc(-55, 0, 120 + ph * 260, Math.PI - 0.9, Math.PI + 0.9, false); c.stroke(); }
+  M.floatNotes(c, t, -260, -330, 300, 300, 8, a, 91, 34);
+  c.restore(); c.globalAlpha = 1;
+}
+const LC = [M.C.B, M.C.B, M.C.B, M.C.B, M.C.A]; // one gel per language, as in S01
+const LANG = [["ತೆಲುಗು", "తెలుగు"], ["हिन्दी"], ["தமிழ்"], ["മലയാളം"], ["ಕನ್ನಡ"]].map((x) => x[x.length - 1]);
+function panIndia(t, a) { // five language versions released on one day
+  if (a <= 0) return;
+  c.globalAlpha = a; c.fillStyle = "rgba(7,7,8,0.94)"; c.fillRect(0, 0, PW, PH);
+  const X = 380, W = 1180, lh = 100, y0 = 90, rel = X + W * 0.42;
+  for (let k = 0; k < 5; k++) {
+    const y = y0 + k * lh, sa = out(lin(t, 8.0 + k * 0.25, 8.5 + k * 0.25)), kan = k === 4;
+    c.globalAlpha = a * sa; rr(c, X, y + 14, W, lh - 28, 10); c.fillStyle = M.hexA(LC[k], 0.08); c.fill();
+    // the same clip shape in every lane, starting on the same day
+    rr(c, rel, y + 26, W * 0.5, lh - 52, 7); c.fillStyle = LC[k]; c.fill(); c.fillStyle = "rgba(11,11,12,0.35)"; for (let q = 0; q < 40; q++) { const hh = 4 + 14 * Math.abs(Math.sin(q * 0.9 + k)); c.fillRect(rel + 12 + q * (W * 0.5 - 24) / 40, y + lh / 2 - hh, 4, hh * 2); }
+    c.textAlign = "right"; c.font = `700 34px ${IND}`; c.fillStyle = LC[k]; c.fillText(LANG[k], X - 30, y + lh / 2 + 12); c.textAlign = "left";
+  }
+  const ra = out(lin(t, 10.0, 10.5));
+  if (ra > 0) { c.globalAlpha = a * ra; c.fillStyle = "#ffffff"; c.fillRect(rel - 1, y0, 3, lh * 5); label(c, "ONE RELEASE DAY · THE WHOLE COUNTRY", rel, y0 - 18, 16, "#ece6da", 4, 700); }
+  c.globalAlpha = 1;
+}
+function axes(t, a) { // a remake across time vs across languages
+  if (a <= 0) return;
+  c.globalAlpha = a; c.fillStyle = "rgba(7,7,8,0.96)"; c.fillRect(0, 0, PW, PH);
+  const ox = 560, oy = 560;
+  const ha = io(lin(t, 12.6, 13.6)), va = io(lin(t, 14.0, 15.0));
+  M.lights(c, t, PW, PH, a * 0.6, 93, [M.C.vio, M.C.mag]);
+  c.strokeStyle = M.C.vio; c.lineWidth = 4;
+  c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox + 820 * ha, oy); c.stroke();
+  if (ha > 0.98) { c.fillStyle = M.C.vio; c.beginPath(); c.moveTo(ox + 830, oy); c.lineTo(ox + 810, oy - 10); c.lineTo(ox + 810, oy + 10); c.fill(); }
+  label(c, "ACROSS TIME", ox + 410, oy + 50, 20, M.C.vio, 6, 700);
+  c.globalAlpha = a * ha; label(c, "1995  →  2017", ox + 410, oy - 26, 26, "#ece6da", 4, 800); c.globalAlpha = a;
+  c.strokeStyle = M.spectrum(c, 0, oy, 0, oy - 470, [M.C.B, M.C.A]); c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox, oy - 460 * va); c.stroke();
+  if (va > 0.98) { c.fillStyle = "#ffc857"; c.beginPath(); c.moveTo(ox, oy - 470); c.lineTo(ox - 10, oy - 450); c.lineTo(ox + 10, oy - 450); c.fill(); }
+  c.globalAlpha = a * va; c.save(); c.translate(ox - 40, oy - 230); c.rotate(-Math.PI / 2); label(c, "ACROSS LANGUAGES", 0, 0, 20, "#ece6da", 6, 700); c.restore();
+  LANG.forEach((s, k) => { const la = out(lin(t, 14.4 + k * 0.15, 14.8 + k * 0.15)); c.globalAlpha = a * la; c.font = `700 30px ${IND}`; c.fillStyle = LC[k]; c.fillText(s, ox + 30, oy - 60 - k * 84); });
+  c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = "#0b0b0c"; c.fillRect(0, 0, PW, PH);
+  const p1 = out(lin(t, 0, 0.8)) * (1 - io(lin(t, 7.6, 8.2)));
+  const f = $("foot");
+  if (VARIANT === "A") { dusk(t, p1); radio(PW - 430, PH - 210, 0.85, t, p1 * out(lin(t, 1.6, 2.2))); }
+  else {
+    c.fillStyle = "#0b0b0c"; c.fillRect(0, 0, PW, PH);
+    // footage box (left) with a thin frame and corner ticks
+    if (f) { f.style.opacity = p1.toFixed(3); }
+    c.globalAlpha = p1; c.strokeStyle = "#3a3936"; c.lineWidth = 1; c.strokeRect(70.5, 54.5, 1100, 619); c.globalAlpha = 1;
+    radio(1450, 400, 0.95, t, p1 * out(lin(t, 1.6, 2.2)));
+  }
+  // "Kannada" lights on the radio's dial area
+  const ka = out(lin(t, 2.0, 2.6)) * p1;
+  if (ka > 0) { const x = VARIANT === "A" ? PW - 430 : 1450, y = VARIANT === "A" ? PH - 410 : 170; c.globalAlpha = ka; rr(c, x - 110, y - 40, 220, 60, 30); c.fillStyle = "rgba(11,11,12,0.78)"; c.fill(); c.strokeStyle = "rgba(255,200,87,0.6)"; c.lineWidth = 1.5; c.stroke();
+    c.font = `700 30px ${IND}`; c.fillStyle = "#ffc857"; c.textAlign = "center"; c.fillText("ಕನ್ನಡ", x, y + 2); c.textAlign = "left"; c.globalAlpha = 1; }
+  panIndia(t, out(lin(t, 7.8, 8.4)) * (1 - io(lin(t, 12.0, 12.6))));
+  axes(t, out(lin(t, 12.2, 12.8)));
+  C2.tags(t, [["tg1", 0.6, 7.6], ["tg2", 8.2, 12.2], ["tg3", 12.6, 17.5]]);
+  C1.clock(t, { yr: mix(2021, 2022, io(lin(t, 6, 12))), phA: out(lin(t, 0.3, 0.8)), down: t > 12 ? [2022] : [2021], glow: 0.4, panel: out(lin(t, 0, 0.5)) });
+}
+boot(17, renderAt);
+</script>
+</body>
+</html>

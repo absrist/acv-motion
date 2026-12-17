@@ -33,7 +33,7 @@ const c = $("ill").getContext("2d"), S = 2; // drawn at 2x for crispness
 const A = { x: 70, y: 100 }, B = { x: 530, y: 100 };
 function arcPt(u, up) { const x = mix(A.x, B.x, u), y = A.y - (up ? 1 : -1) * Math.sin(Math.PI * u) * 62; return { x, y }; }
 function note(x, y, s, a) {
-  c.save(); c.translate(x * S, y * S); c.scale(s * S, s * S); c.globalAlpha = a; c.fillStyle = "#ffd900";
+  c.save(); c.translate(x * S, y * S); c.scale(s * S, s * S); c.globalAlpha = a; c.fillStyle = "#ffc857";
   c.beginPath(); c.ellipse(-3, 6, 6.2, 4.6, -0.45, 0, Math.PI * 2); c.fill();
   c.fillRect(2, -14, 2.2, 20); c.beginPath(); c.moveTo(4.2, -14); c.quadraticCurveTo(13, -9, 10, 0); c.quadraticCurveTo(11, -7, 4.2, -8); c.fill();
   c.restore();
@@ -47,7 +47,7 @@ function renderAt(t) {
   // the two places
   for (const [p, d] of [[A, 0], [B, 0.1]]) {
     const pu = Math.max(0, Math.sin((t - 1 - d) * 2.2)) * 0.25;
-    C1.dot(c, "rgba(255,217,0,0.5)", p.x * S, p.y * S, (16 + pu * 20) * S, ia * 0.6);
+    C1.dot(c, "rgba(255,202,87,0.5)", p.x * S, p.y * S, (16 + pu * 20) * S, ia * 0.6);
     c.globalAlpha = ia; c.fillStyle = "#ece6da"; c.beginPath(); c.arc(p.x * S, p.y * S, 5.5 * S, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
   }
   // the dotted paths: out (1.2 - 3.0 s), back (3.0 - 4.7 s)
@@ -56,7 +56,7 @@ function renderAt(t) {
     const from = up ? 0 : 1, dir = up ? 1 : -1;
     c.fillStyle = "rgba(236,230,218,0.55)";
     for (let k = 0; k <= 60; k++) { const v = k / 60; if (v > u) break; const p = arcPt(from + dir * v, up); c.beginPath(); c.arc(p.x * S, p.y * S, 1.7 * S, 0, Math.PI * 2); c.fill(); }
-    if (u < 1) { const p = arcPt(from + dir * u, up); C1.dot(c, "rgba(255,217,0,0.6)", p.x * S, p.y * S, 22 * S, 0.7); note(p.x, p.y - 4, 1.15, 1); }
+    if (u < 1) { const p = arcPt(from + dir * u, up); C1.dot(c, "rgba(255,202,87,0.6)", p.x * S, p.y * S, 22 * S, 0.7); note(p.x, p.y - 4, 1.15, 1); }
   }
   // the keyboard builds under it: the clock of the film
   C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });

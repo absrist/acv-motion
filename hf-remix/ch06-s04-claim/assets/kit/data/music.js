@@ -1,6 +1,6 @@
 /* Music drawings + colour for the remix film (PC, 2026-12-17, after the user's note: "we need some colors too.
    A little bit wild visuals for some ... Use the musical references, musical notes, instruments").
-   Canvas only, drawn from time alone. Yellow (#ffd900) stays the "now" colour of the keyboard; the rest is stage colour.
+   Canvas only, drawn from time alone. Yellow (#ffc857) stays the "now" colour of the keyboard; the rest is stage colour.
    Load after kit.js: <script src="assets/kit/data/music.js"></script>  ->  window.M */
 window.M = (() => {
   const TAU = Math.PI * 2;
@@ -8,7 +8,7 @@ window.M = (() => {
   // TWO colours only (user, 2026-12-17: "Dont add too many colors. Just two. Which match each other."):
   // the film's yellow (A) and a violet that sits opposite it (B). Every old gel name maps onto one of the two,
   // so shots written with mag/cya/org... still work. Change A/B here and every shot follows.
-  const A = "#ffd900", B = "#8f6bff";
+  const A = "#ffc857", B = "#2d5b7c"; // user, 2026-12-17: "cinematic on black"
   const C = { A, B, yel: A, org: A, lime: A, mag: B, cya: B, vio: B, cor: B, blu: B };
   const PAL = [B, A, B, A, B, A, B, A];   // alternate the two
   const SPEC = [B, B, B, B, A, A, A, A];  // violet low, yellow high (meters, gradients)
@@ -123,7 +123,7 @@ window.M = (() => {
   }
   function guitar(c, x, y, s, col, rot = -0.5) {
     c.save(); c.translate(x, y); c.rotate(rot);
-    c.fillStyle = "#3a2a1c"; c.fillRect(-s * 0.035, -s * 0.5, s * 0.07, s * 0.55); rr(c, -s * 0.06, -s * 0.62, s * 0.12, s * 0.14, s * 0.02); c.fill();
+    c.fillStyle = "#3a301c"; c.fillRect(-s * 0.035, -s * 0.5, s * 0.07, s * 0.55); rr(c, -s * 0.06, -s * 0.62, s * 0.12, s * 0.14, s * 0.02); c.fill();
     c.fillStyle = col; c.beginPath(); c.arc(0, s * 0.12, s * 0.16, 0, TAU); c.arc(0, s * 0.32, s * 0.21, 0, TAU); c.fill();
     c.fillStyle = "#0b0b0c"; c.beginPath(); c.arc(0, s * 0.2, s * 0.065, 0, TAU); c.fill();
     c.fillStyle = "#2a1d12"; c.fillRect(-s * 0.08, s * 0.37, s * 0.16, s * 0.03);
@@ -132,10 +132,10 @@ window.M = (() => {
   }
   function tabla(c, x, y, s, col) { // dayan (right, tall) + bayan (left, round)
     c.save(); c.translate(x, y);
-    c.fillStyle = "#6b4a2e"; c.beginPath(); c.ellipse(-s * 0.28, s * 0.12, s * 0.3, s * 0.3, 0, 0, TAU); c.fill(); // bayan body (metal-ish)
+    c.fillStyle = "#6b582e"; c.beginPath(); c.ellipse(-s * 0.28, s * 0.12, s * 0.3, s * 0.3, 0, 0, TAU); c.fill(); // bayan body (metal-ish)
     c.fillStyle = col; c.beginPath(); c.ellipse(-s * 0.28, -s * 0.12, s * 0.27, s * 0.08, 0, 0, TAU); c.fill();
     c.fillStyle = "#111"; c.beginPath(); c.ellipse(-s * 0.32, -s * 0.12, s * 0.08, s * 0.026, 0, 0, TAU); c.fill();
-    c.fillStyle = "#8a5a32"; c.beginPath(); c.moveTo(s * 0.12, -s * 0.2); c.lineTo(s * 0.48, -s * 0.2); c.lineTo(s * 0.44, s * 0.42); c.lineTo(s * 0.16, s * 0.42); c.closePath(); c.fill();
+    c.fillStyle = "#8a6e32"; c.beginPath(); c.moveTo(s * 0.12, -s * 0.2); c.lineTo(s * 0.48, -s * 0.2); c.lineTo(s * 0.44, s * 0.42); c.lineTo(s * 0.16, s * 0.42); c.closePath(); c.fill();
     c.strokeStyle = "rgba(0,0,0,0.35)"; c.lineWidth = 2; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(s * (0.14 + k * 0.064), -s * 0.2); c.lineTo(s * (0.17 + k * 0.054), s * 0.42); c.stroke(); }
     c.fillStyle = col; c.beginPath(); c.ellipse(s * 0.3, -s * 0.2, s * 0.18, s * 0.055, 0, 0, TAU); c.fill();
     c.fillStyle = "#111"; c.beginPath(); c.ellipse(s * 0.3, -s * 0.2, s * 0.06, s * 0.02, 0, 0, TAU); c.fill();

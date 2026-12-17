@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S06B - The names</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #kbd, #fx { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .lab { position: absolute; left: 0; top: 0; height: 78px; padding: 0 34px; border-radius: 11px; box-sizing: border-box;
+         font: 700 44px/78px "Poppins"; letter-spacing: 0.07em; white-space: nowrap; transform-origin: 0 0; opacity: 0;
+         box-shadow: 0 8px 22px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.16), inset 0 -3px 0 rgba(0,0,0,0.28); }
+  .lab::before { content: ""; position: absolute; inset: 0; border-radius: 11px; pointer-events: none;
+         background: repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,0,0,0.12)); }
+  .lab.love  { background: #ffc857; color: #2a2205; text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 -1px 0 rgba(0,0,0,0.25); }
+  .lab.black { background: #1d1c1a; color: #ece6da; text-shadow: 0 1px 0 rgba(255,255,255,0.18), 0 -1px 0 rgba(0,0,0,0.6); }
+  .lab.blackY{ background: #1d1c1a; color: #ffc857; text-shadow: 0 1px 0 rgba(255,255,255,0.15), 0 -1px 0 rgba(0,0,0,0.6); }
+  .lab.paper { background: #efe5d3; color: #2a2621; text-shadow: 0 1px 0 rgba(255,255,255,0.7), 0 -1px 0 rgba(0,0,0,0.18); }
+  #maker { position: absolute; left: 150px; top: 290px; width: 272px; height: 190px; opacity: 0; }
+  #maker .body { position: absolute; inset: 0; border-radius: 26px; background: linear-gradient(180deg, #2a2825, #121110); box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.08); }
+  #maker .lcd { position: absolute; left: 26px; top: 22px; width: 210px; height: 40px; border-radius: 7px; background: #0b0a05; box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+                font: 500 17px/40px "Poppins"; letter-spacing: 0.1em; color: #ffc857; text-shadow: 0 0 8px rgba(255,200,87,0.6); padding: 0 12px; box-sizing: border-box; overflow: hidden; white-space: nowrap; text-align: right; }
+  #maker .slot { position: absolute; right: -4px; top: 46px; width: 10px; height: 98px; border-radius: 3px; background: #050505; box-shadow: inset 0 0 6px #000; }
+  #mkeys { position: absolute; left: 22px; top: 82px; width: 218px; height: 86px; }
+  .bin { position: absolute; top: 836px; transform: translateX(-50%); font: 600 15px "Poppins"; letter-spacing: 0.24em; color: #8d8a83; opacity: 0; white-space: nowrap; }
+  .bin::before { content: ""; display: block; width: 100%; height: 1px; background: #2a2a2c; margin-bottom: 8px; }
+  #cnt { position: absolute; left: 0; width: 1920px; top: 150px; text-align: center; font: 200 150px/1 "Poppins"; color: #ece6da; opacity: 0; letter-spacing: -0.02em; }
+  #cntl { position: absolute; left: 0; width: 1920px; top: 320px; text-align: center; font: 500 22px "Poppins"; letter-spacing: 0.24em; color: #8d8a83; opacity: 0; }
+  #one8 { position: absolute; left: 0; width: 1920px; top: 640px; text-align: center; opacity: 0; color: #ece6da; font: 500 26px "Poppins"; letter-spacing: 0.16em; }
+  #one8 b { font: 800 66px "Poppins"; color: #ffc857; letter-spacing: -0.01em; margin-right: 18px; vertical-align: -6px; }
+  #ucur { position: absolute; width: 7px; height: 70px; background: #ffc857; box-shadow: 0 0 14px rgba(255,200,87,0.7); opacity: 0; }
+  #seq { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #tcount { position: absolute; font: 800 64px "Poppins"; color: #ffc857; opacity: 0; transform: translateX(-50%); }
+  #tcount span { display: block; font: 500 16px "Poppins"; letter-spacing: 0.24em; color: #8d8a83; text-align: center; }
+  #views { position: absolute; right: 360px; top: 214px; text-align: right; opacity: 0; }
+  #views .n { font: 200 92px/1 "Poppins"; color: #ece6da; letter-spacing: -0.02em; }
+  #views .l { font: 500 18px "Poppins"; letter-spacing: 0.24em; color: #8d8a83; margin-top: 10px; }
+  #yearcap { position: absolute; left: 0; width: 1920px; top: 250px; text-align: center; font: 500 22px "Poppins"; letter-spacing: 0.24em; color: #8d8a83; opacity: 0; }
+  #yearcap b { color: #ffc857; font-weight: 800; }
+  #stamp { position: absolute; left: 0; top: 0; padding: 6px 16px; border: 4px solid rgba(42,38,33,0.85); border-radius: 8px; color: rgba(42,38,33,0.85);
+           font: 800 26px "Poppins"; letter-spacing: 0.12em; white-space: nowrap; opacity: 0; transform-origin: 50% 50%;
+           -webkit-mask: repeating-radial-gradient(circle at 30% 40%, #000 0 3px, rgba(0,0,0,0.75) 3px 4px); }
+  #search { position: absolute; left: 510px; top: 452px; width: 900px; height: 80px; border-radius: 40px; background: #161616; border: 1px solid #2e2e30; opacity: 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6); font: 400 32px/80px "Poppins"; color: #ece6da; box-sizing: border-box; padding-left: 82px; white-space: nowrap; }
+  #search svg { position: absolute; left: 30px; top: 25px; }
+  #q { display: inline; } #qc { display: inline-block; width: 3px; height: 38px; background: #ffc857; vertical-align: -7px; margin-left: 3px; }
+  #sugs { position: absolute; left: 510px; top: 548px; width: 900px; opacity: 0; }
+  .sug { height: 54px; font: 400 25px/54px "Poppins"; color: #8d8a83; padding-left: 82px; position: relative; }
+  .sug::before { content: ""; position: absolute; left: 36px; top: 20px; width: 12px; height: 12px; border: 2px solid #4a4845; border-radius: 50%; }
+  #clock { position: absolute; left: 0; width: 1920px; top: 372px; text-align: center; font: 200 46px "Poppins"; color: #8d8a83; letter-spacing: 0.08em; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="55" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="55" data-track-index="1"><span><span class="dot">●</span>SESSION · THE NAMES</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="55" data-track-index="2">
+    <canvas id="fx" width="1920" height="1080"></canvas>
+    <div id="bins"></div>
+    <div id="cnt">0</div><div id="cntl">MASHUP TITLES · SIX OF THE BIGGEST CHANNELS</div>
+    <div id="one8"><b>1 IN 8</b>IS A LOVE MASHUP</div>
+    <div id="maker"><div class="body"></div><div class="lcd" id="lcd"></div><svg id="mkeys" viewBox="0 0 218 86"></svg><div class="slot"></div></div>
+    <div id="labs"></div>
+    <div class="lab blackY" id="seq"></div>
+    <div id="ucur"></div>
+    <div id="stamp">BEST BEFORE 31·12·2023</div>
+    <div id="yearcap"><b>1 IN 3</b> TITLES COMES WITH A YEAR</div>
+    <div id="tcount">45<span>TITLES</span></div>
+    <div id="views"><div class="n" id="vn">0</div><div class="l">VIEWS · THE BIGGEST ONE</div></div>
+    <div id="clock">2:00 AM</div>
+    <div id="search"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="12" cy="12" r="9" fill="none" stroke="#8d8a83" stroke-width="3"/><line x1="19" y1="19" x2="27" y2="27" stroke="#8d8a83" stroke-width="3" stroke-linecap="round"/></svg><span id="q"></span><span id="qc"></span></div>
+    <div id="sugs"></div>
+    <svg id="kbd" viewBox="0 0 1920 1080"></svg>
+    <canvas id="marks" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px"></canvas>
+  </div>
+  <div id="vig" class="clip" data-start="0" data-duration="55" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="55" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+const { lin, io, out, mix, $, grain, boot } = K;
+const DUR = 55, FPS = 24, TAU = Math.PI * 2;
+const cl = (v) => Math.max(0, Math.min(1, v));
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+/* VO (script v5, CH05_S06B), timed to a natural read; retime to the recording.
+   0.4 Mashups became a whole world of their own. 2.0 And every world needs names. 3.8 I went through more than nine hundred mashup titles, 6.0 from six of the biggest mashup channels.
+   8.4 One in eight is a Love Mashup. 10.4 But never just love. 11.2-16.6 Soulful ... Unforgettable love. 17.2 And my favourite: 18.6 Undefined Love.
+   20.4 Love has a weather report. 21.4 Monsoon Love. Winter Love. 23.0 It has a clock. 23.8 two in the morning / perfect evening / long drive.
+   26.2 It has sequels. Part two. Part three. Two point oh. Extended. Full version. 30.2 And one actor has a genre all to himself. 31.6 Emraan Hashmi.
+   32.6 Forty-five of those nine hundred titles carry his name. 34.6 The biggest one has more than two hundred million views.
+   36.8 About one in three titles comes with a year on it, 38.4 like a carton of milk. 39.6 Love Mashup 2023 is not Love Mashup 2024.
+   42.2 And before anyone laughs too hard: 43.6 I've uploaded a Love Mashup. More than once. 45.2 I called one Good Vibes. 46.2 Then I made another one, and called it Chill Vibes.
+   48.4 It's funny, until you remember 50.0 these are names written for a search bar. 51.8 Somebody, at two in the morning, typing exactly how they feel. */
+
+/* ---------- keyboard + bins (one octave each) ---------- */
+const NK = 33, KX = 96, KW = 1728, KY = 880, KH = 140, kw = KW / NK;
+$("kbd").innerHTML = K.piano({ id: "pk", x: KX, y: KY, w: KW, h: KH, n: NK });
+const BINS = [["LOVE", 0, 7], ["WEATHER", 7, 14], ["CLOCK", 14, 21], ["SEQUELS", 21, 28], ["ONE MAN", 28, 33]].map(([n, a, b]) => ({ n, a, b, x: KX + ((a + b) / 2) * kw, idx: 0 }));
+const BIN = Object.fromEntries(BINS.map((b) => [b.n, b]));
+$("bins").innerHTML = BINS.map((b, i) => `<div class="bin" id="bin${i}" style="left:${b.x}px;width:${(b.b - b.a) * kw - 40}px;text-align:center">${b.n}</div>`).join("");
+// the label maker's own little keyboard
+{ let h = ""; for (let i = 0; i < 14; i++) h += `<rect id="mk${i}" x="${i * 15.5 + 1}" y="4" width="14" height="78" rx="2.5" fill="#d8d0c0"/>`; for (let i = 0; i < 13; i++) if (i % 7 !== 2 && i % 7 !== 6) h += `<rect x="${i * 15.5 + 10}" y="4" width="10" height="46" rx="2" fill="#141312"/>`; $("mkeys").innerHTML = h; }
+
+/* ---------- the labels ---------- */
+const M = 422, LY = 341, LH = 78;
+const L = [];
+function lab(text, kind, tP, o = {}) { const l = { text, kind, tP, cps: o.cps || 30, center: !!o.center, cs: o.cs || 1, tF: o.tF, bin: o.bin, bs: o.bs || 0.42, custom: o.custom, drop: o.drop ?? 48.3 }; if (l.bin && l.tF === undefined) l.tF = tP + text.length / l.cps + 0.15; L.push(l); return l; }
+[["SOULFUL", 11.0], ["ENDLESS", 11.9], ["UNCONDITIONAL", 12.8], ["PEACEFUL", 13.9], ["MAGICAL", 14.8], ["UNFORGETTABLE", 15.7]].forEach(([w, t]) => lab(`${w} LOVE MASHUP`, "love", t, { cps: 40, bin: "LOVE" }));
+const UND = lab("UNDEFINED LOVE MASHUP", "love", 17.3, { cps: 17, center: true, cs: 1.25, tF: 20.2, bin: "LOVE" });
+const MON = lab("MONSOON LOVE MASHUP", "black", 20.5, { cps: 34, center: true, tF: 21.6, bin: "WEATHER" });
+const WIN = lab("WINTER LOVE MASHUP", "black", 21.7, { cps: 34, center: true, tF: 22.9, bin: "WEATHER" });
+lab("2:00 AM MASHUP", "blackY", 23.1, { cps: 30, center: true, tF: 24.0, bin: "CLOCK" });
+lab("PERFECT EVENING MASHUP", "blackY", 24.0, { cps: 40, center: true, tF: 24.9, bin: "CLOCK" });
+lab("LONG DRIVE MASHUP", "blackY", 24.9, { cps: 36, center: true, tF: 25.9, bin: "CLOCK" });
+const EMR = lab("EMRAAN HASHMI MASHUP", "blackY", 30.3, { cps: 24, center: true, cs: 1.1, tF: 32.1, bin: "ONE MAN", bs: 0.34 });
+const Y23 = lab("LOVE MASHUP 2023", "paper", 36.7, { cps: 26, center: true, cs: 1.15 });
+const Y24 = lab("LOVE MASHUP 2024", "paper", 39.5, { cps: 30, center: true, cs: 1.15, tF: 41.6, bin: "LOVE" });
+const MINE = [lab("LOVE MASHUP", "paper", 43.4, { cps: 26, tF: 44.3, bin: "LOVE" }), lab("LOVE MASHUP", "paper", 44.4, { cps: 26, tF: 45.3, bin: "LOVE" })];
+L.forEach((l) => { if (l.bin && l.bin !== "ONE MAN") l.idx = BIN[l.bin].idx++; else if (l.bin) l.idx = 0; });
+// forty-four more Emraan Hashmi labels pop out of his octave
+const POPS = []; { const R = rng(9); for (let i = 0; i < 44; i++) POPS.push({ tP: 32.4 + Math.pow(i / 44, 0.8) * 2.0, k: 28 + Math.floor(R() * 5), j: (R() - 0.5) * 10 }); }
+$("labs").innerHTML = L.map((l, i) => `<div class="lab ${l.kind}" id="l${i}">${l.text}</div>`).join("") + POPS.map((p, i) => `<div class="lab blackY" id="p${i}">EMRAAN HASHMI MASHUP</div>`).join("");
+
+/* the sequel that never ends */
+const SEQ_BASE = "ROAD TRIP MASHUP", SEQ_ADD = [[26.9, " PART 2"], [27.5, " PART 3"], [28.1, " 2.0"], [28.6, " (EXTENDED)"], [29.1, " (FULL VERSION)"]];
+const SEQ_T0 = 26.2, SEQ_F = 29.9;
+function seqText(t) { let s = SEQ_BASE.slice(0, Math.max(0, Math.floor((t - SEQ_T0) * 30))); if (t - SEQ_T0 > SEQ_BASE.length / 30) for (const [ta, a] of SEQ_ADD) if (t >= ta) s += a.slice(0, Math.floor((t - ta) * 30)); return s; }
+
+/* key presses: every printed letter, every label landing, every typed letter */
+const EV = [];
+function charKey(ch, i) { return (ch.charCodeAt(0) * 7 + i * 3) % NK; }
+L.forEach((l) => { for (let i = 0; i < l.text.length; i++) if (l.text[i] !== " ") EV.push({ t: l.tP + i / l.cps, k: charKey(l.text[i], i), d: 0.07 }); if (l.bin) { const b = BIN[l.bin]; EV.push({ t: l.tF + 0.6, k: Math.floor((b.a + b.b) / 2), d: 0.16, lit: 0.5 }); } });
+for (let i = 0; i < SEQ_BASE.length; i++) EV.push({ t: SEQ_T0 + i / 30, k: charKey(SEQ_BASE[i], i), d: 0.07 });
+for (const [ta, a] of SEQ_ADD) for (let i = 0; i < a.length; i++) if (a[i] !== " ") EV.push({ t: ta + i / 30, k: charKey(a[i], i + 5), d: 0.07 });
+POPS.forEach((p) => EV.push({ t: p.tP, k: p.k, d: 0.09, lit: 0.6 }));
+const QUERY = "love mashup for when you can't sleep", Q_T0 = 50.4, Q_CPS = 15;
+for (let i = 0; i < QUERY.length; i++) if (QUERY[i] !== " ") EV.push({ t: Q_T0 + i / Q_CPS, k: charKey(QUERY[i], i), d: 0.08 });
+const SUGS = ["2:00 am mashup", "broken but beautiful mashup", "night drive mashup", "sad love mashup 2026"];
+$("sugs").innerHTML = SUGS.map((s, i) => `<div class="sug" id="s${i}">${s}</div>`).join("");
+
+/* the waterfall of real titles, and the 921 bricks */
+const TITLES = ["EMRAAN HASHMI MASHUP 2023", "NON-STOP ROAD TRIP JUKEBOX", "WITHOUT YOU MASHUP", "MONSOON LOVE MASHUP 2023", "SOULFUL ROMANTIC MASHUP", "ARIJIT SINGH MASHUP 2024", "YEH DOORIYAN MASHUP", "TUM SE HI MASHUP", "NIGHT DRIVE MASHUP", "THE BREAKUP MASHUP", "2:00 AM MASHUP", "LOVE HURTS MASHUP 2023", "PEACEFUL LOVE MASHUP", "TRUE LOVE MASHUP 2025", "FALLING FOR YOU MASHUP", "ROMANTIC VIBE MASHUP", "WEDDING ENTRY MASHUP 2023", "PERFECT EVENING MASHUP", "MAGICAL LOVE MASHUP 2025", "SHADES OF LOVE MASHUP", "UNCONDITIONAL LOVE MASHUP", "BROKEN BUT BEAUTIFUL MASHUP 2", "ENDLESS LOVE MASHUP", "UNFORGETTABLE LOVE MASHUP", "ROMANTIC LONG DRIVE JUKEBOX 2", "UNDEFINED LOVE MASHUP 2022", "FEEL THE LOVE MASHUP", "NEVER SAY GOODBYE MASHUP", "BROKEN SOUL MASHUP", "WAITING FOR YOU MASHUP", "WINTER LOVE MASHUP", "MIDNIGHT MASHUP", "HUSN 2.0 MASHUP (EXTENDED)", "RADHA KRISHNA LOVE MASHUP", "BEST OF 2024 LOVE MASHUP", "9XM WALI SUBAH MASHUP", "VALENTINE MASHUP 2025", "MOMENTS OF LOVE MASHUP 2025", "VIBES OF LOVE MASHUP 2025", "NAVRATRI MASHUP 2025", "MEMORIES OF KK MASHUP", "FEELINGS MASHUP", "BROKEN PROMISES MASHUP", "FORGOTTEN SILENCE MASHUP", "EMOTIONAL FRIENDSHIP MASHUP", "SOULMATE MASHUP 2024", "TAPORI DANCE MASHUP", "LOST YOU MASHUP", "BEST OF BREAKUP MASHUP", "LONG ROAD TRIP LOVE MASHUP JUKEBOX", "SUFI LOVE MASHUP", "EMRAAN HASHMI MASHUP PART 3", "ROAD TRIP MASHUP 2", "TUM HO TOH MASHUP", "SAWARE MASHUP", "RANJHAN MASHUP", "LOVE MASHUP 2024", "ISHQ HAI MASHUP", "KAHANI SUNO 2.0 MASHUP", "SAD MASHUP 2025"];
+const WF = []; { const R = rng(4); for (let i = 0; i < 140; i++) WF.push({ t: 3.6 + Math.pow(i / 140, 0.7) * 4.6, x: KX + R() * KW, tx: R() * 1920, s: TITLES[Math.floor(R() * TITLES.length)], sz: 13 + R() * 9, sp: 0.8 + R() * 0.6, k: Math.floor(R() * NK) }); }
+WF.forEach((w) => EV.push({ t: w.t, k: w.k, d: 0.08 }));
+const GC = 41, GR = 23, GW = 26, GH = 9, GX = 960 - (GC * (GW + 5)) / 2, GY = 254;
+const LOVEIDX = new Set(); { const R = rng(21); while (LOVEIDX.size < 121) LOVEIDX.add(Math.floor(R() * 921)); }
+const fx = $("fx").getContext("2d"), mk = $("marks").getContext("2d");
+
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+const W = {}; // measured label widths
+function lw(el, id) { if (!W[id] && document.fonts.status === "loaded" && el.offsetWidth) W[id] = el.offsetWidth; return W[id] || el.offsetWidth || 600; }
+function place(el, x, y, s, o, clipL = 0, rot = 0) {
+  el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot}deg) scale(${s.toFixed(4)})`; el.style.opacity = o.toFixed(3);
+  el.style.clipPath = clipL > 0 ? `inset(0 0 0 ${clipL.toFixed(1)}px)` : "none";
+}
+function labPos(l, t, w) { // where a label is at time t (x, y = top-left; s = scale)
+  const pd = l.text.length / l.cps, tE = l.tP + pd, S = l.cs;
+  const A = { x: M, y: LY, s: 1 }, B = l.center ? { x: 960 - (w * S) / 2, y: 470 - (LH * S) / 2, s: S } : A;
+  if (t < tE) { const p = cl((t - l.tP) / pd); return { x: M - w * (1 - p), y: LY, s: 1, clip: Math.max(0, M - (M - w * (1 - p))) }; }
+  let P = l.center ? lerp(A, B, io(cl((t - tE) / 0.4))) : A;
+  if (l.tF !== undefined && t >= l.tF) {
+    const b = BIN[l.bin], C = l.bin === "ONE MAN" ? { x: b.x - (w * l.bs) / 2, y: 812 - (LH * l.bs) / 2, s: l.bs } : { x: b.x - (w * l.bs) / 2, y: 812 - l.idx * 30 - (LH * l.bs) / 2, s: l.bs };
+    const u = io(cl((t - l.tF) / 0.6)); P = lerp(P, C, u); P.y -= Math.sin(Math.PI * u) * 70;
+  }
+  return { ...P, clip: 0 };
+}
+const lerp = (a, b, u) => ({ x: mix(a.x, b.x, u), y: mix(a.y, b.y, u), s: mix(a.s, b.s, u) });
+
+function renderAt(t) {
+  grain(Math.round(t * FPS));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const fall = io(cl((t - 48.3) / 1.0)); // everything drops back into the keys
+  BINS.forEach((b, i) => ($("bin" + i).style.opacity = out(lin(t, 2.0 + i * 0.15, 2.6 + i * 0.15)) * (1 - fall) * (t > 17.8 && t < 20.2 ? 0.35 : 1)));
+  // label maker
+  const mkO = out(lin(t, 10.2, 10.8)) * (1 - lin(t, 25.9, 26.3)) + out(lin(t, 29.6, 30.1)) * (1 - lin(t, 30.9, 31.4)) + out(lin(t, 36.3, 36.8)) * (1 - lin(t, 45.4, 46.0));
+  $("maker").style.opacity = mkO; $("maker").style.transform = `translateY(${(1 - out(lin(t, 10.2, 10.8))) * 30}px)`;
+  let lcd = "";
+  // counter + waterfall + bricks (canvas)
+  fx.clearRect(0, 0, 1920, 1080);
+  const cO = out(lin(t, 3.8, 4.3)) * (1 - lin(t, 8.0, 8.5));
+  $("cnt").style.opacity = cO; $("cntl").style.opacity = cO;
+  $("cnt").textContent = Math.round(921 * io(cl((t - 3.8) / 4.0))).toLocaleString("en-US");
+  if (t > 3.5 && t < 9.5) {
+    fx.textAlign = "center";
+    for (const w of WF) { const u = (t - w.t) / (2.2 / w.sp); if (u < 0 || u > 1) continue;
+      const x = mix(w.x, w.tx, u * 0.3), y = mix(KY - 20, 420, u), a = Math.sin(Math.PI * u) * 0.42 * (1 - lin(t, 8.0, 8.6));
+      fx.font = `600 ${w.sz.toFixed(0)}px Poppins`; fx.fillStyle = `rgba(236,230,218,${a.toFixed(3)})`; fx.fillText(w.s, x, y); }
+  }
+  const gA = out(lin(t, 8.1, 8.6)) * (1 - lin(t, 10.3, 10.9));
+  if (gA > 0) {
+    const hl = out(lin(t, 9.0, 9.6));
+    for (let i = 0; i < 921; i++) { const c = i % GC, r = Math.floor(i / GC), x = GX + c * (GW + 5), y = GY + r * (GH + 5), d = lin(t, 8.1 + (c + r) * 0.006, 8.4 + (c + r) * 0.006);
+      if (d <= 0) continue; const love = LOVEIDX.has(i);
+      fx.fillStyle = love ? `rgba(255,200,87,${(gA * d * mix(0.22, 1, hl)).toFixed(3)})` : `rgba(236,230,218,${(gA * d * mix(0.22, 0.12, hl)).toFixed(3)})`; rr(fx, x, y, GW, GH, 2.5); }
+  }
+  $("one8").style.opacity = out(lin(t, 9.3, 9.8)) * (1 - lin(t, 10.3, 10.8));
+  // generic labels
+  L.forEach((l, i) => {
+    const el = $("l" + i); if (t < l.tP) { el.style.opacity = 0; return; }
+    const w = lw(el, "l" + i); let P = labPos(l, t, w), o = 1, rot = 0;
+    if (t > 17.8 && t < 20.3 && l !== UND && l.tF !== undefined && t > l.tF) o = 0.3;
+    if (l === Y23) { const up = io(cl((t - 39.3) / 0.5)); P.y += up * 110; if (t > 40.5) { const f = (t - 40.5); P.y += 260 * f * f + 40 * f; rot = -14 * cl(f * 1.5); o = 1 - cl((f - 0.6) / 0.5); } }
+    if (t > 48.3) { const f = cl((t - l.drop - (i % 5) * 0.05) / 0.9); P.y += 420 * f * f; o *= 1 - f; }
+    place(el, P.x, P.y, P.s, o, P.clip, rot);
+    if (t >= l.tP && t < l.tP + l.text.length / l.cps + 0.2) lcd = l.text.slice(0, Math.floor((t - l.tP) * l.cps));
+  });
+  $("lcd").textContent = lcd.slice(-12);
+  // undefined: a cursor waits where a definition should be
+  { const el = $("l" + L.indexOf(UND)), w = lw(el, "l" + L.indexOf(UND)), on = t > 18.9 && t < 20.1;
+    $("ucur").style.opacity = on && Math.floor((t - 18.9) * 2.2) % 2 === 0 ? 1 : 0; $("ucur").style.transform = `translate(${960 + (w * 1.25) / 2 + 16}px, ${470 - 35}px)`; }
+  // weather on the weather labels
+  for (const [l, snow] of [[MON, 0], [WIN, 1]]) { const tE = l.tP + l.text.length / l.cps, a = cl((t - tE) / 0.2) * (1 - cl((t - l.tF) / 0.2)); if (a <= 0) continue;
+    const w = lw($("l" + L.indexOf(l)), "l" + L.indexOf(l)), x0 = 960 - w / 2 - 20, x1 = 960 + w / 2 + 20, R = rng(snow ? 31 : 32);
+    for (let i = 0; i < (snow ? 70 : 90); i++) { const x = x0 + R() * (x1 - x0), sp = snow ? 50 + R() * 40 : 700 + R() * 300, y = 300 + ((R() * 260 + t * sp) % 260);
+      if (snow) { fx.fillStyle = `rgba(236,230,218,${0.8 * a})`; fx.beginPath(); fx.arc(x + Math.sin(t * 2 + i) * 6, y, 1.5 + R() * 2, 0, TAU); fx.fill(); }
+      else { fx.strokeStyle = `rgba(200,210,220,${0.45 * a})`; fx.lineWidth = 1.5; fx.beginPath(); fx.moveTo(x, y); fx.lineTo(x - 3, y + 16); fx.stroke(); } } }
+  // the sequel
+  { const el = $("seq"), txt = seqText(t); if (el.textContent !== txt) el.textContent = txt;
+    if (t < SEQ_T0 || !txt) el.style.opacity = 0; else {
+      const w = el.offsetWidth, S = Math.min(1.1, 1720 / w); let P = { x: 960 - (w * S) / 2, y: 470 - (LH * S) / 2, s: S };
+      if (t > SEQ_F) { const b = BIN.SEQUELS, ws = 330 / w, u = io(cl((t - SEQ_F) / 0.6)); P = lerp(P, { x: b.x - 165, y: 812 - (LH * ws) / 2, s: ws }, u); P.y -= Math.sin(Math.PI * u) * 70; }
+      let o = 1; if (t > 48.3) { const f = cl((t - 48.35) / 0.9); P.y += 420 * f * f; o = 1 - f; } else if (t > 17.8 && t < 20.3) o = 0.3;
+      place(el, P.x, P.y, P.s, o); } }
+  // the Emraan Hashmi tower
+  const b = BIN["ONE MAN"];
+  POPS.forEach((p, i) => { const el = $("p" + i), w = lw(el, "p" + i); if (t < p.tP) { el.style.opacity = 0; return; }
+    const u = out(cl((t - p.tP) / 0.35)), s = 0.34, tx = b.x - (w * s) / 2 + p.j, ty = 812 - (i + 1) * 13 - (LH * s) / 2;
+    let x = mix(KX + (p.k + 0.5) * kw - (w * s) / 2, tx, u), y = mix(KY - 10, ty, u) - Math.sin(Math.PI * u) * 40, o = cl((t - p.tP) / 0.1);
+    if (t > 48.3) { const f = cl((t - 48.3 - (44 - i) * 0.008) / 0.9); y += 420 * f * f; o *= 1 - f; }
+    place(el, x, y, s * mix(0.4, 1, u), o); });
+  $("tcount").style.opacity = out(lin(t, 32.6, 33.0)) * (1 - lin(t, 36.4, 36.8)); $("tcount").style.left = b.x + "px";
+  $("tcount").style.top = (812 - 13 * Math.min(44, POPS.filter((p) => t >= p.tP).length) - 130) + "px";
+  $("tcount").firstChild.textContent = String(1 + POPS.filter((p) => t >= p.tP + 0.3).length);
+  $("views").style.opacity = out(lin(t, 34.5, 35.0)) * (1 - lin(t, 36.4, 36.8));
+  $("vn").textContent = Math.round(207000000 * io(cl((t - 34.5) / 1.3))).toLocaleString("en-US");
+  // years like milk
+  $("yearcap").style.opacity = out(lin(t, 37.0, 37.5)) * (1 - lin(t, 41.4, 41.9));
+  { const el = $("l" + L.indexOf(Y23)), w = lw(el, "l" + L.indexOf(Y23)), P = labPos(Y23, t, w), s = $("stamp");
+    let up = -io(cl((t - 39.3) / 0.5)) * 110, fl = t > 40.5 ? 260 * (t - 40.5) ** 2 + 40 * (t - 40.5) : 0;
+    const sl = cl((t - 38.3) / 0.18), o = sl * (t > 40.5 ? 1 - cl((t - 41.1) / 0.5) : 1);
+    const sw = s.offsetWidth || 420; s.style.opacity = o; s.style.transform = `translate(${P.x + w * 1.15 * 0.5 - sw / 2}px, ${P.y - up + fl + LH * 1.15 + 16}px) rotate(${-4 - (t > 40.5 ? 14 * cl((t - 40.5) * 1.5) : 0)}deg) scale(${mix(1.8, 1, out(sl))})`; }
+  // my two labels leave faint ivory marks on the keys
+  mk.clearRect(0, 0, 1920, 1080);
+  const markA = out(lin(t, 44.9, 45.6)) * (1 - fall);
+  if (markA > 0) for (const k of [3, 5]) { const x = KX + k * kw + 4; mk.fillStyle = `rgba(239,229,211,${0.3 * markA})`; rr(mk, x, KY + KH - 46, kw - 8, 30, 4); }
+  // search bar, two in the morning
+  const sA = out(lin(t, 49.3, 49.9));
+  $("search").style.opacity = sA; $("search").style.transform = `translateY(${(1 - sA) * 24}px)`; $("clock").style.opacity = out(lin(t, 49.6, 50.2)) * 0.9;
+  $("q").textContent = QUERY.slice(0, Math.max(0, Math.floor((t - Q_T0) * Q_CPS)));
+  $("qc").style.opacity = Math.floor(t * 2.4) % 2 === 0 || (t > Q_T0 && t < Q_T0 + QUERY.length / Q_CPS) ? 1 : 0;
+  $("sugs").style.opacity = 1; SUGS.forEach((s, i) => { const e = $("s" + i), a = out(lin(t, 53.0 + i * 0.12, 53.4 + i * 0.12)); e.style.opacity = a; e.style.transform = `translateY(${(1 - a) * 10}px)`; });
+  // keys
+  K.pianoSet("pk", (i) => { let press = false, lit = 0;
+    for (const e of EV) if (e.k === i && t >= e.t && t < e.t + 1.2) { if (t < e.t + e.d) press = true; lit = Math.max(lit, (e.lit || 0.35) * Math.exp(-(t - e.t) * 4)); }
+    return { a: out(lin(t, 0.05 + i * 0.008, 0.45 + i * 0.008)), press, lit }; });
+  K.pianoGlow("pk", 960, 0);
+  // the label maker's keys follow its letters
+  for (let i = 0; i < 14; i++) $("mk" + i).setAttribute("fill", lcd && (lcd.length + i * 3) % 14 === 0 ? "#ffc857" : "#d8d0c0");
+}
+boot(DUR, renderAt);
+</script>
+</body>
+</html>

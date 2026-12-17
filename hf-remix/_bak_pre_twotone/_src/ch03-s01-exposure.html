@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH03 S01 - Mere exposure</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<script src="assets/kit/data/ch03terrain.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="25" data-track-index="1"><span><span class="dot">●</span>SESSION · WHY WE PRESS REPEAT</span><span>CH 03 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="25" data-track-index="2"></div>
+  <audio id="keys" class="clip" src="assets/audio/ch03-s01-exposure_keys.wav" data-start="0" data-duration="25" data-track-index="8" data-volume="1"></audio>
+  <div id="vig" class="clip" data-start="0" data-duration="25" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="25" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH03_S01; retime to the recording)
+   0.2 But labels can only sell what we buy.  2.6 And we buy it. / Every time.
+   5.0 In 1968, a psychologist called Robert Zajonc showed something simple.
+   9.4 The more often we see or hear something, the more we tend to like it.  13.4 It's called the mere-exposure effect.
+   15.8 Familiar feels safe. Familiar feels good.  18.6 A remake gets that feeling for free.
+   21.0 Before the beat even drops, your brain has already said yes. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rr, dot } = C1;
+C1.shot = "ch03-s01-exposure";
+C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>1968</b> · ROBERT ZAJONC</div>
+  <div class="c1tag" id="tg2" style="right:28px;top:26px">PLAY <b id="pc">01</b></div>` });
+const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
+const TER = window.CH03_TERRAIN, NL = TER.length, NP = TER[0].length;
+// plays: each one quicker than the last (the song comes round again and again)
+const PLAYS = []; { let s = 0.4, d = 2.6; while (s < 25) { PLAYS.push([s, d]); s += d + 0.12; d = Math.max(0.75, d * 0.86); } }
+function playAt(t) { let k = 0; for (let i = 0; i < PLAYS.length; i++) if (t >= PLAYS[i][0]) k = i; const [s, d] = PLAYS[k]; return { k, u: cl((t - s) / d) }; }
+const COLD = [96, 128, 170], WARM = [255, 200, 40];
+const col = (f, a) => `rgba(${COLD.map((v, i) => Math.round(mix(v, WARM[i], f))).join(",")},${a})`;
+const DROP = 0.62; // where the drop sits in the clip (the most-replayed moment)
+function terrain(t, warmth, u, yes) {
+  // back to front: far ridgelines high and small, near ones low and wide
+  const x0 = 170, x1 = PW - 170, yTop = 150, yBot = 600;
+  for (let li = NL - 1; li >= 0; li--) {
+    const z = li / (NL - 1), y = mix(yBot, yTop, Math.pow(z, 0.8)), sc = mix(1, 0.62, z), w = (x1 - x0) * sc, xs = PW / 2 - w / 2, amp = mix(150, 60, z);
+    const row = TER[li];
+    c.beginPath(); c.moveTo(xs, y);
+    for (let p = 0; p < NP; p++) { const x = xs + (p / (NP - 1)) * w; c.lineTo(x, y - row[p] * amp * (0.35 + 0.65 * Math.min(1, 0.25 + warmth))); }
+    c.lineTo(xs + w, y); c.closePath();
+    c.fillStyle = "#08090b"; c.fill();
+    const a = (0.22 + 0.55 * (1 - z)) * (0.5 + 0.5 * warmth);
+    c.strokeStyle = col(warmth, a); c.lineWidth = 1.4; c.stroke();
+    // the playhead lights the ridgeline where it is
+    const px = xs + u * w, pi = Math.round(u * (NP - 1)), py = y - row[pi] * amp * (0.35 + 0.65 * Math.min(1, 0.25 + warmth));
+    if (li % 3 === 0) dot(c, col(warmth, 0.9), px, py, 14 + 10 * (1 - z), 0.35 * (1 - z) + 0.1);
+  }
+  // playhead line and the drop mark
+  const px = PW / 2 - (x1 - x0) / 2 + u * (x1 - x0), dx = PW / 2 - (x1 - x0) / 2 + DROP * (x1 - x0);
+  c.strokeStyle = col(warmth, 0.85); c.lineWidth = 2; c.beginPath(); c.moveTo(px, 120); c.lineTo(px, 640); c.stroke();
+  c.setLineDash([4, 7]); c.strokeStyle = "rgba(236,230,218,0.35)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(dx, 110); c.lineTo(dx, 650); c.stroke(); c.setLineDash([]);
+  c.font = "600 15px Poppins"; c.fillStyle = "rgba(236,230,218,0.6)"; c.textAlign = "center"; C1.spacedC(c, "THE DROP", dx, 98, 4); c.textAlign = "left";
+  // "yes" arrives before the drop
+  if (yes > 0) {
+    const yx = dx - 210, yy = 92, s = out(cl(yes * 1.4));
+    c.save(); c.globalAlpha = yes; c.translate(yx, yy); c.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
+    rr(c, -64, -26, 128, 52, 26); c.fillStyle = "#ffc857"; c.fill();
+    c.strokeStyle = "#0b0b0c"; c.lineWidth = 5; c.lineCap = "round"; c.lineJoin = "round";
+    const tk = cl(yes * 2); c.beginPath(); c.moveTo(-38, 0); c.lineTo(mix(-38, -26, cl(tk * 2)), mix(0, 12, cl(tk * 2))); if (tk > 0.5) c.lineTo(mix(-26, -6, (tk - 0.5) * 2), mix(12, -12, (tk - 0.5) * 2)); c.stroke();
+    c.fillStyle = "#0b0b0c"; c.font = "800 24px Poppins"; c.fillText("YES", 4, 9);
+    c.restore();
+  }
+}
+function chart(t, a) { // small inset: heard more -> liked more (shape only, no numbers)
+  if (a <= 0) return;
+  const x = 60, y = 470, w = 300, h = 190;
+  c.save(); c.globalAlpha = a;
+  rr(c, x, y, w, h, 12); c.fillStyle = "rgba(11,11,12,0.78)"; c.fill(); c.strokeStyle = "rgba(255,255,255,0.10)"; c.stroke();
+  c.strokeStyle = "rgba(236,230,218,0.45)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 40, y + 24); c.lineTo(x + 40, y + h - 40); c.lineTo(x + w - 20, y + h - 40); c.stroke();
+  const p = io(lin(t, 9.8, 12.6));
+  c.strokeStyle = "#ffc857"; c.lineWidth = 3; c.beginPath();
+  for (let k = 0; k <= 40; k++) { const v = k / 40; if (v > p) break; const xx = x + 40 + v * (w - 70), yy = y + h - 48 - (1 - Math.exp(-v * 2.6)) / (1 - Math.exp(-2.6)) * (h - 84); k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+  c.stroke();
+  c.fillStyle = "rgba(236,230,218,0.7)"; c.font = "600 13px Poppins"; C1.spaced(c, "HEARD MORE →", x + 120, y + h - 16, 2);
+  c.save(); c.translate(x + 24, y + h - 46); c.rotate(-Math.PI / 2); C1.spaced(c, "LIKED MORE →", 0, 0, 2); c.restore();
+  c.restore();
+}
+function words(t) {
+  c.textAlign = "center";
+  const a1 = out(lin(t, 13.4, 14.0)) * (1 - lin(t, 18.2, 18.7));
+  if (a1 > 0) { c.globalAlpha = a1; c.font = "800 54px Poppins"; c.fillStyle = "#ece6da"; c.fillText("The mere-exposure effect", PW / 2, 692); }
+  const a2 = out(lin(t, 15.8, 16.3)) * (1 - lin(t, 18.2, 18.7));
+  if (a2 > 0) { c.globalAlpha = a2; c.font = "600 18px Poppins"; c.fillStyle = "#ffc857"; C1.spacedC(c, "FAMILIAR  ·  SAFE  ·  GOOD", PW / 2, 60, 6); }
+  const a3 = out(lin(t, 18.6, 19.2));
+  if (a3 > 0) { c.globalAlpha = a3; c.font = "800 54px Poppins"; c.fillStyle = "#ece6da"; c.fillText("A remake gets it for free", PW / 2, 692); }
+  c.globalAlpha = 1; c.textAlign = "left";
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = 1;
+  c.fillStyle = "#08090b"; c.fillRect(0, 0, PW, PH);
+  dot(c, "rgba(255,190,60,0.5)", PW / 2, PH * 0.55, 900, 0.05 + 0.12 * cl(t / 22));
+  const { k, u } = playAt(t);
+  const warmth = cl(k / 11);
+  terrain(t, warmth, u, lin(t, 21.6, 22.4));
+  chart(t, out(lin(t, 9.4, 10.0)) * (1 - lin(t, 13.0, 13.5)));
+  words(t);
+  $("pc").textContent = String(k + 1).padStart(2, "0");
+  $("tg1").style.opacity = out(lin(t, 5.0, 5.6)) * (1 - lin(t, 12.8, 13.3));
+  $("tg2").style.opacity = out(lin(t, 0.4, 0.9));
+  C1.clock(t, { yr: 2019, down: [2019], phA: 1, glow: 0.22 + 0.05 * Math.sin(t * 2.4) });
+}
+boot(25, renderAt);
+</script>
+</body>
+</html>

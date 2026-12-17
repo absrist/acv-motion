@@ -61,7 +61,7 @@ function renderAt(t) {
   c.save(); c.translate(ax * S, ay * S); c.rotate(ang); c.fillStyle = warm(Math.min(k, 4)); c.beginPath(); c.moveTo(9 * S, 0); c.lineTo(-5 * S, -7 * S); c.lineTo(-5 * S, 7 * S); c.fill(); c.restore();
   // the runner
   const [x, y] = pt(u);
-  C1.dot(c, "rgba(255,200,87,0.6)", x * S, y * S, (20 + k * 3) * S, 0.5 + 0.1 * Math.min(k, 4));
+  C1.dot(c, "rgba(255,202,87,0.6)", x * S, y * S, (20 + k * 3) * S, 0.5 + 0.1 * Math.min(k, 4));
   c.fillStyle = "#ffc857"; c.beginPath(); c.arc(x * S, y * S, 5.5 * S, 0, TAU); c.fill();
   // the year keyboard: playhead to 2019, its key goes down
   C1.clock(t, { yr: mix(2018, 2019, io(lin(t, 2.8, 3.6))), down: t >= 3.6 ? [2019] : [], phA: 1, panel: 0, glow: out(lin(t, 3.6, 4.1)) * 0.24 });

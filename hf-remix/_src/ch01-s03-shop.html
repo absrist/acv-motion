@@ -35,7 +35,7 @@ const wood = (() => { const s = C1.noiseTex(512, 64, 5, 30, [70, 44, 26], 30, [1
 const wall = c.createPattern(C1.noiseTex(256, 256, 9, 40, [28, 27, 30], 10, [1, 1, 1]), "repeat");
 
 /* ---------- the rack: cassettes and CDs face out, our own generic covers ---------- */
-const PALS = [["#e8432e", "#ffd23f"], ["#1d3557", "#e63946"], ["#2a9d8f", "#f4a261"], ["#6a0572", "#ff7bac"], ["#111", "#ffc857"], ["#f1faee", "#e63946"], ["#3d405b", "#f2cc8f"], ["#0b6e4f", "#f5f3bb"], ["#7b2cbf", "#48cae4"], ["#ff006e", "#fb5607"], ["#14213d", "#fca311"], ["#8338ec", "#ffbe0b"]];
+const PALS = [["#e8ad2e", "#ffc23f"], ["#1d3f57", "#e6af39"], ["#2d6d9a", "#f4c561"], ["#1b415c", "#ffd57b"], ["#111", "#ffc857"], ["#f1faee", "#e6af39"], ["#3d405b", "#f2d38f"], ["#1b425e", "#f5e3bb"], ["#3580b6", "#5ca0d0"], ["#ffae00", "#fbae07"], ["#142c3d", "#fcb211"], ["#569cce", "#ffb20b"]];
 const ITEMS = []; { const R = rng(17); const rows = 5; for (let r = 0; r < rows; r++) { let x = -20; while (x < 2600) { const cd = R() < 0.45, w = cd ? 112 : 70, h = cd ? 100 : 110; ITEMS.push({ r, x, w, h, cd, p: PALS[Math.floor(R() * PALS.length)], shape: Math.floor(R() * 4), sk: 2.4 + R() * 3.6, tilt: (R() - 0.5) * 0.03, seed: R() * 1000 }); x += w + 10 + R() * 6; } } }
 function cover(it, x, y, w, h, remixA) {
   const R = rng(Math.round(it.seed));
@@ -56,7 +56,7 @@ function cover(it, x, y, w, h, remixA) {
   // the REMIX sticker
   if (remixA > 0) { c.save(); c.translate(w * 0.78, h * 0.2); c.rotate(-0.3); c.scale(0.6 + 0.4 * out(remixA), 0.6 + 0.4 * out(remixA)); c.globalAlpha = remixA;
     c.fillStyle = "#ffc857"; c.beginPath(); for (let k = 0; k < 24; k++) { const a = (k / 24) * TAU, rr2 = k % 2 ? 15 : 20; c.lineTo(Math.cos(a) * rr2 * 1.5, Math.sin(a) * rr2); } c.fill();
-    c.fillStyle = "#c1121f"; c.font = "800 12px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("REMIX", 0, 1); c.restore(); }
+    c.fillStyle = "#c18a12"; c.font = "800 12px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("REMIX", 0, 1); c.restore(); }
   c.restore();
 }
 function shop(t) {
@@ -70,7 +70,7 @@ function shop(t) {
     for (const it of ITEMS) { if (it.r !== r) continue; const x = it.x - pan; if (x < -140 || x > PW + 20) continue;
       cover(it, x, y + (112 - it.h), it.w, it.h, cl((t - it.sk) / 0.25)); }
     // the shelf lip in front
-    c.fillStyle = wood; c.fillRect(0, y + 112, PW, 16); c.fillStyle = "rgba(0,0,0,0.35)"; c.fillRect(0, y + 124, PW, 4); c.fillStyle = "rgba(255,230,200,0.12)"; c.fillRect(0, y + 112, PW, 2);
+    c.fillStyle = wood; c.fillRect(0, y + 112, PW, 16); c.fillStyle = "rgba(0,0,0,0.35)"; c.fillRect(0, y + 124, PW, 4); c.fillStyle = "rgba(255,238,200,0.12)"; c.fillRect(0, y + 112, PW, 2);
   }
   // the TV on the counter (right), a music channel at night
   const tvA = out(lin(t, 6.6, 7.2)); if (tvA > 0) tv(t, tvA);
@@ -87,17 +87,17 @@ function tv(t, a) {
   rr(c, sx, sy, sw, sh, 30); c.fillStyle = "#05060a"; c.fill();
   c.save(); rr(c, sx, sy, sw, sh, 30); c.clip();
   // music channel: a colour wash, an equaliser, a countdown number
-  const hue = (t * 40) % 360; g = c.createLinearGradient(sx, sy, sx + sw, sy + sh); g.addColorStop(0, `hsl(${hue},80%,35%)`); g.addColorStop(1, `hsl(${(hue + 80) % 360},80%,20%)`); c.fillStyle = g; c.fillRect(sx, sy, sw, sh);
+  const hue = 41 + 164 * (0.5 - 0.5 * Math.cos(t * 0.7)); // gold <-> steel blue only g = c.createLinearGradient(sx, sy, sx + sw, sy + sh); g.addColorStop(0, `hsl(${hue},80%,35%)`); g.addColorStop(1, `hsl(${(hue + 80) % 360},80%,20%)`); c.fillStyle = g; c.fillRect(sx, sy, sw, sh);
   for (let i = 0; i < 18; i++) { const beat = Math.pow(Math.max(0, Math.cos(t * 2.05 * Math.PI)), 6); const bh = 20 + 90 * Math.abs(Math.sin(t * (2 + i * 0.4) + i)) * (0.6 + 0.4 * beat); c.fillStyle = "rgba(255,255,255,0.8)"; c.fillRect(sx + 30 + i * 20, sy + sh - 30 - bh, 12, bh); }
   c.fillStyle = "#ffc857"; c.font = "800 70px Poppins"; c.textAlign = "right"; c.fillText("#1", sx + sw - 26, sy + 80); c.textAlign = "left";
   c.fillStyle = "rgba(0,0,0,0.25)"; for (let yy = sy; yy < sy + sh; yy += 3) c.fillRect(sx, yy, sw, 1);
   g = c.createRadialGradient(sx + sw / 2, sy + sh / 2, 40, sx + sw / 2, sy + sh / 2, sw * 0.7); g.addColorStop(0, "rgba(255,255,255,0.06)"); g.addColorStop(1, "rgba(0,0,0,0.5)"); c.fillStyle = g; c.fillRect(sx, sy, sw, sh);
   c.restore();
   for (let k = 0; k < 3; k++) { c.fillStyle = "#3a3a40"; c.beginPath(); c.arc(x + w - 70 + k * 0, y + h - 36, 0, 0, TAU); c.fill(); }
-  c.fillStyle = "#ff3b2f"; c.beginPath(); c.arc(x + 50, y + h - 34, 4, 0, TAU); c.fill();
+  c.fillStyle = "#ffbd2f"; c.beginPath(); c.arc(x + 50, y + h - 34, 4, 0, TAU); c.fill();
   c.globalAlpha = 1;
   // glow of the screen on the shelves
-  c.globalCompositeOperation = "lighter"; dot(c, "rgba(120,140,255,0.5)", x + w / 2, y + h / 2, 600, 0.12 * a); c.globalCompositeOperation = "source-over";
+  c.globalCompositeOperation = "lighter"; dot(c, "rgba(150,194,225,0.5)", x + w / 2, y + h / 2, 600, 0.12 * a); c.globalCompositeOperation = "source-over";
 }
 /* ---------- a cassette pulled from the rack (the ACV memory line) ---------- */
 function cassette(cx, cy, s, t, a) {
@@ -107,14 +107,14 @@ function cassette(cx, cy, s, t, a) {
   c.strokeStyle = "rgba(255,255,255,0.1)"; c.lineWidth = 2; c.stroke();
   // label (paper, blank, a line ruled for a name)
   rr(c, -280, -160, 560, 230, 10); c.fillStyle = "#e9e0cc"; c.fill();
-  c.fillStyle = "#c1121f"; c.fillRect(-280, -160, 560, 26); c.fillStyle = "#e9e0cc"; c.font = "700 16px Poppins"; c.fillText("A", -264, -141); c.textAlign = "right"; c.fillText("C·60", 266, -141); c.textAlign = "left";
+  c.fillStyle = "#c18a12"; c.fillRect(-280, -160, 560, 26); c.fillStyle = "#e9e0cc"; c.font = "700 16px Poppins"; c.fillText("A", -264, -141); c.textAlign = "right"; c.fillText("C·60", 266, -141); c.textAlign = "left";
   c.strokeStyle = "rgba(60,50,40,0.35)"; c.lineWidth = 1.5; for (let k = 0; k < 2; k++) { c.beginPath(); c.moveTo(-250, -100 + k * 34); c.lineTo(250, -100 + k * 34); c.stroke(); }
-  c.fillStyle = "#2d2a8a"; c.font = "700 46px Caveat"; c.fillText("Remix", -240, -66);
+  c.fillStyle = "#2a628a"; c.font = "700 46px Caveat"; c.fillText("Remix", -240, -66);
   // window with two reels
   rr(c, -170, -20, 340, 80, 12); c.fillStyle = "#0b0b0c"; c.fill();
   for (const rx of [-100, 100]) { c.save(); c.translate(rx, 20); c.rotate(t * (rx < 0 ? 2.4 : 2.4));
     c.fillStyle = "#eae6dc"; c.beginPath(); c.arc(0, 0, 26, 0, TAU); c.fill(); c.fillStyle = "#0b0b0c"; for (let k = 0; k < 6; k++) { c.save(); c.rotate((k / 6) * TAU); c.fillRect(8, -3, 12, 6); c.restore(); } c.beginPath(); c.arc(0, 0, 8, 0, TAU); c.fill(); c.restore(); }
-  c.fillStyle = "#4a2e1a"; c.beginPath(); c.arc(-100, 20, 34, 0, TAU); c.arc(-100, 20, 27, 0, TAU, true); c.fill();
+  c.fillStyle = "#4a3b1a"; c.beginPath(); c.arc(-100, 20, 34, 0, TAU); c.arc(-100, 20, 27, 0, TAU, true); c.fill();
   // screws + bottom
   c.fillStyle = "#555"; for (const [sx, sy] of [[-300, -170], [300, -170], [-300, 190], [300, 190], [0, 190]]) { c.beginPath(); c.arc(sx, sy, 6, 0, TAU); c.fill(); }
   c.beginPath(); c.moveTo(-220, 210); c.lineTo(-180, 130); c.lineTo(180, 130); c.lineTo(220, 210); c.fillStyle = "#1c1c1f"; c.fill();
@@ -122,7 +122,7 @@ function cassette(cx, cy, s, t, a) {
 }
 /* ---------- Kaanta Laga: our own cover design, a thorned vine ---------- */
 const KCOVER = (() => { const s = document.createElement("canvas"); s.width = s.height = 640; const g = s.getContext("2d");
-  let gr = g.createLinearGradient(0, 0, 0, 640); gr.addColorStop(0, "#0b3a3a"); gr.addColorStop(1, "#04161a"); g.fillStyle = gr; g.fillRect(0, 0, 640, 640);
+  let gr = g.createLinearGradient(0, 0, 0, 640); gr.addColorStop(0, "#102635"); gr.addColorStop(1, "#04161a"); g.fillStyle = gr; g.fillRect(0, 0, 640, 640);
   g.strokeStyle = "#2d5b7c"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(-20, 520); for (let x = 0; x <= 680; x += 10) g.lineTo(x, 380 + Math.sin(x * 0.018) * 60 - x * 0.05); g.stroke();
   g.fillStyle = "#2d5b7c"; for (let x = 20; x < 660; x += 44) { const y = 380 + Math.sin(x * 0.018) * 60 - x * 0.05, d = Math.cos(x * 0.018) * 1.08 - 0.05; g.save(); g.translate(x, y); g.rotate(Math.atan(d) + (x % 88 ? -1.2 : 1.2)); g.beginPath(); g.moveTo(0, -4); g.lineTo(22, 0); g.lineTo(0, 4); g.fill(); g.restore(); }
   for (let k = 0; k < 120; k++) { g.fillStyle = `rgba(255,255,255,${(Math.sin(k * 12.9) * 0.5 + 0.5) * 0.5})`; g.beginPath(); g.arc((k * 97) % 640, (k * 53) % 300, 1.2, 0, TAU); g.fill(); }
@@ -160,7 +160,7 @@ function kaanta(t) {
   // the year tags beside it
   const ya = out(lin(t, 20.0, 20.6)) * (1 - grow), yb = out(lin(t, 21.2, 21.8)) * (1 - grow);
   c.font = "600 18px Poppins"; c.fillStyle = `rgba(236,230,218,${ya})`; C1.spaced(c, "THE SONG", 960, 250, 5); c.fillStyle = `rgba(236,230,218,${ya})`; c.font = "200 110px Poppins"; c.fillText("1972", 950, 360);
-  c.font = "600 18px Poppins"; c.fillStyle = `rgba(255,200,87,${yb})`; C1.spaced(c, "THE BEAT", 1300, 250, 5); c.font = "200 110px Poppins"; c.fillText("2002", 1290, 360);
+  c.font = "600 18px Poppins"; c.fillStyle = `rgba(255,202,87,${yb})`; C1.spaced(c, "THE BEAT", 1300, 250, 5); c.font = "200 110px Poppins"; c.fillText("2002", 1290, 360);
   c.strokeStyle = `rgba(236,230,218,${yb * 0.5})`; c.lineWidth = 2; c.beginPath(); c.moveTo(1205, 320); c.lineTo(1265, 320); c.stroke(); c.beginPath(); c.moveTo(1255, 312); c.lineTo(1265, 320); c.lineTo(1255, 328); c.stroke();
   // the song is what everyone remembers
   if (grow > 0) { c.fillStyle = `rgba(255,244,230,${grow})`; c.font = "800 96px Poppins"; c.fillText("KAANTA LAGA", 930, 340 + (1 - grow) * 20);

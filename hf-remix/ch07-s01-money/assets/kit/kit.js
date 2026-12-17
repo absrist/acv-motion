@@ -26,7 +26,6 @@ window.K = (function () {
   function grain(frame) {
     const g = $("grain-tex"); if (!g) return;
     g.style.transform = `translate(${-((frame * 7919) % 256)}px, ${-((frame * 104729) % 256)}px)`;
-    const r = $("root"); if (r && /retro/.test(r.className)) { const wx = Math.sin(frame * 1.7) * 0.6 + Math.sin(frame * 0.31) * 0.5, wy = Math.cos(frame * 1.3) * 0.5; r.style.transform = `translate(${wx.toFixed(2)}px, ${wy.toFixed(2)}px)`; } // gate weave
   }
   // standard boot: GSAP timeline of length dur, render on every seek
   function boot(dur, renderAt) {
@@ -50,7 +49,7 @@ window.K = (function () {
       <filter id="${id}sh"><feDropShadow dx="0" dy="${(h * 0.02).toFixed(1)}" stdDeviation="${(h * 0.02).toFixed(1)}" flood-color="#000" flood-opacity="0.6"/></filter>
       <filter id="${id}gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="${(Math.max(8, kw * 0.35)).toFixed(1)}"/></filter></defs>`;
     s += `<g id="${id}case">`;
-    if (o.case !== false) s += `<rect x="${x - sp}" y="${y - tp}" width="${w + 2 * sp}" height="${h + tp + sp * 0.8}" rx="${Math.min(10, h * 0.04)}" fill="#141416" stroke="#232326"/><rect x="${x - 4}" y="${y - felt}" width="${w + 8}" height="${felt}" fill="#5a1c1c" opacity="0.85"/>`;
+    if (o.case !== false) s += `<rect x="${x - sp}" y="${y - tp}" width="${w + 2 * sp}" height="${h + tp + sp * 0.8}" rx="${Math.min(10, h * 0.04)}" fill="#141416" stroke="#232326"/><rect x="${x - 4}" y="${y - felt}" width="${w + 8}" height="${felt}" fill="#5a461c" opacity="0.85"/>`;
     s += `</g><ellipse id="${id}glow" cx="${x}" cy="${y + h * 0.6}" rx="${Math.max(30, kw * 2.3)}" ry="${h * 0.66}" fill="#ffc857" opacity="0" filter="url(#${id}gl)"/>`;
     for (let i = 0; i < n; i++) {
       const kx = x + i * kw;

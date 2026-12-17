@@ -45,8 +45,8 @@ const R1 = rng(33), TREES = Array.from({ length: 22 }, () => ({ x: R1() * PW, r:
 const R2 = rng(44), WINS = Array.from({ length: 260 }, () => ({ b: Math.floor(R2() * SKY.length), u: R2(), v: R2(), t: 0.5 + R2() * 6 }));
 function dusk(t, a) { // code-made Bengaluru at dusk
   c.globalAlpha = a;
-  const sky = c.createLinearGradient(0, 0, 0, PH); sky.addColorStop(0, "#2a1d3f"); sky.addColorStop(0.45, "#a34d4a"); sky.addColorStop(0.7, "#e59a52"); sky.addColorStop(1, "#3a2518"); c.fillStyle = sky; c.fillRect(0, 0, PW, PH);
-  dot(c, "rgba(255,200,120,0.9)", PW * 0.62, PH * 0.6, 260, a * 0.5);
+  const sky = c.createLinearGradient(0, 0, 0, PH); sky.addColorStop(0, "#1d313f"); sky.addColorStop(0.45, "#a3874a"); sky.addColorStop(0.7, "#e5b652"); sky.addColorStop(1, "#3a2f18"); c.fillStyle = sky; c.fillRect(0, 0, PW, PH);
+  dot(c, "rgba(255,212,120,0.9)", PW * 0.62, PH * 0.6, 260, a * 0.5);
   const base = PH * 0.74, drift = t * 6;
   // far towers with cranes, then the dome, then near buildings with lit windows
   for (const b of SKY) { const x = b.x - drift * 0.4; c.fillStyle = "#3b2530"; c.fillRect(x, base - b.h * 0.75, b.w, b.h * 0.75); }
@@ -54,7 +54,7 @@ function dusk(t, a) { // code-made Bengaluru at dusk
   // a domed building (a civic dome shape, generic)
   { const x = 860 - drift * 0.6; c.fillStyle = "#24151c"; c.fillRect(x - 160, base - 120, 320, 120); c.beginPath(); c.ellipse(x, base - 120, 70, 70, 0, Math.PI, 0); c.fill(); c.fillRect(x - 4, base - 220, 8, 30); }
   for (const b of SKY) { const x = b.x - drift * 0.7; c.fillStyle = "#1a1016"; c.fillRect(x, base - b.h * 0.45, b.w, b.h * 0.45); }
-  for (const w of WINS) { const b = SKY[w.b], x = b.x - drift * 0.7 + 6 + w.u * (b.w - 12), y = base - b.h * 0.45 + 8 + w.v * (b.h * 0.45 - 16); if (Math.sin(t * 0.7 + w.t) > -0.3) { c.fillStyle = "rgba(255,200,120,0.7)"; c.fillRect(x, y, 5, 4); } }
+  for (const w of WINS) { const b = SKY[w.b], x = b.x - drift * 0.7 + 6 + w.u * (b.w - 12), y = base - b.h * 0.45 + 8 + w.v * (b.h * 0.45 - 16); if (Math.sin(t * 0.7 + w.t) > -0.3) { c.fillStyle = "rgba(255,212,120,0.7)"; c.fillRect(x, y, 5, 4); } }
   for (const tr of TREES) { const x = tr.x - drift; c.fillStyle = "#120b0c"; c.beginPath(); c.arc(x, base + 4, tr.r, Math.PI, 0); c.fill(); }
   c.fillStyle = "#0d0809"; c.fillRect(0, base, PW, PH - base);
   c.globalAlpha = 1;
@@ -62,12 +62,12 @@ function dusk(t, a) { // code-made Bengaluru at dusk
 function radio(x, y, s, t, a) { // a shop radio with a glowing dial and sound rings
   c.save(); c.translate(x, y); c.scale(s, s); c.globalAlpha = a;
   shadow(c, -160, -100, 320, 200, 20, 0.6);
-  rr(c, -160, -100, 320, 200, 20); const g = c.createLinearGradient(0, -100, 0, 100); g.addColorStop(0, "#6b3f22"); g.addColorStop(1, "#3a2010"); c.fillStyle = g; c.fill();
+  rr(c, -160, -100, 320, 200, 20); const g = c.createLinearGradient(0, -100, 0, 100); g.addColorStop(0, "#6b5422"); g.addColorStop(1, "#3a2d10"); c.fillStyle = g; c.fill();
   rr(c, -140, -80, 170, 160, 12); c.fillStyle = "#1c120a"; c.fill();
   c.fillStyle = "rgba(255,255,255,0.05)"; for (let k = 0; k < 9; k++) c.fillRect(-130, -70 + k * 17, 150, 6); // grille
-  rr(c, 50, -70, 90, 50, 8); c.fillStyle = "#ffcf6a"; c.fill(); dot(c, "rgba(255,200,90,0.9)", 95, -45, 60, a * 0.7);
-  c.fillStyle = "#3a2010"; c.fillRect(70 + Math.sin(t * 0.5) * 10, -68, 3, 46);
-  for (const kx of [72, 118]) { c.fillStyle = "#24140a"; c.beginPath(); c.arc(kx, 30, 18, 0, TAU); c.fill(); c.fillStyle = "#c9a26a"; c.fillRect(kx - 2, 14, 4, 14); }
+  rr(c, 50, -70, 90, 50, 8); c.fillStyle = "#ffd06a"; c.fill(); dot(c, "rgba(255,203,90,0.9)", 95, -45, 60, a * 0.7);
+  c.fillStyle = "#3a2d10"; c.fillRect(70 + Math.sin(t * 0.5) * 10, -68, 3, 46);
+  for (const kx of [72, 118]) { c.fillStyle = "#24140a"; c.beginPath(); c.arc(kx, 30, 18, 0, TAU); c.fill(); c.fillStyle = "#c9ab6a"; c.fillRect(kx - 2, 14, 4, 14); }
   c.strokeStyle = "#24140a"; c.lineWidth = 5; c.beginPath(); c.moveTo(100, -100); c.lineTo(160, -190); c.stroke();
   // sound rings from the speaker
   for (let k = 0; k < 4; k++) { const ph = ((t * 0.8 + k / 4) % 1); c.strokeStyle = M.hexA(M.SPEC[(k * 2 + Math.floor(t * 0.8)) % 8], 0.75 * (1 - ph) * a); c.lineWidth = 4; c.beginPath(); c.arc(-55, 0, 120 + ph * 260, -0.9, 0.9, false); c.stroke(); c.beginPath(); c.arc(-55, 0, 120 + ph * 260, Math.PI - 0.9, Math.PI + 0.9, false); c.stroke(); }
@@ -124,7 +124,7 @@ function renderAt(t) {
   }
   // "Kannada" lights on the radio's dial area
   const ka = out(lin(t, 2.0, 2.6)) * p1;
-  if (ka > 0) { const x = VARIANT === "A" ? PW - 430 : 1450, y = VARIANT === "A" ? PH - 410 : 170; c.globalAlpha = ka; rr(c, x - 110, y - 40, 220, 60, 30); c.fillStyle = "rgba(11,11,12,0.78)"; c.fill(); c.strokeStyle = "rgba(255,200,87,0.6)"; c.lineWidth = 1.5; c.stroke();
+  if (ka > 0) { const x = VARIANT === "A" ? PW - 430 : 1450, y = VARIANT === "A" ? PH - 410 : 170; c.globalAlpha = ka; rr(c, x - 110, y - 40, 220, 60, 30); c.fillStyle = "rgba(11,11,12,0.78)"; c.fill(); c.strokeStyle = "rgba(255,202,87,0.6)"; c.lineWidth = 1.5; c.stroke();
     c.font = `700 30px ${IND}`; c.fillStyle = "#ffc857"; c.textAlign = "center"; c.fillText("ಕನ್ನಡ", x, y + 2); c.textAlign = "left"; c.globalAlpha = 1; }
   panIndia(t, out(lin(t, 7.8, 8.4)) * (1 - io(lin(t, 12.0, 12.6))));
   axes(t, out(lin(t, 12.2, 12.8)));

@@ -5,6 +5,7 @@
 <title>CH08 S03 - For now</title>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/ch02lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
@@ -35,7 +36,7 @@ C1.setup({ canvases: "" });
 (() => { const svg = $("c1keys"), x = KX + KW, sp = Math.max(6, KH * 0.06), tp = Math.max(8, KH * 0.147), r = Math.min(5, kw * 0.12);
   svg.insertAdjacentHTML("beforeend", `<g id="nxt"><rect x="${x - 3}" y="${KY - tp}" width="${kw + sp + 3}" height="${KH + tp + sp * 0.8}" rx="6" fill="#141416" stroke="#232326"/>
     <g id="nk"><rect x="${x + 1}" y="${KY}" width="${kw - 2}" height="${KH}" rx="${r}" fill="url(#ykwk)" filter="url(#yksh)"/>
-    <rect id="nko" x="${x + 1}" y="${KY}" width="${kw - 2}" height="${KH}" rx="${r}" fill="#ffd900" opacity="0"/></g></g>`); })();
+    <rect id="nko" x="${x + 1}" y="${KY}" width="${kw - 2}" height="${KH}" rx="${r}" fill="#ffc857" opacity="0"/></g></g>`); })();
 const X26 = KX + (2026 - C1.T0 + 0.5) * kw, YC = KY + KH * 0.55;
 function renderAt(t) {
   grain(Math.round(t * 24));

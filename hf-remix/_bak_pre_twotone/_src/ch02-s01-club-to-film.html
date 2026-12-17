@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH02 S01 - Out of the club, into the film</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="20" data-track-index="1"><span><span class="dot">●</span>SESSION · THE REMAKE MACHINE</span><span>CH 02 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="20" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="20" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="20" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH02_S01; retime to the recording)
+   0.2 Somewhere around 2016, something shifted.  3.0 The remix moved out of the club / and into the film itself.
+   7.6 Before, a remix was something extra. A bonus track at the end of the album.  12.6 Now, the remake became the song.
+   15.0 A new film, new actors, a new video,  17.8 and an old tune at the centre. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, T, tags, shadow, beam, label } = C2;
+C1.shot = "ch02-s01-club-to-film";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>UNTIL 2016</b> · THE CLUB</div>
+  <div class="c1tag" id="tg2" style="left:28px;top:26px"><b>2016 →</b> · THE FILM</div>
+  <div class="c1tag" id="tg3" style="left:28px;top:26px"><b>BEFORE</b> · A BONUS TRACK</div>
+  <div class="c1tag" id="tg4" style="left:28px;top:26px"><b>NOW</b> · THE REMAKE IS THE SONG</div>` });
+const c = $("cv").getContext("2d");
+const R0 = rng(7), crowd = Array.from({ length: 46 }, (_, i) => ({ x: i * 40 + R0() * 20 - 20, h: 60 + R0() * 50, ph: R0() * TAU, sp: 2 + R0() * 2 }));
+const R1 = rng(11), haze = Array.from({ length: 70 }, () => ({ x: R1() * PW, y: R1() * PH, r: 30 + R1() * 120, a: 0.02 + R1() * 0.05, v: 4 + R1() * 10 }));
+
+function club(t, a) {
+  if (a <= 0) return;
+  c.globalAlpha = a;
+  const bg = c.createLinearGradient(0, 0, 0, PH); bg.addColorStop(0, "#0d0a14"); bg.addColorStop(1, "#05050a"); c.fillStyle = bg; c.fillRect(0, 0, PW, PH);
+  // moving beams from the rig
+  const cols = ["rgba(255,200,87,0.55)", "rgba(180,120,255,0.45)", "rgba(255,90,140,0.45)"];
+  for (let i = 0; i < 9; i++) { const x = 120 + i * 185, ang = Math.sin(t * (0.7 + i * 0.09) + i) * 0.55; beam(c, x, 0, ang, PH * 1.1, 110, cols[i % 3], a * 0.5); }
+  c.globalCompositeOperation = "lighter";
+  for (const h of haze) dot(c, "rgba(160,130,200,0.5)", (h.x + t * h.v) % PW, h.y, h.r, h.a * a);
+  c.globalCompositeOperation = "source-over";
+  // DJ booth: table, decks, a silhouette behind it
+  const bx = PW / 2, by = 470;
+  c.fillStyle = "#020203"; c.beginPath(); c.ellipse(bx, by - 150, 48, 56, 0, 0, TAU); c.fill(); // head
+  c.beginPath(); c.moveTo(bx - 150, by + 10); c.quadraticCurveTo(bx - 140, by - 92, bx - 40, by - 96); c.lineTo(bx + 40, by - 96); c.quadraticCurveTo(bx + 140, by - 92, bx + 150, by + 10); c.fill(); // shoulders
+  const nod = Math.sin(t * 2 * TAU * 0.5) * 6;
+  c.fillRect(bx - 140, by - 40 + nod, 26, 70); c.fillRect(bx + 114, by - 40 - nod, 26, 70); // arms down to the decks
+  // rim light on the silhouette
+  c.strokeStyle = "rgba(255,200,87,0.35)"; c.lineWidth = 3; c.beginPath(); c.ellipse(bx, by - 150, 48, 56, 0, Math.PI * 1.1, Math.PI * 1.75); c.stroke();
+  const tg = c.createLinearGradient(0, by, 0, by + 140); tg.addColorStop(0, "#1b1b1f"); tg.addColorStop(1, "#0a0a0c"); c.fillStyle = tg; c.fillRect(bx - 420, by, 840, 150);
+  c.fillStyle = "#26262b"; c.fillRect(bx - 420, by, 840, 6);
+  for (const dx of [-250, 250]) { // turntables with spinning records
+    c.fillStyle = "#0c0c0e"; c.beginPath(); c.ellipse(bx + dx, by + 4, 120, 22, 0, 0, TAU); c.fill();
+    c.strokeStyle = "rgba(255,255,255,0.10)"; c.lineWidth = 1; for (let r = 30; r < 116; r += 10) { c.beginPath(); c.ellipse(bx + dx, by + 4, r, r * 0.18, 0, 0, TAU); c.stroke(); }
+    const sp = t * 5 + dx; c.fillStyle = "#ffc857"; c.beginPath(); c.ellipse(bx + dx + Math.cos(sp) * 70, by + 4 + Math.sin(sp) * 12, 5, 2, 0, 0, TAU); c.fill();
+  }
+  c.fillStyle = "#141417"; c.fillRect(bx - 70, by - 10, 140, 20); // mixer
+  for (let i = 0; i < 6; i++) dot(c, i % 2 ? "rgba(255,200,87,0.9)" : "rgba(120,255,160,0.9)", bx - 50 + i * 20, by, 6 + 4 * Math.abs(Math.sin(t * 6 + i)), a);
+  // crowd heads and hands in front, bouncing to the beat
+  for (const p of crowd) {
+    const b = Math.abs(Math.sin(t * Math.PI * 2 + p.ph)) * 10, y = PH - p.h + b;
+    c.fillStyle = "#000"; c.beginPath(); c.ellipse(p.x, y, 26, 32, 0, 0, TAU); c.fill(); c.fillRect(p.x - 46, y + 26, 92, p.h);
+    if (p.ph > 4.6) { c.fillRect(p.x + 18, y - 90 + b, 10, 80); }
+  }
+  c.globalAlpha = 1;
+}
+function filmSet(t, a) {
+  if (a <= 0) return;
+  c.globalAlpha = a;
+  c.fillStyle = T(c, "desk"); c.fillRect(0, 0, PW, PH);
+  const fl = c.createLinearGradient(0, 0, 0, PH); fl.addColorStop(0, "rgba(8,8,10,0.92)"); fl.addColorStop(0.62, "rgba(8,8,10,0.6)"); fl.addColorStop(1, "rgba(30,24,18,0.5)"); c.fillStyle = fl; c.fillRect(0, 0, PW, PH);
+  // the stage: a round spot on the floor
+  const cx = PW / 2, fy = 560;
+  const sg = c.createRadialGradient(cx, fy, 10, cx, fy, 380); sg.addColorStop(0, "rgba(255,236,190,0.35)"); sg.addColorStop(1, "rgba(0,0,0,0)");
+  c.save(); c.translate(cx, fy); c.scale(1, 0.28); c.translate(-cx, -fy); c.fillStyle = sg; c.beginPath(); c.arc(cx, fy, 380, 0, TAU); c.fill(); c.restore();
+  beam(c, cx, -40, 0, 640, 300, "rgba(255,236,190,0.22)", a);
+  // studio lights on stands, left and right, aimed at the stage
+  for (const [lx, dir] of [[300, 1], [PW - 300, -1]]) {
+    c.strokeStyle = "#2a2a2e"; c.lineWidth = 6; c.beginPath(); c.moveTo(lx, 250); c.lineTo(lx, 600); c.moveTo(lx, 600); c.lineTo(lx - 50, 650); c.moveTo(lx, 600); c.lineTo(lx + 50, 650); c.moveTo(lx, 600); c.lineTo(lx, 655); c.stroke();
+    c.save(); c.translate(lx, 230); c.rotate(dir * 0.5); c.fillStyle = "#1d1d21"; c.fillRect(-60, -46, 120, 92); c.fillStyle = "#fff6dc"; c.fillRect(-48, 40, 96, 8); c.restore();
+    beam(c, lx + dir * 30, 270, -dir * 0.95, 560, 150, "rgba(255,240,205,0.16)", a);
+  }
+  // the camera on a tripod, left foreground
+  c.fillStyle = "#050506"; const kx = 470, ky = 500;
+  c.fillRect(kx - 90, ky - 60, 170, 100); c.beginPath(); c.arc(kx - 40, ky - 90, 44, 0, TAU); c.arc(kx + 40, ky - 90, 44, 0, TAU); c.fill(); c.fillRect(kx + 80, ky - 34, 70, 48);
+  c.strokeStyle = "#050506"; c.lineWidth = 9; c.beginPath(); c.moveTo(kx, ky + 40); c.lineTo(kx - 90, PH); c.moveTo(kx, ky + 40); c.lineTo(kx + 70, PH); c.moveTo(kx, ky + 40); c.lineTo(kx - 10, PH); c.stroke();
+  dot(c, "rgba(255,60,60,0.9)", kx - 70, ky - 44, 10, a * (Math.sin(t * 4) > 0 ? 1 : 0.3));
+  // the dancer on the stage: a lit silhouette, arms moving
+  const dx = cx + 60, sway = Math.sin(t * 2.2) * 0.35;
+  c.save(); c.translate(dx, fy - 10);
+  c.fillStyle = "#0b0908"; c.beginPath(); c.ellipse(0, -248, 22, 27, 0, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(-34, -218); c.lineTo(34, -218); c.lineTo(24, -110); c.lineTo(70, 0); c.lineTo(-70, 0); c.lineTo(-24, -110); c.closePath(); c.fill(); // dress
+  c.strokeStyle = "#0b0908"; c.lineWidth = 13; c.lineCap = "round";
+  for (const s of [-1, 1]) { const a1 = -2.1 * s + sway * s; c.beginPath(); c.moveTo(30 * s, -210); const ex = 30 * s + Math.cos(a1 + (s < 0 ? Math.PI : 0)) * 60, ey = -210 - Math.abs(Math.sin(a1)) * 50; c.lineTo(ex, ey); c.lineTo(ex + 40 * s, ey - 50 + sway * 30); c.stroke(); }
+  c.strokeStyle = "rgba(255,230,180,0.5)"; c.lineWidth = 2; c.beginPath(); c.ellipse(0, -248, 22, 27, 0, -1.2, 0.4); c.stroke();
+  c.restore();
+  c.globalAlpha = 1;
+}
+function clapper(t) { // snaps shut at 6.6, then away
+  const a = out(lin(t, 5.6, 6.0)) * (1 - lin(t, 7.0, 7.4)); if (a <= 0) return;
+  const shut = io(lin(t, 6.1, 6.6)), x = PW / 2 - 260, y = 230;
+  c.save(); c.globalAlpha = a; shadow(c, x, y, 520, 300, 24);
+  c.fillStyle = "#111"; c.fillRect(x, y + 60, 520, 260);
+  c.fillStyle = "#ece6da"; c.font = "700 26px Poppins"; C1.spaced(c, "SCENE  1", x + 30, y + 130, 6); C1.spaced(c, "TAKE  1", x + 30, y + 190, 6); C1.spaced(c, "2016", x + 30, y + 250, 6);
+  c.translate(x, y + 60); c.rotate(-0.42 * (1 - shut));
+  c.fillStyle = "#151515"; c.fillRect(0, -56, 520, 56);
+  c.fillStyle = "#ece6da"; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(i * 80 + 10, -56); c.lineTo(i * 80 + 50, -56); c.lineTo(i * 80 + 20, 0); c.lineTo(i * 80 - 20, 0); c.closePath(); c.fill(); }
+  c.restore();
+  const fl = Math.max(0, 1 - Math.abs(t - 6.62) / 0.12); if (fl > 0) { c.fillStyle = `rgba(255,250,235,${(0.55 * fl).toFixed(3)})`; c.fillRect(0, 0, PW, PH); }
+}
+function tracklist(t) {
+  const a = out(lin(t, 7.6, 8.2)) * (1 - lin(t, 14.6, 15.2)); if (a <= 0) return;
+  const x = 560, y = 60 + (1 - a) * 20, w = 610, h = 600;
+  const lift = io(lin(t, 12.6, 14.0)); // the bonus remix lifts out of the list
+  c.globalAlpha = a * (1 - 0.85 * lift); shadow(c, x, y, w, h, 22); c.fillStyle = T(c, "paper"); c.fillRect(x, y, w, h);
+  c.fillStyle = "#2a2621"; label(c, "THE ALBUM", x + w / 2, y + 62, 22, "#2a2621", 8, 700);
+  c.fillStyle = "rgba(42,38,33,0.5)"; c.fillRect(x + 50, y + 84, w - 100, 2);
+  for (let k = 0; k < 10; k++) {
+    const ly = y + 128 + k * 40, Rk = rng(30 + k);
+    c.globalAlpha = a * (1 - 0.85 * lift);
+    c.fillStyle = "#2a2621"; c.font = "600 18px Poppins"; c.fillText(String(k + 1).padStart(2, "0"), x + 56, ly + 6);
+    c.fillStyle = "rgba(42,38,33,0.3)"; c.fillRect(x + 104, ly - 6, 200 + Rk() * 230, 9);
+  }
+  c.globalAlpha = a;
+  const by = mix(y + 128 + 10 * 40 + 16, PH * 0.47, lift), bs = 1 + lift * 0.9;
+  if (lift > 0) dot(c, "rgba(255,200,87,0.5)", x + w / 2, by, 420, 0.35 * lift);
+  c.save(); c.translate(x + w / 2, by); c.scale(bs, bs);
+  const hl = out(lin(t, 9.6, 10.2));
+  rr(c, -250, -24, 500, 44, 8); c.fillStyle = `rgba(255,200,87,${(0.18 + 0.82 * lift).toFixed(3)})`; c.fill();
+  c.fillStyle = lift > 0.5 ? "#1c1600" : "#6b5800"; c.font = "700 19px Poppins"; c.textAlign = "center";
+  C1.spacedC(c, lift > 0.5 ? "THE SONG · THE REMAKE" : "11 · BONUS: THE REMIX", 0, 6, 4); c.textAlign = "left";
+  if (hl > 0 && lift < 0.2) { c.strokeStyle = `rgba(255,200,87,${hl.toFixed(3)})`; c.lineWidth = 2; rr(c, -256, -30, 512, 56, 10); c.stroke(); }
+  c.restore(); c.globalAlpha = 1;
+}
+function filmStrip(t) { // new film, new actors, new video, and the old tune at the centre
+  const a = out(lin(t, 14.8, 15.4)); if (a <= 0) return;
+  const y = 200, fw = 300, fh = 220, gap = 40, x0 = PW / 2 - (fw * 4 + gap * 3) / 2;
+  const words = ["NEW FILM", "NEW ACTORS", "OLD TUNE", "NEW VIDEO"], when = [15.0, 15.8, 17.8, 16.6];
+  c.globalAlpha = a; c.fillStyle = "rgba(6,6,7,0.9)"; c.fillRect(0, y - 46, PW, fh + 92);
+  c.fillStyle = "rgba(236,230,218,0.12)"; for (let i = 0; i < 60; i++) { rr(c, i * 32 + ((t * 40) % 32), y - 34, 18, 14, 3); c.fill(); rr(c, i * 32 + ((t * 40) % 32), y + fh + 20, 18, 14, 3); c.fill(); }
+  for (let i = 0; i < 4; i++) {
+    const fa = out(lin(t, when[i], when[i] + 0.5)), x = x0 + i * (fw + gap), old = i === 2;
+    c.globalAlpha = a * (0.25 + 0.75 * fa);
+    rr(c, x, y, fw, fh, 6); c.fillStyle = old ? "#1a1606" : "#141416"; c.fill();
+    if (old) { // the old tune's waveform, glowing
+      dot(c, "rgba(255,200,87,0.6)", x + fw / 2, y + fh / 2, 200, 0.4 * fa);
+      c.fillStyle = "#ffc857"; for (let k = 0; k < 40; k++) { const hh = (0.2 + 0.8 * Math.abs(Math.sin(k * 0.9 + 1.3) * Math.cos(k * 0.31))) * 60 * fa; c.fillRect(x + 22 + k * 6.4, y + 100 - hh, 3.4, hh * 2); }
+    } else { c.strokeStyle = "rgba(236,230,218,0.25)"; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 40, y + 160); c.lineTo(x + 110, y + 90); c.lineTo(x + 160, y + 140); c.lineTo(x + 200, y + 110); c.lineTo(x + 260, y + 160); c.stroke(); dot(c, "rgba(236,230,218,0.6)", x + 220, y + 60, 26, 0.4 * fa); }
+    label(c, words[i], x + fw / 2, y + fh - 22, 18, old ? "#ffc857" : "#ece6da", 5, 700);
+    if (old) { c.strokeStyle = `rgba(255,200,87,${(0.9 * fa).toFixed(3)})`; c.lineWidth = 2; rr(c, x - 4, y - 4, fw + 8, fh + 8, 9); c.stroke(); }
+  }
+  c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const toFilm = lin(t, 6.55, 6.7);
+  c.fillStyle = "#070708"; c.fillRect(0, 0, PW, PH);
+  club(t, (1 - toFilm) * out(lin(t, 0, 0.8)));
+  filmSet(t, toFilm * (1 - 0.65 * out(lin(t, 7.6, 8.2))));
+  clapper(t); tracklist(t); filmStrip(t);
+  tags(t, [["tg1", 0.6, 6.4], ["tg2", 6.8, 7.6], ["tg3", 7.8, 12.6], ["tg4", 12.8, 20.5]]);
+  // the clock: 2016 key goes down as the shift happens
+  C1.clock(t, { yr: mix(2015, 2016, io(lin(t, 0.4, 2.4))), phA: out(lin(t, 0.2, 0.8)), down: t > 2.4 ? [2016] : [], glow: t > 2.4 ? 0.5 : 0, panel: out(lin(t, 0, 0.6)) });
+}
+boot(20, renderAt);
+</script>
+</body>
+</html>

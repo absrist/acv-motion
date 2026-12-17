@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH02 S06 - Already in your head</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="25" data-track-index="1"><span><span class="dot">●</span>SESSION · THE REMAKE MACHINE</span><span>CH 02 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="25" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="25" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="25" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH02_S06; retime to the recording)
+   0.2 And a remake is a safe bet.  2.4 A new song needs weeks of promotion before people even know it.
+   6.4 An old tune is already inside your head.  9.0 You hear the first line, and you're already singing.
+   12.2 Bhushan Kumar of T-Series has called it simple demand and supply.
+   16.0 Keep the old melody and the first few lines, so people remember it.  20.2 Then add new lyrics, a new sound, a new arrangement.
+   Picture: a head in profile with a melody line already drawn inside it; beside it a new song's empty roll and a week counter;
+   then the recipe as arrangement lanes (KEEP: old melody, first lines / ADD: new lyrics, sound, arrangement). */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, T, shadow, label } = C2;
+C1.shot = "ch02-s06-head";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>A SAFE BET</b></div>
+  <div class="c1tag" id="tg2" style="left:28px;top:26px"><b>THE RECIPE</b> · KEEP + ADD</div>` });
+const c = $("cv").getContext("2d");
+// the melody (a made-up tune, not a real song): [start, length, pitch row]
+const MEL = [[0, 1, 5], [1, 1, 6], [2, 2, 8], [4, 1, 7], [5, 1, 6], [6, 2, 5], [8, 1, 3], [9, 1, 5], [10, 3, 6], [13, 1, 8], [14, 2, 9]];
+function head(hx, hy, s, a) { // profile facing right, as a path; returns nothing, draws silhouette + rim
+  c.save(); c.translate(hx, hy); c.scale(s, s); c.globalAlpha = a;
+  const P = new Path2D("M -40 260 C -60 200 -120 180 -130 100 C -150 -20 -80 -150 40 -160 C 150 -168 230 -90 236 10 C 238 40 250 52 266 80 C 274 94 262 102 250 104 C 252 120 246 128 238 132 C 244 142 240 156 228 160 C 222 190 200 200 170 196 C 150 194 140 210 142 260 Z");
+  const g = c.createLinearGradient(-130, 0, 270, 0); g.addColorStop(0, "#0c0c0e"); g.addColorStop(1, "#1a1a1d"); c.fillStyle = g; c.fill(P);
+  c.strokeStyle = "rgba(255,200,87,0.35)"; c.lineWidth = 3 / s; c.stroke(P);
+  c.restore(); c.globalAlpha = 1;
+}
+function roll(x, y, w, h, notes, u, col, a, playAt) { // a small piano roll; notes drawn up to fraction u; playAt lights the note under the playhead
+  c.globalAlpha = a; c.strokeStyle = "rgba(236,230,218,0.08)"; c.lineWidth = 1;
+  for (let r = 0; r <= 10; r++) { c.beginPath(); c.moveTo(x, y + r * h / 10); c.lineTo(x + w, y + r * h / 10); c.stroke(); }
+  const cw = w / 16, rh = h / 11;
+  for (const [s0, l, p] of notes) {
+    if (s0 / 16 > u) continue;
+    const vis = cl((u * 16 - s0) / l), nx = x + s0 * cw, ny = y + h - (p + 1) * rh;
+    const on = playAt !== undefined && playAt >= s0 && playAt < s0 + l;
+    rr(c, nx + 1, ny + 1, cw * l * vis - 2, rh - 2, 3); c.fillStyle = on ? "#fff3a0" : col; c.fill();
+    if (on) dot(c, "rgba(255,200,87,0.8)", nx + cw * l / 2, ny + rh / 2, 50, a);
+  }
+  c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const bg = c.createLinearGradient(0, 0, 0, PH); bg.addColorStop(0, "#0d0d0f"); bg.addColorStop(1, "#070708"); c.fillStyle = bg; c.fillRect(0, 0, PW, PH);
+  // ---- part 1 (0 - 15.6): the head and the new song
+  const p1 = 1 - io(lin(t, 15.4, 16.2));
+  if (p1 > 0) {
+    const shift = io(lin(t, 6.4, 7.4)), hx = mix(470, 760, shift);
+    dot(c, "rgba(255,200,87,0.5)", hx + 60, 340, 300, 0.25 * p1 * (0.4 + 0.6 * out(lin(t, 6.4, 7.2))));
+    head(hx, 360, 1.25, p1 * out(lin(t, 0.2, 0.9)));
+    // the melody inside the head is already there from the start
+    const pa = t > 9.0 && t < 12.4 ? (t - 9.0) * 4.6 : undefined;
+    roll(hx - 110, 230, 290, 150, MEL, 1, "#ffc857", p1 * out(lin(t, 0.6, 1.2)) * (0.55 + 0.45 * out(lin(t, 6.4, 7.0))), pa);
+    // the new song: an empty roll filling one note a week
+    const na = out(lin(t, 2.4, 2.9)) * (1 - io(lin(t, 6.2, 6.9)));
+    if (na > 0) {
+      const x = 1000, y = 160, w = 560, h = 300;
+      c.globalAlpha = p1 * na; rr(c, x - 30, y - 70, w + 60, h + 190, 14); c.fillStyle = "#121214"; c.fill(); c.strokeStyle = "#232326"; c.stroke();
+      label(c, "A NEW SONG", x + w / 2, y - 30, 18, "#ece6da", 5, 700);
+      const wk = Math.min(6, Math.floor(lin(t, 2.6, 6.0) * 6) + 1);
+      roll(x, y, w, h, MEL, (wk - 1) / 16, "#8d8a83", p1 * na);
+      c.globalAlpha = p1 * na; label(c, "WEEK " + wk + " OF PROMOTION", x + w / 2, y + h + 50, 17, "#8d8a83", 4, 600);
+      c.fillStyle = "#1f1f22"; c.fillRect(x, y + h + 74, w, 10); c.fillStyle = "#8d8a83"; c.fillRect(x, y + h + 74, w * (wk / 6) * 0.22, 10);
+      label(c, "PEOPLE WHO KNOW IT", x + w / 2, y + h + 108, 13, "#6a6862", 4, 600); c.globalAlpha = 1;
+    }
+    // "already inside your head"
+    const ia = out(lin(t, 6.8, 7.4)) * p1;
+    if (ia > 0) { c.globalAlpha = ia; label(c, "AN OLD TUNE", hx + 60, 560, 22, "#ffc857", 6, 800); label(c, "ALREADY THERE", hx + 60, 594, 16, "#8d8a83", 5, 600); c.globalAlpha = 1; }
+    // the quote (12.2 - 15.4)
+    const qa = out(lin(t, 12.2, 12.8)) * (1 - lin(t, 15.2, 15.6));
+    if (qa > 0) { const x = 1100, y = 210; c.globalAlpha = qa; shadow(c, x, y, 560, 280, 22, 0.6); c.fillStyle = T(c, "paper"); c.fillRect(x, y, 560, 280);
+      c.fillStyle = "#2a2621"; c.textAlign = "center"; c.font = "800 52px Poppins"; c.fillText("“Demand", x + 280, y + 110); c.fillText("and supply.”", x + 280, y + 172); c.textAlign = "left";
+      label(c, "— BHUSHAN KUMAR, T-SERIES", x + 280, y + 238, 15, "#6a6862", 4, 600); c.globalAlpha = 1; }
+  }
+  // ---- part 2 (16 - 25): the recipe as lanes
+  const p2 = out(lin(t, 15.8, 16.6));
+  if (p2 > 0) {
+    const lanes = [["OLD MELODY", true, 16.2], ["FIRST LINES", true, 17.2], ["NEW LYRICS", false, 20.2], ["NEW SOUND", false, 21.2], ["NEW ARRANGEMENT", false, 22.2]];
+    const x = 330, w = 1300, y0 = 70, lh = 104;
+    c.globalAlpha = p2; label(c, "KEEP", x - 150, y0 + lh - 6, 18, "#ffc857", 6, 800); label(c, "ADD", x - 150, y0 + lh * 3.5 + 10, 18, "#ece6da", 6, 800);
+    c.fillStyle = "rgba(255,200,87,0.35)"; c.fillRect(x - 70, y0 + 10, 3, lh * 2 - 20); c.fillStyle = "rgba(236,230,218,0.25)"; c.fillRect(x - 70, y0 + lh * 2 + 10, 3, lh * 3 - 20);
+    lanes.forEach(([name, keep, t0], i) => {
+      const y = y0 + i * lh, la = out(lin(t, t0, t0 + 0.5)) * p2;
+      c.globalAlpha = p2; rr(c, x, y + 8, w, lh - 16, 10); c.fillStyle = "#111113"; c.fill(); c.strokeStyle = "#1f1f22"; c.stroke();
+      c.globalAlpha = p2 * (0.35 + 0.65 * la); c.font = "700 17px Poppins"; c.fillStyle = keep ? "#ffc857" : "#ece6da"; C1.spaced(c, name, x + 24, y + lh / 2 + 6, 3);
+      const grow = io(lin(t, t0, t0 + 1.4));
+      if (keep) { // the old melody clip: the whole tune; the first lines: only the start
+        const fw = (w - 310) * (name === "FIRST LINES" ? 0.34 : 1) * grow;
+        rr(c, x + 290, y + 20, fw, lh - 40, 8); c.fillStyle = "rgba(255,200,87,0.9)"; c.fill();
+        c.save(); c.beginPath(); c.rect(x + 290, y + 20, fw, lh - 40); c.clip();
+        c.fillStyle = "rgba(40,30,0,0.55)"; const ln = name === "FIRST LINES" ? 4 : 16;
+        for (let k = 0; k < ln * 6; k++) { const hh = (0.25 + 0.65 * Math.abs(Math.sin(k * 0.7 + i))) * (lh - 56) / 2; c.fillRect(x + 300 + k * (w - 330) / (16 * 6), y + lh / 2 - hh, 4, hh * 2); }
+        c.restore();
+        }
+      else { const R = rng(i * 7 + 1); let cx = x + 290; // new clips, different shapes, cream
+        while (cx < x + 290 + (w - 310) * grow - 20) { const cw = 90 + R() * 160; rr(c, cx, y + 22, Math.min(cw, x + 290 + (w - 310) * grow - cx), lh - 44, 7); c.fillStyle = ["#cbbd9f", "#a8b6c9", "#c9a8b6"][i - 2]; c.fill(); cx += cw + 10; } }
+    });
+    // FIRST LINES: only the first part of the song is kept; mark it
+    const fl = out(lin(t, 17.6, 18.2)) * p2; if (fl > 0) { c.globalAlpha = fl; c.font = "600 15px Poppins"; c.fillStyle = "#8d8a83"; C1.spaced(c, "← SO PEOPLE REMEMBER IT", x + 290 + (w - 310) * 0.34 + 26, y0 + lh * 1.5 + 6, 3); }
+    c.globalAlpha = 1;
+  }
+  C2.tags(t, [["tg1", 0.5, 12.0], ["tg2", 16.2, 25.5]]);
+  C1.clock(t, { yr: 2019, phA: out(lin(t, 0.3, 0.8)), down: [2019], glow: 0.35, panel: out(lin(t, 0, 0.5)) });
+}
+boot(25, renderAt);
+</script>
+</body>
+</html>

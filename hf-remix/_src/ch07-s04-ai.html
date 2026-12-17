@@ -130,7 +130,7 @@ function renderAt(t) {
   if (p4 > 0) {
     c.globalAlpha = p4 * 0.82; c.fillStyle = "#070708"; c.fillRect(0, 0, PW, PH); c.globalAlpha = p4;
     const lx = 760, ly0 = 60, ly1 = 670, du = io(lin(t, 38.8, 40.2));
-    c.fillStyle = "#ffc857"; c.fillRect(lx - 2, ly0, 4, (ly1 - ly0) * du); dot(c, "rgba(255,200,87,0.5)", lx, ly0 + (ly1 - ly0) * du, 90, 0.3 * p4);
+    c.fillStyle = "#ffc857"; c.fillRect(lx - 2, ly0, 4, (ly1 - ly0) * du); dot(c, "rgba(255,202,87,0.5)", lx, ly0 + (ly1 - ly0) * du, 90, 0.3 * p4);
     const la = out(lin(t, 40.8, 41.4));
     if (la > 0) { c.globalAlpha = p4 * la; c.textAlign = "right"; c.font = "800 44px Poppins"; c.fillStyle = "#ece6da"; c.fillText("Songs made", lx - 60, 300); c.fillText("entirely by AI", lx - 60, 356); c.textAlign = "left"; }
     const ROWS = [[43.8, "SUBSCRIPTION MONEY", "Premium · Music", false], [48.0, "STAY ON THE PLATFORM", "", true], [48.8, "EARN FROM ADS", "", true]];

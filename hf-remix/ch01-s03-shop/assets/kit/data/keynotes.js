@@ -1,1 +1,1 @@
-window.KEYNOTES={"ch01-s00-card":[],"ch01-s01-birmingham":[],"ch01-s02-flashback":[[0.9,0.5,48]],"ch01-s03-shop":[[6.0,0.5,62]],"ch01-s04-borrowed":[],"ch01-s05-back":[[2.4,0.5,62],[15.4,0.5,67]],"ch01-s06-circles":[]};
+window.KEYNOTES={"ch01-s00-card":[],"ch01-s01-birmingham":[],"ch01-s02-flashback":[[0.9,0.5,48]],"ch01-s03-shop":[[6.0,0.5,62]],"ch01-s04-borrowed":[],"ch01-s05-back":[[2.4,0.5,62],[15.4,0.5,67]],"ch01-s06-circles":[],"ch03-s00-card":[[3.6,0.5,91]],"ch03-s01-exposure":[],"ch03-s02-nostalgia":[],"ch03-s03-reels":[[0.8,0.5,93]],"ch03-s04-young":[[1.2,0.5,96]]};

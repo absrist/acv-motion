@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH02 card - The remake machine</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #ttl { position: absolute; left: 0; width: 1920px; top: 330px; text-align: center; font: 800 132px/1 "Poppins"; color: #ece6da; letter-spacing: -0.02em; opacity: 0; }
+  #ill { position: absolute; left: 610px; top: 520px; width: 700px; height: 190px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="6" data-track-index="1"><span><span class="dot">●</span>SESSION · THE REMAKE MACHINE</span><span>CH 02 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="2">
+    <div id="ttl">The remake machine</div>
+    <canvas id="ill" width="1400" height="380"></canvas>
+  </div>
+  <div id="vig" class="clip" data-start="0" data-duration="6" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* The small moving picture: old clips go into a press and come out as shiny new ones, one after another. */
+const { lin, io, out, mix, $, grain, boot } = K;
+C1.shot = "ch02-s00-card";
+C1.setup({ canvases: "" });
+const c = $("ill").getContext("2d"), S = 2;
+const OLD = ["1995", "1999", "1996", "1981"], NEW = ["2017", "2018", "2018", "2019"];
+function clip(x, y, w, h, fresh, yr, a) {
+  c.globalAlpha = a;
+  C1.rr(c, x * S, y * S, w * S, h * S, 6 * S);
+  if (fresh) { const g = c.createLinearGradient(0, y * S, 0, (y + h) * S); g.addColorStop(0, "#ffd987"); g.addColorStop(1, "#e6b04e"); c.fillStyle = g; }
+  else c.fillStyle = "#cbbd9f";
+  c.fill();
+  // tiny waveform inside the clip (same tune both times)
+  c.fillStyle = fresh ? "rgba(40,30,0,0.55)" : "rgba(60,48,30,0.45)";
+  for (let i = 0; i < 18; i++) { const hh = (0.25 + 0.6 * Math.abs(Math.sin(i * 1.7 + 0.4))) * h * 0.28; c.fillRect((x + 8 + i * (w - 16) / 18) * S, (y + h * 0.42 - hh) * S, 2.2 * S, hh * 2 * S); }
+  c.font = `700 ${11 * S}px Poppins`; c.fillStyle = fresh ? "#2a2000" : "#3a2e1c"; c.textAlign = "center";
+  C1.spacedC(c, yr, (x + w / 2) * S, (y + h - 9) * S, 2 * S); c.textAlign = "left"; c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const ta = out(lin(t, 0.25, 1.1)); $("ttl").style.opacity = ta; $("ttl").style.transform = `translateY(${(1 - ta) * 18}px)`;
+  c.clearRect(0, 0, 1400, 380);
+  const ia = out(lin(t, 0.9, 1.4));
+  // the press in the middle
+  const px = 290, py = 30, pw = 120, ph = 120;
+  c.globalAlpha = ia;
+  C1.rr(c, px * S, py * S, pw * S, ph * S, 10 * S); c.fillStyle = "#18181a"; c.fill(); c.strokeStyle = "#2e2e31"; c.lineWidth = 2 * S; c.stroke();
+  // its stamp goes down each time a clip is inside
+  const cyc = 0.95, k = Math.floor((t - 1.2) / cyc), u = (t - 1.2) / cyc - k;
+  const down = t > 1.2 ? Math.sin(Math.PI * C1.cl((u - 0.38) / 0.24)) : 0;
+  c.fillStyle = "#2a2a2e"; c.fillRect((px + 18) * S, (py + 14 + down * 22) * S, (pw - 36) * S, 16 * S);
+  C1.dot(c, "rgba(255,200,87,0.8)", (px + pw / 2) * S, (py + ph - 26) * S, 46 * S, ia * down * 0.8);
+  c.globalAlpha = 1;
+  // the conveyor line
+  c.fillStyle = "rgba(236,230,218,0.18)"; c.fillRect(20 * S, (py + ph + 18) * S, 660 * S, 2 * S);
+  // clips: old ones slide in from the left, come out new on the right
+  for (let j = -1; j <= 3; j++) {
+    const q = k + j; if (q < 0 || t < 1.2) continue;
+    const v = (t - 1.2) / cyc - q; // 0 = entering, ~0.5 = inside the press, 1+ = out
+    const x = mix(40, 600, C1.cl(v / 1.6)), w = 88, h = 54, y = py + ph - h - 6;
+    if (x > px - w && x < px + pw) continue; // hidden inside the press
+    const fresh = x >= px + pw;
+    clip(x, y, w, h, fresh, fresh ? NEW[q % 4] : OLD[q % 4], ia * C1.cl(v * 3) * (1 - C1.cl((v - 1.35) * 4)));
+  }
+  C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });
+}
+boot(6, renderAt);
+</script>
+</body>
+</html>

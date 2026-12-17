@@ -25,14 +25,3 @@ html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hid
 #grain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 60; }
 #grain-tex { position: absolute; left: -256px; top: -256px; width: 2432px; height: 1592px; opacity: 0.10; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
-/* ---- Retro layer (sample, 2026-12-17; off unless #root has class "retro1" or "retro2").
-   retro1: film warmth, gold light leak, deeper vignette, a touch more grain (still under 15-18 %), gate weave (kit.js).
-   retro2: retro1 + halftone print dots + a 70s record-sleeve sunburst behind the frame. */
-.retro1 #vig, .retro2 #vig { background:
-  radial-gradient(ellipse 45% 40% at 8% 6%, rgba(255,200,87,0.16), rgba(255,200,87,0) 70%),
-  radial-gradient(ellipse 40% 45% at 96% 96%, rgba(45,91,124,0.22), rgba(45,91,124,0) 70%),
-  radial-gradient(ellipse 72% 66% at 50% 45%, rgba(0,0,0,0) 48%, rgba(0,0,0,0.7) 100%); mix-blend-mode: normal; }
-.retro1 #grain-tex, .retro2 #grain-tex { opacity: 0.14; }
-.retro2 #vig::before { content: ""; position: absolute; inset: 0; opacity: 0.09; mix-blend-mode: overlay;
-  background-image: radial-gradient(circle at 50% 50%, #fff 0 1.1px, transparent 1.6px); background-size: 6px 6px; }
-.retro2#root, .retro2 #root { background: repeating-conic-gradient(from 0deg at 50% 40%, rgba(255,200,87,0.045) 0deg 5deg, rgba(0,0,0,0) 5deg 10deg), #0b0b0c; }

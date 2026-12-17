@@ -50,8 +50,8 @@ function booth(t, recOn, warm) {
   c.save(); c.translate(fx, fy); c.scale(z, z); c.translate(-fx, -fy);
   c.drawImage(FOAM, 0, 0);
   // a dim overhead light and the red glow of the light
-  const L = c.createRadialGradient(760, 120, 40, 760, 300, 720); L.addColorStop(0, `rgba(255,214,160,${0.22 * (1 - warm * 0.5)})`); L.addColorStop(1, "rgba(0,0,0,0.82)"); c.fillStyle = L; c.fillRect(0, 0, PW, PH);
-  if (recOn > 0) dot(c, "rgba(255,40,40,0.8)", 1360, 120, 360, 0.35 * recOn);
+  const L = c.createRadialGradient(760, 120, 40, 760, 300, 720); L.addColorStop(0, `rgba(255,225,160,${0.22 * (1 - warm * 0.5)})`); L.addColorStop(1, "rgba(0,0,0,0.82)"); c.fillStyle = L; c.fillRect(0, 0, PW, PH);
+  if (recOn > 0) dot(c, "rgba(255,187,40,0.8)", 1360, 120, 360, 0.35 * recOn);
   // colour pass (2026-12-17): stage gels while the session runs; the colour drains when the light goes out
   M.lights(c, t, PW, PH, recOn * 1.1, 51, [M.C.mag, M.C.vio, M.C.blu, M.C.cya]);
   if (warm > 0) M.lights(c, t * 0.5, PW, PH, warm * 0.9, 52, [M.C.org, M.C.yel, M.C.cor]);
@@ -79,16 +79,16 @@ function booth(t, recOn, warm) {
   c.fillStyle = "rgba(42,38,33,0.5)"; for (let k = 0; k < 7; k++) c.fillRect(-68, -42 + k * 12, 110 - (k % 3) * 20, 3); c.restore();
   // the RECORDING light above the door
   rr(c, 1260, 92, 200, 52, 8); c.fillStyle = "#120808"; c.fill(); c.strokeStyle = "#2a1010"; c.lineWidth = 2; c.stroke();
-  c.font = "800 22px Poppins"; c.fillStyle = recOn > 0.02 ? `rgba(255,70,60,${0.25 + 0.75 * recOn})` : "rgba(120,60,55,0.35)"; c.textAlign = "center"; c.fillText("RECORDING", 1360, 127); c.textAlign = "left";
+  c.font = "800 22px Poppins"; c.fillStyle = recOn > 0.02 ? `rgba(255,193,60,${0.25 + 0.75 * recOn})` : "rgba(120,99,55,0.35)"; c.textAlign = "center"; c.fillText("RECORDING", 1360, 127); c.textAlign = "left";
   // a tanpura in warm light (19.0+)
   if (warm > 0) { c.globalAlpha = warm;
-    const W = c.createRadialGradient(330, 420, 20, 330, 420, 360); W.addColorStop(0, "rgba(255,190,110,0.32)"); W.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = W; c.fillRect(0, 0, PW, PH);
+    const W = c.createRadialGradient(330, 420, 20, 330, 420, 360); W.addColorStop(0, "rgba(255,209,110,0.32)"); W.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = W; c.fillRect(0, 0, PW, PH);
     c.save(); c.translate(330, 600); c.rotate(-0.12);
-    const gg = c.createRadialGradient(-20, -30, 10, 0, 0, 90); gg.addColorStop(0, "#a8622b"); gg.addColorStop(1, "#4a2610"); c.fillStyle = gg; c.beginPath(); c.ellipse(0, 0, 80, 70, 0, 0, TAU); c.fill();
-    c.fillStyle = "#5a3115"; c.fillRect(-14, -460, 28, 400); c.fillStyle = "#c9a26a"; c.fillRect(-16, -72, 32, 8);
-    c.fillStyle = "#6b3a18"; c.beginPath(); c.ellipse(0, -470, 26, 22, 0, 0, TAU); c.fill();
+    const gg = c.createRadialGradient(-20, -30, 10, 0, 0, 90); gg.addColorStop(0, "#a8802b"); gg.addColorStop(1, "#4a3810"); c.fillStyle = gg; c.beginPath(); c.ellipse(0, 0, 80, 70, 0, 0, TAU); c.fill();
+    c.fillStyle = "#5a4415"; c.fillRect(-14, -460, 28, 400); c.fillStyle = "#c9ab6a"; c.fillRect(-16, -72, 32, 8);
+    c.fillStyle = "#6b5118"; c.beginPath(); c.ellipse(0, -470, 26, 22, 0, 0, TAU); c.fill();
     c.strokeStyle = "rgba(236,220,190,0.7)"; c.lineWidth = 1; for (let k = -1.5; k <= 1.5; k++) { c.beginPath(); c.moveTo(k * 5, -450); c.lineTo(k * 6, 40); c.stroke(); }
-    for (let k = 0; k < 4; k++) { c.fillStyle = "#e8d8b0"; c.beginPath(); c.arc(-30 + k * 2, -440 + k * 26, 5, 0, TAU); c.fill(); }
+    for (let k = 0; k < 4; k++) { c.fillStyle = "#e8d6b0"; c.beginPath(); c.arc(-30 + k * 2, -440 + k * 26, 5, 0, TAU); c.fill(); }
     c.restore(); c.globalAlpha = 1; }
   c.restore();
 }

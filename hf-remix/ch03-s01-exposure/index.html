@@ -63,7 +63,7 @@ function terrain(t, warmth, u, yes) {
   if (yes > 0) {
     const yx = dx - 210, yy = 92, s = out(cl(yes * 1.4));
     c.save(); c.globalAlpha = yes; c.translate(yx, yy); c.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
-    rr(c, -64, -26, 128, 52, 26); c.fillStyle = "#ffd900"; c.fill();
+    rr(c, -64, -26, 128, 52, 26); c.fillStyle = "#ffc857"; c.fill();
     c.strokeStyle = "#0b0b0c"; c.lineWidth = 5; c.lineCap = "round"; c.lineJoin = "round";
     const tk = cl(yes * 2); c.beginPath(); c.moveTo(-38, 0); c.lineTo(mix(-38, -26, cl(tk * 2)), mix(0, 12, cl(tk * 2))); if (tk > 0.5) c.lineTo(mix(-26, -6, (tk - 0.5) * 2), mix(12, -12, (tk - 0.5) * 2)); c.stroke();
     c.fillStyle = "#0b0b0c"; c.font = "800 24px Poppins"; c.fillText("YES", 4, 9);
@@ -77,7 +77,7 @@ function chart(t, a) { // small inset: heard more -> liked more (shape only, no 
   rr(c, x, y, w, h, 12); c.fillStyle = "rgba(11,11,12,0.78)"; c.fill(); c.strokeStyle = "rgba(255,255,255,0.10)"; c.stroke();
   c.strokeStyle = "rgba(236,230,218,0.45)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 40, y + 24); c.lineTo(x + 40, y + h - 40); c.lineTo(x + w - 20, y + h - 40); c.stroke();
   const p = io(lin(t, 9.8, 12.6));
-  c.strokeStyle = "#ffd900"; c.lineWidth = 3; c.beginPath();
+  c.strokeStyle = "#ffc857"; c.lineWidth = 3; c.beginPath();
   for (let k = 0; k <= 40; k++) { const v = k / 40; if (v > p) break; const xx = x + 40 + v * (w - 70), yy = y + h - 48 - (1 - Math.exp(-v * 2.6)) / (1 - Math.exp(-2.6)) * (h - 84); k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
   c.stroke();
   c.fillStyle = "rgba(236,230,218,0.7)"; c.font = "600 13px Poppins"; C1.spaced(c, "HEARD MORE →", x + 120, y + h - 16, 2);
@@ -89,7 +89,7 @@ function words(t) {
   const a1 = out(lin(t, 13.4, 14.0)) * (1 - lin(t, 18.2, 18.7));
   if (a1 > 0) { c.globalAlpha = a1; c.font = "800 54px Poppins"; c.fillStyle = "#ece6da"; c.fillText("The mere-exposure effect", PW / 2, 692); }
   const a2 = out(lin(t, 15.8, 16.3)) * (1 - lin(t, 18.2, 18.7));
-  if (a2 > 0) { c.globalAlpha = a2; c.font = "600 18px Poppins"; c.fillStyle = "#ffd900"; C1.spacedC(c, "FAMILIAR  ·  SAFE  ·  GOOD", PW / 2, 60, 6); }
+  if (a2 > 0) { c.globalAlpha = a2; c.font = "600 18px Poppins"; c.fillStyle = "#ffc857"; C1.spacedC(c, "FAMILIAR  ·  SAFE  ·  GOOD", PW / 2, 60, 6); }
   const a3 = out(lin(t, 18.6, 19.2));
   if (a3 > 0) { c.globalAlpha = a3; c.font = "800 54px Poppins"; c.fillStyle = "#ece6da"; c.fillText("A remake gets it for free", PW / 2, 692); }
   c.globalAlpha = 1; c.textAlign = "left";
@@ -98,7 +98,7 @@ function renderAt(t) {
   grain(Math.round(t * 24));
   $("bar").style.opacity = 1;
   c.fillStyle = "#08090b"; c.fillRect(0, 0, PW, PH);
-  dot(c, "rgba(255,190,60,0.5)", PW / 2, PH * 0.55, 900, 0.05 + 0.12 * cl(t / 22));
+  dot(c, "rgba(255,193,60,0.5)", PW / 2, PH * 0.55, 900, 0.05 + 0.12 * cl(t / 22));
   const { k, u } = playAt(t);
   const warmth = cl(k / 11);
   terrain(t, warmth, u, lin(t, 21.6, 22.4));

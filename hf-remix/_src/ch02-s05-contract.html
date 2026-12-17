@@ -38,7 +38,7 @@ function renderAt(t) {
   grain(Math.round(t * 24));
   $("bar").style.opacity = lin(t, 0, 0.6);
   c.fillStyle = T(c, "desk"); c.fillRect(0, 0, PW, PH);
-  const lamp = c.createRadialGradient(PW * 0.45, PH * 0.4, 50, PW * 0.45, PH * 0.45, PW * 0.6); lamp.addColorStop(0, "rgba(255,214,160,0.12)"); lamp.addColorStop(1, "rgba(0,0,0,0.7)"); c.fillStyle = lamp; c.fillRect(0, 0, PW, PH);
+  const lamp = c.createRadialGradient(PW * 0.45, PH * 0.4, 50, PW * 0.45, PH * 0.45, PW * 0.6); lamp.addColorStop(0, "rgba(255,225,160,0.12)"); lamp.addColorStop(1, "rgba(0,0,0,0.7)"); c.fillStyle = lamp; c.fillRect(0, 0, PW, PH);
   // slow push-in on the paper
   const z = mix(1, 1.08, io(lin(t, 0, 13))), cx = PW / 2, cy = PH / 2 + 10;
   c.save(); c.translate(cx, cy); c.scale(z, z); c.rotate(-0.025); c.translate(-cx, -cy);
@@ -57,16 +57,16 @@ function renderAt(t) {
   label(c, "ORIGINAL COMPOSER", sx2 + 140, sy + 30, 15, "#4a453e", 4, 700);
   // the label signs (1.0 - 2.8)
   const sg = lin(t, 1.0, 2.8);
-  if (sg > 0) { c.strokeStyle = "#1a2a6b"; c.lineWidth = 3; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath();
+  if (sg > 0) { c.strokeStyle = "#1e4967"; c.lineWidth = 3; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath();
     const n = Math.floor(SIG.length * sg); for (let i = 0; i < n; i++) { const [px, py] = SIG[i]; i ? c.lineTo(sx1 - 10 + px * 0.95, sy - 18 + py) : c.moveTo(sx1 - 10 + px * 0.95, sy - 18 + py); } c.stroke(); }
   // the composer's line: highlighted, then a caret that blinks over nothing
   const hl = out(lin(t, 3.4, 3.9));
-  if (hl > 0) { c.strokeStyle = `rgba(255,190,0,${(0.9 * hl).toFixed(3)})`; c.lineWidth = 3; rr(c, sx2 - 16, sy - 70, 312, 116, 10); c.stroke();
-    c.fillStyle = `rgba(255,200,87,${(0.12 * hl).toFixed(3)})`; c.fill();
+  if (hl > 0) { c.strokeStyle = `rgba(255,174,0,${(0.9 * hl).toFixed(3)})`; c.lineWidth = 3; rr(c, sx2 - 16, sy - 70, 312, 116, 10); c.stroke();
+    c.fillStyle = `rgba(255,202,87,${(0.12 * hl).toFixed(3)})`; c.fill();
     if (t > 3.9 && Math.floor(t * 2) % 2 === 0) { c.fillStyle = "#2a2621"; c.fillRect(sx2 + 8, sy - 44, 3, 36); } }
   // 6.2: a small check by the label's signature, "legal"
   const lg = out(lin(t, 6.2, 6.6));
-  if (lg > 0) { c.globalAlpha = a * lg; c.strokeStyle = "#2f7a3a"; c.lineWidth = 5; c.beginPath(); c.moveTo(sx1 + 250, sy - 60); c.lineTo(sx1 + 266, sy - 44); c.lineTo(sx1 + 296, sy - 82); c.stroke(); c.globalAlpha = a; }
+  if (lg > 0) { c.globalAlpha = a * lg; c.strokeStyle = "#2f5b7a"; c.lineWidth = 5; c.beginPath(); c.moveTo(sx1 + 250, sy - 60); c.lineTo(sx1 + 266, sy - 44); c.lineTo(sx1 + 296, sy - 82); c.stroke(); c.globalAlpha = a; }
   // 9.0: pencil "fair?" in the margin, written stroke by stroke (revealed left to right)
   const fr = lin(t, 9.0, 10.4);
   if (fr > 0) { c.save(); c.beginPath(); c.rect(x + w - 250, y + 220, 250 * fr, 130); c.clip();

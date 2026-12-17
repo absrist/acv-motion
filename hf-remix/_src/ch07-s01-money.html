@@ -52,7 +52,7 @@ function bars(t, a) {
     c.globalAlpha = a; tx(c, x + w / 2, BASE - h - 26, "₹" + (v * u).toFixed(0) + " BN", 34, col, "center", 800);
     label(c, yr, x + w / 2, BASE + 40, 18, "#8d8a83", 5, 700);
   });
-  const up = out(lin(t, 7.6, 8.2)); if (up > 0) { c.globalAlpha = a * up; rr(c, X0 + 440, 250, 120, 44, 22); c.fillStyle = "rgba(255,200,87,0.14)"; c.fill(); label(c, "+11%", X0 + 500, 280, 20, "#ffc857", 2, 800); }
+  const up = out(lin(t, 7.6, 8.2)); if (up > 0) { c.globalAlpha = a * up; rr(c, X0 + 440, 250, 120, 44, 22); c.fillStyle = "rgba(255,202,87,0.14)"; c.fill(); label(c, "+11%", X0 + 500, 280, 20, "#ffc857", 2, 800); }
   c.globalAlpha = 1;
 }
 const R = rng(5), DOTS = Array.from({ length: 144 }, (_, i) => ({ c: i % 16, r: Math.floor(i / 16), j: R(), col: M.PAL[Math.floor(R() * 7)] }));
@@ -75,7 +75,7 @@ function backToOriginal(t, a) {
   shadow(c, ox, y, w, h, 18, 0.5); c.fillStyle = T(c, "oldpaper"); c.fillRect(ox, y, w, h);
   M.vinyl(c, ox + w / 2, y + 190, 105, M.C.A, t * 0.25 + (lin(t, 16.6, 20) * 2));
   label(c, "THE ORIGINAL", ox + w / 2, y + 50, 18, "#2a2621", 6, 800); label(c, "1990s", ox + w / 2, y + 336, 30, "#2a2621", 4, 800);
-  shadow(c, rx, y, w, h, 18, 0.5); const g = c.createLinearGradient(rx, y, rx + w, y + h); g.addColorStop(0, "#2a1650"); g.addColorStop(1, "#0f0a1c"); c.fillStyle = g; c.fillRect(rx, y, w, h);
+  shadow(c, rx, y, w, h, 18, 0.5); const g = c.createLinearGradient(rx, y, rx + w, y + h); g.addColorStop(0, "#17384f"); g.addColorStop(1, "#0f0a1c"); c.fillStyle = g; c.fillRect(rx, y, w, h);
   c.save(); c.beginPath(); c.rect(rx, y, w, h); c.clip(); M.lights(c, t, PW, PH, 1.2, 4, [M.C.mag, M.C.cya]); c.restore();
   M.eq(c, t * 1.6, rx + 40, y + 290, w - 80, 170, 12, 0.9, 13, 6);
   label(c, "THE REMAKE", rx + w / 2, y + 50, 18, "#ece6da", 6, 800); label(c, "2010s", rx + w / 2, y + 336, 30, "#ece6da", 4, 800);

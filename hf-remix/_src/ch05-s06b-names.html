@@ -20,7 +20,7 @@
   #maker { position: absolute; left: 150px; top: 290px; width: 272px; height: 190px; opacity: 0; }
   #maker .body { position: absolute; inset: 0; border-radius: 26px; background: linear-gradient(180deg, #2a2825, #121110); box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.08); }
   #maker .lcd { position: absolute; left: 26px; top: 22px; width: 210px; height: 40px; border-radius: 7px; background: #0b0a05; box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
-                font: 500 17px/40px "Poppins"; letter-spacing: 0.1em; color: #ffc857; text-shadow: 0 0 8px rgba(255,200,87,0.6); padding: 0 12px; box-sizing: border-box; overflow: hidden; white-space: nowrap; text-align: right; }
+                font: 500 17px/40px "Poppins"; letter-spacing: 0.1em; color: #ffc857; text-shadow: 0 0 8px rgba(255,202,87,0.6); padding: 0 12px; box-sizing: border-box; overflow: hidden; white-space: nowrap; text-align: right; }
   #maker .slot { position: absolute; right: -4px; top: 46px; width: 10px; height: 98px; border-radius: 3px; background: #050505; box-shadow: inset 0 0 6px #000; }
   #mkeys { position: absolute; left: 22px; top: 82px; width: 218px; height: 86px; }
   .bin { position: absolute; top: 836px; transform: translateX(-50%); font: 600 15px "Poppins"; letter-spacing: 0.24em; color: #8d8a83; opacity: 0; white-space: nowrap; }
@@ -29,7 +29,7 @@
   #cntl { position: absolute; left: 0; width: 1920px; top: 320px; text-align: center; font: 500 22px "Poppins"; letter-spacing: 0.24em; color: #8d8a83; opacity: 0; }
   #one8 { position: absolute; left: 0; width: 1920px; top: 640px; text-align: center; opacity: 0; color: #ece6da; font: 500 26px "Poppins"; letter-spacing: 0.16em; }
   #one8 b { font: 800 66px "Poppins"; color: #ffc857; letter-spacing: -0.01em; margin-right: 18px; vertical-align: -6px; }
-  #ucur { position: absolute; width: 7px; height: 70px; background: #ffc857; box-shadow: 0 0 14px rgba(255,200,87,0.7); opacity: 0; }
+  #ucur { position: absolute; width: 7px; height: 70px; background: #ffc857; box-shadow: 0 0 14px rgba(255,202,87,0.7); opacity: 0; }
   #seq { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   #tcount { position: absolute; font: 800 64px "Poppins"; color: #ffc857; opacity: 0; transform: translateX(-50%); }
   #tcount span { display: block; font: 500 16px "Poppins"; letter-spacing: 0.24em; color: #8d8a83; text-align: center; }
@@ -190,7 +190,7 @@ function renderAt(t) {
     const hl = out(lin(t, 9.0, 9.6));
     for (let i = 0; i < 921; i++) { const c = i % GC, r = Math.floor(i / GC), x = GX + c * (GW + 5), y = GY + r * (GH + 5), d = lin(t, 8.1 + (c + r) * 0.006, 8.4 + (c + r) * 0.006);
       if (d <= 0) continue; const love = LOVEIDX.has(i);
-      fx.fillStyle = love ? `rgba(255,200,87,${(gA * d * mix(0.22, 1, hl)).toFixed(3)})` : `rgba(236,230,218,${(gA * d * mix(0.22, 0.12, hl)).toFixed(3)})`; rr(fx, x, y, GW, GH, 2.5); }
+      fx.fillStyle = love ? `rgba(255,202,87,${(gA * d * mix(0.22, 1, hl)).toFixed(3)})` : `rgba(236,230,218,${(gA * d * mix(0.22, 0.12, hl)).toFixed(3)})`; rr(fx, x, y, GW, GH, 2.5); }
   }
   $("one8").style.opacity = out(lin(t, 9.3, 9.8)) * (1 - lin(t, 10.3, 10.8));
   // generic labels

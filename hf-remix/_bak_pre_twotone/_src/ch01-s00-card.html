@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH01 card - Where it began</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #ttl { position: absolute; left: 0; width: 1920px; top: 330px; text-align: center; font: 800 132px/1 "Poppins"; color: #ece6da; letter-spacing: -0.02em; opacity: 0; }
+  #ill { position: absolute; left: 660px; top: 520px; width: 600px; height: 170px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="6" data-track-index="1"><span><span class="dot">●</span>SESSION · WHERE IT BEGAN</span><span>CH 01 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="2">
+    <div id="ttl">Where it began</div>
+    <canvas id="ill" width="1200" height="340"></canvas>
+  </div>
+  <audio id="keys" class="clip" src="assets/audio/ch01-s00-card_keys.wav" data-start="0" data-duration="6" data-track-index="8" data-volume="1"></audio>
+  <div id="vig" class="clip" data-start="0" data-duration="6" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+const { lin, io, out, mix, $, grain, boot } = K;
+C1.shot = "ch01-s00-card";
+C1.setup({ canvases: "" });
+const c = $("ill").getContext("2d"), S = 2; // drawn at 2x for crispness
+// two places and a tune that travels between them: out along the top arc, back along the bottom one
+const A = { x: 70, y: 100 }, B = { x: 530, y: 100 };
+function arcPt(u, up) { const x = mix(A.x, B.x, u), y = A.y - (up ? 1 : -1) * Math.sin(Math.PI * u) * 62; return { x, y }; }
+function note(x, y, s, a) {
+  c.save(); c.translate(x * S, y * S); c.scale(s * S, s * S); c.globalAlpha = a; c.fillStyle = "#ffc857";
+  c.beginPath(); c.ellipse(-3, 6, 6.2, 4.6, -0.45, 0, Math.PI * 2); c.fill();
+  c.fillRect(2, -14, 2.2, 20); c.beginPath(); c.moveTo(4.2, -14); c.quadraticCurveTo(13, -9, 10, 0); c.quadraticCurveTo(11, -7, 4.2, -8); c.fill();
+  c.restore();
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const ta = out(lin(t, 0.25, 1.1)); $("ttl").style.opacity = ta; $("ttl").style.transform = `translateY(${(1 - ta) * 18}px)`;
+  c.clearRect(0, 0, 1200, 340);
+  const ia = out(lin(t, 0.9, 1.4));
+  // the two places
+  for (const [p, d] of [[A, 0], [B, 0.1]]) {
+    const pu = Math.max(0, Math.sin((t - 1 - d) * 2.2)) * 0.25;
+    C1.dot(c, "rgba(255,200,87,0.5)", p.x * S, p.y * S, (16 + pu * 20) * S, ia * 0.6);
+    c.globalAlpha = ia; c.fillStyle = "#ece6da"; c.beginPath(); c.arc(p.x * S, p.y * S, 5.5 * S, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+  }
+  // the dotted paths: out (1.2 - 3.0 s), back (3.0 - 4.7 s)
+  for (const [up, t0, t1] of [[true, 1.2, 3.0], [false, 3.0, 4.7]]) {
+    const u = io(lin(t, t0, t1)); if (u <= 0) continue;
+    const from = up ? 0 : 1, dir = up ? 1 : -1;
+    c.fillStyle = "rgba(236,230,218,0.55)";
+    for (let k = 0; k <= 60; k++) { const v = k / 60; if (v > u) break; const p = arcPt(from + dir * v, up); c.beginPath(); c.arc(p.x * S, p.y * S, 1.7 * S, 0, Math.PI * 2); c.fill(); }
+    if (u < 1) { const p = arcPt(from + dir * u, up); C1.dot(c, "rgba(255,200,87,0.6)", p.x * S, p.y * S, 22 * S, 0.7); note(p.x, p.y - 4, 1.15, 1); }
+  }
+  // the keyboard builds under it: the clock of the film
+  C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });
+}
+boot(6, renderAt);
+</script>
+</body>
+</html>

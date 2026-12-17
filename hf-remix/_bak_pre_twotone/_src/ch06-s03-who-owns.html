@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH06 S03 - Who owns it?</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="37" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="37" data-track-index="1"><span><span class="dot">●</span>SESSION · ONE SONG, FIVE LANGUAGES</span><span>CH 06 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="37" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="37" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="37" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH06_S03; retime to the recording)
+   0.2 But when songs move this freely,  2.4 one question follows them everywhere.  5.0 [Long beat]  7.4 Who owns it?
+   9.2 Remember the five hundred million dollars Saregama asked for?  12.6 That's where the real money in music is.  15.0 Not in making songs. In owning them.  17.6 [Beat]
+   18.6 In 2022, Kantara's song Varaha Roopam was everywhere.  22.0 Then the Kerala band Thaikkudam Bridge  24.6 said it was too close to their song Navarasam.
+   27.4 Courts stopped it in theatres, and then on streaming.  30.6 The band said all they really wanted / was credit.  33.6 As far as I can find, there's still no final verdict.
+   Facts (Research v1.md line 69): Kozhikode court stopped theatres 28 Oct 2022; Palakkad court blocked streaming Nov 2022; pleas later returned for lack of jurisdiction; the band's side said they wanted credit.
+   Picture: the COMPLAINT paper with the red $500,000,000 stamp from CH01_S05 slides back; MAKING vs OWNING; then two waveforms laid over each other, and a case card that fills in. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, T, shadow, label } = C2;
+C1.shot = "ch06-s03-who-owns";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>WHO OWNS IT?</b></div>
+  <div class="c1tag" id="tg2" style="left:28px;top:26px"><b>2022</b> · KANTARA · VARAHA ROOPAM</div>` });
+const c = $("cv").getContext("2d");
+function waveData(seed, n) { const R = rng(seed); let v = 0.5; return Array.from({ length: n }, (_, i) => { v = 0.85 * v + 0.15 * R(); return 0.2 + 0.7 * Math.abs(Math.sin(i * 0.21 + seed)) * v + 0.1 * R(); }); }
+const WA = waveData(3, 200), WB = WA.map((v, i) => Math.max(0.15, v * (0.9 + 0.2 * Math.sin(i * 0.5)) + 0.04 * Math.sin(i * 1.7)));
+function paper(t) { // the CH01_S05 complaint with its stamp, sliding back in
+  const a = out(lin(t, 9.0, 9.6)) * (1 - io(lin(t, 17.4, 18.2))); if (a <= 0) return;
+  const x = 220 + (1 - a) * -160, y = 60, w = 600, h = 600;
+  c.globalAlpha = a; shadow(c, x, y, w, h, 24, 0.6); c.fillStyle = T(c, "paper"); c.fillRect(x, y, w, h);
+  label(c, "COMPLAINT", x + w / 2, y + 66, 22, "#2a2621", 8, 700); c.fillStyle = "rgba(42,38,33,0.55)"; c.fillRect(x + 60, y + 88, w - 120, 2);
+  const R = rng(3); for (let k = 0; k < 14; k++) { c.fillStyle = "rgba(42,38,33,0.32)"; c.fillRect(x + 60, y + 124 + k * 26, (w - 120) * (0.55 + R() * 0.45), 7); }
+  c.save(); c.translate(x + w / 2, y + 400); c.rotate(-0.06); c.strokeStyle = "#b3141c"; c.lineWidth = 6; c.strokeRect(-200, -48, 400, 96); c.lineWidth = 2; c.strokeRect(-190, -38, 380, 76);
+  c.fillStyle = "#b3141c"; c.font = "800 50px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("$500,000,000", 0, 4); c.textBaseline = "alphabetic"; c.textAlign = "left"; c.restore();
+  c.fillStyle = "rgba(42,38,33,0.32)"; c.fillRect(x + 60, y + h - 60, 180, 2); c.fillRect(x + w - 240, y + h - 60, 180, 2);
+  // making vs owning (12.6 - 17.4)
+  const m = out(lin(t, 12.6, 13.2));
+  if (m > 0) { const bx = 1000, by = 140;
+    c.globalAlpha = a * m; rr(c, bx, by, 620, 170, 14); c.fillStyle = "#121214"; c.fill(); c.strokeStyle = "#1f1f22"; c.stroke();
+    label(c, "MAKING SONGS", bx + 310, by + 96, 34, "#6a6862", 6, 800);
+    const st = out(lin(t, 15.0, 15.4)); if (st > 0) { c.strokeStyle = `rgba(236,230,218,${(0.7 * st).toFixed(3)})`; c.lineWidth = 4; c.beginPath(); c.moveTo(bx + 70, by + 86); c.lineTo(bx + 70 + 480 * st, by + 86); c.stroke(); }
+    const ow = out(lin(t, 15.8, 16.4)); if (ow > 0) { c.globalAlpha = a * ow; rr(c, bx, by + 220, 620, 170, 14); c.fillStyle = "#1a1606"; c.fill(); c.strokeStyle = "#ffc857"; c.lineWidth = 2; c.stroke();
+      label(c, "OWNING THEM", bx + 310, by + 316, 34, "#ffc857", 6, 800); dot(c, "rgba(255,200,87,0.6)", bx + 310, by + 300, 300, 0.2 * ow); } }
+  c.globalAlpha = 1;
+}
+function question(t) { // "one question follows them everywhere" -> "Who owns it?"
+  const a = out(lin(t, 0.4, 1.0)) * (1 - io(lin(t, 8.6, 9.2))); if (a <= 0) return;
+  // songs moving freely: clips drifting across in lanes
+  M.lights(c, t, PW, PH, a, 101, [M.C.mag, M.C.cya, M.C.org, M.C.vio]);
+  for (let k = 0; k < 9; k++) { const y = 80 + k * 64, sp = 60 + (k % 3) * 30, x = ((t * sp + k * 230) % (PW + 400)) - 300, col = M.PAL[k % 7];
+    c.globalAlpha = a * 0.85; rr(c, x, y, 220, 40, 8); c.fillStyle = col; c.fill();
+    c.fillStyle = "rgba(11,11,12,0.4)"; for (let q = 0; q < 26; q++) { const hh = 3 + 11 * Math.abs(Math.sin(q * 0.8 + k * 1.7)); c.fillRect(x + 12 + q * 7.6, y + 20 - hh, 3, hh * 2); }
+    // a record, a tape or a pair of headphones rides along on some lanes
+    const gx = ((t * sp * 0.8 + k * 410 + 700) % (PW + 400)) - 300;
+    if (k % 3 === 0) M.vinyl(c, gx, y + 20, 26, M.PAL[(k + 3) % 7], t); else if (k % 3 === 1) M.cassette(c, gx, y + 20, 64, M.PAL[(k + 2) % 7], t); else M.headphones(c, gx, y + 18, 42, M.PAL[(k + 4) % 7]); }
+  M.floatNotes(c, t, 0, 0, PW, PH, 16, a * 0.9, 103, 36);
+  const q = out(lin(t, 7.4, 7.9));
+  if (q > 0) { c.globalAlpha = a * q * 0.85; c.fillStyle = "#070708"; c.fillRect(0, 0, PW, PH); c.globalAlpha = a * q; c.textAlign = "center"; c.fillStyle = "#ece6da"; c.font = "800 120px Poppins"; c.fillText("Who owns it?", PW / 2, PH / 2 + 40); c.textAlign = "left"; }
+  c.globalAlpha = 1;
+}
+function waves(t) { // Varaha Roopam vs Navarasam, laid over each other
+  const a = out(lin(t, 18.4, 19.0)); if (a <= 0) return;
+  const X = 160, W = 1000, n = WA.length, pw = W / n;
+  const ov = io(lin(t, 24.6, 26.2)); // the second waveform slides onto the first
+  const y1 = 230, y2 = mix(470, 230, ov);
+  c.globalAlpha = a; label(c, "VARAHA ROOPAM · KANTARA · 2022", X + W / 2, 120, 18, "#ffc857", 4, 700);
+  for (let i = 0; i < n * io(lin(t, 18.6, 20.0)); i++) { const h = WA[i] * 80; c.fillStyle = "rgba(255,200,87,0.85)"; c.fillRect(X + i * pw, y1 - h, pw * 0.6, h * 2); }
+  const ba = out(lin(t, 22.0, 22.6));
+  if (ba > 0) { c.globalAlpha = a * ba;
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < n; i++) { const h = WB[i] * 80; c.fillStyle = "rgba(45,91,124,0.75)"; c.fillRect(X + i * pw + pw * 0.3, y2 - h, pw * 0.6, h * 2); }
+    c.globalCompositeOperation = "source-over";
+    if (ov < 0.5) label(c, "NAVARASAM · THAIKKUDAM BRIDGE", X + W / 2, y2 + 130, 18, "#2d5b7c", 4, 700);
+    else { c.globalAlpha = a * cl((ov - 0.5) * 2); label(c, "TOO CLOSE?", X + W / 2, y1 + 150, 26, "#ece6da", 8, 800); } }
+  c.globalAlpha = 1;
+}
+function caseCard(t) {
+  const a = out(lin(t, 27.2, 27.8)); if (a <= 0) return;
+  const x = 1240, y = 80, w = 420, h = 560;
+  c.globalAlpha = a; shadow(c, x, y, w, h, 20, 0.6); c.fillStyle = T(c, "paper"); c.fillRect(x, y, w, h);
+  label(c, "THE CASE", x + w / 2, y + 60, 20, "#2a2621", 8, 800); c.fillStyle = "rgba(42,38,33,0.5)"; c.fillRect(x + 40, y + 80, w - 80, 2);
+  const rows = [[27.4, "OCT 2022", "Stopped in theatres"], [29.0, "NOV 2022", "Blocked on streaming"], [30.6, "THE BAND", "Only wanted credit"], [33.6, "VERDICT", "—"]];
+  rows.forEach(([t0, k, v], i) => { const ra = out(lin(t, t0, t0 + 0.5)); if (ra <= 0) return; const ry = y + 140 + i * 100;
+    c.globalAlpha = a * ra; c.font = "700 15px Poppins"; c.fillStyle = "#6a6862"; C1.spaced(c, k, x + 40, ry, 4);
+    c.font = i === 3 ? "800 44px Poppins" : "700 24px Poppins"; c.fillStyle = i === 3 ? "#b3141c" : "#2a2621"; c.fillText(v, x + 40, ry + (i === 3 ? 48 : 36));
+    if (i === 3) { c.font = "600 15px Poppins"; c.fillStyle = "#6a6862"; c.fillText("No final verdict found", x + 100, ry + 40); } });
+  c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = t > 9 && t < 18.2 ? T(c, "desk") : "#0b0b0c"; c.fillRect(0, 0, PW, PH);
+  if (t > 9 && t < 18.2) { const v = c.createRadialGradient(PW / 2, PH * 0.4, 100, PW / 2, PH * 0.45, PW * 0.7); v.addColorStop(0, "rgba(255,220,170,0.05)"); v.addColorStop(1, "rgba(0,0,0,0.7)"); c.fillStyle = v; c.fillRect(0, 0, PW, PH); }
+  question(t); paper(t); waves(t); caseCard(t);
+  C2.tags(t, [["tg1", 7.6, 17.6], ["tg2", 18.8, 37.5]]);
+  C1.clock(t, { yr: t < 18 ? 2022 : 2022, phA: out(lin(t, 0.3, 0.8)), down: t > 18.6 ? [2022] : [], glow: t > 18.6 ? 0.45 : 0.15, panel: out(lin(t, 0, 0.5)) });
+}
+boot(37, renderAt);
+</script>
+</body>
+</html>

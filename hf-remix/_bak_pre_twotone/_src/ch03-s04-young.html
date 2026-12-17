@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH03 S04 - Young ears, old songs</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="23" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="23" data-track-index="1"><span><span class="dot">●</span>SESSION · WHY WE PRESS REPEAT</span><span>CH 03 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="23" data-track-index="2"></div>
+  <audio id="keys" class="clip" src="assets/audio/ch03-s04-young_keys.wav" data-start="0" data-duration="23" data-track-index="8" data-volume="1"></audio>
+  <div id="vig" class="clip" data-start="0" data-duration="23" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="23" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH03_S04; retime to the recording)
+   0.2 Here's the strange part.  1.8 It isn't only older listeners.  3.8 Spotify's own research, as reported in India,
+   6.2 found that listening to Hindi songs from the 1950s and 60s grew fastest among eighteen-to-twenty-four-year-olds.
+   12.0 So young people want old songs.  13.8 Labels own old songs.  15.4 Films need hits.
+   17.0 Everyone gets what they want.  18.8 [Long beat]  20.4 Almost everyone. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rr, dot } = C1;
+C1.shot = "ch03-s04-young";
+C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>SPOTIFY RESEARCH</b> · AS REPORTED IN INDIA</div>` });
+const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
+// ---------- a young listener in profile, headphones on; a 1960s record turns in the ear cup's shine ----------
+function listener(t, a) {
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = a;
+  const hx = 760, hy = 360, s = 1.15;
+  c.translate(hx, hy); c.scale(s, s);
+  // head + neck + shoulders (profile facing right), back-lit
+  c.beginPath();
+  c.moveTo(-40, 300); c.bezierCurveTo(-60, 230, -40, 190, -30, 150); // neck back
+  c.bezierCurveTo(-120, 120, -140, 10, -110, -70); // back of head
+  c.bezierCurveTo(-80, -150, 40, -170, 95, -100); // crown to forehead
+  c.bezierCurveTo(112, -78, 112, -50, 116, -30); // forehead
+  c.lineTo(138, 6); c.lineTo(122, 14); // nose
+  c.bezierCurveTo(128, 30, 122, 40, 116, 46); c.bezierCurveTo(124, 58, 118, 70, 106, 74); // lips, chin
+  c.bezierCurveTo(96, 96, 70, 112, 40, 120); c.bezierCurveTo(30, 170, 40, 220, 70, 300); c.closePath();
+  c.fillStyle = "#050506"; c.fill();
+  c.strokeStyle = "rgba(255,200,87,0.75)"; c.lineWidth = 2.2; c.shadowColor = "rgba(255,200,60,0.8)"; c.shadowBlur = 18; c.stroke(); c.shadowBlur = 0;
+  // hair texture
+  c.strokeStyle = "rgba(255,200,87,0.12)"; c.lineWidth = 1.2; for (let k = 0; k < 9; k++) { c.beginPath(); c.moveTo(-110 + k * 8, -60 - k * 6); c.quadraticCurveTo(-30, -150 + k * 4, 60 + k * 3, -110 + k * 2); c.stroke(); }
+  // headphones: band and the big cup
+  c.strokeStyle = "#1c1c20"; c.lineWidth = 18; c.beginPath(); c.arc(-6, -10, 150, -Math.PI * 0.95, -Math.PI * 0.2); c.stroke();
+  c.strokeStyle = "rgba(255,200,87,0.35)"; c.lineWidth = 2; c.beginPath(); c.arc(-6, -10, 159, -Math.PI * 0.95, -Math.PI * 0.2); c.stroke();
+  const ux = -20, uy = 40, UR = 78;
+  const g = c.createRadialGradient(ux - 20, uy - 25, 10, ux, uy, UR); g.addColorStop(0, "#3a3a40"); g.addColorStop(1, "#111114"); c.fillStyle = g; c.beginPath(); c.arc(ux, uy, UR, 0, TAU); c.fill();
+  c.strokeStyle = "rgba(255,200,87,0.5)"; c.lineWidth = 2; c.stroke();
+  // the reflection: a record from the 1960s turning in the cup's shine
+  c.save(); c.beginPath(); c.arc(ux, uy, UR - 10, 0, TAU); c.clip(); c.globalAlpha = a * 0.75;
+  C1.vinyl(c, ux + 8, uy + 4, UR - 14, t * 1.6, { col: "#c8442e", ink: "#1a0f0a", lines: [["1960s", 11, 800, -0.15], ["HINDI FILM SONG", 6, 700, 0.35]] });
+  const sh = c.createLinearGradient(ux - UR, uy - UR, ux + UR, uy + UR); sh.addColorStop(0, "rgba(255,255,255,0.22)"); sh.addColorStop(0.45, "rgba(255,255,255,0)"); c.fillStyle = sh; c.fillRect(ux - UR, uy - UR, UR * 2, UR * 2);
+  c.restore();
+  // sound from the cup
+  for (let k = 0; k < 3; k++) { const ph = ((t * 0.8 + k / 3) % 1); c.strokeStyle = `rgba(255,200,87,${0.35 * (1 - ph)})`; c.lineWidth = 2; c.beginPath(); c.arc(ux, uy, UR + 20 + ph * 120, Math.PI * 0.7, Math.PI * 1.3); c.stroke(); }
+  c.restore();
+}
+// ---------- who grew fastest: age groups as keys, 18-24 goes down ----------
+const AGES = ["13–17", "18–24", "25–34", "35–44", "45–54", "55+"];
+function ages(t, a) {
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = a;
+  c.fillStyle = "#8d8a83"; c.font = "600 18px Poppins"; c.textAlign = "center"; C1.spacedC(c, "LISTENING TO HINDI SONGS FROM THE 1950s & 60s", PW / 2, 120, 5);
+  c.fillStyle = "#ece6da"; c.font = "800 46px Poppins"; c.fillText("Grew fastest among", PW / 2, 186);
+  const kw = 190, kh = 300, x0 = PW / 2 - (AGES.length * kw) / 2, y0 = 240, press = out(lin(t, 9.0, 9.25));
+  AGES.forEach((ag, i) => {
+    const hit = i === 1, x = x0 + i * kw, dy = hit ? press * 8 : 0, app = out(lin(t, 6.4 + i * 0.08, 6.9 + i * 0.08));
+    c.globalAlpha = a * app;
+    rr(c, x + 4, y0 + dy, kw - 8, kh, 12);
+    const g = c.createLinearGradient(0, y0, 0, y0 + kh);
+    if (hit && press > 0) { g.addColorStop(0, "#d9a23f"); g.addColorStop(0.15, "#ffd987"); g.addColorStop(1, "#f2b84a"); } else { g.addColorStop(0, "#d9d1c2"); g.addColorStop(0.12, "#efe8dc"); g.addColorStop(1, "#e2d9c9"); }
+    c.fillStyle = g; c.fill();
+    if (!hit || press <= 0) { c.fillStyle = "rgba(8,8,9,0.35)"; c.fill(); }
+    c.fillStyle = "#141416"; c.font = "800 34px Poppins"; c.fillText(ag, x + kw / 2, y0 + kh - 40 + dy);
+    if (hit && press > 0) { dot(c, "rgba(255,200,87,0.7)", x + kw / 2, y0 + kh / 2, 260, 0.35 * press); }
+  });
+  c.globalAlpha = a * out(lin(t, 9.3, 9.8)); c.fillStyle = "#ffc857"; c.font = "700 18px Poppins"; C1.spacedC(c, "18 TO 24-YEAR-OLDS", x0 + kw * 1.5, y0 + kh + 50, 5);
+  c.textAlign = "left"; c.restore();
+}
+// ---------- the loop everyone is happy with ... almost ----------
+const NODES = [["YOUNG PEOPLE", "WANT OLD SONGS", 12.0], ["LABELS", "OWN OLD SONGS", 13.8], ["FILMS", "NEED HITS", 15.4]];
+function triangle(t, a) {
+  if (a <= 0) return;
+  const pull = io(lin(t, 18.8, 20.4)), sc = mix(1, 0.78, pull), cx = mix(PW / 2, PW / 2 - 150, pull), cy = 340;
+  const P = [[0, -200], [-260, 170], [260, 170]].map(([x, y]) => [cx + x * sc, cy + y * sc]);
+  c.save(); c.globalAlpha = a;
+  // the links light as each node is named, then all glow on "everyone"
+  const all = out(lin(t, 17.0, 17.6));
+  for (let i = 0; i < 3; i++) { const j = (i + 1) % 3, on = Math.max(out(lin(t, NODES[j][2], NODES[j][2] + 0.6)) * (i < 2 || t > 15.4 ? 1 : 0), all);
+    const [x1, y1] = P[i], [x2, y2] = P[j]; c.strokeStyle = `rgba(255,200,87,${0.2 + 0.6 * on})`; c.lineWidth = 2 + 2 * all; c.setLineDash([6, 8]); c.lineDashOffset = -t * 30; c.beginPath(); c.moveTo(x1, y1); c.lineTo(mix(x1, x2, on), mix(y1, y2, on)); c.stroke(); c.setLineDash([]); }
+  if (all > 0) dot(c, "rgba(255,200,87,0.6)", cx, cy + 40 * sc, 420 * sc, 0.18 * all);
+  NODES.forEach(([h, s, tn], i) => { const [x, y] = P[i], ap = out(lin(t, tn, tn + 0.5)); if (ap <= 0) return;
+    c.globalAlpha = a * ap; const w = 300 * sc, hh = 96 * sc; rr(c, x - w / 2, y - hh / 2, w, hh, 14 * sc); c.fillStyle = "rgba(16,16,18,0.95)"; c.fill(); c.strokeStyle = all > 0.5 ? "rgba(255,200,87,0.6)" : "rgba(255,255,255,0.12)"; c.lineWidth = 1.5; c.stroke();
+    c.textAlign = "center"; c.fillStyle = "#ffc857"; c.font = `800 ${Math.round(26 * sc)}px Poppins`; c.fillText(h, x, y - 4 * sc); c.fillStyle = "#ece6da"; c.font = `600 ${Math.round(16 * sc)}px Poppins`; C1.spacedC(c, s, x, y + 26 * sc, 3); c.textAlign = "left"; });
+  // "everyone gets what they want"
+  const ea = all * (1 - pull * 0.3); if (ea > 0) { c.globalAlpha = a * ea; c.textAlign = "center"; c.fillStyle = "#ece6da"; c.font = "800 40px Poppins"; c.fillText("Everyone gets what they want.", cx, 680); c.textAlign = "left"; }
+  // ... almost: one more dot, out on its own, not on the loop
+  const da = out(lin(t, 19.6, 20.4)); if (da > 0) { const dx = PW - 330, dy = 300, pulse = t > 20.4 ? 0.5 + 0.5 * Math.sin((t - 20.4) * 3) : 0;
+    c.globalAlpha = a * da; c.strokeStyle = "rgba(236,230,218,0.35)"; c.lineWidth = 1.5; c.beginPath(); c.arc(dx, dy, 16, 0, TAU); c.stroke();
+    c.fillStyle = `rgba(236,230,218,${0.15 + 0.2 * pulse})`; c.beginPath(); c.arc(dx, dy, 9, 0, TAU); c.fill();
+    const aa = out(lin(t, 20.4, 21.0)); c.globalAlpha = a * aa; c.textAlign = "center"; c.fillStyle = "#8d8a83"; c.font = "800 34px Poppins"; c.fillText("Almost.", dx, dy + 72); c.textAlign = "left"; }
+  c.restore();
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  c.fillStyle = "#08090b"; c.fillRect(0, 0, PW, PH);
+  dot(c, "rgba(255,190,60,0.6)", PW * 0.42, PH * 0.48, 800, 0.09);
+  listener(t, out(lin(t, 0.0, 0.7)) * (1 - lin(t, 5.8, 6.4)));
+  ages(t, out(lin(t, 6.2, 6.8)) * (1 - lin(t, 11.4, 12.0)));
+  triangle(t, out(lin(t, 11.8, 12.3)));
+  const old = out(lin(t, 1.8, 2.4)) * (1 - lin(t, 5.6, 6.0)); // "it isn't only older listeners"
+  if (old > 0) { c.globalAlpha = old; c.fillStyle = "#8d8a83"; c.font = "700 20px Poppins"; C1.spaced(c, "NOT ONLY OLDER LISTENERS", 1120, 360, 5); c.globalAlpha = 1; }
+  $("tg1").style.opacity = out(lin(t, 3.8, 4.4)) * (1 - lin(t, 11.4, 12.0));
+  C1.clock(t, { yr: mix(2020, 2022, io(lin(t, 0.2, 1.2))), down: t >= 1.2 ? [2022] : [], phA: 1, glow: out(lin(t, 1.2, 1.6)) * 0.24 });
+}
+boot(23, renderAt);
+</script>
+</body>
+</html>

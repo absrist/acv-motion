@@ -35,7 +35,7 @@ const c = $("cv").getContext("2d");
 // one long wall of boxes, built once: rows x columns of tape boxes with a year on the spine
 const ROWS = 4, BW = 92, GAP = 8, ROWH = 150, NCOL = 70;
 const R = rng(5), boxes = [];
-const tones = [["#c9b48a", "#a8915f"], ["#d8c9a6", "#b4a274"], ["#bfa175", "#94784c"], ["#e1d5b8", "#bba985"], ["#a88f62", "#7c6640"]];
+const tones = [["#c9b58a", "#a8915f"], ["#d8c8a6", "#b4a074"], ["#bfa875", "#947d4c"], ["#e1d5b8", "#bbaa85"], ["#a89262", "#7c6940"]];
 for (let r = 0; r < ROWS; r++) for (let k = 0; k < NCOL; k++) {
   const yr = 1955 + Math.floor(R() * 42), w = BW - R() * 22;
   boxes.push({ r, k, w, h: 112 + R() * 18, yr, tone: tones[Math.floor(R() * tones.length)], tilt: R() < 0.06 ? (R() - 0.5) * 0.12 : 0, tape: R() < 0.5 });
@@ -60,23 +60,23 @@ function shelfWall(t, cam) {
       c.fillStyle = "rgba(255,255,255,0.65)"; c.fillRect(-b.w / 2 + 8, -b.h + 16, b.w - 16, 30); // spine label
       c.fillStyle = "#2a1d0c"; c.font = "700 17px Poppins"; c.textAlign = "center"; c.fillText(String(b.yr), 0, -b.h + 37);
       c.fillStyle = "rgba(42,29,12,0.35)"; c.fillRect(-b.w / 2 + 14, -b.h + 58, b.w - 28, 4); c.fillRect(-b.w / 2 + 14, -b.h + 68, (b.w - 28) * 0.7, 4);
-      if (b.tape) { c.fillStyle = "rgba(180,40,30,0.55)"; c.fillRect(-b.w / 2, -34, b.w, 9); }
+      if (b.tape) { c.fillStyle = "rgba(180,132,30,0.55)"; c.fillRect(-b.w / 2, -34, b.w, 9); }
       c.restore();
     }
     // shelf edge (wood) with a soft light from above
-    c.fillStyle = T(c, "desk"); c.fillRect(0, sy, PW, 18); c.fillStyle = "rgba(255,200,140,0.10)"; c.fillRect(0, sy, PW, 3);
+    c.fillStyle = T(c, "desk"); c.fillRect(0, sy, PW, 18); c.fillStyle = "rgba(255,219,140,0.10)"; c.fillRect(0, sy, PW, 3);
     c.fillStyle = "rgba(0,0,0,0.5)"; c.fillRect(0, sy + 18, PW, 6);
   }
   c.textAlign = "left";
   // plates
   for (const p of PLATES) {
     const a = out(lin(t, p.t, p.t + 0.5)), px = p.x - cam, sy = top + p.r * (ROWH + 18) + ROWH; if (a <= 0 || px < -200 || px > PW + 200) continue;
-    c.globalAlpha = a; rr(c, px - 110, sy - 2, 220, 26, 4); const g = c.createLinearGradient(0, sy, 0, sy + 24); g.addColorStop(0, "#e8c76a"); g.addColorStop(1, "#9a7a2a"); c.fillStyle = g; c.fill();
-    label(c, p.txt, px, sy + 17, 15, "#2a1d04", 5, 800); dot(c, "rgba(255,200,87,0.7)", px, sy + 10, 160, 0.25 * a); c.globalAlpha = 1;
+    c.globalAlpha = a; rr(c, px - 110, sy - 2, 220, 26, 4); const g = c.createLinearGradient(0, sy, 0, sy + 24); g.addColorStop(0, "#e8c06a"); g.addColorStop(1, "#9a772a"); c.fillStyle = g; c.fill();
+    label(c, p.txt, px, sy + 17, 15, "#2a1d04", 5, 800); dot(c, "rgba(255,202,87,0.7)", px, sy + 10, 160, 0.25 * a); c.globalAlpha = 1;
   }
   // light pools from ceiling lamps moving across as the camera slides
   c.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 6; i++) { const lx = ((i * 520 - cam * 0.9) % 3120 + 3120) % 3120 - 300; dot(c, "rgba(255,190,120,0.35)", lx, 260, 420, 0.35); }
+  for (let i = 0; i < 6; i++) { const lx = ((i * 520 - cam * 0.9) % 3120 + 3120) % 3120 - 300; dot(c, "rgba(255,212,120,0.35)", lx, 260, 420, 0.35); }
   c.globalCompositeOperation = "source-over";
   const v = c.createLinearGradient(0, 0, 0, PH); v.addColorStop(0, "rgba(0,0,0,0.55)"); v.addColorStop(0.3, "rgba(0,0,0,0)"); v.addColorStop(0.8, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.6)"); c.fillStyle = v; c.fillRect(0, 0, PW, PH);
 }
@@ -91,7 +91,7 @@ function quote(t) {
   c.fillStyle = "#2a2621"; c.textAlign = "center";
   const l1 = out(lin(t, 14.4, 15.0)), l2 = out(lin(t, 17.8, 18.4));
   c.font = "800 50px Poppins"; c.globalAlpha = a * l1; c.fillText("Even if they stopped making", PW / 2, y + 104); c.fillText("new music today,", PW / 2, y + 166);
-  c.globalAlpha = a * l2; c.fillStyle = "#7a5a00"; c.fillText("they would still be the biggest", PW / 2, y + 240); c.font = "600 30px Poppins"; c.fillText("music companies in the country.", PW / 2, y + 286);
+  c.globalAlpha = a * l2; c.fillStyle = "#7a5300"; c.fillText("they would still be the biggest", PW / 2, y + 240); c.font = "600 30px Poppins"; c.fillText("music companies in the country.", PW / 2, y + 286);
   c.globalAlpha = a; label(c, "— A PERSON INSIDE THE INDUSTRY", PW / 2, y + h - 34, 16, "#6a6862", 5, 600);
   c.textAlign = "left"; c.globalAlpha = 1;
 }
@@ -103,7 +103,7 @@ function renderAt(t) {
   creativity(t); quote(t);
   // "who owns what": a line of yellow light runs along every shelf edge
   const own = io(lin(t, 4.4, 6.0)) * (1 - lin(t, 13.8, 14.3));
-  if (own > 0) for (let r = 0; r < ROWS; r++) { const sy = 40 + r * (ROWH + 18) + ROWH; c.fillStyle = `rgba(255,200,87,${(0.75 * own).toFixed(3)})`; c.fillRect(0, sy, PW * own, 3); dot(c, "rgba(255,200,87,0.8)", PW * own, sy, 40, own < 1 ? 0.8 : 0); }
+  if (own > 0) for (let r = 0; r < ROWS; r++) { const sy = 40 + r * (ROWH + 18) + ROWH; c.fillStyle = `rgba(255,202,87,${(0.75 * own).toFixed(3)})`; c.fillRect(0, sy, PW * own, 3); dot(c, "rgba(255,202,87,0.8)", PW * own, sy, 40, own < 1 ? 0.8 : 0); }
   C2.tags(t, [["tg1", 0.6, 4.3], ["tg2", 4.6, 14.0]]);
   C1.clock(t, { yr: mix(2018, 2019, io(lin(t, 6, 12))), phA: out(lin(t, 0.3, 0.8)), down: t > 12 ? [2019] : [2018], glow: 0.4, panel: out(lin(t, 0, 0.5)) });
 }

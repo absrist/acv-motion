@@ -15,7 +15,7 @@ window.C1 = (() => {
       #c1edge { position:absolute; left:${PX - 1}px; top:${PY - 1}px; width:${PW + 2}px; height:${PH + 2}px; pointer-events:none; }
       #c1keys { position:absolute; left:0; top:0; width:1920px; height:1080px; pointer-events:none; }
       .c1yl { position:absolute; top:${KY + KH + 14}px; font: 500 15px "Poppins"; letter-spacing:0.14em; color:#6a6862; transform:translateX(-50%); }
-      #c1ph { position:absolute; top:${KY - 40}px; font: 600 17px "Poppins"; letter-spacing:0.16em; color:#ffc857; transform:translateX(-50%); white-space:nowrap; text-shadow:0 0 12px rgba(255,200,87,0.35); }
+      #c1ph { position:absolute; top:${KY - 40}px; font: 600 17px "Poppins"; letter-spacing:0.16em; color:#ffc857; transform:translateX(-50%); white-space:nowrap; text-shadow:0 0 12px rgba(255,202,87,0.35); }
       #c1ph::after { content:""; position:absolute; left:50%; top:24px; margin-left:-6px; border:6px solid transparent; border-top:7px solid #ffc857; }
       .c1tag { position:absolute; font: 600 16px "Poppins"; letter-spacing:0.22em; color:#ece6da; white-space:nowrap; padding:9px 16px; border-radius:8px; background:rgba(11,11,12,0.72); border:1px solid rgba(255,255,255,0.10); backdrop-filter: blur(6px); }
       .c1tag b { color:#ffc857; font-weight:700; }`;

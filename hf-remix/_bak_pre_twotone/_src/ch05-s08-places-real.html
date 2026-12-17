@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S08 - Where remixes really live</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #kbd, #fx { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .box { position: absolute; overflow: hidden; background: #050506; opacity: 0; border-radius: 4px; }
+  .box canvas, .box video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+  .box .frame { position: absolute; inset: 0; border: 1px solid rgba(236,230,218,0.22); border-radius: 4px; pointer-events: none; }
+  .box .tick { position: absolute; width: 14px; height: 14px; border-color: rgba(236,230,218,0.7); border-style: solid; }
+  .box .tag { position: absolute; left: 16px; bottom: 14px; font-size: 17px; letter-spacing: 0.16em; color: #ece6da; white-space: nowrap;
+              padding: 5px 11px; background: rgba(11,11,12,0.72); border-radius: 4px; }
+  .box .tag b { color: var(--yel); font-weight: 600; margin-right: 8px; }
+  .box .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,0.45)); }
+  #chart { position: absolute; left: 560px; top: 210px; width: 800px; }
+  .crow { position: absolute; left: 0; width: 800px; height: 44px; border-bottom: 1px solid #1d1d1f; font-size: 20px; color: #8d8a83; }
+  .crow span { position: absolute; top: 9px; }
+  .ktag { position: absolute; font-size: 17px; letter-spacing: 0.16em; transform: translateX(-50%); white-space: nowrap; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="40" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="40" data-track-index="1"><span><span class="dot">●</span>SESSION · WHERE REMIXES LIVE</span><span>CH 05 / 08</span></div>
+  <div id="chart" class="clip" data-start="0" data-duration="40" data-track-index="2"></div>
+  <canvas id="crowd0" class="abs clip" width="1920" height="1080" style="left:0;top:0;width:1920px;height:1080px" data-start="0" data-duration="40" data-track-index="3"></canvas>
+  <div id="boxes" class="clip" data-start="0" data-duration="40" data-track-index="4"></div>
+  <svg id="kbd" class="clip" viewBox="0 0 1920 1080" data-start="0" data-duration="40" data-track-index="5"></svg>
+  <svg id="fx" class="clip" viewBox="0 0 1920 1080" data-start="0" data-duration="40" data-track-index="6"></svg>
+  <div id="ktags" class="clip" data-start="0" data-duration="40" data-track-index="7"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="40" data-track-index="8" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="40" data-track-index="9" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+const MODE = "real"; // "gfx" = code-made places, "real" = real crowd clips (muted)
+const { lin, io, out, mix, $, grain, boot, clamp } = K;
+const DUR = 40, FPS = 24, BPM = 124;
+// VO (script v5, CH05_S08): 0.4 "And then there's where remixes really live." 3.2 "Not on a chart." 4.6 "In a room full of people."
+// 7.4 club ... 15.2 | 16.2 "A wedding." 17.4 sangeet / baraat 20.2 three generations 24.2 grandmother / cousin 28.0 "The mashup is the one they both dance to."
+// 31.2 "College fests. Concerts. The gym." 33.8 "A long drive with the windows down." 36.0 "Wherever people get together, a remix is playing."
+const NK = 33, KX = 96, KW = 1728, KY = 880, KH = 140;
+$("kbd").innerHTML = K.piano({ id: "pk", x: KX, y: KY, w: KW, h: KH, n: NK });
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+/* ---------- the places, each a box that moves through the scene ---------- */
+const R4 = (x, y, w, h) => ({ x, y, w, h });
+const G1 = [126, 690, 1254].map((x) => R4(x, 150, 540, 300));            // final grid row 1
+const G2 = [124, 548, 972, 1396].map((x) => R4(x, 474, 400, 300));       // row 2
+const ROW = [124, 548, 972, 1396].map((x) => R4(x, 300, 400, 300));      // the quick row
+const P = [
+  { id: "club", tag: "CLUB", sub: "SATURDAY NIGHT", key: 6, k: [[7.0, R4(300, 150, 1320, 660), 0, "from"], [7.7, R4(300, 150, 1320, 660), 1], [15.4, R4(300, 150, 1320, 660), 1], [16.0, R4(300, 150, 1320, 660), 0], [36.4, G1[0], 0], [37.2, G1[0], 1]] },
+  { id: "sangeet", tag: "WEDDING", sub: "SANGEET", key: 12, k: [[16.2, R4(120, 150, 820, 520), 0, "from"], [16.9, R4(120, 150, 820, 520), 1], [30.4, R4(120, 150, 820, 520), 1], [31.0, R4(120, 150, 820, 520), 0], [36.5, G1[1], 0], [37.3, G1[1], 1]] },
+  { id: "baraat", tag: "WEDDING", sub: "BARAAT", key: 15, k: [[18.6, R4(980, 150, 820, 520), 0, "from"], [19.3, R4(980, 150, 820, 520), 1], [30.4, R4(980, 150, 820, 520), 1], [31.0, R4(980, 150, 820, 520), 0], [36.6, G1[2], 0], [37.4, G1[2], 1]] },
+  { id: "fest", tag: "COLLEGE FEST", sub: "", key: 20, k: [[31.2, ROW[0], 0, "from"], [31.7, ROW[0], 1], [36.0, ROW[0], 1], [36.8, G2[0], 1]] },
+  { id: "concert", tag: "CONCERT", sub: "", key: 23, k: [[32.0, ROW[1], 0, "from"], [32.5, ROW[1], 1], [36.0, ROW[1], 1], [36.8, G2[1], 1]] },
+  { id: "gym", tag: "THE GYM", sub: "", key: 26, k: [[32.8, ROW[2], 0, "from"], [33.3, ROW[2], 1], [36.0, ROW[2], 1], [36.8, G2[2], 1]] },
+  { id: "drive", tag: "LONG DRIVE", sub: "", key: 30, k: [[33.8, ROW[3], 0, "from"], [34.3, ROW[3], 1], [36.0, ROW[3], 1], [36.8, G2[3], 1]] },
+];
+let bh = "";
+P.forEach((p) => {
+  const media = MODE === "real"
+    ? `<video id="v_${p.id}" class="clip" src="assets/media/${p.id}.mp4" muted playsinline data-start="${p.k[0][0]}" data-duration="${DUR - p.k[0][0]}" data-track-index="${20 + P.indexOf(p)}"></video>`
+    : `<canvas id="c_${p.id}" width="1280" height="720"></canvas>`;
+  const ticks = [["left:-1px;top:-1px", "border-width:2px 0 0 2px"], ["right:-1px;top:-1px", "border-width:2px 2px 0 0"], ["left:-1px;bottom:-1px", "border-width:0 0 2px 2px"], ["right:-1px;bottom:-1px", "border-width:0 2px 2px 0"]]
+    .map(([pos, bw]) => `<div class="tick" style="${pos};${bw}"></div>`).join("");
+  bh += `<div class="box" id="b_${p.id}">${media}<div class="shade"></div><div class="frame"></div>${ticks}<div class="tag">${p.sub ? `<b>${p.tag}</b>${p.sub}` : `<b>${p.tag}</b>`}</div></div>`;
+});
+$("boxes").innerHTML = bh;
+function boxAt(p, t) { // interpolate the keyframes; the first one grows out of the place's key
+  const k = p.k;
+  if (t < k[0][0]) return null;
+  for (let i = 0; i < k.length - 1; i++) {
+    const [t0, r0, o0, from] = k[i], [t1, r1, o1] = k[i + 1];
+    if (t < t1) {
+      const u = io(lin(t, t0, t1));
+      if (from) { // grow from the key
+        const kx = K.pianoX("pk", p.key), s = mix(0.08, 1, out(lin(t, t0, t1)));
+        const w = r1.w * s, h = r1.h * s, cx = mix(kx, r1.x + r1.w / 2, out(lin(t, t0, t1))), cy = mix(KY - 20, r1.y + r1.h / 2, out(lin(t, t0, t1)));
+        return { x: cx - w / 2, y: cy - h / 2, w, h, o: out(lin(t, t0, t0 + 0.25)) };
+      }
+      return { x: mix(r0.x, r1.x, u), y: mix(r0.y, r1.y, u), w: mix(r0.w, r1.w, u), h: mix(r0.h, r1.h, u), o: mix(o0, o1, u) };
+    }
+  }
+  const [, r, o] = k[k.length - 1]; return { ...r, o };
+}
+const visibleAt = (p, t) => { const b = boxAt(p, t); return b && b.o > 0.001; };
+
+/* ---------- code-made places (canvas, drawn from time alone) ---------- */
+const beat = (t) => (t * BPM) / 60;
+function person(c, x, y, s, arms, ph, col) { // a silhouette: head, shoulders, optional raised arms
+  c.fillStyle = col;
+  c.beginPath(); c.arc(x, y - 52 * s, 13 * s, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(x - 24 * s, y + 40 * s); c.quadraticCurveTo(x - 26 * s, y - 34 * s, x, y - 36 * s); c.quadraticCurveTo(x + 26 * s, y - 34 * s, x + 24 * s, y + 40 * s); c.fill();
+  if (arms) {
+    c.strokeStyle = col; c.lineWidth = 7 * s; c.lineCap = "round";
+    const a = Math.sin(ph) * 0.35;
+    c.beginPath(); c.moveTo(x - 16 * s, y - 26 * s); c.lineTo(x - 30 * s + a * 20 * s, y - 92 * s - a * 10 * s); c.stroke();
+    c.beginPath(); c.moveTo(x + 16 * s, y - 26 * s); c.lineTo(x + 30 * s + a * 20 * s, y - 90 * s + a * 10 * s); c.stroke();
+  }
+}
+function crowd(c, W, H, t, o) { // rows from back (small, hazy) to front (big, dark)
+  const r = rng(o.seed || 3), rows = o.rows || 5;
+  for (let row = 0; row < rows; row++) {
+    const d = row / (rows - 1), s = mix(o.s0 || 0.55, o.s1 || 1.5, d), y = mix(o.y0 || H * 0.62, o.y1 || H * 1.02, d);
+    const n = Math.round(mix(o.n0 || 26, o.n1 || 9, d)), haze = (1 - d) * (o.haze || 0.5);
+    const col = `rgb(${Math.round(mix(6, o.hz[0], haze))},${Math.round(mix(6, o.hz[1], haze))},${Math.round(mix(7, o.hz[2], haze))})`;
+    for (let i = 0; i < n; i++) {
+      const jx = r() - 0.5, ph0 = r() * 6.28, arms = r() < (o.arms || 0.4);
+      const bt = beat(t) + ph0 / 6.28;
+      const bounce = Math.abs(Math.sin(Math.PI * bt)) * (o.bounce || 10) * s;
+      const sway = Math.sin(t * (o.swayF || 1.2) + ph0) * (o.sway || 0) * s;
+      const x = ((i + 0.5 + jx * 0.6) / n) * (W + 120) - 60 + sway;
+      person(c, x, y - bounce, s, arms, Math.PI * 2 * bt, col);
+      if (o.phones && r() < o.phones) { // phone lights held up
+        const px = x + 26 * s, py = y - bounce - 104 * s;
+        c.fillStyle = `rgba(255,250,235,${0.75 + 0.25 * Math.sin(t * 3 + ph0)})`; c.fillRect(px - 4 * s, py - 7 * s, 8 * s, 13 * s);
+        const g = c.createRadialGradient(px, py, 0, px, py, 26 * s); g.addColorStop(0, "rgba(255,250,235,0.35)"); g.addColorStop(1, "rgba(255,250,235,0)");
+        c.fillStyle = g; c.fillRect(px - 26 * s, py - 26 * s, 52 * s, 52 * s);
+      }
+    }
+  }
+}
+function beam(c, x, y, ang, len, wid, col, a) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  const g = c.createLinearGradient(0, 0, 0, len); g.addColorStop(0, col.replace("A", a)); g.addColorStop(1, col.replace("A", 0));
+  c.fillStyle = g; c.beginPath(); c.moveTo(-4, 0); c.lineTo(4, 0); c.lineTo(wid, len); c.lineTo(-wid, len); c.closePath(); c.fill(); c.restore();
+}
+function glowDot(c, x, y, r, col, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace("A", a)); g.addColorStop(1, col.replace("A", 0)); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+const DRAW = {
+  club(c, W, H, t) {
+    let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0d0b10"); g.addColorStop(1, "#050506"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#151318"; c.fillRect(0, H * 0.34, W, H * 0.12); // DJ riser
+    for (let i = 0; i < 24; i++) { const on = (Math.floor(beat(t) * 2) + i) % 4 === 0; c.fillStyle = on ? "#ffc857" : "#2a2410"; c.fillRect(W * 0.2 + i * (W * 0.6 / 24), H * 0.33, W * 0.6 / 24 - 4, 6); }
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 7; i++) { const x = W * (0.1 + i * 0.13), a = Math.sin(t * 0.9 + i * 1.3) * 0.55; beam(c, x, H * 0.02, a, H * 1.1, W * 0.06, i % 2 ? "rgba(255,200,87,A)" : "rgba(236,230,218,A)", 0.16); }
+    const fl = Math.max(0, 1 - (beat(t) % 1) * 5); c.fillStyle = `rgba(255,240,200,${0.07 * fl})`; c.fillRect(0, 0, W, H);
+    glowDot(c, W * 0.5, H * 0.32, W * 0.3, "rgba(255,200,87,A)", 0.18);
+    c.globalCompositeOperation = "source-over";
+    crowd(c, W, H, t, { seed: 4, rows: 5, y0: H * 0.58, n0: 30, n1: 10, arms: 0.55, bounce: 12, hz: [70, 60, 40], haze: 0.6 });
+  },
+  sangeet(c, W, H, t) {
+    let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1c0b08"); g.addColorStop(0.6, "#0e0605"); g.addColorStop(1, "#050404"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    glowDot(c, W * 0.5, H * 0.42, W * 0.45, "rgba(255,150,40,A)", 0.35);
+    c.fillStyle = "#2a130b"; c.fillRect(W * 0.18, H * 0.44, W * 0.64, H * 0.05); // stage
+    for (let s = 0; s < 4; s++) { // string lights (catenary)
+      const y0 = H * (0.06 + s * 0.07), sag = H * 0.08;
+      for (let i = 0; i <= 40; i++) { const u = i / 40, x = u * W, y = y0 + sag * 4 * u * (1 - u); const tw = 0.55 + 0.45 * Math.sin(t * 2.4 + i * 1.7 + s); c.fillStyle = `rgba(255,${200 + 30 * s % 50},120,${tw})`; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); glowDot(c, x, y, 12, "rgba(255,190,90,A)", 0.25 * tw); }
+    }
+    for (let side = 0; side < 2; side++) for (let k = 0; k < 4; k++) { // marigold strings
+      const x = side ? W - 30 - k * 26 : 30 + k * 26;
+      for (let j = 0; j < 22; j++) { c.fillStyle = j % 3 === 2 ? "#ffc857" : "#f08a1c"; c.beginPath(); c.arc(x + Math.sin(t + j * 0.4 + k) * 2, 10 + j * 15, 6, 0, 7); c.fill(); }
+    }
+    crowd(c, W, H, t, { seed: 8, rows: 4, y0: H * 0.66, n0: 18, n1: 8, arms: 0.45, bounce: 7, sway: 14, hz: [120, 60, 25], haze: 0.55 });
+  },
+  baraat(c, W, H, t) {
+    let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#07080d"); g.addColorStop(1, "#040405"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5; i++) { const x = W * (0.08 + i * 0.22); c.fillStyle = "#121318"; c.fillRect(x, H * 0.14, 5, H * 0.4); glowDot(c, x + 2, H * 0.14, 70, "rgba(255,220,160,A)", 0.35); }
+    // DJ truck
+    const tx = W * 0.3, ty = H * 0.2, tw = W * 0.4, th = H * 0.36;
+    c.fillStyle = "#121216"; c.fillRect(tx, ty, tw, th);
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const cx = tx + tw * (0.14 + i * 0.24), cy = ty + th * (0.32 + r * 0.38), rr = th * 0.15; c.fillStyle = "#08080a"; c.beginPath(); c.arc(cx, cy, rr, 0, 7); c.fill(); c.strokeStyle = "#3a3a40"; c.lineWidth = 3; c.stroke(); const pump = 1 + 0.08 * Math.max(0, 1 - (beat(t) % 1) * 4); c.fillStyle = "#1e1e24"; c.beginPath(); c.arc(cx, cy, rr * 0.45 * pump, 0, 7); c.fill(); }
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 30; i++) { const ph = (i + Math.floor(t * 12)) % 6; const col = ph < 2 ? "rgba(255,200,87,A)" : ph < 4 ? "rgba(236,230,218,A)" : "rgba(255,90,120,A)"; glowDot(c, tx + (i / 29) * tw, ty - 8, 16, col, 0.8); glowDot(c, tx + (i / 29) * tw, ty + th + 8, 12, col, 0.5); }
+    for (let i = 0; i < 4; i++) beam(c, tx + tw * (0.2 + i * 0.2), ty, Math.PI + Math.sin(t * 1.4 + i) * 0.6, H * 0.6, W * 0.05, "rgba(255,200,87,A)", 0.12);
+    c.globalCompositeOperation = "source-over";
+    crowd(c, W, H, t, { seed: 12, rows: 4, y0: H * 0.7, n0: 16, n1: 7, arms: 0.7, bounce: 14, hz: [60, 55, 50], haze: 0.5 });
+  },
+  fest(c, W, H, t) {
+    c.fillStyle = "#060607"; c.fillRect(0, 0, W, H);
+    const lx = W * 0.15, ly = H * 0.08, lw = W * 0.7, lh = H * 0.42, nx = 32, ny = 14;
+    for (let i = 0; i < nx; i++) { const v = 0.3 + 0.7 * Math.abs(Math.sin(t * 3 + i * 0.5) * Math.sin(t * 1.3 + i * 0.21)); for (let j = 0; j < ny; j++) { const on = (ny - j) / ny < v; c.fillStyle = on ? (j < 3 ? "#ffc857" : "#bfa200") : "#121108"; c.fillRect(lx + i * lw / nx + 2, ly + j * lh / ny + 2, lw / nx - 4, lh / ny - 4); } }
+    c.fillStyle = "#1b1b1e"; c.fillRect(lx - 30, ly - 20, 16, H * 0.6); c.fillRect(lx + lw + 14, ly - 20, 16, H * 0.6); c.fillRect(lx - 30, ly - 20, lw + 60, 14);
+    glowDot(c, W * 0.5, H * 0.3, W * 0.5, "rgba(255,200,87,A)", 0.12);
+    crowd(c, W, H, t, { seed: 21, rows: 5, y0: H * 0.6, n0: 34, n1: 11, arms: 0.35, bounce: 9, phones: 0.25, hz: [60, 55, 30], haze: 0.6 });
+  },
+  concert(c, W, H, t) {
+    c.fillStyle = "#050506"; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 9; i++) beam(c, W * 0.5 + (i - 4) * 18, H * 0.3, Math.PI + (i - 4) * 0.22 + Math.sin(t * 0.7 + i) * 0.08, H * 0.9, W * 0.05, "rgba(236,230,218,A)", 0.12);
+    glowDot(c, W * 0.5, H * 0.3, W * 0.28, "rgba(255,200,87,A)", 0.5);
+    c.globalCompositeOperation = "source-over";
+    crowd(c, W, H, t, { seed: 33, rows: 7, y0: H * 0.5, n0: 60, n1: 12, s0: 0.3, s1: 1.4, arms: 0.4, bounce: 6, phones: 0.3, hz: [50, 48, 40], haze: 0.7 });
+  },
+  gym(c, W, H, t) {
+    let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b0c0e"); g.addColorStop(1, "#050506"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) { c.fillStyle = "rgba(236,230,218,0.75)"; c.fillRect(W * (0.05 + i * 0.16), H * 0.05, W * 0.1, 5); glowDot(c, W * (0.1 + i * 0.16), H * 0.06, 90, "rgba(236,230,218,A)", 0.18); }
+    c.fillStyle = "#101114"; c.fillRect(0, H * 0.2, W, H * 0.34); // mirror wall
+    for (let i = 0; i < 5; i++) { c.fillStyle = "rgba(255,255,255,0.03)"; c.fillRect(W * (0.1 + i * 0.2), H * 0.2, 3, H * 0.34); }
+    for (let i = 0; i < 12; i++) { const x = W * (0.06 + i * 0.08); c.fillStyle = "#1c1c20"; c.fillRect(x, H * 0.52, W * 0.05, 10); c.beginPath(); c.arc(x + 4, H * 0.525, 11, 0, 7); c.arc(x + W * 0.05 - 4, H * 0.525, 11, 0, 7); c.fill(); }
+    crowd(c, W, H, t, { seed: 41, rows: 3, y0: H * 0.74, n0: 9, n1: 5, s0: 0.9, s1: 1.6, arms: 0.8, bounce: 22, hz: [60, 60, 62], haze: 0.4 });
+  },
+  drive(c, W, H, t) {
+    let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0a0b12"); g.addColorStop(0.45, "#16141c"); g.addColorStop(0.46, "#08080a"); g.addColorStop(1, "#050506"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 40; i++) { const r = rng(i + 5); const x = r() * W, h = 10 + r() * 60; c.fillStyle = `rgba(255,${180 + r() * 60},${90 + r() * 80},${0.25 + 0.3 * r()})`; c.fillRect(x, H * 0.45 - h, 3 + r() * 6, 3); }
+    const vx = W * 0.5, vy = H * 0.46;
+    c.strokeStyle = "#1c1c22"; c.lineWidth = 3; c.beginPath(); c.moveTo(vx - 10, vy); c.lineTo(-W * 0.2, H); c.moveTo(vx + 10, vy); c.lineTo(W * 1.2, H); c.stroke();
+    for (let i = 0; i < 8; i++) { const u = ((i / 8 + t * 0.9) % 1), z = u * u; const y = vy + (H - vy) * z, w = 2 + 14 * z, l = 4 + 80 * z; c.fillStyle = `rgba(236,230,218,${0.2 + 0.6 * z})`; c.fillRect(vx - w / 2, y, w, l); }
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 6; i++) { const u = ((i / 6 + t * 0.35) % 1), z = u * u; for (const sd of [-1, 1]) glowDot(c, vx + sd * (20 + W * 0.7 * z), vy - 10 - H * 0.5 * z, 6 + 60 * z, "rgba(255,200,120,A)", 0.5 * (1 - z * 0.3)); }
+    c.globalCompositeOperation = "source-over";
+    c.fillStyle = "#030304"; c.beginPath(); c.moveTo(0, H * 0.78); c.quadraticCurveTo(W * 0.5, H * 0.7, W, H * 0.78); c.lineTo(W, H); c.lineTo(0, H); c.fill(); // dashboard
+    c.strokeStyle = "#0e0e10"; c.lineWidth = 28; c.beginPath(); c.arc(W * 0.3, H * 1.1, H * 0.32, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); // steering wheel
+    for (let i = 0; i < 16; i++) { const v = 0.2 + 0.8 * Math.abs(Math.sin(t * 4 + i * 0.7) * Math.sin(t * 1.7 + i * 0.3)); c.fillStyle = "#ffc857"; c.fillRect(W * 0.6 + i * 12, H * 0.9 - v * 40, 8, v * 40); } // music on the dash
+  },
+};
+
+/* ---------- intro: a chart that falls away, then a room full of people ---------- */
+const ROWS_C = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"];
+$("chart").innerHTML = ROWS_C.map((n, i) => `<div class="crow" id="cr${i}" style="top:${i * 46}px"><span style="left:0">${n}</span><span style="left:70px;width:${300 + ((i * 97) % 300)}px;height:10px;top:17px;background:#2a2a2c;border-radius:5px"></span></div>`).join("");
+const cv0 = $("crowd0").getContext("2d"); cv0.scale(1, 1);
+
+/* ---------- the mashup on the keys: the old song + the new song = both dance ---------- */
+const KO = 3, KN = 29;
+$("ktags").innerHTML = `<div class="ktag" id="kto" style="left:${K.pianoX("pk", KO)}px;top:${KY - 74}px;color:#ece6da">THE OLD SONG</div>`
+  + `<div class="ktag" id="ktn" style="left:${K.pianoX("pk", KN)}px;top:${KY - 74}px;color:#ffc857">THE NEW SONG</div>`
+  + `<div class="ktag" id="ktm" style="left:960px;top:${KY - 196}px;color:#ffc857;font-weight:600">THE MASHUP</div>`;
+const ax = K.pianoX("pk", KO), bx2 = K.pianoX("pk", KN);
+$("fx").innerHTML = `<path id="arc" d="M${ax} ${KY - 30} C${ax} ${KY - 230} ${bx2} ${KY - 230} ${bx2} ${KY - 30}" fill="none" stroke="#ffc857" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+
+function renderAt(t) {
+  grain(Math.round(t * FPS));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  // intro
+  ROWS_C.forEach((n, i) => {
+    const a = out(lin(t, 0.3 + i * 0.08, 0.8 + i * 0.08)), f = io(lin(t, 3.2 + (9 - i) * 0.04, 4.2 + (9 - i) * 0.04));
+    const e = $("cr" + i); e.style.opacity = a * (1 - f); e.style.transform = `translateY(${f * 120}px) rotate(${f * (i % 2 ? 4 : -4)}deg)`;
+  });
+  const ca = out(lin(t, 4.6, 6.2)) * (1 - io(lin(t, 6.8, 7.6)));
+  cv0.clearRect(0, 0, 1920, 1080);
+  if (ca > 0) {
+    cv0.globalAlpha = ca;
+    const g = cv0.createRadialGradient(960, 200, 0, 960, 200, 1000); g.addColorStop(0, "rgba(255,200,87,0.22)"); g.addColorStop(1, "rgba(255,200,87,0)"); cv0.fillStyle = g; cv0.fillRect(0, 0, 1920, 1080);
+    cv0.save(); cv0.translate(0, (1 - out(lin(t, 4.6, 6.2))) * 260);
+    crowd(cv0, 1920, 900, t, { seed: 2, rows: 5, y0: 560, y1: 900, n0: 40, n1: 14, arms: 0.5, bounce: 10, hz: [80, 70, 40], haze: 0.6 });
+    cv0.restore(); cv0.globalAlpha = 1;
+  }
+  // the places
+  let cur = -1;
+  P.forEach((p, i) => {
+    const b = boxAt(p, t), e = $("b_" + p.id);
+    if (!b) { e.style.opacity = 0; return; }
+    e.style.left = b.x + "px"; e.style.top = b.y + "px"; e.style.width = b.w + "px"; e.style.height = b.h + "px"; e.style.opacity = b.o;
+    if (t >= p.k[0][0]) cur = i;
+    if (MODE === "gfx" && b.o > 0.001) DRAW[p.id]($("c_" + p.id).getContext("2d"), 1280, 720, t);
+  });
+  // keys: the current place's key is down; places already seen stay lit; at the end every key of a place glows
+  const fin = out(lin(t, 36.4, 37.6));
+  const kOld = t >= 24.6 && t < 30.4, kNew = t >= 26.4 && t < 30.4, both = t >= 28.0 && t < 30.4;
+  K.pianoSet("pk", (i) => {
+    let press = false, lit = 0;
+    P.forEach((p, j) => { if (p.key !== i || t < p.k[0][0]) return; if (j === cur && t < 36.0 && !(t >= 24.4 && t < 30.4)) press = true; lit = Math.max(lit, 0.3, fin * 0.55); });
+    if (i === KO && kOld) { press = both; lit = Math.max(lit, 0.75); }
+    if (i === KN && kNew) press = true;
+    return { a: out(lin(t, 0.05 + i * 0.008, 0.45 + i * 0.008)), press, lit };
+  });
+  K.pianoGlow("pk", both ? 960 : cur >= 0 ? K.pianoX("pk", P[cur].key) : 960, (both ? 0.0 : 0.22) * (cur >= 0 ? 1 : 0));
+  $("kto").style.opacity = out(lin(t, 24.6, 25.0)) * (1 - lin(t, 30.2, 30.6));
+  $("ktn").style.opacity = out(lin(t, 26.4, 26.8)) * (1 - lin(t, 30.2, 30.6));
+  $("ktm").style.opacity = out(lin(t, 28.4, 28.9)) * (1 - lin(t, 30.2, 30.6));
+  $("arc").setAttribute("stroke-dashoffset", 1 - io(lin(t, 28.0, 28.9)));
+  $("arc").style.opacity = 1 - lin(t, 30.2, 30.6);
+  // the wedding boxes dim a little while the keys tell the mashup
+  ["sangeet", "baraat"].forEach((id) => ($("b_" + id).style.filter = `brightness(${1 - 0.45 * out(lin(t, 24.4, 25.0)) * (1 - lin(t, 30.2, 30.6))})`));
+}
+boot(DUR, renderAt);
+</script>
+</body>
+</html>

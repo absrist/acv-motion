@@ -161,7 +161,7 @@ function truss(c, x0, y0, x1, y1, w) {
   const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = (-dy / L) * w, ny = (dx / L) * w, n = Math.max(1, Math.floor(L / w));
   c.save(); c.strokeStyle = "#2a251e"; c.lineWidth = 2.2; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.moveTo(x0 + nx, y0 + ny); c.lineTo(x1 + nx, y1 + ny);
   for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; c.moveTo(x0 + dx * a, y0 + dy * a); c.lineTo(x0 + dx * b + nx, y0 + dy * b + ny); c.lineTo(x0 + dx * b, y0 + dy * b); }
-  c.stroke(); c.strokeStyle = "rgba(255,200,87,0.16)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore();
+  c.stroke(); c.strokeStyle = "rgba(255,202,87,0.16)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore();
 }
 
 /* ---------- people ---------- */
@@ -224,7 +224,7 @@ function drawCrowd(c, rows, t, L) {
     const hz = (1 - d) * (L.hzAmt ?? 0.5), body = col(mix(5, L.hz[0], hz), mix(4, L.hz[1], hz), mix(6, L.hz[2], hz));
     const rim = col(L.rim[0], L.rim[1], L.rim[2], mix(0.35, 0.95, d) * (L.rimK ?? 1)), phones = [];
     for (const p of row.ppl) { const r = figRim(x, p, t, L, body, rim, L.rimW ?? 2); if (r.ph) phones.push([r.ph, p.s]); }
-    for (const [h, s] of phones) { x.fillStyle = "rgba(255,240,214,0.85)"; x.fillRect(h[0] - 3.5 * s, h[1] - 13 * s, 7 * s, 12 * s); }
+    for (const [h, s] of phones) { x.fillStyle = "rgba(255,242,214,0.85)"; x.fillRect(h[0] - 3.5 * s, h[1] - 13 * s, 7 * s, 12 * s); }
     const bl = (L.blur ?? 3) * Math.pow(1 - d, 1.5) + (d > 0.99 ? L.blurFront || 0 : 0);
     c.save(); if (bl > 0.3) c.filter = `blur(${bl.toFixed(1)}px)`; c.drawImage(lay, 0, 0); c.restore();
     for (const [h, s] of phones) glowL(c, SP.ivory, h[0] + px, h[1] - 7 * s, 34 * s, 0.4);
@@ -260,9 +260,9 @@ function fireworks(c, t, seed, t0, t1, every, area) {
   c.restore();
 }
 function marigold(c, x, y, r, yellow) {
-  c.fillStyle = "#6a3006"; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
-  c.fillStyle = yellow ? "#ffc21a" : "#f2891c"; c.beginPath(); c.arc(x - r * 0.12, y - r * 0.12, r * 0.78, 0, TAU); c.fill();
-  c.fillStyle = yellow ? "#ffe9a0" : "#ffc070"; c.beginPath(); c.arc(x - r * 0.3, y - r * 0.32, r * 0.28, 0, TAU); c.fill();
+  c.fillStyle = "#6a4a06"; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+  c.fillStyle = yellow ? "#ffb61a" : "#f2ae1c"; c.beginPath(); c.arc(x - r * 0.12, y - r * 0.12, r * 0.78, 0, TAU); c.fill();
+  c.fillStyle = yellow ? "#ffe1a0" : "#ffd270"; c.beginPath(); c.arc(x - r * 0.3, y - r * 0.32, r * 0.28, 0, TAU); c.fill();
 }
 function horse(c, x, y, s, t, fill) {
   const b = Math.sin(t * 2.2) * 2 * s; c.fillStyle = fill; c.strokeStyle = fill; c.lineCap = "round";
@@ -294,7 +294,7 @@ function drawClub(c, t, lt) {
   for (let i = 0; i < nc; i++) {
     const amp = (0.22 + 0.6 * Math.abs(Math.sin(i * 0.37 + t * 2.1) * Math.sin(i * 0.11 - t * 0.9))) * (0.62 + 0.38 * pb);
     for (let j = 0; j < nr; j++) { const dv = Math.abs(j - (nr - 1) / 2) / ((nr - 1) / 2), on = dv < amp;
-      c.fillStyle = on ? `rgba(255,${205 + Math.round(40 * (1 - dv / amp))},${Math.round(30 + 150 * (1 - dv / amp))},${0.55 + 0.45 * (1 - dv / amp)})` : "rgba(255,200,87,0.045)";
+      c.fillStyle = on ? `rgba(255,${205 + Math.round(40 * (1 - dv / amp))},${Math.round(30 + 150 * (1 - dv / amp))},${0.55 + 0.45 * (1 - dv / amp)})` : "rgba(255,202,87,0.045)";
       c.fillRect(wx + i * cw + 0.7, wy + j * chh + 0.7, cw - 1.4, chh - 1.4); }
   }
   glowL(c, SP.gold, 640, 210, 560, 0.2 + 0.16 * pb);
@@ -304,11 +304,11 @@ function drawClub(c, t, lt) {
   FX.forEach((X) => { c.fillStyle = "#17130e"; c.fillRect(X - 10, 46, 20, 15); glowL(c, SP.ivory, X, 60, 30, 0.95); });
   c.save(); c.globalCompositeOperation = "lighter"; c.lineWidth = 1.3; const lz = 0.5 + 0.5 * Math.sin(t * 1.7);
   for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + (i - 7.5) * 0.085 * (1 + lz * 0.7), fl = (i + Math.floor(beat(t) * 2)) % 3 === 0 ? 0.6 : 0.16;
-    c.strokeStyle = `rgba(255,200,87,${fl})`; c.beginPath(); c.moveTo(640, 356); c.lineTo(640 + Math.cos(a) * 900, 356 + Math.sin(a) * 900); c.stroke(); }
+    c.strokeStyle = `rgba(255,202,87,${fl})`; c.beginPath(); c.moveTo(640, 356); c.lineTo(640 + Math.cos(a) * 900, 356 + Math.sin(a) * 900); c.stroke(); }
   c.restore();
-  figRim(c, { x: 640, y: 376, s: 0.95, build: 1.1, hair: "cap", pose: "pump", ph: 0.1, tilt: 0, energy: 1.2 }, t, { bounce: 5, sway: 2 }, "#070605", "rgba(255,225,140,0.95)", 2.4);
+  figRim(c, { x: 640, y: 376, s: 0.95, build: 1.1, hair: "cap", pose: "pump", ph: 0.1, tilt: 0, energy: 1.2 }, t, { bounce: 5, sway: 2 }, "#070605", "rgba(255,219,140,0.95)", 2.4);
   c.fillStyle = "#0d0b09"; c.beginPath(); c.moveTo(510, 364); c.lineTo(770, 364); c.lineTo(792, 430); c.lineTo(488, 430); c.closePath(); c.fill();
-  c.fillStyle = `rgba(255,200,87,${0.55 + 0.45 * pb})`; c.fillRect(510, 364, 260, 3);
+  c.fillStyle = `rgba(255,202,87,${0.55 + 0.45 * pb})`; c.fillRect(510, 364, 260, 3);
   for (let i = 0; i < 11; i++) glowL(c, SP.gold, 525 + i * 23, 398, 9, (i + Math.floor(beat(t) * 4)) % 5 === 0 ? 0.9 : 0.25);
   fog(c, FOG.warm, t, { speed: 0.01, alpha: 0.3, y0: 250, y1: 640 });
   drawCrowd(c, CROWD.club, t, { rim: [255, 212, 90], hz: [92, 72, 40], hzAmt: 0.55, blur: 3.2, bounce: 10, px: Math.sin(lt * 0.25) * 14 });
@@ -321,7 +321,7 @@ function drawSangeet(c, t, lt) {
   cam(c, lt, 0.05);
   let g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, "#0e0705"); g.addColorStop(1, "#040202"); c.fillStyle = g; c.fillRect(-60, -60, CW + 120, CH + 120);
   glowL(c, SP.amber, 640, 280, 640, 0.32);
-  c.strokeStyle = "rgba(60,36,18,0.8)"; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < 46; i++) { const x = 168 + i * 20.6; c.moveTo(x, 30); c.lineTo(x, 380); } c.stroke();
+  c.strokeStyle = "rgba(60,47,18,0.8)"; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < 46; i++) { const x = 168 + i * 20.6; c.moveTo(x, 30); c.lineTo(x, 380); } c.stroke();
   c.save(); c.globalCompositeOperation = "lighter";
   for (let i = 0; i < 46; i++) { const x = 168 + i * 20.6; for (let j = 0; j < 16; j++) { const y = 38 + j * 21 + (i % 2) * 10, tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.8 + i * 0.7 + j * 1.3));
     c.fillStyle = `rgba(255,${200 + (j % 3) * 14},140,${0.85 * tw})`; c.fillRect(x - 1.3, y - 1.3, 2.6, 2.6); glow(c, SP.amber, x, y, 11, 0.25 * tw); } }
@@ -331,17 +331,17 @@ function drawSangeet(c, t, lt) {
   for (const side of [0, 1]) for (let k = 0; k < 5; k++) { const x = side ? 1250 - k * 24 : 30 + k * 24; for (let j = 0; j < 34; j++) marigold(c, x + Math.sin(t * 0.8 + j * 0.3 + k) * 1.6, 14 + j * 13, 6.5, (j + k) % 4 === 0); }
   smokyBeams(c, t, FOG.amber, (x) => { for (let i = 0; i < 6; i++) beam(x, 260 + i * 152, 396, Math.PI + Math.sin(t * 0.5 + i) * 0.12, 380, 8, 80, "255,170,70", 0.3); }, { rawA: 0.3 });
   c.fillStyle = "#1c0f08"; c.fillRect(150, 396, 980, 24);
-  let sg = c.createLinearGradient(0, 420, 0, 470); sg.addColorStop(0, "rgba(255,150,60,0.18)"); sg.addColorStop(1, "rgba(255,150,60,0)"); c.fillStyle = sg; c.fillRect(150, 420, 980, 50);
+  let sg = c.createLinearGradient(0, 420, 0, 470); sg.addColorStop(0, "rgba(255,193,60,0.18)"); sg.addColorStop(1, "rgba(255,193,60,0)"); c.fillStyle = sg; c.fillRect(150, 420, 980, 50);
   for (let i = 0; i < 26; i++) glowL(c, SP.amber, 165 + i * 37.5, 398, 10, 0.55 + 0.25 * Math.sin(t * 3 + i));
-  STAGE_GIRLS.forEach((p) => figRim(c, p, t, { bounce: 4, sway: 3, sync: true }, "#0a0504", "rgba(255,180,90,0.95)", 2));
-  const a = t * 1.6; [[0, "safa"], [Math.PI, "long"]].forEach(([o, h]) => figRim(c, { x: 640 + Math.cos(a + o) * 46, y: 404 + Math.sin(a + o) * 6, s: 0.64 + Math.sin(a + o) * 0.03, build: h === "safa" ? 1.1 : 0.85, hair: h, pose: "dance", ph: o / TAU, tilt: 0, energy: 1 }, t, { bounce: 3, sway: 2 }, "#0a0504", "rgba(255,200,110,1)", 2.2));
+  STAGE_GIRLS.forEach((p) => figRim(c, p, t, { bounce: 4, sway: 3, sync: true }, "#0a0504", "rgba(255,203,90,0.95)", 2));
+  const a = t * 1.6; [[0, "safa"], [Math.PI, "long"]].forEach(([o, h]) => figRim(c, { x: 640 + Math.cos(a + o) * 46, y: 404 + Math.sin(a + o) * 6, s: 0.64 + Math.sin(a + o) * 0.03, build: h === "safa" ? 1.1 : 0.85, hair: h, pose: "dance", ph: o / TAU, tilt: 0, energy: 1 }, t, { bounce: 3, sway: 2 }, "#0a0504", "rgba(255,209,110,1)", 2.2));
   for (let i = 0; i < 12; i++) { const fl = 0.6 + 0.4 * Math.sin(t * 9 + i * 2.1) * Math.sin(t * 5.3 + i); glowL(c, SP.ember, 190 + i * 82, 392, 14, 0.7 * fl); }
   fog(c, FOG.amber, t, { speed: 0.008, alpha: 0.32, y0: 180, y1: 580 });
   drawCrowd(c, CROWD.sangeet, t, { rim: [255, 172, 76], hz: [112, 62, 26], hzAmt: 0.5, blur: 3, bounce: 6, sway: 7, px: Math.sin(lt * 0.22) * 12 });
   c.save(); c.globalCompositeOperation = "lighter"; for (let i = 0; i < 12; i++) { const x = (i * 113 + Math.sin(t * 0.3 + i) * 12 + 60) % CW, y = 18 + Math.sin(i * 2.3) * 26, r = 30 + (i % 4) * 12;
     c.globalAlpha = 0.3 + 0.18 * Math.sin(t * 1.2 + i); c.drawImage(BK.amber, x - r, y - r, 2 * r, 2 * r); } c.restore(); c.globalAlpha = 1;
   const R = rng(17); c.save(); c.filter = "blur(1.6px)"; for (let i = 0; i < 22; i++) { const x0 = R() * CW, sp = 18 + R() * 20, ph = R() * TAU, y = ((R() * CH + t * sp) % (CH + 40)) - 20, x = x0 + Math.sin(t * 0.9 + ph) * 30;
-    c.fillStyle = i % 3 ? "#f2891c" : "#ffc21a"; c.beginPath(); c.ellipse(x, y, 7, 4 * Math.abs(Math.cos(t * 2 + ph)) + 1, t + ph, 0, TAU); c.fill(); } c.restore();
+    c.fillStyle = i % 3 ? "#f2ae1c" : "#ffb61a"; c.beginPath(); c.ellipse(x, y, 7, 4 * Math.abs(Math.cos(t * 2 + ph)) + 1, t + ph, 0, TAU); c.fill(); } c.restore();
   post(c, 0.5);
 }
 
@@ -352,8 +352,8 @@ function drawBaraat(c, t, lt) {
   let g = c.createLinearGradient(0, 0, 0, 440); g.addColorStop(0, "#06060a"); g.addColorStop(1, "#1d1409"); c.fillStyle = g; c.fillRect(-60, -60, CW + 120, 500);
   fireworks(c, t, 3, 14, 42, 1.6, [340, 60, 940, 170]);
   c.fillStyle = "#0b0907"; c.beginPath(); c.moveTo(-60, 440); for (const [x0, x1, top] of [[-60, 120, 150], [120, 250, 200], [250, 330, 170], [330, 330, 440], [960, 960, 440], [960, 1040, 180], [1040, 1170, 140], [1170, 1340, 190]]) { c.lineTo(x0, top); c.lineTo(x1, top); } c.lineTo(1340, 440); c.closePath(); c.fill();
-  for (const [x, y, a, ph] of BARAAT_WIN) if (a) { c.fillStyle = `rgba(255,190,100,${a * (0.85 + 0.15 * Math.sin(t * 0.7 + ph * 9))})`; c.fillRect(x, y, 12, 16); glowL(c, SP.amber, x + 6, y + 8, 16, a * 0.25); }
-  [[180, 196, "wave"], [1100, 136, "down"], [1150, 186, "wave"]].forEach(([x, y, pose], i) => figRim(c, { x, y, s: 0.3, build: 1, hair: i === 1 ? "long" : "short", pose, ph: i * 0.3, tilt: 0, energy: 0.5 }, t, { bounce: 2 }, "#050404", "rgba(255,190,100,0.8)", 2));
+  for (const [x, y, a, ph] of BARAAT_WIN) if (a) { c.fillStyle = `rgba(255,206,100,${a * (0.85 + 0.15 * Math.sin(t * 0.7 + ph * 9))})`; c.fillRect(x, y, 12, 16); glowL(c, SP.amber, x + 6, y + 8, 16, a * 0.25); }
+  [[180, 196, "wave"], [1100, 136, "down"], [1150, 186, "wave"]].forEach(([x, y, pose], i) => figRim(c, { x, y, s: 0.3, build: 1, hair: i === 1 ? "long" : "short", pose, ph: i * 0.3, tilt: 0, energy: 0.5 }, t, { bounce: 2 }, "#050404", "rgba(255,206,100,0.8)", 2));
   for (let k = 0; k < 3; k++) { const y0 = 160 + k * 26, sag = 46; c.strokeStyle = "rgba(40,30,20,0.9)"; c.lineWidth = 1; c.beginPath();
     for (let i = 0; i <= 40; i++) { const u = i / 40, x = mix(320, 970, u), y = y0 + sag * 4 * u * (1 - u); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
     for (let i = 0; i <= 24; i++) { const u = i / 24, x = mix(320, 970, u), y = y0 + sag * 4 * u * (1 - u), on = (i + k + Math.floor(t * 3)) % 3 !== 0; glowL(c, (i + k) % 2 ? SP.gold : SP.ivory, x, y + 3, 9, on ? 0.9 : 0.3); } }
@@ -368,16 +368,16 @@ function drawBaraat(c, t, lt) {
     if (d < tw) { x = tx + d; y = ty - 5; } else if (d < tw + th) { x = tx + tw + 5; y = ty + d - tw; } else if (d < 2 * tw + th) { x = tx + tw - (d - tw - th); y = ty + th + 5; } else { x = tx - 5; y = ty + th - (d - 2 * tw - th); }
     const on = (k + Math.floor(t * 16)) % 6 < 3; glowL(c, k % 2 ? SP.gold : SP.ivory, x, y, 7, on ? 0.95 : 0.15); }
   glowL(c, SP.gold, tx + tw / 2, ty + th / 2, 320, 0.15 + 0.1 * pb);
-  figRim(c, { x: tx + tw / 2, y: ty - 4, s: 0.46, build: 1.1, hair: "cap", pose: "pump", ph: 0, tilt: 0, energy: 1.2 }, t, { bounce: 3 }, "#060504", "rgba(255,225,150,0.95)", 2);
+  figRim(c, { x: tx + tw / 2, y: ty - 4, s: 0.46, build: 1.1, hair: "cap", pose: "pump", ph: 0, tilt: 0, energy: 1.2 }, t, { bounce: 3 }, "#060504", "rgba(255,222,150,0.95)", 2);
   c.fillStyle = "#0a0806"; [[tx + 20, ty + th], [tx + tw - 20, ty + th]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y + 6, 16, 0, TAU); c.fill(); });
   // groom on the horse, under a chhatri
-  const hx0 = 268, hy0 = 470; c.save(); c.translate(0, -2); horse(c, hx0, hy0, 0.82, t, "rgba(255,214,130,0.85)"); c.restore(); horse(c, hx0, hy0, 0.82, t, "#070605");
+  const hx0 = 268, hy0 = 470; c.save(); c.translate(0, -2); horse(c, hx0, hy0, 0.82, t, "rgba(255,215,130,0.85)"); c.restore(); horse(c, hx0, hy0, 0.82, t, "#070605");
   for (let i = 0; i < 9; i++) glowL(c, SP.gold, hx0 - 34 + i * 9, hy0 - 60 + Math.sin(i) * 3, 5, 0.8); glowL(c, SP.amber, hx0, hy0 - 90, 120, 0.25);
-  figRim(c, { x: hx0 + 2, y: hy0 - 98, s: 0.44, build: 1.1, hair: "safa", pose: "down", ph: 0, tilt: 0, energy: 0.2 }, t, { bounce: 1 }, "#070605", "rgba(255,214,120,0.95)", 2);
+  figRim(c, { x: hx0 + 2, y: hy0 - 98, s: 0.44, build: 1.1, hair: "safa", pose: "down", ph: 0, tilt: 0, energy: 0.2 }, t, { bounce: 1 }, "#070605", "rgba(255,212,120,0.95)", 2);
   c.strokeStyle = "#090706"; c.lineWidth = 3; c.beginPath(); c.moveTo(hx0 - 26, hy0 - 52); c.lineTo(hx0 - 4, hy0 - 200); c.stroke();
   c.fillStyle = "#0b0907"; c.beginPath(); c.ellipse(hx0 - 4, hy0 - 200, 56, 24, 0, Math.PI, TAU); c.fill();
-  for (let i = 0; i < 13; i++) { const x = hx0 - 60 + i * 9.3, sw = Math.sin(t * 2 + i) * 2; glowL(c, SP.gold, x + sw, hy0 - 192, 5, 0.85); c.strokeStyle = "rgba(255,200,90,0.5)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x, hy0 - 200); c.lineTo(x + sw, hy0 - 192); c.stroke(); }
-  ROSHNI.forEach((p) => { const r = figRim(c, p, t, { bounce: 2, sway: 1 }, "#060504", "rgba(255,225,170,0.8)", 2), s = p.s, lx = r.hx, ly = r.hy - 32 * s;
+  for (let i = 0; i < 13; i++) { const x = hx0 - 60 + i * 9.3, sw = Math.sin(t * 2 + i) * 2; glowL(c, SP.gold, x + sw, hy0 - 192, 5, 0.85); c.strokeStyle = "rgba(255,203,90,0.5)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x, hy0 - 200); c.lineTo(x + sw, hy0 - 192); c.stroke(); }
+  ROSHNI.forEach((p) => { const r = figRim(c, p, t, { bounce: 2, sway: 1 }, "#060504", "rgba(255,228,170,0.8)", 2), s = p.s, lx = r.hx, ly = r.hy - 32 * s;
     c.strokeStyle = "#151109"; c.lineWidth = 3 * s; c.strokeRect(lx - 26 * s, ly - 46 * s, 52 * s, 40 * s); c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx, ly - 46 * s); c.stroke();
     for (let k = 0; k < 3; k++) { const yy = ly - 40 * s + k * 13 * s, fl = 0.85 + 0.15 * Math.sin(t * 13 + k + p.x); c.strokeStyle = `rgba(255,250,236,${fl})`; c.lineWidth = 3.2 * s; c.beginPath(); c.moveTo(lx - 21 * s, yy); c.lineTo(lx + 21 * s, yy); c.stroke(); }
     glowL(c, SP.ivory, lx, ly - 26 * s, 80 * s, 0.55); });
@@ -393,7 +393,7 @@ function drawFest(c, t, lt) {
   const sx = 330, sy = 104, sw = 620, sh = 224, nk = 21, kw = sw / nk; // the stage screen plays a giant keyboard
   c.fillStyle = "#0a0907"; c.fillRect(sx - 8, sy - 8, sw + 16, sh + 16);
   for (let i = 0; i < nk; i++) { const down = (i * 7 + Math.floor(beat(t))) % 5 === 0;
-    let kg = c.createLinearGradient(0, sy, 0, sy + sh); kg.addColorStop(0, down ? "#f2cc00" : "#a8a194"); kg.addColorStop(1, down ? "#9c7e00" : "#5e5950"); c.fillStyle = kg; c.fillRect(sx + i * kw + 1.5, sy + 2, kw - 3, sh - 4); }
+    let kg = c.createLinearGradient(0, sy, 0, sy + sh); kg.addColorStop(0, down ? "#f2a500" : "#a8a194"); kg.addColorStop(1, down ? "#9c6b00" : "#5e5950"); c.fillStyle = kg; c.fillRect(sx + i * kw + 1.5, sy + 2, kw - 3, sh - 4); }
   for (let i = 0; i < nk - 1; i++) if (i % 7 !== 2 && i % 7 !== 6) { c.fillStyle = "#0c0b0a"; c.fillRect(sx + (i + 1) * kw - kw * 0.3, sy + 2, kw * 0.6, sh * 0.6); }
   c.fillStyle = "rgba(0,0,0,0.38)"; for (let y = sy; y < sy + sh; y += 4) c.fillRect(sx, y, sw, 1.6); for (let x = sx; x < sx + sw; x += 4) c.fillRect(x, sy, 1.2, sh);
   glowL(c, SP.ivory, 640, 216, 420, 0.1 + 0.08 * pb);
@@ -401,7 +401,7 @@ function drawFest(c, t, lt) {
   truss(c, 220, 56, 1060, 56, 22); truss(c, 220, 56, 220, 400, 20); truss(c, 1060, 56, 1060, 400, -20);
   smokyBeams(c, t, FOG.warm, (x) => { for (let i = 0; i < 8; i++) beam(x, 260 + i * 108, 74, Math.sin(t * 0.9 + i * 0.8) * 0.55, 820, 5, 100, i % 2 ? "255,240,212" : "255,217,0", 0.26); }, { rawA: 0.35 });
   c.fillStyle = "#0e0c0a"; c.fillRect(200, 340, 880, 28);
-  figRim(c, { x: 640, y: 346, s: 0.5, build: 1, hair: "cap", pose: "pump", ph: 0, tilt: 0, energy: 1.2 }, t, { bounce: 4 }, "#060505", "rgba(255,240,200,0.95)", 2);
+  figRim(c, { x: 640, y: 346, s: 0.5, build: 1, hair: "cap", pose: "pump", ph: 0, tilt: 0, energy: 1.2 }, t, { bounce: 4 }, "#060505", "rgba(255,238,200,0.95)", 2);
   if (b16 < 6) { const R = rng(5); c.save(); c.globalCompositeOperation = "lighter"; for (const X of [370, 500, 780, 910]) for (let i = 0; i < 46; i++) { const u = (t * 1.4 + i / 46) % 1, jx = (R() - 0.5) * 16 * u;
     c.fillStyle = `rgba(255,246,225,${(1 - u) * 0.9})`; c.fillRect(X + jx, 364 - u * 240 + u * u * 50, 1.8, 1.8); glow(c, SP.ivory, X + jx, 364 - u * 240 + u * u * 50, 6, (1 - u) * 0.35); } c.restore(); }
   fog(c, FOG.warm, t, { speed: 0.011, alpha: 0.28, y0: 240, y1: 620 });
@@ -412,7 +412,7 @@ function drawFest(c, t, lt) {
       c.beginPath(); c.moveTo(X + u0 * 80, 300 + w0 * 7 * u0); c.lineTo(X + u1 * 80 + 0.5, 300 + w1 * 7 * u1); c.lineTo(X + u1 * 80 + 0.5, 346 + w1 * 7 * u1); c.lineTo(X + u0 * 80, 346 + w0 * 7 * u0); c.closePath(); c.fill(); } });
   const R = rng(23); c.save(); for (let i = 0; i < 150; i++) { const fg = i < 26, x0 = R() * CW, sp = (fg ? 70 : 40) + R() * 40, ph = R() * TAU, start = 0.4 + R() * 1.2;
     if (lt < start) continue; const y = ((R() * 300 + (lt - start) * sp) % (CH + 60)) - 30, x = x0 + Math.sin(t * 1.3 + ph) * 26, w = (fg ? 14 : 7) * Math.abs(Math.cos(t * 3 + ph)) + 1;
-    c.filter = fg ? "blur(2.5px)" : "none"; c.fillStyle = ["#ffc857", "#efe5d3", "#ffe680"][i % 3]; c.save(); c.translate(x, y); c.rotate(t * 2 + ph); c.fillRect(-w / 2, -(fg ? 5 : 2.5), w, fg ? 10 : 5); c.restore(); } c.restore();
+    c.filter = fg ? "blur(2.5px)" : "none"; c.fillStyle = ["#ffc857", "#efe5d3", "#ffd780"][i % 3]; c.save(); c.translate(x, y); c.rotate(t * 2 + ph); c.fillRect(-w / 2, -(fg ? 5 : 2.5), w, fg ? 10 : 5); c.restore(); } c.restore();
   post(c, 0.6);
 }
 
@@ -427,9 +427,9 @@ function drawConcert(c, t, lt) {
   const pb = pulse(t, 4);
   glowL(c, SP.gold, 640, 300, 420, 0.4 + 0.15 * pb);
   smokyBeams(c, t, FOG.ivory, (x) => { for (let i = 0; i < 12; i++) beam(x, 640, 296, Math.PI + (i - 5.5) * 0.2 + Math.sin(t * 0.5 + i) * 0.06, 760, 3, 70, i % 3 ? "255,244,225" : "255,217,0", 0.3); }, { rawA: 0.35 });
-  c.fillStyle = "#ffe9a8"; c.fillRect(580, 286, 120, 26); glowL(c, SP.ivory, 640, 298, 120, 0.8);
+  c.fillStyle = "#ffe3a8"; c.fillRect(580, 286, 120, 26); glowL(c, SP.ivory, 640, 298, 120, 0.8);
   fog(c, FOG.ivory, t, { speed: 0.01, alpha: 0.22, y0: 230, y1: 520 });
-  for (const row of SEA) { const s = row.s, body = col(mix(46, 6, row.d), mix(42, 5, row.d), mix(34, 5, row.d)), rim = `rgba(255,236,200,${mix(0.25, 0.8, row.d)})`;
+  for (const row of SEA) { const s = row.s, body = col(mix(46, 6, row.d), mix(42, 5, row.d), mix(34, 5, row.d)), rim = `rgba(255,238,200,${mix(0.25, 0.8, row.d)})`;
     for (const pass of [0, 1]) { c.fillStyle = pass ? body : rim; c.strokeStyle = c.fillStyle; c.lineWidth = Math.max(1, 7 * s); const dy = pass ? 0 : -1.8 * s; c.beginPath(); const arms = [];
       for (const [x, ph, up] of row.pp) { const yy = row.y + dy - Math.abs(Math.sin(Math.PI * (beat(t) + ph))) * 7 * s; c.moveTo(x + 11 * s, yy - 30 * s); c.ellipse(x, yy - 30 * s, 11 * s, 13 * s, 0, 0, TAU); c.rect(x - 22 * s, yy - 12 * s, 44 * s, 70 * s); if (up) arms.push([x, yy, ph]); }
       c.fill(); c.beginPath(); for (const [x, yy, ph] of arms) { const w2 = Math.sin(t * 3 + ph * 9) * 8 * s; c.moveTo(x - 16 * s, yy - 8 * s); c.lineTo(x - 26 * s + w2, yy - 80 * s); c.moveTo(x + 16 * s, yy - 8 * s); c.lineTo(x + 26 * s + w2, yy - 80 * s); } c.stroke(); }
@@ -442,12 +442,12 @@ const GYM = (() => { const ppl = [], R = rng(55); [[470, 0.62, 5], [560, 0.84, 5
 function drawGym(c, t, lt) {
   cam(c, lt, 0.05);
   let g = c.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, "#29241d"); g.addColorStop(1, "#1a1712"); c.fillStyle = g; c.fillRect(-60, -60, CW + 120, 480);
-  for (const [x0, x1] of [[120, 410], [495, 785], [870, 1160]]) { let wg = c.createLinearGradient(0, 60, 0, 300); wg.addColorStop(0, "#d9cdb2"); wg.addColorStop(0.6, "#efe2c2"); wg.addColorStop(1, "#f6e9c9"); c.fillStyle = wg; c.fillRect(x0, 60, x1 - x0, 240);
+  for (const [x0, x1] of [[120, 410], [495, 785], [870, 1160]]) { let wg = c.createLinearGradient(0, 60, 0, 300); wg.addColorStop(0, "#d9cdb2"); wg.addColorStop(0.6, "#efe2c2"); wg.addColorStop(1, "#f6e8c9"); c.fillStyle = wg; c.fillRect(x0, 60, x1 - x0, 240);
     const TR = rng(x0); c.fillStyle = "rgba(120,112,90,0.55)"; c.beginPath(); for (let k = 0; k < 7; k++) { const tx2 = x0 + TR() * (x1 - x0), tr = 26 + TR() * 34; c.moveTo(tx2 + tr, 250); c.arc(tx2, 250 - tr * 0.4, tr, 0, TAU); } c.rect(x0, 262, x1 - x0, 38); c.fill();
     c.fillStyle = "#1f1b15"; for (const fx of [0.25, 0.5, 0.75]) c.fillRect(x0 + (x1 - x0) * fx - 2.5, 60, 5, 240); c.fillRect(x0, 140, x1 - x0, 4); c.fillRect(x0, 220, x1 - x0, 4); c.strokeStyle = "#2b251c"; c.lineWidth = 8; c.strokeRect(x0, 60, x1 - x0, 240); glowL(c, SP.ivory, (x0 + x1) / 2, 180, 240, 0.18); }
   let fg = c.createLinearGradient(0, 400, 0, CH); fg.addColorStop(0, "#3a2e21"); fg.addColorStop(1, "#14100b"); c.fillStyle = fg; c.fillRect(-60, 400, CW + 120, CH);
   c.strokeStyle = "rgba(0,0,0,0.35)"; c.lineWidth = 1.2; c.beginPath(); for (let i = -22; i <= 22; i++) { c.moveTo(640 + i * 30, 400); c.lineTo(640 + i * 110, CH + 40); } c.stroke();
-  c.save(); c.globalAlpha = 0.12; c.filter = "blur(6px)"; for (const [x0, x1] of [[120, 410], [495, 785], [870, 1160]]) { c.fillStyle = "#f3e4c0"; c.fillRect(x0 - 20, 420, x1 - x0 + 40, 120); } c.restore();
+  c.save(); c.globalAlpha = 0.12; c.filter = "blur(6px)"; for (const [x0, x1] of [[120, 410], [495, 785], [870, 1160]]) { c.fillStyle = "#f3e3c0"; c.fillRect(x0 - 20, 420, x1 - x0 + 40, 120); } c.restore();
   smokyBeams(c, t, FOG.ivory, (x) => { for (const X of [265, 640, 1015]) beam(x, X - 40, 120, -0.42, 760, 120, 260, "255,246,228", 0.22); }, { rawA: 0.3, speed: 0.006 });
   const pb = pulse(t, 5); c.fillStyle = "#0c0a08"; c.fillRect(60, 300, 70, 120); c.fillRect(92, 420, 6, 60);
   for (const [cy, r] of [[332, 20], [388, 26]]) { c.fillStyle = "#050404"; c.beginPath(); c.arc(95, cy, r, 0, TAU); c.fill(); c.strokeStyle = "#3a332a"; c.lineWidth = 2; c.stroke(); c.fillStyle = "#1c1814"; c.beginPath(); c.arc(95, cy, r * 0.5 * (1 + 0.12 * pb), 0, TAU); c.fill(); }
@@ -460,7 +460,7 @@ function drawGym(c, t, lt) {
 function drawDrive(c, t, lt) {
   c.setTransform(1, 0, 0, 1, Math.sin(t * 13) * 0.8, Math.sin(t * 17.3) * 0.8);
   const vx = 640, vy = 330;
-  let g = c.createLinearGradient(0, 0, 0, vy); g.addColorStop(0, "#0b0a10"); g.addColorStop(1, "#3a2814"); c.fillStyle = g; c.fillRect(-20, -20, CW + 40, vy + 20); glowL(c, SP.amber, vx, vy - 20, 520, 0.28);
+  let g = c.createLinearGradient(0, 0, 0, vy); g.addColorStop(0, "#0b0a10"); g.addColorStop(1, "#3a2e14"); c.fillStyle = g; c.fillRect(-20, -20, CW + 40, vy + 20); glowL(c, SP.amber, vx, vy - 20, 520, 0.28);
   const R0 = rng(61); c.fillStyle = "#0b0a09"; let sx = -((t * 10) % 60) - 60; c.beginPath(); c.moveTo(-20, vy);
   for (let i = 0; i < 30; i++) { const h = 20 + R0() * 70; c.lineTo(sx, vy - h); c.lineTo(sx + 52, vy - h); sx += 52 + R0() * 18; } c.lineTo(CW + 20, vy); c.closePath(); c.fill();
   const R1 = rng(62); for (let i = 0; i < 70; i++) { const x = (((R1() * CW * 1.3 - t * 10) % (CW * 1.3)) + CW * 1.3) % (CW * 1.3) - 60, y = vy - 6 - R1() * 70; c.fillStyle = `rgba(255,${180 + R1() * 60},${90 + R1() * 70},${0.3 + R1() * 0.4})`; c.fillRect(x, y, 3, 3); }
@@ -474,19 +474,19 @@ function drawDrive(c, t, lt) {
   [[-22, 0], [22, 1]].forEach(([dx]) => { glowL(c, SP.ember, vx + dx + Math.sin(t * 0.4) * 6, 352, 16, 0.85); });
   c.save(); c.globalCompositeOperation = "lighter"; for (let i = 0; i < 9; i++) { const R = rng(70 + i), u = (R() + t * 0.08) % 1, a = R() * TAU, r = 30 + 60 * u, x = vx + Math.cos(a) * 640 * u, y = vy - 60 + Math.sin(a) * 300 * u; c.globalAlpha = 0.38 * Math.sin(Math.PI * u); c.drawImage(i % 2 ? BK.amber : BK.gold, x - r, y - r, 2 * r, 2 * r); } c.restore(); c.globalAlpha = 1;
   c.fillStyle = "#050405"; c.beginPath(); c.rect(-30, -30, CW + 60, CH + 60); c.moveTo(170, 58); c.lineTo(1110, 58); c.quadraticCurveTo(1200, 230, 1236, 430); c.lineTo(44, 430); c.quadraticCurveTo(80, 230, 170, 58); c.closePath(); c.fill("evenodd");
-  c.fillStyle = "#090808"; c.beginPath(); c.roundRect(566, 70, 148, 40, 10); c.fill(); c.fillStyle = "rgba(255,200,120,0.15)"; c.fillRect(580, 82, 120 * (0.4 + 0.6 * sweep), 3);
+  c.fillStyle = "#090808"; c.beginPath(); c.roundRect(566, 70, 148, 40, 10); c.fill(); c.fillStyle = "rgba(255,212,120,0.15)"; c.fillRect(580, 82, 120 * (0.4 + 0.6 * sweep), 3);
   c.fillStyle = "#070606"; c.beginPath(); c.moveTo(-30, 470); c.quadraticCurveTo(640, 410, CW + 30, 470); c.lineTo(CW + 30, CH + 30); c.lineTo(-30, CH + 30); c.closePath(); c.fill();
   const scx = 560, scy = 452, scw = 160, sch = 92; glowL(c, SP.ivory, 640, 498, 160, 0.2); c.fillStyle = "#16140f"; c.fillRect(scx, scy, scw, sch);
-  let ag = c.createLinearGradient(scx + 10, scy + 10, scx + 52, scy + 52); ag.addColorStop(0, "#ffc857"); ag.addColorStop(1, "#8a6a00"); c.fillStyle = ag; c.fillRect(scx + 10, scy + 10, 42, 42);
+  let ag = c.createLinearGradient(scx + 10, scy + 10, scx + 52, scy + 52); ag.addColorStop(0, "#ffc857"); ag.addColorStop(1, "#8a5e00"); c.fillStyle = ag; c.fillRect(scx + 10, scy + 10, 42, 42);
   c.fillStyle = "rgba(236,230,218,0.75)"; c.fillRect(scx + 62, scy + 14, 76, 6); c.fillStyle = "rgba(236,230,218,0.35)"; c.fillRect(scx + 62, scy + 27, 50, 5);
   for (let i = 0; i < 14; i++) { const v = 0.2 + 0.8 * Math.abs(Math.sin(t * 5 + i * 0.7) * Math.sin(t * 1.9 + i * 0.3)); c.fillStyle = "#ffc857"; c.fillRect(scx + 62 + i * 6, scy + 50 - v * 14, 4, v * 14); }
   const pr = (t * 0.02) % 1; c.fillStyle = "rgba(236,230,218,0.25)"; c.fillRect(scx + 10, scy + 72, 140, 3); c.fillStyle = "#ffc857"; c.fillRect(scx + 10, scy + 72, 140 * pr, 3);
   const rimA = 0.55 + 0.45 * sweep;
-  figRim(c, { x: 370, y: 690, s: 1.45, build: 1.1, hair: "short", pose: "wheel", ph: 0.2, tilt: 0, energy: 0.6 }, t, { bounce: 2, sway: 1 }, "#040303", `rgba(255,190,110,${rimA})`, 2);
+  figRim(c, { x: 370, y: 690, s: 1.45, build: 1.1, hair: "short", pose: "wheel", ph: 0.2, tilt: 0, energy: 0.6 }, t, { bounce: 2, sway: 1 }, "#040303", `rgba(255,209,110,${rimA})`, 2);
   c.strokeStyle = "#020202"; c.lineWidth = 26; c.beginPath(); c.arc(370, 790, 150, Math.PI * 1.18, Math.PI * 1.82); c.stroke();
-  figRim(c, { x: 900, y: 690, s: 1.45, build: 0.9, hair: "long", pose: lt % 6 < 3 ? "wave" : "down", ph: 0.7, tilt: 0.05, energy: 1 }, t, { bounce: 3, sway: 3 }, "#040303", `rgba(255,190,110,${rimA})`, 2);
+  figRim(c, { x: 900, y: 690, s: 1.45, build: 0.9, hair: "long", pose: lt % 6 < 3 ? "wave" : "down", ph: 0.7, tilt: 0.05, energy: 1 }, t, { bounce: 3, sway: 3 }, "#040303", `rgba(255,209,110,${rimA})`, 2);
   c.setTransform(1, 0, 0, 1, 0, 0);
-  if (sweep > 0) { const y = mix(-200, CH, sweep); let sg = c.createLinearGradient(0, y - 160, 0, y + 160); sg.addColorStop(0, "rgba(255,180,90,0)"); sg.addColorStop(0.5, `rgba(255,180,90,${0.1 * Math.sin(Math.PI * sweep)})`); sg.addColorStop(1, "rgba(255,180,90,0)"); c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = sg; c.fillRect(0, 0, CW, CH); c.restore(); }
+  if (sweep > 0) { const y = mix(-200, CH, sweep); let sg = c.createLinearGradient(0, y - 160, 0, y + 160); sg.addColorStop(0, "rgba(255,203,90,0)"); sg.addColorStop(0.5, `rgba(255,203,90,${0.1 * Math.sin(Math.PI * sweep)})`); sg.addColorStop(1, "rgba(255,203,90,0)"); c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = sg; c.fillRect(0, 0, CW, CH); c.restore(); }
   post(c, 0.5);
 }
 const DRAW = { club: drawClub, sangeet: drawSangeet, baraat: drawBaraat, fest: drawFest, concert: drawConcert, gym: drawGym, drive: drawDrive };

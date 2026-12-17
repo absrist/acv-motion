@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH06 S01 - Srivalli in five languages</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="22" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="22" data-track-index="1"><span><span class="dot">●</span>SESSION · ONE SONG, FIVE LANGUAGES</span><span>CH 06 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="22" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="22" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="22" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH06_S01; retime to the recording)
+   0.2 Remixing isn't the only way to reuse a song.  2.8 There's another one, and it's very Indian.
+   5.4 In 2021, Pushpa released a song called Srivalli.  8.6 It came out in five languages.
+   10.8 Telugu, Hindi, Tamil, Malayalam, Kannada.  14.6 Same tune. Same feeling.
+   16.8 Javed Ali sang the Hindi version. Sid Sriram sang the other four.
+   Facts: Srivalli, Pushpa: The Rise, out 13 Oct 2021, music Devi Sri Prasad; Javed Ali (Hindi), Sid Sriram (Telugu, Tamil, Kannada, Malayalam). Research v1.md line 156.
+   Picture: SPINE. One clip on the timeline ("SRIVALLI · 2021") splits into five lanes, each named in its own script; the same waveform in every lane. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, label } = C2;
+C1.shot = "ch06-s01-five";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>2021</b> · PUSHPA · SRIVALLI</div>
+  <div class="c1tag" id="tg2" style="left:28px;top:26px"><b>SAME TUNE</b> · FIVE LANGUAGES</div>` });
+const c = $("cv").getContext("2d");
+const IND = '"Nirmala UI", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Kannada", "Kannada Sangam MN", sans-serif';
+const LANES = [
+  { s: "తెలుగు", en: "TELUGU", who: "SID SRIRAM", t: 10.8 },
+  { s: "हिन्दी", en: "HINDI", who: "JAVED ALI", t: 11.5 },
+  { s: "தமிழ்", en: "TAMIL", who: "SID SRIRAM", t: 12.2 },
+  { s: "മലയാളം", en: "MALAYALAM", who: "SID SRIRAM", t: 12.9 },
+  { s: "ಕನ್ನಡ", en: "KANNADA", who: "SID SRIRAM", t: 13.6 },
+];
+// one tune, drawn once: a smooth made-up waveform envelope
+const WV = Array.from({ length: 220 }, (_, i) => { const u = i / 220; return 0.25 + 0.55 * Math.abs(Math.sin(u * 19) * Math.cos(u * 5.3)) + 0.15 * Math.abs(Math.sin(u * 61)); });
+const LC = [M.C.B, M.C.B, M.C.B, M.C.B, M.C.A]; // one gel per language (Kannada keeps the film's yellow)
+function wave(x, y, w, hh, col, a, u = 1, play, pcol = "#ffc857") {
+  c.globalAlpha = a; const n = Math.floor(WV.length * u), pw = w / WV.length;
+  for (let i = 0; i < n; i++) { const h = WV[i] * hh; c.fillStyle = play !== undefined && i / WV.length < play ? pcol : col; c.fillRect(x + i * pw, y - h, pw * 0.62, h * 2); }
+  c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const bg = c.createLinearGradient(0, 0, 0, PH); bg.addColorStop(0, "#0e0e10"); bg.addColorStop(1, "#070708"); c.fillStyle = bg; c.fillRect(0, 0, PW, PH);
+  // timeline grid
+  c.strokeStyle = "rgba(236,230,218,0.05)"; c.lineWidth = 1; for (let x = 0; x < PW; x += 72) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, PH); c.stroke(); }
+  const X = 360, W = 1080;
+  // 1. the one clip (0 - 9): "another one, very Indian" -> SRIVALLI
+  const split = io(lin(t, 8.6, 10.6));
+  const cy = PH / 2, ca = out(lin(t, 0.4, 1.2));
+  if (split < 1) {
+    const h = 150;
+    c.globalAlpha = ca * (1 - split); rr(c, X - 20, cy - h / 2, W + 40, h, 14); c.fillStyle = "#16140b"; c.fill(); c.strokeStyle = "rgba(255,200,87,0.5)"; c.lineWidth = 2; c.stroke();
+    M.lights(c, t, PW, PH, ca * (1 - split) * 0.7, 81, [M.C.mag, M.C.cya, M.C.org]);
+    wave(X, cy, W, 52, M.spectrum(c, X, 0, X + W, 0), ca * (1 - split), io(lin(t, 0.6, 3.0)));
+    const na = out(lin(t, 5.4, 6.0)) * (1 - split);
+    if (na > 0) { c.globalAlpha = na; c.font = "800 30px Poppins"; c.fillStyle = "#ffc857"; C1.spaced(c, "SRIVALLI", X, cy - h / 2 - 22, 6); label(c, "PUSHPA · 2021", X + W - 110, cy - h / 2 - 22, 17, "#8d8a83", 4, 600); c.globalAlpha = 1; }
+    // "very Indian": the clip's corner tag
+    const ia = out(lin(t, 2.8, 3.3)) * (1 - lin(t, 5.0, 5.4)) * (1 - split);
+    if (ia > 0) { c.globalAlpha = ia; label(c, "ANOTHER WAY TO REUSE A SONG", PW / 2, cy + h / 2 + 50, 18, "#8d8a83", 5, 600); c.globalAlpha = 1; }
+  }
+  // 2. five lanes (from 8.6): the same waveform in every lane, each named in its own script
+  if (split > 0) {
+    const lh = 118, y0 = PH / 2 - lh * 2.5;
+    LANES.forEach((L, k) => {
+      const ty = y0 + k * lh + lh / 2, y = mix(cy, ty, split), la = out(lin(t, L.t, L.t + 0.5)), kan = k === 4;
+      const lc = LC[k]; c.globalAlpha = split; rr(c, X - 20, y - lh / 2 + 10, W + 40, lh - 20, 12); c.fillStyle = "#111113"; c.fill(); c.fillStyle = M.hexA(lc, 0.07 + 0.05 * la); c.fill(); c.strokeStyle = M.hexA(lc, 0.2 + 0.35 * la); c.lineWidth = 1.5; c.stroke();
+      // the same tune in each lane; during "same tune, same feeling" a playhead runs through all five together
+      const play = t > 14.6 ? cl((t - 14.6) / 3.0) : undefined;
+      wave(X, y, W, 30, M.hexA(lc, 0.45), split, 1, play, lc);
+      // the script name, big, to the left; English + singer small under it
+      c.globalAlpha = split * (0.25 + 0.75 * la); c.textAlign = "right"; c.font = `700 40px ${IND}`; c.fillStyle = lc; c.fillText(L.s, X - 50, y + 6);
+      c.font = "600 13px Poppins"; c.fillStyle = "#8d8a83"; c.fillText(L.en, X - 52, y + 32);
+      c.textAlign = "left";
+      const wa = out(lin(t, 16.8 + (L.en === "HINDI" ? 0 : 1.6), 17.3 + (L.en === "HINDI" ? 0 : 1.6)));
+      if (wa > 0) { c.globalAlpha = split * wa; rr(c, X + W + 40, y - 18, 190, 36, 18); c.fillStyle = lc; c.fill();
+        label(c, L.who, X + W + 135, y + 6, 14, "#0b0b0c", 3, 800); }
+      c.globalAlpha = 1;
+    });
+    if (t > 14.6 && t < 17.8) { const px = X + W * cl((t - 14.6) / 3.0); c.fillStyle = "#ffffff"; c.fillRect(px, y0 + 8, 3, lh * 5 - 16); dot(c, "rgba(255,255,255,0.5)", px, PH / 2, 160, 0.3); }
+  }
+  C2.tags(t, [["tg1", 5.6, 10.4], ["tg2", 10.8, 22.5]]);
+  C1.clock(t, { yr: 2021, phA: out(lin(t, 0.3, 0.8)), down: t > 5.4 ? [2021] : [], glow: t > 5.4 ? 0.45 : 0.15, panel: out(lin(t, 0, 0.5)) });
+}
+boot(22, renderAt);
+</script>
+</body>
+</html>

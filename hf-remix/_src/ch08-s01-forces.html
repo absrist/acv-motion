@@ -41,7 +41,7 @@ function sign(i, cx, cy, t) {
   c.strokeStyle = "#ffc857"; c.fillStyle = "#ffc857"; c.lineWidth = 4;
   if (i === 0) { rr(c, cx - 56, cy - 40, 112, 80, 8); c.stroke(); c.beginPath(); c.arc(cx - 22, cy, 15, 0, TAU); c.stroke(); c.beginPath(); c.arc(cx + 22, cy, 15, 0, TAU); c.stroke(); c.fillRect(cx - 22, cy + 14, 44, 3); }
   if (i === 1) { c.beginPath(); c.arc(cx, cy + 6, 48, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); rr(c, cx - 58, cy + 2, 22, 42, 8); c.fill(); rr(c, cx + 36, cy + 2, 22, 42, 8); c.fill(); }
-  if (i === 2) { for (let k = 0; k < 16; k++) { const h1 = 6 + 18 * Math.abs(Math.sin(k * 0.8)), x = cx - 70 + k * 9; c.fillStyle = k < 8 ? "#ff5c8a" : "#6fb7ff"; c.fillRect(x, cy - h1 - 4, 5, h1); c.fillStyle = k < 8 ? "#6fb7ff" : "#ff5c8a"; c.fillRect(x, cy + 4, 5, h1 * 0.8); } c.fillStyle = "#ffc857"; c.fillRect(cx - 1, cy - 34, 3, 68); }
+  if (i === 2) { for (let k = 0; k < 16; k++) { const h1 = 6 + 18 * Math.abs(Math.sin(k * 0.8)), x = cx - 70 + k * 9; c.fillStyle = k < 8 ? "#ffcb5c" : "#8fbedf"; c.fillRect(x, cy - h1 - 4, 5, h1); c.fillStyle = k < 8 ? "#8fbedf" : "#ffcb5c"; c.fillRect(x, cy + 4, 5, h1 * 0.8); } c.fillStyle = "#ffc857"; c.fillRect(cx - 1, cy - 34, 3, 68); }
   if (i === 3) { rr(c, cx - 70, cy - 22, 140, 44, 22); c.stroke(); if (Math.floor(t * 2) % 2 === 0) c.fillRect(cx - 40, cy - 12, 3, 24); c.font = "800 15px Poppins"; c.fillText("AI", cx + 22, cy + 6); }
 }
 function card(i, x, y, a, t, ghost) {

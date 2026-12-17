@@ -27,9 +27,9 @@
   .row .tt { left: 128px; top: 11px; font-size: 27px; font-weight: 400; white-space: nowrap; }
   .row .sg { left: 640px; top: 19px; font-size: 15px; color: var(--dim); white-space: nowrap; letter-spacing: 0.04em; }
   .row .ln { left: 1200px; top: 18px; font-size: 17px; color: var(--dim); }
-  .row .src { left: 1310px; top: 13px; height: 30px; line-height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid rgba(255,200,87,0.5); font-size: 15px; letter-spacing: 0.1em; white-space: nowrap; color: var(--ink); }
+  .row .src { left: 1310px; top: 13px; height: 30px; line-height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid rgba(255,202,87,0.5); font-size: 15px; letter-spacing: 0.1em; white-space: nowrap; color: var(--ink); }
   .row .src b { color: var(--yel); font-weight: 600; margin-right: 8px; }
-  .row .band { left: -20px; right: -20px; top: 0; bottom: 0; background: rgba(255,200,87,0.07); border-left: 3px solid var(--yel); }
+  .row .band { left: -20px; right: -20px; top: 0; bottom: 0; background: rgba(255,202,87,0.07); border-left: 3px solid var(--yel); }
   /* the session timeline that ends the shot */
   #tl { left: 0; top: 0; width: 1920px; height: 1080px; }
   #phy { position: absolute; top: 380px; font-size: 22px; color: var(--yel); letter-spacing: 0.14em; }
@@ -88,7 +88,7 @@ function renderAt(t) {
     const l = $("lt" + i), dip = Math.sin(Math.PI * clamp(on)) ; // the key goes down as the track enters the chart
     $("lk" + i).style.opacity = on;
     l.style.transform = `translateX(${(on > 0 ? 2 : 0) + 3 * dip}px)`;
-    l.style.boxShadow = `0 3px 6px rgba(0,0,0,0.55), 0 0 ${18 * on}px rgba(255,200,87,${0.45 * on})`;
+    l.style.boxShadow = `0 3px 6px rgba(0,0,0,0.55), 0 0 ${18 * on}px rgba(255,202,87,${0.45 * on})`;
   });
   $("cn").textContent = lit;
   for (let i = 0; i < DHU.length - 1; i++) { const e = $("bk" + i); if (!e) continue; const ra = Math.min(parseFloat($("r" + i).style.opacity), parseFloat($("r" + (i + 1)).style.opacity)); e.style.opacity = ra; }

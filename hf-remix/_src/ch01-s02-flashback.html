@@ -34,14 +34,14 @@ const table = c.createPattern(C1.noiseTex(512, 512, 3, 90, [21, 19, 18], 10, [1,
 
 /* the album cover (our own design, not the real sleeve) */
 const COVER = (() => { const s = document.createElement("canvas"); s.width = s.height = 600; const g = s.getContext("2d");
-  let gr = g.createLinearGradient(0, 0, 600, 600); gr.addColorStop(0, "#2a0b3d"); gr.addColorStop(0.55, "#8c1d4f"); gr.addColorStop(1, "#e0822f"); g.fillStyle = gr; g.fillRect(0, 0, 600, 600);
+  let gr = g.createLinearGradient(0, 0, 600, 600); gr.addColorStop(0, "#102738"); gr.addColorStop(0.55, "#8c691d"); gr.addColorStop(1, "#e0a82f"); g.fillStyle = gr; g.fillRect(0, 0, 600, 600);
   // halftone sun
-  for (let y = 0; y < 600; y += 12) for (let x = 0; x < 600; x += 12) { const d = Math.hypot(x - 420, y - 250); const r = Math.max(0, 5.5 - d / 42); if (r > 0.3) { g.fillStyle = "rgba(255,210,120,0.55)"; g.beginPath(); g.arc(x + (y / 12 % 2) * 6, y, r, 0, TAU); g.fill(); } }
+  for (let y = 0; y < 600; y += 12) for (let x = 0; x < 600; x += 12) { const d = Math.hypot(x - 420, y - 250); const r = Math.max(0, 5.5 - d / 42); if (r > 0.3) { g.fillStyle = "rgba(255,212,120,0.55)"; g.beginPath(); g.arc(x + (y / 12 % 2) * 6, y, r, 0, TAU); g.fill(); } }
   // record grooves rising behind the title
   g.strokeStyle = "rgba(255,255,255,0.10)"; for (let r = 60; r < 330; r += 7) { g.beginPath(); g.arc(420, 250, r, Math.PI * 0.85, Math.PI * 1.95); g.stroke(); }
   g.fillStyle = "rgba(255,240,220,0.9)"; g.font = "600 22px Poppins"; C1.spaced(g, "BALLY SAGOO", 44, 70, 7);
   g.fillStyle = "#fff3df"; g.font = "800 84px Poppins"; g.fillText("BOLLYWOOD", 40, 430);
-  g.fillStyle = "#ffd36b"; g.font = "800 84px Poppins"; g.fillText("FLASHBACK", 40, 516);
+  g.fillStyle = "#ffd06b"; g.font = "800 84px Poppins"; g.fillText("FLASHBACK", 40, 516);
   g.fillStyle = "rgba(255,240,220,0.75)"; g.font = "500 18px Poppins"; C1.spaced(g, "OLD FILM SONGS · NEW BEATS", 44, 562, 4);
   g.strokeStyle = "rgba(255,240,220,0.35)"; g.lineWidth = 2; g.strokeRect(18, 18, 564, 564);
   return s; })();
@@ -72,7 +72,7 @@ function disc(x, y, r, ang, a = 1) {
   c.fillStyle = "rgba(0,0,0,0.5)"; c.filter = "blur(14px)"; c.beginPath(); c.arc(8, 14, r, 0, TAU); c.fill(); c.filter = "none";
   let g = c.createRadialGradient(0, 0, r * 0.15, 0, 0, r); g.addColorStop(0, "#d9d9de"); g.addColorStop(0.5, "#b4b6bd"); g.addColorStop(1, "#e8e8ec"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
   c.rotate(ang);
-  const ir = c.createConicGradient(0, 0, 0); ["rgba(255,80,120,0.35)", "rgba(255,220,80,0.35)", "rgba(80,255,180,0.35)", "rgba(80,160,255,0.35)", "rgba(200,80,255,0.35)", "rgba(255,80,120,0.35)"].forEach((col, i, A) => ir.addColorStop(i / (A.length - 1), col));
+  const ir = c.createConicGradient(0, 0, 0); ["rgba(255,200,80,0.35)", "rgba(255,200,80,0.35)", "rgba(119,176,216,0.35)", "rgba(119,176,216,0.35)", "rgba(119,176,216,0.35)", "rgba(255,200,80,0.35)"].forEach((col, i, A) => ir.addColorStop(i / (A.length - 1), col));
   c.fillStyle = ir; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.arc(0, 0, r * 0.94, 0, TAU, true); c.fill();
   // printed top: our cover art on the disc
   c.save(); c.beginPath(); c.arc(0, 0, r * 0.94, 0, TAU); c.arc(0, 0, r * 0.36, 0, TAU, true); c.clip(); c.globalAlpha = a; c.drawImage(COVER, -r * 0.94, -r * 0.94, r * 1.88, r * 1.88); c.restore();
@@ -96,7 +96,7 @@ function lanes(t) {
       if (i === 0) h = 26 + 22 * Math.sin(ph * 0.11) * Math.sin(ph * 0.031 + 1) + R() * 6;
       else if (i === 1) { const b = ph % 16; h = b < 1.5 ? 40 : b > 8 && b < 9.5 ? 30 : 4 + R() * 4; }
       else { const b = ph % 16; h = (b > 4 && b < 5.2) || (b > 12 && b < 13.2) ? 34 : 3 + R() * 3; }
-      c.fillStyle = i ? "rgba(255,200,87,0.85)" : "rgba(236,230,218,0.8)"; c.fillRect(x, yy(i) - h / 2, 3, h);
+      c.fillStyle = i ? "rgba(255,202,87,0.85)" : "rgba(236,230,218,0.8)"; c.fillRect(x, yy(i) - h / 2, 3, h);
     }
   }
   c.globalAlpha = 1;
@@ -117,47 +117,47 @@ function tuner(t) {
   rr(c, dx, dy, dw, dh, 8); c.fillStyle = "#0a0806"; c.fill();
   const lit = out(lin(t, 8.6, 9.1));
   c.save(); rr(c, dx, dy, dw, dh, 8); c.clip();
-  dot(c, "rgba(255,170,80,0.7)", dx + dw / 2, dy + dh / 2, dw * 0.7, 0.18 * lit);
+  dot(c, "rgba(255,200,80,0.7)", dx + dw / 2, dy + dh / 2, dw * 0.7, 0.18 * lit);
   const fx = (f) => dx + 40 + ((f - 88) / 20) * (dw - 80);
-  c.strokeStyle = `rgba(255,226,180,${0.55 + 0.3 * lit})`; c.fillStyle = c.strokeStyle; c.font = "500 17px Poppins"; c.textAlign = "center";
+  c.strokeStyle = `rgba(255,231,180,${0.55 + 0.3 * lit})`; c.fillStyle = c.strokeStyle; c.font = "500 17px Poppins"; c.textAlign = "center";
   for (let f = 88; f <= 108.001; f += 0.5) { const X = fx(f), big = Math.abs(f % 2) < 0.01; c.lineWidth = big ? 2 : 1; c.beginPath(); c.moveTo(X, dy + 30); c.lineTo(X, dy + (big ? 64 : 48)); c.stroke(); if (big) c.fillText(String(f), X, dy + 90); }
   c.font = "600 13px Poppins"; C1.spacedC(c, "FM  MHz", dx + dw / 2, dy + dh - 20, 4);
   // Radio 1's band, lit when the needle arrives
-  const arr = out(lin(t, 10.3, 10.8)); c.fillStyle = `rgba(255,200,87,${0.25 * arr})`; c.fillRect(fx(97.6), dy + 20, fx(99.8) - fx(97.6), 52);
+  const arr = out(lin(t, 10.3, 10.8)); c.fillStyle = `rgba(255,202,87,${0.25 * arr})`; c.fillRect(fx(97.6), dy + 20, fx(99.8) - fx(97.6), 52);
   const f = mix(89.2, 98.8, io(lin(t, 9.0, 10.4))), nx = fx(f);
-  c.strokeStyle = "#ffc857"; c.lineWidth = 3; c.beginPath(); c.moveTo(nx, dy + 8); c.lineTo(nx, dy + dh - 8); c.stroke(); dot(c, "rgba(255,200,40,0.8)", nx, dy + dh / 2, 40, 0.35);
+  c.strokeStyle = "#ffc857"; c.lineWidth = 3; c.beginPath(); c.moveTo(nx, dy + 8); c.lineTo(nx, dy + dh - 8); c.stroke(); dot(c, "rgba(255,187,40,0.8)", nx, dy + dh / 2, 40, 0.35);
   c.textAlign = "left"; c.restore();
   // now playing strip
   const npA = out(lin(t, 10.6, 11.2)); rr(c, dx, dy + dh + 26, dw, 70, 8); c.fillStyle = "#120a02"; c.fill();
-  c.save(); rr(c, dx, dy + dh + 26, dw, 70, 8); c.clip(); c.font = "600 30px Poppins"; c.textBaseline = "middle"; c.shadowColor = "rgba(255,170,50,0.9)"; c.shadowBlur = 12;
-  c.fillStyle = `rgba(255,180,60,${npA})`; C1.spacedC(c, "NOW PLAYING · CHURA LIYA", dx + dw / 2, dy + dh + 62, 5); c.shadowBlur = 0; c.textBaseline = "alphabetic";
+  c.save(); rr(c, dx, dy + dh + 26, dw, 70, 8); c.clip(); c.font = "600 30px Poppins"; c.textBaseline = "middle"; c.shadowColor = "rgba(255,190,50,0.9)"; c.shadowBlur = 12;
+  c.fillStyle = `rgba(255,193,60,${npA})`; C1.spacedC(c, "NOW PLAYING · CHURA LIYA", dx + dw / 2, dy + dh + 62, 5); c.shadowBlur = 0; c.textBaseline = "alphabetic";
   c.fillStyle = "rgba(18,10,2,0.5)"; for (let yy = dy + dh + 26; yy < dy + dh + 96; yy += 4) c.fillRect(dx, yy, dw, 1.4); c.restore();
   // signal LEDs
-  for (let i = 0; i < 8; i++) { const on = arr * (i < 7 ? 1 : 0.4); c.fillStyle = on > 0.5 ? (i > 5 ? "#ff5a3c" : "#7dff7a") : "#1c2a1c"; c.beginPath(); c.arc(dx + 30 + i * 24, y + h - 34, 5, 0, TAU); c.fill(); }
+  for (let i = 0; i < 8; i++) { const on = arr * (i < 7 ? 1 : 0.4); c.fillStyle = on > 0.5 ? (i > 5 ? "#ffc13c" : "#98c3e1") : "#1c2a1c"; c.beginPath(); c.arc(dx + 30 + i * 24, y + h - 34, 5, 0, TAU); c.fill(); }
   // radio waves going out, over the country
   const wa = out(lin(t, 12.6, 13.4)) * (1 - lin(t, 17.0, 17.6));
-  if (wa > 0) { c.strokeStyle = "rgba(255,200,87,0.9)"; for (let k = 0; k < 6; k++) { const u = ((t - 12.6) * 0.45 + k / 6) % 1; c.globalAlpha = wa * (1 - u) * 0.5; c.lineWidth = 2; c.beginPath(); c.arc(x + w / 2, y + h / 2, 240 + u * 700, 0, TAU); c.stroke(); } c.globalAlpha = 1; }
+  if (wa > 0) { c.strokeStyle = "rgba(255,202,87,0.9)"; for (let k = 0; k < 6; k++) { const u = ((t - 12.6) * 0.45 + k / 6) % 1; c.globalAlpha = wa * (1 - u) * 0.5; c.lineWidth = 2; c.beginPath(); c.arc(x + w / 2, y + h / 2, 240 + u * 700, 0, TAU); c.stroke(); } c.globalAlpha = 1; }
 }
 /* the parents' record and the new CD */
 function pair(t) {
   const a = out(lin(t, 18.0, 18.8)), m = io(lin(t, 20.6, 22.2));
   const vx = mix(560, 760, m), cx2 = mix(1170, 970, m), cy = 350;
   c.globalAlpha = a;
-  C1.vinyl(c, vx, cy, 230, t * 0.9, { col: "#d9b44a", ink: "#2a1d08", lines: [["CHURA LIYA", 20, 700, -0.18], ["1973", 18, 600, 0.22], ["FILM SONG", 12, 600, 0.52]] });
+  C1.vinyl(c, vx, cy, 230, t * 0.9, { col: "#d9ac4a", ink: "#2a1d08", lines: [["CHURA LIYA", 20, 700, -0.18], ["1973", 18, 600, 0.22], ["FILM SONG", 12, 600, 0.52]] });
   disc(cx2, cy, 200, -t * 1.1, a);
   c.font = "600 18px Poppins"; c.textAlign = "center";
   const la = a * (1 - m);
   c.fillStyle = `rgba(236,230,218,${la * 0.85})`; C1.spacedC(c, "THEIR PARENTS' MUSIC", 560, 650, 5);
-  c.fillStyle = `rgba(255,200,87,${la})`; C1.spacedC(c, "CHURA LIYA · 1994", 1170, 650, 5);
-  const ma = out(lin(t, 21.6, 22.4)); c.fillStyle = `rgba(255,200,87,${ma})`; c.font = "700 22px Poppins"; C1.spacedC(c, "FINALLY SOUNDING LIKE THEIRS", 864, 660, 6);
+  c.fillStyle = `rgba(255,202,87,${la})`; C1.spacedC(c, "CHURA LIYA · 1994", 1170, 650, 5);
+  const ma = out(lin(t, 21.6, 22.4)); c.fillStyle = `rgba(255,202,87,${ma})`; c.font = "700 22px Poppins"; C1.spacedC(c, "FINALLY SOUNDING LIKE THEIRS", 864, 660, 6);
   c.textAlign = "left"; c.globalAlpha = 1;
-  if (m > 0.6) dot(c, "rgba(255,200,87,0.6)", 864, cy, 300, (m - 0.6) * 0.5);
+  if (m > 0.6) dot(c, "rgba(255,202,87,0.6)", 864, cy, 300, (m - 0.6) * 0.5);
 }
 function renderAt(t) {
   grain(Math.round(t * 24));
   $("bar").style.opacity = lin(t, 0, 0.6);
   c.fillStyle = table; c.fillRect(0, 0, PW, PH);
-  let g = c.createRadialGradient(PW / 2, PH * 0.45, 100, PW / 2, PH * 0.45, PW * 0.7); g.addColorStop(0, "rgba(255,200,140,0.07)"); g.addColorStop(1, "rgba(0,0,0,0.6)"); c.fillStyle = g; c.fillRect(0, 0, PW, PH);
+  let g = c.createRadialGradient(PW / 2, PH * 0.45, 100, PW / 2, PH * 0.45, PW * 0.7); g.addColorStop(0, "rgba(255,219,140,0.07)"); g.addColorStop(1, "rgba(0,0,0,0.6)"); c.fillStyle = g; c.fillRect(0, 0, PW, PH);
   // 1. the album (0 - 8.6)
   const A = 1 - io(lin(t, 8.2, 8.7));
   if (A > 0) { c.globalAlpha = A;

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH08 S01 - Four forces</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="16" data-track-index="1"><span><span class="dot">●</span>SESSION · THE NEXT SONG</span><span>CH 08 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="16" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="16" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="16" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH08_S01; retime to the recording)
+   0.3 So here's where we are.  2.4 The labels remake the past, because it pays.  5.8 We keep listening, because it feels like home.
+   9.2 The real remixers keep building something new out of something old.  13.4 And now the machines can copy all of it.
+   Picture: four cards, one per force, each with a small drawn sign: LABELS (a tape box), LISTENERS (headphones), REMIXERS (two waveforms meeting),
+   MACHINES (a prompt cursor). At 13.4 grey copies of the machine card spread over the other three. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, label } = C2;
+C1.shot = "ch08-s01-forces";
+C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>WHERE WE ARE</b> · 2026</div>` });
+const c = $("cv").getContext("2d");
+const CARDS = [
+  { k: "THE LABELS", l1: "Remake the past", l2: "because it pays", t: 2.4 },
+  { k: "THE LISTENERS", l1: "Keep listening", l2: "because it feels like home", t: 5.8 },
+  { k: "THE REMIXERS", l1: "Build something new", l2: "out of something old", t: 9.2 },
+  { k: "THE MACHINES", l1: "Copy all of it", l2: "", t: 13.4 },
+];
+const CW = 370, CH = 500, GAP = 28, X0 = (PW - (4 * CW + 3 * GAP)) / 2, Y0 = 100;
+function sign(i, cx, cy, t) {
+  c.strokeStyle = "#ffc857"; c.fillStyle = "#ffc857"; c.lineWidth = 4;
+  if (i === 0) { rr(c, cx - 56, cy - 40, 112, 80, 8); c.stroke(); c.beginPath(); c.arc(cx - 22, cy, 15, 0, TAU); c.stroke(); c.beginPath(); c.arc(cx + 22, cy, 15, 0, TAU); c.stroke(); c.fillRect(cx - 22, cy + 14, 44, 3); }
+  if (i === 1) { c.beginPath(); c.arc(cx, cy + 6, 48, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); rr(c, cx - 58, cy + 2, 22, 42, 8); c.fill(); rr(c, cx + 36, cy + 2, 22, 42, 8); c.fill(); }
+  if (i === 2) { for (let k = 0; k < 16; k++) { const h1 = 6 + 18 * Math.abs(Math.sin(k * 0.8)), x = cx - 70 + k * 9; c.fillStyle = k < 8 ? "#ff5c8a" : "#6fb7ff"; c.fillRect(x, cy - h1 - 4, 5, h1); c.fillStyle = k < 8 ? "#6fb7ff" : "#ff5c8a"; c.fillRect(x, cy + 4, 5, h1 * 0.8); } c.fillStyle = "#ffc857"; c.fillRect(cx - 1, cy - 34, 3, 68); }
+  if (i === 3) { rr(c, cx - 70, cy - 22, 140, 44, 22); c.stroke(); if (Math.floor(t * 2) % 2 === 0) c.fillRect(cx - 40, cy - 12, 3, 24); c.font = "800 15px Poppins"; c.fillText("AI", cx + 22, cy + 6); }
+}
+function card(i, x, y, a, t, ghost) {
+  const C = CARDS[i];
+  c.globalAlpha = a; rr(c, x, y, CW, CH, 18); c.fillStyle = ghost ? "rgba(18,18,20,0.32)" : "#121214"; c.fill(); c.strokeStyle = ghost ? "rgba(236,230,218,0.12)" : "rgba(236,230,218,0.16)"; c.lineWidth = 1.5; c.stroke();
+  if (ghost) { c.globalAlpha = 1; return; }
+  sign(i, x + CW / 2, y + 140, t);
+  label(c, C.k, x + CW / 2, y + 270, 18, "#8d8a83", 6, 800);
+  c.textAlign = "center"; c.font = "800 34px Poppins"; c.fillStyle = "#ece6da"; c.fillText(C.l1, x + CW / 2, y + 340);
+  c.font = "600 21px Poppins"; c.fillStyle = "#8d8a83"; c.fillText(C.l2, x + CW / 2, y + 384); c.textAlign = "left";
+  c.globalAlpha = 1;
+}
+const R = rng(12), GH = Array.from({ length: 12 }, () => ({ x: R(), y: R(), r: (R() - 0.5) * 0.1, d: R() * 1.2 }));
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = "#0b0b0c"; c.fillRect(0, 0, PW, PH);
+  const q = out(lin(t, 0.3, 0.9)) * (1 - io(lin(t, 2.0, 2.5)));
+  if (q > 0) { c.globalAlpha = q; c.textAlign = "center"; c.font = "800 72px Poppins"; c.fillStyle = "#ece6da"; c.fillText("Here's where we are.", PW / 2, PH / 2 + 24); c.textAlign = "left"; c.globalAlpha = 1; }
+  CARDS.forEach((C, i) => { const a = out(lin(t, C.t, C.t + 0.6)); if (a > 0) card(i, X0 + i * (CW + GAP), Y0 + (1 - a) * 24, a, t); });
+  // 13.8+: copies of the machine card pile over the other three
+  for (const g of GH) { const a = out(lin(t, 13.8 + g.d, 14.3 + g.d)); if (a <= 0) continue;
+    const x = X0 + g.x * (3 * (CW + GAP) - CW * 0.4), y = Y0 + g.y * 120 - 40;
+    c.save(); c.translate(x + CW / 2, y + CH / 2); c.rotate(g.r); c.translate(-x - CW / 2, -y - CH / 2); card(3, x, y, a * 0.6, t, true); c.restore(); }
+  C2.tags(t, [["tg1", 2.4, 16.5]]);
+  C1.clock(t, { yr: 2026, phA: out(lin(t, 0.3, 0.8)), down: [2026], glow: 0.4, panel: out(lin(t, 0, 0.5)) });
+}
+boot(16, renderAt);
+</script>
+</body>
+</html>

@@ -44,23 +44,23 @@ window.K = (function () {
     PI[id] = { x, y, w, h, n, kw, dy: Math.max(1.5, h * 0.013) };
     let s = `<defs>
       <linearGradient id="${id}wk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9d1c2"/><stop offset="0.12" stop-color="#efe8dc"/><stop offset="1" stop-color="#e2d9c9"/></linearGradient>
-      <linearGradient id="${id}wkp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9b800"/><stop offset="0.15" stop-color="#ffe14d"/><stop offset="1" stop-color="#f2cd00"/></linearGradient>
+      <linearGradient id="${id}wkp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9a23f"/><stop offset="0.15" stop-color="#ffd987"/><stop offset="1" stop-color="#f2b84a"/></linearGradient>
       <linearGradient id="${id}bk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#050506"/><stop offset="0.85" stop-color="#1d1d20"/><stop offset="1" stop-color="#2c2c30"/></linearGradient>
       <filter id="${id}sh"><feDropShadow dx="0" dy="${(h * 0.02).toFixed(1)}" stdDeviation="${(h * 0.02).toFixed(1)}" flood-color="#000" flood-opacity="0.6"/></filter>
       <filter id="${id}gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="${(Math.max(8, kw * 0.35)).toFixed(1)}"/></filter></defs>`;
     s += `<g id="${id}case">`;
-    if (o.case !== false) s += `<rect x="${x - sp}" y="${y - tp}" width="${w + 2 * sp}" height="${h + tp + sp * 0.8}" rx="${Math.min(10, h * 0.04)}" fill="#141416" stroke="#232326"/><rect x="${x - 4}" y="${y - felt}" width="${w + 8}" height="${felt}" fill="#5a1c1c" opacity="0.85"/>`;
-    s += `</g><ellipse id="${id}glow" cx="${x}" cy="${y + h * 0.6}" rx="${Math.max(30, kw * 2.3)}" ry="${h * 0.66}" fill="#ffd900" opacity="0" filter="url(#${id}gl)"/>`;
+    if (o.case !== false) s += `<rect x="${x - sp}" y="${y - tp}" width="${w + 2 * sp}" height="${h + tp + sp * 0.8}" rx="${Math.min(10, h * 0.04)}" fill="#141416" stroke="#232326"/><rect x="${x - 4}" y="${y - felt}" width="${w + 8}" height="${felt}" fill="#5a461c" opacity="0.85"/>`;
+    s += `</g><ellipse id="${id}glow" cx="${x}" cy="${y + h * 0.6}" rx="${Math.max(30, kw * 2.3)}" ry="${h * 0.66}" fill="#ffc857" opacity="0" filter="url(#${id}gl)"/>`;
     for (let i = 0; i < n; i++) {
       const kx = x + i * kw;
       s += `<g id="${id}k${i}"><rect id="${id}kb${i}" x="${kx + 1}" y="${y}" width="${kw - 2}" height="${h}" rx="${r}" fill="url(#${id}wk)" filter="url(#${id}sh)"/>`
-        + `<rect id="${id}ko${i}" x="${kx + 1}" y="${y}" width="${kw - 2}" height="${h}" rx="${r}" fill="#ffd900" opacity="0"/>`
+        + `<rect id="${id}ko${i}" x="${kx + 1}" y="${y}" width="${kw - 2}" height="${h}" rx="${r}" fill="#ffc857" opacity="0"/>`
         + `<rect x="${kx + 1}" y="${y + h - h * 0.047}" width="${kw - 2}" height="${h * 0.047}" rx="${r}" fill="rgba(0,0,0,0.08)"/></g>`;
     }
     for (let i = 0; i < n - 1; i++) {
       if ([2, 6].includes(i % 7)) continue;
       const bx = x + (i + 1) * kw - bw / 2;
-      s += `<g id="${id}b${i}"><rect x="${bx}" y="${y}" width="${bw}" height="${bh}" rx="${r * 0.6}" fill="url(#${id}bk)" filter="url(#${id}sh)"/><rect x="${bx + bw * 0.1}" y="${y + bh - bh * 0.086}" width="${bw * 0.8}" height="${bh * 0.054}" rx="2" fill="#3a3a3f" opacity="0.6"/><rect id="${id}bo${i}" x="${bx}" y="${y}" width="${bw}" height="${bh}" rx="${r * 0.6}" fill="#e6c200" opacity="0"/></g>`;
+      s += `<g id="${id}b${i}"><rect x="${bx}" y="${y}" width="${bw}" height="${bh}" rx="${r * 0.6}" fill="url(#${id}bk)" filter="url(#${id}sh)"/><rect x="${bx + bw * 0.1}" y="${y + bh - bh * 0.086}" width="${bw * 0.8}" height="${bh * 0.054}" rx="2" fill="#3a3a3f" opacity="0.6"/><rect id="${id}bo${i}" x="${bx}" y="${y}" width="${bw}" height="${bh}" rx="${r * 0.6}" fill="#e6b04e" opacity="0"/></g>`;
     }
     return s;
   }
