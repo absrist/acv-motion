@@ -15,8 +15,8 @@ def blur(im, s):
 for p in sorted(glob.glob(os.path.join(a.src, "*.hdr"))):
     im = cv2.imread(p, cv2.IMREAD_ANYDEPTH | cv2.IMREAD_COLOR)[..., :3][..., ::-1].astype(np.float32) * a.exposure
     R = im.shape[1] / 1920.0
-    hi = np.maximum(im - 0.6, 0)                        # only bright light blooms
-    glow = sum(blur(hi, s * R) * g for s, g in ((2.5, 0.35), (9, 0.30), (30, 0.22), (90, 0.14), (240, 0.08)))
+    hi = np.maximum(im - 0.8, 0)                        # only bright light blooms
+    glow = sum(blur(hi, s * R) * g for s, g in ((2.5, 0.35), (9, 0.28), (28, 0.18), (80, 0.09), (200, 0.035)))
     x = im + glow * a.bloom
     W2 = 64.0
     y = x * (1 + x / W2) / (1 + x)                       # soft highlight roll-off: hot cores go white, colour stays in the glow

@@ -40,7 +40,7 @@ BEAM0 = P(150, 512)
 d_in = (HIT[0] - BEAM0) / np.linalg.norm(HIT[0] - BEAM0)
 J = BEAM0 + d_in * 0.95
 TRI_T = [(3.65, 4.65), (4.8, 5.8), (5.95, 6.95)]
-FAN_T0, FAN_SPEED, FAN_LEN = 6.95, 4.2, 7.5
+FAN_T0, FAN_SPEED, FAN_LEN = 6.95, 3.6, 5.2
 FAN_DIR = math.atan2(-(326 - 425), 1550 - 1167)          # up-right, as in the logo picture
 FAN_HALF = math.radians(11.5)                            # wide rainbow (user: wider)
 SETTLE = (8.4, 9.0)
@@ -246,6 +246,20 @@ for i, tp in enumerate(TRIS_PX):
     tube(f"neon_{i}", pts, 0.011, closed=True, sides=8, arc_attr=False, mat=m2)
     CTRL[f"neon_rad_{i}"] = rad2.outputs[0]; CTRL[f"neon_k_{i}"] = k2.outputs[0]
 
+# soft studio lights, invisible to the camera: the glass edges catch thin highlights, so the
+# prisms read as real glass even in the dark (like a product shot)
+def softbox(name, loc, aim, size, energy, color=(1, 1, 1)):
+    ld = bpy.data.lights.new(name, "AREA"); ld.shape = "RECTANGLE"; ld.size, ld.size_y = size[0], size[1]
+    ld.energy = energy; ld.color = color
+    lo = bpy.data.objects.new(name, ld); scn.collection.objects.link(lo); lo.location = Vector(loc)
+    lo.rotation_euler = (Vector(aim) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    lo.visible_camera = False; lo.visible_glossy = True
+    return ld
+SOFT = [softbox("top", (0.5, -2.0, 7.0), (0.5, 0.2, 0.0), (14, 3), 900, (1.0, 0.97, 0.93)),
+        softbox("rim_left", (-11.0, 5.0, 1.0), (-2.0, 0.2, 0.0), (3, 8), 700, (0.85, 0.92, 1.0)),
+        softbox("rim_right", (12.0, 5.5, 2.0), (2.0, 0.2, 0.0), (3, 8), 500, (1.0, 0.9, 0.78)),
+        softbox("under", (0.0, -4.0, -6.5), (0.0, 0.2, 0.0), (14, 2), 220, (1.0, 0.95, 0.9))]
+
 # ---------------------------------------------------------------- the light
 def beam_mat(name, color, kind):
     m, nt, out = new_mat(name)
@@ -270,7 +284,7 @@ def beam_mat(name, color, kind):
     CTRL[name + "_head"] = head.outputs[0]; CTRL[name + "_k"] = k.outputs[0]
     return m
 
-tube("comet", PATH_A, 0.016, mat=beam_mat("comet", RAY, "comet"), sides=10)
+tube("comet", PATH_A, 0.02, mat=beam_mat("comet", RAY, "comet"), sides=10)
 SEG = [("b_in", 0, 1, RAY, "incoming", 0.016), ("b_t1", 1, 2, (0.95, 0.97, 1.0), "inside", 0.012),
        ("b_g1", 2, 3, (1.0, 0.85, 0.55), "inside", 0.010), ("b_t2", 3, 4, (1.0, 0.68, 0.18), "inside", 0.012),
        ("b_g2", 4, 5, (1.0, 0.80, 0.45), "inside", 0.010), ("b_t3", 5, 6, (1.0, 0.93, 0.82), "inside", 0.012)]
@@ -282,7 +296,7 @@ for name, i0, i1, col, kind, r in SEG:
     at.data.foreach_set("value", np.repeat(a, 10).astype(np.float32))
 
 # the head of the light: a small glowing ball plus a real light, so the glass catches it as it passes
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.035, segments=24, ring_count=12)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.02, segments=24, ring_count=12)
 headball = bpy.context.active_object; headball.name = "head"
 mh, nth, outh = new_mat("head"); kh = value(nth, 0.0)
 emission_out(nth, outh, RAY, kh.outputs[0]); headball.data.materials.append(mh)
@@ -343,17 +357,25 @@ cam_d = bpy.data.cameras.new("cam"); cam_d.lens = 50; cam_d.sensor_width = 36
 cam = bpy.data.objects.new("cam", cam_d); scn.collection.objects.link(cam); scn.camera = cam
 cam_d.dof.use_dof = True
 END_DIST = 17.74 * 50 / 36                                    # the logo fills the frame width at the end
-CAM_END, AIM_END = np.array([0.0, -END_DIST, 0.0]), np.array([0.0, 0.0, 0.0])
+AIM_END = np.array([0.0, MID, 0.0])
 L0 = np.array([P(x, y, 0.0) for x, y in TRIS_PX[0]]).mean(0)
-CAM_START = L0 + np.array([-1.9, -3.4, -0.55])                # close beside and a little below the left prism
-AIM_START = np.array([0.9, 1.2, 0.05])                        # looking past it, along the logo
-MOVE_END = 4.3
+CAM_START = L0 + np.array([-1.7, -3.2, -0.5])                 # close beside and a little below the left prism
+AIM_START = np.array([1.2, 1.4, 0.05])                        # looking past it, along the logo
+MOVE_END = 4.4
+def sph(v):
+    d = np.linalg.norm(v); return math.atan2(v[0], -v[1]), math.asin(v[2] / d), d
+Y0, PI0, D0 = sph(CAM_START - AIM_START)
+Y1, PI1, D1 = math.radians(-9.0), math.radians(-4.5), END_DIST * 1.0     # end: from a little left and below
+Y2, PI2, D2 = math.radians(-6.5), math.radians(-3.5), END_DIST * 0.975   # slow drift to the last frame
 def cam_state(t):
     k = smoother(t / MOVE_END); k = 1 - (1 - k) ** 1.25
-    pos = CAM_START + (CAM_END - CAM_START) * k
-    pos = pos + np.array([-1.2, 0.0, 0.0]) * math.sin(math.pi * k) * (1 - k)       # a slight arc round to the front
+    q = sm(MOVE_END - 0.6, 11.0, t)                                         # the drift overlaps the landing
+    yaw = Y0 + (Y1 - Y0) * k + (Y2 - Y1) * q
+    pit = PI0 + (PI1 - PI0) * k + (PI2 - PI1) * q
+    dist = math.exp(math.log(D0) + (math.log(D1) - math.log(D0)) * k) * (D2 / D1) ** q
     aim = AIM_START + (AIM_END - AIM_START) * k
-    fstop = 2.2 + (11.0 - 2.2) * k
+    pos = aim + dist * np.array([math.sin(yaw) * math.cos(pit), -math.cos(yaw) * math.cos(pit), math.sin(pit)])
+    fstop = 2.0 + (14.0 - 2.0) * k
     return pos, aim, fstop
 
 def set_time(t):
@@ -366,28 +388,28 @@ def set_time(t):
     hA = head_A(t)
     k_comet = 0.0
     if hA is not None:
-        k_comet = 26.0 * (1 - sm(3.65, 4.0, t))
+        k_comet = 60.0 * (1 - sm(3.65, 4.0, t))
         CTRL["comet_head"].default_value = hA
         CTRL["comet_len"].default_value = 5.6 if t < 3.05 else 5.6 - 3.8 * sm(3.05, 3.65, t)
     CTRL["comet_k"].default_value = k_comet
     hB = head_B(t)
     for name, *_ in SEG:
         CTRL[name + "_head"].default_value = hB
-        CTRL[name + "_k"].default_value = (22.0 if name == "b_in" else 9.0) if hB > 0 else 0.0
+        CTRL[name + "_k"].default_value = (30.0 if name == "b_in" else 6.0) if hB > 0 else 0.0
     # head ball + its light
     hp, kk = None, 0.0
     if hA is not None and t <= 3.65:
         hp = PATH_A[np.searchsorted(A_ARC, hA).clip(0, len(PATH_A) - 1)]; kk = 1.0
     elif 3.65 < t < 6.95:
         a = hB; i = int(np.searchsorted(B_ARC_K, a)) - 1; i = max(0, min(i, len(B_KNOTS) - 2))
-        u = (a - B_ARC_K[i]) / (B_ARC_K[i + 1] - B_ARC_K[i]); hp = B_KNOTS[i] + (B_KNOTS[i + 1] - B_KNOTS[i]) * u; kk = 0.45
+        u = (a - B_ARC_K[i]) / (B_ARC_K[i + 1] - B_ARC_K[i]); hp = B_KNOTS[i] + (B_KNOTS[i + 1] - B_KNOTS[i]) * u; kk = 0.18
     elif 6.95 <= t < 7.4:
-        hp = EXIT; kk = 0.45 * (1 - sm(6.95, 7.4, t))
+        hp = EXIT; kk = 0.18 * (1 - sm(6.95, 7.4, t))
     if hp is not None:
         headball.location = Vector(hp); hlo.location = Vector(hp)
     headball.hide_render = hp is None
-    CTRL["head_k"].default_value = 40.0 * kk
-    hl.energy = 420.0 * kk
+    CTRL["head_k"].default_value = 25.0 * kk
+    hl.energy = 900.0 * kk
     # each prism: fills from the entry point, edges glow up, peak just before the light moves on
     for i, (t0, t1) in enumerate(TRI_T):
         tri3 = np.array([P(x, y, 0.0) for x, y in TRIS_PX[i]])
@@ -400,13 +422,13 @@ def set_time(t):
         CTRL[f"fill_rad_{i}"].default_value = r + (0.6 if u > 0 else 0.0)
         CTRL[f"neon_rad_{i}"].default_value = r + (0.35 if u > 0 else 0.0)
         on = 1.0 if (t >= t0 or settle > 0) else 0.0
-        CTRL[f"fill_k_{i}"].default_value = on * (0.55 + 1.6 * pulse)
-        CTRL[f"neon_k_{i}"].default_value = on * (14.0 + 30.0 * pulse)
+        CTRL[f"fill_k_{i}"].default_value = on * (0.12 + 0.45 * pulse)
+        CTRL[f"neon_k_{i}"].default_value = on * (12.0 + 18.0 * pulse)
         fk = math.exp(-((t - t0) / (0.05 if t < t0 else 0.18)) ** 2)
-        FLASH[i].energy = 260.0 * fk
+        FLASH[i].energy = 90.0 * fk
     # the rainbow opens from the exit point
     CTRL["fan_reveal"].default_value = max(0.0, (t - FAN_T0) * FAN_SPEED) if t >= FAN_T0 else -1.0
-    CTRL["fan_k"].default_value = 7.0 if t >= FAN_T0 else 0.0
+    CTRL["fan_k"].default_value = 4.5 if t >= FAN_T0 else 0.0
 
 if args.save: bpy.ops.wm.save_as_mainfile(filepath=args.save)
 def render(t, name):
