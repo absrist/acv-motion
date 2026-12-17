@@ -26,7 +26,7 @@ const { PW, PH, cl, rng, rr, dot } = C1;
 C1.shot = "ch01-s04-borrowed";
 C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>1970s</b> · R.D. BURMAN</div>` });
 const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
-const wood = c.createPattern((() => { const s = C1.noiseTex(512, 128, 8, 40, [86, 52, 28], 26, [1, 0.75, 0.5]); const g = s.getContext("2d"); g.strokeStyle = "rgba(40,20,8,0.22)"; for (let y = 2; y < 128; y += 4) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 512; x += 12) g.lineTo(x, y + Math.sin(x * 0.015 + y * 0.3) * 2); g.stroke(); } return s; })(), "repeat");
+const wood = c.createPattern((() => { const s = C1.noiseTex(512, 128, 8, 40, [86, 68, 28], 26, [1, 0.75, 0.5]); const g = s.getContext("2d"); g.strokeStyle = "rgba(40,20,8,0.22)"; for (let y = 2; y < 128; y += 4) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 512; x += 12) g.lineTo(x, y + Math.sin(x * 0.015 + y * 0.3) * 2); g.stroke(); } return s; })(), "repeat");
 const foam = c.createPattern((() => { const s = document.createElement("canvas"); s.width = s.height = 60; const g = s.getContext("2d"); g.fillStyle = "#1a1716"; g.fillRect(0, 0, 60, 60);
   for (const [x, y] of [[0, 0], [30, 30]]) { const gr = g.createLinearGradient(x, y, x + 30, y + 30); gr.addColorStop(0, "#2a2523"); gr.addColorStop(1, "#110f0e"); g.fillStyle = gr; g.beginPath(); g.moveTo(x + 15, y); g.lineTo(x + 30, y + 15); g.lineTo(x + 15, y + 30); g.lineTo(x, y + 15); g.fill(); } return s; })(), "repeat");
 

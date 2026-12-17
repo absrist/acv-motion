@@ -31,7 +31,7 @@ C1.setup({ inner: `
   <div class="c1tag" id="tg2" style="left:28px;top:26px">EVERY MUSIC CHANNEL · <b>EVERY NIGHT</b></div>
   <div class="c1tag" id="tg3" style="left:28px;top:26px"><b>2002</b> · ONE OF THE BIGGEST</div>` });
 const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
-const wood = (() => { const s = C1.noiseTex(512, 64, 5, 30, [70, 44, 26], 30, [1, 0.8, 0.6]); const g = s.getContext("2d"); g.strokeStyle = "rgba(30,16,8,0.25)"; for (let y = 3; y < 64; y += 5) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 512; x += 16) g.lineTo(x, y + Math.sin(x * 0.02 + y) * 1.5); g.stroke(); } return c.createPattern(s, "repeat"); })();
+const wood = (() => { const s = C1.noiseTex(512, 64, 5, 30, [70, 56, 26], 30, [1, 0.8, 0.6]); const g = s.getContext("2d"); g.strokeStyle = "rgba(30,16,8,0.25)"; for (let y = 3; y < 64; y += 5) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 512; x += 16) g.lineTo(x, y + Math.sin(x * 0.02 + y) * 1.5); g.stroke(); } return c.createPattern(s, "repeat"); })();
 const wall = c.createPattern(C1.noiseTex(256, 256, 9, 40, [28, 27, 30], 10, [1, 1, 1]), "repeat");
 
 /* ---------- the rack: cassettes and CDs face out, our own generic covers ---------- */

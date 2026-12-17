@@ -29,7 +29,7 @@ const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
 // the feed: swipes come faster and faster until the familiar hook arrives at 7.2 s and holds
 const SW = []; { let s = 0.9, d = 1.0; while (s < 7.0) { SW.push(s); s += d; d = Math.max(0.42, d * 0.8); } }
 const HOLD = 7.2, NR = SW.length + 2;
-const HUES = [[255, 90, 120], [90, 160, 255], [140, 255, 170], [255, 160, 60], [190, 120, 255], [60, 220, 220], [255, 110, 60], [120, 140, 255], [255, 200, 90], [160, 255, 120]];
+const HUES = [[255, 203, 90], [127, 180, 218], [166, 203, 229], [255, 193, 60], [150, 194, 225], [77, 151, 203], [255, 193, 60], [150, 194, 225], [255, 203, 90], [150, 194, 225]];
 function reelPos(t) { // how many reels have gone by (smooth during each 0.28 s swipe)
   let n = 0; for (const s of SW) n += io(lin(t, s, s + 0.28)); n += io(lin(t, HOLD - 0.3, HOLD)); return n;
 }

@@ -59,7 +59,7 @@ CHAPTERS = {
         (0.3, "And then, something else arrived."), (5.4, "AI."), (7.0, "Today you can type a few words, a mood, a language, a genre,"),
         (11.0, "and get a full song in seconds."), (13.6, "You can take any Bollywood track and turn it into lofi, or Afro house, or a Kannada version,"),
         (19.4, "without touching an instrument."), (21.6, "Apps like Suno made it as easy as typing."),
-        (24.6, "And India now downloads more apps than any country on earth,"), (28.4, "with AI apps one of the big reasons why."),
+        (24.6, "In India, with almost everyone having access to cheap internet,"), (28.0, "everyone downloads every other app."),
         (31.4, "Overnight, every song had thousands of remixes."), (34.6, "Then more than anyone could count."),
         (38.6, "Even YouTube has drawn a line."), (40.8, "This December, it said songs made entirely by AI"),
         (43.8, "will no longer get a share of the money from YouTube Premium and YouTube Music subscriptions."),
@@ -94,7 +94,7 @@ def main():
     tmp = Path(tempfile.mkdtemp(prefix=key + "rev_"))
     lst, ev, off = [], [], 0.0
     for shot, dur, lab, lines in shots:
-        f = HERE / shot / "renders" / f"{shot}_v1.mp4"
+        f = HERE / shot / "renders" / f"{shot}_{tag}.mp4"
         if not f.exists(): sys.exit(f"missing render: {f}")
         lst.append(f"file '{f.as_posix()}'")
         ev.append(f"Dialogue: 0,{ts(off)},{ts(off + dur)},Lab,,0,0,0,,{lab}")
@@ -111,7 +111,7 @@ PlayResY: 1080
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,Poppins Medium,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H38000000,0,0,0,0,100,100,0,0,3,14,0,2,200,200,40,1
-Style: Lab,Poppins SemiBold,19,&H000C0B0B,&H000C0B0B,&H0000D9FF,&H0000D9FF,0,0,0,0,100,100,2,0,3,7,0,8,0,0,14,1
+Style: Lab,Poppins SemiBold,19,&H000C0B0B,&H000C0B0B,&H0057C8FF,&H0057C8FF,0,0,0,0,100,100,2,0,3,7,0,8,0,0,14,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

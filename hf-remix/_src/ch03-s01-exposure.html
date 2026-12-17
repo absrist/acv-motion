@@ -35,7 +35,7 @@ const TER = window.CH03_TERRAIN, NL = TER.length, NP = TER[0].length;
 // plays: each one quicker than the last (the song comes round again and again)
 const PLAYS = []; { let s = 0.4, d = 2.6; while (s < 25) { PLAYS.push([s, d]); s += d + 0.12; d = Math.max(0.75, d * 0.86); } }
 function playAt(t) { let k = 0; for (let i = 0; i < PLAYS.length; i++) if (t >= PLAYS[i][0]) k = i; const [s, d] = PLAYS[k]; return { k, u: cl((t - s) / d) }; }
-const COLD = [96, 128, 170], WARM = [255, 200, 40];
+const COLD = [96, 139, 170], WARM = [255, 200, 87];
 const col = (f, a) => `rgba(${COLD.map((v, i) => Math.round(mix(v, WARM[i], f))).join(",")},${a})`;
 const DROP = 0.62; // where the drop sits in the clip (the most-replayed moment)
 function terrain(t, warmth, u, yes) {

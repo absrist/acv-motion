@@ -32,7 +32,7 @@ const TAU = Math.PI * 2;
 const CX = PW / 2 + 40, CY = 404, F = 620, EYE = 1.55;
 const P = (X, Y, z) => [CX + (F * X) / z, CY + (F * Y) / z];
 function quad(pts) { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); }
-const brickPat = (() => { const s = C1.noiseTex(256, 256, 7, 6, [92, 44, 32], 40, [1, 0.55, 0.4]); const g = s.getContext("2d");
+const brickPat = (() => { const s = C1.noiseTex(256, 256, 7, 6, [92, 73, 32], 40, [1, 0.55, 0.4]); const g = s.getContext("2d");
   g.strokeStyle = "rgba(20,10,8,0.35)"; g.lineWidth = 1; for (let y = 0; y < 256; y += 8) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(256, y + 0.5); g.stroke(); for (let x = (y / 8) % 2 ? 0 : 12; x < 256; x += 24) { g.beginPath(); g.moveTo(x + 0.5, y); g.lineTo(x + 0.5, y + 8); g.stroke(); } }
   return c.createPattern(s, "repeat"); })();
 const slatePat = c.createPattern(C1.noiseTex(128, 128, 11, 4, [30, 34, 42], 24, [1, 1, 1.1]), "repeat");

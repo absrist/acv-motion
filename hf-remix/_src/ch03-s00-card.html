@@ -38,7 +38,7 @@ function pt(u) { // u 0..1 round the track, clockwise from the top-left of the s
   d -= L2; if (d < L1) return [cx + hw - d, cy + r];
   d -= L1; const a = Math.PI / 2 + d / r; return [cx - hw + Math.cos(a) * r, cy + Math.sin(a) * r];
 }
-const warm = (k) => { const a = [120, 150, 190], b = [255, 217, 0]; const f = Math.min(1, k / 3); return `rgb(${a.map((v, i) => Math.round(mix(v, b[i], f))).join(",")})`; };
+const warm = (k) => { const a = [120, 161, 190], b = [255, 200, 87]; const f = Math.min(1, k / 3); return `rgb(${a.map((v, i) => Math.round(mix(v, b[i], f))).join(",")})`; };
 function renderAt(t) {
   grain(Math.round(t * 24));
   $("bar").style.opacity = lin(t, 0, 0.6);

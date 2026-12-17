@@ -49,7 +49,7 @@ def main():
     tmp = Path(tempfile.mkdtemp(prefix="ch02rev_"))
     lst, ev, off = [], [], 0.0
     for shot, dur, lab, lines in SHOTS:
-        f = HERE / shot / "renders" / f"{shot}_v1.mp4"
+        f = HERE / shot / "renders" / f"{shot}_{TAG}.mp4"
         if not f.exists(): sys.exit(f"missing render: {f}")
         lst.append(f"file '{f.as_posix()}'")
         ev.append(f"Dialogue: 0,{ts(off)},{ts(off + dur)},Lab,,0,0,0,,{lab}")
@@ -66,7 +66,7 @@ PlayResY: 1080
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,Poppins Medium,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H38000000,0,0,0,0,100,100,0,0,3,14,0,2,200,200,40,1
-Style: Lab,Poppins SemiBold,19,&H000C0B0B,&H000C0B0B,&H0000D9FF,&H0000D9FF,0,0,0,0,100,100,2,0,3,7,0,8,0,0,14,1
+Style: Lab,Poppins SemiBold,19,&H000C0B0B,&H000C0B0B,&H0057C8FF,&H0057C8FF,0,0,0,0,100,100,2,0,3,7,0,8,0,0,14,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
