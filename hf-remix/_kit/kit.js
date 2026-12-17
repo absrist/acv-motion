@@ -35,5 +35,47 @@ window.K = (function () {
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     ready.then(() => { renderAt(0); window.__timelines["main"] = tl; });
   }
-  return { clamp, lin, io, out, outExpo, mix, $, fmt, bucket, bars, grain, boot };
+
+  // ---- the film's instrument: a piano keyboard. One rule everywhere: keys are time, the yellow pressed key is "now".
+  const PI = {};
+  function piano(o) { // {id, x, y, w, h, n, case:true} -> SVG markup (put inside an <svg>)
+    const { id, x, y, w, h, n } = o, kw = w / n, bh = h * 0.62, bw = kw * 0.58, r = Math.min(5, kw * 0.12);
+    const tp = Math.max(8, h * 0.147), sp = Math.max(6, h * 0.06), felt = Math.max(3, h * 0.033);
+    PI[id] = { x, y, w, h, n, kw, dy: Math.max(1.5, h * 0.013) };
+    let s = `<defs>
+      <linearGradient id="${id}wk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9d1c2"/><stop offset="0.12" stop-color="#efe8dc"/><stop offset="1" stop-color="#e2d9c9"/></linearGradient>
+      <linearGradient id="${id}wkp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9b800"/><stop offset="0.15" stop-color="#ffe14d"/><stop offset="1" stop-color="#f2cd00"/></linearGradient>
+      <linearGradient id="${id}bk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#050506"/><stop offset="0.85" stop-color="#1d1d20"/><stop offset="1" stop-color="#2c2c30"/></linearGradient>
+      <filter id="${id}sh"><feDropShadow dx="0" dy="${(h * 0.02).toFixed(1)}" stdDeviation="${(h * 0.02).toFixed(1)}" flood-color="#000" flood-opacity="0.6"/></filter>
+      <filter id="${id}gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="${(Math.max(8, kw * 0.35)).toFixed(1)}"/></filter></defs>`;
+    s += `<g id="${id}case">`;
+    if (o.case !== false) s += `<rect x="${x - sp}" y="${y - tp}" width="${w + 2 * sp}" height="${h + tp + sp * 0.8}" rx="${Math.min(10, h * 0.04)}" fill="#141416" stroke="#232326"/><rect x="${x - 4}" y="${y - felt}" width="${w + 8}" height="${felt}" fill="#5a1c1c" opacity="0.85"/>`;
+    s += `</g><ellipse id="${id}glow" cx="${x}" cy="${y + h * 0.6}" rx="${Math.max(30, kw * 2.3)}" ry="${h * 0.66}" fill="#ffd900" opacity="0" filter="url(#${id}gl)"/>`;
+    for (let i = 0; i < n; i++) {
+      const kx = x + i * kw;
+      s += `<g id="${id}k${i}"><rect id="${id}kb${i}" x="${kx + 1}" y="${y}" width="${kw - 2}" height="${h}" rx="${r}" fill="url(#${id}wk)" filter="url(#${id}sh)"/>`
+        + `<rect id="${id}ko${i}" x="${kx + 1}" y="${y}" width="${kw - 2}" height="${h}" rx="${r}" fill="#ffd900" opacity="0"/>`
+        + `<rect x="${kx + 1}" y="${y + h - h * 0.047}" width="${kw - 2}" height="${h * 0.047}" rx="${r}" fill="rgba(0,0,0,0.08)"/></g>`;
+    }
+    for (let i = 0; i < n - 1; i++) {
+      if ([2, 6].includes(i % 7)) continue;
+      const bx = x + (i + 1) * kw - bw / 2;
+      s += `<g id="${id}b${i}"><rect x="${bx}" y="${y}" width="${bw}" height="${bh}" rx="${r * 0.6}" fill="url(#${id}bk)" filter="url(#${id}sh)"/><rect x="${bx + bw * 0.1}" y="${y + bh - bh * 0.086}" width="${bw * 0.8}" height="${bh * 0.054}" rx="2" fill="#3a3a3f" opacity="0.6"/></g>`;
+    }
+    return s;
+  }
+  // st(i) -> {press: bool, lit: 0..1, a: 0..1 (appear)}
+  function pianoSet(id, st) {
+    const P = PI[id];
+    for (let i = 0; i < P.n; i++) {
+      const v = st(i), a = v.a === undefined ? 1 : v.a;
+      $(id + "kb" + i).setAttribute("fill", v.press ? `url(#${id}wkp)` : `url(#${id}wk)`);
+      $(id + "ko" + i).setAttribute("opacity", v.press ? 0 : (v.lit || 0).toFixed(3));
+      const g = $(id + "k" + i); g.setAttribute("transform", `translate(0 ${((v.press ? P.dy : 0) + (1 - a) * P.h * 0.08).toFixed(2)})`); g.setAttribute("opacity", a.toFixed(3));
+      if (i < P.n - 1) { const b = $(id + "b" + i); if (b) { const a2 = Math.min(a, (st(i + 1).a === undefined ? 1 : st(i + 1).a)); b.setAttribute("opacity", a2.toFixed(3)); b.setAttribute("transform", `translate(0 ${((1 - a2) * P.h * 0.08).toFixed(2)})`); } }
+    }
+  }
+  function pianoGlow(id, cx, o) { const g = $(id + "glow"); g.setAttribute("cx", cx); g.setAttribute("opacity", o.toFixed(3)); }
+  const pianoX = (id, i) => PI[id].x + (i + 0.5) * PI[id].kw; // centre of key i
+  return { piano, pianoSet, pianoGlow, pianoX, PI, clamp, lin, io, out, outExpo, mix, $, fmt, bucket, bars, grain, boot };
 })();

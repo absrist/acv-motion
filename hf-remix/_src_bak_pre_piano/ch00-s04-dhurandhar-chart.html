@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH00 S04 - Dhurandhar, every track in the Global Top 200</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/data/dhurandhar.js"></script>
+<script src="assets/kit/kit.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #bar .swap { display: inline-grid; }
+  #bar .swap span { grid-area: 1 / 1; white-space: nowrap; }
+  #title { left: 96px; top: 120px; font-family: "Fraunces", serif; font-weight: 300; font-size: 96px; line-height: 1; }
+  #meta { left: 100px; top: 236px; font-size: 18px; color: var(--dim); letter-spacing: 0.2em; }
+  #cntl { right: 96px; top: 134px; font-size: 16px; color: var(--dim); letter-spacing: 0.22em; text-align: right; }
+  #cnt { right: 92px; top: 158px; font-size: 92px; font-weight: 200; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+  #cnt b { color: var(--yel); font-weight: 300; }
+  #head { left: 96px; right: 96px; top: 296px; height: 30px; font-size: 14px; color: var(--mute); letter-spacing: 0.2em; border-bottom: 1px solid #222224; }
+  #head span, .row span { position: absolute; }
+  .row { position: absolute; left: 96px; right: 96px; height: 56px; border-bottom: 1px solid #161618; }
+  .row .no { left: 0; top: 17px; font-size: 18px; color: var(--mute); }
+  .row .lt { left: 62px; top: 22px; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #3a3a3c; box-sizing: border-box; }
+  .row .tt { left: 100px; top: 11px; font-size: 27px; font-weight: 400; white-space: nowrap; }
+  .row .sg { left: 640px; top: 19px; font-size: 15px; color: var(--dim); white-space: nowrap; letter-spacing: 0.04em; }
+  .row .ln { left: 1200px; top: 18px; font-size: 17px; color: var(--dim); }
+  .row .src { left: 1310px; top: 13px; height: 30px; line-height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid rgba(255,217,0,0.5); font-size: 15px; letter-spacing: 0.1em; white-space: nowrap; color: var(--ink); }
+  .row .src b { color: var(--yel); font-weight: 600; margin-right: 8px; }
+  .row .band { left: -20px; right: -20px; top: 0; bottom: 0; background: rgba(255,217,0,0.07); border-left: 3px solid var(--yel); }
+  /* the session timeline that ends the shot */
+  #tl { left: 0; top: 0; width: 1920px; height: 1080px; }
+  .yl { position: absolute; top: 520px; font-size: 16px; color: var(--dim); transform: translateX(-50%); letter-spacing: 0.1em; }
+  #phy { position: absolute; top: 350px; font-size: 22px; color: var(--yel); letter-spacing: 0.14em; }
+  #flagl { position: absolute; top: 340px; right: 96px; text-align: right; font-size: 20px; color: var(--ink); letter-spacing: 0.14em; }
+  #flagl div { font-size: 15px; color: var(--dim); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="34" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="34" data-track-index="1"><span><span class="dot">●</span><span class="swap"><span id="b1">GLOBAL TOP 200 · DECEMBER 2025</span><span id="b2">SESSION · 1994 → 21 AUG 2026</span></span></span><span>CH 00 / 08</span></div>
+  <div id="list" class="abs clip" style="left:0;top:0;width:1920px;height:1080px" data-start="0" data-duration="34" data-track-index="2">
+    <div id="title" class="abs">Dhurandhar</div>
+    <div id="meta" class="abs mono">THE SOUNDTRACK · 2025 · 11 TRACKS</div>
+    <div id="cntl" class="abs mono">IN THE GLOBAL TOP 200, AT ONCE</div>
+    <div id="cnt" class="abs"><b id="cn">0</b> / 11</div>
+    <div id="head" class="abs mono"><span style="left:0">#</span><span style="left:100px">TRACK</span><span style="left:640px">SINGERS</span><span style="left:1200px">LENGTH</span><span style="left:1310px">BUILT ON</span></div>
+    <div id="rows"></div>
+  </div>
+  <svg id="tl" class="abs clip" viewBox="0 0 1920 1080" data-start="0" data-duration="34" data-track-index="3"></svg>
+  <div id="tlt" class="abs clip" style="left:0;top:0;width:1920px;height:1080px" data-start="0" data-duration="34" data-track-index="4"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="34" data-track-index="5" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="34" data-track-index="6" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+const { lin, io, out, mix, $, grain, boot, clamp } = K;
+const DUR = 34, FPS = 24, RY = 330, RH = 56, HERO = 1;
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+let h = "";
+DHU.forEach((d, i) => {
+  const src = d.src ? `<span class="src mono" id="sr${i}">${d.src.y ? `<b>${d.src.y}</b>` : ""}${d.src.what.toUpperCase()}</span>` : "";
+  h += `<div class="row" id="r${i}" style="top:${RY + i * RH}px">${i === HERO ? `<span class="band" id="band"></span>` : ""}<span class="no mono">${String(d.n).padStart(2, "0")}</span><span class="lt" id="lt${i}"></span><span class="tt" id="tt${i}">${d.t}</span><span class="sg mono">${(() => { const n = d.s.split(", "); return n.length > 2 ? n.slice(0, 2).join(", ") + "  +" + (n.length - 2) : d.s; })()}</span><span class="ln mono">${mmss(d.len)}</span>${src}</div>`;
+});
+$("rows").innerHTML = h;
+const SRC = DHU.map((d, i) => (d.src ? i : -1)).filter((i) => i >= 0);
+// session timeline: 1994 at the left edge, the last upload (21 Aug 2026) at the right
+const T0 = 1994, T1 = 2027, X0 = 246, X1 = 1824, LY = 480, LN0 = 590;
+const X = (y) => X0 + ((y - T0) / (T1 - T0)) * (X1 - X0);
+const FLAG = X(2026 + (233 - 1) / 365);
+let s = `<line id="rl" x1="${X0}" y1="${LY}" x2="${X1}" y2="${LY}" stroke="rgba(236,230,218,0.35)" stroke-width="1.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+for (let y = T0; y <= 2026; y++) { const big = y === T0 || (y % 5 === 0 && y >= 2000 && y <= 2020); s += `<line class="tk" data-x="${X(y)}" x1="${X(y)}" y1="${LY - (big ? 12 : 6)}" x2="${X(y)}" y2="${LY + (big ? 12 : 6)}" stroke="rgba(236,230,218,${big ? 0.45 : 0.2})" stroke-width="1"/>`; }
+s += `<g id="flag"><line x1="${FLAG}" y1="${LY + 14}" x2="${FLAG}" y2="${LY - 70}" stroke="#ece6da" stroke-width="2"/><path d="M${FLAG} ${LY - 70} l-30 9 l30 9 Z" fill="#ece6da"/></g>`;
+s += `<g id="ph"><line x1="${X0}" y1="${LY - 96}" x2="${X0}" y2="${LY + 14}" stroke="#ffd900" stroke-width="2.5"/><path d="M${X0 - 8} ${LY - 104} h16 l-8 11 Z" fill="#ffd900"/></g>`;
+// the empty lanes of the session, waiting for chapter 1
+const LANES = ["ORIGINALS", "REMIXES", "MASHUPS", "REMAKES", "AI"];
+LANES.forEach((n, i) => { const y = LN0 + i * 52; s += `<g class="ln" id="ln${i}"><line x1="96" y1="${y + 34}" x2="${X1}" y2="${y + 34}" stroke="#1d1d1f" stroke-width="1"/><rect x="${X0}" y="${y + 4}" width="${X1 - X0}" height="26" rx="4" fill="none" stroke="rgba(236,230,218,0.07)" stroke-dasharray="3 5"/><text x="96" y="${y + 22}" font-family="IBM Plex Mono, Menlo, monospace" font-size="14" letter-spacing="2.8" fill="#6a6862">${n}</text></g>`; });
+s += `<line id="phl" x1="${X0}" y1="${LY + 72}" x2="${X0}" y2="${LN0 + 5 * 52}" stroke="rgba(255,217,0,0.35)" stroke-width="1.5"/>`;
+$("tl").innerHTML = s;
+let tt = "";
+[1994, 2000, 2005, 2010, 2015, 2020].forEach((y) => (tt += `<div class="yl mono" data-x="${X(y)}" style="left:${X(y)}px">${y}</div>`));
+tt += `<div id="phy" class="mono" style="left:${X0}px">▶ 1994</div><div id="flagl" class="mono">21 AUG 2026<div>LAST UPLOAD</div></div>`;
+$("tlt").innerHTML = tt;
+
+function renderAt(t) {
+  grain(Math.round(t * FPS));
+  // 1. the album appears (dim)
+  $("title").style.opacity = out(lin(t, 0.3, 1.3));
+  $("meta").style.opacity = $("head").style.opacity = out(lin(t, 0.8, 1.8));
+  $("cntl").style.opacity = $("cnt").style.opacity = out(lin(t, 4.6, 5.6));
+  // 2. every track lights up, one by one ("every song ... at the same time")
+  let lit = 0;
+  DHU.forEach((d, i) => {
+    const a = out(lin(t, 1.0 + i * 0.12, 1.8 + i * 0.12));
+    const on = out(lin(t, 6.2 + i * 0.42, 6.6 + i * 0.42)); if (on > 0.5) lit++;
+    const r = $("r" + i); r.style.opacity = a * mix(0.45, 1, on);
+    r.style.transform = `translateY(${(1 - a) * 10}px)`;
+    const l = $("lt" + i);
+    l.style.background = on > 0.01 ? `rgba(255,217,0,${on})` : "transparent";
+    l.style.borderColor = on > 0.5 ? "#ffd900" : "#3a3a3c";
+    l.style.boxShadow = `0 0 ${14 * on}px rgba(255,217,0,${0.6 * on})`;
+  });
+  $("cn").textContent = lit;
+  // 3. the songs built on old music show where they come from
+  SRC.forEach((i, k) => { const a = out(lin(t, 12.2 + k * 0.38, 12.8 + k * 0.38)); const e = $("sr" + i); e.style.opacity = a; e.style.transform = `translateX(${(1 - a) * -24}px)`; });
+  // 4. one of them comes from a film released in 1960
+  const hb = out(lin(t, 16.0, 16.8)) * (1 - lin(t, 25.5, 26.5));
+  $("band").style.opacity = hb;
+  DHU.forEach((d, i) => { if (i !== HERO) $("r" + i).style.filter = `brightness(${1 - 0.45 * hb})`; });
+  // 5. the list gives way to the session timeline: playhead at 1994, a flag at the day I stopped
+  const fo = io(lin(t, 27.0, 28.4));
+  // a slow push through the question, so the frame never stands dead still
+  const push = 1 + 0.035 * io(lin(t, 14.0, 27.2));
+  $("list").style.transformOrigin = "960px 560px";
+  $("list").style.opacity = 1 - fo; $("list").style.transform = `translateY(${-fo * 30}px) scale(${push})`;
+  const rl = io(lin(t, 28.0, 30.6));
+  $("rl").setAttribute("stroke-dashoffset", 1 - rl);
+  document.querySelectorAll(".tk").forEach((e) => { const u = (e.dataset.x - X0) / (X1 - X0); e.style.opacity = rl > 0 ? lin(rl, u - 0.02, u + 0.04) : 0; });
+  document.querySelectorAll(".yl").forEach((e) => { const u = (e.dataset.x - X0) / (X1 - X0); e.style.opacity = lin(rl, u, u + 0.08); });
+  const pa = out(lin(t, 29.6, 30.4)); $("ph").style.opacity = $("phy").style.opacity = pa;
+  LANES.forEach((n, i) => ($("ln" + i).style.opacity = out(lin(t, 31.2 + i * 0.18, 31.9 + i * 0.18))));
+  $("phl").style.opacity = out(lin(t, 31.4, 32.6));
+  const fa = out(lin(t, 30.8, 31.8)); $("flag").style.opacity = $("flagl").style.opacity = fa;
+  $("flag").style.transform = `translateY(${(1 - fa) * 10}px)`;
+  // session bar text swaps with the scene
+  const bs = io(lin(t, 27.4, 28.4));
+  $("b1").style.opacity = 1 - bs; $("b2").style.opacity = bs;
+  $("bar").style.opacity = lin(t, 0.1, 0.7);
+}
+boot(DUR, renderAt);
+</script>
+</body>
+</html>

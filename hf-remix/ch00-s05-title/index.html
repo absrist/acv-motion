@@ -15,36 +15,28 @@
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
-  <div id="bar" class="clip" data-start="0" data-duration="6" data-track-index="1"><span><span class="dot">●</span>SESSION · 1994 → 21 AUG 2026</span><span>CH 00 / 08</span></div>
-  <canvas id="wave" class="abs clip" width="3840" height="2160" data-start="0" data-duration="6" data-track-index="2"></canvas>
+  <div id="bar" class="clip" data-start="0" data-duration="6" data-track-index="1"><span><span class="dot">●</span>SESSION · 1994 → 2026</span><span>CH 00 / 08</span></div>
+  <svg id="kbd" class="abs clip" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px" data-start="0" data-duration="6" data-track-index="2"></svg>
   <div id="title" class="abs clip" data-start="0" data-duration="6" data-track-index="3">Why Every Bollywood Hit<br>Is Now a Remix</div>
   <div id="vig" class="clip" data-start="0" data-duration="6" data-track-index="5" data-layout-ignore></div>
   <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="6" data-layout-ignore><div id="grain-tex"></div></div>
 </div>
 <script>
-const { lin, io, out, $, grain, boot, bucket } = K;
+const { lin, io, out, $, grain, boot } = K;
 const DUR = 6, FPS = 24;
-// the motif under the title: the real drop of Ranjha x Waalian (56-70 s), thin, breathing
-const a = Math.floor((56 / RXW.dur) * RXW.peak.length), b = Math.floor((70 / RXW.dur) * RXW.peak.length);
-const N = 240, PK = bucket(RXW.peak, N, a, b);
-const ctx = $("wave").getContext("2d"); ctx.scale(2, 2);
-const X0 = 560, W = 800, MID = 690, HH = 26;
+// the motif under the title: two octaves of the film's keyboard; the first key goes down
+const NK = 14;
+$("kbd").innerHTML = K.piano({ id: "tp", x: 600, y: 668, w: 720, h: 116, n: NK });
 function renderAt(t) {
   grain(Math.round(t * FPS));
   const ta = out(lin(t, 0.2, 1.6));
   $("title").style.opacity = ta;
   $("title").style.letterSpacing = `${(1 - ta) * 0.04}em`;
   $("bar").style.opacity = lin(t, 0.0, 0.6);
-  ctx.clearRect(0, 0, 1920, 1080);
-  const wa = out(lin(t, 0.8, 2.0)), breathe = 0.85 + 0.15 * Math.sin(t * 2.2);
-  const ph = X0 + W * io(lin(t, 0.8, 6.0)) * 0.18; // the playhead edges forward: 1994 is about to start
-  for (let i = 0; i < N; i++) {
-    const x = X0 + (i / N) * W, edge = Math.min(1, i / 30, (N - i) / 30);
-    const hgt = Math.max(0.6, PK[i] * HH * breathe * edge * wa);
-    ctx.fillStyle = x <= ph ? `rgba(255,217,0,${0.9 * wa})` : `rgba(236,230,218,${0.32 * wa})`;
-    ctx.fillRect(x, MID - hgt, 1.6, hgt * 2);
-  }
-  ctx.fillStyle = `rgba(255,217,0,${wa})`; ctx.fillRect(ph - 1, MID - HH - 14, 2, (HH + 14) * 2);
+  $("tpcase").setAttribute("opacity", out(lin(t, 0.7, 1.5)));
+  const pr = t >= 2.5;
+  K.pianoSet("tp", (i) => ({ a: out(lin(t, 0.8 + i * 0.06, 1.4 + i * 0.06)), press: i === 0 && pr }));
+  K.pianoGlow("tp", K.pianoX("tp", 0), out(lin(t, 2.5, 3.0)) * (0.3 + 0.06 * Math.sin(t * 2.2)));
 }
 boot(DUR, renderAt);
 </script>

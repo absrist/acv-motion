@@ -24,7 +24,7 @@
   .yr { position: absolute; left: 9px; top: 6px; font-size: 14px; font-weight: 700; color: #2a2621; letter-spacing: 0.04em; }
   .sub { position: absolute; left: 58px; top: 22px; font-size: 8px; color: #6b6257; letter-spacing: 0.14em; white-space: nowrap; }
   .cl svg { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 18px; width: calc(100% - 8px); }
-  #ph { position: absolute; top: 186px; width: 2px; height: 800px; background: var(--yel); }
+  #ph { position: absolute; top: 224px; width: 2px; height: 760px; background: var(--yel); }
   #phk { position: absolute; top: 178px; width: 14px; height: 14px; margin-left: -6px; background: var(--yel); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 </style>
 </head>
@@ -58,7 +58,10 @@ function wave(w, seed, kind) {
 }
 // build the arrangement
 let html = "", start = 0;
-for (let m = 0; m <= 6; m += 1) { const x = LX + (m * 60 / MAXLEN) * LW; html += `<div class="rt mono" style="left:${x}px">${m}:00</div><div class="rtick" style="left:${x}px"></div>`; }
+// the ruler is the film's keyboard: one key = ten seconds, 0:00 to 6:00
+const NK = 36, KW = (360 / MAXLEN) * LW;
+html += `<svg style="position:absolute;left:0;top:0;overflow:visible" width="1920" height="260">${K.piano({ id: "ap", x: LX, y: 160, w: KW, h: 56, n: NK })}</svg>`;
+for (let m = 0; m <= 6; m += 1) { const x = LX + (m * 6 / NK) * KW; html += `<div class="rt mono" style="left:${x}px;top:120px">${m}:00</div>`; }
 const CLIPS = [];
 DHU.forEach((d, i) => {
   const y = LY + i * LH, x = LX, w = (d.len / MAXLEN) * LW;
@@ -69,7 +72,7 @@ DHU.forEach((d, i) => {
   html += `<div class="cl" id="c${i}" style="left:${x}px;top:${y + 4}px;width:${w}px">${old}<div class="skin${hero ? " hero" : ""}" id="s${i}" style="color:${hero ? "#0b0b0c" : "#5d5a55"}"><div class="ttl">${d.t}</div>${wave(w, 7 + i, "new")}</div></div>`;
   CLIPS.push({ x, y: y + 4, w, src: !!d.src });
 });
-html += `<div id="ph"></div><div id="phk"></div>`;
+html += `<div id="ph"></div>`;
 $("stage").innerHTML = html;
 const H = CLIPS[HERO], HC = { x: H.x + 400, y: H.y + CH / 2 }, ZS = 2.3;
 const ORDER = CLIPS.map((c, i) => i).filter((i) => CLIPS[i].src && i !== HERO);
@@ -88,6 +91,7 @@ function renderAt(t) {
   const s = Math.exp(Math.log(ZS) * z);
   const cx = mix(960, HC.x, z), cy = mix(560, HC.y, z);
   $("stage").style.transform = `translate(${960 - cx * s}px, ${560 - cy * s}px) scale(${s})`;
+  document.querySelectorAll(".rt").forEach((e) => (e.style.opacity = 1 - z));
   // other clips dim while we listen to one
   CLIPS.forEach((c, i) => { if (i !== HERO) $("c" + i).style.filter = `brightness(${1 - 0.55 * z})`; });
   // the hero opens in the long beat; the other five follow on "wearing new clothes"
@@ -95,8 +99,11 @@ function renderAt(t) {
   ORDER.forEach((i, k) => peel(i, io(lin(t, 19.6 + k * 0.42, 20.6 + k * 0.42))));
   // playhead: the thread that carries every scene
   const px = LX + 30 + t * 12.5;
-  $("ph").style.left = px - 1 + "px"; $("phk").style.left = px + "px";
-  $("ph").style.opacity = $("phk").style.opacity = lin(t, 0.6, 1.2);
+  $("ph").style.left = px - 1 + "px";
+  const pa = lin(t, 0.6, 1.2); $("ph").style.opacity = pa;
+  const ki = Math.floor((((px - LX) / LW) * MAXLEN) / 10);
+  K.pianoSet("ap", (i) => ({ a: out(lin(t, 0.2 + i * 0.012, 0.7 + i * 0.012)), press: pa > 0.5 && i === ki, lit: i < ki ? 0.25 : 0 }));
+  K.pianoGlow("ap", px, 0.3 * pa);
   $("bar").style.opacity = lin(t, 0.1, 0.7);
 }
 boot(DUR, renderAt);
