@@ -5,10 +5,14 @@
 window.M = (() => {
   const TAU = Math.PI * 2;
   // stage gels: magenta, cyan, violet, orange, lime, coral, blue (+ the film's yellow)
-  const C = { yel: "#ffd900", mag: "#ff3d8b", cya: "#22d3ee", vio: "#9d6bff", org: "#ff8a1f", lime: "#a3e635", cor: "#ff5e5b", blu: "#4d8dff" };
-  const PAL = [C.mag, C.cya, C.vio, C.org, C.lime, C.cor, C.blu, C.yel];
-  const SPEC = [C.cor, C.org, C.yel, C.lime, C.cya, C.blu, C.vio, C.mag]; // a rainbow in the film's gels
-  function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+  // TWO colours only (user, 2026-12-17: "Dont add too many colors. Just two. Which match each other."):
+  // the film's yellow (A) and a violet that sits opposite it (B). Every old gel name maps onto one of the two,
+  // so shots written with mag/cya/org... still work. Change A/B here and every shot follows.
+  const A = "#ffd900", B = "#8f6bff";
+  const C = { A, B, yel: A, org: A, lime: A, mag: B, cya: B, vio: B, cor: B, blu: B };
+  const PAL = [B, A, B, A, B, A, B, A];   // alternate the two
+  const SPEC = [B, B, B, B, A, A, A, A];  // violet low, yellow high (meters, gradients)
+  function rng(seed) { let s = Math.imul((seed >>> 0) ^ 0x9e3779b9, 0x85ebca6b) >>> 0; s = (s ^ (s >>> 13)) >>> 0; s = Math.imul(s, 0xc2b2ae35) >>> 0 || 1; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
   function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
   function spectrum(c, x0, y0, x1, y1, cols = SPEC) { const g = c.createLinearGradient(x0, y0, x1, y1); cols.forEach((k, i) => g.addColorStop(i / (cols.length - 1), k)); return g; }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -17,7 +21,7 @@ window.M = (() => {
   function lights(c, t, W, H, a, seed = 3, cols = [C.mag, C.cya, C.vio, C.org], k = 1) {
     if (a <= 0) return; const R = rng(seed);
     c.save(); c.globalCompositeOperation = "lighter";
-    cols.forEach((col, i) => {
+    cols.forEach((col0, i) => { const col = B;
       const px = R(), py = R(), sp = 0.05 + R() * 0.08, ph = R() * TAU;
       const x = W * (0.15 + 0.7 * ((px + 0.18 * Math.sin(t * sp * TAU + ph)) % 1)), y = H * (0.2 + 0.6 * (py + 0.12 * Math.cos(t * sp * 1.3 * TAU + ph)));
       const r = Math.max(W, H) * (0.32 + R() * 0.16) * k, g = c.createRadialGradient(x, y, 0, x, y, r);
