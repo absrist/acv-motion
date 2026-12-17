@@ -123,7 +123,7 @@ function numbers(t, a) {
   const gold = out(lin(t, CUE[11] + 0.6, CUE[11] + 1.4));
   bars(all, TOP1, x, y0, w, h, extra ? 1 : kb, { gold });
   // count
-  const cnt = Math.round(149 * kb) + extra; C4.text(c, String(cnt), x + 40, 180, 96, CREAM, 800, "left"); C2.label(c, "UPLOADS", x + 120, 214, 16, DIM, 5, 700);
+  const cnt = Math.round(149 * kb) + extra; const ca = out(lin(t, CUE[9], CUE[9] + 0.4)); C4.text(c, String(cnt), x + 40, 180, 96, hexA(CREAM, ca), 800, "left"); C2.label(c, "UPLOADS", x + 120, 214, 16, hexA(DIM, ca), 5, 700);
   // typical video
   const md = out(lin(t, CUE[10] + 0.4, CUE[10] + 1.0)) * (1 - lot);
   if (md > 0) { c.globalAlpha = a * md; const yy = y0 - (4500 / CH1.max) * h; c.setLineDash([8, 6]); c.strokeStyle = CREAM; c.lineWidth = 2; c.beginPath(); c.moveTo(x, yy - 3); c.lineTo(x + w, yy - 3); c.stroke(); c.setLineDash([]);
@@ -159,7 +159,7 @@ function mine(t, a) {
   C2.label(c, "MY CHANNEL · EVERY UPLOAD", PW / 2, 60, 18, A, 5, 700);
   const kb = io(lin(t, CUE[17], CUE[17] + 2.0)), gold = out(lin(t, CUE[18] + 0.3, CUE[18] + 1.1));
   bars(CH2, TOP2, x, y0, w, h, kb, { gold });
-  C4.text(c, String(Math.round(109 * kb)), x + 40, 180, 96, CREAM, 800, "left"); C2.label(c, "UPLOADS", x + 120, 214, 16, DIM, 5, 700);
+  const ca = out(lin(t, CUE[17], CUE[17] + 0.4)); C4.text(c, String(Math.round(109 * kb)), x + 40, 180, 96, hexA(CREAM, ca), 800, "left"); C2.label(c, "UPLOADS", x + 120, 214, 16, hexA(DIM, ca), 5, 700);
   share(x + w - 620, 160, 620, 0.52, "3 VIDEOS · OF ALL ITS VIEWS", gold * (1 - out(lin(t, CUE[19] - 0.2, CUE[19] + 0.3)) * 0.0));
   // the sticky note
   const nt = out(lin(t, CUE[19] + 0.9, CUE[19] + 1.3));
