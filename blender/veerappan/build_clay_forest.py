@@ -3,7 +3,7 @@
 Background build + still render (PC fallback; Blender renders normally go to the Mac):
   blender -b --factory-startup --python build_clay_forest.py -- <out.png> [samples] [shot]
 Reads data/grid.npz + data/vectors.json (made by prep_forest_data.py).
-Saves veer_clay_forest_v2.blend next to this script and <out>.json with 2D screen
+Saves veer_clay_forest_v1.blend next to this script and <out>.json with 2D screen
 positions of the named places (for the label / marker overlay).
 """
 import bpy, bmesh, json, math, os, sys, random

@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- Veerappan film, look test v3 (2026-12-18). ACVIO's own kit, concepts taken from (not copies of):
+<!-- Veerappan film, look V1 (2026-12-18). ACVIO's own kit, concepts taken from (not copies of):
      Stranger Things (red neon glowing serif), Se7en titles (grunge but clear), 2000s typewriter documents.
      .tagbox = typewriter label in a rough-edged black box;  .neon = red neon date;  .mk = red neon marker;
      .paper = typewritten newsprint clipping record card.  Fonts: Special Elite (Apache 2.0), Courier Prime (OFL), Fraunces (OFL). -->
@@ -29,6 +29,9 @@ html, body { margin: 0; background: #000; }
 .tag .row.sub { margin-left: 30px; }
 .tag .row.sub .t { font-family: "Courier Prime"; font-weight: 700; font-size: 22px; padding: 7px 12px 5px; color: #d9d5cc; }
 .tag.small .t { font-size: 24px; padding: 7px 12px 5px; }
+.ptr { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+.ptr line, .ptr polyline { stroke: #f2efe8; stroke-width: 2.5; fill: none; filter: drop-shadow(0 0 3px rgba(0,0,0,.9)); }
+.ptr circle { fill: #f2efe8; stroke: #000; stroke-width: 1.5; }
 .lead { position: absolute; width: 2.5px; background: #f2efe8; box-shadow: 0 0 6px rgba(0,0,0,.8); }
 
 /* red neon marker */
@@ -42,10 +45,10 @@ html, body { margin: 0; background: #000; }
 
 /* neon date, top left */
 .dateback { position: absolute; left: 0; top: 0; width: 1100px; height: 300px; background: radial-gradient(ellipse at 20% 25%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.4) 42%, rgba(0,0,0,0) 72%); }
-.neon { position: absolute; left: 70px; top: 46px; font-family: "Fraunces"; font-weight: 700; font-size: 78px; line-height: 1; letter-spacing: .02em;
-        color: rgba(20,2,0,.35); -webkit-text-stroke: 1.8px #ff6a55;
-        filter: drop-shadow(0 0 3px rgba(255,45,30,.95)) drop-shadow(0 0 12px rgba(255,30,20,.6)) drop-shadow(0 0 30px rgba(255,20,10,.35)); }
-.days { position: absolute; left: 74px; top: 142px; }
+.neon { position: absolute; left: 70px; top: 46px; font-family: "Fraunces"; font-weight: 700; font-size: 66px; line-height: 1; letter-spacing: .02em;
+        color: rgba(230,66,48,.36); -webkit-text-stroke: 1.6px #e0402f;
+        filter: drop-shadow(0 0 3px rgba(230,40,27,.8)) drop-shadow(0 0 11px rgba(230,27,18,.5)) drop-shadow(0 0 26px rgba(230,18,9,.28)); }
+.days { position: absolute; left: 74px; top: 128px; }
 
 /* record card: typewritten clipping */
 .desk { position: absolute; inset: 0; background: url("assets/media/card_bg.jpg") center/cover; }
@@ -86,14 +89,15 @@ html, body { margin: 0; background: #000; }
 
   <!-- 1: Gopinatham, close oblique -->
   <div id="s1" class="scene clip" data-start="0" data-duration="1" data-track-index="1">
-    <img class="bg" src="assets/media/CH01_S01_clay_forest_gopinatham_v3.png">
+    <img class="bg" src="assets/media/CH01_S01_clay_forest_gopinatham_v1.png">
     <div class="grade"></div><div class="vig"></div>
     <div class="mk" style="left:1045px; top:937px;"></div>
     <div class="lead" style="left:1044px; top:806px; height:96px;"></div>
     <div class="tag" style="left:930px; top:690px;">
       <div class="row"><div class="edge"></div><span class="t">Gopinatham, Karnataka</span></div>
     </div>
-    <div class="tag small" style="left:1236px; top:300px;"><div class="row"><div class="edge"></div><span class="t">Kaveri river</span></div></div>
+    <svg class="ptr"><polyline points="1194,372 1300,300 1352,300"/><circle cx="1194" cy="372" r="6"/></svg>
+    <div class="tag small" style="left:1352px; top:280px;"><div class="row"><div class="edge"></div><span class="t">Kaveri river</span></div></div>
     <div class="dateback"></div>
     <div class="neon">18 January 1952</div>
     <div class="tag small days"><div class="row"><div class="edge"></div><span class="t">19,267 days left</span></div></div>
@@ -102,7 +106,7 @@ html, body { margin: 0; background: #000; }
 
   <!-- 2: the forest, edge to edge -->
   <div id="s2" class="scene clip" data-start="1" data-duration="1" data-track-index="1">
-    <img class="bg" src="assets/media/CH01_S01_clay_forest_wide_v3.png">
+    <img class="bg" src="assets/media/CH01_S01_clay_forest_wide_v1.png">
     <div class="grade"></div><div class="vig"></div>
     <div class="tag" style="left:250px; top:470px;"><div class="row"><div class="edge"></div><span class="t">KARNATAKA</span></div></div>
     <div class="tag" style="left:1440px; top:540px;"><div class="row"><div class="edge"></div><span class="t">TAMIL NADU</span></div></div>
