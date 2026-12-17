@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH04 S03 - The post</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="27.792" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="27.792" data-track-index="1"><span><span class="dot">●</span>SESSION · THE BACKLASH</span><span>CH 04 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="27.792" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="27.792" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="27.792" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH04_S03): 0 Then Rahman himself posted about the original. 1 He wrote that it was made with no short cuts.
+   2 Properly commissioned. Sleepless nights. Writes and re-writes. 3 And he asked people to enjoy the original. [Beat]
+   4 Prasoon Joshi said the original had been, in his words, "insensitively utilised", 5 and he asked who would protect original music and poetry.
+   6 The film's director, Rakeysh Omprakash Mehra, criticised it too.
+   Picture: a quote card on black, Rahman's words (as quoted in the press, Research v1 section 4) appear one by one;
+   then the lyricist's card; then the director's. Paraphrases are marked with an arrow, never in quote marks. */
+/* CUE */ const DUR = 27.792, CUE = [0.5, 3.27, 5.86, 10.4, 13.62, 19.23, 22.51];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, rr, dot } = C1;
+const { A, B, CREAM } = C4;
+C1.shot = "ch04-s03-post";
+C1.setup({ inner: "" });
+const c = $("cv").getContext("2d");
+const Q1 = "“No short cuts, properly commissioned, sleepless nights, writes and re-writes.”";
+const Q1W = Q1.split(" ").length;
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  c.fillStyle = "#060607"; c.fillRect(0, 0, PW, PH);
+  dot(c, "rgba(45,91,124,0.9)", PW * 0.5, PH * 0.45, PW * 0.55, 0.35);
+  // card 1 moves up and shrinks when the second voice comes in
+  const mv = io(lin(t, CUE[4] - 0.3, CUE[4] + 0.6));
+  const w1 = mix(1180, 820, mv), h1 = mix(470, 330, mv), x1 = mix(PW / 2 - 590, 60, mv), y1 = mix(120, 44, mv);
+  const a1 = out(lin(t, CUE[0], CUE[0] + 0.7));
+  c.save(); c.translate(x1, y1); const s1 = w1 / 1180; c.scale(s1, s1);
+  C4.card(c, 0, 0, 1180, 470, a1);
+  c.globalAlpha = a1; c.fillStyle = A; c.fillRect(46, 50, 7, 58);
+  C4.text(c, "A. R. RAHMAN", 74, 84, 34, CREAM, 700, "left", 3);
+  C4.text(c, "COMPOSER · ON THE ORIGINAL MASAKALI · APRIL 2020", 74, 116, 18, C4.hexA(CREAM, 0.55), 600, "left", 3);
+  // the quote: first half on CUE1, the rest on CUE2
+  const q0 = CUE[1] + 1.2, rate = Math.max(0.12, (CUE[2] + 2.6 - q0) / Q1W);
+  c.globalAlpha = 1;
+  C4.words(c, Q1, 74, 210, 1040, 54, CREAM, t, q0, rate, 700, 1.22, []);
+  // the ask (paraphrase)
+  const ka = out(lin(t, CUE[3] + 0.3, CUE[3] + 0.9));
+  if (ka > 0) { c.globalAlpha = a1 * ka; C4.text(c, "→  asked fans to enjoy the original", 74, 420, 30, A, 600); c.globalAlpha = 1; }
+  c.restore();
+  // card 2: the lyricist
+  const a2 = out(lin(t, CUE[4] + 0.2, CUE[4] + 0.9)), x2 = 930 + (1 - a2) * 60, y2 = 64;
+  if (a2 > 0) { C4.card(c, x2, y2, 740, 390, a2, A);
+    c.save(); c.globalAlpha = a2; c.fillStyle = A; c.fillRect(x2 + 36, y2 + 40, 6, 48);
+    C4.text(c, "PRASOON JOSHI", x2 + 60, y2 + 70, 30, CREAM, 700, "left", 3);
+    C4.text(c, "LYRICIST · MASAKALI", x2 + 60, y2 + 100, 17, C4.hexA(CREAM, 0.55), 600, "left", 3);
+    c.restore();
+    C4.words(c, "“insensitively utilised”", x2 + 60, y2 + 190, 660, 58, A, t, CUE[4] + 1.6, 0.35, 800);
+    const k5 = out(lin(t, CUE[5] + 0.2, CUE[5] + 0.8));
+    if (k5 > 0) { c.save(); c.globalAlpha = a2 * k5; c.font = "600 27px Poppins"; c.fillStyle = CREAM;
+      C4.wrap(c, "→  who will protect original music and poetry?", 640).forEach((ln, i) => c.fillText(ln, x2 + 60, y2 + 300 + i * 36)); c.restore(); }
+  }
+  // card 3: the director (small, bottom)
+  const a3 = out(lin(t, CUE[6] + 0.2, CUE[6] + 0.9)), x3 = 330, y3 = 476 + (1 - a3) * 40;
+  if (a3 > 0) { C4.card(c, x3, y3, 1060, 200, a3);
+    c.save(); c.globalAlpha = a3; c.fillStyle = A; c.fillRect(x3 + 34, y3 + 38, 6, 46);
+    C4.text(c, "RAKEYSH OMPRAKASH MEHRA", x3 + 58, y3 + 68, 30, CREAM, 700, "left", 3);
+    C4.text(c, "DIRECTOR · DELHI-6", x3 + 58, y3 + 98, 17, C4.hexA(CREAM, 0.55), 600, "left", 3);
+    C4.text(c, "→  criticised it too", x3 + 58, y3 + 154, 32, A, 600);
+    c.restore(); }
+  C1.clock(t, { yr: 2020, phA: 1, down: [2020], glow: 0.35, panel: 1 });
+}
+C4.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

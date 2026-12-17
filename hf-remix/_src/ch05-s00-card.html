@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 card - The internet remixed it back</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #ttl { position: absolute; left: 0; width: 1920px; top: 330px; text-align: center; font: 800 120px/1 "Poppins"; color: #ece6da; letter-spacing: -0.02em; opacity: 0; }
+  #ill { position: absolute; left: 610px; top: 520px; width: 700px; height: 190px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="6" data-track-index="1"><span><span class="dot">●</span>SESSION · THE INTERNET REMIXED IT BACK</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="2">
+    <div id="ttl">The internet remixed it back</div>
+    <canvas id="ill" width="1400" height="380"></canvas>
+  </div>
+  <div id="vig" class="clip" data-start="0" data-duration="6" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* The small moving picture: three bedroom windows light up at night, one after another; headphones in each, notes rising out. */
+const { lin, io, out, mix, $, grain, boot } = K;
+C1.shot = "ch05-s00-card";
+C1.setup({ canvases: "" });
+const c = $("ill").getContext("2d"), S = 2;
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  const ta = out(lin(t, 0.25, 1.1)); $("ttl").style.opacity = ta; $("ttl").style.transform = `translateY(${(1 - ta) * 18}px)`;
+  c.clearRect(0, 0, 1400, 380);
+  [170, 350, 530].forEach((x, i) => {
+    const a = out(lin(t, 1.0 + i * 0.45, 1.5 + i * 0.45)); if (a <= 0) return;
+    c.globalAlpha = a; C1.rr(c, (x - 70) * S, 40 * S, 140 * S, 110 * S, 8 * S); c.fillStyle = "#101820"; c.fill(); c.strokeStyle = C4.hexA(C4.B, 0.9); c.lineWidth = 1.5 * S; c.stroke();
+    C1.dot(c, "rgba(255,200,87,0.8)", x * S, 110 * S, 70 * S, 0.55 * a);
+    M.headphones(c, x * S, 82 * S, 54 * S, C4.A, "#101820");
+    M.floatNotes(c, t + i * 3, (x - 70) * S, -30 * S, 140 * S, 90 * S, 4, a, 5 + i, 20 * S, [C4.A]);
+    c.globalAlpha = 1;
+  });
+  C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });
+}
+C4.READY.then(() => boot(6, renderAt));
+</script>
+</body>
+</html>

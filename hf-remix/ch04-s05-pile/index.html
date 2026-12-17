@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH04 S05 - The pile</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15.083" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="15.083" data-track-index="1"><span><span class="dot">●</span>SESSION · THE BACKLASH</span><span>CH 04 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="15.083" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="15.083" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="15.083" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH04_S05): 0 And it wasn't only them. 1 Amaal Mallik called it an overkill.
+   2 Vishal Dadlani said he would take anyone who remixed Vishal-Shekhar songs to court. 3 Rahman called remix culture "distorted".
+   Picture: quote cards drop onto a pile, faster and faster; the late ones repeat only words already quoted in this chapter
+   (Research v1 sections 4 and 9). Paraphrase marked with an arrow. */
+/* CUE */ const DUR = 15.083, CUE = [0.5, 2.2, 4.46, 9.44];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, rr, rng, dot } = C1;
+const { A, B, CREAM } = C4;
+C1.shot = "ch04-s05-pile";
+C1.setup({ inner: "" });
+const c = $("cv").getContext("2d");
+const MAIN = [
+  ["AMAAL MALLIK", "COMPOSER · 2018", "“overkill”", CUE[1] + 0.6],
+  ["VISHAL DADLANI", "COMPOSER · 2020", "→ would take remixers of Vishal-Shekhar songs to court", CUE[2] + 0.6],
+  ["A. R. RAHMAN", "COMPOSER", "“distorted”", CUE[3] + 0.7],
+];
+const ECHO = [["REMO FERNANDES", "“a pale, insipid version”"], ["PRASOON JOSHI", "“insensitively utilised”"], ["AMAAL MALLIK", "“overkill”"],
+  ["A. R. RAHMAN", "“distorted”"], ["A. R. RAHMAN", "“I wasn’t happy with the idea”"], ["VISHAL DADLANI", "→ would take remixers to court"]];
+const R = rng(23), CARDS = [];
+MAIN.forEach(([who, role, q, tl], i) => CARDS.push({ who, role, q, tl, x: PW / 2 - 380 + (R() - 0.5) * 120, y: 150 + (R() - 0.5) * 60, rot: (R() - 0.5) * 0.12, w: 760, h: 300, big: true }));
+// the echoes: the gap halves each time (faster and faster)
+let te = CUE[3] + 2.0, gap = 0.55;
+for (let k = 0; te < DUR - 0.5; k++) { const [who, q] = ECHO[k % ECHO.length]; CARDS.push({ who, role: "", q, tl: te, x: 80 + R() * (PW - 700), y: 40 + R() * 300, rot: (R() - 0.5) * 0.4, w: 560, h: 190, big: false }); te += gap; gap = Math.max(0.09, gap * 0.78); }
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  c.fillStyle = "#060607"; c.fillRect(0, 0, PW, PH);
+  dot(c, "rgba(45,91,124,0.9)", PW * 0.5, PH * 0.55, PW * 0.5, 0.3);
+  const k0 = out(lin(t, CUE[0], CUE[0] + 0.8));
+  C4.text(c, "WHAT MUSICIANS SAID", PW / 2, 60, 20, C4.hexA(CREAM, 0.55 * k0 * (1 - lin(t, CUE[1], CUE[1] + 0.6))), 600, "center", 6);
+  for (const K2 of CARDS) {
+    const u = lin(t, K2.tl - 0.35, K2.tl); if (u <= 0) continue;
+    const drop = 1 - io(u), land = t > K2.tl ? Math.exp(-(t - K2.tl) * 12) : 0;
+    c.save(); c.translate(K2.x + K2.w / 2, K2.y + K2.h / 2 - drop * 500); c.rotate(K2.rot + drop * 0.25); const s = 1 + land * 0.03; c.scale(s, s); c.translate(-K2.w / 2, -K2.h / 2);
+    if (K2.big) C4.quote(c, 0, 0, K2.w, K2.h, K2.who, K2.role, K2.q, 1, 1, K2.q.length > 20 ? 40 : 60);
+    else { C4.card(c, 0, 0, K2.w, K2.h, 1, B, 14); c.fillStyle = A; c.fillRect(28, 30, 5, 36);
+      C4.text(c, K2.who, 46, 58, 22, CREAM, 700, "left", 2); C4.text(c, K2.q, 46, 130, K2.q.length > 24 ? 30 : 40, A, 700); }
+    c.restore();
+  }
+  C1.clock(t, { yr: 2020, phA: 1, phText: "2017 – 2020", down: [2017, 2018, 2020], glow: 0.2, panel: 1 });
+}
+C4.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

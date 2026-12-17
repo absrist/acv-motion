@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH04 S04 - The Humma Song</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15.042" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="15.042" data-track-index="1"><span><span class="dot">●</span>SESSION · THE BACKLASH</span><span>CH 04 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="15.042" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="15.042" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="15.042" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH04_S04): 0 It wasn't the first time. 1 Three years earlier, The Humma Song had been torn apart online.
+   2 Remo Fernandes, who sang the original, called it "a pale, insipid version". 3 Rahman said he wasn't happy with the idea at first.
+   Picture: the playhead runs back from 2020 to 2017; The Humma Song's title card (OK Jaanu, 2017; original Humma Humma, Bombay, 1995)
+   cracks in gold; two quote cards (exact words from the press, Research v1 section 4). S06 mends the same cracks. */
+/* CUE */ const DUR = 15.042, CUE = [0.5, 2.02, 6.57, 11.54];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, rr, dot } = C1;
+const { A, B, CREAM } = C4;
+C1.shot = "ch04-s04-humma";
+C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>2017</b> · THREE YEARS EARLIER</div>` });
+const c = $("cv").getContext("2d");
+const TX = 180, TY = 90, TW = 820, TH = 460;
+const CR = C4.cracks(TX, TY, TW, TH, 17);
+function titleCard(c, t, crack, dim) {
+  C4.card(c, TX, TY, TW, TH, 1, B, 18);
+  c.save(); rr(c, TX, TY, TW, TH, 18); c.clip();
+  const g = c.createLinearGradient(TX, TY, TX + TW, TY + TH); g.addColorStop(0, "#1c3346"); g.addColorStop(1, "#0a0d10"); c.fillStyle = g; c.fillRect(TX, TY, TW, TH);
+  M.floatNotes(c, t, TX, TY, TW, TH, 10, 0.35 * (1 - dim), 4, 30, [A, B]);
+  C4.text(c, "OK JAANU · 2017", TX + TW / 2, TY + 92, 20, C4.hexA(CREAM, 0.6), 600, "center", 5);
+  C4.text(c, "The Humma Song", TX + TW / 2, TY + 230, 86, CREAM, 800, "center");
+  c.fillStyle = C4.hexA(A, 0.8); c.fillRect(TX + TW / 2 - 60, TY + 270, 120, 3);
+  C4.text(c, "ORIGINAL · HUMMA HUMMA · BOMBAY · 1995", TX + TW / 2, TY + 330, 18, C4.hexA(CREAM, 0.55), 600, "center", 3);
+  if (dim > 0) { c.fillStyle = `rgba(0,0,0,${0.45 * dim})`; c.fillRect(TX, TY, TW, TH); }
+  C4.drawCracks(c, CR, crack, "#0a0a0b", 7); C4.drawCracks(c, CR, crack, C4.hexA(A, 0.9), 2.2);
+  c.restore();
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  c.fillStyle = "#060607"; c.fillRect(0, 0, PW, PH);
+  const ta = out(lin(t, CUE[1] - 0.4, CUE[1] + 0.4)), crack = io(lin(t, CUE[1] + 1.4, CUE[1] + 3.0)), shake = Math.exp(-Math.max(0, t - CUE[1] - 1.4) * 6) * (t > CUE[1] + 1.4 ? 1 : 0);
+  if (ta > 0) { c.save(); c.globalAlpha = ta; c.translate(Math.sin(t * 70) * shake * 5, (1 - ta) * 30); titleCard(c, t, crack, crack); c.restore(); }
+  C4.quote(c, 1060, 70, 620, 270, "REMO FERNANDES", "SANG THE ORIGINAL", "“a pale, insipid version”", out(lin(t, CUE[2] + 0.2, CUE[2] + 0.8)), lin(t, CUE[2] + 1.6, CUE[2] + 3.0), 44);
+  C4.quote(c, 1060, 370, 620, 270, "A. R. RAHMAN", "COMPOSER OF THE ORIGINAL", "“I wasn’t happy with the idea, initially”", out(lin(t, CUE[3] + 0.2, CUE[3] + 0.8)), lin(t, CUE[3] + 0.9, CUE[3] + 2.8), 38);
+  C2.tags(t, [["tg1", CUE[1] - 0.3, DUR + 1]]);
+  // the playhead runs back 2020 -> 2017 during the first line
+  const yr = mix(2020, 2017, io(lin(t, 0.4, 2.2)));
+  C1.clock(t, { yr, phA: 1, down: t < 0.4 ? [2020] : t > 2.2 ? [2017] : [], glow: t > 2.2 ? 0.35 : 0, panel: 1 });
+}
+C4.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

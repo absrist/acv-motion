@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH04 S07 - The flood</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="39.792" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="39.792" data-track-index="1"><span><span class="dot">●</span>SESSION · THE BACKLASH</span><span>CH 04 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="39.792" data-track-index="2"><canvas id="mk" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none"></canvas></div>
+  <div id="vig" class="clip" data-start="0" data-duration="39.792" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="39.792" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH04_S07): 0 And some aren't. 1 I can say that, because I make remixes. 2 Today, when a new song becomes a hit, the remixes arrive within days.
+   3 Sometimes within hours. 4 Slowed. Sped up. A deep-house version. A mashup with last year's hit. 5 Most of them are made in a hurry, to catch the wave before it passes.
+   6 Not because the remixer had an idea, [Long beat] 7 but because the song had traffic. 8 I've made a few of those too. 9 And I'm not proud of all of them.
+   10 Not every remix has to be art. 11 But the ones people remember always start with an idea.
+   Picture (playhead on 2026, today): a new song's card; a clock from its release; remix thumbnails stack on top of it within days, then hours;
+   a traffic wave rises and the thumbnails ride it; on "I've made a few" faint ivory marks appear on recent keys (no names, no dates);
+   at the end the pile falls away and one remix is left, lit gold, notes rising from it. */
+/* CUE */ const DUR = 39.792, CUE = [0.5, 1.7, 4.54, 9.12, 10.87, 17.65, 21.32, 26.15, 27.93, 29.41, 31.33, 34.18];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, rr, rng, dot, cl, KX, KY, KH, kw } = C1;
+const { A, B, CREAM } = C4;
+C1.shot = "ch04-s07-flood";
+C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>TODAY</b> · A NEW HIT</div>` });
+const c = $("cv").getContext("2d"), mk = $("mk").getContext("2d");
+const SX = PW / 2 - 230, SY = 210, SW = 460, SH = 259;
+// thumbnails: each lands at its own time on a messy pile around the song; the gap shrinks (days, then hours)
+const R = rng(41), TH = [];
+let tt = CUE[2] + 0.9, g = 0.75;
+for (let i = 0; tt < CUE[6]; i++) { const ang = R() * Math.PI * 2, rad = 160 + R() * 380;
+  TH.push({ i, tl: tt, x: PW / 2 + Math.cos(ang) * rad * 1.35 - 120, y: 300 + Math.sin(ang) * rad * 0.42 - 70, rot: (R() - 0.5) * 0.3, w: 210 + R() * 70, wave: R(), u: Math.max(0.08, Math.min(0.92, 0.45 + (R() + R() + R() - 1.5) * 0.32)), lift: R() * 50 });
+  tt += g; g = Math.max(0.12, g * 0.9); }
+const KEEP = 6; // the one left at the end
+const SAY = { 4: [0, 1, 2, 3] }; // flavours lit while line 4 is read: slowed, sped up, deep house, mashup
+function wave(t, x) { // the traffic curve height (0..1) at x (0..1)
+  const peak = 0.45 + 0.08 * Math.sin(t * 0.3); return Math.exp(-Math.pow((x - peak) / 0.13, 2)) * 0.95 + 0.04;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  c.fillStyle = "#060607"; c.fillRect(0, 0, PW, PH);
+  // the traffic wave behind everything (CUE5 -> CUE7), labelled on "traffic"
+  const wa = out(lin(t, CUE[5], CUE[5] + 1.2)) * (1 - lin(t, CUE[10], CUE[10] + 1.0)), rise = io(lin(t, CUE[5], CUE[7] + 0.6));
+  if (wa > 0) {
+    c.save(); c.globalAlpha = wa; c.beginPath(); c.moveTo(0, PH);
+    for (let k = 0; k <= 120; k++) { const u = k / 120; c.lineTo(u * PW, PH - 40 - wave(t, u) * (PH - 140) * rise); }
+    c.lineTo(PW, PH); c.closePath();
+    const gg = c.createLinearGradient(0, 120, 0, PH); gg.addColorStop(0, C4.hexA(B, 0.85)); gg.addColorStop(1, C4.hexA(B, 0.1)); c.fillStyle = gg; c.fill();
+    c.beginPath(); for (let k = 0; k <= 120; k++) { const u = k / 120, y = PH - 40 - wave(t, u) * (PH - 140) * rise; k ? c.lineTo(u * PW, y) : c.moveTo(u * PW, y); }
+    c.strokeStyle = A; c.lineWidth = 3; c.stroke();
+    const la = out(lin(t, CUE[7], CUE[7] + 0.6)); if (la > 0) { c.globalAlpha = wa * la; C4.text(c, "TRAFFIC", PW - 60, 80, 34, A, 800, "right", 0); c.strokeStyle = A; c.lineWidth = 2; c.beginPath(); c.moveTo(PW - 120, 96); c.lineTo(PW * 0.62, PH - 40 - wave(t, 0.62) * (PH - 140) * rise); c.stroke(); }
+    c.restore();
+  }
+  // the new song card
+  const sa = out(lin(t, CUE[0], CUE[0] + 0.7)) * (1 - lin(t, CUE[5], CUE[5] + 1.2));
+  if (sa > 0) { c.save(); c.globalAlpha = sa;
+    C4.card(c, SX, SY, SW, SH, 1, A, 18); C1.rr(c, SX, SY, SW, SH, 18); c.save(); c.clip();
+    const gg = c.createLinearGradient(SX, SY, SX + SW, SY + SH); gg.addColorStop(0, "#3a2c12"); gg.addColorStop(1, "#0a0a0b"); c.fillStyle = gg; c.fillRect(SX, SY, SW, SH);
+    M.vinyl(c, SX + 110, SY + SH / 2, 80, A, t * 0.6); c.restore();
+    C4.text(c, "NEW SONG", SX + 220, SY + 100, 18, C4.hexA(CREAM, 0.6), 600, "left", 5);
+    C4.text(c, "Out now", SX + 220, SY + 150, 44, CREAM, 800);
+    // time since release
+    const hrs = t < CUE[2] ? 0 : Math.min(96, Math.floor(mix(1, 96, Math.pow(lin(t, CUE[2], CUE[6]), 1.3))));
+    C4.text(c, hrs < 1 ? "JUST RELEASED" : `+${hrs >= 48 ? Math.floor(hrs / 24) + " DAYS" : hrs + " HOURS"}`, SX + 220, SY + 200, 20, A, 700, "left", 3);
+    c.restore(); }
+  // the pile of remixes
+  const fall = lin(t, CUE[10], CUE[10] + 1.2);
+  for (const T of TH) {
+    const u = lin(t, T.tl - 0.25, T.tl); if (u <= 0) continue;
+    let x = T.x, y = T.y - (1 - io(u)) * 300, a = out(u), rot = T.rot;
+    // ride the wave: from CUE5 each remix slides onto the crest of the traffic curve
+    const rd = io(lin(t, CUE[5] + 0.3 + T.wave * 1.5, CUE[7] + 0.6 + T.wave * 0.8));
+    if (rd > 0 && T.i !== KEEP) { const cy = PH - 40 - wave(t, T.u) * (PH - 140) * rise; x = mix(x, T.u * PW - T.w / 2, rd); y = mix(y, cy - T.w * 0.5625 + 18 - T.lift * (1 - Math.abs(T.u - 0.45) * 2), rd); rot = mix(rot, rot * 0.4, rd); }
+    if (T.i === KEEP) { const m = io(lin(t, CUE[10] + 0.4, CUE[11])); x = mix(x, PW / 2 - 200, m); y = mix(y, PH / 2 - 160, m); rot = mix(rot, 0, m);
+      c.save(); c.translate(x + T.w / 2, y); c.rotate(rot); const s = mix(1, 400 / T.w, m); c.scale(s, s);
+      if (m > 0) dot(c, "rgba(255,200,87,0.9)", 0, T.w * 0.28, T.w * 0.9, 0.5 * m);
+      C4.thumb(c, -T.w / 2, 0, T.w, T.i, a, out(m)); c.restore();
+      if (m > 0.5) M.floatNotes(c, t, PW / 2 - 260, 40, 520, PH / 2 - 120, 12, (m - 0.5) * 2, 9, 34, [A]);
+      continue; }
+    y += fall * fall * 900; a *= 1 - fall;
+    if (a <= 0) continue;
+    const hi = (SAY[4] || []).includes(T.i) && t > CUE[4] + T.i * 0.7 && t < CUE[5] ? 1 : 0;
+    c.save(); c.translate(x + T.w / 2, y); c.rotate(rot); C4.thumb(c, -T.w / 2, 0, T.w, T.i, a, hi); c.restore();
+  }
+  const ia = out(lin(t, CUE[11] + 0.6, CUE[11] + 1.2));
+  if (ia > 0) { c.globalAlpha = ia; C4.text(c, "IT STARTS WITH AN IDEA", PW / 2, PH - 70, 30, A, 800, "center", 8); c.globalAlpha = 1; }
+  C2.tags(t, [["tg1", CUE[0], CUE[5]]]);
+  // my own: faint ivory marks on recent keys (no names, no numbers), CUE8 -> fades a little at CUE9
+  mk.clearRect(0, 0, 1920, 1080);
+  const ma = out(lin(t, CUE[8] + 0.3, CUE[8] + 1.0)) * mix(1, 0.6, lin(t, CUE[9], CUE[9] + 1));
+  if (ma > 0) for (const y of [2021, 2022, 2024]) { const x = KX + (y - C1.T0) * kw + 4; mk.fillStyle = `rgba(239,229,211,${0.3 * ma})`; rr(mk, x, KY + KH - 46, kw - 8, 30, 4); mk.fill(); }
+  C1.clock(t, { yr: 2026, phA: 1, phText: "TODAY", down: [2026], glow: 0.35, panel: 1 });
+}
+C4.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

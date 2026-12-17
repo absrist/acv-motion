@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH04 S02 - Everywhere</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5.083" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="5.083" data-track-index="1"><span><span class="dot">●</span>SESSION · THE BACKLASH</span><span>CH 04 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="5.083" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="5.083" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="5.083" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH04_S02): For a week, the remake was everywhere, / for all the wrong reasons.
+   Picture: comment boxes and reaction posts fill the frame, faster and faster (no names, no made-up words:
+   the text is blurred bars, the reactions are drawn); a day counter runs DAY 1 -> DAY 7. */
+/* CUE */ const DUR = 5.083, CUE = [0.5, 2.83];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, rr, rng, dot, cl } = C1;
+const { A, B, CREAM } = C4;
+C1.shot = "ch04-s02-memes";
+C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>MASAKALI 2.0</b> · <span id="day">DAY 1</span></div>` });
+const c = $("cv").getContext("2d");
+// a grid of tiles; each pops in at its own time, the rate speeding up
+const R = rng(9), COLS = 7, ROWS = 4, TW = PW / COLS, TH = PH / ROWS, TILES = [];
+for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) TILES.push({ q, r, o: R(), kind: Math.floor(R() * 4), lines: 2 + Math.floor(R() * 3), rot: (R() - 0.5) * 0.05 });
+TILES.sort((a, b) => a.o - b.o);
+function tile(T, a) {
+  const x = T.q * TW + 10, y = T.r * TH + 10, w = TW - 20, h = TH - 20;
+  c.save(); c.globalAlpha = a; c.translate(x + w / 2, y + h / 2); c.rotate(T.rot); c.scale(mix(1.25, 1, a), mix(1.25, 1, a)); c.translate(-w / 2, -h / 2);
+  if (T.kind === 3) { // a meme-style picture post: a frame with a big reaction drawn inside
+    rr(c, 0, 0, w, h, 12); c.fillStyle = "#101820"; c.fill(); c.strokeStyle = C4.hexA(B, 0.9); c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = "rgba(236,230,218,0.25)"; c.fillRect(16, 16, w * 0.6, 9); c.fillRect(16, h - 26, w * 0.45, 9);
+    C4.react(c, w / 2, h / 2, Math.min(w, h) * 0.26, T.o > 0.5 ? 1 : 2, 1);
+  } else { // a comment box: avatar, blurred name and words, a reaction
+    rr(c, 0, 0, w, h, 12); c.fillStyle = "#121215"; c.fill(); c.strokeStyle = "rgba(236,230,218,0.12)"; c.lineWidth = 1; c.stroke();
+    c.fillStyle = "#1f3446"; c.beginPath(); c.arc(30, 32, 15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "rgba(236,230,218,0.42)"; c.fillRect(54, 24, w * 0.34, 9);
+    for (let k = 0; k < T.lines; k++) { c.fillStyle = "rgba(236,230,218,0.22)"; c.fillRect(18, 62 + k * 20, (w - 36) * (k === T.lines - 1 ? 0.55 : 0.92), 8); }
+    C4.react(c, w - 34, h - 32, 18, T.kind, 1);
+  }
+  c.restore();
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  c.fillStyle = "#060607"; c.fillRect(0, 0, PW, PH);
+  // pop times: slow at first, then a flood (squared curve)
+  const span = DUR - 1.2;
+  TILES.forEach((T, i) => { const ti = 0.3 + span * Math.pow(i / TILES.length, 0.62); const a = out(lin(t, ti, ti + 0.25)); if (a > 0) tile(T, a); });
+  // the warm wash rises as the wall fills
+  const g = c.createLinearGradient(0, PH, 0, 0); g.addColorStop(0, `rgba(255,200,87,${0.10 * lin(t, 1, DUR)})`); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, PW, PH);
+  const d = 1 + Math.min(6, Math.floor(lin(t, 0.3, DUR - 0.8) * 7)); $("day").textContent = "DAY " + d;
+  C2.tags(t, [["tg1", 0.2, DUR + 1]]);
+  C1.clock(t, { yr: 2020, phA: 1, down: [2020], glow: 0.35, panel: 1 });
+}
+C4.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

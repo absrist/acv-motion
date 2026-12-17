@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH04 S06 - The call</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="21.625" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="21.625" data-track-index="1"><span><span class="dot">●</span>SESSION · THE BACKLASH</span><span>CH 04 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="21.625" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="21.625" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="21.625" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH04_S06): [SOUND: cut to room tone, a phone rings] 0 But here's a twist most people don't know.
+   1 Years later, the rapper Badshah said Rahman called him about The Humma Song, [Beat] 2 and apologised.
+   3 It took him time, he said, to realise it was a good song. 4 So not every remake is a crime. 5 Some are made with care.
+   6 Some even win over the person who made the original.
+   Picture: a quiet studio desk, monitors either side; a phone buzzes (no name on the screen: Badshah's account, not a recording);
+   on "apologised" the call connects; then the cracked Humma card from S04 is mended with gold (kintsugi), notes rising from it. */
+/* CUE */ const DUR = 21.625, CUE = [0.5, 2.77, 8.96, 10.66, 13.96, 16.37, 17.86];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, rr, dot } = C1;
+const { A, B, CREAM } = C4;
+C1.shot = "ch04-s06-call";
+C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>BADSHAH</b> · ON THE HUMMA SONG, YEARS LATER</div>` });
+const c = $("cv").getContext("2d");
+const TX = 454, TY = 70, TW = 820, TH = 460, CR = C4.cracks(TX, TY, TW, TH, 17); // same card + cracks as S04
+function desk(t, prop = 1) {
+  c.fillStyle = C2.T(c, "desk"); c.fillRect(0, PH * 0.62, PW, PH);
+  const wall = c.createLinearGradient(0, 0, 0, PH * 0.62); wall.addColorStop(0, "#07090b"); wall.addColorStop(1, "#111820"); c.fillStyle = wall; c.fillRect(0, 0, PW, PH * 0.62);
+  // acoustic panels on the wall
+  for (let k = 0; k < 6; k++) { const x = 120 + k * 260; rr(c, x, 70, 200, 250, 10); c.fillStyle = "#0d141b"; c.fill(); c.strokeStyle = "rgba(45,91,124,0.35)"; c.lineWidth = 1; c.stroke();
+    for (let q = 0; q < 5; q++) { c.fillStyle = "rgba(45,91,124,0.12)"; c.fillRect(x + 20, 96 + q * 46, 160, 18); } }
+  const lamp = c.createRadialGradient(PW * 0.5, PH * 0.75, 20, PW * 0.5, PH * 0.75, PW * 0.5); lamp.addColorStop(0, "rgba(255,200,87,0.13)"); lamp.addColorStop(1, "rgba(0,0,0,0.55)"); c.fillStyle = lamp; c.fillRect(0, 0, PW, PH);
+  M.speaker(c, 230, PH * 0.5, 300, B, 0); M.speaker(c, PW - 230, PH * 0.5, 300, B, 0);
+  // a small mixer strip on the desk
+  c.globalAlpha *= prop; rr(c, PW / 2 - 420, PH * 0.8, 840, 90, 10); c.fillStyle = "#141417"; c.fill();
+  for (let k = 0; k < 16; k++) { const x = PW / 2 - 390 + k * 51; c.fillStyle = "#26262b"; c.fillRect(x + 10, PH * 0.8 + 18, 4, 56); c.fillStyle = k % 4 ? C4.hexA(CREAM, 0.6) : A; c.fillRect(x + 4, PH * 0.8 + 30 + (k * 13 % 30), 16, 9); }
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  const da = out(lin(t, 0, 0.6));
+  c.fillStyle = "#050506"; c.fillRect(0, 0, PW, PH);
+  c.globalAlpha = da; desk(t, 1 - out(lin(t, CUE[3] - 0.6, CUE[3] + 0.2))); c.globalAlpha = 1;
+  // the phone lying on the desk; buzzes from CUE1 until "apologised" (CUE2), then connected
+  const mend = io(lin(t, CUE[3] - 0.2, CUE[3] + 2.6)), ph = 1 - io(lin(t, CUE[3] - 0.6, CUE[3] + 0.4));
+  const ring = t > CUE[1] + 0.2 && t < CUE[2] ? 1 : 0, buzz = ring ? Math.sin(t * 95) * 3 * (Math.floor(t * 1.4) % 2) : 0;
+  if (ph > 0) {
+    c.save(); c.globalAlpha = ph * da; c.translate(PW / 2 + buzz, PH * 0.6); c.rotate(-0.06);
+    C4.phone(c, -110, -200, 220, 400, 1, ring * 0.6 + (t > CUE[2] ? 0.4 : 0));
+    const lit = out(lin(t, CUE[1] + 0.2, CUE[1] + 0.5));
+    if (lit > 0) { c.globalAlpha = ph * lit;
+      if (t < CUE[2]) { C4.text(c, "INCOMING CALL", 0, -110, 15, C4.hexA(CREAM, 0.7), 600, "center", 3);
+        for (let k = 0; k < 3; k++) { const u = ((t - CUE[1]) * 0.9 + k / 3) % 1; c.strokeStyle = C4.hexA(A, 0.9 * (1 - u)); c.lineWidth = 3; c.beginPath(); c.arc(0, 40, 30 + u * 70, -Math.PI * 0.85, -Math.PI * 0.15); c.stroke(); }
+        c.fillStyle = A; c.beginPath(); c.arc(0, 40, 26, 0, Math.PI * 2); c.fill(); }
+      else { C4.text(c, "CONNECTED", 0, -110, 15, A, 600, "center", 3);
+        for (let k = 0; k < 14; k++) { const hh = 6 + 22 * Math.abs(Math.sin(t * 6 + k * 0.8)); c.fillStyle = C4.hexA(CREAM, 0.8); c.fillRect(-70 + k * 10, 40 - hh / 2, 5, hh); } }
+    }
+    c.restore();
+  }
+  // the Humma card comes back, cracked, then mended in gold
+  const ca = out(lin(t, CUE[3] - 0.4, CUE[3] + 0.5));
+  if (ca > 0) { c.save(); c.globalAlpha = ca;
+    C4.card(c, TX, TY, TW, TH, 1, B, 18);
+    rr(c, TX, TY, TW, TH, 18); c.clip();
+    const g = c.createLinearGradient(TX, TY, TX + TW, TY + TH); g.addColorStop(0, "#1c3346"); g.addColorStop(1, "#0a0d10"); c.fillStyle = g; c.fillRect(TX, TY, TW, TH);
+    M.floatNotes(c, t, TX, TY, TW, TH, 14, 0.25 + 0.6 * mend, 4, 30, [A, B]);
+    C4.text(c, "OK JAANU · 2017", TX + TW / 2, TY + 92, 20, C4.hexA(CREAM, 0.6), 600, "center", 5);
+    C4.text(c, "The Humma Song", TX + TW / 2, TY + 230, 86, CREAM, 800, "center");
+    c.fillStyle = `rgba(0,0,0,${0.45 * (1 - mend)})`; c.fillRect(TX, TY, TW, TH);
+    C4.drawCracks(c, CR, 1, `rgba(10,10,11,${1 - mend})`, 7);
+    c.shadowColor = C4.hexA(A, 0.9); c.shadowBlur = 14 * mend; C4.drawCracks(c, CR, 1, C4.hexA(A, 0.5 + 0.5 * mend), 2.2 + 3 * mend); c.shadowBlur = 0;
+    c.restore();
+    const qa = out(lin(t, CUE[3] + 1.2, CUE[3] + 1.8)) * (1 - lin(t, CUE[4] - 0.5, CUE[4] - 0.1));
+    if (qa > 0) { c.globalAlpha = ca * qa;
+      C4.text(c, "“it took me time to realise it’s a good song”", PW / 2, TY + TH + 70, 34, A, 700, "center");
+      C4.text(c, "A. R. RAHMAN, AS TOLD BY BADSHAH", PW / 2, TY + TH + 110, 16, C4.hexA(CREAM, 0.55), 600, "center", 3); c.globalAlpha = 1; }
+  }
+  // the three closing lines as small tags under the card
+  const lines = [["NOT EVERY REMAKE IS A CRIME", CUE[4]], ["SOME ARE MADE WITH CARE", CUE[5]], ["SOME WIN OVER THE ORIGINAL’S MAKER", CUE[6]]];
+  lines.forEach(([s, t0], i) => {
+    const a = out(lin(t, t0, t0 + 0.5)) * (i < 2 ? 1 - lin(t, lines[i + 1][1] - 0.3, lines[i + 1][1]) : 1);
+    if (a > 0) { c.globalAlpha = a; C4.text(c, s, PW / 2, TY + TH + 92 - (1 - a) * 8, 34, i === 2 ? A : CREAM, 700, "center", 5); c.globalAlpha = 1; }
+  });
+  C2.tags(t, [["tg1", CUE[1] + 0.2, DUR + 1]]);
+  const yr = mix(2017, 2022, io(lin(t, CUE[1], CUE[1] + 1.6)));
+  C1.clock(t, { yr, phA: 1, phText: t > CUE[1] + 0.8 ? "YEARS LATER" : undefined, down: t < CUE[1] ? [2017] : [], glow: 0.2, panel: 1, lit: (i) => (i === 2017 - C1.T0 ? 0.3 * mend : 0) });
+}
+C4.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

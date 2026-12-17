@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH04 S01 - April 2020</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15.333" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="15.333" data-track-index="1"><span><span class="dot">●</span>SESSION · THE BACKLASH</span><span>CH 04 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="15.333" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="15.333" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="15.333" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH04_S01): In April 2020, in the middle of the lockdown, / T-Series released Masakali 2.0. /
+   The original Masakali came from Delhi-6, in 2009. / Music by A.R. Rahman. Words by Prasoon Joshi.
+   Picture: an empty locked-down street at night, shutters down, lamps on; a phone lights up with the release
+   (real YouTube + T-Series logos); then the original record, 2009, with its two names. */
+/* CUE */ const DUR = 15.333, CUE = [0.5, 3.73, 6.7, 10.63];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, rr, rng, dot, cl } = C1;
+const { A, B, CREAM } = C4;
+C1.shot = "ch04-s01-lockdown";
+C1.setup({ inner: `<div class="c1tag" id="tg1" style="left:28px;top:26px"><b>APRIL 2020</b> · LOCKDOWN</div>` });
+const c = $("cv").getContext("2d");
+// the street, built once: a vanishing point, two rows of shops with rolling shutters, lamps
+const VX = PW * 0.5, VY = PH * 0.42;
+const R = rng(5), SHOPS = [];
+for (const side of [-1, 1]) for (let k = 0; k < 9; k++) SHOPS.push({ side, k, lit: R() < 0.35, h: 0.8 + R() * 0.5, tone: R() });
+function streetAt(c, t, z) {
+  c.save(); c.translate(VX, VY); c.scale(z, z); c.translate(-VX, -VY);
+  const sky = c.createLinearGradient(0, 0, 0, VY); sky.addColorStop(0, "#05070a"); sky.addColorStop(1, "#0d1720"); c.fillStyle = sky; c.fillRect(-200, -200, PW + 400, VY + 200);
+  const rd = c.createLinearGradient(0, VY, 0, PH); rd.addColorStop(0, "#0c1014"); rd.addColorStop(1, "#16191d"); c.fillStyle = rd;
+  c.beginPath(); c.moveTo(VX - 6, VY); c.lineTo(VX + 6, VY); c.lineTo(PW + 260, PH + 60); c.lineTo(-260, PH + 60); c.closePath(); c.fill();
+  // centre dashes
+  c.fillStyle = "rgba(236,230,218,0.35)";
+  for (let k = 0; k < 14; k++) { const u0 = Math.pow((k + 0.0) / 14, 2.2), u1 = Math.pow((k + 0.45) / 14, 2.2); const y0 = mix(VY, PH + 60, u0), y1 = mix(VY, PH + 60, u1), w0 = mix(1, 14, u0), w1 = mix(1, 14, u1);
+    c.beginPath(); c.moveTo(VX - w0 / 2, y0); c.lineTo(VX + w0 / 2, y0); c.lineTo(VX + w1 / 2, y1); c.lineTo(VX - w1 / 2, y1); c.fill(); }
+  // shops on both sides, far to near
+  for (const s of SHOPS.slice().sort((a, b) => a.k - b.k)) {
+    const u0 = Math.pow(s.k / 9, 1.6) * 0.92 + 0.04, u1 = Math.pow((s.k + 1) / 9, 1.6) * 0.92 + 0.04;
+    const x0 = mix(VX, s.side < 0 ? -240 : PW + 240, u0), x1 = mix(VX, s.side < 0 ? -240 : PW + 240, u1);
+    const gy0 = mix(VY, PH + 60, u0), gy1 = mix(VY, PH + 60, u1), H0 = (gy0 - VY) * 4.2 * s.h + 30 * u0, H1 = (gy1 - VY) * 4.2 * s.h + 30 * u1;
+    c.fillStyle = s.tone < 0.5 ? "#101820" : "#141c25";
+    c.beginPath(); c.moveTo(x0, gy0); c.lineTo(x1, gy1); c.lineTo(x1, gy1 - H1); c.lineTo(x0, gy0 - H0); c.closePath(); c.fill();
+    c.strokeStyle = "rgba(45,91,124,0.35)"; c.lineWidth = 1; c.stroke();
+    // rolling shutter (ground floor)
+    const sh0 = H0 * 0.32, sh1 = H1 * 0.32; c.fillStyle = "#1e3447";
+    c.beginPath(); c.moveTo(x0, gy0); c.lineTo(x1, gy1); c.lineTo(x1, gy1 - sh1); c.lineTo(x0, gy0 - sh0); c.closePath(); c.fill();
+    c.strokeStyle = "rgba(10,14,18,0.7)"; c.lineWidth = 1;
+    for (let q = 1; q < 9; q++) { const f = q / 9; c.beginPath(); c.moveTo(x0, gy0 - sh0 * f); c.lineTo(x1, gy1 - sh1 * f); c.stroke(); }
+    // one lit window upstairs
+    if (s.lit) { const wx0 = mix(x0, x1, 0.3), wx1 = mix(x0, x1, 0.6), wy0 = mix(gy0 - H0 * 0.6, gy1 - H1 * 0.6, 0.3), wy1 = mix(gy0 - H0 * 0.6, gy1 - H1 * 0.6, 0.6), hh = mix(H0, H1, 0.45) * 0.14;
+      c.fillStyle = "rgba(255,200,87,0.55)"; c.beginPath(); c.moveTo(wx0, wy0); c.lineTo(wx1, wy1); c.lineTo(wx1, wy1 - hh); c.lineTo(wx0, wy0 - hh); c.fill(); }
+  }
+  // street lamps: posts and gold pools on the road
+  for (let k = 1; k < 6; k++) for (const side of [-1, 1]) {
+    const u = Math.pow(k / 6, 1.7) * 0.9 + 0.05, gy = mix(VY, PH + 60, u), x = mix(VX, side < 0 ? 70 : PW - 70, u), hgt = (gy - VY) * 2.6;
+    c.strokeStyle = "#262b31"; c.lineWidth = Math.max(1, u * 7); c.beginPath(); c.moveTo(x, gy); c.lineTo(x, gy - hgt); c.lineTo(x - side * hgt * 0.18, gy - hgt); c.stroke();
+    dot(c, "rgba(255,200,87,0.9)", x - side * hgt * 0.18, gy - hgt, 10 + u * 40, 0.85);
+    c.save(); c.globalCompositeOperation = "lighter"; const pool = c.createRadialGradient(x - side * hgt * 0.4, gy + 4, 0, x - side * hgt * 0.4, gy + 4, 40 + u * 220);
+    pool.addColorStop(0, "rgba(255,200,87,0.16)"); pool.addColorStop(1, "rgba(255,200,87,0)"); c.fillStyle = pool; c.fillRect(x - 400, gy - 300, 800, 600); c.restore();
+  }
+  c.restore();
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  const z = mix(1, 1.12, io(lin(t, 0, DUR)));
+  c.globalAlpha = 1; streetAt(c, t, z);
+  // the phone rises into the frame and lights up (CUE 1)
+  const pu = io(lin(t, CUE[1] - 0.9, CUE[1] + 0.2)), lit = out(lin(t, CUE[1] + 0.1, CUE[1] + 0.5));
+  const slide = io(lin(t, CUE[2] - 0.3, CUE[2] + 0.7));
+  const pw = 300, ph = 600, px = mix(PW / 2 - pw / 2, PW - pw - 170, slide), py = mix(PH + 20, PH - ph + 120, pu);
+  if (pu > 0) {
+    c.fillStyle = `rgba(0,0,0,${0.45 * pu})`; c.fillRect(0, 0, PW, PH);
+    C4.phone(c, px, py, pw, ph, 1, lit * 0.9);
+    // lock screen: time, then the notification
+    c.save(); c.globalAlpha = 0.35 + 0.65 * lit;
+    const sg = c.createLinearGradient(0, py, 0, py + ph); sg.addColorStop(0, "#132331"); sg.addColorStop(1, "#07090b");
+    rr(c, px + 14, py + 14, pw - 28, ph - 28, 30); c.fillStyle = sg; c.fill();
+    C4.text(c, "8 APR", px + pw / 2, py + 96, 18, C4.hexA(CREAM, 0.6), 600, "center", 3);
+    C4.text(c, "9:30", px + pw / 2, py + 170, 72, CREAM, 300, "center");
+    c.restore();
+    const na = out(lin(t, CUE[1] + 0.35, CUE[1] + 0.8)), ny = py + 230 + (1 - na) * 30;
+    if (na > 0) { c.save(); c.globalAlpha = na;
+      rr(c, px + 26, ny, pw - 52, 132, 22); c.fillStyle = "rgba(236,230,218,0.12)"; c.fill(); c.strokeStyle = "rgba(236,230,218,0.18)"; c.lineWidth = 1; c.stroke();
+      C4.yt(c, px + 42, ny + 16, 30); C4.text(c, "YOUTUBE · NOW", px + 82, ny + 37, 14, C4.hexA(CREAM, 0.6), 600, "left", 1.5);
+      C4.logo(c, "tseries", px + 42, ny + 60, 34, 52);
+      C4.text(c, "T-Series", px + 88, ny + 80, 19, CREAM, 700); C4.text(c, "Masakali 2.0", px + 88, ny + 108, 21, A, 700);
+      c.restore(); }
+  }
+  // the original record (CUE 2): Delhi-6, 2009; credits (CUE 3)
+  const ra = out(lin(t, CUE[2] + 0.1, CUE[2] + 0.9));
+  if (ra > 0) { c.save(); c.globalAlpha = ra;
+    const vx = 460, vy = PH / 2 + 10, vr = 230;
+    dot(c, "rgba(45,91,124,0.8)", vx, vy, vr * 1.6, 0.6 * ra);
+    C1.vinyl(c, vx - (1 - ra) * 120, vy, vr, 0.25 + t * 0.06, { col: A, ink: "#1a1408", lines: [["MASAKALI", 30, 800, -0.25], ["DELHI-6 · 2009", 15, 700, 0.18]] });
+    C4.text(c, "THE ORIGINAL", vx, vy - vr - 34, 18, C4.hexA(CREAM, 0.6), 600, "center", 4);
+    const k1 = out(lin(t, CUE[3], CUE[3] + 0.5)), k2 = out(lin(t, CUE[3] + 1.4, CUE[3] + 1.9));
+    c.globalAlpha = ra * k1; C4.text(c, "MUSIC", vx + vr + 70, vy - 34, 17, C4.hexA(CREAM, 0.55), 600, "left", 4); C4.text(c, "A. R. Rahman", vx + vr + 70, vy + 4, 38, CREAM, 700);
+    c.globalAlpha = ra * k2; C4.text(c, "WORDS", vx + vr + 70, vy + 66, 17, C4.hexA(CREAM, 0.55), 600, "left", 4); C4.text(c, "Prasoon Joshi", vx + vr + 70, vy + 104, 38, CREAM, 700);
+    c.restore(); }
+  C2.tags(t, [["tg1", 0.4, DUR + 1]]);
+  const back = io(lin(t, CUE[2] - 0.2, CUE[2] + 0.8));
+  C1.clock(t, { yr: 2020, phA: out(lin(t, 0.3, 0.8)), down: [2020], glow: 0.35, panel: out(lin(t, 0, 0.5)), lit: (i) => (i === 2009 - C1.T0 ? 0.35 * back : 0) });
+}
+C4.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>
