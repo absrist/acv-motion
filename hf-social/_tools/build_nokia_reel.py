@@ -11,7 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_blr_reels as b
 
 NAME = "acvio-nokia"
-REEL = pathlib.Path(r"D:\ACViO\Reels\Nokia - The Phone Left")
+REEL = pathlib.Path(r"S:\ACViO\Reels\Nokia - The Phone Left")
 BL = REEL / "Blender"
 PROJ = b.SOCIAL / NAME
 W, H = 1080, 1920

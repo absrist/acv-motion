@@ -14,7 +14,7 @@ The user reviewed the first graphics and found them **bland**. What they want, i
 
 ## Hard rules
 - 1920x1080, 24 fps. No source or credit lines on screen, ever. No people close up, no brand or company names, no logos (except the channel's own `<Logo />`).
-- House style: read `D:\ACViO\Assets\_Channel Assets\ACV Style.md` first. Paper look for charts, day look for maps and 3D, warm for the good side, cool and muted for loss. Fonts and colours come from `src/acv/theme.tsx` (`serif`, `sans`, `mono`, `C`, `Paper`, `Logo`) and `src/acv/Ch1Maps.tsx` (`D`, `Tag`, `Header`, `Finish`, `clamp`, `useJson`). `fade(f,a,b)` is exported from `src/acv/Ch5.tsx`. Alarm red is `#C4281C`.
+- House style: read `S:\ACViO\Assets\_Channel Assets\ACV Style.md` first. Paper look for charts, day look for maps and 3D, warm for the good side, cool and muted for loss. Fonts and colours come from `src/acv/theme.tsx` (`serif`, `sans`, `mono`, `C`, `Paper`, `Logo`) and `src/acv/Ch1Maps.tsx` (`D`, `Tag`, `Header`, `Finish`, `clamp`, `useJson`). `fade(f,a,b)` is exported from `src/acv/Ch5.tsx`. Alarm red is `#C4281C`.
 - Count people in lakh and crore, with millions in small type.
 - Work ONLY in the files your task names. Other agents are editing other files in this project at the same time. Never edit `src/Root.tsx`, `theme.tsx`, `Ch1Maps.tsx`, `GMap.tsx` or anyone else's file; if you need a change there, say so in your report.
 - Do not install packages (no `npm install`, no `remotion add`, no pip). If something would need one, say so in your report and work without it.
@@ -32,7 +32,7 @@ npx remotion render <CompId> out/v2/<name>.mp4 --crf 14 --concurrency=3      # 3
 - Python with PIL / numpy / cv2: `/d/Comfy-Desktop/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/Scripts/python.exe -I script.py`. Plain python for text work: `python -I`. Keep scripts in `D:\Comfy-Desktop\ACV-Tools\scripts\`.
 - Your compositions are registered in YOUR file's `Reg...` component (already imported by Root.tsx). Add `<Composition id=... />` lines there.
 - Data files go in `public/<your folder>/`. Load JSON with `useJson("folder/file.json")`, pictures with `<Img src={staticFile(...)} />`, video with `<OffthreadVideo src={staticFile(...)} />`.
-- Finished mp4s: copy to `D:\ACViO\Bengaluru - The City Running Out Of Room\05 Videos\Graphics\` with the name given in your task.
+- Finished mp4s: copy to `S:\ACViO\Bengaluru - The City Running Out Of Room\05 Videos\Graphics\` with the name given in your task.
 
 ## How to get detail and texture here (what works in this project)
 - Grain and paper: SVG `feTurbulence` overlays (see `Paper` and `Finish`). Layer two scales of noise (fine grain + large soft mottling). Paper fibres: stretched turbulence (`baseFrequency="0.02 0.6"`).

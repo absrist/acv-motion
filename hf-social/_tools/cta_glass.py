@@ -9,8 +9,8 @@ Motion: springs in out of a soft blur, a specular glint sweeps across, a glass f
 white with dark text (the iOS "on" state), the icon turns into a drawn check, then it rests and fades with the reel.
 
 READY FILES (user 2026-12-17: "have that file rendered somewhere instead of generating everytime"):
-    D:\ACViO\Assets\_Channel Assets\CTA\ACVIO_CTA_{follow,subscribe}_glass_v1.webm  (VP9 with alpha, for HyperFrames)
-    D:\ACViO\Assets\_Channel Assets\CTA\ACVIO_CTA_{follow,subscribe}_glass_v1.mov   (ProRes 4444 with alpha, for Premiere)
+    S:\ACViO\Assets\_Channel Assets\CTA\ACVIO_CTA_{follow,subscribe}_glass_v1.webm  (VP9 with alpha, for HyperFrames)
+    S:\ACViO\Assets\_Channel Assets\CTA\ACVIO_CTA_{follow,subscribe}_glass_v1.mov   (ProRes 4444 with alpha, for Premiere)
     1080x1920, 6.1 s, 24 fps, button centred x 540, y 884-1002, tap at 1.7 s.
 Normal use from a builder (just drops the ready file in):
     import cta_glass
@@ -138,7 +138,7 @@ def inject(project_dir, kind, start, dur, top=884, tap=1.7):
     idx.write_text(s, encoding="utf-8")
 
 
-READY_DIR = r"D:/ACViO/Assets/_Channel Assets/CTA"
+READY_DIR = r"S:/ACViO/Assets/_Channel Assets/CTA"
 
 
 def ready_project(proj_dir, kind, dur=6.1, top=884, tap=1.7):

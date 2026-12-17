@@ -1,4 +1,4 @@
-// ACV Style building blocks (see D:\ACViO\_Channel Assets\ACV Style.md)
+// ACV Style building blocks (see S:\ACViO\_Channel Assets\ACV Style.md)
 import React from "react";
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
 import { loadFont as loadFraunces } from "@remotion/google-fonts/Fraunces";
@@ -49,7 +49,7 @@ export const Source: React.FC<{ text: string }> = ({ text }) => (
   <div style={{ position: "absolute", left: 96, bottom: 72, fontFamily: mono, fontSize: 20, color: C.mute }}>Source: {text}</div>
 );
 
-// ACVIO logo mark: the three triangles, traced from "ACVIO one colour 4 Print.png" (D:\\ACViO\\Assets\\_Channel Assets\\Logo). One flat colour.
+// ACVIO logo mark: the three triangles, traced from "ACVIO one colour 4 Print.png" (S:\\ACViO\\Assets\\_Channel Assets\\Logo). One flat colour.
 export const Logo: React.FC<{ width?: number; color?: string; opacity?: number }> = ({ width = 240, color = C.ink, opacity = 1 }) => (
   <svg width={width} height={(width * 295) / 873} viewBox="189 455 873 295" style={{ opacity, display: "block" }}>
     <g fill={color} stroke={color} strokeWidth={8} strokeLinejoin="round">

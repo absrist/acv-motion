@@ -13,7 +13,7 @@ import build_nokia_reel as nk
 import captions_apple
 
 NAME = "acvio-doomsday"
-REEL = pathlib.Path(r"D:\ACViO\Reels\Avengers Doomsday - The Big Screen Bet")
+REEL = pathlib.Path(r"S:\ACViO\Reels\Avengers Doomsday - The Big Screen Bet")
 T2V = pathlib.Path(r"D:\Comfy-Desktop\ComfyUI-Shared\output\doomsday\t2v")
 FGDIR = REEL / "Mattes"
 DUR = 58.6

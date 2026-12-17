@@ -1,7 +1,7 @@
 #!/bin/bash
 # Render the three Nokia diorama shots, full size, each scene in its own Blender run (animation needs it current).
 B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"
-OUT="D:/ACViO/Reels/Nokia - The Phone Left/Blender"
+OUT="S:/ACViO/Reels/Nokia - The Phone Left/Blender"
 cd "$(dirname "$0")"
 for s in NK_factory NK_mill NK_tower; do
   start=$(date +%s)

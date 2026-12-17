@@ -13,7 +13,7 @@ import html, json, math, pathlib, random, shutil, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 SOCIAL = HERE.parent
-FILM = pathlib.Path(r"D:\ACViO\Bengaluru - The City Running Out Of Room")
+FILM = pathlib.Path(r"S:\ACViO\Bengaluru - The City Running Out Of Room")
 V = FILM / "05 Videos"
 VO_DIR = FILM / "11 Publish" / "Instagram" / "vo_lines"
 MUSIC = FILM / "06 Music" / "Temp ACE-Step"
