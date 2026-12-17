@@ -98,7 +98,6 @@ function words(t) {
 }
 function renderAt(t) {
   grain(Math.round(t * 24));
-  $("bar").style.opacity = 1;
   c.clearRect(0, 0, PW, PH);
   dot(c, "rgba(45,91,124,0.9)", PW / 2, PH * 0.62, 820, 0.22);
   dot(c, "rgba(255,193,60,0.5)", PW / 2, PH * 0.55, 700, 0.04 + 0.12 * cl(t / 22));

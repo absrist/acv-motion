@@ -29,7 +29,20 @@ const { lin, io, out, mix, $, grain, boot } = K;
 const { PW, PH, cl, rr, dot, rng } = C1;
 C1.shot = "ch03-s02-nostalgia";
 OV.on();
-C1.setup({});
+// footage: ComfyUI clips (t2v_shots_remix_ch03_memories.json), slowed so 8 s covers each card's time on screen
+const MEM = [["car", 0.6, "50% 62%"], ["wedding", 0.85, "50% 50%"], ["phone", 1.1, "50% 50%"]];
+document.head.insertAdjacentHTML("beforeend", `<style>
+  .mcard { position:absolute; top:0; left:0; width:470px; height:520px; border-radius:14px; overflow:hidden; opacity:0; border:1.5px solid rgba(255,255,255,0.08); box-shadow:0 18px 50px rgba(0,0,0,0.55); background:#070708; }
+  .mcard video, #bgw video { position:absolute; left:0; top:0; width:100%; height:100%; object-fit:cover; }
+  .mdim { position:absolute; inset:0; background:#060709; }
+  .mshade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(6,7,9,0) 55%, rgba(6,7,9,0.55) 100%); }
+  #bgw { position:absolute; left:0; top:0; width:100%; height:100%; opacity:0; }
+  #bgw .mdim { background:linear-gradient(90deg, rgba(6,8,11,0.78) 0%, rgba(6,8,11,0.45) 60%, rgba(6,8,11,0.25) 100%); }
+</style>`);
+C1.setup({
+  canvases: `<div id="bgw"><video id="vbus" class="clip" src="assets/media/bus.mp4" muted playsinline data-start="15.2" data-duration="14.8" data-playback-rate="0.55" data-track-index="24"></video><div class="mdim"></div></div><canvas id="cv" width="${C1.PW}" height="${C1.PH}"></canvas>`,
+  inner: MEM.map(([f, st, pos], i) => `<div class="mcard" id="m${i}"><video id="vm${i}" class="clip" src="assets/media/${f}.mp4" muted playsinline data-start="${st}" data-duration="${(15.6 - st).toFixed(2)}" data-playback-rate="0.55" data-track-index="${21 + i}" style="object-position:${pos}"></video><div class="mshade"></div><div class="mdim" id="md${i}"></div></div>`).join(""),
+});
 const c = $("cv").getContext("2d"), TAU = Math.PI * 2;
 const paper = c.createPattern(C1.noiseTex(256, 256, 3, 30, [26, 22, 19], 14, [1, 0.9, 0.8]), "repeat");
 // ---------- three memories, each its own little card ----------
@@ -95,16 +108,17 @@ function phoneCard(x, y, t) {
 }
 const CARDS = [["YOUR FATHER'S CAR", carCard, 4.2], ["A WEDDING IN 2004", weddingCard, 5.9], ["YOUR FIRST PHONE", phoneCard, 7.6]];
 function memories(t, a) {
-  if (a <= 0) return;
+  if (a <= 0) { MEM.forEach((m, i) => ($("m" + i).style.opacity = 0)); return; }
   const party = lin(t, 10.6, 11.2) * (1 - lin(t, 14.0, 14.6));
   CARDS.forEach(([label, fn, tn], i) => {
     const x = CX0 + i * (CW + GAP), app = out(lin(t, 0.6 + i * 0.25, 1.4 + i * 0.25));
     const named = t >= tn ? 1 : 0, lit = mix(0.28, 1, Math.max(out(lin(t, tn, tn + 0.5)) * (t < 10 ? (i === CARDS.findIndex((q) => t >= q[2] && (CARDS[CARDS.indexOf(q) + 1] ? t < CARDS[CARDS.indexOf(q) + 1][2] : true)) ? 1 : 0.55) : 1), 0));
     const beat = party * Math.max(0, Math.sin(t * 7.4)) * 0.025;
     c.save(); c.globalAlpha = a * app; c.translate(x + CW / 2, CY + CH / 2 + (1 - app) * 30); c.scale(1 + beat + named * 0.0, 1 + beat); c.translate(-(x + CW / 2), -(CY + CH / 2));
-    c.save(); rr(c, x, CY, CW, CH, 14); c.clip(); fn(x, CY, t);
-    c.fillStyle = `rgba(8,8,9,${1 - lit})`; c.fillRect(x, CY, CW, CH); c.restore();
-    rr(c, x, CY, CW, CH, 14); c.strokeStyle = lit > 0.9 ? "rgba(255,202,87,0.55)" : "rgba(255,255,255,0.08)"; c.lineWidth = 1.5; c.stroke();
+    const el = $("m" + i), dy = (1 - app) * 30;
+    el.style.opacity = a * app; el.style.transform = `translate(${x}px, ${CY + dy}px) scale(${1 + beat})`;
+    el.style.borderColor = lit > 0.9 ? "rgba(255,202,87,0.6)" : "rgba(255,255,255,0.08)";
+    $("md" + i).style.opacity = (1 - lit) * 0.85;
     c.globalAlpha = a * app * mix(0.55, 1, lit); c.shadowColor = "rgba(0,0,0,0.8)"; c.shadowBlur = 18; c.fillStyle = lit > 0.9 ? "#ffc857" : "#b9c9d6"; c.font = "600 17px Poppins"; c.textAlign = "center"; C1.spacedC(c, label, x + CW / 2, CY + CH + 44, 5); c.textAlign = "left";
     c.restore();
   });
@@ -162,6 +176,7 @@ function renderAt(t) {
   const sA = out(lin(t, 0.2, 0.8)) * (1 - lin(t, 0.9, 1.5));
   if (sA > 0) { c.globalAlpha = sA; OV.glass(c, PW / 2 - 160, 260, 320, 120, 16); c.fillStyle = "#ece6da"; c.font = "800 26px Poppins"; c.textAlign = "center"; c.fillText("AN OLD SONG", PW / 2, 330); c.textAlign = "left"; c.globalAlpha = 1; }
   memories(t, mA);
+  $("bgw").style.opacity = kA;
   comments(t, kA);
   C1.clock(t, { yr: 2019, down: [2019], phA: 1, glow: 0.22 + 0.05 * Math.sin(t * 2.4) });
 }

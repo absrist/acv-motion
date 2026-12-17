@@ -43,7 +43,6 @@ function pt(u) { // u 0..1 round the track, clockwise from the top-left of the s
 const warm = (k) => { const a = [120, 161, 190], b = [255, 200, 87]; const f = Math.min(1, k / 3); return `rgb(${a.map((v, i) => Math.round(mix(v, b[i], f))).join(",")})`; };
 function renderAt(t) {
   grain(Math.round(t * 24));
-  $("bar").style.opacity = lin(t, 0, 0.6);
   const ta = out(lin(t, 0.25, 1.1)); $("ttl").style.opacity = ta; $("ttl").style.transform = `translateY(${(1 - ta) * 18}px)`;
   c.clearRect(0, 0, 800, 400);
   { const ga = out(lin(t, 0.9, 1.4)); if (ga > 0) { c.globalAlpha = ga; OV.glass(c, 2 * 18, 2 * 40, 2 * 164, 2 * 120, 2 * 60); c.globalAlpha = 1; } }
