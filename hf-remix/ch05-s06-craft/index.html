@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S06 - What a mashup takes</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/rxw.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/ch05lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="29.5" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="29.5" data-track-index="1"><span><span class="dot">●</span>SESSION · THE INTERNET REMIXED IT BACK</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="29.5" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="29.5" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="29.5" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH05_S06): 0 And mashups. Two songs, one key, one story. 1 That's where I come in. 2 Here's what one actually takes.
+   3 First, the key. Two songs only sit together if their keys agree. 4 Then the tempo. Stretch one, until both breathe at the same speed.
+   5 Then the hard part. 6 Finding the second song that fits, 7 and the moment where two choruses meet, [beat] 8 and something new happens.
+   9 Ranjha and Waalian. 10 Twenty-seven million plays.
+   Picture: code-made stand-in for the user's own FL Studio capture (same idea as CH07_S05 A). Two song clips on a session grid.
+   KEY: song B's key dial turns until it lines up with song A's (no key named: a stand-in). TEMPO: song B's beat grid stretches until it matches.
+   HARD PART: wrong second songs are tried and dropped, then one fits; the two choruses slide until they meet, and lock.
+   Then the real Ranjha x Waalian waveform (rxw.js) and 27,410,597 plays (same figure as the cold open; re-check before the final export). */
+/* CUE */ const DUR = 29.5, CUE = [0.5, 4.38, 5.64, 7.98, 12.08, 17.34, 18.57, 20.59, 24.0, 25.63, 27.34];
+const { lin, io, out, mix, $, grain, boot, bucket } = K;
+const { PW, PH, dot, rr } = C1;
+const { A, B, B2, CREAM, DIM, INK, hexA, TAU } = C5;
+C1.shot = "ch05-s06-craft";
+C1.setup({});
+const c = $("cv").getContext("2d");
+const GX = 330, GW = PW - 420, YA = 250, YB = 430, LH = 120;
+const SA = C5.song(61, 64, { sec: [0.4, 0.55, 0.95, 0.5, 0.6, 1, 0.45] }), SB = C5.song(62, 64, { sec: [0.45, 0.6, 0.4, 1, 0.55, 0.95, 0.5] });
+const RX = bucket(RXW.peak, 150);
+function clip(x, y, w, vals, col, a, o = {}) { // a song clip on the session grid
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  rr(c, x, y - LH / 2, w, LH, 10); c.fillStyle = o.dim ? "#111113" : hexA(col, 0.14); c.fill(); c.strokeStyle = o.dim ? "rgba(236,230,218,0.15)" : hexA(col, 0.9); c.lineWidth = o.edge || 1.5; c.stroke();
+  c.fillStyle = o.dim ? hexA(CREAM, 0.12) : hexA(col, 0.95); C2.label(c, o.name, x + 70, y - LH / 2 + 24, 13, o.dim ? DIM : col, 4, 800);
+  c.save(); rr(c, x, y - LH / 2, w, LH, 10); c.clip(); C5.wave(c, vals, x + 10, y + 10, w - 20, 38, o.dim ? hexA(CREAM, 0.18) : hexA(col, 0.8), 1); c.restore();
+  if (o.chorus) { const [c0, c1] = o.chorus; c.fillStyle = hexA(A, 0.16 * o.chA); c.fillRect(x + w * c0, y - LH / 2, w * (c1 - c0), LH); c.strokeStyle = hexA(A, 0.9 * o.chA); c.lineWidth = 2; c.strokeRect(x + w * c0, y - LH / 2, w * (c1 - c0), LH);
+    C2.label(c, "CHORUS", x + w * (c0 + c1) / 2, y + LH / 2 + 24, 13, hexA(A, o.chA), 4, 800); }
+  c.restore();
+}
+function dial(x, y, ang, col, a, ok) { // a key dial: 12 ticks and a pointer
+  if (a <= 0) return; c.save(); c.globalAlpha = a; c.translate(x, y);
+  c.fillStyle = "#101012"; c.beginPath(); c.arc(0, 0, 46, 0, TAU); c.fill(); c.strokeStyle = hexA(col, 0.7); c.lineWidth = 2; c.stroke();
+  for (let i = 0; i < 12; i++) { const q = (i / 12) * TAU - Math.PI / 2; c.strokeStyle = "rgba(236,230,218,0.35)"; c.lineWidth = 2; c.beginPath(); c.moveTo(Math.cos(q) * 36, Math.sin(q) * 36); c.lineTo(Math.cos(q) * 42, Math.sin(q) * 42); c.stroke(); }
+  c.rotate(ang); c.strokeStyle = col; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -32); c.stroke();
+  c.fillStyle = col; c.beginPath(); c.arc(0, 0, 6, 0, TAU); c.fill(); c.restore();
+  if (ok) { C2.label(c, "KEY", x, y + 74, 13, hexA(DIM, a), 4, 700); }
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  C5.bg(c, PW, PH, PW / 2, PH * 0.5, "rgba(45,91,124,0.9)", 0.22);
+  const end = io(lin(t, CUE[9] - 0.5, CUE[9] + 0.3)), sess = out(lin(t, 0.2, 0.9)) * (1 - end);
+  // intro: two songs slide in and touch; then the session grid
+  const slide = io(lin(t, 0.3, 1.6)), grid = out(lin(t, CUE[2], CUE[2] + 0.8));
+  c.save(); c.globalAlpha = sess;
+  if (grid > 0) { c.strokeStyle = `rgba(236,230,218,${0.05 * grid})`; c.lineWidth = 1; for (let x = GX; x <= GX + GW; x += GW / 16) { c.beginPath(); c.moveTo(x, YA - 90); c.lineTo(x, YB + 90); c.stroke(); } }
+  c.restore();
+  // TEMPO: song B is stretched until its beat lines match A's
+  const kT = io(lin(t, CUE[4] + 1.2, CUE[4] + 4.0)), bW = mix(GW * 0.78, GW * 0.9, kT);
+  // HARD PART: candidates tried (dim, crossed), then the one that fits; then the choruses slide together
+  const cand = t < CUE[6] + 0.1 ? -1 : t < CUE[6] + 0.6 ? 0 : t < CUE[6] + 1.1 ? 1 : t < CUE[6] + 1.6 ? 2 : 3;
+  const meet = io(lin(t, CUE[7] + 0.3, CUE[8] - 0.2)), lock = out(lin(t, CUE[8], CUE[8] + 0.4));
+  const chA = [0.55, 0.72], chB0 = [0.3, 0.47];
+  const bx0 = mix(PW + 40, GX + 40, slide), ax0 = mix(-GW, GX, slide);
+  const bShift = meet * (GW * 0.9 * chA[0] - bW * chB0[0] - 40 + GX - GX); // slide B so the choruses line up
+  const bX = (grid > 0 ? GX + 40 : bx0) - (t > CUE[7] ? 0 : 0) + bShift;
+  const chAlpha = out(lin(t, CUE[7], CUE[7] + 0.5));
+  clip(grid > 0 ? GX : ax0, YA, GW * 0.9, SA, A, sess, { name: "SONG A", chorus: chA, chA: chAlpha * (1 - end) });
+  if (cand >= 0 && cand < 3) { clip(GX + 40, YB, bW, C5.song(70 + cand, 64), B2, sess, { name: "ANOTHER SONG?", dim: true });
+    const u = out(lin(t, CUE[6] + 0.1 + cand * 0.5, CUE[6] + 0.35 + cand * 0.5)); c.globalAlpha = sess * u; c.strokeStyle = hexA(CREAM, 0.6); c.lineWidth = 4; c.beginPath(); c.moveTo(GX + 40 + bW / 2 - 30, YB - 30); c.lineTo(GX + 40 + bW / 2 + 30, YB + 30); c.moveTo(GX + 40 + bW / 2 + 30, YB - 30); c.lineTo(GX + 40 + bW / 2 - 30, YB + 30); c.stroke(); c.globalAlpha = 1; }
+  else clip(bX, YB, bW, SB, B2, sess, { name: cand === 3 ? "THE ONE THAT FITS" : "SONG B", chorus: chB0, chA: chAlpha * (1 - end), edge: cand === 3 ? 2.5 : 1.5 });
+  // beat lines inside each lane (tempo)
+  const tB = out(lin(t, CUE[4], CUE[4] + 0.5)) * (1 - out(lin(t, CUE[5], CUE[5] + 0.5)));
+  if (tB > 0) { c.globalAlpha = sess * tB; for (let i = 0; i <= 12; i++) { const xa = GX + (i / 12) * GW * 0.9, xb = GX + 40 + (i / 12) * bW;
+    c.fillStyle = A; c.fillRect(xa - 1, YA + LH / 2 + 4, 2, 16); c.fillStyle = kT > 0.98 ? A : B2; c.fillRect(xb - 1, YB - LH / 2 - 20, 2, 16); } c.globalAlpha = 1; }
+  // breathing circles: two pulses that fall into step
+  if (tB > 0) { const fa = 1.6, fb = mix(1.25, 1.6, kT), pa = 0.5 + 0.5 * Math.sin(t * fa * TAU), pb = 0.5 + 0.5 * Math.sin((t * fb + (1 - kT) * 0.3) * TAU);
+    c.globalAlpha = sess * tB; c.fillStyle = hexA(A, 0.3 + 0.5 * pa); c.beginPath(); c.arc(170, YA, 18 + 14 * pa, 0, TAU); c.fill(); c.fillStyle = hexA(B2, 0.3 + 0.5 * pb); c.beginPath(); c.arc(170, YB, 18 + 14 * pb, 0, TAU); c.fill(); c.globalAlpha = 1;
+    C2.label(c, "TEMPO", 170, YB + 80, 13, hexA(DIM, sess * tB), 4, 700); }
+  // KEY dials
+  const kd = out(lin(t, CUE[3], CUE[3] + 0.5)) * (1 - out(lin(t, CUE[4] - 0.1, CUE[4] + 0.4))), turn = io(lin(t, CUE[3] + 0.8, CUE[3] + 3.0)), fit = t > CUE[3] + 3.0;
+  dial(170, YA, 0.52, A, sess * kd, false); dial(170, YB, mix(-2.6, 0.52, turn), fit ? A : B2, sess * kd, true);
+  if (fit && kd > 0) { c.globalAlpha = sess * kd * out(lin(t, CUE[3] + 3.0, CUE[3] + 3.3)); C4.text(c, "✓", 260, (YA + YB) / 2 + 14, 40, A, 800, "center"); c.globalAlpha = 1; }
+  // the lock
+  if (lock > 0 && end < 1) { const mx = GX + GW * 0.9 * chA[0]; c.globalAlpha = sess; c.fillStyle = A; c.fillRect(mx - 2, YA - 90, 4, YB - YA + 180); dot(c, "rgba(255,200,87,0.9)", mx, (YA + YB) / 2, 360 * lock, 0.35 * (1 - lin(t, CUE[8] + 0.4, CUE[8] + 1.4)) + 0.12);
+    M.floatNotes(c, t, mx - 300, YA - 140, 600, YB - YA + 200, 10, lock, 13, 32, [A, A, B2]); c.globalAlpha = 1; }
+  // recipe chips
+  const ch = out(lin(t, CUE[2] + 0.2, CUE[2] + 0.8)) * (1 - end);
+  const st = (t0, t1) => (t < t0 ? 0 : t < t1 ? 1 : 2);
+  C5.step(c, 330, 40, 1, "THE KEY", st(CUE[3], CUE[4]), ch); C5.step(c, 610, 40, 2, "THE TEMPO", st(CUE[4], CUE[5]), ch); C5.step(c, 890, 40, 3, "THE HARD PART", st(CUE[5], CUE[8] + 0.4), ch);
+  // intro words
+  const iw = 1 - io(lin(t, CUE[2] - 0.3, CUE[2] + 0.2));
+  [["TWO SONGS", CUE[0] + 0.5], ["ONE KEY", CUE[0] + 1.6], ["ONE STORY", CUE[0] + 2.5]].forEach(([w, t0], i) => C5.pill(c, w, PW / 2 + (i - 1) * 300, 620, out(lin(t, t0, t0 + 0.4)) * iw, { sz: 22 }));
+  // the end: Ranjha x Waalian, the real waveform, 27,410,597 plays
+  if (end > 0) {
+    c.save(); c.globalAlpha = end;
+    C5.line(c, "RANJHA × WAALIAN", PW / 2, 170, 76, 1, { col: CREAM });
+    const kw = io(lin(t, CUE[9], CUE[9] + 1.6));
+    C5.wave(c, RX, 120, 360, PW - 240, 130, (i, n) => (i / n < 0.3 ? hexA(A, 0.95) : hexA(B2, 0.85)), kw);
+    const cn = out(lin(t, CUE[10] - 0.2, CUE[10] + 0.3));
+    c.globalAlpha = end * cn; C2.counter(c, PW / 2, 620, 27410597 * io(lin(t, CUE[10] - 0.2, CUE[10] + 1.6)), 92, A);
+    C2.label(c, "PLAYS", PW / 2, 664, 17, DIM, 6, 700);
+    c.restore();
+  }
+  const y22 = out(lin(t, CUE[9], CUE[9] + 0.5));
+  C1.clock(t, { a: 1, yr: 2022, phA: y22, phText: "2022", down: t > CUE[9] ? [2022] : [], glow: 0.25 * y22, panel: out(lin(t, 0, 0.6)) });
+}
+C5.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

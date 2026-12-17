@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S04 - A craft</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/ch05lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="28.667" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="28.667" data-track-index="1"><span><span class="dot">●</span>SESSION · THE INTERNET REMIXED IT BACK</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="28.667" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="28.667" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="28.667" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH05_S04): 0 And Debb. 1 If you've heard Zara Zara as a deep-house track, there's a good chance it was his.
+   2 That remix has been played about seventeen million times. 3 He takes old songs and rebuilds them in melodic progressive and deep house.
+   4 New chords. New space. A new feeling. 5 That's not a shortcut. 6 That's a craft. [beat] 7 This is what a remix is supposed to be.
+   8 Not a copy. [long beat] 9 A conversation with the original.
+   Picture: voice only. Zara Zara (2001) as a soft blue waveform; under it the deep-house rebuild grows on a four-on-the-floor grid (gold).
+   About 17 million plays. Line 4: chord blocks, reverb rings, the colour warms. 5/6: SHORTCUT crossed out, CRAFT.
+   7-9: a copy (the same wave twice, dimmed) vs a conversation (the original and the remix answering each other). */
+/* CUE */ const DUR = 28.667, CUE = [0.5, 1.2, 6.05, 9.7, 14.24, 17.0, 18.44, 20.52, 22.86, 26.38];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, dot, rr } = C1;
+const { A, B, B2, CREAM, DIM, hexA, TAU } = C5;
+C1.shot = "ch05-s04-craft";
+C1.setup({});
+const c = $("cv").getContext("2d");
+const N = 110, ORIG = C5.song(31, N, { sec: [0.3, 0.42, 0.5, 0.62, 0.4, 0.66, 0.35] }), HOUSE = C5.song(32, N, { kick: 4, sec: [0.5, 0.7, 0.9, 1, 0.6, 1, 0.95] });
+const WX = 160, WW = PW - 320;
+function partA(t, a) { // 0 - 17: the rebuild
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  const y1 = 150, y2 = 360;
+  C2.label(c, "ZARA ZARA · 2001", WX + 96, y1 - 72, 16, hexA(B2, 1), 5, 700);
+  C5.wave(c, ORIG, WX, y1, WW, 48, hexA(B2, 0.8), out(lin(t, CUE[0], CUE[0] + 1.2)));
+  // the deep-house rebuild
+  const kR = out(lin(t, CUE[1] + 0.6, 14.0)), bpm = 122, beatT = (t * bpm) / 60, kick = Math.exp(-(beatT % 1) * 5);
+  if (t > CUE[1]) {
+    C2.label(c, "DEEP HOUSE", WX + 70, y2 - 118, 16, A, 5, 700);
+    // four-on-the-floor squares
+    for (let i = 0; i < 16; i++) { const x = WX + (i / 16) * WW + 8, on = i % 4 === 0; c.fillStyle = on ? hexA(A, 0.25 + 0.75 * (Math.floor(beatT) % 4 === i % 4 ? kick : 0)) : "#141416"; rr(c, x, y2 + 108, WW / 16 - 16, 18, 4); c.fill(); }
+    C5.wave(c, HOUSE, WX, y2, WW, 92, (i) => (i % 4 === 0 ? A : hexA(A, 0.55)), kR, { scale: (i) => 0.85 + 0.15 * kick });
+  }
+  // line 4: new chords (blocks), new space (rings), a new feeling (warm glow)
+  const ch = out(lin(t, CUE[4], CUE[4] + 0.5)), sp = out(lin(t, CUE[4] + 0.85, CUE[4] + 1.35)), fe = out(lin(t, CUE[4] + 1.6, CUE[4] + 2.2));
+  const fade4 = 1 - io(lin(t, CUE[5] - 0.2, CUE[5] + 0.3));
+  if (ch > 0) for (let i = 0; i < 4; i++) { const x = WX + i * (WW / 4) + 20, hh = [70, 90, 60, 84][i]; c.globalAlpha = a * ch * fade4 * 0.9; c.fillStyle = i % 2 ? hexA(B2, 0.6) : hexA(A, 0.35); rr(c, x, 585 - hh * 0.8, WW / 4 - 40, hh * 0.8, 8); c.fill(); }
+  c.globalAlpha = a;
+  if (sp > 0) for (let k = 0; k < 4; k++) { const u = ((t - CUE[4] - 0.85) * 0.5 + k / 4) % 1; c.strokeStyle = hexA(A, (1 - u) * 0.45 * sp * fade4); c.lineWidth = 2; c.beginPath(); c.ellipse(PW / 2, y2, 120 + u * 700, 40 + u * 230, 0, 0, TAU); c.stroke(); }
+  if (fe > 0) dot(c, "rgba(255,200,87,0.85)", PW / 2, y2, 700, 0.22 * fe * fade4);
+  const words = [["NEW CHORDS", CUE[4]], ["NEW SPACE", CUE[4] + 0.85], ["A NEW FEELING", CUE[4] + 1.6]];
+  words.forEach(([w, t0], i) => C5.pill(c, w, PW / 2 + (i - 1) * 380, 620, out(lin(t, t0, t0 + 0.4)) * fade4, { sz: 20 }));
+  // genres (line 3)
+  const g3 = out(lin(t, CUE[3] + 2.2, CUE[3] + 2.8)) * (1 - io(lin(t, CUE[4] - 0.3, CUE[4]))) ;
+  C5.pill(c, "MELODIC PROGRESSIVE", PW / 2 - 210, 620, g3, { sz: 20 }); C5.pill(c, "DEEP HOUSE", PW / 2 + 190, 620, g3, { sz: 20 });
+  c.restore();
+}
+function plays(t) { // line 2: about 17 million plays (top right)
+  const a = out(lin(t, CUE[2] + 0.4, CUE[2] + 1.0)) * (1 - io(lin(t, CUE[3] + 1.6, CUE[3] + 2.2)));
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  c.fillStyle = "rgba(6,6,7,0.82)"; rr(c, PW / 2 - 420, 470, 840, 200, 18); c.fill(); c.strokeStyle = hexA(A, 0.5); c.lineWidth = 1.5; c.stroke();
+  C2.label(c, "ABOUT", PW / 2, 520, 16, DIM, 6, 700);
+  C2.counter(c, PW / 2, 610, 17e6 * io(lin(t, CUE[2] + 0.5, CUE[2] + 2.6)), 88, A);
+  C2.label(c, "PLAYS · THAT ONE REMIX", PW / 2, 650, 16, DIM, 5, 600);
+  c.restore();
+}
+function partB(t, a) { // 17 - 20.5: shortcut / craft
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  const s = out(lin(t, CUE[5], CUE[5] + 0.5)), x = out(lin(t, CUE[5] + 0.6, CUE[5] + 1.0)), k = out(lin(t, CUE[6], CUE[6] + 0.5));
+  C5.line(c, "SHORTCUT", PW / 2, 280, 110, s * (1 - 0.6 * k), { col: hexA(CREAM, 0.7), wgt: 800 });
+  if (x > 0) { c.globalAlpha = a * (1 - 0.6 * k); c.strokeStyle = A; c.lineWidth = 8; c.lineCap = "round"; c.beginPath(); c.moveTo(PW / 2 - 330, 245); c.lineTo(PW / 2 - 330 + 660 * x, 245); c.stroke(); c.globalAlpha = a; }
+  C5.line(c, "CRAFT", PW / 2, 470, 150, k, { col: A });
+  if (k > 0) dot(c, "rgba(255,200,87,0.8)", PW / 2, 420, 420, 0.25 * k);
+  c.restore();
+}
+function partC(t, a) { // 20.5 - end: a copy vs a conversation
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  const n = 70, W = 640, L = 140, Rx = PW - 140 - W, y1 = 240, y2 = 440;
+  const o2 = C5.song(31, n, { sec: [0.3, 0.42, 0.5, 0.62, 0.4, 0.66, 0.35] }), h2 = C5.song(32, n, { kick: 4, sec: [0.5, 0.7, 0.9, 1, 0.6, 1, 0.95] });
+  const cp = out(lin(t, CUE[8], CUE[8] + 0.5)), cv = out(lin(t, CUE[9], CUE[9] + 0.6));
+  // left: the copy
+  C2.label(c, "A COPY", L + W / 2, 130, 20, cp > 0 ? CREAM : DIM, 6, 800);
+  C5.wave(c, o2, L, y1, W, 50, hexA(B2, 0.7), out(lin(t, CUE[7], CUE[7] + 0.8)));
+  C5.wave(c, o2, L, y2, W, 50, hexA(B2, 0.7 * (1 - 0.5 * cv)), out(lin(t, CUE[7] + 0.3, CUE[7] + 1.1)));
+  if (cp > 0) { C4.text(c, "=", L + W / 2, (y1 + y2) / 2 + 22, 60, hexA(CREAM, 0.6 * cp), 800, "center"); }
+  // right: the conversation
+  C2.label(c, "A CONVERSATION", Rx + W / 2, 130, 20, cv > 0 ? A : DIM, 6, 800);
+  C5.wave(c, o2, Rx, y1, W, 50, hexA(B2, 0.85), out(lin(t, CUE[7] + 0.4, CUE[7] + 1.2)));
+  C5.wave(c, h2, Rx, y2, W, 64, (i) => (i % 4 === 0 ? A : hexA(A, 0.55)), out(lin(t, CUE[7] + 0.7, CUE[7] + 1.5)));
+  if (cv > 0) for (let q = 0; q < 6; q++) { // phrases travelling between the two: question and answer
+    const u = ((t - CUE[9]) * 0.6 + q / 6) % 1, up = q % 2 === 0, x = Rx + 60 + q * (W - 120) / 5, y = up ? mix(y2 - 70, y1 + 60, u) : mix(y1 + 60, y2 - 70, u);
+    c.globalAlpha = a * cv * Math.min(1, u * 5, (1 - u) * 5); c.fillStyle = up ? A : B2; c.beginPath(); c.arc(x, y, 7, 0, TAU); c.fill(); dot(c, up ? "rgba(255,200,87,0.8)" : "rgba(111,151,180,0.8)", x, y, 30, 0.4);
+  }
+  c.globalAlpha = a;
+  if (cv > 0) { c.strokeStyle = hexA(A, 0.8 * cv); c.lineWidth = 2; rr(c, Rx - 30, 90, W + 60, 450, 18); c.stroke(); }
+  if (cp > 0) { c.globalAlpha = a * (1 - 0.55 * cv); c.strokeStyle = hexA(CREAM, 0.25); c.lineWidth = 1.5; rr(c, L - 30, 90, W + 60, 450, 18); c.stroke(); }
+  c.globalAlpha = a;
+  C5.line(c, "A conversation with the original.", PW / 2, 640, 44, cv, { hi: [1] });
+  c.restore();
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  C5.bg(c, PW, PH, PW / 2, PH * 0.45, "rgba(45,91,124,0.9)", 0.22);
+  const aA = out(lin(t, 0.2, 0.8)) * (1 - io(lin(t, CUE[5] - 0.3, CUE[5] + 0.2)));
+  partA(t, aA); plays(t);
+  partB(t, out(lin(t, CUE[5] - 0.1, CUE[5] + 0.3)) * (1 - io(lin(t, CUE[7] - 0.4, CUE[7] + 0.1))));
+  partC(t, out(lin(t, CUE[7], CUE[7] + 0.6)));
+  C1.clock(t, { a: 1, phA: 0, glow: 0, panel: out(lin(t, 0, 0.6)) });
+}
+C5.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

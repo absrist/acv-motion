@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S05 - Slowed, reverb, lofi</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/ch05lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="21.167" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="21.167" data-track-index="1"><span><span class="dot">●</span>SESSION · THE INTERNET REMIXED IT BACK</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="21.167" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="21.167" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="21.167" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH05_S05): 0 Then came the bedroom producers. 1 Slowed and reverb. 2 Take a song, slow it down, drown it in echo,
+   3 and suddenly a party song sounds like a memory. 4 Lofi. 5 Soft drums, a little vinyl crackle,
+   6 and a sad song becomes something you study to at two in the morning. 7 The biggest Indian lofi channels now have more than two million subscribers.
+   Picture: a song slowing down: the waveform stretches (speed 1.00x -> 0.80x), echo copies trail behind it, gold cools to blue (party -> memory).
+   Then LOFI: a desk at night, a record turning, soft drum steps, a lamp, 2:00 AM. Last: the YouTube count. */
+/* CUE */ const DUR = 21.167, CUE = [0.5, 2.63, 3.96, 7.01, 9.56, 10.33, 12.99, 16.32];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, dot, rr } = C1;
+const { A, B, B2, CREAM, DIM, hexA, TAU } = C5;
+C1.shot = "ch05-s05-slowed";
+C1.setup({});
+const c = $("cv").getContext("2d");
+const N = 90, SONG = C5.song(51, N, { kick: 2, sec: [0.6, 0.85, 0.7, 1, 0.8, 1, 0.75] });
+const lerpCol = (u) => { const a = [255, 200, 87], b = [111, 151, 180]; return (al) => `rgba(${mix(a[0], b[0], u) | 0},${mix(a[1], b[1], u) | 0},${mix(a[2], b[2], u) | 0},${al})`; };
+function partA(t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  // a bedroom producer's laptop (line 0)
+  const l0 = out(lin(t, CUE[0], CUE[0] + 0.7)) * (1 - io(lin(t, CUE[1] - 0.2, CUE[1] + 0.3)));
+  if (l0 > 0) { c.globalAlpha = a * l0;
+    rr(c, PW / 2 - 260, 170, 520, 320, 14); c.fillStyle = "#141416"; c.fill(); rr(c, PW / 2 - 240, 188, 480, 286, 6); c.fillStyle = "#0d1217"; c.fill();
+    C5.wave(c, SONG.slice(0, 40), PW / 2 - 210, 330, 420, 60, hexA(A, 0.85), 1);
+    c.fillStyle = "#1b1b1e"; c.beginPath(); c.moveTo(PW / 2 - 330, 520); c.lineTo(PW / 2 + 330, 520); c.lineTo(PW / 2 + 280, 494); c.lineTo(PW / 2 - 280, 494); c.closePath(); c.fill();
+    M.headphones(c, PW / 2 + 380, 440, 110, A); dot(c, "rgba(111,151,180,0.9)", PW / 2, 330, 420, 0.25);
+    C5.line(c, "Bedroom producers", PW / 2, 620, 46, l0, { hi: [0] }); c.globalAlpha = a; }
+  // slowed + reverb
+  const s1 = out(lin(t, CUE[1], CUE[1] + 0.5));
+  C5.pill(c, "SLOWED + REVERB", PW / 2, 90, s1 * (1 - io(lin(t, CUE[4] - 0.3, CUE[4]))), { sz: 24 });
+  const stretch = io(lin(t, CUE[2] + 0.3, CUE[3] + 0.5)), memo = io(lin(t, CUE[3] + 0.3, CUE[3] + 2.0)), cf = lerpCol(memo);
+  const show = out(lin(t, CUE[2] - 0.2, CUE[2] + 0.4));
+  if (show > 0) {
+    const w = mix(1100, 1500, stretch), x = PW / 2 - w / 2, y = 340, echoA = io(lin(t, CUE[2] + 1.6, CUE[2] + 2.6));
+    for (let k = 4; k >= 1; k--) { c.globalAlpha = a * show * echoA * (0.5 - k * 0.09); C5.wave(c, SONG, x + k * 26 * (1 + stretch), y + k * 6, w, 120 * (1 - k * 0.08), cf(0.8), 1, { fill: 0.5 }); }
+    c.globalAlpha = a * show; C5.wave(c, SONG, x, y, w, 120, cf(0.95), 1, { fill: mix(0.62, 0.42, stretch) });
+    // playhead slows down
+    const ph = ((t - CUE[2]) * mix(0.32, 0.18, stretch)) % 1; c.fillStyle = cf(1); c.fillRect(x + w * ph, y - 150, 3, 300);
+    C4.text(c, mix(1, 0.8, stretch).toFixed(2) + "×", 200, 590, 56, cf(1), 800, "center"); C2.label(c, "SPEED", 200, 626, 15, DIM, 5, 700);
+    C4.text(c, Math.round(echoA * 100) + "%", PW - 200, 590, 56, cf(1), 800, "center"); C2.label(c, "ECHO", PW - 200, 626, 15, DIM, 5, 700);
+    const pa = out(lin(t, CUE[3], CUE[3] + 0.5));
+    C4.text(c, "PARTY SONG", PW / 2, 600, 40, hexA(A, (1 - memo) * pa), 800, "center", 6);
+    C4.text(c, "A MEMORY", PW / 2, 600, 40, `rgba(111,151,180,${memo})`, 800, "center", 6);
+  }
+  c.restore();
+}
+function partB(t, a) { // lofi desk at night
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  const desk = 520;
+  dot(c, "rgba(255,200,87,0.85)", 440, 260, 520, 0.18); // lamp light
+  c.fillStyle = "#121214"; c.fillRect(0, desk, PW, PH - desk);
+  c.strokeStyle = "rgba(236,230,218,0.07)"; c.beginPath(); c.moveTo(0, desk); c.lineTo(PW, desk); c.stroke();
+  // lamp
+  c.strokeStyle = "#2a2a2e"; c.lineWidth = 10; c.lineCap = "round"; c.beginPath(); c.moveTo(300, desk); c.lineTo(340, 330); c.lineTo(440, 240); c.stroke();
+  c.fillStyle = "#2a2a2e"; c.beginPath(); c.moveTo(400, 210); c.lineTo(500, 210); c.lineTo(530, 280); c.lineTo(370, 280); c.closePath(); c.fill();
+  dot(c, "rgba(255,210,110,0.95)", 450, 290, 140, 0.5);
+  // record player
+  c.fillStyle = "#1a1a1d"; rr(c, 640, desk - 150, 420, 150, 12); c.fill();
+  M.vinyl(c, 820, desk - 78, 118, A, t * 0.18, "");
+  c.strokeStyle = "#5a5a60"; c.lineWidth = 5; c.beginPath(); c.moveTo(1010, desk - 130); c.lineTo(960, desk - 60); c.stroke();
+  // crackle: tiny specks flicking over the record
+  const R = C1.rng(Math.floor(t * 12)); for (let i = 0; i < 10; i++) { c.fillStyle = `rgba(236,230,218,${0.5 * R()})`; c.fillRect(720 + R() * 200, desk - 170 + R() * 180, 2, 2); }
+  // soft drum steps (line 5): gentle, slow
+  const d = out(lin(t, CUE[5], CUE[5] + 0.5)), bt = (t * 78) / 60;
+  for (let i = 0; i < 8; i++) { const on = [0, 3, 4, 6].includes(i), cur = Math.floor(bt * 2) % 8 === i; c.globalAlpha = a * d; c.fillStyle = on ? (cur ? A : hexA(A, 0.4)) : "#1d1d20"; rr(c, 1140 + i * 62, desk - 70, 50, 50, 8); c.fill(); }
+  C2.label(c, "SOFT DRUMS", 1140 + 4 * 62 - 6, desk - 96, 15, hexA(DIM, d), 5, 700);
+  c.globalAlpha = a;
+  // the clock (line 6)
+  const k = out(lin(t, CUE[6] + 1.0, CUE[6] + 1.6));
+  if (k > 0) { c.globalAlpha = a * k; rr(c, 1350, 170, 300, 130, 16); c.fillStyle = "#0b0b0c"; c.fill(); c.strokeStyle = hexA(B2, 0.6); c.lineWidth = 1.5; c.stroke();
+    C4.text(c, "2:00", 1470, 262, 80, B2, 300, "center"); C4.text(c, "AM", 1590, 262, 28, B2, 600, "center");
+    // an open notebook
+    c.fillStyle = "#d9d1c2"; c.save(); c.translate(1300, desk + 70); c.rotate(-0.06); rr(c, -150, -10, 300, 120, 6); c.fill(); c.fillStyle = "rgba(0,0,0,0.12)"; for (let q = 0; q < 6; q++) c.fillRect(-130, 10 + q * 16, 260, 1.5); c.fillStyle = "rgba(0,0,0,0.25)"; c.fillRect(-1, -10, 2, 120); c.restore();
+    c.globalAlpha = a; }
+  M.floatNotes(c, t, 640, 120, 440, desk - 260, 6, out(lin(t, CUE[4], CUE[4] + 1)), 8, 26, [A, B2]);
+  C5.line(c, "LOFI", PW / 2, 120, 96, out(lin(t, CUE[4], CUE[4] + 0.4)) * (1 - io(lin(t, CUE[7] - 0.2, CUE[7] + 0.3))), { col: A });
+  // line 7: the count
+  const s7 = out(lin(t, CUE[7] + 0.3, CUE[7] + 0.9));
+  if (s7 > 0) { c.globalAlpha = a * s7; c.fillStyle = "rgba(6,6,7,0.85)"; rr(c, PW / 2 - 440, 40, 880, 190, 18); c.fill(); c.strokeStyle = hexA(A, 0.5); c.lineWidth = 1.5; c.stroke();
+    C4.yt(c, PW / 2 - 400, 85, 96);
+    const cw7 = C2.counter(c, PW / 2 + 60, 158, 2e6 * io(lin(t, CUE[7] + 0.5, CUE[7] + 2.5)), 80, A); C4.text(c, "+", PW / 2 + 60 + cw7 / 2 + 26, 150, 64, A, 800, "center");
+    C2.label(c, "SUBSCRIBERS · THE BIGGEST INDIAN LOFI CHANNELS", PW / 2 + 60, 200, 15, DIM, 4, 600); c.globalAlpha = a; }
+  c.restore();
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  C5.bg(c, PW, PH, PW / 2, PH * 0.45, "rgba(45,91,124,0.9)", 0.24);
+  partA(t, out(lin(t, 0.2, 0.8)) * (1 - io(lin(t, CUE[4] - 0.3, CUE[4] + 0.2))));
+  partB(t, out(lin(t, CUE[4] - 0.1, CUE[4] + 0.5)));
+  C1.clock(t, { a: 1, phA: 0, glow: 0, panel: out(lin(t, 0, 0.6)) });
+}
+C5.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

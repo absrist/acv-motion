@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S03 - Number 33</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/ch05lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="12.375" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="12.375" data-track-index="1"><span><span class="dot">●</span>SESSION · THE INTERNET REMIXED IT BACK</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="12.375" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="12.375" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="12.375" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH05_S03): 0 DJ Chetas chose music over his family business. 1 In 2016, DJ Mag ranked him number thirty-three in its Top 100 DJs in the world.
+   2 Then he started composing for films himself.
+   Picture: voice only. Line 0: a fork in the road, FAMILY BUSINESS (dim) / MUSIC (gold), the dot takes the music road.
+   Line 1: DJ Mag logo, a list of 100 rows (no names, just bars); one gold row climbs from the bottom to #33. 2016 key down.
+   Line 2: the gold row turns into a film strip with notes running through it: FILM MUSIC. */
+/* CUE */ const DUR = 12.375, CUE = [0.5, 3.7, 9.43];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, dot, rr } = C1;
+const { A, B, B2, CREAM, DIM, hexA } = C5;
+C1.shot = "ch05-s03-chart";
+C1.setup({});
+const c = $("cv").getContext("2d");
+const ROWH = 50, LX = 500, LW = 760, VIEW_Y = 110, VIEW_H = 560;
+function fork(t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  const x0 = 200, y0 = PH / 2 + 20, xm = 640, xe = 1180;
+  const draw = (pts, col, w, k) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); c.moveTo(pts[0], pts[1]); c.bezierCurveTo(pts[2], pts[3], pts[4], pts[5], mix(pts[4], pts[6], k), mix(pts[5], pts[7], k)); c.stroke(); };
+  c.strokeStyle = hexA(CREAM, 0.5); c.lineWidth = 6; c.beginPath(); c.moveTo(x0, y0); c.lineTo(xm, y0); c.stroke();
+  draw([xm, y0, xm + 200, y0, xm + 300, y0 - 170, xe, y0 - 170], hexA(B2, 0.45), 6, 1);
+  const kG = io(lin(t, 1.6, 3.0));
+  draw([xm, y0, xm + 200, y0, xm + 300, y0 + 170, xe, y0 + 170], A, 7, 1);
+  C4.text(c, "FAMILY BUSINESS", xe + 30, y0 - 162, 30, hexA(B2, 0.75), 700, "left", 3);
+  C4.text(c, "MUSIC", xe + 30, y0 + 182, 40, A, 800, "left", 3);
+  M.headphones(c, xe + 230, y0 + 160, 64, A);
+  // the traveller: along the trunk, then down the music road
+  let px, py; const u = io(lin(t, 0.6, 3.2));
+  if (u < 0.4) { px = mix(x0, xm, u / 0.4); py = y0; }
+  else { const s = (u - 0.4) / 0.6, b = (p0, p1, p2, p3) => (1 - s) ** 3 * p0 + 3 * (1 - s) ** 2 * s * p1 + 3 * (1 - s) * s * s * p2 + s ** 3 * p3; px = b(xm, xm + 200, xm + 300, xe); py = b(y0, y0, y0 + 170, y0 + 170); }
+  dot(c, "rgba(255,200,87,0.9)", px, py, 70, 0.6); c.fillStyle = A; c.beginPath(); c.arc(px, py, 12, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+function chart(t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  C5.logo(c, "djmag", 110, 130, 300, 160, 1);
+  C2.label(c, "TOP 100 DJS", 260, 340, 22, CREAM, 6, 800); C2.label(c, "IN THE WORLD · 2016", 260, 374, 16, DIM, 5, 600);
+  // the climb: the gold row goes from 100 to 33; the list scrolls so it stays in view
+  const p = io(lin(t, CUE[1] + 1.2, CUE[1] + 4.6)), rank = Math.round(mix(100, 33, p));
+  const rowY = (r) => (r - 1) * ROWH;
+  const goldY = mix(rowY(100), rowY(33), p), scroll = goldY - VIEW_H * 0.55;
+  c.save(); c.beginPath(); c.rect(LX - 20, VIEW_Y, LW + 40, VIEW_H); c.clip();
+  for (let r = 1; r <= 100; r++) {
+    let y = VIEW_Y + rowY(r) - scroll; if (rank < 100 && r >= rank) y += ROWH; // the rows below make room
+    if (y < VIEW_Y - ROWH || y > VIEW_Y + VIEW_H) continue;
+    if (r === 100) continue;
+    c.fillStyle = r % 2 ? "#0f0f11" : "#0c0c0e"; c.fillRect(LX, y + 4, LW, ROWH - 8);
+    C4.text(c, String(r > rank - 1 && rank < 100 ? r + 1 : r).padStart(3, " "), LX + 60, y + 34, 20, hexA(DIM, 0.8), 600, "right");
+    c.fillStyle = "rgba(236,230,218,0.10)"; rr(c, LX + 100, y + 18, 200 + ((r * 37) % 260), 12, 6); c.fill();
+  }
+  const gy = VIEW_Y + goldY - scroll;
+  c.fillStyle = "#1d1806"; c.fillRect(LX - 10, gy + 2, LW + 20, ROWH - 4); c.strokeStyle = A; c.lineWidth = 2; c.strokeRect(LX - 10, gy + 2, LW + 20, ROWH - 4);
+  dot(c, "rgba(255,200,87,0.7)", LX + LW / 2, gy + ROWH / 2, 380, 0.18);
+  C4.text(c, String(rank), LX + 60, gy + 35, 24, A, 800, "right");
+  M.headphones(c, LX + 130, gy + 24, 30, A, "#1d1806");
+  c.fillStyle = hexA(A, 0.45); rr(c, LX + 170, gy + 18, 260, 12, 6); c.fill();
+  c.restore();
+  // big rank to the right
+  C4.text(c, "#" + rank, LX + LW + 210, VIEW_Y + VIEW_H / 2 + 50, 140, rank === 33 ? A : hexA(CREAM, 0.85), 800, "center");
+  const r33 = out(lin(t, CUE[1] + 4.6, CUE[1] + 5.2)); dot(c, "rgba(255,200,87,0.9)", LX + LW + 210, VIEW_Y + VIEW_H / 2, 200, 0.3 * r33);
+  c.restore();
+}
+function film(t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  const y = PH / 2 - 90, h = 180, off = (t * 160) % 120;
+  c.fillStyle = "#121214"; c.fillRect(0, y, PW, h);
+  c.fillStyle = "#060607"; for (let x = -off; x < PW; x += 120) { rr(c, x + 30, y + 12, 34, 22, 4); c.fill(); rr(c, x + 30, y + h - 34, 34, 22, 4); c.fill(); }
+  for (let x = -off; x < PW; x += 240) { c.fillStyle = "#1a1a1d"; c.fillRect(x + 8, y + 44, 224, h - 88); }
+  M.stave(c, 0, y + 58, PW, 16, hexA(A, 0.35), 1);
+  const R = C1.rng(4); for (let i = 0; i < 28; i++) { const x = ((i * 90 + R() * 40 - t * 160) % (PW + 120) + PW + 120) % (PW + 120) - 60; M.note(c, x, y + 58 + Math.floor(R() * 5) * 16, 28, i % 3 ? A : B2, "q", 0); }
+  C4.text(c, "FILM MUSIC", PW / 2, y - 50, 56, A, 800, "center", 6);
+  c.restore();
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  C5.bg(c, PW, PH, PW / 2, PH / 2, "rgba(45,91,124,0.9)", 0.22);
+  const a0 = out(lin(t, 0.2, 0.8)) * (1 - io(lin(t, CUE[1] - 0.3, CUE[1] + 0.3)));
+  fork(t, a0);
+  const a1 = out(lin(t, CUE[1] + 0.1, CUE[1] + 0.8)) * (1 - io(lin(t, CUE[2] - 0.2, CUE[2] + 0.4)));
+  chart(t, a1);
+  film(t, out(lin(t, CUE[2] + 0.1, CUE[2] + 0.8)));
+  const y16 = out(lin(t, CUE[1] + 0.4, CUE[1] + 1.0));
+  C1.clock(t, { a: 1, yr: 2016, phA: y16, phText: "2016", down: t > CUE[1] + 0.4 ? [2016] : [], glow: 0.25 * y16, panel: out(lin(t, 0, 0.6)) });
+}
+C5.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

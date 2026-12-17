@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S01 - Another side</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/ch05lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10.417" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="10.417" data-track-index="1"><span><span class="dot">●</span>SESSION · THE INTERNET REMIXED IT BACK</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="10.417" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="10.417" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="10.417" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH05_S01): 0 But there's another side to this story. 1 While the labels were remaking songs, the internet was remixing them.
+   2 And some of the best music of the last ten years came from there.
+   Picture: bedroom studios across the country, screens glowing at night. A night block of flats: windows light up one by one
+   (screens, a small waveform in each). Line 1: the label tower on the left (T-Series sign, cold blue) vs the windows (REMIXING).
+   Line 2: keys 2016-2026 light up, notes rise out of the windows. */
+/* CUE */ const DUR = 10.417, CUE = [0.5, 2.63, 6.47];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, rr, rng, dot } = C1;
+const { A, B, CREAM, DIM, hexA } = C5;
+C1.shot = "ch05-s01-another-side";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:44px;top:30px"><b>THE LABELS</b> · REMAKING</div>
+  <div class="c1tag" id="tg2" style="right:44px;top:30px"><b>THE INTERNET</b> · REMIXING</div>` });
+const c = $("cv").getContext("2d");
+// the block of flats (right) and the label tower (left)
+const R = rng(5), WIN = [], BLD = [];
+[[560, 250, 470], [830, 300, 560], [1150, 240, 430], [1410, 280, 520]].forEach(([x, w, h], b) => {
+  const y = PH - h; BLD.push({ x, y, w, h });
+  for (let gy = y + 34; gy < PH - 40; gy += 46) for (let gx = x + 22; gx < x + w - 40; gx += 40) {
+    const on = R() < 0.62; WIN.push({ x: gx, y: gy, on, t: 0.6 + R() * 5.4, k: R(), ph: R() * 6 });
+  }
+});
+WIN.sort((p, q) => p.t - q.t);
+const TOWER = { x: 90, y: 210, w: 270, h: PH - 210 };
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  // night sky
+  const g = c.createLinearGradient(0, 0, 0, PH); g.addColorStop(0, "#05070a"); g.addColorStop(1, "#0b0d11"); c.fillStyle = g; c.fillRect(0, 0, PW, PH);
+  const RS = rng(9); for (let i = 0; i < 90; i++) { const x = RS() * PW, y = RS() * PH * 0.5, tw = 0.3 + 0.7 * Math.abs(Math.sin(t * 0.8 + i)); c.fillStyle = `rgba(236,230,218,${0.25 * tw})`; c.fillRect(x, y, 1.6, 1.6); }
+  dot(c, "rgba(45,91,124,0.9)", PW * 0.62, PH * 0.95, 900, 0.22);
+  // label tower: cold, appears with line 1
+  const ta = out(lin(t, CUE[1] - 0.2, CUE[1] + 0.8));
+  if (ta > 0) {
+    c.globalAlpha = ta; const T = TOWER;
+    const tg = c.createLinearGradient(T.x, 0, T.x + T.w, 0); tg.addColorStop(0, "#0d1620"); tg.addColorStop(1, "#15283a"); c.fillStyle = tg; c.fillRect(T.x, T.y, T.w, T.h);
+    for (let y = T.y + 20; y < PH; y += 22) { c.fillStyle = hexA(B, 0.35 + 0.25 * Math.sin(y * 0.07)); c.fillRect(T.x + 14, y, T.w - 28, 9); }
+    c.fillStyle = "#0a0f15"; c.fillRect(T.x + 40, T.y - 80, T.w - 80, 80);
+    C1.rr(c, T.x + 30, T.y - 74, T.w - 60, 68, 6); c.fillStyle = "#f2f2f2"; c.fill();
+    C4.logo(c, "tseries", T.x + 50, T.y - 66, T.w - 100, 52);
+    dot(c, "rgba(111,151,180,0.9)", T.x + T.w / 2, T.y + 40, 260, 0.18);
+    // "REMAKE" stamps rolling out of the tower: the same song again and again
+    for (let k = 0; k < 6; k++) { const u = ((t - CUE[1]) * 0.35 + k / 6) % 1; if (t < CUE[1]) break; const yy = T.y + 60 + u * (PH - T.y - 120);
+      c.globalAlpha = ta * Math.min(1, u * 6, (1 - u) * 6) * 0.8; C5.pill(c, "REMAKE", T.x + T.w + 92, yy, 1, { sz: 13, edge: hexA(B, 0.9), ink: "#9cb8cc", sp: 2 }); }
+    c.globalAlpha = 1;
+  }
+  // flats
+  for (const b of BLD) { c.fillStyle = "#0a0b0d"; c.fillRect(b.x, b.y, b.w, b.h); c.fillStyle = "#121317"; c.fillRect(b.x, b.y, b.w, 5); }
+  const big = out(lin(t, CUE[2], CUE[2] + 1.2));
+  for (const w of WIN) {
+    const u = w.on ? out(lin(t, w.t, w.t + 0.35)) : 0;
+    c.fillStyle = "#14161b"; c.fillRect(w.x, w.y, 24, 28);
+    if (u <= 0) continue;
+    const warm = w.k < 0.8; c.globalAlpha = u * (0.75 + 0.25 * big);
+    c.fillStyle = warm ? "#3a2c10" : "#122232"; c.fillRect(w.x, w.y, 24, 28);
+    // a little screen with a waveform in it
+    c.fillStyle = warm ? A : "#6f97b4"; for (let q = 0; q < 5; q++) { const hh = 2 + 7 * Math.abs(Math.sin(t * 5 + w.ph + q * 1.3)); c.fillRect(w.x + 3 + q * 4, w.y + 15 - hh, 2.4, hh * 2); }
+    c.globalAlpha = 1;
+    if (warm) dot(c, "rgba(255,200,87,0.8)", w.x + 12, w.y + 14, 34, 0.22 * u * (1 + big));
+  }
+  // notes rise out of the windows with line 2
+  if (big > 0) M.floatNotes(c, t, 560, 80, 1120, PH - 200, 18, big, 21, 30, [A, A, "#6f97b4"]);
+  // first line: a quiet title
+  const l0 = out(lin(t, CUE[0], CUE[0] + 0.8)) * (1 - io(lin(t, CUE[1] - 0.4, CUE[1] + 0.2)));
+  C5.line(c, "Another side of the story", PW / 2, 150, 54, l0, { hi: [1] });
+  const l2 = out(lin(t, CUE[2] + 0.6, CUE[2] + 1.4));
+  C5.pill(c, "THE LAST TEN YEARS", PW / 2 - 300, 70, l2, { sz: 20 });
+  C2.tags(t, [["tg1", CUE[1] + 0.3, CUE[2] + 0.3], ["tg2", CUE[1] + 1.8, DUR + 1]]);
+  const kOn = out(lin(t, CUE[2] + 0.4, CUE[2] + 1.6));
+  C1.clock(t, { a: (i) => out(lin(t, 0.1 + i * 0.01, 0.6 + i * 0.01)), yr: 2016 + 10 * io(lin(t, CUE[2] + 0.4, CUE[2] + 2.4)), phA: kOn, phText: "2016 – 2026",
+    lit: (i) => (i >= 22 ? kOn * 0.55 * out(lin(t, CUE[2] + 0.4 + (i - 22) * 0.12, CUE[2] + 0.7 + (i - 22) * 0.12)) : 0), glow: 0.2 * kOn, panel: out(lin(t, 0, 0.6)) });
+}
+C5.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

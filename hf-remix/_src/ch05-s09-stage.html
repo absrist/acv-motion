@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S09 - On a stage</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/ch05lib.js"></script>
+<script src="assets/kit/data/ch05crowd.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #scene, #words { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="20.833" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="20.833" data-track-index="1"><span><span class="dot">●</span>SESSION · THE INTERNET REMIXED IT BACK</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="20.833" data-track-index="2">
+    <canvas id="scene" width="1280" height="720"></canvas>
+    <canvas id="words" width="1920" height="1080"></canvas>
+  </div>
+  <div id="vig" class="clip" data-start="0" data-duration="20.833" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="20.833" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH05_S09): 0 And on a stage, all of it makes sense. 1 You don't go to a DJ night to hear a song exactly as it is.
+   2 You go to hear a thousand people sing a chorus they've known since they were kids, 3 over a beat you feel in your chest.
+   4 A remix is a memory you can dance to. [long beat] 5 That's why people go.
+   Picture: a packed crowd from behind, hands up, the stage lights over a chorus (same lit-silhouette look as CH05_S08, approved).
+   Line 2: the crowd sings: gold specks rise from it to the stage. Line 3: the kick, pressure rings over the crowd.
+   Line 4: the sentence on screen, MEMORY in gold. Line 5: every hand goes up, the lights open. Full frame, no panel. */
+/* CUE */ const DUR = 20.833, CUE = [0.5, 3.29, 6.98, 11.55, 14.06, 19.02];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { A, B2, CREAM, hexA, TAU } = C5;
+const { CW, CH } = CR;
+const BPM = 124; CR.setBPM(BPM);
+const c = $("scene").getContext("2d"), w = $("words").getContext("2d");
+const ROWS = CR.crowdRows(41, { rows: 7, y0: 430, y1: 790, s0: 0.36, s1: 1.8, n0: 52, n1: 9, poses: { up: 6, pump: 3, clap: 2, phone: 2, wave: 1 }, hairs: { short: 4, long: 3, bun: 1, cap: 1, curly: 1, pony: 1 } });
+const ROWS_UP = CR.crowdRows(41, { rows: 7, y0: 430, y1: 790, s0: 0.36, s1: 1.8, n0: 52, n1: 9, poses: { up: 1 }, hairs: { short: 4, long: 3, bun: 1, cap: 1, curly: 1, pony: 1 } });
+const beatT = (t) => (t * BPM) / 60;
+function stage(t, open) {
+  // truss and the LED wall showing the chorus
+  CR.truss(c, 260, 86, 1020, 86, 14);
+  const sx = 430, sy = 112, sw = 420, sh = 210, kick = Math.exp(-(beatT(t) % 1) * 5);
+  c.fillStyle = "#0b0a07"; c.fillRect(sx - 8, sy - 8, sw + 16, sh + 16);
+  const g = c.createLinearGradient(0, sy, 0, sy + sh); g.addColorStop(0, "#1a1405"); g.addColorStop(1, "#0d0b06"); c.fillStyle = g; c.fillRect(sx, sy, sw, sh);
+  const n = 28; for (let i = 0; i < n; i++) { const v = 0.25 + 0.75 * Math.abs(Math.sin(t * 2.3 + i * 0.6) * Math.cos(t * 1.1 + i * 0.23)) * (0.7 + 0.3 * kick);
+    c.fillStyle = i % 4 === 0 ? "#ffd45a" : "rgba(255,200,87,0.6)"; const hh = v * sh * 0.38; c.fillRect(sx + 14 + i * (sw - 28) / n, sy + sh / 2 - hh, (sw - 28) / n * 0.6, hh * 2); }
+  c.font = "800 22px Poppins"; c.fillStyle = "rgba(255,226,150,0.9)"; c.textAlign = "center"; c.fillText("♪  THE CHORUS  ♪", sx + sw / 2, sy + sh - 18); c.textAlign = "left";
+  CR.glowL(c, CR.SP.gold, 640, 220, 520, 0.35 + 0.2 * kick + 0.2 * open);
+  // a DJ booth: a small lit table, no person drawn in detail
+  c.fillStyle = "#070706"; c.fillRect(560, 340, 160, 40); c.fillStyle = "rgba(255,200,87,0.5)"; c.fillRect(560, 340, 160, 3);
+  CR.smokyBeams(c, t, CR.FOG.ivory, (x) => {
+    const n2 = 10 + Math.round(open * 6);
+    for (let i = 0; i < n2; i++) { const side = i % 2 ? 1 : -1, base = side > 0 ? 1010 : 270, ang = side * (0.35 + 0.5 * ((i >> 1) / (n2 / 2))) + Math.sin(t * 0.6 + i) * 0.08;
+      CR.beam(x, base, 92, ang, 820, 3, 64, i % 3 ? "255,244,225" : "255,214,90", 0.26 + 0.12 * open); }
+    for (let i = 0; i < 5; i++) CR.beam(x, 640, 330, Math.PI * 0 + (i - 2) * 0.22, 600, 3, 50, "255,214,90", 0.18 * kick);
+  }, { rawA: 0.35 });
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const open = out(lin(t, CUE[5] - 0.2, CUE[5] + 0.8));
+  CR.cam(c, t, 0.08, 0.4);
+  c.fillStyle = "#040405"; c.fillRect(-80, -80, CW + 160, CH + 160);
+  stage(t, open);
+  CR.fog(c, CR.FOG.warm, t, { speed: 0.012, alpha: 0.18, y0: 200, y1: 560 });
+  // voices: gold specks rising from the crowd to the stage (line 2)
+  const sing = out(lin(t, CUE[2] + 0.8, CUE[2] + 2.0)) * (1 - 0.5 * lin(t, CUE[4], CUE[4] + 2));
+  if (sing > 0) { const R = CR.rng(17); for (let i = 0; i < 90; i++) { const x0 = R() * CW, sp = 0.18 + R() * 0.2, ph = R(), u = (ph + t * sp) % 1;
+    const x = mix(x0, 640 + (x0 - 640) * 0.35, u), y = mix(560 + R() * 140, 230, u); CR.glowL(c, CR.SP.gold, x, y, 8 + 10 * (1 - u), sing * 0.5 * Math.min(1, u * 5, (1 - u) * 4)); } }
+  // the kick (line 3): pressure rings over the crowd
+  const kk = out(lin(t, CUE[3], CUE[3] + 0.4)) * (1 - 0.7 * lin(t, CUE[4], CUE[4] + 1.5));
+  if (kk > 0) { const bp = beatT(t) % 1; c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = `rgba(255,214,120,${0.35 * kk * (1 - bp)})`; c.lineWidth = 3 * (1 - bp) + 1; c.beginPath(); c.ellipse(640, 600, 120 + bp * 700, 30 + bp * 160, 0, 0, TAU); c.stroke(); c.restore(); }
+  // the crowd: hands go up for good at the end
+  CR.drawCrowd(c, open > 0.5 ? ROWS_UP : ROWS, t, { rim: [255, 226, 160], hz: [44, 38, 28], hzAmt: 0.45, blur: 3, blurFront: 2, bounce: 8 + 6 * kk, px: Math.sin(t * 0.25) * 14 });
+  CR.dust(c, t, 70, "255,236,200", 5, 0.3);
+  CR.post(c, 0.55 + 0.25 * open);
+  // words
+  w.clearRect(0, 0, 1920, 1080);
+  const a4 = out(lin(t, CUE[4] + 0.2, CUE[4] + 1.0));
+  if (a4 > 0) { const gr = w.createLinearGradient(0, 760, 0, 1080); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, `rgba(0,0,0,${0.75 * a4})`); w.fillStyle = gr; w.fillRect(0, 700, 1920, 380);
+    C5.line(w, "A remix is a memory you can dance to.", 960, 960, 64, a4, { hi: [4] }); }
+}
+C5.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

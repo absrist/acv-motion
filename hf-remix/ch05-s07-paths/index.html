@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S07 - Other roads</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/ch05lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="14.042" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="14.042" data-track-index="1"><span><span class="dot">●</span>SESSION · THE INTERNET REMIXED IT BACK</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="14.042" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="14.042" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="14.042" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH05_S07): 0 Some of these artists moved on. 1 Chetas went into film music. 2 Others started making original tracks, or moved to Afro house and techno.
+   3 When you're good at remixing, 4 at some point you want to be the one who gets remixed.
+   Picture: a road called REMIXES with three travellers (gold lights, no faces); they step off onto other roads: FILM MUSIC, ORIGINALS, AFRO HOUSE · TECHNO.
+   Then the arrows turn round: an ORIGINAL in the middle, remixes flowing out of it. */
+/* CUE */ const DUR = 14.042, CUE = [0.5, 2.65, 4.55, 8.86, 10.48];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, dot, rr } = C1;
+const { A, B, B2, CREAM, DIM, INK, hexA, TAU } = C5;
+C1.shot = "ch05-s07-paths";
+C1.setup({});
+const c = $("cv").getContext("2d");
+const Y0 = 420, X0 = 80, XS = 620;
+const ROADS = [ // branch point x, end y, label, start time
+  { x: 560, ey: 140, lab: "FILM MUSIC", t0: CUE[1] + 0.2, icon: "film" },
+  { x: 760, ey: 270, lab: "ORIGINAL TRACKS", t0: CUE[2] + 0.4, icon: "vinyl" },
+  { x: 900, ey: 620, lab: "AFRO HOUSE · TECHNO", t0: CUE[2] + 2.0, icon: "kick" },
+];
+function road(r, k) { // a curve from the main road up/down to the right
+  const p = [r.x, Y0, r.x + 240, Y0, r.x + 260, r.ey, r.x + 400, r.ey];
+  c.strokeStyle = hexA(A, 0.85); c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.moveTo(p[0], p[1]);
+  const N = 40; for (let i = 1; i <= Math.ceil(N * k); i++) { const s = Math.min(k, i / N), b = (a0, a1, a2, a3) => (1 - s) ** 3 * a0 + 3 * (1 - s) ** 2 * s * a1 + 3 * (1 - s) * s * s * a2 + s ** 3 * a3; c.lineTo(b(p[0], p[2], p[4], p[6]), b(p[1], p[3], p[5], p[7])); }
+  c.stroke();
+  const s = k, b = (a0, a1, a2, a3) => (1 - s) ** 3 * a0 + 3 * (1 - s) ** 2 * s * a1 + 3 * (1 - s) * s * s * a2 + s ** 3 * a3; return [b(p[0], p[2], p[4], p[6]), b(p[1], p[3], p[5], p[7])];
+}
+function icon(kind, x, y, t, a) {
+  c.globalAlpha = a;
+  if (kind === "film") { c.fillStyle = "#1a1a1d"; rr(c, x, y - 34, 120, 68, 6); c.fill(); c.fillStyle = "#060607"; for (let i = 0; i < 5; i++) { c.fillRect(x + 8 + i * 23, y - 30, 12, 8); c.fillRect(x + 8 + i * 23, y + 22, 12, 8); } M.note(c, x + 60, y + 6, 30, A, "e", 0); }
+  else if (kind === "vinyl") M.vinyl(c, x + 50, y, 46, A, t * 0.3, "");
+  else { for (let i = 0; i < 8; i++) { const on = i % 2 === 0, cur = Math.floor(t * 4) % 8 === i; c.fillStyle = on ? (cur ? A : hexA(A, 0.45)) : "#1d1d20"; rr(c, x + i * 22, y - 14, 18, 28, 4); c.fill(); } }
+  c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  C5.bg(c, PW, PH, PW / 2, PH * 0.5, "rgba(45,91,124,0.9)", 0.2);
+  const flip = io(lin(t, CUE[3] - 0.2, CUE[3] + 0.6)), a = 1 - flip;
+  if (a > 0) { c.save(); c.globalAlpha = a;
+    // the main road
+    const mr = io(lin(t, 0.3, 1.4)); c.strokeStyle = hexA(B2, 0.7); c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.moveTo(X0, Y0); c.lineTo(mix(X0, PW - 80, mr), Y0); c.stroke();
+    C2.label(c, "REMIXES", 220, Y0 - 26, 18, B2, 6, 800);
+    // three travellers walk the main road, then each turns off
+    ROADS.forEach((r, i) => {
+      const k = io(lin(t, r.t0, r.t0 + 1.5));
+      const lab = out(lin(t, r.t0 + 1.0, r.t0 + 1.5));
+      let px, py;
+      if (k > 0) { [px, py] = road(r, k); }
+      else { px = mix(X0 + 40, r.x, io(lin(t, 0.6 + i * 0.25, r.t0))); py = Y0; }
+      dot(c, "rgba(255,200,87,0.9)", px, py, 60, 0.6); c.fillStyle = A; c.beginPath(); c.arc(px, py, 11, 0, TAU); c.fill();
+      if (lab > 0) { const ex = r.x + 400, ey = r.ey; C4.text(c, r.lab, ex + 40, ey - 26, 26, hexA(CREAM, lab), 800, "left", 2); icon(r.icon, ex + 40, ey + 30, t, lab * a); }
+    });
+    c.restore(); }
+  // the flip: an original in the middle, remixes flowing out of it
+  if (flip > 0) { c.save(); c.globalAlpha = flip;
+    const cx = PW / 2, cy = PH / 2 - 20;
+    for (let k = 0; k < 14; k++) { const ang = (k / 14) * TAU + 0.2, u = ((t - CUE[3]) * 0.35 + (k % 3) / 3) % 1, rad = 150 + u * 520;
+      const x = cx + Math.cos(ang) * rad * 1.4, y = cy + Math.sin(ang) * rad * 0.62;
+      c.strokeStyle = hexA(B2, 0.25); c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx + Math.cos(ang) * 150, cy + Math.sin(ang) * 90); c.lineTo(cx + Math.cos(ang) * 900, cy + Math.sin(ang) * 400); c.stroke();
+      c.globalAlpha = flip * Math.min(1, u * 4, (1 - u) * 3); C4.thumb(c, x - 60, y - 34, 120, k, 1); c.globalAlpha = flip; }
+    dot(c, "rgba(255,200,87,0.9)", cx, cy, 300, 0.3);
+    M.vinyl(c, cx, cy, 120, A, t * 0.25, "ORIGINAL");
+    C5.line(c, "the one who gets remixed", cx, PH - 60, 50, out(lin(t, CUE[4] + 0.6, CUE[4] + 1.3)), { hi: [4] });
+    c.restore(); }
+  C1.clock(t, { a: 1, phA: 0, glow: 0, panel: out(lin(t, 0, 0.6)) });
+}
+C5.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S02 - The rebuild</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/ch05lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="19.5" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="19.5" data-track-index="1"><span><span class="dot">●</span>SESSION · THE INTERNET REMIXED IT BACK</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="19.5" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="19.5" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="19.5" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH05_S02): 0 DJ NYK has made official remixes for more than twenty Bollywood films.
+   1 He was the first Indian DJ to remix a track for a PlayStation game: Chammak Challo. 2 Vh1 named him Best Bollywood DJ three times.
+   3 Today his YouTube channel has more than one and a half million subscribers.
+   Picture: voice only (no name, no face). His sound: an old song's waveform (blue, top) rebuilt bar by bar into a remix (gold, kick on every beat),
+   a playhead sweeping across. Four facts land in a row under it, with real logos (PlayStation, Vh1, YouTube). */
+/* CUE */ const DUR = 19.5, CUE = [0.5, 5.1, 11.18, 15.25];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, dot } = C1;
+const { A, B, B2, CREAM, DIM, hexA } = C5;
+C1.shot = "ch05-s02-rebuild";
+C1.setup({});
+const c = $("cv").getContext("2d");
+const N = 120, OLD = C5.song(11, N, { sec: [0.3, 0.45, 0.35, 0.7, 0.4, 0.75, 0.3] }), NEW = C5.song(12, N, { kick: 4, sec: [0.45, 0.6, 0.85, 1, 0.55, 1, 0.9], amp: 1.05 });
+const WX = 120, WW = PW - 240, Y1 = 150, Y2 = 330;
+const T0 = 0.6, T1 = 17.6; // the playhead sweep
+const COLS = [PW * 0.125, PW * 0.375, PW * 0.625, PW * 0.875];
+function counter(v) { return v >= 1e6 ? (v / 1e6).toFixed(1) + "M+" : Math.round(v / 1000) + "K"; }
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  C5.bg(c, PW, PH, PW / 2, Y2, "rgba(45,91,124,0.9)", 0.22);
+  const k = io(lin(t, T0, T1)), px = WX + WW * k, a0 = out(lin(t, 0.2, 0.9));
+  // the original (top), fading where the playhead has passed
+  c.globalAlpha = a0;
+  C2.label(c, "THE ORIGINAL", WX + 70, Y1 - 78, 15, DIM, 5, 700);
+  C5.wave(c, OLD, WX, Y1, WW, 58, (i, n) => (i / n < k ? hexA(B2, 0.28) : hexA(B2, 0.85)), 1);
+  // the rebuild (bottom): bars appear behind the playhead, kick bars pulse
+  C2.label(c, "THE REMIX", WX + 58, Y2 - 112, 15, A, 5, 700);
+  c.strokeStyle = "rgba(236,230,218,0.06)"; c.lineWidth = 1; for (let i = 0; i <= N; i += 4) { const x = WX + (i / N) * WW; c.beginPath(); c.moveTo(x, Y2 - 92); c.lineTo(x, Y2 + 92); c.stroke(); }
+  C5.wave(c, NEW, WX, Y2, WW, 86, (i) => (i % 4 === 0 ? A : hexA(A, 0.6)), k, { scale: (i) => { const age = (k - i / N) * (T1 - T0); return out(Math.min(1, age * 3)); } });
+  c.globalAlpha = 1;
+  // playhead
+  if (a0 > 0 && k < 1) { c.fillStyle = A; c.fillRect(px - 1.5, Y1 - 70, 3, Y2 - Y1 + 170); dot(c, "rgba(255,200,87,0.8)", px, Y2, 120, 0.3); }
+  // the bars falling from the old wave into the new one, right at the playhead
+  for (let q = 0; q < 8; q++) { const u = ((t * 1.7 + q / 8) % 1); if (k >= 1 || t < T0) break; c.globalAlpha = (1 - u) * 0.8; c.fillStyle = q % 2 ? A : B2; c.fillRect(px - 10 + q * 3, mix(Y1 + 20, Y2 - 60, u), 3, 14); }
+  c.globalAlpha = 1;
+  // the four facts
+  const yS = 560;
+  c.fillStyle = "rgba(236,230,218,0.08)"; c.fillRect(80, yS - 118, PW - 160, 1);
+  const s0 = out(lin(t, CUE[0] + 1.0, CUE[0] + 1.8));
+  C5.stat(c, COLS[0], yS, "20+", "BOLLYWOOD FILMS", s0, A, 96, "OFFICIAL REMIXES");
+  const s1 = out(lin(t, CUE[1] + 1.2, CUE[1] + 2.0));
+  if (s1 > 0) { C5.logo(c, "ps", COLS[1] - 50, yS - 92, 100, 84, s1); C2.label(c, "FIRST INDIAN DJ", COLS[1], yS + 44, 17, hexA(CREAM, 0.8 * s1), 4, 700); C2.label(c, "ON A PLAYSTATION GAME", COLS[1], yS + 74, 17, hexA(DIM, s1), 4, 600);
+    const s1b = out(lin(t, CUE[1] + 4.0, CUE[1] + 4.6)); C5.pill(c, "CHAMMAK CHALLO", COLS[1], yS + 122, s1b, { sz: 16 }); }
+  const s2 = out(lin(t, CUE[2] + 0.4, CUE[2] + 1.2));
+  if (s2 > 0) { c.save(); C1.rr(c, COLS[2] - 130, yS - 96, 140, 86, 10); c.globalAlpha = s2; c.fillStyle = "#000"; c.fill(); c.restore(); C5.logo(c, "vh1", COLS[2] - 128, yS - 94, 136, 82, s2);
+    C4.text(c, "× 3", COLS[2] + 76, yS - 30, 64, hexA(A, s2), 800, "center"); C2.label(c, "BEST BOLLYWOOD DJ", COLS[2], yS + 44, 17, hexA(CREAM, 0.8 * s2), 4, 700); }
+  const s3 = out(lin(t, CUE[3] + 0.6, CUE[3] + 1.2));
+  if (s3 > 0) { c.globalAlpha = s3; C4.yt(c, COLS[3] - 150, yS - 92, 80); c.globalAlpha = 1;
+    const v = 1.5e6 * io(lin(t, CUE[3] + 0.8, CUE[3] + 3.0)); C4.text(c, counter(v), COLS[3] + 54, yS - 30, 64, hexA(A, s3), 800, "center");
+    C2.label(c, "SUBSCRIBERS", COLS[3], yS + 44, 17, hexA(CREAM, 0.8 * s3), 4, 700); C2.label(c, "ON YOUTUBE TODAY", COLS[3], yS + 74, 17, hexA(DIM, s3), 4, 600); }
+  // the slot that is "now" gets a thin gold underline
+  const now = t >= CUE[3] ? 3 : t >= CUE[2] ? 2 : t >= CUE[1] ? 1 : t >= CUE[0] + 1 ? 0 : -1;
+  if (now >= 0) { c.fillStyle = A; c.fillRect(COLS[now] - 60, yS + 150, 120, 3); }
+  C1.clock(t, { a: 1, phA: 0, glow: 0, panel: out(lin(t, 0, 0.6)) });
+}
+C5.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>

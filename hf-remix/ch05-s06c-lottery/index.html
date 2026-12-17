@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH05 S06C - The feed and the lottery</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/ch04lib.js"></script>
+<script src="assets/kit/data/ch05lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="65.417" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="65.417" data-track-index="1"><span><span class="dot">●</span>SESSION · THE INTERNET REMIXED IT BACK</span><span>CH 05 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="65.417" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="65.417" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="65.417" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH05_S06C): 0 Search "Bollywood mashup", and you never reach the end. 1 A new one every day, from thousands of channels. [beat]
+   2 And it is a real community. 3 Bedroom producers, all over the country, 4 learning from each other, in the same comment sections.
+   5 The comments are the same everywhere. 6 Headphones. Midnight. Someone on your mind. [beat] 7 But look closely at the numbers.
+   8 I took a few of the channels that came up when I searched for mashups. 9 One of them has a hundred and forty-nine uploads.
+   10 Its typical video gets about four and a half thousand views. 11 Just three of its videos bring in more than half of everything it has ever been watched. [long beat]
+   12 It's a lottery. 13 You never know which upload will blow up, 14 so you upload more. And faster. 15 Quantity over quality. [beat]
+   16 I know, because I played it too. 17 A hundred and nine uploads on this channel. 18 Three of them brought in half of all its views.
+   19 Everyone told us the same thing: be consistent. 20 Somewhere along the way, 21 consistent started to mean more.
+   Picture: the feed (search, endless tiles, no titles or channel names), the community (producers linked, comment cards, no usernames),
+   then the upload lottery bars. Numbers are real (Research v1 section J, 16-17 Dec 2026): one channel, 149 uploads, median 4,500 views, top 3 = 61%;
+   @acvbeats 109 uploads, top 3 = 52% (27.4M, 16.9M, 15.0M of 112.4M). Small channel never named. Bar heights in between are modelled from those figures. */
+/* CUE */ const DUR = 65.417, CUE = [0.5, 3.88, 8.38, 10.12, 12.87, 16.42, 18.87, 23.5, 25.51, 28.86, 31.56, 35.28, 42.12, 43.29, 45.66, 48.08, 50.68, 52.87, 55.69, 58.03, 61.16, 62.69];
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, dot, rr } = C1;
+const { A, B, B2, CREAM, DIM, INK, hexA, TAU } = C5;
+C1.shot = "ch05-s06c-lottery";
+C1.setup({});
+const c = $("cv").getContext("2d");
+// ---- modelled view counts from the real figures ----
+function normal(R) { return Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(TAU * R()); }
+function channel(n, median, sigma, seed, tops, topIdx, restShare, cap) {
+  const R = C1.rng(seed), v = [];
+  for (let i = 0; i < n; i++) v.push(Math.min(cap || Infinity, median * Math.exp(sigma * normal(R))));
+  topIdx.forEach((k) => (v[k] = 0));
+  const rest = v.reduce((s, x) => s + x, 0), T = rest / restShare;
+  topIdx.forEach((k, j) => (v[k] = tops[j] * T));
+  return { v, T, max: Math.max(...v) };
+}
+const CH1 = channel(149, 4500, 1.05, 77, [0.32, 0.17, 0.12], [41, 88, 117], 0.39);
+const CH2 = (() => { const R = C1.rng(91), v = []; for (let i = 0; i < 109; i++) v.push(Math.min(6.5e6, 49000 * Math.exp(1.9 * normal(R)))); [70, 52, 83].forEach((k) => (v[k] = 0)); v[96] = 7.5e6;
+  const s = v.reduce((a, b) => a + b, 0), want = 112.4e6 - 59.31e6, f = want / s; for (let i = 0; i < 109; i++) if (i !== 96) v[i] *= f; v[96] = 7.5e6;
+  v[70] = 27.41e6; v[52] = 16.9e6; v[83] = 15.0e6; return { v, T: 112.4e6, max: 27.41e6 }; })();
+const TOP1 = [41, 88, 117], TOP2 = [70, 52, 83];
+function bars(ch, tops, x, y0, w, h, k, o = {}) { // k: how many bars are shown (0..1); o.gold: top 3 lit
+  const n = ch.v.length, pitch = w / n, bw = Math.max(2, pitch * 0.66), m = Math.floor(n * k);
+  for (let i = 0; i < m; i++) { const hh = Math.max(2, (ch.v[i] / ch.max) * h * (o.grow ? o.grow(i) : 1)), top = tops.includes(i);
+    c.fillStyle = top && o.gold > 0 ? `rgba(255,200,87,${0.4 + 0.6 * o.gold})` : hexA(B2, 0.85); c.fillRect(x + i * pitch, y0 - hh, bw, hh);
+    if (top && o.gold > 0) dot(c, "rgba(255,200,87,0.8)", x + i * pitch + bw / 2, y0 - hh, 60, 0.35 * o.gold); }
+  c.fillStyle = "rgba(236,230,218,0.25)"; c.fillRect(x, y0, w, 1.5);
+}
+function share(x, y, w, frac, label, a) { // a stacked bar: top 3 vs everything else
+  if (a <= 0) return; c.save(); c.globalAlpha = a; const k = io(Math.min(1, a * 1.2));
+  rr(c, x, y, w, 34, 17); c.fillStyle = hexA(B2, 0.5); c.fill();
+  c.save(); rr(c, x, y, w, 34, 17); c.clip(); c.fillStyle = A; c.fillRect(x, y, w * frac * k, 34); c.restore();
+  C4.text(c, Math.round(frac * 100 * k) + "%", x + w * frac * k - 14, y + 25, 20, INK, 800, "right");
+  C4.text(c, label, x, y - 14, 18, CREAM, 700, "left", 3);
+  c.restore();
+}
+function feed(t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  // search bar
+  const q = "bollywood mashup", n = Math.floor(q.length * out(lin(t, CUE[0] + 0.1, CUE[0] + 1.3)));
+  rr(c, PW / 2 - 420, 30, 840, 70, 35); c.fillStyle = "#161616"; c.fill(); c.strokeStyle = "#2e2e30"; c.lineWidth = 1; c.stroke();
+  c.strokeStyle = DIM; c.lineWidth = 3; c.beginPath(); c.arc(PW / 2 - 380, 63, 11, 0, TAU); c.moveTo(PW / 2 - 372, 71); c.lineTo(PW / 2 - 362, 81); c.stroke();
+  C4.text(c, q.slice(0, n), PW / 2 - 340, 76, 28, CREAM, 400); if (Math.floor(t * 2) % 2 === 0 || n < q.length) { c.font = "400 28px Poppins"; c.fillStyle = A; c.fillRect(PW / 2 - 340 + c.measureText(q.slice(0, n)).width + 4, 48, 3, 32); }
+  // endless tiles
+  const scroll = 160 * Math.max(0, t - 1.4) + 90 * Math.max(0, t - CUE[1]) ** 1.6, tw = 300, gap = 34, cols = 5, rowH = tw * 0.5625 + 80, x0 = (PW - (cols * tw + (cols - 1) * gap)) / 2;
+  c.save(); c.beginPath(); c.rect(0, 120, PW, PH - 120); c.clip();
+  const r0 = Math.floor(scroll / rowH);
+  for (let r = r0; r < r0 + 5; r++) for (let k = 0; k < cols; k++) { const y = 140 + r * rowH - scroll, i = r * cols + k;
+    C5.tile(c, x0 + k * (tw + gap), y, tw, i, out(lin(t, 1.3 + (r * cols + k) * 0.05, 1.6 + (r * cols + k) * 0.05)), { badge: t > CUE[1] && (i * 7) % 3 === 0 }); }
+  c.restore();
+  const g = c.createLinearGradient(0, PH - 160, 0, PH); g.addColorStop(0, "rgba(6,6,7,0)"); g.addColorStop(1, "rgba(6,6,7,1)"); c.fillStyle = g; c.fillRect(0, PH - 160, PW, 160);
+  const p1 = out(lin(t, CUE[1] + 0.3, CUE[1] + 0.8));
+  C5.pill(c, "A NEW ONE EVERY DAY", PW / 2 - 250, PH - 56, p1, { sz: 20, fill: "#1d1806" }); C5.pill(c, "THOUSANDS OF CHANNELS", PW / 2 + 250, PH - 56, out(lin(t, CUE[1] + 1.6, CUE[1] + 2.1)), { sz: 20, fill: "#1d1806" });
+  c.restore();
+}
+const NODES = (() => { const R = C1.rng(33), n = []; for (let i = 0; i < 26; i++) n.push({ x: 120 + R() * 760, y: 90 + R() * 520, t: CUE[3] + R() * 2.4, ph: R() * 6 }); return n; })();
+const LINKS = (() => { const L = []; NODES.forEach((p, i) => { let best = [], R = C1.rng(i + 5); NODES.forEach((q, j) => { if (j !== i) best.push([Math.hypot(p.x - q.x, p.y - q.y), j]); }); best.sort((a, b) => a[0] - b[0]); best.slice(0, 2).forEach(([d, j]) => { if (j > i) L.push([i, j, R()]); }); }); return L; })();
+function community(t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  C5.line(c, "A real community", PW / 2, 70, 46, out(lin(t, CUE[2], CUE[2] + 0.6)) * (1 - io(lin(t, CUE[5] - 0.3, CUE[5]))), { hi: [2] });
+  // producers across the country, linked
+  const lk = io(lin(t, CUE[4], CUE[4] + 1.8));
+  LINKS.forEach(([i, j, r]) => { const p = NODES[i], q = NODES[j]; c.strokeStyle = hexA(B2, 0.45 * lk); c.lineWidth = 1.5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(mix(p.x, q.x, lk), mix(p.y, q.y, lk)); c.stroke();
+    if (lk >= 1) { const u = (t * 0.5 + r) % 1; c.fillStyle = A; c.beginPath(); c.arc(mix(p.x, q.x, u), mix(p.y, q.y, u), 3.5, 0, TAU); c.fill(); } });
+  NODES.forEach((p) => { const u = out(lin(t, p.t, p.t + 0.4)); if (u <= 0) return; dot(c, "rgba(255,200,87,0.85)", p.x, p.y, 40, 0.5 * u); c.fillStyle = hexA(A, u); c.beginPath(); c.arc(p.x, p.y, 6, 0, TAU); c.fill();
+    c.globalAlpha = a * u * 0.8; M.headphones(c, p.x, p.y - 26, 26, A); c.globalAlpha = a; });
+  // the comment section (no usernames)
+  const cx = 1000, cw = 640, same = out(lin(t, CUE[5], CUE[5] + 0.6));
+  const WORDS = [["Headphones.", CUE[6]], ["Midnight.", CUE[6] + 1.0], ["Someone on your mind.", CUE[6] + 1.9]];
+  for (let k = 0; k < 6; k++) { const y = 120 + k * 96 - (t - CUE[2]) * 6, ap = out(lin(t, CUE[4] + k * 0.25, CUE[4] + 0.4 + k * 0.25)); if (ap <= 0) continue;
+    c.globalAlpha = a * ap; rr(c, cx, y, cw, 80, 12); c.fillStyle = "#111113"; c.fill(); c.strokeStyle = same > 0 && k < 3 ? hexA(A, 0.5 * same) : "rgba(236,230,218,0.08)"; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = "#2a2a2e"; c.beginPath(); c.arc(cx + 40, y + 40, 20, 0, TAU); c.fill();
+    if (k < 3 && t > WORDS[k][1]) { const w = out(lin(t, WORDS[k][1], WORDS[k][1] + 0.35)); C4.text(c, WORDS[k][0], cx + 80, y + 52, 30, hexA(CREAM, w), 600); }
+    else { c.fillStyle = "rgba(236,230,218,0.16)"; rr(c, cx + 80, y + 26, 300 + ((k * 53) % 180), 11, 5); c.fill(); c.fillStyle = "rgba(236,230,218,0.09)"; rr(c, cx + 80, y + 46, 180 + ((k * 31) % 140), 11, 5); c.fill(); }
+    c.fillStyle = hexA(A, 0.7); C4.text(c, "♥", cx + cw - 70, y + 50, 22, hexA(A, 0.7), 600); C4.text(c, String(12 + ((k * 37) % 80)), cx + cw - 44, y + 50, 18, DIM, 600);
+    c.globalAlpha = a; }
+  c.restore();
+}
+function numbers(t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  const x = 140, w = PW - 280, y0 = 600, h = 400, lot = out(lin(t, CUE[12] - 0.2, CUE[12] + 0.4));
+  C2.label(c, "ONE MASHUP CHANNEL · EVERY UPLOAD", PW / 2, 60, 18, DIM, 5, 700);
+  const kb = io(lin(t, CUE[9], CUE[9] + 2.2));
+  // the lottery: extra uploads keep arriving, faster and faster
+  let extra = 0; if (t > CUE[13]) { const u = t - CUE[13]; extra = Math.floor(u * 1.5 + u * u * 0.9); }
+  const all = { v: CH1.v.slice(), max: CH1.max }; const R = C1.rng(5); for (let i = 0; i < extra; i++) all.v.push(4500 * Math.exp(1.0 * normal(R)) * (R() < 0.04 ? 30 : 1));
+  const gold = out(lin(t, CUE[11] + 0.6, CUE[11] + 1.4));
+  bars(all, TOP1, x, y0, w, h, extra ? 1 : kb, { gold });
+  // count
+  const cnt = Math.round(149 * kb) + extra; C4.text(c, String(cnt), x + 40, 180, 96, CREAM, 800, "left"); C2.label(c, "UPLOADS", x + 120, 214, 16, DIM, 5, 700);
+  // typical video
+  const md = out(lin(t, CUE[10] + 0.4, CUE[10] + 1.0)) * (1 - lot);
+  if (md > 0) { c.globalAlpha = a * md; const yy = y0 - (4500 / CH1.max) * h; c.setLineDash([8, 6]); c.strokeStyle = CREAM; c.lineWidth = 2; c.beginPath(); c.moveTo(x, yy - 3); c.lineTo(x + w, yy - 3); c.stroke(); c.setLineDash([]);
+    rr(c, x + w - 470, yy - 96, 470, 70, 10); c.fillStyle = "rgba(6,6,7,0.9)"; c.fill(); c.strokeStyle = hexA(CREAM, 0.4); c.lineWidth = 1; c.stroke();
+    C4.text(c, "TYPICAL VIDEO · ABOUT 4,500 VIEWS", x + w - 235, yy - 52, 20, CREAM, 700, "center", 2); c.globalAlpha = a; }
+  share(x + w - 620, 160, 620, 0.61, "3 VIDEOS · OF ALL ITS VIEWS", gold * (1 - lot));
+  // lottery
+  if (lot > 0) {
+    C5.line(c, "It's a lottery.", PW / 2 + 250, 210, 64, lot * (1 - io(lin(t, CUE[15] - 0.3, CUE[15]))), { hi: [2] });
+    const bp = t > CUE[14] ? (Math.floor((t - CUE[14]) * (2 + (t - CUE[14]) * 1.5)) % 2) : 0;
+    c.globalAlpha = a * lot * (1 - io(lin(t, CUE[15] - 0.3, CUE[15]))); rr(c, PW - 360, 270 + bp * 4, 220, 64, 32); c.fillStyle = bp ? "#d9a23f" : A; c.fill(); C4.text(c, "UPLOAD", PW - 250, 312 + bp * 4, 24, INK, 800, "center", 3);
+    c.globalAlpha = a;
+  }
+  // quantity over quality: a balance
+  const qq = out(lin(t, CUE[15], CUE[15] + 0.6)) * (1 - io(lin(t, CUE[16] - 0.4, CUE[16])));
+  if (qq > 0) { c.globalAlpha = a * qq; c.fillStyle = "rgba(6,6,7,0.8)"; c.fillRect(0, 0, PW, PH);
+    const tilt = 0.22 * io(lin(t, CUE[15] + 0.3, CUE[15] + 1.4)), cx = PW / 2, cy = 260, L = 380;
+    c.fillStyle = "#2a2a2e"; c.fillRect(cx - 6, cy, 12, 300); c.beginPath(); c.moveTo(cx - 80, cy + 300); c.lineTo(cx + 80, cy + 300); c.lineTo(cx, cy + 260); c.fill();
+    c.save(); c.translate(cx, cy); c.rotate(-tilt); c.strokeStyle = CREAM; c.lineWidth = 6; c.beginPath(); c.moveTo(-L, 0); c.lineTo(L, 0); c.stroke(); c.restore();
+    const lx = cx - Math.cos(tilt) * L, ly = cy + Math.sin(tilt) * L, rx = cx + Math.cos(tilt) * L, ry = cy - Math.sin(tilt) * L;
+    [[lx, ly, "QUANTITY", true], [rx, ry, "QUALITY", false]].forEach(([px, py, lab, many]) => {
+      c.strokeStyle = hexA(CREAM, 0.5); c.lineWidth = 2; c.beginPath(); c.moveTo(px, py); c.lineTo(px - 90, py + 110); c.moveTo(px, py); c.lineTo(px + 90, py + 110); c.stroke();
+      c.fillStyle = "#1a1a1d"; c.fillRect(px - 110, py + 110, 220, 12);
+      if (many) for (let q = 0; q < 24; q++) { c.fillStyle = hexA(B2, 0.9); c.fillRect(px - 100 + (q % 8) * 26, py + 88 - Math.floor(q / 8) * 22, 22, 18); }
+      else { c.fillStyle = A; rr(c, px - 40, py + 40, 80, 70, 8); c.fill(); }
+      C4.text(c, lab, px, py + 170, 32, many ? CREAM : A, 800, "center", 4); });
+    c.globalAlpha = a; }
+  c.restore();
+}
+function mine(t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha = a;
+  const x = 140, w = PW - 280, y0 = 600, h = 400;
+  C2.label(c, "MY CHANNEL · EVERY UPLOAD", PW / 2, 60, 18, A, 5, 700);
+  const kb = io(lin(t, CUE[17], CUE[17] + 2.0)), gold = out(lin(t, CUE[18] + 0.3, CUE[18] + 1.1));
+  bars(CH2, TOP2, x, y0, w, h, kb, { gold });
+  C4.text(c, String(Math.round(109 * kb)), x + 40, 180, 96, CREAM, 800, "left"); C2.label(c, "UPLOADS", x + 120, 214, 16, DIM, 5, 700);
+  share(x + w - 620, 160, 620, 0.52, "3 VIDEOS · OF ALL ITS VIEWS", gold * (1 - out(lin(t, CUE[19] - 0.2, CUE[19] + 0.3)) * 0.0));
+  // the sticky note
+  const nt = out(lin(t, CUE[19] + 0.9, CUE[19] + 1.3));
+  if (nt > 0) { c.save(); c.globalAlpha = a * nt; c.translate(PW / 2 - 60, 340); c.rotate(-0.05 + (1 - nt) * 0.2); const s = 1 + (1 - nt) * 0.3; c.scale(s, s);
+    c.shadowColor = "rgba(0,0,0,0.6)"; c.shadowBlur = 30; c.shadowOffsetY = 12; c.fillStyle = "#efe5d3"; c.fillRect(-230, -130, 460, 260); c.shadowColor = "transparent";
+    c.fillStyle = "rgba(0,0,0,0.06)"; c.fillRect(-230, -130, 460, 34);
+    c.font = "700 72px Caveat"; c.fillStyle = "#2a2621"; c.textAlign = "center"; c.fillText("be", -150, 0);
+    c.fillText("consistent", 40, 0);
+    const st = io(lin(t, CUE[21] - 0.1, CUE[21] + 0.5)); if (st > 0) { c.strokeStyle = "#2a2621"; c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.moveTo(-95, -20); c.lineTo(-95 + 285 * st, -28); c.stroke(); }
+    const mo = out(lin(t, CUE[21] + 0.5, CUE[21] + 1.1)); if (mo > 0) { c.globalAlpha = a * nt * mo; c.font = "700 96px Caveat"; c.fillStyle = "#b8860b"; c.fillText("more", 40, 100); }
+    c.textAlign = "left"; c.restore(); }
+  c.restore();
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C4.bar(t);
+  C5.bg(c, PW, PH, PW / 2, PH * 0.5, "rgba(45,91,124,0.9)", 0.2);
+  feed(t, out(lin(t, 0.2, 0.8)) * (1 - io(lin(t, CUE[2] - 0.6, CUE[2]))));
+  community(t, out(lin(t, CUE[2] - 0.1, CUE[2] + 0.5)) * (1 - io(lin(t, CUE[7] - 0.5, CUE[7]))));
+  numbers(t, out(lin(t, CUE[7], CUE[7] + 0.6)) * (1 - io(lin(t, CUE[16] - 0.4, CUE[16] + 0.1))));
+  mine(t, out(lin(t, CUE[16], CUE[16] + 0.6)));
+  const yA = out(lin(t, CUE[7], CUE[7] + 0.6));
+  C1.clock(t, { a: 1, yr: 2026, phA: yA, phText: "2026", glow: 0.2 * yA, panel: out(lin(t, 0, 0.6)) });
+}
+C5.READY.then(() => boot(DUR, renderAt));
+</script>
+</body>
+</html>
