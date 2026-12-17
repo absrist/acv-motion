@@ -123,7 +123,7 @@ mix1.inputs[6].default_value = (0.80, 0.785, 0.76, 1)    # clay
 mix1.inputs[7].default_value = (0.84, 0.78, 0.67, 1)     # fields
 L.new(t_f.outputs["Color"], mix1.inputs[0])
 mix2 = N.new("ShaderNodeMix"); mix2.data_type = "RGBA"
-mix2.inputs[7].default_value = (0.30, 0.43, 0.53, 1)     # Kaveri, muted blue
+mix2.inputs[7].default_value = (0.10, 0.26, 0.40, 1)     # Kaveri, deeper blue so it reads as water
 L.new(mix1.outputs[2], mix2.inputs[6]); L.new(t_w.outputs["Color"], mix2.inputs[0])
 L.new(mix2.outputs[2], bsdf.inputs["Base Color"])
 rmix = N.new("ShaderNodeMapRange")
@@ -231,7 +231,8 @@ m_road = mat("ACV_road", (0.70, 0.68, 0.64), 0.85)
 m_border = mat("ACV_border", (0.05, 0.05, 0.05), 0.6)
 roads = [r["pts"] for r in vec["roads"] if r["cls"] in ("secondary", "tertiary", "unclassified", "primary")]
 curve_obj("ACV_roads", roads, 5 * S, m_road, 2 * S)
-curve_obj("ACV_border", vec["border"], 9 * S, m_border, 6 * S)
+# border line off (read as a road next to the river, user 2026-12-18); state names go in the overlay
+# curve_obj("ACV_border", vec["border"], 9 * S, m_border, 6 * S)
 
 # ---------------- table + light + world ----------------
 tb = bpy.data.meshes.new("table"); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=40)
