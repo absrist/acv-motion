@@ -3,6 +3,10 @@
 Film: "Why Every Bollywood Hit Is Now a Remix" (@acvbeats). Look map: `~/ACViO/<film>/03 Storyboard/Prompts/Remix_look_map_v2.md`.
 Script: v3. Storyboard v2 sheet: `03 Storyboard/Frames/Storyboard v2/`. Storyboard source code to reuse: `03 Storyboard/Prompts/themes_mix.html`, `Remix_storyboard_frames_v1.html`.
 
+## Who builds what (PC + Mac, 2026-12-17 16:55)
+- **PC: CH02 "The remake machine" (CH02_S01-S07).** Files: `_src/ch02-*.html`, `_kit/data/ch02lib.js`, `ch02-*/` only; built with `python build.py ch02-<shot>`. The PC does not edit `_kit/kit.js`, `kit.css`, `keynotes.js`, `keys_build.py` or other chapters' files.
+- **Mac: cold open, CH01, CH05, piano-key melodies and sound.** Next free chapter for the Mac: CH03 or later. Claim a chapter here (and in `current-work.md`) before starting it.
+
 ## Done
 - `_kit/data/rxw.js`: real data of Ranjha x Waalian: 1400-bin peak + RMS waveform (335.97 s) and YouTube's real "most replayed" heatmap (100 points; peak after the intro is at 67 s = 1:07, so label it "MOST REPLAYED · 1:07" instead of the storyboard's "1:04 best drop").
 
