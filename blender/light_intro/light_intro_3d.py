@@ -6,7 +6,7 @@ triangles; then they light up as usual; wider rainbow; triangles really 3D (v6's
 Run (background Blender):
   blender -b --factory-startup --python light_intro_3d.py -- --out <dir> [--times 1.2,4.5] [--res 1920]
           [--samples 128] [--frames a:b] [--save scene.blend]
-Writes linear EXR frames (f_0000.exr or t_01.20.exr); post_3d.py adds the glow, grades and writes PNG.
+Writes linear Radiance HDR frames (f_0000.hdr or t_01.20.hdr); post_3d.py adds the glow, grades and writes PNG.
 
 World: 1 m = 100 px of the logo picture's own grid (1774 x 887, the same numbers as the 2D builds).
 The logo faces the camera (-Y); prisms run from y=0 (front) to y=DEPTH (back); the light travels in
@@ -100,9 +100,7 @@ H_RES = args.res * 9 // 16
 scn.render.resolution_x, scn.render.resolution_y, scn.render.resolution_percentage = args.res, H_RES, 100
 scn.render.film_transparent = False
 scn.view_settings.view_transform = "Standard"; scn.view_settings.look = "None"
-scn.render.image_settings.file_format = "OPEN_EXR"
-scn.render.image_settings.color_depth = "32"
-scn.render.image_settings.exr_codec = "ZIP"
+scn.render.image_settings.file_format = "HDR"          # linear, full range (OpenCV reads it)
 world = bpy.data.worlds.new("black"); scn.world = world
 world.use_nodes = True; world.node_tree.nodes["Background"].inputs[1].default_value = 0.0
 
@@ -415,10 +413,10 @@ def render(t, name):
     set_time(t); scn.render.filepath = os.path.join(args.out, name)
     bpy.ops.render.render(write_still=True)
 if args.times:
-    for t in map(float, args.times.split(",")): render(t, f"t_{t:05.2f}.exr")
+    for t in map(float, args.times.split(",")): render(t, f"t_{t:05.2f}.hdr")
 else:
     n = round(args.dur * args.fps)
     a, b = (map(int, args.frames.split(":")) if args.frames else (0, n))
     for f in range(a, min(b, n)):
-        if not os.path.exists(os.path.join(args.out, f"f_{f:04d}.exr")): render(f / args.fps, f"f_{f:04d}.exr")
+        if not os.path.exists(os.path.join(args.out, f"f_{f:04d}.hdr")): render(f / args.fps, f"f_{f:04d}.hdr")
 print("done")
