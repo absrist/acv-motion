@@ -70,18 +70,18 @@ const AGES = ["13–17", "18–24", "25–34", "35–44", "45–54", "55+"];
 function ages(t, a) {
   if (a <= 0) return;
   c.save(); c.globalAlpha = a;
-  c.fillStyle = "#8d8a83"; c.font = "600 18px Poppins"; c.textAlign = "center"; C1.spacedC(c, "LISTENING TO HINDI SONGS FROM THE 1950s & 60s", PW / 2, 120, 5);
-  c.fillStyle = "#ece6da"; c.font = "800 46px Poppins"; c.fillText("Grew fastest among", PW / 2, 186);
+  c.shadowColor = "rgba(0,0,0,0.8)"; c.shadowBlur = 18; c.fillStyle = "#b9c9d6"; c.font = "600 18px Poppins"; c.textAlign = "center"; C1.spacedC(c, "LISTENING TO HINDI SONGS FROM THE 1950s & 60s", PW / 2, 120, 5);
+  c.fillStyle = "#ece6da"; c.font = "800 46px Poppins"; c.fillText("Grew fastest among", PW / 2, 186); c.shadowBlur = 0;
   const kw = 190, kh = 300, x0 = PW / 2 - (AGES.length * kw) / 2, y0 = 240, press = out(lin(t, 9.0, 9.25));
   AGES.forEach((ag, i) => {
     const hit = i === 1, x = x0 + i * kw, dy = hit ? press * 8 : 0, app = out(lin(t, 6.4 + i * 0.08, 6.9 + i * 0.08));
     c.globalAlpha = a * app;
     rr(c, x + 4, y0 + dy, kw - 8, kh, 12);
     const g = c.createLinearGradient(0, y0, 0, y0 + kh);
-    if (hit && press > 0) { g.addColorStop(0, "#d9a23f"); g.addColorStop(0.15, "#ffd987"); g.addColorStop(1, "#f2b84a"); } else { g.addColorStop(0, "#d9d1c2"); g.addColorStop(0.12, "#efe8dc"); g.addColorStop(1, "#e2d9c9"); }
+    if (hit && press > 0) { g.addColorStop(0, "#d9a23f"); g.addColorStop(0.15, "#ffd987"); g.addColorStop(1, "#f2b84a"); } else { g.addColorStop(0, "#3d6f93"); g.addColorStop(0.14, "#2d5b7c"); g.addColorStop(1, "#183247"); }
     c.fillStyle = g; c.fill();
-    if (!hit || press <= 0) { c.fillStyle = "rgba(8,8,9,0.35)"; c.fill(); }
-    c.fillStyle = "#141416"; c.font = "800 34px Poppins"; c.fillText(ag, x + kw / 2, y0 + kh - 40 + dy);
+    c.strokeStyle = hit && press > 0 ? "rgba(255,230,170,0.9)" : "rgba(140,185,215,0.45)"; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = hit && press > 0 ? "#141416" : "#ece6da"; c.font = "800 34px Poppins"; c.fillText(ag, x + kw / 2, y0 + kh - 40 + dy);
     if (hit && press > 0) { dot(c, "rgba(255,202,87,0.7)", x + kw / 2, y0 + kh / 2, 260, 0.35 * press); }
   });
   c.globalAlpha = a * out(lin(t, 9.3, 9.8)); c.fillStyle = "#ffc857"; c.font = "700 18px Poppins"; C1.spacedC(c, "18 TO 24-YEAR-OLDS", x0 + kw * 1.5, y0 + kh + 50, 5);
