@@ -246,6 +246,7 @@ for i, tp in enumerate(TRIS_PX):
     tube(f"neon_{i}", pts, 0.011, closed=True, sides=8, arc_attr=False, mat=m2)
     CTRL[f"neon_rad_{i}"] = rad2.outputs[0]; CTRL[f"neon_k_{i}"] = k2.outputs[0]
 
+FRONT_SHEEN = float(os.environ.get('ACV_SHEEN', '1000'))
 # soft studio lights, invisible to the camera: the glass edges catch thin highlights, so the
 # prisms read as real glass even in the dark (like a product shot)
 def softbox(name, loc, aim, size, energy, color=(1, 1, 1)):
@@ -258,7 +259,9 @@ def softbox(name, loc, aim, size, energy, color=(1, 1, 1)):
 SOFT = [softbox("top", (0.5, -2.0, 7.0), (0.5, 0.2, 0.0), (14, 0.7), 380, (1.0, 0.97, 0.93)),
         softbox("rim_left", (-11.0, -1.0, 1.0), (-2.0, 0.2, 0.0), (0.5, 8), 260, (0.85, 0.92, 1.0)),
         softbox("rim_right", (12.0, -1.5, 2.0), (2.0, 0.2, 0.0), (0.5, 8), 200, (1.0, 0.9, 0.78)),
-        softbox("under", (0.0, -4.0, -6.5), (0.0, 0.2, 0.0), (14, 2), 220, (1.0, 0.95, 0.9))]
+        softbox("under", (0.0, -4.0, -6.5), (0.0, 0.2, 0.0), (14, 2), 220, (1.0, 0.95, 0.9)),
+        # a big, dim panel up and to the left behind the camera: a faint sheen on the front faces
+        softbox("front_sheen", (7.5, -34.0, 6.5), (0.0, 0.0, 0.0), (22, 9), FRONT_SHEEN, (1.0, 0.97, 0.94))]
 
 # ---------------------------------------------------------------- the light
 def beam_mat(name, color, kind):
@@ -304,11 +307,13 @@ for f in headball.data.polygons: f.use_smooth = True
 CTRL["head_k"] = kh.outputs[0]
 hl = bpy.data.lights.new("head_light", "POINT"); hl.shadow_soft_size = 0.12; hl.color = RAY
 hlo = bpy.data.objects.new("head_light", hl); scn.collection.objects.link(hlo)
+hlo.visible_camera = False; hlo.visible_transmission = False          # lamps would show as balls
 # a flash where the light enters each prism
 FLASH = []
 for i in range(3):
     fl = bpy.data.lights.new(f"flash_{i}", "POINT"); fl.shadow_soft_size = 0.08; fl.color = (1.0, 0.95, 0.88)
     fo = bpy.data.objects.new(f"flash_{i}", fl); fo.location = Vector(HIT[i]); scn.collection.objects.link(fo)
+    fo.visible_camera = False; fo.visible_transmission = False
     FLASH.append(fl)
 
 # ---------------------------------------------------------------- the rainbow
