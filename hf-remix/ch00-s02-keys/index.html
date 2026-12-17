@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH00 S02 - Remixes and mashups, taken apart and put back together</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 840px; }
+  #kbd { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .blk { position: absolute; height: 28px; border-radius: 5px; box-sizing: border-box; overflow: hidden;
+         background: #1a1a1c; border: 1px solid #2e2e31; }
+  .blk::after { content: ""; position: absolute; left: 6px; right: 6px; top: 7px; bottom: 7px; opacity: 0.55;
+         background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px);
+         -webkit-mask: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); }
+  .blk.y { background: #2a2406; border-color: #6b5a00; color: #ffd900; }
+  .blk.i { color: #8d8a83; }
+  .pc { position: absolute; height: 48px; border-radius: 6px; box-sizing: border-box; overflow: hidden; }
+  .pc::after { content: ""; position: absolute; left: 5px; right: 5px; top: 10px; bottom: 10px; opacity: 0.6;
+         background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px); }
+  .pc.a { background: #e9e2d4; color: #2a2621; }
+  .pc.b { background: #ffd900; color: #0b0b0c; }
+  #glow { position: absolute; left: 560px; top: 372px; width: 800px; height: 48px; border-radius: 8px; box-shadow: 0 0 60px 10px rgba(255,217,0,0.45); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1920" data-height="1080">
+  <div id="cam" class="clip" data-start="0" data-duration="16" data-track-index="1">
+    <svg id="kbd" viewBox="0 0 1920 1080"></svg>
+    <div id="wall"></div>
+    <div id="glow"></div>
+    <div id="hero"></div>
+  </div>
+  <div id="bar" class="clip" data-start="0" data-duration="16" data-track-index="2"><span><span class="dot">●</span>SESSION · REMIXES AND MASHUPS</span><span>CH 00 / 08</span></div>
+  <div id="vig" class="clip" data-start="0" data-duration="16" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="16" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+const { lin, io, out, mix, $, grain, boot, clamp } = K;
+const DUR = 16, FPS = 24;
+// VO beats (script v5): 0.3 "I'm ACV." 1.3-4.6 "For years ... remixes and mashups." 4.6-7.6 "taken apart / and put back together." 8.8-14.6 "a front-row seat / to what's been happening to Bollywood music."
+const NK = 33, KX = 96, KW = 1728, KY = 800, KH = 200;
+$("kbd").innerHTML = K.piano({ id: "sk", x: KX, y: KY, w: KW, h: KH, n: NK });
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const R = rng(11);
+
+// ---- the wall: every key pressed throws up a clip (years of remixes), 7 rows x 6 slots
+const ROWS = 7, COLS = 6, SW = KW / COLS, NB = ROWS * COLS;
+const slots = [...Array(NB).keys()].sort(() => R() - 0.5);
+const B = [];
+let lastKey = -1;
+for (let i = 0; i < NB; i++) {
+  const tp = 1.3 + 3.2 * Math.pow(i / NB, 0.85);
+  let k; do { k = Math.floor(R() * NK); } while (k === lastKey); lastKey = k;
+  const s = slots[i], row = Math.floor(s / COLS), col = s % COLS, w = 120 + R() * 140;
+  B.push({ tp, k, w, tx: KX + col * SW + R() * (SW - w - 12), ty: 200 + row * 64, cls: i % 7 === 3 ? "y" : "i", fk: Math.floor(R() * NK), ft: 10.2 + R() * 3.4 });
+}
+$("wall").innerHTML = B.map((b, i) => `<div class="blk ${b.cls}" id="b${i}" style="width:${b.w}px"></div>`).join("");
+
+// ---- the hero mashup: two songs cut into 8 pieces each, rebuilt as one
+const HX = 560, HW = 800, NP = 8, PW = HW / NP;
+let hh = "";
+for (let j = 0; j < NP; j++) hh += `<div class="pc a" id="pa${j}" style="width:${PW - 4}px"></div><div class="pc b" id="pb${j}" style="width:${PW - 4}px"></div>`;
+$("hero").innerHTML = hh;
+const RHY = [5.0, 5.38, 5.76, 6.14, 6.52, 6.9, 7.28, 7.66].map((t, j) => ({ tp: t, k: [14, 18, 16, 21, 14, 18, 19, 16][j] }));
+
+function renderAt(t) {
+  grain(Math.round(t * FPS));
+  $("bar").style.opacity = lin(t, 0.0, 0.6);
+  // keyboard
+  $("skcase").setAttribute("opacity", out(lin(t, 0.0, 0.5)));
+  const presses = [{ tp: 0.3, k: 16, d: 0.9 }, ...B.map((b) => ({ tp: b.tp, k: b.k, d: 0.14 })), ...RHY.map((r) => ({ ...r, d: 0.2 }))];
+  const landed = B.map((b) => ({ tp: b.ft + 0.5, k: b.fk }));
+  K.pianoSet("sk", (i) => {
+    let press = false, lit = 0;
+    for (const p of presses) if (p.k === i && t >= p.tp) { if (t < p.tp + p.d) press = true; lit = Math.max(lit, 0.4 * Math.exp(-(t - p.tp) * 4)); }
+    // clips falling back into the keys leave faint marks (my work, on the same keys as everyone's)
+    for (const p of landed) if (p.k === i && t >= p.tp) lit = Math.max(lit, 0.5 * Math.exp(-(t - p.tp) * 3) + 0.1);
+    return { a: out(lin(t, 0.05 + i * 0.008, 0.45 + i * 0.008)), press, lit };
+  });
+  K.pianoGlow("sk", K.pianoX("sk", 16), out(lin(t, 0.3, 0.6)) * (1 - lin(t, 1.2, 2.0)) * 0.32);
+  // wall
+  const dimW = mix(1, 0.22, io(lin(t, 4.7, 5.3))) * mix(1, 1 / 0.22, io(lin(t, 8.6, 9.4))) ;
+  B.forEach((b, i) => {
+    const e = $("b" + i);
+    const u = out(lin(t, b.tp, b.tp + 0.6));                    // fly up from the key
+    const sx = K.pianoX("sk", b.k) - b.w / 2, sy = KY - 30;
+    let x = mix(sx, b.tx, u), y = mix(sy, b.ty, u) - Math.sin(Math.PI * u) * 40, sc = mix(0.3, 1, u);
+    const f = io(lin(t, b.ft, b.ft + 0.6));                       // fall back into a key
+    const fx = K.pianoX("sk", b.fk) - b.w / 2, fy = KY - 14;
+    x = mix(x, fx, f); y = mix(y, fy, f); sc *= 1 - 0.85 * f;
+    e.style.transform = `translate(${x}px, ${y}px) scale(${sc})`;
+    e.style.opacity = (t < b.tp ? 0 : Math.min(1, (t - b.tp) / 0.1)) * Math.min(1, dimW) * (1 - lin(f, 0.75, 1));
+  });
+  // hero: two songs appear, are cut apart, then rebuilt as one
+  const ha = out(lin(t, 4.6, 5.1));
+  const cut = io(lin(t, 5.3, 6.1));       // taken apart
+  const join = io(lin(t, 6.5, 7.7));      // put back together
+  const away = io(lin(t, 8.8, 9.8));      // the mashup joins the wall
+  for (let j = 0; j < NP; j++) {
+    const keepA = j % 2 === 0, base = HX + j * PW + 2;
+    const spread = (j - (NP - 1) / 2) * 22 * cut * (1 - join);
+    const jitA = Math.sin(j * 2.1) * 14 * cut * (1 - join), jitB = Math.cos(j * 1.7) * 14 * cut * (1 - join);
+    const ya = mix(330, keepA ? 372 : 330, join), yb = mix(420, keepA ? 420 : 372, join);
+    const pa = $("pa" + j), pb = $("pb" + j);
+    const xs = (x) => mix(x, 960 + (x - 960) * 0.25, away), ys = (y) => mix(y, 500, away);
+    pa.style.transform = `translate(${xs(base + spread)}px, ${ys(ya + jitA)}px) scale(${1 - 0.7 * away})`;
+    pb.style.transform = `translate(${xs(base + spread)}px, ${ys(yb + jitB)}px) scale(${1 - 0.7 * away})`;
+    pa.style.opacity = ha * (keepA ? 1 : 1 - lin(join, 0.3, 0.9)) * (1 - lin(away, 0.6, 1));
+    pb.style.opacity = ha * (keepA ? 1 - lin(join, 0.3, 0.9) : 1) * (1 - lin(away, 0.6, 1));
+  }
+  $("glow").style.opacity = out(lin(t, 7.6, 8.0)) * (1 - lin(t, 8.6, 9.2)) * (0.85 + 0.15 * Math.sin(t * 9));
+  // camera: a slow move toward the keys on "front-row seat"
+  const push = 1 + 0.06 * io(lin(t, 9.0, 16));
+  $("cam").style.transform = `scale(${push})`;
+}
+boot(DUR, renderAt);
+</script>
+</body>
+</html>
