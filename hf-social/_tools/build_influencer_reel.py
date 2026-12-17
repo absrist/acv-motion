@@ -14,7 +14,7 @@ import html, pathlib, subprocess, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_nokia_reel as nk
 import build_doomsday_reel as dm
-import captions_apple
+import captions_apple2
 import cta_glass
 
 REEL = pathlib.Path(r"S:\ACViO\Reels\Influencer - Written In The Stars")
@@ -64,9 +64,9 @@ POP_CSS = """
 HERO_CSS = dm.DEEP_CSS + """
     .pop { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-weight: 700; line-height: 1.02;
       letter-spacing: -0.02em; color: #ffffff; text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.35); transform-origin: 50% 60%; }
-    .gl { background: linear-gradient(180deg, rgba(255,255,255,.17), rgba(255,255,255,.06)); backdrop-filter: blur(28px) saturate(170%);
-      -webkit-backdrop-filter: blur(28px) saturate(170%); border: 1px solid rgba(255,255,255,.30);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.40), 0 24px 70px rgba(0,0,0,.38); }
+    .gl { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04)), rgba(18,20,24,.30); backdrop-filter: blur(22px) saturate(120%);
+      -webkit-backdrop-filter: blur(22px) saturate(120%); border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 18px 50px rgba(0,0,0,.32); }   /* frosted, matte (user 2026-12-17: less glossy) */
     .pillw { position: absolute; left: 0; width: 1080px; display: flex; justify-content: center; }
     .pill { padding: 0 40px; height: 92px; line-height: 92px; border-radius: 46px; font-family: "Poppins", sans-serif; font-weight: 600; font-size: 44px; color: #fff; }
     .kick { color: rgba(255,255,255,0.78); text-shadow: 0 0 14px rgba(0,0,0,0.7); }"""
@@ -177,7 +177,7 @@ def build(cta=None):
     nk.KINDS.update(hero=hero, lockup=lockup, chips=chips, flu=flu, endcard=endcard)
     nk.EXTRA_ASSETS.clear()
     nk.EXTRA_ASSETS += [(POP / "Poppins-Bold.ttf", "assets/fonts/Poppins-Bold.ttf"), (POP / "Poppins-SemiBold.ttf", "assets/fonts/Poppins-SemiBold.ttf")]
-    nk.glass_captions = lambda: captions_apple.html_for(nk.CFG, nk.b, top=1160)
+    nk.glass_captions = lambda: captions_apple2.html_for(nk.CFG, nk.b, top=1160)
     first = nk.PROJ / "assets" / "media" / "sky_first.jpg"
     first.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([nk.b.FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(FOOT["sky"]), "-frames:v", "1", "-q:v", "2", str(first)], check=True)
