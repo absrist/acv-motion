@@ -15,31 +15,35 @@ WHITE = [0, 2, 4, 5, 7, 9, 11]
 def year_midi(y):
     i = y - 1994; return 48 + 12 * (i // 7) + WHITE[i % 7]
 
-# phrase = song file, window in the source, optional first-note cap
+HOOKS = FILM.parent / "hooks"   # one note per syllable, averaged over repeats (scripts/melody_syllables.py)
+# phrase = hook file + the part of it to play (source times)
 PHRASES = {
-    "chura_liya":      dict(src="chura_liya", a=40.66, b=45.4),
-    "chura_loop":      dict(src="chura_liya", a=40.66, b=42.2),
-    "kaanta_laga":     dict(src="kaanta_laga", a=47.10, b=51.0),
-    "mehbooba":        dict(src="mehbooba", a=48.80, b=51.4),
-    "say_you_love_me": dict(src="say_you_love_me", a=4.10, b=8.0),
-    "thoda_resham":    dict(src="thoda_resham", a=4.10, b=10.2, cap_first=1.0),
-    "yeh_mera_dil":    dict(src="yeh_mera_dil", a=24.70, b=29.5),
+    "chura_liya":      dict(src="chura_liya", a=40.6, b=45.9),
+    "chura_loop":      dict(src="chura_liya", a=40.6, b=42.7),
+    "kaanta_laga":     dict(src="kaanta_laga", a=53.4, b=57.6),
+    "mehbooba":        dict(src="mehbooba", a=41.1, b=44.9),
+    "say_you_love_me": dict(src="say_you_love_me", a=4.1, b=6.9),
+    "thoda_resham":    dict(src="thoda_resham", a=67.3, b=72.4),
+    "yeh_mera_dil":    dict(src="yeh_mera_dil", a=31.0, b=36.9),
 }
 def phrase(name, vel=0.62):
-    p = PHRASES[name]; ns = json.load(open(FILM / f"{p['src']}.json"))["notes"]
-    ns = [n[:] for n in ns if p["a"] <= n[0] < p["b"] and n[1] >= 0.1 and 50 <= n[2] <= 84]
+    p = PHRASES[name]; ns = json.load(open(HOOKS / f"{p['src']}.json"))
+    ns = [n[:] for n in ns if p["a"] <= n[0] < p["b"]]
     if not ns: return []
-    if p.get("cap_first") and ns[0][1] > p["cap_first"]:
-        cut = ns[0][1] - p["cap_first"]; ns[0][1] = p["cap_first"]
-        for n in ns[1:]: n[0] -= cut
-    t0 = ns[0][0]; out = []
+    t0 = ns[0][0]
+    # legato like the voice: a note rings until the next one starts (small gaps closed), never past 1.6 s
+    out = []
     for k, n in enumerate(ns):
         nxt = ns[k + 1][0] if k + 1 < len(ns) else n[0] + n[1]
-        d = min(1.2, max(n[1], nxt - n[0] - 0.02) if nxt - (n[0] + n[1]) < 0.15 else n[1])
-        out.append([round(n[0] - t0, 3), round(d, 3), int(n[2]), vel])
+        gap = nxt - (n[0] + n[1])
+        d = min(1.6, (nxt - n[0] - 0.02) if gap < 0.2 else n[1])
+        out.append([round(n[0] - t0, 3), round(max(0.1, d), 3), int(n[2]), vel])
     return out
 def at(t0, notes, vel=None): return [[round(t0 + n[0], 3), n[1], n[2], vel if vel is not None else n[3]] for n in notes]
-def key(t, year, dur=0.9, vel=0.5): return [[t, dur, year_midi(year), vel]]
+def key(t, year, dur=0.5, vel=0.5): return [[t, dur, year_midi(year), vel]]
+
+def back(t, year): return [[t, 0.7, year_midi(year), 0.33, "R"]]   # held year key landing again after a phrase (soft)
+def phrase_end(t0, name): ph = phrase(name); return round(t0 + ph[-1][0] + ph[-1][1] + 0.3, 3)
 
 def loop(name, t0, t1, fade=True):
     ph = phrase(name); L = ph[-1][0] + ph[-1][1] + 0.12; out = []; k = 0
@@ -51,16 +55,16 @@ def loop(name, t0, t1, fade=True):
 SHOTS = {
     "ch01-s00-card": [],
     "ch01-s01-birmingham": [],
-    "ch01-s02-flashback": key(0.9, 1994) + at(10.7, phrase("chura_liya")),
-    "ch01-s03-shop": key(6.0, 2002) + at(17.3, phrase("kaanta_laga")),
-    "ch01-s04-borrowed": at(7.6, phrase("mehbooba")) + at(10.6, phrase("say_you_love_me", 0.55)),
-    "ch01-s05-back": at(2.9, phrase("thoda_resham")) + key(2.4, 2002) + key(15.4, 2005) + at(16.0, phrase("yeh_mera_dil")),
+    "ch01-s02-flashback": key(0.9, 1994) + at(10.7, phrase("chura_liya")) + back(phrase_end(10.7, "chura_liya"), 1994),
+    "ch01-s03-shop": key(6.0, 2002) + at(17.3, phrase("kaanta_laga")) + back(phrase_end(17.3, "kaanta_laga"), 2002),
+    "ch01-s04-borrowed": at(7.6, phrase("mehbooba")) + at(11.7, phrase("say_you_love_me", 0.55)),
+    "ch01-s05-back": at(3.1, phrase("thoda_resham")) + back(phrase_end(3.1, "thoda_resham"), 2002) + key(2.4, 2002) + key(15.4, 2005) + at(15.95, phrase("yeh_mera_dil")),
     "ch01-s06-circles": loop("chura_loop", 11.2, 16.6),
 }
 DUR = {"ch01-s00-card": 6, "ch01-s01-birmingham": 15, "ch01-s02-flashback": 24, "ch01-s03-shop": 36, "ch01-s04-borrowed": 15, "ch01-s05-back": 22, "ch01-s06-circles": 17}
 
 only = sys.argv[1:]
-js = {s: [[n[0], n[1], n[2]] for n in v] for s, v in SHOTS.items()}
+js = {s: [[n[0], n[1], n[2]] + ([1] if len(n) > 4 else []) for n in v] for s, v in SHOTS.items()}
 (HERE / "_kit/data/keynotes.js").write_text("window.KEYNOTES=" + json.dumps(js, separators=(",", ":")) + ";\n")
 py = ["uv", "run", "--quiet", "--python", "3.11", "--with", "numpy<2", "--with", "soundfile", "--with", "scipy", "python", "-I", str(Path.home() / "Documents/ACV-CLAUDE-Tools/scripts/piano_render.py")]
 for s, v in SHOTS.items():

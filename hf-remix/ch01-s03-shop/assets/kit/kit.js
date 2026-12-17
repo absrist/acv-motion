@@ -81,16 +81,32 @@ window.K = (function () {
   function pianoPlay(id, t, notes, base = 48) {
     const P = PI[id]; if (!P || !notes) return;
     for (let i = 0; i < P.n - 1; i++) { const o = $(id + "bo" + i); if (o) o.setAttribute("opacity", 0); }
-    for (const [t0, d, m] of notes) {
-      if (t < t0 || t > t0 + d + 0.12) continue;
-      const amt = t < t0 + d ? 1 : 1 - (t - t0 - d) / 0.12, k = m - base, oc = Math.floor(k / 12), sm = ((k % 12) + 12) % 12;
+    for (let q = 0; q < notes.length; q++) {
+      const [t0, d0, m] = notes[q];
+      // the key must come up before the same key is struck again, and every press shows for at least 3 frames
+      let nx = Infinity; for (let r = 0; r < notes.length; r++) if (r !== q && notes[r][2] === m && notes[r][0] > t0 && notes[r][0] < nx) nx = notes[r][0];
+      const d = Math.max(0.125, Math.min(d0, nx - t0 - 0.11));
+      if (t < t0 || t > t0 + d + 0.06) continue;
+      const amt = t < t0 + d ? 1 : 1 - (t - t0 - d) / 0.06, k = m - base, oc = Math.floor(k / 12), sm = ((k % 12) + 12) % 12;
       if (WS.includes(sm)) { const i = oc * 7 + WS.indexOf(sm); if (i < 0 || i >= P.n) continue;
         $(id + "ko" + i).setAttribute("opacity", (0.92 * amt).toFixed(3)); $(id + "k" + i).setAttribute("transform", `translate(0 ${(P.dy * amt).toFixed(2)})`); }
       else { const i = oc * 7 + BS[sm], b = $(id + "b" + i); if (!b) continue;
         $(id + "bo" + i).setAttribute("opacity", (0.95 * amt).toFixed(3)); b.setAttribute("transform", `translate(0 ${(P.dy * amt).toFixed(2)})`); }
     }
   }
+  // true while a melody phrase (2+ notes, gaps under 0.8 s) is playing: held keys step aside so only sounding keys are yellow
+  function pianoBusy(t, notes) {
+    if (!notes || !notes.length) return false;
+    const ns = notes.filter((n) => !n[3]).sort((x, y) => x[0] - y[0]); if (!ns.length) return false; let s0 = ns[0][0], e0 = ns[0][0] + ns[0][1], c = 1;
+    for (let q = 1; q <= ns.length; q++) {
+      const n = ns[q];
+      if (n && n[0] - e0 < 0.8) { e0 = Math.max(e0, n[0] + n[1]); c++; continue; }
+      if (c > 1 && t >= s0 - 0.05 && t <= e0 + 0.3) return true;
+      if (n) { s0 = n[0]; e0 = n[0] + n[1]; c = 1; }
+    }
+    return false;
+  }
   function pianoGlow(id, cx, o) { const g = $(id + "glow"); g.setAttribute("cx", cx); g.setAttribute("opacity", o.toFixed(3)); }
   const pianoX = (id, i) => PI[id].x + (i + 0.5) * PI[id].kw; // centre of key i
-  return { piano, pianoSet, pianoPlay, pianoGlow, pianoX, PI, clamp, lin, io, out, outExpo, mix, $, fmt, bucket, bars, grain, boot };
+  return { piano, pianoSet, pianoPlay, pianoBusy, pianoGlow, pianoX, PI, clamp, lin, io, out, outExpo, mix, $, fmt, bucket, bars, grain, boot };
 })();
