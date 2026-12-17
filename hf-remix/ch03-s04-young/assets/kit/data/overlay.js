@@ -18,7 +18,7 @@ window.OV = (() => {
   function on() {
     document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
     const st = document.getElementById("stage");
-    st.insertAdjacentHTML("afterbegin", `<div id="ovtop"></div><div id="ovscrim"></div>`);
+    st.insertAdjacentHTML("afterbegin", `<div id="ovscrim"></div>`);
     const bg = new URLSearchParams(location.search).get("bg") || window.OV_PREVIEW_BG;
     if (bg) st.insertAdjacentHTML("afterbegin", `<div id="ovbg" style="background-image:url('${bg}')"></div>`);
   }

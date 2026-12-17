@@ -13,7 +13,6 @@
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="23" data-width="1920" data-height="1080">
-  <div id="bar" class="clip" data-start="0" data-duration="23" data-track-index="1"><span><span class="dot">●</span>SESSION · WHY WE PRESS REPEAT</span><span>CH 03 / 08</span></div>
   <div id="stage" class="clip" data-start="0" data-duration="23" data-track-index="2"></div>
   <audio id="keys" class="clip" src="assets/audio/ch03-s04-young_keys.wav" data-start="0" data-duration="23" data-track-index="8" data-volume="1"></audio>
   <div id="vig" class="clip" data-start="0" data-duration="23" data-track-index="3" data-layout-ignore></div>
@@ -72,17 +71,34 @@ function ages(t, a) {
   c.save(); c.globalAlpha = a;
   c.shadowColor = "rgba(0,0,0,0.8)"; c.shadowBlur = 18; c.fillStyle = "#b9c9d6"; c.font = "600 18px Poppins"; c.textAlign = "center"; C1.spacedC(c, "LISTENING TO HINDI SONGS FROM THE 1950s & 60s", PW / 2, 120, 5);
   c.fillStyle = "#ece6da"; c.font = "800 46px Poppins"; c.fillText("Grew fastest among", PW / 2, 186); c.shadowBlur = 0;
-  const kw = 190, kh = 300, x0 = PW / 2 - (AGES.length * kw) / 2, y0 = 240, press = out(lin(t, 9.0, 9.25));
+  // a mixing desk: one fader per age group; 18-24 is pushed all the way up on "18 to 24"
+  const kw = 190, kh = 300, x0 = PW / 2 - (AGES.length * kw) / 2, y0 = 240, press = io(lin(t, 9.0, 9.9));
+  const REST = [0.34, 0.38, 0.30, 0.26, 0.22, 0.18];
   AGES.forEach((ag, i) => {
-    const hit = i === 1, x = x0 + i * kw, dy = hit ? press * 8 : 0, app = out(lin(t, 6.4 + i * 0.08, 6.9 + i * 0.08));
+    const hit = i === 1, x = x0 + i * kw, cx = x + kw / 2, app = out(lin(t, 6.4 + i * 0.08, 6.9 + i * 0.08));
     c.globalAlpha = a * app;
-    rr(c, x + 4, y0 + dy, kw - 8, kh, 12);
-    const g = c.createLinearGradient(0, y0, 0, y0 + kh);
-    if (hit && press > 0) { g.addColorStop(0, "#d9a23f"); g.addColorStop(0.15, "#ffd987"); g.addColorStop(1, "#f2b84a"); } else { g.addColorStop(0, "#3d6f93"); g.addColorStop(0.14, "#2d5b7c"); g.addColorStop(1, "#183247"); }
-    c.fillStyle = g; c.fill();
-    c.strokeStyle = hit && press > 0 ? "rgba(255,230,170,0.9)" : "rgba(140,185,215,0.45)"; c.lineWidth = 1.5; c.stroke();
-    c.fillStyle = hit && press > 0 ? "#141416" : "#ece6da"; c.font = "800 34px Poppins"; c.fillText(ag, x + kw / 2, y0 + kh - 40 + dy);
-    if (hit && press > 0) { dot(c, "rgba(255,202,87,0.7)", x + kw / 2, y0 + kh / 2, 260, 0.35 * press); }
+    // channel strip: dark glass
+    OV.glass(c, x + 10, y0, kw - 20, kh, 14, { edge: hit && press > 0.5 ? "rgba(255,200,87,0.75)" : undefined });
+    // slot and scale ticks
+    const sTop = y0 + 30, sBot = y0 + kh - 92, sH = sBot - sTop;
+    c.fillStyle = "rgba(0,0,0,0.65)"; rr(c, cx - 4, sTop, 8, sH, 4); c.fill();
+    c.strokeStyle = "rgba(140,185,215,0.35)"; c.lineWidth = 1;
+    for (let k = 0; k <= 10; k++) { const ty = sTop + sH * k / 10, tw = k % 5 === 0 ? 22 : 12; c.beginPath(); c.moveTo(cx - 16 - tw, ty); c.lineTo(cx - 16, ty); c.moveTo(cx + 16, ty); c.lineTo(cx + 16 + tw, ty); c.stroke(); }
+    // level: the others drift a little, 18-24 rides to the top
+    const drift = 0.02 * Math.sin(t * 1.3 + i * 1.7), lvl = hit ? mix(REST[i], 0.97, press) : REST[i] + drift * app;
+    // lit level in the slot
+    const ly = sBot - sH * lvl, lg = c.createLinearGradient(0, sBot, 0, ly);
+    if (hit && press > 0) { lg.addColorStop(0, "rgba(255,200,87,0.25)"); lg.addColorStop(1, "rgba(255,200,87,0.95)"); } else { lg.addColorStop(0, "rgba(95,143,179,0.2)"); lg.addColorStop(1, "rgba(95,143,179,0.8)"); }
+    c.fillStyle = lg; rr(c, cx - 3, ly, 6, sBot - ly, 3); c.fill();
+    // fader cap
+    const capW = 76, capH = 34, capY = ly - capH / 2, cg = c.createLinearGradient(0, capY, 0, capY + capH);
+    if (hit && press > 0) { cg.addColorStop(0, "#ffe2a0"); cg.addColorStop(0.5, "#ffc857"); cg.addColorStop(1, "#d99a2f"); } else { cg.addColorStop(0, "#4a7da3"); cg.addColorStop(0.5, "#2d5b7c"); cg.addColorStop(1, "#1a3850"); }
+    c.shadowColor = "rgba(0,0,0,0.6)"; c.shadowBlur = 12; c.shadowOffsetY = 4;
+    c.fillStyle = cg; rr(c, cx - capW / 2, capY, capW, capH, 6); c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
+    c.strokeStyle = hit && press > 0 ? "#141416" : "rgba(236,230,218,0.85)"; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - capW / 2 + 10, ly); c.lineTo(cx + capW / 2 - 10, ly); c.stroke();
+    if (hit && press > 0) dot(c, "rgba(255,202,87,0.7)", cx, ly, 220, 0.35 * press);
+    // label
+    c.textAlign = "center"; c.fillStyle = hit && press > 0 ? "#ffc857" : "#ece6da"; c.font = "800 32px Poppins"; c.fillText(ag, cx, y0 + kh - 34);
   });
   c.globalAlpha = a * out(lin(t, 9.3, 9.8)); c.fillStyle = "#ffc857"; c.font = "700 18px Poppins"; C1.spacedC(c, "18 TO 24-YEAR-OLDS", x0 + kw * 1.5, y0 + kh + 50, 5);
   c.textAlign = "left"; c.restore();
