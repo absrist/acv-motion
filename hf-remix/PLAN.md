@@ -27,3 +27,5 @@ Script: v3. Storyboard v2 sheet: `03 Storyboard/Frames/Storyboard v2/`. Storyboa
 - S03 waveforms inside the clips are stand-ins (drawn), replace with the real songs' waveforms once the clips are picked. S04 "11 / 11" still to CHECK (extended 11 tracks or standard 6).
 - S02 (channel grid) not built: needs a capture of the @acvbeats videos page.
 - HyperFrames check: remaining notes are by design (labels under 28 px / 3.5:1 contrast, old songs hidden under the new skins until they open).
+- **Song clips: 3-5 s at most (user, 2026-12-17, copyright safety).** Plan every scene where a song plays around a short clip of that length (the S01 drop is 2.6 s + fade).
+- Review video with the script lines on screen: `~/ACViO/<film>/10 Exports/Review Drafts/Remix_coldopen_review_v1.mp4` (project `review-coldopen`, 99 s: S01, S02 card, S03, S04, light intro v3r3 + chimes, S05). Shot renders (review quality) in each project's `renders/`.
