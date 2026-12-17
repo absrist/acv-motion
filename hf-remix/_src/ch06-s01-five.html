@@ -54,7 +54,7 @@ function renderAt(t) {
   const bg = c.createLinearGradient(0, 0, 0, PH); bg.addColorStop(0, "#0e0e10"); bg.addColorStop(1, "#070708"); c.fillStyle = bg; c.fillRect(0, 0, PW, PH);
   // timeline grid
   c.strokeStyle = "rgba(236,230,218,0.05)"; c.lineWidth = 1; for (let x = 0; x < PW; x += 72) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, PH); c.stroke(); }
-  const X = 420, W = 1220;
+  const X = 360, W = 1080;
   // 1. the one clip (0 - 9): "another one, very Indian" -> SRIVALLI
   const split = io(lin(t, 8.6, 10.6));
   const cy = PH / 2, ca = out(lin(t, 0.4, 1.2));

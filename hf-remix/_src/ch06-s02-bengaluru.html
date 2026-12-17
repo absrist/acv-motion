@@ -107,6 +107,7 @@ function axes(t, a) { // a remake across time vs across languages
 function renderAt(t) {
   grain(Math.round(t * 24));
   $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = "#0b0b0c"; c.fillRect(0, 0, PW, PH);
   const p1 = out(lin(t, 0, 0.8)) * (1 - io(lin(t, 7.6, 8.2)));
   const f = $("foot");
   if (VARIANT === "A") { dusk(t, p1); radio(PW - 430, PH - 210, 0.85, t, p1 * out(lin(t, 1.6, 2.2))); }

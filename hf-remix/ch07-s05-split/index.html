@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH07 S05 - Hours vs ten seconds</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="31" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="31" data-track-index="1"><span><span class="dot">●</span>SESSION · THE COST</span><span>CH 07 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="31" data-track-index="2"></div>
+  <!--CAPTURE-->
+  <div id="vig" class="clip" data-start="0" data-duration="31" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="31" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH07_S05; retime to the recording)
+   0.0 [silence: the AI loop is cut dead one beat before]  0.8 Remember what a mashup takes?
+   3.0 The key. The tempo. The moment two choruses meet.  7.2 For a remixer, that's hours with one song.
+   10.0 A machine does it in ten seconds, for anyone, as many times as they like.  14.4 [Long beat]
+   16.2 That doesn't make remixing wrong.  18.2 It makes the idea matter more than ever.
+   20.6 The machine can match the key and the tempo.  23.4 It can't decide why two songs belong together.  26.4 [Long beat] hold 2-3 s.
+   Picture: split screen. LEFT: the remixer's session with a long clock (hours). RIGHT: a prompt box that finishes in ten seconds.
+   VARIANT "A": the left half is a code-made session (two song blocks finding each other) as a stand-in.
+   VARIANT "B": the left half is a dashed slot for the user's own FL Studio capture (the same capture as CH05_S06), to drop in as assets/media/fl_capture.mp4.
+   Both end on the same thing: KEY ✓ TEMPO ✓ on both sides; WHY THESE TWO? lights only on the left. */
+const VARIANT = "A";
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, label } = C2;
+C1.shot = VARIANT === "A" ? "ch07-s05-split" : "ch07-s05-split-capture";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>A REMIXER</b></div>
+  <div class="c1tag" id="tg2" style="left:892px;top:26px"><b>A MACHINE</b></div>` });
+const c = $("cv").getContext("2d");
+const HW = PW / 2;
+function hms(s) { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = Math.floor(s) % 60; return `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; }
+function sessionA(t) { // code-made stand-in: two song blocks on a grid, nudged until their choruses line up
+  const x0 = 40, y0 = 110, w = HW - 80, h = 420;
+  rr(c, x0, y0, w, h, 12); c.fillStyle = "#101012"; c.fill();
+  c.strokeStyle = "rgba(236,230,218,0.05)"; c.lineWidth = 1; for (let x = x0; x < x0 + w; x += 32) { c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y0 + h); c.stroke(); }
+  // song A fixed, song B slides back and forth before it locks (3.0 - 9.6)
+  const jitter = t < 9.6 ? Math.sin(t * 2.3) * 60 * (1 - cl((t - 3) / 6.6)) : 0;
+  const lock = t > 9.6;
+  const blocks = [[0, 140, "#ff5c8a", 0], [1, 260, "#6fb7ff", jitter]];
+  blocks.forEach(([k, y, col, dx]) => { for (let i = 0; i < 7; i++) { const bx = x0 + 40 + i * 104 + dx, ch = i === 3; rr(c, bx, y0 + y - 40, 96, 80, 8); c.fillStyle = ch ? col : col + "55"; c.fill(); } });
+  // the meeting point: chorus over chorus
+  const mx = x0 + 40 + 3 * 104 + 48;
+  if (lock) { c.strokeStyle = "#ffd900"; c.lineWidth = 3; c.beginPath(); c.moveTo(mx, y0 + 70); c.lineTo(mx, y0 + 330); c.stroke(); dot(c, "rgba(255,217,0,0.6)", mx, y0 + 200, 140, 0.25); }
+  // the long clock: hours go by
+  const sec = t < 13.6 ? 120 + (t / 13.6) * 4.6 * 3600 : 4.6 * 3600 + 120;
+  c.font = "800 64px Poppins"; c.fillStyle = "#ece6da"; c.textAlign = "center"; c.fillText(hms(sec), HW / 2, y0 + h + 92); c.textAlign = "left";
+  label(c, "HOURS WITH ONE SONG", HW / 2, y0 + h + 128, 14, "#8d8a83", 6, 700);
+}
+function sessionB(t) { // slot for the user's FL Studio capture
+  const x0 = 40, y0 = 110, w = HW - 80, h = 420;
+  rr(c, x0, y0, w, h, 12); c.fillStyle = "#0d0d0f"; c.fill(); c.setLineDash([10, 8]); c.strokeStyle = "rgba(255,217,0,0.5)"; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
+  label(c, "YOUR FL STUDIO CAPTURE", HW / 2, y0 + h / 2 - 6, 20, "#ffd900", 6, 800); label(c, "SAME AS CH05_S06 · DROP IN HERE", HW / 2, y0 + h / 2 + 30, 13, "#8d8a83", 5, 600);
+  const sec = t < 13.6 ? 120 + (t / 13.6) * 4.6 * 3600 : 4.6 * 3600 + 120;
+  c.font = "800 64px Poppins"; c.fillStyle = "#ece6da"; c.textAlign = "center"; c.fillText(hms(sec), HW / 2, y0 + h + 92); c.textAlign = "left";
+  label(c, "HOURS WITH ONE SONG", HW / 2, y0 + h + 128, 14, "#8d8a83", 6, 700);
+}
+const PROMPT = "mashup of these two songs, same key, drop on the chorus";
+function machine(t) {
+  const x0 = HW + 40, w = HW - 80;
+  rr(c, x0, 150, w, 76, 38); c.fillStyle = "#151517"; c.fill(); c.strokeStyle = "rgba(236,230,218,0.18)"; c.lineWidth = 1.5; c.stroke();
+  const n = Math.floor(cl((t - 10.0) / 1.6) * PROMPT.length); c.font = "500 20px Poppins"; c.fillStyle = "#ece6da"; c.fillText(PROMPT.slice(0, n), x0 + 30, 196);
+  // progress ring: ten seconds
+  const p = cl((t - 11.6) / 2.4), cx = x0 + w / 2, cy = 360;
+  c.strokeStyle = "#2a2a2e"; c.lineWidth = 10; c.beginPath(); c.arc(cx, cy, 80, 0, TAU); c.stroke();
+  if (p > 0) { c.strokeStyle = "#ffd900"; c.beginPath(); c.arc(cx, cy, 80, -Math.PI / 2, -Math.PI / 2 + TAU * p); c.stroke(); }
+  c.font = "800 44px Poppins"; c.fillStyle = "#ece6da"; c.textAlign = "center"; c.fillText("0:" + String(Math.round(p * 10)).padStart(2, "0"), cx, cy + 16);
+  // as many times as they like: outputs stack up
+  if (p >= 1) { const k = Math.min(9, Math.floor((t - 14) * 3) + 1); for (let i = 0; i < k; i++) { rr(c, x0 + 30 + (i % 3) * ((w - 60) / 3), 470 + Math.floor(i / 3) * 34, (w - 60) / 3 - 10, 24, 6); c.fillStyle = i === 0 ? "rgba(255,217,0,0.8)" : "rgba(236,230,218,0.3)"; c.fill(); } }
+  c.font = "800 64px Poppins"; c.fillText(p > 0 ? "0:00:" + String(Math.round(p * 10)).padStart(2, "0") : "0:00:00", cx, 110 + 420 + 92);
+  c.textAlign = "left"; label(c, "TEN SECONDS · ANYONE · ANY NUMBER OF TIMES", cx, 110 + 420 + 128, 14, "#8d8a83", 5, 700);
+}
+function checks(t) { // 20.6: KEY / TEMPO tick on both sides; 23.4: WHY THESE TWO? only on the left
+  const ROW = [["KEY", 20.6], ["TEMPO", 21.4]];
+  [HW / 2, HW + HW / 2].forEach((cx) => ROW.forEach(([k, t0], i) => { const a = out(lin(t, t0, t0 + 0.4)); if (a <= 0) return; const x = cx - 230 + i * 160, y = 40;
+    c.globalAlpha = a; rr(c, x, y, 140, 44, 22); c.fillStyle = "#121214"; c.fill(); c.strokeStyle = "rgba(127,209,139,0.7)"; c.lineWidth = 1.5; c.stroke(); label(c, k + " ✓", x + 70, y + 29, 15, "#7fd18b", 3, 800); c.globalAlpha = 1; }));
+  const a = out(lin(t, 23.4, 24.0));
+  if (a > 0) { const x = HW / 2 + 90, y = 40;
+    c.globalAlpha = a; rr(c, x, y, 230, 44, 22); c.fillStyle = "#1a1606"; c.fill(); c.strokeStyle = "#ffd900"; c.lineWidth = 2; c.stroke(); label(c, "WHY THESE TWO?", x + 115, y + 29, 15, "#ffd900", 3, 800);
+    dot(c, "rgba(255,217,0,0.55)", x + 115, y + 22, 160, 0.25 * a);
+    const x2 = HW + HW / 2 + 90; rr(c, x2, y, 230, 44, 22); c.setLineDash([6, 6]); c.strokeStyle = "rgba(236,230,218,0.35)"; c.lineWidth = 1.5; c.stroke(); c.setLineDash([]); label(c, "?", x2 + 115, y + 30, 18, "#8d8a83", 0, 800);
+    c.globalAlpha = 1; }
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = "#0b0b0c"; c.fillRect(0, 0, PW, PH);
+  const a = out(lin(t, 0.6, 1.4));
+  c.globalAlpha = a; (VARIANT === "A" ? sessionA : sessionB)(t); c.globalAlpha = 1;
+  // the machine half wakes at 10.0
+  const m = out(lin(t, 9.6, 10.2)); c.globalAlpha = 0.25 + 0.75 * m; machine(t); c.globalAlpha = 1;
+  c.fillStyle = "rgba(236,230,218,0.12)"; c.fillRect(HW - 1, 20, 2, PH - 40);
+  checks(t);
+  // 16.2 - 20.2: the two lines between the halves
+  const l1 = out(lin(t, 16.2, 16.8)) * (1 - io(lin(t, 20.0, 20.5)));
+  if (l1 > 0) { c.globalAlpha = l1 * 0.85; c.fillStyle = "#070708"; c.fillRect(0, PH / 2 - 120, PW, 230); c.globalAlpha = l1; c.textAlign = "center";
+    c.font = "800 52px Poppins"; c.fillStyle = "#ece6da"; c.fillText("That doesn't make remixing wrong.", PW / 2, PH / 2 - 26);
+    const l2 = out(lin(t, 18.2, 18.8)); c.globalAlpha = l1 * l2; c.fillStyle = "#ffd900"; c.fillText("It makes the idea matter more.", PW / 2, PH / 2 + 56); c.textAlign = "left"; c.globalAlpha = 1; }
+  C2.tags(t, [["tg1", 0.8, 31.5], ["tg2", 10.0, 31.5]]);
+  C1.clock(t, { yr: 2026, phA: out(lin(t, 0.3, 0.8)), down: [2026], glow: 0.35, panel: out(lin(t, 0, 0.5)) });
+}
+boot(31, renderAt);
+</script>
+</body>
+</html>
