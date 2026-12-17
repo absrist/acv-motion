@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH02 S07 - Laziness pays</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="20" data-track-index="1"><span><span class="dot">●</span>SESSION · THE REMAKE MACHINE</span><span>CH 02 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="20" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="20" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="20" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH02_S07; retime to the recording)
+   0.2 It's exactly like a movie remake.  2.6 Why take a risk on a new story, when an old one already worked?
+   6.4 People say the labels are lazy. Maybe.  9.4 But I think it's simpler than that.  11.8 [Long beat]
+   14.0 Laziness pays.  16.0 And as long as it pays, it will keep happening.
+   Picture: a cinema wall; an old painted poster, then a new one pasted over it with a REMAKE band, then more and more on top.
+   Posters are made up (no real film's art). */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, T, shadow, label } = C2;
+C1.shot = "ch02-s07-poster";
+C1.setup({});
+const c = $("cv").getContext("2d");
+const PX = PW / 2 - 230, PY = 40, PWD = 460, PHT = 640;
+// made-up posters: old one, then layers on top
+const OLD = { bg: ["#e9c98a", "#b5622e"], title: ["PURANI", "KAHANI"], year: "1978", ink: "#3a1606", old: true };
+const LAYERS = [
+  { t: 2.0, bg: ["#1a2440", "#05070f"], title: ["PURANI", "KAHANI"], year: "2018", band: "REMAKE", acc: "#ff5c8a", rot: 0.01 },
+  { t: 6.5, bg: ["#3a0f1c", "#0a0306"], title: ["PURANI", "KAHANI 2.0"], year: "2019", band: "REMAKE", acc: "#ffb43a", rot: -0.03 },
+  { t: 7.4, bg: ["#0f2a24", "#020806"], title: ["PURANI", "KAHANI AGAIN"], year: "2020", band: "RETURNS", acc: "#6fe3c0", rot: 0.025 },
+  { t: 8.2, bg: ["#2a1f0a", "#090602"], title: ["PURANI", "KAHANI 3"], year: "2021", band: "REMAKE", acc: "#ffd900", rot: -0.015 },
+  { t: 16.4, bg: ["#1d1030", "#06030c"], title: ["PURANI", "KAHANI 4"], year: "2022", band: "REMAKE", acc: "#b48cff", rot: 0.02 },
+  { t: 17.4, bg: ["#301010", "#0c0303"], title: ["PURANI", "KAHANI FOREVER"], year: "2023", band: "REMAKE", acc: "#ff7a5c", rot: -0.025 },
+  { t: 18.3, bg: ["#102030", "#03080c"], title: ["PURANI", "KAHANI"], year: "20__", band: "REMAKE", acc: "#ffd900", rot: 0.01 },
+];
+function poster(o, a, drop, lift) {
+  if (a <= 0) return;
+  c.save(); c.translate(PX + PWD / 2, PY + PHT / 2 - (1 - drop) * 40); c.rotate(o.rot || 0); c.translate(-PWD / 2, -PHT / 2);
+  c.globalAlpha = a; shadow(c, 0, 0, PWD, PHT, 20, 0.55);
+  const g = c.createLinearGradient(0, 0, PWD * 0.4, PHT); g.addColorStop(0, o.bg[0]); g.addColorStop(1, o.bg[1]); c.fillStyle = g; c.fillRect(0, 0, PWD, PHT);
+  c.save(); c.beginPath(); c.rect(0, 0, PWD, PHT); c.clip();
+  if (o.old) { // painted look: sun rays, two figures in silhouette, worn paper
+    c.fillStyle = "rgba(255,240,200,0.25)"; for (let k = 0; k < 14; k++) { c.beginPath(); c.moveTo(PWD / 2, PHT * 0.55); const a0 = Math.PI + k * Math.PI / 14; c.lineTo(PWD / 2 + Math.cos(a0) * 600, PHT * 0.55 + Math.sin(a0) * 600); c.lineTo(PWD / 2 + Math.cos(a0 + 0.08) * 600, PHT * 0.55 + Math.sin(a0 + 0.08) * 600); c.fill(); }
+    c.fillStyle = "#4a1c08"; for (const [fx, fs] of [[PWD * 0.4, 1], [PWD * 0.6, 0.92]]) { c.beginPath(); c.ellipse(fx, PHT * 0.5, 22 * fs, 26 * fs, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(fx - 40 * fs, PHT * 0.82); c.lineTo(fx - 24 * fs, PHT * 0.55); c.lineTo(fx + 24 * fs, PHT * 0.55); c.lineTo(fx + 40 * fs, PHT * 0.82); c.fill(); }
+    c.globalCompositeOperation = "multiply"; c.fillStyle = T(c, "oldpaper"); c.fillRect(0, 0, PWD, PHT); c.globalCompositeOperation = "source-over";
+  } else { // glossy new poster: big lens flare, a figure lit from behind
+    dot(c, o.acc, PWD * 0.65, PHT * 0.3, 260, 0.45);
+    c.fillStyle = "#020203"; c.beginPath(); c.ellipse(PWD * 0.5, PHT * 0.46, 34, 40, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(PWD * 0.26, PHT * 0.86); c.quadraticCurveTo(PWD * 0.3, PHT * 0.54, PWD * 0.5, PHT * 0.53); c.quadraticCurveTo(PWD * 0.7, PHT * 0.54, PWD * 0.74, PHT * 0.86); c.fill();
+    c.strokeStyle = o.acc; c.globalAlpha = a * 0.6; c.lineWidth = 3; c.beginPath(); c.ellipse(PWD * 0.5, PHT * 0.46, 34, 40, 0, -1, 0.6); c.stroke(); c.globalAlpha = a;
+  }
+  c.restore();
+  c.textAlign = "center"; c.fillStyle = o.old ? o.ink : "#f6f1e7"; c.font = `800 ${o.old ? 58 : 54}px Poppins`;
+  o.title.forEach((ln, i) => c.fillText(ln, PWD / 2, (o.old ? 110 : 96) + i * 60));
+  label(c, o.year, PWD / 2, PHT - 40, 22, o.old ? o.ink : (o.acc || "#fff"), 8, 800);
+  if (o.band) { c.save(); c.translate(PWD / 2, PHT * 0.9 - 40); c.rotate(-0.06); c.fillStyle = "#ffd900"; c.fillRect(-PWD * 0.7, -28, PWD * 1.4, 56); label(c, o.band, 0, 12, 30, "#120e00", 14, 800); c.restore(); }
+  // paste wrinkles on new posters
+  if (!o.old) { c.strokeStyle = "rgba(255,255,255,0.05)"; c.lineWidth = 2; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(0, 80 + k * 120); c.bezierCurveTo(PWD * 0.3, 70 + k * 120, PWD * 0.6, 100 + k * 120, PWD, 85 + k * 120); c.stroke(); } }
+  c.textAlign = "left"; c.restore(); c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = T(c, "wall"); c.fillRect(0, 0, PW, PH);
+  const sp = c.createRadialGradient(PW / 2, PH * 0.45, 60, PW / 2, PH * 0.5, PW * 0.55); sp.addColorStop(0, "rgba(255,230,190,0.12)"); sp.addColorStop(1, "rgba(0,0,0,0.75)"); c.fillStyle = sp; c.fillRect(0, 0, PW, PH);
+  poster(OLD, out(lin(t, 0.2, 0.9)), 1);
+  for (const L of LAYERS) { const d = io(lin(t, L.t, L.t + 0.5)); poster(L, d, d); }
+  // a layer counter on the wall: how many times the same story was pasted
+  const n = 1 + LAYERS.filter((L) => t > L.t + 0.3).length;
+  if (t > 2.6) { c.globalAlpha = out(lin(t, 2.6, 3.0)); label(c, "LAYERS  " + n, PX + PWD + 120, PY + 60, 18, "#8d8a83", 5, 700); c.globalAlpha = 1; }
+  // 14.0: "Laziness pays." — the wall dims, the line sits over the posters
+  const lz = out(lin(t, 13.8, 14.5)) * (1 - lin(t, 16.2, 16.6));
+  if (lz > 0) { c.fillStyle = `rgba(5,5,6,${(0.72 * lz).toFixed(3)})`; c.fillRect(0, 0, PW, PH);
+    c.globalAlpha = lz; c.textAlign = "center"; c.fillStyle = "#ece6da"; c.font = "800 120px Poppins"; c.fillText("Laziness pays.", PW / 2, PH / 2 + 40); c.textAlign = "left";
+    dot(c, "rgba(255,217,0,0.6)", PW / 2, PH / 2, 500, 0.12 * lz); c.globalAlpha = 1; }
+  C1.clock(t, { yr: 2019, phA: out(lin(t, 0.3, 0.8)), down: [2019], glow: 0.35, panel: out(lin(t, 0, 0.5)) });
+}
+boot(20, renderAt);
+</script>
+</body>
+</html>

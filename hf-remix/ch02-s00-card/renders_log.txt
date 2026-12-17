@@ -1,0 +1,89 @@
+
+◆  Rendering ch02-s00-card → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-remix\ch02-s00-card\renders\ch02-s00-card_v1.mp4
+   24fps · looks (CRF 16) · 2 workers
+   GPU: browser GPU (auto-detect)
+
+
+  Lint: 0 error(s), 3 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"e60e8b82-490d-4f92-948a-c4f88283b1cc","enabled":false,"reason":"multi_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mp4","workerCount":2,"durationSeconds":6,"maxDurationSeconds":240}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting browsers (0/2 ready)
+@hf-progress {"code":"start_browsers","done":0,"total":2,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting browsers (1/2 ready)
+@hf-progress {"code":"start_browsers","done":1,"total":2,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Capturing frame 1/144 (2 workers)
+@hf-progress {"code":"capture","done":1,"total":144,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Capturing frame 5/144 (2 workers)
+@hf-progress {"code":"capture","done":5,"total":144,"pct":27}
+  ███████░░░░░░░░░░░░░░░░░░  29%  Capturing frame 12/144 (2 workers)
+@hf-progress {"code":"capture","done":12,"total":144,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  31%  Capturing frame 19/144 (2 workers)
+@hf-progress {"code":"capture","done":19,"total":144,"pct":31}
+  ████████░░░░░░░░░░░░░░░░░  33%  Capturing frame 26/144 (2 workers)
+@hf-progress {"code":"capture","done":26,"total":144,"pct":33}
+  █████████░░░░░░░░░░░░░░░░  36%  Capturing frame 34/144 (2 workers)
+@hf-progress {"code":"capture","done":34,"total":144,"pct":36}
+  █████████░░░░░░░░░░░░░░░░  38%  Capturing frame 41/144 (2 workers)
+@hf-progress {"code":"capture","done":41,"total":144,"pct":38}
+  ██████████░░░░░░░░░░░░░░░  40%  Capturing frame 48/144 (2 workers)
+@hf-progress {"code":"capture","done":48,"total":144,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  42%  Capturing frame 55/144 (2 workers)
+@hf-progress {"code":"capture","done":55,"total":144,"pct":42}
+  ███████████░░░░░░░░░░░░░░  44%  Capturing frame 62/144 (2 workers)
+@hf-progress {"code":"capture","done":62,"total":144,"pct":44}
+  ███████████░░░░░░░░░░░░░░  47%  Capturing frame 69/144 (2 workers)
+@hf-progress {"code":"capture","done":69,"total":144,"pct":47}
+  ████████████░░░░░░░░░░░░░  48%  Capturing frame 75/144 (2 workers)
+@hf-progress {"code":"capture","done":75,"total":144,"pct":48}
+  ████████████░░░░░░░░░░░░░  51%  Capturing frame 82/144 (2 workers)
+@hf-progress {"code":"capture","done":82,"total":144,"pct":51}
+  █████████████░░░░░░░░░░░░  53%  Capturing frame 89/144 (2 workers)
+@hf-progress {"code":"capture","done":89,"total":144,"pct":53}
+  █████████████░░░░░░░░░░░░  55%  Capturing frame 96/144 (2 workers)
+@hf-progress {"code":"capture","done":96,"total":144,"pct":55}
+  ██████████████░░░░░░░░░░░  57%  Capturing frame 103/144 (2 workers)
+@hf-progress {"code":"capture","done":103,"total":144,"pct":57}
+  ███████████████░░░░░░░░░░  60%  Capturing frame 111/144 (2 workers)
+@hf-progress {"code":"capture","done":111,"total":144,"pct":60}
+  ███████████████░░░░░░░░░░  62%  Capturing frame 118/144 (2 workers)
+@hf-progress {"code":"capture","done":118,"total":144,"pct":62}
+  ████████████████░░░░░░░░░  64%  Capturing frame 125/144 (2 workers)
+@hf-progress {"code":"capture","done":125,"total":144,"pct":64}
+  ████████████████░░░░░░░░░  66%  Capturing frame 132/144 (2 workers)
+@hf-progress {"code":"capture","done":132,"total":144,"pct":66}
+  █████████████████░░░░░░░░  68%  Capturing frame 138/144 (2 workers)
+@hf-progress {"code":"capture","done":138,"total":144,"pct":68}
+  █████████████████░░░░░░░░  69%  Capturing frame 142/144 (2 workers)
+@hf-progress {"code":"capture","done":142,"total":144,"pct":69}
+  █████████████████░░░░░░░░  70%  Capturing frame 144/144 (2 workers)
+@hf-progress {"code":"capture","done":144,"total":144,"pct":70}
+  ██████████████████░░░░░░░  75%  Encoding video
+@hf-progress {"code":"encode","done":0,"total":144,"pct":75}
+  ██████████████████████░░░  90%  Encoding frame 144/144
+@hf-progress {"code":"encode","done":144,"total":144,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":6,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":6,"total":6,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-remix\ch02-s00-card\renders\ch02-s00-card_v1.mp4
+   11.1 MB · 6.0s video · rendered in 9.9s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 0.6s · capture 8.4s · encode 0.2s · assemble 0.1s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"solid","rgb":[11,11,12]}}

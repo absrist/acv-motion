@@ -6,6 +6,8 @@ Script: v3. Storyboard v2 sheet: `03 Storyboard/Frames/Storyboard v2/`. Storyboa
 ## Who builds what (PC + Mac, 2026-12-17 16:55)
 - **PC: CH02 "The remake machine" (CH02_S01-S07).** Files: `_src/ch02-*.html`, `_kit/data/ch02lib.js`, `ch02-*/` only; built with `python build.py ch02-<shot>`. The PC does not edit `_kit/kit.js`, `kit.css`, `keynotes.js`, `keys_build.py` or other chapters' files.
 - **User away (17:00): keep going without waiting; for any either/or, build both and show both.** Suggested split: Mac CH03 + CH04; PC CH06 + CH07 after CH02; CH08 to whoever is free first (claim first).
+- **CH02 "The remake machine" built and rendered (PC, 2026-12-17):** 8 shots (card + S01-S07, 132 s), `_src/ch02-*.html` + `_kit/data/ch02lib.js` (loads ch01lib's year keyboard). Renders in the film's `05 Videos/Motion Graphics/CH02/` (+ `Stills_v1/`), review with the v5 lines as captions: `10 Exports/Review Drafts/CH02_remake_machine_review_v1.mp4` (silent). Real view counts (most-viewed official upload, 17 Dec 2026): Dilbar 1.63 bn vs 465 M, Aankh Marey 1.29 bn vs 45 M, Humma 425 M vs 10 M (`01 Research/Data and Charts/CH02_view_counts_2026-12-17.md`). **CHECK for the script:** v5 says Dilbar 'about two billion'; biggest single upload is 1.6 bn, all T-Series uploads about 2.7 bn. Year keys pressed: 2016 (S01), 2017+2018 (S02-S03), 2019 (S04-S07); no key sound yet (Mac's keys pipeline). Poster in S07 is a made-up film (PURANI KAHANI), no real art.
+- **PC now on CH06 + CH07 (claimed 17:40).** Mac: CH03 + CH04 suggested; CH08 to whoever is free first (claim here first).
 - **Mac: cold open, CH01, CH05, piano-key melodies and sound.** Next free chapter for the Mac: CH03 or later. Claim a chapter here (and in `current-work.md`) before starting it.
 
 ## Done

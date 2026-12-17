@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH02 S05 - The empty line</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="13" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="13" data-track-index="1"><span><span class="dot">●</span>SESSION · THE REMAKE MACHINE</span><span>CH 02 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="13" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="13" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="13" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH02_S05; retime to the recording)
+   0.2 When a label owns a song, it can remake that song.  3.4 It doesn't need the original composer's permission.
+   6.2 Legally, that's fine.  8.0 [Beat]  9.0 Whether it's fair / is another question.
+   Picture: a recreation agreement on the desk; the label's line signs itself, the composer's line stays empty; a pencil "fair?" in the margin. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, T, shadow, label } = C2;
+C1.shot = "ch02-s05-contract";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>THE LABEL</b> · OWNS THE SONG</div>
+  <div class="c1tag" id="tg2" style="left:28px;top:26px"><b>LEGAL</b> · YES</div>
+  <div class="c1tag" id="tg3" style="left:28px;top:26px"><b>FAIR</b> · ?</div>` });
+const c = $("cv").getContext("2d");
+// a signature as one pen stroke (made of loops), drawn over time
+const SIG = (() => { const p = []; for (let i = 0; i <= 180; i++) { const u = i / 180; p.push([u * 300 + Math.sin(u * 26) * 18, -Math.abs(Math.sin(u * 13)) * 34 * (1 - u * 0.5) + Math.cos(u * 26) * 8]); } return p; })();
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = T(c, "desk"); c.fillRect(0, 0, PW, PH);
+  const lamp = c.createRadialGradient(PW * 0.45, PH * 0.4, 50, PW * 0.45, PH * 0.45, PW * 0.6); lamp.addColorStop(0, "rgba(255,214,160,0.12)"); lamp.addColorStop(1, "rgba(0,0,0,0.7)"); c.fillStyle = lamp; c.fillRect(0, 0, PW, PH);
+  // slow push-in on the paper
+  const z = mix(1, 1.08, io(lin(t, 0, 13))), cx = PW / 2, cy = PH / 2 + 10;
+  c.save(); c.translate(cx, cy); c.scale(z, z); c.rotate(-0.025); c.translate(-cx, -cy);
+  const a = out(lin(t, 0.2, 0.9)), x = 470, y = 26, w = 790, h = 700;
+  c.globalAlpha = a; shadow(c, x, y, w, h, 26, 0.65); c.fillStyle = T(c, "paper"); c.fillRect(x, y, w, h);
+  c.fillStyle = "#2a2621"; label(c, "RECREATION AGREEMENT", x + w / 2, y + 74, 24, "#2a2621", 8, 800);
+  c.fillStyle = "rgba(42,38,33,0.55)"; c.fillRect(x + 70, y + 96, w - 140, 2);
+  c.font = "600 18px Poppins"; c.fillStyle = "#2a2621";
+  c.fillText("SONG", x + 80, y + 150); c.fillText("OWNER OF THE RECORDING", x + 80, y + 196); c.fillText("NEW VERSION", x + 80, y + 242);
+  c.font = "700 18px Poppins"; c.fillText("An old film song", x + 380, y + 150); c.fillText("The label", x + 380, y + 196); c.fillText("New lyrics · new sound", x + 380, y + 242);
+  const R = rng(4); for (let k = 0; k < 7; k++) { c.fillStyle = "rgba(42,38,33,0.28)"; c.fillRect(x + 80, y + 300 + k * 26, (w - 160) * (0.6 + R() * 0.4), 7); }
+  // signature boxes
+  const sx1 = x + 80, sx2 = x + 430, sy = y + 590;
+  c.fillStyle = "rgba(42,38,33,0.6)"; c.fillRect(sx1, sy, 280, 2); c.fillRect(sx2, sy, 280, 2);
+  label(c, "THE LABEL", sx1 + 140, sy + 30, 15, "#4a453e", 4, 700);
+  label(c, "ORIGINAL COMPOSER", sx2 + 140, sy + 30, 15, "#4a453e", 4, 700);
+  // the label signs (1.0 - 2.8)
+  const sg = lin(t, 1.0, 2.8);
+  if (sg > 0) { c.strokeStyle = "#1a2a6b"; c.lineWidth = 3; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath();
+    const n = Math.floor(SIG.length * sg); for (let i = 0; i < n; i++) { const [px, py] = SIG[i]; i ? c.lineTo(sx1 - 10 + px * 0.95, sy - 18 + py) : c.moveTo(sx1 - 10 + px * 0.95, sy - 18 + py); } c.stroke(); }
+  // the composer's line: highlighted, then a caret that blinks over nothing
+  const hl = out(lin(t, 3.4, 3.9));
+  if (hl > 0) { c.strokeStyle = `rgba(255,190,0,${(0.9 * hl).toFixed(3)})`; c.lineWidth = 3; rr(c, sx2 - 16, sy - 70, 312, 116, 10); c.stroke();
+    c.fillStyle = `rgba(255,217,0,${(0.12 * hl).toFixed(3)})`; c.fill();
+    if (t > 3.9 && Math.floor(t * 2) % 2 === 0) { c.fillStyle = "#2a2621"; c.fillRect(sx2 + 8, sy - 44, 3, 36); } }
+  // 6.2: a small check by the label's signature, "legal"
+  const lg = out(lin(t, 6.2, 6.6));
+  if (lg > 0) { c.globalAlpha = a * lg; c.strokeStyle = "#2f7a3a"; c.lineWidth = 5; c.beginPath(); c.moveTo(sx1 + 250, sy - 60); c.lineTo(sx1 + 266, sy - 44); c.lineTo(sx1 + 296, sy - 82); c.stroke(); c.globalAlpha = a; }
+  // 9.0: pencil "fair?" in the margin, written stroke by stroke (revealed left to right)
+  const fr = lin(t, 9.0, 10.4);
+  if (fr > 0) { c.save(); c.beginPath(); c.rect(x + w - 250, y + 220, 250 * fr, 130); c.clip();
+    c.fillStyle = "#3a3630"; c.font = "700 74px Caveat"; c.translate(x + w - 230, y + 312); c.rotate(-0.12); c.fillText("fair?", 0, 0); c.restore();
+    c.strokeStyle = "rgba(58,54,48,0.85)"; c.lineWidth = 3; c.lineCap = "round"; const ar = cl((fr - 0.6) / 0.4); if (ar > 0) { c.beginPath(); c.moveTo(x + w - 90, y + 340); c.quadraticCurveTo(x + w - 20, y + 440, mix(x + w - 90, sx2 + 250, ar), mix(y + 340, sy - 74, ar)); c.stroke(); } }
+  c.globalAlpha = 1; c.restore();
+  C2.tags(t, [["tg1", 0.6, 6.0], ["tg2", 6.3, 8.8], ["tg3", 9.1, 13.5]]);
+  C1.clock(t, { yr: 2019, phA: out(lin(t, 0.3, 0.8)), down: [2019], glow: 0.35, panel: out(lin(t, 0, 0.5)) });
+}
+boot(13, renderAt);
+</script>
+</body>
+</html>
