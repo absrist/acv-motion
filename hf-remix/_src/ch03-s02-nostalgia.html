@@ -102,12 +102,12 @@ function memories(t, a) {
     c.save(); c.globalAlpha = a * app; c.translate(x + CW / 2, CY + CH / 2 + (1 - app) * 30); c.scale(1 + beat + named * 0.0, 1 + beat); c.translate(-(x + CW / 2), -(CY + CH / 2));
     c.save(); rr(c, x, CY, CW, CH, 14); c.clip(); fn(x, CY, t);
     c.fillStyle = `rgba(8,8,9,${1 - lit})`; c.fillRect(x, CY, CW, CH); c.restore();
-    rr(c, x, CY, CW, CH, 14); c.strokeStyle = lit > 0.9 ? "rgba(255,217,0,0.55)" : "rgba(255,255,255,0.08)"; c.lineWidth = 1.5; c.stroke();
-    c.globalAlpha = a * app * mix(0.4, 1, lit); c.fillStyle = lit > 0.9 ? "#ffd900" : "#8d8a83"; c.font = "600 17px Poppins"; c.textAlign = "center"; C1.spacedC(c, label, x + CW / 2, CY + CH + 44, 5); c.textAlign = "left";
+    rr(c, x, CY, CW, CH, 14); c.strokeStyle = lit > 0.9 ? "rgba(255,200,87,0.55)" : "rgba(255,255,255,0.08)"; c.lineWidth = 1.5; c.stroke();
+    c.globalAlpha = a * app * mix(0.4, 1, lit); c.fillStyle = lit > 0.9 ? "#ffc857" : "#8d8a83"; c.font = "600 17px Poppins"; c.textAlign = "center"; C1.spacedC(c, label, x + CW / 2, CY + CH + 44, 5); c.textAlign = "left";
     c.restore();
   });
   // party: a kick-drum wave runs through all three
-  if (party > 0) { const w = (t * 1.23) % 1; dot(c, "rgba(255,217,0,0.8)", mix(CX0, PW - CX0, w), CY + CH / 2, 260, 0.18 * party); }
+  if (party > 0) { const w = (t * 1.23) % 1; dot(c, "rgba(255,200,87,0.8)", mix(CX0, PW - CX0, w), CY + CH / 2, 260, 0.18 * party); }
 }
 // ---------- the real top comments under Ranjha x Waalian (no usernames) ----------
 const COMMENTS = [
@@ -123,20 +123,20 @@ function comments(t, a) {
   const hx = 330, hw = PW - 660;
   c.fillStyle = "#ece6da"; c.font = "800 34px Poppins"; c.fillText("RANJHA x WAALIAN", hx, 96);
   c.fillStyle = "#8d8a83"; c.font = "600 15px Poppins"; C1.spaced(c, "TOP COMMENTS", hx, 130, 5);
-  c.fillStyle = "#ffd900"; c.fillRect(hx, 146, 70, 3);
+  c.fillStyle = "#ffc857"; c.fillRect(hx, 146, 70, 3);
   const focus = out(lin(t, 19.4, 20.2));
   COMMENTS.forEach((cm, i) => {
     const app = out(lin(t, 16.0 + i * 0.5, 16.8 + i * 0.5)), y0 = 180 + i * 200 + (1 - app) * 24;
     const isF = i === 1, sc = isF ? 1 + 0.06 * focus : 1, dim = isF ? 1 : 1 - 0.55 * focus;
     c.save(); c.globalAlpha = a * app * dim; c.translate(hx, y0); c.scale(sc, sc);
-    rr(c, 0, 0, hw, 170, 14); c.fillStyle = "rgba(16,16,18,0.92)"; c.fill(); c.strokeStyle = isF && focus > 0.5 ? "rgba(255,217,0,0.5)" : "rgba(255,255,255,0.08)"; c.lineWidth = 1.5; c.stroke();
+    rr(c, 0, 0, hw, 170, 14); c.fillStyle = "rgba(16,16,18,0.92)"; c.fill(); c.strokeStyle = isF && focus > 0.5 ? "rgba(255,200,87,0.5)" : "rgba(255,255,255,0.08)"; c.lineWidth = 1.5; c.stroke();
     c.fillStyle = "#2a2a2e"; c.beginPath(); c.arc(46, 46, 22, 0, TAU); c.fill(); // a blank avatar: no names, no faces
     c.font = "500 28px Poppins"; const lines = wrap(cm.text, hw - 130);
     lines.forEach((ln, k) => {
       let xx = 92; const yy = 54 + k * 40;
       if (cm.hi) { // highlight the bus, the window seat, someone special, in time with the voice
         for (const [ph, th] of cm.hi) { const idx = ln.indexOf(ph); if (idx < 0) continue; const pre = c.measureText(ln.slice(0, idx)).width, wpx = c.measureText(ph).width, hA = out(lin(t, th, th + 0.4));
-          if (hA > 0) { c.fillStyle = `rgba(255,217,0,${0.9 * hA})`; c.fillRect(xx + pre - 4, yy - 27, (wpx + 8) * hA, 36); } }
+          if (hA > 0) { c.fillStyle = `rgba(255,200,87,${0.9 * hA})`; c.fillRect(xx + pre - 4, yy - 27, (wpx + 8) * hA, 36); } }
       }
       c.fillStyle = "#ece6da"; c.fillText(ln, xx, yy);
       if (cm.hi) for (const [ph, th] of cm.hi) { const idx = ln.indexOf(ph); if (idx < 0) continue; const hA = lin(t, th + 0.15, th + 0.3); if (hA > 0) { const pre = c.measureText(ln.slice(0, idx)).width; c.fillStyle = `rgba(11,11,12,${hA})`; c.fillText(ph, xx + pre, yy); } }
@@ -147,7 +147,7 @@ function comments(t, a) {
   });
   // "aren't about the beat": a small struck-through tag
   const ba = out(lin(t, 17.4, 17.9)) * (1 - lin(t, 19.2, 19.6));
-  if (ba > 0) { c.globalAlpha = a * ba; c.font = "700 20px Poppins"; c.fillStyle = "#8d8a83"; const tw = C1.spacedW(c, "THE BEAT", 5); C1.spaced(c, "THE BEAT", PW - 330 - tw, 130, 5); c.strokeStyle = "#ffd900"; c.lineWidth = 3; c.beginPath(); c.moveTo(PW - 330 - tw - 6, 123); c.lineTo(PW - 330 - tw - 6 + (tw + 12) * out(lin(t, 17.9, 18.4)), 123); c.stroke(); }
+  if (ba > 0) { c.globalAlpha = a * ba; c.font = "700 20px Poppins"; c.fillStyle = "#8d8a83"; const tw = C1.spacedW(c, "THE BEAT", 5); C1.spaced(c, "THE BEAT", PW - 330 - tw, 130, 5); c.strokeStyle = "#ffc857"; c.lineWidth = 3; c.beginPath(); c.moveTo(PW - 330 - tw - 6, 123); c.lineTo(PW - 330 - tw - 6 + (tw + 12) * out(lin(t, 17.9, 18.4)), 123); c.stroke(); }
   c.restore();
 }
 function renderAt(t) {

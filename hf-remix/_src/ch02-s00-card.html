@@ -35,7 +35,7 @@ const OLD = ["1995", "1999", "1996", "1981"], NEW = ["2017", "2018", "2018", "20
 function clip(x, y, w, h, fresh, yr, a) {
   c.globalAlpha = a;
   C1.rr(c, x * S, y * S, w * S, h * S, 6 * S);
-  if (fresh) { const g = c.createLinearGradient(0, y * S, 0, (y + h) * S); g.addColorStop(0, "#ffe14d"); g.addColorStop(1, "#e6c200"); c.fillStyle = g; }
+  if (fresh) { const g = c.createLinearGradient(0, y * S, 0, (y + h) * S); g.addColorStop(0, "#ffd987"); g.addColorStop(1, "#e6b04e"); c.fillStyle = g; }
   else c.fillStyle = "#cbbd9f";
   c.fill();
   // tiny waveform inside the clip (same tune both times)
@@ -58,7 +58,7 @@ function renderAt(t) {
   const cyc = 0.95, k = Math.floor((t - 1.2) / cyc), u = (t - 1.2) / cyc - k;
   const down = t > 1.2 ? Math.sin(Math.PI * C1.cl((u - 0.38) / 0.24)) : 0;
   c.fillStyle = "#2a2a2e"; c.fillRect((px + 18) * S, (py + 14 + down * 22) * S, (pw - 36) * S, 16 * S);
-  C1.dot(c, "rgba(255,217,0,0.8)", (px + pw / 2) * S, (py + ph - 26) * S, 46 * S, ia * down * 0.8);
+  C1.dot(c, "rgba(255,200,87,0.8)", (px + pw / 2) * S, (py + ph - 26) * S, 46 * S, ia * down * 0.8);
   c.globalAlpha = 1;
   // the conveyor line
   c.fillStyle = "rgba(236,230,218,0.18)"; c.fillRect(20 * S, (py + ph + 18) * S, 660 * S, 2 * S);

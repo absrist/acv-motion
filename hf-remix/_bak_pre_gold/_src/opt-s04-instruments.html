@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>S04 end frame - three instrument options</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  .opt { position: absolute; inset: 0; opacity: 0; }
+  .opt svg { position: absolute; left: 0; top: 0; }
+  .tagl { position: absolute; font-size: 20px; letter-spacing: 0.14em; }
+  .yel { color: var(--yel); }
+  .small { font-size: 15px; color: var(--dim); letter-spacing: 0.2em; margin-top: 6px; }
+  .yr { position: absolute; font-size: 16px; color: var(--dim); letter-spacing: 0.1em; transform: translateX(-50%); }
+  .lane { position: absolute; left: 96px; font-size: 14px; letter-spacing: 0.2em; color: var(--mute); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="3" data-track-index="1"><span><span class="dot">●</span>SESSION · 1994 → 21 AUG 2026</span><span id="optname">CH 00 / 08</span></div>
+  <div id="A" class="opt clip" data-start="0" data-duration="3" data-track-index="2"></div>
+  <div id="B" class="opt clip" data-start="0" data-duration="3" data-track-index="3"></div>
+  <div id="C" class="opt clip" data-start="0" data-duration="3" data-track-index="4"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="3" data-track-index="5" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="3" data-track-index="6" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+const { $, grain, boot } = K;
+const Y0 = 1994, Y1 = 2026, NY = Y1 - Y0 + 1;              // 33 years
+const MARK = [1994, 2000, 2005, 2010, 2015, 2020, 2026];
+const LANES = ["ORIGINALS", "REMIXES", "MASHUPS", "REMAKES", "AI"];
+const flag = (x, y) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - 64}" stroke="#ece6da" stroke-width="2"/><path d="M${x} ${y - 64} l-28 9 l28 9 Z" fill="#ece6da"/>`;
+
+/* ---------- A. PIANO: every key is a year ---------- */
+(function () {
+  const X0 = 96, W = 1728, kw = W / NY, top = 470, kh = 300, bh = 186, bw = kw * 0.58;
+  let s = `<svg width="1920" height="1080"><defs>
+    <linearGradient id="wk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9d1c2"/><stop offset="0.12" stop-color="#efe8dc"/><stop offset="1" stop-color="#e2d9c9"/></linearGradient>
+    <linearGradient id="wkp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9b800"/><stop offset="0.15" stop-color="#ffe14d"/><stop offset="1" stop-color="#f2cd00"/></linearGradient>
+    <linearGradient id="bk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#050506"/><stop offset="0.85" stop-color="#1d1d20"/><stop offset="1" stop-color="#2c2c30"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="sh"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.6"/></filter></defs>`;
+  // case + felt strip
+  s += `<rect x="${X0 - 18}" y="${top - 44}" width="${W + 36}" height="${kh + 66}" rx="10" fill="#141416" stroke="#232326"/>`;
+  s += `<rect x="${X0 - 4}" y="${top - 10}" width="${W + 8}" height="10" fill="#5a1c1c" opacity="0.85"/>`;
+  s += `<ellipse cx="${X0 + kw / 2}" cy="${top + kh * 0.6}" rx="120" ry="200" fill="#ffd900" opacity="0.28" filter="url(#glow)"/>`;
+  for (let i = 0; i < NY; i++) {
+    const x = X0 + i * kw, pressed = i === 0;
+    s += `<rect x="${x + 1}" y="${top + (pressed ? 3 : 0)}" width="${kw - 2}" height="${kh}" rx="5" fill="url(#${pressed ? "wkp" : "wk"})" filter="url(#sh)"/>`;
+    s += `<rect x="${x + 1}" y="${top + kh - 14 + (pressed ? 3 : 0)}" width="${kw - 2}" height="14" rx="5" fill="rgba(0,0,0,0.08)"/>`;
+  }
+  // black keys, piano pattern starting on C (C# D# _ F# G# A# _)
+  for (let i = 0; i < NY - 1; i++) {
+    if ([2, 6].includes(i % 7)) continue;
+    const x = X0 + (i + 1) * kw - bw / 2;
+    s += `<rect x="${x}" y="${top}" width="${bw}" height="${bh}" rx="3" fill="url(#bk)" filter="url(#sh)"/><rect x="${x + 3}" y="${top + bh - 16}" width="${bw - 6}" height="10" rx="2" fill="#3a3a3f" opacity="0.6"/>`;
+  }
+  s += flag(X0 + W - kw / 2, top - 52);
+  s += `</svg>`;
+  MARK.forEach((y) => (s += `<div class="yr mono" style="left:${X0 + (y - Y0 + 0.5) * kw}px;top:${top + kh + 34}px;${y === 1994 ? "color:#ffd900" : ""}">${y}</div>`));
+  s += `<div class="tagl mono yel" style="left:${X0}px;top:${top - 104}px">▶ 1994</div>`;
+  s += `<div class="tagl mono" style="right:96px;top:${top - 160}px;text-align:right">21 AUG 2026<div class="small">LAST UPLOAD</div></div>`;
+  s += `<div class="tagl mono" style="left:0;right:0;top:${top + kh + 110}px;text-align:center;font-size:15px;color:#6a6862;letter-spacing:.22em">ONE KEY = ONE YEAR · EACH CHAPTER PLAYS THE NEXT KEYS</div>`;
+  $("A").innerHTML = s;
+})();
+
+/* ---------- B. PIANO ROLL (FL Studio style): lanes are keys, bars are years ---------- */
+(function () {
+  const KX = 96, KW = 150, GX = 246, GW = 1578, top = 330, rh = 76, bw = GW / NY;
+  const T = top - 56;
+  let s = `<svg width="1920" height="1080"><defs>
+    <linearGradient id="wk2" x1="0" x2="1"><stop offset="0" stop-color="#cfc6b6"/><stop offset="0.15" stop-color="#efe8dc"/><stop offset="1" stop-color="#e4dbcb"/></linearGradient>
+    <linearGradient id="bk2" x1="0" x2="1"><stop offset="0" stop-color="#050506"/><stop offset="1" stop-color="#26262a"/></linearGradient></defs>`;
+  // ruler
+  s += `<rect x="${GX}" y="${T}" width="${GW}" height="34" fill="#141416"/>`;
+  for (let i = 0; i <= NY; i++) { const x = GX + i * bw; s += `<line x1="${x}" y1="${T + (MARK.includes(Y0 + i) ? 8 : 22)}" x2="${x}" y2="${T + 34}" stroke="#3a3a3c"/>`; }
+  // rows (alternate shades like a piano roll), beat lines, bar lines
+  LANES.forEach((n, r) => {
+    const y = top + r * rh;
+    s += `<rect x="${GX}" y="${y}" width="${GW}" height="${rh}" fill="${r % 2 ? "#0f0f11" : "#131315"}"/>`;
+    // keys: white key per lane with a black key sitting between lanes
+    s += `<rect x="${KX}" y="${y + 1}" width="${KW}" height="${rh - 2}" rx="3" fill="url(#wk2)"/>`;
+    s += `<text x="${KX + 14}" y="${y + rh / 2 + 5}" font-family="IBM Plex Mono, Menlo, monospace" font-size="14" letter-spacing="2.4" fill="#2a2621">${n}</text>`;
+  });
+  [0, 1, 3].forEach((r) => (s += `<rect x="${KX}" y="${top + (r + 1) * rh - 16}" width="${KW * 0.55}" height="32" rx="2" fill="url(#bk2)"/>`));
+  for (let i = 0; i < NY * 4; i++) { const x = GX + (i / 4) * bw; const bar = i % 4 === 0; s += `<line x1="${x}" y1="${top}" x2="${x}" y2="${top + LANES.length * rh}" stroke="${bar ? "#26262a" : "#18181b"}" stroke-width="1"/>`; }
+  for (let r = 0; r <= LANES.length; r++) s += `<line x1="${GX}" y1="${top + r * rh}" x2="${GX + GW}" y2="${top + r * rh}" stroke="#202023"/>`;
+  // ghost notes of what is to come (very faint)
+  [[0, 0, 1.2], [0, 11, 2], [1, 8, 1.5], [1, 10.5, 1.2], [2, 26, 3], [3, 23, 4], [4, 31, 1.8]].forEach(([r, a, w]) => (s += `<rect x="${GX + a * bw + 2}" y="${top + r * rh + 18}" width="${w * bw}" height="${rh - 36}" rx="4" fill="none" stroke="rgba(236,230,218,0.08)" stroke-dasharray="4 5"/>`));
+  // playhead + end marker
+  s += `<line x1="${GX}" y1="${T}" x2="${GX}" y2="${top + LANES.length * rh}" stroke="#ffd900" stroke-width="2.5"/><path d="M${GX - 9} ${T} h18 l-9 12 Z" fill="#ffd900"/>`;
+  const fx = GX + (32 + 232 / 365) * bw;
+  s += `<line x1="${fx}" y1="${T}" x2="${fx}" y2="${top + LANES.length * rh}" stroke="rgba(236,230,218,0.6)" stroke-width="1.5" stroke-dasharray="6 6"/>` + flag(fx, T);
+  s += `</svg>`;
+  MARK.slice(0, 6).forEach((y) => (s += `<div class="yr mono" style="left:${GX + (y - Y0) * bw + 26}px;top:${T + 6}px;font-size:14px;${y === 1994 ? "color:#ffd900" : ""}">${y}</div>`));
+  s += `<div class="tagl mono" style="right:96px;top:${T - 120}px;text-align:right">21 AUG 2026<div class="small">LAST UPLOAD</div></div>`;
+  s += `<div class="tagl mono" style="left:${KX}px;top:${top + LANES.length * rh + 40}px;font-size:15px;color:#6a6862;letter-spacing:.22em">PIANO ROLL · ONE BAR = ONE YEAR · EVERY SONG IN THE FILM BECOMES A NOTE</div>`;
+  $("B").innerHTML = s;
+})();
+
+/* ---------- C. GUITAR NECK: strings are the lanes, frets are the years ---------- */
+(function () {
+  const X0 = 246, W = 1578, top = 400, h = 330, fw = W / NY;
+  let s = `<svg width="1920" height="1080"><defs>
+    <filter id="wood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 0.20  0 0 0 0 0.12  0 0 0 0 0.07  0 0 0 0.9 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <linearGradient id="fret" x1="0" x2="1"><stop offset="0" stop-color="#6d6a64"/><stop offset="0.5" stop-color="#e8e4dc"/><stop offset="1" stop-color="#6d6a64"/></linearGradient>
+    <linearGradient id="str" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4efe6"/><stop offset="0.5" stop-color="#a9a49b"/><stop offset="1" stop-color="#4b4844"/></linearGradient>
+    <pattern id="wound" width="5" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(70)"><rect width="5" height="8" fill="#b9a47a"/><rect width="2" height="8" fill="#6f5f42"/></pattern>
+    <radialGradient id="pearl"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#bdb3a3"/></radialGradient>
+    <filter id="glow2"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
+  s += `<rect x="${X0}" y="${top}" width="${W}" height="${h}" fill="#24170f"/><rect x="${X0}" y="${top}" width="${W}" height="${h}" fill="#000" filter="url(#wood)"/>`;
+  s += `<rect x="${X0}" y="${top}" width="${W}" height="6" fill="rgba(255,255,255,0.06)"/><rect x="${X0}" y="${top + h - 8}" width="${W}" height="8" fill="rgba(0,0,0,0.35)"/>`;
+  // inlays at the marked years (double at 2020, like the 12th fret)
+  MARK.slice(1, 6).forEach((y) => { const x = X0 + (y - Y0 + 0.5) * fw; (y === 2020 ? [top + h * 0.3, top + h * 0.7] : [top + h / 2]).forEach((cy) => (s += `<circle cx="${x}" cy="${cy}" r="11" fill="url(#pearl)" opacity="0.9"/>`)); });
+  for (let i = 1; i <= NY; i++) { const x = X0 + i * fw; s += `<rect x="${x - 2}" y="${top}" width="4" height="${h}" fill="url(#fret)"/>`; }
+  // nut (1994) glowing: the playhead
+  s += `<ellipse cx="${X0 + 6}" cy="${top + h / 2}" rx="40" ry="${h * 0.62}" fill="#ffd900" opacity="0.35" filter="url(#glow2)"/><rect x="${X0 - 4}" y="${top - 6}" width="14" height="${h + 12}" rx="2" fill="#efe6d2"/>`;
+  // strings: thin to thick, the thick ones wound; lane names on the headstock side
+  LANES.forEach((n, i) => {
+    const y = top + 42 + i * ((h - 84) / (LANES.length - 1)), sw = 1.8 + i * 0.9;
+    s += `<rect x="${X0 - 4}" y="${y - sw / 2 + 3}" width="${W + 4}" height="${sw}" fill="rgba(0,0,0,0.45)"/>`;
+    s += `<rect x="${X0 - 4}" y="${y - sw / 2}" width="${W + 4}" height="${sw}" fill="${i >= 3 ? "url(#wound)" : "url(#str)"}"/>`;
+    s += `<text x="96" y="${y + 5}" font-family="IBM Plex Mono, Menlo, monospace" font-size="14" letter-spacing="2.8" fill="#6a6862">${n}</text>`;
+  });
+  // the first fret glows: 1994 is being played
+  s += `<rect x="${X0 + 8}" y="${top}" width="${fw - 10}" height="${h}" fill="#ffd900" opacity="0.10"/>`;
+  s += flag(X0 + W - fw / 2, top - 18);
+  s += `</svg>`;
+  MARK.forEach((y) => (s += `<div class="yr mono" style="left:${X0 + (y - Y0 + 0.5) * fw}px;top:${top + h + 26}px;${y === 1994 ? "color:#ffd900" : ""}">${y}</div>`));
+  s += `<div class="tagl mono yel" style="left:${X0}px;top:${top - 70}px">▶ 1994</div>`;
+  s += `<div class="tagl mono" style="right:96px;top:${top - 150}px;text-align:right">21 AUG 2026<div class="small">LAST UPLOAD</div></div>`;
+  s += `<div class="tagl mono" style="left:0;right:0;top:${top + h + 96}px;text-align:center;font-size:15px;color:#6a6862;letter-spacing:.22em">ONE FRET = ONE YEAR · THE STRINGS ARE THE KINDS OF SONG</div>`;
+  $("C").innerHTML = s;
+})();
+
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  const k = Math.min(2, Math.floor(t));
+  ["A", "B", "C"].forEach((id, i) => ($(id).style.opacity = i === k ? 1 : 0));
+  $("optname").textContent = ["OPTION A · PIANO KEYS", "OPTION B · PIANO ROLL", "OPTION C · GUITAR NECK"][k];
+}
+boot(3, renderAt);
+</script>
+</body>
+</html>

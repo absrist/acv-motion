@@ -41,7 +41,7 @@ function renderAt(t) {
   const n = Math.floor(io(lin(t, 1.6, 3.6)) * 18);
   for (let k = 1; k <= n; k++) { const side = k % 2 ? -1 : 1, d = Math.ceil(k / 2); wv(115 + side * d * 11, 0.3 + 0.4 / d, M.PAL[k % 7], 0.45); }
   c.save(); c.scale(S, S); M.floatNotes(c, t, 60, 10, 680, 210, 10, out(lin(t, 2.0, 3.0)), 21, 22); c.restore();
-  wv(115, out(lin(t, 1.0, 1.6)) * (1 - 0.6 * io(lin(t, 2.6, 3.8))), "#ffd900", 1);
+  wv(115, out(lin(t, 1.0, 1.6)) * (1 - 0.6 * io(lin(t, 2.6, 3.8))), "#ffc857", 1);
   C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });
 }
 boot(6, renderAt);

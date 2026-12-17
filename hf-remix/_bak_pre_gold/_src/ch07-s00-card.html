@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH07 card - The cost</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #ttl { position: absolute; left: 0; width: 1920px; top: 330px; text-align: center; font: 800 132px/1 "Poppins"; color: #ece6da; letter-spacing: -0.02em; opacity: 0; }
+  #ill { position: absolute; left: 560px; top: 500px; width: 800px; height: 230px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="6" data-track-index="1"><span><span class="dot">●</span>SESSION · THE COST</span><span>CH 07 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="2">
+    <div id="ttl">The cost</div>
+    <canvas id="ill" width="1600" height="460"></canvas>
+  </div>
+  <div id="vig" class="clip" data-start="0" data-duration="6" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* Small moving picture: one yellow waveform; grey copies of it fan out above and below, more and more, until the one is hard to find. */
+const { lin, io, out, mix, $, grain, boot } = K;
+C1.shot = "ch07-s00-card";
+C1.setup({ canvases: "" });
+const c = $("ill").getContext("2d"), S = 2;
+const WV = Array.from({ length: 90 }, (_, i) => 0.25 + 0.7 * Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.11)));
+function wv(y, a, col, sc) { c.globalAlpha = a; c.fillStyle = col; for (let i = 0; i < WV.length; i++) { const h = WV[i] * 22 * sc; c.fillRect((80 + i * 7) * S, (y - h) * S, 3 * S, 2 * h * S); } c.globalAlpha = 1; }
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const ta = out(lin(t, 0.25, 1.1)); $("ttl").style.opacity = ta; $("ttl").style.transform = `translateY(${(1 - ta) * 18}px)`;
+  c.clearRect(0, 0, 1600, 460);
+  const n = Math.floor(io(lin(t, 1.6, 3.6)) * 18);
+  for (let k = 1; k <= n; k++) { const side = k % 2 ? -1 : 1, d = Math.ceil(k / 2); wv(115 + side * d * 11, 0.3 + 0.4 / d, M.PAL[k % 7], 0.45); }
+  c.save(); c.scale(S, S); M.floatNotes(c, t, 60, 10, 680, 210, 10, out(lin(t, 2.0, 3.0)), 21, 22); c.restore();
+  wv(115, out(lin(t, 1.0, 1.6)) * (1 - 0.6 * io(lin(t, 2.6, 3.8))), "#ffd900", 1);
+  C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });
+}
+boot(6, renderAt);
+</script>
+</body>
+</html>

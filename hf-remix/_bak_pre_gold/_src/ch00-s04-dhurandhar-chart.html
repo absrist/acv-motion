@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH00 S04 - Dhurandhar, every track in the Global Top 200</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/data/dhurandhar.js"></script>
+<script src="assets/kit/kit.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #bar .swap { display: inline-grid; }
+  #bar .swap span { grid-area: 1 / 1; white-space: nowrap; }
+  #title { left: 92px; top: 112px; font-family: "Poppins", sans-serif; font-weight: 800; font-size: 92px; line-height: 1.05; letter-spacing: -0.02em; }
+  #meta { left: 100px; top: 236px; font-size: 18px; color: var(--dim); letter-spacing: 0.2em; }
+  #cntl { right: 96px; top: 112px; font-size: 16px; color: var(--dim); letter-spacing: 0.22em; text-align: right; }
+  #cnt { right: 92px; top: 146px; font-size: 92px; font-weight: 200; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+  #cnt b { color: var(--yel); font-weight: 300; }
+  #head { left: 96px; right: 96px; top: 296px; height: 30px; font-size: 14px; color: var(--mute); letter-spacing: 0.2em; border-bottom: 1px solid #222224; }
+  #head span, .row span { position: absolute; }
+  .row { position: absolute; left: 96px; right: 96px; height: 56px; border-bottom: 1px solid #161618; }
+  .row .no { left: 0; top: 17px; font-size: 18px; color: var(--mute); }
+  .row .key { left: 32px; top: 1px; width: 76px; height: 54px; border-radius: 0 6px 6px 0; overflow: hidden;
+    background: linear-gradient(90deg, #cfc6b6, #efe8dc 14%, #e4dbcb); box-shadow: 0 3px 6px rgba(0,0,0,0.55); }
+  .row .key i { position: absolute; inset: 0; background: linear-gradient(90deg, #d9b800, #ffe14d 14%, #f2cd00); opacity: 0; }
+  .bkey { position: absolute; left: 128px; width: 48px; height: 28px; margin-top: -14px; border-radius: 0 3px 3px 0;
+    background: linear-gradient(90deg, #050506, #26262a); box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
+  .row .tt { left: 128px; top: 11px; font-size: 27px; font-weight: 400; white-space: nowrap; }
+  .row .sg { left: 640px; top: 19px; font-size: 15px; color: var(--dim); white-space: nowrap; letter-spacing: 0.04em; }
+  .row .ln { left: 1200px; top: 18px; font-size: 17px; color: var(--dim); }
+  .row .src { left: 1310px; top: 13px; height: 30px; line-height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid rgba(255,217,0,0.5); font-size: 15px; letter-spacing: 0.1em; white-space: nowrap; color: var(--ink); }
+  .row .src b { color: var(--yel); font-weight: 600; margin-right: 8px; }
+  .row .band { left: -20px; right: -20px; top: 0; bottom: 0; background: rgba(255,217,0,0.07); border-left: 3px solid var(--yel); }
+  /* the session timeline that ends the shot */
+  #tl { left: 0; top: 0; width: 1920px; height: 1080px; }
+  #phy { position: absolute; top: 380px; font-size: 22px; color: var(--yel); letter-spacing: 0.14em; }
+  .yl { position: absolute; top: 806px; font-size: 16px; color: var(--dim); transform: translateX(-50%); letter-spacing: 0.1em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="34" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="34" data-track-index="1"><span><span class="dot">●</span><span class="swap"><span id="b1">GLOBAL TOP 200 · DECEMBER 2025</span><span id="b2">SESSION · 1994 → 2026</span></span></span><span>CH 00 / 08</span></div>
+  <div id="list" class="abs clip" style="left:0;top:0;width:1920px;height:1080px" data-start="0" data-duration="34" data-track-index="2">
+    <div id="title" class="abs">Dhurandhar</div>
+    <div id="meta" class="abs mono">THE SOUNDTRACK · 2025 · 11 TRACKS</div>
+    <div id="cntl" class="abs mono">IN THE GLOBAL TOP 200, AT ONCE</div>
+    <div id="cnt" class="abs"><b id="cn">0</b> / 11</div>
+    <div id="head" class="abs mono"><span style="left:0">#</span><span style="left:128px">TRACK</span><span style="left:640px">SINGERS</span><span style="left:1200px">LENGTH</span><span style="left:1310px">BUILT ON</span></div>
+    <div id="rows"></div>
+  </div>
+  <svg id="tl" class="abs clip" viewBox="0 0 1920 1080" data-start="0" data-duration="34" data-track-index="3"></svg>
+  <div id="tlt" class="abs clip" style="left:0;top:0;width:1920px;height:1080px" data-start="0" data-duration="34" data-track-index="4"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="34" data-track-index="5" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="34" data-track-index="6" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+const { lin, io, out, mix, $, grain, boot, clamp } = K;
+const DUR = 34, FPS = 24, RY = 330, RH = 56, HERO = 1;
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+let h = "";
+DHU.forEach((d, i) => {
+  const src = d.src ? `<span class="src mono" id="sr${i}">${d.src.y ? `<b>${d.src.y}</b>` : ""}${d.src.what.toUpperCase()}</span>` : "";
+  h += `<div class="row" id="r${i}" style="top:${RY + i * RH}px">${i === HERO ? `<span class="band" id="band"></span>` : ""}<span class="no mono">${String(d.n).padStart(2, "0")}</span><span class="key" id="lt${i}"><i id="lk${i}"></i></span><span class="tt" id="tt${i}">${d.t}</span><span class="sg mono">${(() => { const n = d.s.split(", "); return n.length > 2 ? n.slice(0, 2).join(", ") + "  +" + (n.length - 2) : d.s; })()}</span><span class="ln mono">${mmss(d.len)}</span>${src}</div>`;
+});
+for (let i = 0; i < DHU.length - 1; i++) if (![2, 6].includes(i % 7)) h += `<div class="bkey" id="bk${i}" style="top:${RY + (i + 1) * RH}px"></div>`;
+$("rows").innerHTML = h;
+const SRC = DHU.map((d, i) => (d.src ? i : -1)).filter((i) => i >= 0);
+// the session keyboard: one key = one year, 1994 .. 2026 (no date of my own on screen: that is for the VO)
+const T0 = 1994, NK = 33, KX = 96, KW = 1728, KY = 470, KH = 300;
+$("tl").innerHTML = K.piano({ id: "sp", x: KX, y: KY, w: KW, h: KH, n: NK });
+let tt = "";
+[1994, 2000, 2005, 2010, 2015, 2020, 2026].forEach((y) => (tt += `<div class="yl mono" id="yl${y}" style="left:${K.pianoX("sp", y - T0)}px">${y}</div>`));
+tt += `<div id="phy" class="mono" style="left:${K.pianoX("sp", 0) - 14}px">▶ 1994</div>`;
+$("tlt").innerHTML = tt;
+
+function renderAt(t) {
+  grain(Math.round(t * FPS));
+  // 1. the album appears (dim)
+  $("title").style.opacity = out(lin(t, 0.3, 1.3));
+  $("meta").style.opacity = $("head").style.opacity = out(lin(t, 0.8, 1.8));
+  $("cntl").style.opacity = $("cnt").style.opacity = out(lin(t, 4.6, 5.6));
+  // 2. every track lights up, one by one ("every song ... at the same time")
+  let lit = 0;
+  DHU.forEach((d, i) => {
+    const a = out(lin(t, 1.0 + i * 0.12, 1.8 + i * 0.12));
+    const on = out(lin(t, 6.2 + i * 0.42, 6.6 + i * 0.42)); if (on > 0.5) lit++;
+    const r = $("r" + i); r.style.opacity = a * mix(0.45, 1, on);
+    r.style.transform = `translateY(${(1 - a) * 10}px)`;
+    const l = $("lt" + i), dip = Math.sin(Math.PI * clamp(on)) ; // the key goes down as the track enters the chart
+    $("lk" + i).style.opacity = on;
+    l.style.transform = `translateX(${(on > 0 ? 2 : 0) + 3 * dip}px)`;
+    l.style.boxShadow = `0 3px 6px rgba(0,0,0,0.55), 0 0 ${18 * on}px rgba(255,217,0,${0.45 * on})`;
+  });
+  $("cn").textContent = lit;
+  for (let i = 0; i < DHU.length - 1; i++) { const e = $("bk" + i); if (!e) continue; const ra = Math.min(parseFloat($("r" + i).style.opacity), parseFloat($("r" + (i + 1)).style.opacity)); e.style.opacity = ra; }
+  // 3. the songs built on old music show where they come from
+  SRC.forEach((i, k) => { const a = out(lin(t, 12.2 + k * 0.38, 12.8 + k * 0.38)); const e = $("sr" + i); e.style.opacity = a; e.style.transform = `translateX(${(1 - a) * -24}px)`; });
+  // 4. one of them comes from a film released in 1960
+  const hb = out(lin(t, 16.0, 16.8)) * (1 - lin(t, 25.5, 26.5));
+  $("band").style.opacity = hb;
+  DHU.forEach((d, i) => { if (i !== HERO) $("r" + i).style.filter = `brightness(${1 - 0.45 * hb})`; });
+  // 5. the list gives way to the session timeline: playhead at 1994, a flag at the day I stopped
+  const fo = io(lin(t, 27.0, 28.4));
+  // a slow push through the question, so the frame never stands dead still
+  const push = 1 + 0.035 * io(lin(t, 14.0, 27.2));
+  $("list").style.transformOrigin = "960px 560px";
+  $("list").style.opacity = 1 - fo; $("list").style.transform = `translateY(${-fo * 30}px) scale(${push})`;
+  // the keyboard builds left to right, then the 1994 key goes down: the session starts there
+  const ca = out(lin(t, 27.9, 28.7)); $("spcase").setAttribute("opacity", ca); $("tl").style.opacity = ca > 0 ? 1 : 0;
+  const pr = t >= 30.1;
+  K.pianoSet("sp", (i) => ({ a: out(lin(t, 28.1 + i * 0.05, 28.6 + i * 0.05)), press: i === 0 && pr }));
+  K.pianoGlow("sp", K.pianoX("sp", 0), out(lin(t, 30.1, 30.6)) * (0.26 + 0.06 * Math.sin(t * 2.4)));
+  document.querySelectorAll(".yl").forEach((e) => { const i = parseInt(e.id.slice(2)) - T0; e.style.opacity = out(lin(t, 28.4 + i * 0.05, 28.9 + i * 0.05)); e.style.color = i === 0 && pr ? "#ffd900" : ""; });
+  $("phy").style.opacity = out(lin(t, 30.2, 30.8));
+  // session bar text swaps with the scene
+  const bs = io(lin(t, 27.4, 28.4));
+  $("b1").style.opacity = 1 - bs; $("b2").style.opacity = bs;
+  $("bar").style.opacity = lin(t, 0.1, 0.7);
+}
+boot(DUR, renderAt);
+</script>
+</body>
+</html>

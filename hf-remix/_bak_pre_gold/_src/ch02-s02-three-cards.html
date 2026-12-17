@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH02 S02 - Three remakes</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="11" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="11" data-track-index="1"><span><span class="dot">●</span>SESSION · THE REMAKE MACHINE</span><span>CH 02 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="11" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="11" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="11" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH02_S02; retime to the recording)
+   0.2 In 2017, OK Jaanu brought back A.R. Rahman's Humma Humma, as The Humma Song.
+   5.6 In 2018, Satyameva Jayate brought back Dilbar.   8.4 And Simmba brought back Aankh Marey.
+   Each card: the old song (its year key lights softly), then the new skin slides down over it (its year key goes down). */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, T, shadow, label } = C2;
+C1.shot = "ch02-s02-three-cards";
+C1.setup({});
+const c = $("cv").getContext("2d");
+const CARDS = [
+  { t0: 0.4, skin: 2.9, old: ["HUMMA HUMMA", "BOMBAY", 1995, "A.R. RAHMAN"], neu: ["THE HUMMA", "SONG"], film: "OK JAANU", yr: 2017, bg: ["#1c2b4a", "#0b1222"], acc: "#6fb7ff" },
+  { t0: 5.4, skin: 6.4, old: ["DILBAR DILBAR", "SIRF TUM", 1999, "NADEEM-SHRAVAN"], neu: ["DILBAR"], film: "SATYAMEVA JAYATE", yr: 2018, bg: ["#4a1424", "#1a0710"], acc: "#ff5c8a" },
+  { t0: 8.2, skin: 8.9, old: ["AANKH MAARE", "TERE MERE SAPNE", 1996, "VIJU SHAH"], neu: ["AANKH", "MAREY"], film: "SIMMBA", yr: 2018, bg: ["#4a3410", "#1c1306"], acc: "#ffb43a" },
+];
+function card(o, x, y, w, h, t) {
+  const a = out(lin(t, o.t0, o.t0 + 0.6)); if (a <= 0) return;
+  const yy = y + (1 - a) * 30;
+  c.globalAlpha = a; shadow(c, x, yy, w, h, 24, 0.6);
+  // the old card underneath: worn paper, its year
+  c.fillStyle = T(c, "oldpaper"); c.fillRect(x, yy, w, h);
+  c.fillStyle = "rgba(90,60,20,0.18)"; for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(x + w * 0.5, yy + h * 0.42, 60 + k * 34, 0, TAU); c.lineWidth = 2; c.strokeStyle = "rgba(90,60,20,0.16)"; c.stroke(); }
+  c.textAlign = "center"; c.fillStyle = "#3a2810"; c.font = "800 40px Poppins"; c.fillText(o.old[0], x + w / 2, yy + h * 0.40);
+  label(c, o.old[1], x + w / 2, yy + h * 0.40 + 46, 18, "#5a4020", 5, 600);
+  c.fillStyle = "#3a2810"; c.font = "800 64px Poppins"; c.fillText(String(o.old[2]), x + w / 2, yy + h * 0.66);
+  label(c, o.old[3], x + w / 2, yy + h * 0.66 + 40, 15, "#6a5030", 4, 600);
+  // the new skin slides down over it, stopping short so the old card's bottom strip still shows
+  const s = io(lin(t, o.skin, o.skin + 0.8)), sh = (h - 92) * s;
+  if (s > 0) {
+    c.save(); c.beginPath(); c.rect(x, yy, w, sh); c.clip();
+    const g = c.createLinearGradient(x, yy, x + w, yy + h); g.addColorStop(0, o.bg[0]); g.addColorStop(1, o.bg[1]); c.fillStyle = g; c.fillRect(x, yy, w, h);
+    c.strokeStyle = o.acc; c.globalAlpha = a * 0.25; c.lineWidth = 2; for (let k = 0; k < 14; k++) { c.beginPath(); c.moveTo(x - 40 + k * 46, yy + h); c.lineTo(x + 120 + k * 46, yy); c.stroke(); } c.globalAlpha = a;
+    dot(c, o.acc, x + w * 0.7, yy + h * 0.25, 220, 0.35);
+    c.fillStyle = "#f6f1e7"; const nz = o.neu.length > 1 ? 62 : 78; c.font = `800 ${nz}px Poppins`;
+    o.neu.forEach((ln, i) => c.fillText(ln, x + w / 2, yy + h * 0.30 + i * nz * 1.0));
+    label(c, o.film, x + w / 2, yy + h * 0.58, 20, o.acc, 6, 700);
+    c.fillStyle = "#f6f1e7"; c.font = "800 64px Poppins"; c.fillText(String(o.yr), x + w / 2, yy + h * 0.73);
+    const sh2 = c.createLinearGradient(x, yy, x + w, yy + h); sh2.addColorStop(0, "rgba(255,255,255,0.16)"); sh2.addColorStop(0.4, "rgba(255,255,255,0)"); c.fillStyle = sh2; c.fillRect(x, yy, w, h);
+    c.restore();
+    // the skin's leading edge: a soft shadow on the old paper
+    c.fillStyle = "rgba(0,0,0,0.35)"; c.filter = "blur(6px)"; c.fillRect(x, yy + sh, w, 10); c.filter = "none";
+    // what's left visible of the old card: "←  BOMBAY · 1995"
+    const la = out(lin(t, o.skin + 0.6, o.skin + 1.1));
+    if (la > 0) { c.globalAlpha = a * la; label(c, "← " + o.old[0] + " · " + o.old[2], x + w / 2, yy + h - 38, 17, "#3a2810", 3, 700); c.globalAlpha = a; }
+  }
+  c.textAlign = "left"; c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = T(c, "desk"); c.fillRect(0, 0, PW, PH);
+  const v = c.createRadialGradient(PW / 2, PH * 0.4, 100, PW / 2, PH * 0.45, PW * 0.7); v.addColorStop(0, "rgba(255,220,170,0.05)"); v.addColorStop(1, "rgba(0,0,0,0.65)"); c.fillStyle = v; c.fillRect(0, 0, PW, PH);
+  const w = 440, h = 600, gap = 90, x0 = PW / 2 - (w * 3 + gap * 2) / 2;
+  CARDS.forEach((o, i) => card(o, x0 + i * (w + gap), 64, w, h, t));
+  // clock: old years light softly when their card appears, new years go down when the skin lands
+  const down = [], lit = {};
+  CARDS.forEach((o) => { if (t > o.t0 + 0.3) lit[o.old[2]] = Math.min(0.5, (lit[o.old[2]] || 0) + 0.5 * out(lin(t, o.t0 + 0.3, o.t0 + 0.8))); if (t > o.skin + 0.8) down.push(o.yr); });
+  const cur = [...CARDS].reverse().find((o) => t > o.t0) || CARDS[0];
+  C1.clock(t, { yr: t > cur.skin + 0.4 ? cur.yr : cur.old[2], phA: out(lin(t, 0.3, 0.8)), down, lit: (i) => lit[1994 + i] || 0, glow: down.length ? 0.45 : 0.2, panel: out(lin(t, 0, 0.5)) });
+}
+boot(11, renderAt);
+</script>
+</body>
+</html>

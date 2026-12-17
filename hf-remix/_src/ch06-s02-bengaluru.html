@@ -103,7 +103,7 @@ function axes(t, a) { // a remake across time vs across languages
   label(c, "ACROSS TIME", ox + 410, oy + 50, 20, M.C.vio, 6, 700);
   c.globalAlpha = a * ha; label(c, "1995  →  2017", ox + 410, oy - 26, 26, "#ece6da", 4, 800); c.globalAlpha = a;
   c.strokeStyle = M.spectrum(c, 0, oy, 0, oy - 470, [M.C.B, M.C.A]); c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox, oy - 460 * va); c.stroke();
-  if (va > 0.98) { c.fillStyle = "#ffd900"; c.beginPath(); c.moveTo(ox, oy - 470); c.lineTo(ox - 10, oy - 450); c.lineTo(ox + 10, oy - 450); c.fill(); }
+  if (va > 0.98) { c.fillStyle = "#ffc857"; c.beginPath(); c.moveTo(ox, oy - 470); c.lineTo(ox - 10, oy - 450); c.lineTo(ox + 10, oy - 450); c.fill(); }
   c.globalAlpha = a * va; c.save(); c.translate(ox - 40, oy - 230); c.rotate(-Math.PI / 2); label(c, "ACROSS LANGUAGES", 0, 0, 20, "#ece6da", 6, 700); c.restore();
   LANG.forEach((s, k) => { const la = out(lin(t, 14.4 + k * 0.15, 14.8 + k * 0.15)); c.globalAlpha = a * la; c.font = `700 30px ${IND}`; c.fillStyle = LC[k]; c.fillText(s, ox + 30, oy - 60 - k * 84); });
   c.globalAlpha = 1;
@@ -124,8 +124,8 @@ function renderAt(t) {
   }
   // "Kannada" lights on the radio's dial area
   const ka = out(lin(t, 2.0, 2.6)) * p1;
-  if (ka > 0) { const x = VARIANT === "A" ? PW - 430 : 1450, y = VARIANT === "A" ? PH - 410 : 170; c.globalAlpha = ka; rr(c, x - 110, y - 40, 220, 60, 30); c.fillStyle = "rgba(11,11,12,0.78)"; c.fill(); c.strokeStyle = "rgba(255,217,0,0.6)"; c.lineWidth = 1.5; c.stroke();
-    c.font = `700 30px ${IND}`; c.fillStyle = "#ffd900"; c.textAlign = "center"; c.fillText("ಕನ್ನಡ", x, y + 2); c.textAlign = "left"; c.globalAlpha = 1; }
+  if (ka > 0) { const x = VARIANT === "A" ? PW - 430 : 1450, y = VARIANT === "A" ? PH - 410 : 170; c.globalAlpha = ka; rr(c, x - 110, y - 40, 220, 60, 30); c.fillStyle = "rgba(11,11,12,0.78)"; c.fill(); c.strokeStyle = "rgba(255,200,87,0.6)"; c.lineWidth = 1.5; c.stroke();
+    c.font = `700 30px ${IND}`; c.fillStyle = "#ffc857"; c.textAlign = "center"; c.fillText("ಕನ್ನಡ", x, y + 2); c.textAlign = "left"; c.globalAlpha = 1; }
   panIndia(t, out(lin(t, 7.8, 8.4)) * (1 - io(lin(t, 12.0, 12.6))));
   axes(t, out(lin(t, 12.2, 12.8)));
   C2.tags(t, [["tg1", 0.6, 7.6], ["tg2", 8.2, 12.2], ["tg3", 12.6, 17.5]]);

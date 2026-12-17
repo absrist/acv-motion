@@ -1,6 +1,6 @@
 /* Music drawings + colour for the remix film (PC, 2026-12-17, after the user's note: "we need some colors too.
    A little bit wild visuals for some ... Use the musical references, musical notes, instruments").
-   Canvas only, drawn from time alone. Yellow (#ffd900) stays the "now" colour of the keyboard; the rest is stage colour.
+   Canvas only, drawn from time alone. Yellow (#ffc857) stays the "now" colour of the keyboard; the rest is stage colour.
    Load after kit.js: <script src="assets/kit/data/music.js"></script>  ->  window.M */
 window.M = (() => {
   const TAU = Math.PI * 2;
@@ -8,7 +8,7 @@ window.M = (() => {
   // TWO colours only (user, 2026-12-17: "Dont add too many colors. Just two. Which match each other."):
   // the film's yellow (A) and a violet that sits opposite it (B). Every old gel name maps onto one of the two,
   // so shots written with mag/cya/org... still work. Change A/B here and every shot follows.
-  const A = "#ffd900", B = "#8f6bff";
+  const A = "#ffc857", B = "#2d5b7c"; // user, 2026-12-17: "cinematic on black"
   const C = { A, B, yel: A, org: A, lime: A, mag: B, cya: B, vio: B, cor: B, blu: B };
   const PAL = [B, A, B, A, B, A, B, A];   // alternate the two
   const SPEC = [B, B, B, B, A, A, A, A];  // violet low, yellow high (meters, gradients)

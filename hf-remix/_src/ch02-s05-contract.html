@@ -62,7 +62,7 @@ function renderAt(t) {
   // the composer's line: highlighted, then a caret that blinks over nothing
   const hl = out(lin(t, 3.4, 3.9));
   if (hl > 0) { c.strokeStyle = `rgba(255,190,0,${(0.9 * hl).toFixed(3)})`; c.lineWidth = 3; rr(c, sx2 - 16, sy - 70, 312, 116, 10); c.stroke();
-    c.fillStyle = `rgba(255,217,0,${(0.12 * hl).toFixed(3)})`; c.fill();
+    c.fillStyle = `rgba(255,200,87,${(0.12 * hl).toFixed(3)})`; c.fill();
     if (t > 3.9 && Math.floor(t * 2) % 2 === 0) { c.fillStyle = "#2a2621"; c.fillRect(sx2 + 8, sy - 44, 3, 36); } }
   // 6.2: a small check by the label's signature, "legal"
   const lg = out(lin(t, 6.2, 6.6));

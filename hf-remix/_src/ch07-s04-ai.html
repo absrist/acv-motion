@@ -6,6 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <script src="assets/kit/kit.js"></script>
 <script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/applogos.js"></script>
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/ch02lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
@@ -46,12 +47,22 @@ const PROMPT = "a sad lofi version · Kannada · 90 bpm · rainy evening";
 function promptBox(t, a, x, y, w) {
   c.globalAlpha = a; rr(c, x, y, w, 76, 38); c.fillStyle = "#151517"; c.fill(); c.strokeStyle = "rgba(236,230,218,0.18)"; c.lineWidth = 1.5; c.stroke();
   const n = Math.floor(cl((t - 7.2) / 3.4) * PROMPT.length); c.font = "500 24px Poppins"; c.fillStyle = "#ece6da"; const s = PROMPT.slice(0, n); c.fillText(s, x + 36, y + 47);
-  if (n < PROMPT.length && Math.floor(t * 2) % 2 === 0) { const cw = c.measureText(s).width; c.fillStyle = "#ffd900"; c.fillRect(x + 38 + cw, y + 24, 2, 30); }
-  const g = t > 10.8; rr(c, x + w - 64, y + 14, 48, 48, 24); c.fillStyle = g ? "#ffd900" : "#2a2a2e"; c.fill(); c.fillStyle = g ? "#0b0b0c" : "#8d8a83"; c.beginPath(); c.moveTo(x + w - 48, y + 38); c.lineTo(x + w - 34, y + 28); c.lineTo(x + w - 34, y + 48); c.fill();
+  if (n < PROMPT.length && Math.floor(t * 2) % 2 === 0) { const cw = c.measureText(s).width; c.fillStyle = "#ffc857"; c.fillRect(x + 38 + cw, y + 24, 2, 30); }
+  const g = t > 10.8; rr(c, x + w - 64, y + 14, 48, 48, 24); c.fillStyle = g ? "#ffc857" : "#2a2a2e"; c.fill(); c.fillStyle = g ? "#0b0b0c" : "#8d8a83"; c.beginPath(); c.moveTo(x + w - 48, y + 38); c.lineTo(x + w - 34, y + 28); c.lineTo(x + w - 34, y + 48); c.fill();
   c.globalAlpha = 1;
 }
-const STY = [["LOFI", 14.2, "#8f6bff", "cas"], ["AFRO HOUSE", 15.4, "#8f6bff", "spk"], ["KANNADA VERSION", 16.8, "#ffd900", "tab"]];
+const STY = [["LOFI", 14.2, "#2d5b7c", "cas"], ["AFRO HOUSE", 15.4, "#2d5b7c", "spk"], ["KANNADA VERSION", 16.8, "#ffc857", "tab"]];
 const R = rng(77);
+// real app icons (user, 2026-12-17): drawn as tiles with the real glyph
+const APPS = Object.keys(APPLOGOS), AIMG = {};
+const APPS_READY = Promise.all(APPS.map((n) => { const im = new Image(); AIMG[n] = im; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(APPLOGOS[n].svg); return im.decode().catch(() => {}); }));
+function app(n, x, y, sz) { // (x, y) = top-left
+  const L = APPLOGOS[n], cols = L.tile.split("|");
+  let f = cols[0]; if (cols.length > 1) { f = c.createLinearGradient(x, y + sz, x + sz, y); cols.forEach((k, i) => f.addColorStop(i / (cols.length - 1), k)); }
+  rr(c, x, y, sz, sz, sz * 0.24); c.fillStyle = f; c.fill();
+  if (L.tile === "#0b0b0c") { c.strokeStyle = "rgba(255,255,255,0.16)"; c.lineWidth = 1; c.stroke(); }
+  const g = n === "jiosaavn" ? 0.86 : 0.58, im = AIMG[n]; if (im.complete && im.naturalWidth) c.drawImage(AIMG[n], x + sz * (1 - g) / 2, y + sz * (1 - g) / 2, sz * g, sz * g);
+}
 // a music app icon: 0 note, 1 headphones, 2 mic, 3 waveform, 4 record
 function icon(k, x, y, sz, col) {
   if (k === 0) M.note(c, x - sz * 0.12, y + sz * 0.3, sz * 0.62, col, "b");
@@ -74,7 +85,7 @@ function renderAt(t) {
     promptBox(t, p1, 214, 90, 1300);
     const wu = io(lin(t, 11.0, 11.9));
     if (wu > 0) { c.globalAlpha = p1; label(c, "A FULL SONG · 3:12", PW / 2, 236, 15, "#8d8a83", 5, 700); wave(214, 300, 1300, 46, M.spectrum(c, 214, 0, 1514, 0), p1, wu);
-      const sec = Math.min(1, (t - 11.0) / 0.9); c.globalAlpha = p1; label(c, "MADE IN " + Math.max(1, Math.round(sec * 4)) + " SECONDS", PW / 2, 382, 14, "#ffd900", 5, 700); c.globalAlpha = 1; }
+      const sec = Math.min(1, (t - 11.0) / 0.9); c.globalAlpha = p1; label(c, "MADE IN " + Math.max(1, Math.round(sec * 4)) + " SECONDS", PW / 2, 382, 14, "#ffc857", 5, 700); c.globalAlpha = 1; }
     STY.forEach(([s, t0, col, ic], k) => { const a = out(lin(t, t0, t0 + 0.5)); if (a <= 0) return; const y = 460 + k * 80;
       c.globalAlpha = p1 * a; if (ic === "cas") M.cassette(c, 140, y, 84, col, t); else if (ic === "spk") M.speaker(c, 140, y, 66, col, Math.sin(t * 9)); else M.tabla(c, 140, y, 60, col);
       c.globalAlpha = p1 * a; rr(c, 214, y - 26, 300, 52, 26); c.fillStyle = "#151517"; c.fill(); c.strokeStyle = col; c.lineWidth = 1.5; c.stroke(); label(c, s, 364, y + 6, 15, col, 4, 800);
@@ -89,13 +100,13 @@ function renderAt(t) {
     // 24.6+: apps rain down around the phone too
     const rain = io(lin(t, 24.6, 30.0));
     for (let i = 0; i < Math.floor(rain * 70); i++) { const R2 = M.rng(500 + i), sx = R2() < 0.5 ? 60 + R2() * 560 : 1100 + R2() * 560, sp = 140 + R2() * 160, t0 = 24.6 + i * 0.07;
-      const sy = -60 + ((t - t0) * sp) % (PH + 80); const col = M.PAL[i % 7]; c.globalAlpha = p2 * 0.85; rr(c, sx, sy, 48, 48, 12); c.fillStyle = col; c.fill(); icon(i % 5, sx + 24, sy + 24, 30, "#0b0b0c"); }
+      const sy = -60 + ((t - t0) * sp) % (PH + 80); c.globalAlpha = p2 * 0.9; app(APPS[(i * 7) % APPS.length], sx, sy, 50); }
     c.globalAlpha = p2; rr(c, x, y, w, h, 44); c.fillStyle = "#121214"; c.fill(); c.strokeStyle = "#2a2a2e"; c.lineWidth = 3; c.stroke(); rr(c, x + 110, y + 18, 80, 18, 9); c.fillStyle = "#050506"; c.fill();
     // signal bars: cheap internet (24.6+)
     const sg = out(lin(t, 24.6, 25.4)); for (let b = 0; b < 4; b++) { c.fillStyle = sg > b / 4 ? M.SPEC[b * 2 + 1] : "#2a2a2e"; c.fillRect(x + w - 70 + b * 11, y + 34 - b * 6, 7, 8 + b * 6); }
     const n = Math.floor(io(lin(t, 22.0, 30.0)) * 30);
     for (let i = 0; i < n; i++) { const col = i % 5, row = Math.floor(i / 5); const tx = x + 30 + col * 50, ty = y + 70 + row * 86;
-      rr(c, tx, ty, 42, 42, 11); c.fillStyle = M.PAL[(i * 3) % 7]; c.fill(); icon(i % 5, tx + 21, ty + 21, 26, "#0b0b0c"); }
+      if (i < APPS.length) app(APPS[i], tx, ty, 42); else { rr(c, tx, ty, 42, 42, 11); c.fillStyle = M.PAL[(i * 3) % 7]; c.fill(); icon(i % 5, tx + 21, ty + 21, 26, "#0b0b0c"); } }
     const ta = out(lin(t, 21.8, 22.4)) * (1 - lin(t, 24.2, 24.6)); c.globalAlpha = p2 * ta; label(c, "AS EASY AS TYPING", x + w / 2, y + h + 34, 15, "#ece6da", 6, 700);
     const tb = out(lin(t, 24.8, 25.4)); c.globalAlpha = p2 * tb; rr(c, x + w / 2 - 330, y + h + 6, 660, 44, 22); c.fillStyle = "rgba(11,11,12,0.88)"; c.fill(); label(c, "CHEAP INTERNET · EVERY OTHER APP", x + w / 2, y + h + 34, 15, "#ece6da", 6, 700);
     c.globalAlpha = 1;
@@ -108,7 +119,7 @@ function renderAt(t) {
     const cols = Math.pow(2, lvl), rows = Math.pow(2, lvl), cw = PW / cols, ch = (PH - 40) / rows;
     for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
       const first = r === 0 && k === 0;
-      wave(k * cw + cw * 0.06, 20 + r * ch + ch / 2, cw * 0.88, ch * 0.34, first ? "#ffd900" : M.PAL[(r * 7 + k * 3) % 7], p3 * (first ? 1 : 0.45 + 0.45 * R()));
+      wave(k * cw + cw * 0.06, 20 + r * ch + ch / 2, cw * 0.88, ch * 0.34, first ? "#ffc857" : M.PAL[(r * 7 + k * 3) % 7], p3 * (first ? 1 : 0.45 + 0.45 * R()));
     }
     const shown = Math.pow(4, lvl), cnt = t < 34.6 ? shown : Math.floor(shown * Math.pow(10, (t - 34.6) * 1.6));
     c.globalAlpha = p3 * (t < 38.6 ? 1 : 0); rr(c, PW / 2 - 260, PH / 2 - 52, 520, 104, 20); c.fillStyle = "rgba(11,11,12,0.88)"; c.fill();
@@ -119,20 +130,20 @@ function renderAt(t) {
   if (p4 > 0) {
     c.globalAlpha = p4 * 0.82; c.fillStyle = "#070708"; c.fillRect(0, 0, PW, PH); c.globalAlpha = p4;
     const lx = 760, ly0 = 60, ly1 = 670, du = io(lin(t, 38.8, 40.2));
-    c.fillStyle = "#ffd900"; c.fillRect(lx - 2, ly0, 4, (ly1 - ly0) * du); dot(c, "rgba(255,217,0,0.5)", lx, ly0 + (ly1 - ly0) * du, 90, 0.3 * p4);
+    c.fillStyle = "#ffc857"; c.fillRect(lx - 2, ly0, 4, (ly1 - ly0) * du); dot(c, "rgba(255,200,87,0.5)", lx, ly0 + (ly1 - ly0) * du, 90, 0.3 * p4);
     const la = out(lin(t, 40.8, 41.4));
     if (la > 0) { c.globalAlpha = p4 * la; c.textAlign = "right"; c.font = "800 44px Poppins"; c.fillStyle = "#ece6da"; c.fillText("Songs made", lx - 60, 300); c.fillText("entirely by AI", lx - 60, 356); c.textAlign = "left"; }
     const ROWS = [[43.8, "SUBSCRIPTION MONEY", "Premium · Music", false], [48.0, "STAY ON THE PLATFORM", "", true], [48.8, "EARN FROM ADS", "", true]];
     ROWS.forEach(([t0, k, sub, ok], i) => { const ra = out(lin(t, t0, t0 + 0.5)); if (ra <= 0) return; const y = 220 + i * 130;
-      c.globalAlpha = p4 * ra; rr(c, lx + 60, y, 640, 96, 16); c.fillStyle = ok ? "#121214" : "#14101f"; c.fill(); c.strokeStyle = ok ? "rgba(236,230,218,0.2)" : "rgba(143,107,255,0.7)"; c.lineWidth = 2; c.stroke();
+      c.globalAlpha = p4 * ra; rr(c, lx + 60, y, 640, 96, 16); c.fillStyle = ok ? "#121214" : "#14101f"; c.fill(); c.strokeStyle = ok ? "rgba(236,230,218,0.2)" : "rgba(45,91,124,0.7)"; c.lineWidth = 2; c.stroke();
       c.font = "800 26px Poppins"; c.fillStyle = "#ece6da"; C1.spaced(c, k, lx + 100, y + (sub ? 46 : 58), 4); if (sub) { c.font = "600 18px Poppins"; c.fillStyle = "#8d8a83"; c.fillText(sub, lx + 100, y + 76); }
-      c.font = "800 40px Poppins"; c.fillStyle = ok ? "#ffd900" : "#8f6bff"; c.textAlign = "center"; c.fillText(ok ? "✓" : "✕", lx + 650, y + 62); c.textAlign = "left"; });
+      c.font = "800 40px Poppins"; c.fillStyle = ok ? "#ffc857" : "#2d5b7c"; c.textAlign = "center"; c.fillText(ok ? "✓" : "✕", lx + 650, y + 62); c.textAlign = "left"; });
     c.globalAlpha = 1;
   }
   C2.tags(t, [["tg1", 7.2, 13.4], ["tg2", 13.6, 21.4], ["tg3", 31.4, 38.4], ["tg4", 38.8, 53.5]]);
   C1.clock(t, { yr: 2026, phA: out(lin(t, 0.3, 0.8)), down: [2026], glow: t > 38.6 ? 0.55 : 0.3, panel: out(lin(t, 0, 0.5)) });
 }
-boot(53, renderAt);
+APPS_READY.then(() => boot(53, renderAt));
 </script>
 </body>
 </html>

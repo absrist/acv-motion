@@ -41,7 +41,7 @@ function tx(c, x, y, s, sz, col, align = "center", wgt = 800) { c.font = `${wgt}
 function bars(t, a) {
   if (a <= 0) return;
   const BASE = 600, TOP = 170, MAX = 65, X0 = 170;
-  const B = [["2024", 53, 4.2, "#8d8a83"], ["2025", 59, 5.0, "#ffd900"]]; M.lights(c, t, PW, PH, a * 0.8, 9, [M.C.mag, M.C.cya, M.C.vio]);
+  const B = [["2024", 53, 4.2, "#8d8a83"], ["2025", 59, 5.0, "#ffc857"]]; M.lights(c, t, PW, PH, a * 0.8, 9, [M.C.mag, M.C.cya, M.C.vio]);
   c.globalAlpha = a;
   // scale lines
   for (const v of [20, 40, 60]) { const y = BASE - (v / MAX) * (BASE - TOP); c.strokeStyle = "rgba(236,230,218,0.07)"; c.lineWidth = 1; c.beginPath(); c.moveTo(X0 - 40, y); c.lineTo(X0 + 470, y); c.stroke(); c.font = "600 14px Poppins"; c.fillStyle = "#6a6862"; c.fillText("₹" + v + " BN", X0 - 40, y - 8); }
@@ -52,7 +52,7 @@ function bars(t, a) {
     c.globalAlpha = a; tx(c, x + w / 2, BASE - h - 26, "₹" + (v * u).toFixed(0) + " BN", 34, col, "center", 800);
     label(c, yr, x + w / 2, BASE + 40, 18, "#8d8a83", 5, 700);
   });
-  const up = out(lin(t, 7.6, 8.2)); if (up > 0) { c.globalAlpha = a * up; rr(c, X0 + 440, 250, 120, 44, 22); c.fillStyle = "rgba(255,217,0,0.14)"; c.fill(); label(c, "+11%", X0 + 500, 280, 20, "#ffd900", 2, 800); }
+  const up = out(lin(t, 7.6, 8.2)); if (up > 0) { c.globalAlpha = a * up; rr(c, X0 + 440, 250, 120, 44, 22); c.fillStyle = "rgba(255,200,87,0.14)"; c.fill(); label(c, "+11%", X0 + 500, 280, 20, "#ffc857", 2, 800); }
   c.globalAlpha = 1;
 }
 const R = rng(5), DOTS = Array.from({ length: 144 }, (_, i) => ({ c: i % 16, r: Math.floor(i / 16), j: R(), col: M.PAL[Math.floor(R() * 7)] }));
@@ -89,7 +89,7 @@ function backToOriginal(t, a) {
     if (back > 0.05 && back < 0.95) { c.globalAlpha = a * 0.8; M.note(c, bx + 30, by - 20, 26, M.PAL[(k * 3) % 7], k % 2 ? "e" : "b"); c.globalAlpha = a; }
   }
   const la = out(lin(t, 15.0, 15.5)); c.globalAlpha = a * la; label(c, "NEW LISTENERS", rx + w / 2, y + h + 210, 15, "#ece6da", 5, 700);
-  const lb = out(lin(t, 17.4, 17.9)); c.globalAlpha = a * lb; label(c, "SOME WENT BACK", ox + w / 2, y + h + 210, 15, "#ffd900", 5, 700);
+  const lb = out(lin(t, 17.4, 17.9)); c.globalAlpha = a * lb; label(c, "SOME WENT BACK", ox + w / 2, y + h + 210, 15, "#ffc857", 5, 700);
   c.globalAlpha = 1;
 }
 function renderAt(t) {
@@ -99,7 +99,7 @@ function renderAt(t) {
   // the question (0 - 4)
   const q = out(lin(t, 0.3, 0.9)) * (1 - io(lin(t, 3.8, 4.3)));
   if (q > 0) { c.globalAlpha = q; c.textAlign = "center"; c.font = "800 92px Poppins"; c.fillStyle = "#ece6da"; c.fillText("Did it help?", PW / 2, PH / 2 + 10);
-    const y = out(lin(t, 2.6, 3.0)); if (y > 0) { c.globalAlpha = q * y; c.font = "700 30px Poppins"; c.fillStyle = "#ffd900"; c.fillText("In some ways, yes.", PW / 2, PH / 2 + 80); }
+    const y = out(lin(t, 2.6, 3.0)); if (y > 0) { c.globalAlpha = q * y; c.font = "700 30px Poppins"; c.fillStyle = "#ffc857"; c.fillText("In some ways, yes.", PW / 2, PH / 2 + 80); }
     c.textAlign = "left"; c.globalAlpha = 1; }
   const p2 = out(lin(t, 4.0, 4.6)) * (1 - io(lin(t, 14.2, 14.8)));
   bars(t, p2); subs(t, p2 * out(lin(t, 9.8, 10.3)));

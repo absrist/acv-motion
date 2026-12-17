@@ -45,7 +45,7 @@ const LANES = [
 // one tune, drawn once: a smooth made-up waveform envelope
 const WV = Array.from({ length: 220 }, (_, i) => { const u = i / 220; return 0.25 + 0.55 * Math.abs(Math.sin(u * 19) * Math.cos(u * 5.3)) + 0.15 * Math.abs(Math.sin(u * 61)); });
 const LC = [M.C.B, M.C.B, M.C.B, M.C.B, M.C.A]; // one gel per language (Kannada keeps the film's yellow)
-function wave(x, y, w, hh, col, a, u = 1, play, pcol = "#ffd900") {
+function wave(x, y, w, hh, col, a, u = 1, play, pcol = "#ffc857") {
   c.globalAlpha = a; const n = Math.floor(WV.length * u), pw = w / WV.length;
   for (let i = 0; i < n; i++) { const h = WV[i] * hh; c.fillStyle = play !== undefined && i / WV.length < play ? pcol : col; c.fillRect(x + i * pw, y - h, pw * 0.62, h * 2); }
   c.globalAlpha = 1;
@@ -62,11 +62,11 @@ function renderAt(t) {
   const cy = PH / 2, ca = out(lin(t, 0.4, 1.2));
   if (split < 1) {
     const h = 150;
-    c.globalAlpha = ca * (1 - split); rr(c, X - 20, cy - h / 2, W + 40, h, 14); c.fillStyle = "#16140b"; c.fill(); c.strokeStyle = "rgba(255,217,0,0.5)"; c.lineWidth = 2; c.stroke();
+    c.globalAlpha = ca * (1 - split); rr(c, X - 20, cy - h / 2, W + 40, h, 14); c.fillStyle = "#16140b"; c.fill(); c.strokeStyle = "rgba(255,200,87,0.5)"; c.lineWidth = 2; c.stroke();
     M.lights(c, t, PW, PH, ca * (1 - split) * 0.7, 81, [M.C.mag, M.C.cya, M.C.org]);
     wave(X, cy, W, 52, M.spectrum(c, X, 0, X + W, 0), ca * (1 - split), io(lin(t, 0.6, 3.0)));
     const na = out(lin(t, 5.4, 6.0)) * (1 - split);
-    if (na > 0) { c.globalAlpha = na; c.font = "800 30px Poppins"; c.fillStyle = "#ffd900"; C1.spaced(c, "SRIVALLI", X, cy - h / 2 - 22, 6); label(c, "PUSHPA · 2021", X + W - 110, cy - h / 2 - 22, 17, "#8d8a83", 4, 600); c.globalAlpha = 1; }
+    if (na > 0) { c.globalAlpha = na; c.font = "800 30px Poppins"; c.fillStyle = "#ffc857"; C1.spaced(c, "SRIVALLI", X, cy - h / 2 - 22, 6); label(c, "PUSHPA · 2021", X + W - 110, cy - h / 2 - 22, 17, "#8d8a83", 4, 600); c.globalAlpha = 1; }
     // "very Indian": the clip's corner tag
     const ia = out(lin(t, 2.8, 3.3)) * (1 - lin(t, 5.0, 5.4)) * (1 - split);
     if (ia > 0) { c.globalAlpha = ia; label(c, "ANOTHER WAY TO REUSE A SONG", PW / 2, cy + h / 2 + 50, 18, "#8d8a83", 5, 600); c.globalAlpha = 1; }

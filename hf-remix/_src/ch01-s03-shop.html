@@ -35,7 +35,7 @@ const wood = (() => { const s = C1.noiseTex(512, 64, 5, 30, [70, 44, 26], 30, [1
 const wall = c.createPattern(C1.noiseTex(256, 256, 9, 40, [28, 27, 30], 10, [1, 1, 1]), "repeat");
 
 /* ---------- the rack: cassettes and CDs face out, our own generic covers ---------- */
-const PALS = [["#e8432e", "#ffd23f"], ["#1d3557", "#e63946"], ["#2a9d8f", "#f4a261"], ["#6a0572", "#ff7bac"], ["#111", "#ffd900"], ["#f1faee", "#e63946"], ["#3d405b", "#f2cc8f"], ["#0b6e4f", "#f5f3bb"], ["#7b2cbf", "#48cae4"], ["#ff006e", "#fb5607"], ["#14213d", "#fca311"], ["#8338ec", "#ffbe0b"]];
+const PALS = [["#e8432e", "#ffd23f"], ["#1d3557", "#e63946"], ["#2a9d8f", "#f4a261"], ["#6a0572", "#ff7bac"], ["#111", "#ffc857"], ["#f1faee", "#e63946"], ["#3d405b", "#f2cc8f"], ["#0b6e4f", "#f5f3bb"], ["#7b2cbf", "#48cae4"], ["#ff006e", "#fb5607"], ["#14213d", "#fca311"], ["#8338ec", "#ffbe0b"]];
 const ITEMS = []; { const R = rng(17); const rows = 5; for (let r = 0; r < rows; r++) { let x = -20; while (x < 2600) { const cd = R() < 0.45, w = cd ? 112 : 70, h = cd ? 100 : 110; ITEMS.push({ r, x, w, h, cd, p: PALS[Math.floor(R() * PALS.length)], shape: Math.floor(R() * 4), sk: 2.4 + R() * 3.6, tilt: (R() - 0.5) * 0.03, seed: R() * 1000 }); x += w + 10 + R() * 6; } } }
 function cover(it, x, y, w, h, remixA) {
   const R = rng(Math.round(it.seed));
@@ -55,7 +55,7 @@ function cover(it, x, y, w, h, remixA) {
   const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgba(255,255,255,0.18)"); g.addColorStop(0.4, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
   // the REMIX sticker
   if (remixA > 0) { c.save(); c.translate(w * 0.78, h * 0.2); c.rotate(-0.3); c.scale(0.6 + 0.4 * out(remixA), 0.6 + 0.4 * out(remixA)); c.globalAlpha = remixA;
-    c.fillStyle = "#ffd900"; c.beginPath(); for (let k = 0; k < 24; k++) { const a = (k / 24) * TAU, rr2 = k % 2 ? 15 : 20; c.lineTo(Math.cos(a) * rr2 * 1.5, Math.sin(a) * rr2); } c.fill();
+    c.fillStyle = "#ffc857"; c.beginPath(); for (let k = 0; k < 24; k++) { const a = (k / 24) * TAU, rr2 = k % 2 ? 15 : 20; c.lineTo(Math.cos(a) * rr2 * 1.5, Math.sin(a) * rr2); } c.fill();
     c.fillStyle = "#c1121f"; c.font = "800 12px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("REMIX", 0, 1); c.restore(); }
   c.restore();
 }
@@ -89,7 +89,7 @@ function tv(t, a) {
   // music channel: a colour wash, an equaliser, a countdown number
   const hue = (t * 40) % 360; g = c.createLinearGradient(sx, sy, sx + sw, sy + sh); g.addColorStop(0, `hsl(${hue},80%,35%)`); g.addColorStop(1, `hsl(${(hue + 80) % 360},80%,20%)`); c.fillStyle = g; c.fillRect(sx, sy, sw, sh);
   for (let i = 0; i < 18; i++) { const beat = Math.pow(Math.max(0, Math.cos(t * 2.05 * Math.PI)), 6); const bh = 20 + 90 * Math.abs(Math.sin(t * (2 + i * 0.4) + i)) * (0.6 + 0.4 * beat); c.fillStyle = "rgba(255,255,255,0.8)"; c.fillRect(sx + 30 + i * 20, sy + sh - 30 - bh, 12, bh); }
-  c.fillStyle = "#ffd900"; c.font = "800 70px Poppins"; c.textAlign = "right"; c.fillText("#1", sx + sw - 26, sy + 80); c.textAlign = "left";
+  c.fillStyle = "#ffc857"; c.font = "800 70px Poppins"; c.textAlign = "right"; c.fillText("#1", sx + sw - 26, sy + 80); c.textAlign = "left";
   c.fillStyle = "rgba(0,0,0,0.25)"; for (let yy = sy; yy < sy + sh; yy += 3) c.fillRect(sx, yy, sw, 1);
   g = c.createRadialGradient(sx + sw / 2, sy + sh / 2, 40, sx + sw / 2, sy + sh / 2, sw * 0.7); g.addColorStop(0, "rgba(255,255,255,0.06)"); g.addColorStop(1, "rgba(0,0,0,0.5)"); c.fillStyle = g; c.fillRect(sx, sy, sw, sh);
   c.restore();
@@ -123,11 +123,11 @@ function cassette(cx, cy, s, t, a) {
 /* ---------- Kaanta Laga: our own cover design, a thorned vine ---------- */
 const KCOVER = (() => { const s = document.createElement("canvas"); s.width = s.height = 640; const g = s.getContext("2d");
   let gr = g.createLinearGradient(0, 0, 0, 640); gr.addColorStop(0, "#0b3a3a"); gr.addColorStop(1, "#04161a"); g.fillStyle = gr; g.fillRect(0, 0, 640, 640);
-  g.strokeStyle = "#ff4f8b"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(-20, 520); for (let x = 0; x <= 680; x += 10) g.lineTo(x, 380 + Math.sin(x * 0.018) * 60 - x * 0.05); g.stroke();
-  g.fillStyle = "#ff4f8b"; for (let x = 20; x < 660; x += 44) { const y = 380 + Math.sin(x * 0.018) * 60 - x * 0.05, d = Math.cos(x * 0.018) * 1.08 - 0.05; g.save(); g.translate(x, y); g.rotate(Math.atan(d) + (x % 88 ? -1.2 : 1.2)); g.beginPath(); g.moveTo(0, -4); g.lineTo(22, 0); g.lineTo(0, 4); g.fill(); g.restore(); }
+  g.strokeStyle = "#2d5b7c"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(-20, 520); for (let x = 0; x <= 680; x += 10) g.lineTo(x, 380 + Math.sin(x * 0.018) * 60 - x * 0.05); g.stroke();
+  g.fillStyle = "#2d5b7c"; for (let x = 20; x < 660; x += 44) { const y = 380 + Math.sin(x * 0.018) * 60 - x * 0.05, d = Math.cos(x * 0.018) * 1.08 - 0.05; g.save(); g.translate(x, y); g.rotate(Math.atan(d) + (x % 88 ? -1.2 : 1.2)); g.beginPath(); g.moveTo(0, -4); g.lineTo(22, 0); g.lineTo(0, 4); g.fill(); g.restore(); }
   for (let k = 0; k < 120; k++) { g.fillStyle = `rgba(255,255,255,${(Math.sin(k * 12.9) * 0.5 + 0.5) * 0.5})`; g.beginPath(); g.arc((k * 97) % 640, (k * 53) % 300, 1.2, 0, TAU); g.fill(); }
   g.fillStyle = "#fff4e6"; g.font = "800 92px Poppins"; g.fillText("KAANTA", 40, 140); g.fillText("LAGA", 40, 236);
-  g.fillStyle = "#ff4f8b"; g.font = "600 24px Poppins"; C1.spaced(g, "THE REMIX", 44, 280, 8);
+  g.fillStyle = "#2d5b7c"; g.font = "600 24px Poppins"; C1.spaced(g, "THE REMIX", 44, 280, 8);
   g.strokeStyle = "rgba(255,255,255,0.25)"; g.lineWidth = 2; g.strokeRect(16, 16, 608, 608);
   return s; })();
 function kaanta(t) {
@@ -142,7 +142,7 @@ function kaanta(t) {
   // what lies under the sticker: the producer's name
   const nx = x + 40, ny = y + 360, nw = 420, nh = 96;
   const reveal = cl((t - 26.6) / 0.01);
-  if (reveal > 0) { c.fillStyle = "#0e2a2a"; c.fillRect(nx, ny, nw, nh); c.fillStyle = "#ffd900"; c.font = "700 15px Poppins"; C1.spaced(c, "REMIXED BY", nx + 22, ny + 34, 4); c.fillStyle = `rgba(255,244,230,${1 - grow * 0.6})`; c.font = "800 36px Poppins"; c.fillText("HARRY ANAND", nx + 20, ny + 76); }
+  if (reveal > 0) { c.fillStyle = "#0e2a2a"; c.fillRect(nx, ny, nw, nh); c.fillStyle = "#ffc857"; c.font = "700 15px Poppins"; C1.spaced(c, "REMIXED BY", nx + 22, ny + 34, 4); c.fillStyle = `rgba(255,244,230,${1 - grow * 0.6})`; c.font = "800 36px Poppins"; c.fillText("HARRY ANAND", nx + 20, ny + 76); }
   // the "DJ DOLL" sticker: it peels from the corner and floats away
   const pe = io(lin(t, 26.6, 28.0)), fl = io(lin(t, 30.0, 31.6));
   if (fl < 1) {
@@ -151,7 +151,7 @@ function kaanta(t) {
     c.fillStyle = "rgba(0,0,0,0.4)"; c.filter = "blur(8px)"; c.fillRect(6, 10 + pe * 20, nw, nh); c.filter = "none";
     c.fillStyle = "#ffffff"; c.fillRect(0, 0, nw, nh);
     c.fillStyle = "#111"; c.font = "800 52px Poppins"; c.fillText("DJ DOLL", 24, 70);
-    c.fillStyle = "#ff4f8b"; c.fillRect(24, 80, 170 * out(lin(t, 22.9, 23.6)) * 1.6, 6);
+    c.fillStyle = "#2d5b7c"; c.fillRect(24, 80, 170 * out(lin(t, 22.9, 23.6)) * 1.6, 6);
     // the curled corner
     if (pe > 0) { c.fillStyle = "#d8d2c8"; c.beginPath(); c.moveTo(nw, nh); c.lineTo(nw - 50 * pe, nh); c.lineTo(nw, nh - 50 * pe); c.fill(); }
     c.restore();
@@ -160,7 +160,7 @@ function kaanta(t) {
   // the year tags beside it
   const ya = out(lin(t, 20.0, 20.6)) * (1 - grow), yb = out(lin(t, 21.2, 21.8)) * (1 - grow);
   c.font = "600 18px Poppins"; c.fillStyle = `rgba(236,230,218,${ya})`; C1.spaced(c, "THE SONG", 960, 250, 5); c.fillStyle = `rgba(236,230,218,${ya})`; c.font = "200 110px Poppins"; c.fillText("1972", 950, 360);
-  c.font = "600 18px Poppins"; c.fillStyle = `rgba(255,217,0,${yb})`; C1.spaced(c, "THE BEAT", 1300, 250, 5); c.font = "200 110px Poppins"; c.fillText("2002", 1290, 360);
+  c.font = "600 18px Poppins"; c.fillStyle = `rgba(255,200,87,${yb})`; C1.spaced(c, "THE BEAT", 1300, 250, 5); c.font = "200 110px Poppins"; c.fillText("2002", 1290, 360);
   c.strokeStyle = `rgba(236,230,218,${yb * 0.5})`; c.lineWidth = 2; c.beginPath(); c.moveTo(1205, 320); c.lineTo(1265, 320); c.stroke(); c.beginPath(); c.moveTo(1255, 312); c.lineTo(1265, 320); c.lineTo(1255, 328); c.stroke();
   // the song is what everyone remembers
   if (grow > 0) { c.fillStyle = `rgba(255,244,230,${grow})`; c.font = "800 96px Poppins"; c.fillText("KAANTA LAGA", 930, 340 + (1 - grow) * 20);

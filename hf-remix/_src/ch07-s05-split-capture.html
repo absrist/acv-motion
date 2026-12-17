@@ -56,7 +56,7 @@ function sessionA(t) { // code-made stand-in: two song blocks on a grid, nudged 
     c.fillStyle = "rgba(11,11,12,0.45)"; for (let q = 0; q < 12; q++) { const hh = 6 + 22 * Math.abs(Math.sin((i * 12 + q) * 0.7 + k)); c.fillRect(bx + 8 + q * 6.8, y0 + y - hh, 3, hh * 2); } } });
   // the meeting point: chorus over chorus
   const mx = x0 + 40 + 3 * 104 + 48;
-  if (lock) { c.strokeStyle = "#ffd900"; c.lineWidth = 3; c.beginPath(); c.moveTo(mx, y0 + 70); c.lineTo(mx, y0 + 330); c.stroke(); dot(c, "rgba(255,217,0,0.6)", mx, y0 + 200, 140, 0.25); }
+  if (lock) { c.strokeStyle = "#ffc857"; c.lineWidth = 3; c.beginPath(); c.moveTo(mx, y0 + 70); c.lineTo(mx, y0 + 330); c.stroke(); dot(c, "rgba(255,200,87,0.6)", mx, y0 + 200, 140, 0.25); }
   // the long clock: hours go by
   const sec = t < 13.6 ? 120 + (t / 13.6) * 4.6 * 3600 : 4.6 * 3600 + 120;
   c.font = "800 64px Poppins"; c.fillStyle = "#ece6da"; c.textAlign = "center"; c.fillText(hms(sec), HW / 2, y0 + h + 92); c.textAlign = "left";
@@ -64,8 +64,8 @@ function sessionA(t) { // code-made stand-in: two song blocks on a grid, nudged 
 }
 function sessionB(t) { // slot for the user's FL Studio capture
   const x0 = 40, y0 = 110, w = HW - 80, h = 420;
-  rr(c, x0, y0, w, h, 12); c.fillStyle = "#0d0d0f"; c.fill(); c.setLineDash([10, 8]); c.strokeStyle = "rgba(255,217,0,0.5)"; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
-  label(c, "YOUR FL STUDIO CAPTURE", HW / 2, y0 + h / 2 - 6, 20, "#ffd900", 6, 800); label(c, "SAME AS CH05_S06 · DROP IN HERE", HW / 2, y0 + h / 2 + 30, 13, "#8d8a83", 5, 600);
+  rr(c, x0, y0, w, h, 12); c.fillStyle = "#0d0d0f"; c.fill(); c.setLineDash([10, 8]); c.strokeStyle = "rgba(255,200,87,0.5)"; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
+  label(c, "YOUR FL STUDIO CAPTURE", HW / 2, y0 + h / 2 - 6, 20, "#ffc857", 6, 800); label(c, "SAME AS CH05_S06 · DROP IN HERE", HW / 2, y0 + h / 2 + 30, 13, "#8d8a83", 5, 600);
   const sec = t < 13.6 ? 120 + (t / 13.6) * 4.6 * 3600 : 4.6 * 3600 + 120;
   c.font = "800 64px Poppins"; c.fillStyle = "#ece6da"; c.textAlign = "center"; c.fillText(hms(sec), HW / 2, y0 + h + 92); c.textAlign = "left";
   label(c, "HOURS WITH ONE SONG", HW / 2, y0 + h + 128, 14, "#8d8a83", 6, 700);
@@ -88,11 +88,11 @@ function machine(t) {
 function checks(t) { // 20.6: KEY / TEMPO tick on both sides; 23.4: WHY THESE TWO? only on the left
   const ROW = [["KEY", 20.6], ["TEMPO", 21.4]];
   [HW / 2, HW + HW / 2].forEach((cx) => ROW.forEach(([k, t0], i) => { const a = out(lin(t, t0, t0 + 0.4)); if (a <= 0) return; const x = cx - 230 + i * 160, y = 40;
-    c.globalAlpha = a; rr(c, x, y, 140, 44, 22); c.fillStyle = "#121214"; c.fill(); c.strokeStyle = "rgba(255,217,0,0.7)"; c.lineWidth = 1.5; c.stroke(); label(c, k + " ✓", x + 70, y + 29, 15, "#ffd900", 3, 800); c.globalAlpha = 1; }));
+    c.globalAlpha = a; rr(c, x, y, 140, 44, 22); c.fillStyle = "#121214"; c.fill(); c.strokeStyle = "rgba(255,200,87,0.7)"; c.lineWidth = 1.5; c.stroke(); label(c, k + " ✓", x + 70, y + 29, 15, "#ffc857", 3, 800); c.globalAlpha = 1; }));
   const a = out(lin(t, 23.4, 24.0));
   if (a > 0) { const x = HW / 2 + 90, y = 40;
-    c.globalAlpha = a; rr(c, x, y, 230, 44, 22); c.fillStyle = "#1a1606"; c.fill(); c.strokeStyle = "#ffd900"; c.lineWidth = 2; c.stroke(); label(c, "WHY THESE TWO?", x + 115, y + 29, 15, "#ffd900", 3, 800);
-    dot(c, "rgba(255,217,0,0.55)", x + 115, y + 22, 160, 0.25 * a);
+    c.globalAlpha = a; rr(c, x, y, 230, 44, 22); c.fillStyle = "#1a1606"; c.fill(); c.strokeStyle = "#ffc857"; c.lineWidth = 2; c.stroke(); label(c, "WHY THESE TWO?", x + 115, y + 29, 15, "#ffc857", 3, 800);
+    dot(c, "rgba(255,200,87,0.55)", x + 115, y + 22, 160, 0.25 * a);
     const x2 = HW + HW / 2 + 90; rr(c, x2, y, 230, 44, 22); c.setLineDash([6, 6]); c.strokeStyle = "rgba(236,230,218,0.35)"; c.lineWidth = 1.5; c.stroke(); c.setLineDash([]); label(c, "?", x2 + 115, y + 30, 18, "#8d8a83", 0, 800);
     c.globalAlpha = 1; }
 }
@@ -110,7 +110,7 @@ function renderAt(t) {
   const l1 = out(lin(t, 16.2, 16.8)) * (1 - io(lin(t, 20.0, 20.5)));
   if (l1 > 0) { c.globalAlpha = l1 * 0.85; c.fillStyle = "#070708"; c.fillRect(0, PH / 2 - 120, PW, 230); c.globalAlpha = l1; c.textAlign = "center";
     c.font = "800 52px Poppins"; c.fillStyle = "#ece6da"; c.fillText("That doesn't make remixing wrong.", PW / 2, PH / 2 - 26);
-    const l2 = out(lin(t, 18.2, 18.8)); c.globalAlpha = l1 * l2; c.fillStyle = "#ffd900"; c.fillText("It makes the idea matter more.", PW / 2, PH / 2 + 56); c.textAlign = "left"; c.globalAlpha = 1; }
+    const l2 = out(lin(t, 18.2, 18.8)); c.globalAlpha = l1 * l2; c.fillStyle = "#ffc857"; c.fillText("It makes the idea matter more.", PW / 2, PH / 2 + 56); c.textAlign = "left"; c.globalAlpha = 1; }
   C2.tags(t, [["tg1", 0.8, 31.5], ["tg2", 10.0, 31.5]]);
   C1.clock(t, { yr: 2026, phA: out(lin(t, 0.3, 0.8)), down: [2026], glow: 0.35, panel: out(lin(t, 0, 0.5)) });
 }

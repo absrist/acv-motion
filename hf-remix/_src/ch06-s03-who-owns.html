@@ -51,8 +51,8 @@ function paper(t) { // the CH01_S05 complaint with its stamp, sliding back in
     c.globalAlpha = a * m; rr(c, bx, by, 620, 170, 14); c.fillStyle = "#121214"; c.fill(); c.strokeStyle = "#1f1f22"; c.stroke();
     label(c, "MAKING SONGS", bx + 310, by + 96, 34, "#6a6862", 6, 800);
     const st = out(lin(t, 15.0, 15.4)); if (st > 0) { c.strokeStyle = `rgba(236,230,218,${(0.7 * st).toFixed(3)})`; c.lineWidth = 4; c.beginPath(); c.moveTo(bx + 70, by + 86); c.lineTo(bx + 70 + 480 * st, by + 86); c.stroke(); }
-    const ow = out(lin(t, 15.8, 16.4)); if (ow > 0) { c.globalAlpha = a * ow; rr(c, bx, by + 220, 620, 170, 14); c.fillStyle = "#1a1606"; c.fill(); c.strokeStyle = "#ffd900"; c.lineWidth = 2; c.stroke();
-      label(c, "OWNING THEM", bx + 310, by + 316, 34, "#ffd900", 6, 800); dot(c, "rgba(255,217,0,0.6)", bx + 310, by + 300, 300, 0.2 * ow); } }
+    const ow = out(lin(t, 15.8, 16.4)); if (ow > 0) { c.globalAlpha = a * ow; rr(c, bx, by + 220, 620, 170, 14); c.fillStyle = "#1a1606"; c.fill(); c.strokeStyle = "#ffc857"; c.lineWidth = 2; c.stroke();
+      label(c, "OWNING THEM", bx + 310, by + 316, 34, "#ffc857", 6, 800); dot(c, "rgba(255,200,87,0.6)", bx + 310, by + 300, 300, 0.2 * ow); } }
   c.globalAlpha = 1;
 }
 function question(t) { // "one question follows them everywhere" -> "Who owns it?"
@@ -75,14 +75,14 @@ function waves(t) { // Varaha Roopam vs Navarasam, laid over each other
   const X = 160, W = 1000, n = WA.length, pw = W / n;
   const ov = io(lin(t, 24.6, 26.2)); // the second waveform slides onto the first
   const y1 = 230, y2 = mix(470, 230, ov);
-  c.globalAlpha = a; label(c, "VARAHA ROOPAM · KANTARA · 2022", X + W / 2, 120, 18, "#ffd900", 4, 700);
-  for (let i = 0; i < n * io(lin(t, 18.6, 20.0)); i++) { const h = WA[i] * 80; c.fillStyle = "rgba(255,217,0,0.85)"; c.fillRect(X + i * pw, y1 - h, pw * 0.6, h * 2); }
+  c.globalAlpha = a; label(c, "VARAHA ROOPAM · KANTARA · 2022", X + W / 2, 120, 18, "#ffc857", 4, 700);
+  for (let i = 0; i < n * io(lin(t, 18.6, 20.0)); i++) { const h = WA[i] * 80; c.fillStyle = "rgba(255,200,87,0.85)"; c.fillRect(X + i * pw, y1 - h, pw * 0.6, h * 2); }
   const ba = out(lin(t, 22.0, 22.6));
   if (ba > 0) { c.globalAlpha = a * ba;
     c.globalCompositeOperation = "lighter";
-    for (let i = 0; i < n; i++) { const h = WB[i] * 80; c.fillStyle = "rgba(143,107,255,0.75)"; c.fillRect(X + i * pw + pw * 0.3, y2 - h, pw * 0.6, h * 2); }
+    for (let i = 0; i < n; i++) { const h = WB[i] * 80; c.fillStyle = "rgba(45,91,124,0.75)"; c.fillRect(X + i * pw + pw * 0.3, y2 - h, pw * 0.6, h * 2); }
     c.globalCompositeOperation = "source-over";
-    if (ov < 0.5) label(c, "NAVARASAM · THAIKKUDAM BRIDGE", X + W / 2, y2 + 130, 18, "#8f6bff", 4, 700);
+    if (ov < 0.5) label(c, "NAVARASAM · THAIKKUDAM BRIDGE", X + W / 2, y2 + 130, 18, "#2d5b7c", 4, 700);
     else { c.globalAlpha = a * cl((ov - 0.5) * 2); label(c, "TOO CLOSE?", X + W / 2, y1 + 150, 26, "#ece6da", 8, 800); } }
   c.globalAlpha = 1;
 }

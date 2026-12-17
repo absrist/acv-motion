@@ -72,7 +72,7 @@ function shelfWall(t, cam) {
   for (const p of PLATES) {
     const a = out(lin(t, p.t, p.t + 0.5)), px = p.x - cam, sy = top + p.r * (ROWH + 18) + ROWH; if (a <= 0 || px < -200 || px > PW + 200) continue;
     c.globalAlpha = a; rr(c, px - 110, sy - 2, 220, 26, 4); const g = c.createLinearGradient(0, sy, 0, sy + 24); g.addColorStop(0, "#e8c76a"); g.addColorStop(1, "#9a7a2a"); c.fillStyle = g; c.fill();
-    label(c, p.txt, px, sy + 17, 15, "#2a1d04", 5, 800); dot(c, "rgba(255,217,0,0.7)", px, sy + 10, 160, 0.25 * a); c.globalAlpha = 1;
+    label(c, p.txt, px, sy + 17, 15, "#2a1d04", 5, 800); dot(c, "rgba(255,200,87,0.7)", px, sy + 10, 160, 0.25 * a); c.globalAlpha = 1;
   }
   // light pools from ceiling lamps moving across as the camera slides
   c.globalCompositeOperation = "lighter";
@@ -103,7 +103,7 @@ function renderAt(t) {
   creativity(t); quote(t);
   // "who owns what": a line of yellow light runs along every shelf edge
   const own = io(lin(t, 4.4, 6.0)) * (1 - lin(t, 13.8, 14.3));
-  if (own > 0) for (let r = 0; r < ROWS; r++) { const sy = 40 + r * (ROWH + 18) + ROWH; c.fillStyle = `rgba(255,217,0,${(0.75 * own).toFixed(3)})`; c.fillRect(0, sy, PW * own, 3); dot(c, "rgba(255,217,0,0.8)", PW * own, sy, 40, own < 1 ? 0.8 : 0); }
+  if (own > 0) for (let r = 0; r < ROWS; r++) { const sy = 40 + r * (ROWH + 18) + ROWH; c.fillStyle = `rgba(255,200,87,${(0.75 * own).toFixed(3)})`; c.fillRect(0, sy, PW * own, 3); dot(c, "rgba(255,200,87,0.8)", PW * own, sy, 40, own < 1 ? 0.8 : 0); }
   C2.tags(t, [["tg1", 0.6, 4.3], ["tg2", 4.6, 14.0]]);
   C1.clock(t, { yr: mix(2018, 2019, io(lin(t, 6, 12))), phA: out(lin(t, 0.3, 0.8)), down: t > 12 ? [2019] : [2018], glow: 0.4, panel: out(lin(t, 0, 0.5)) });
 }

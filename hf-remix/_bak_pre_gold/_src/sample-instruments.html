@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>Instrument theme samples - piano keys, piano roll, guitar neck</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  .opt { position: absolute; inset: 0; opacity: 0; }
+  .opt svg { position: absolute; left: 0; top: 0; }
+  .lbl { position: absolute; font-size: 18px; letter-spacing: 0.12em; color: var(--ink); white-space: nowrap; opacity: 0;
+         padding: 7px 13px; border: 1px solid #3a3a3c; border-radius: 6px; background: #0b0b0c; }
+  .lbl b { color: var(--yel); font-weight: 600; }
+  .ro { position: absolute; font-size: 20px; letter-spacing: 0.14em; color: var(--yel); white-space: nowrap; }
+  .yr { position: absolute; font-size: 16px; color: var(--dim); letter-spacing: 0.1em; transform: translateX(-50%); }
+  .fl { position: absolute; text-align: right; font-size: 20px; letter-spacing: 0.14em; transform: translateX(-100%); white-space: nowrap; }
+  .fl div { font-size: 15px; color: var(--dim); letter-spacing: 0.2em; margin-top: 6px; }
+  .foot { position: absolute; left: 0; right: 0; text-align: center; font-size: 15px; color: #6a6862; letter-spacing: 0.22em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="27" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="27" data-track-index="1"><span><span class="dot">●</span>SESSION · 1994 → 21 AUG 2026</span><span id="optname">SAMPLE</span></div>
+  <div id="A" class="opt clip" data-start="0" data-duration="27" data-track-index="2"></div>
+  <div id="B" class="opt clip" data-start="0" data-duration="27" data-track-index="3"></div>
+  <div id="C" class="opt clip" data-start="0" data-duration="27" data-track-index="4"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="27" data-track-index="5" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="27" data-track-index="6" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+const { $, grain, boot } = K;
+const cl = (v) => Math.max(0, Math.min(1, v));
+const Y0 = 1994, NY = 33, PEND = 2026 + 232 / 365, SEC = 9;
+const ez = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
+const P = (t) => Y0 + (PEND - Y0) * ez(cl((t - 1) / 6.5));                       // playhead year
+const tAt = (y) => 1 + (6.5 * Math.acos(1 - 2 * cl((y - Y0) / (PEND - Y0)))) / Math.PI; // when it reaches y
+const MARK = [1994, 2000, 2005, 2010, 2015, 2020, 2026];
+const LANES = ["ORIGINALS", "REMIXES", "MASHUPS", "REMAKES", "AI"];
+// real story beats (labelled) + grey placeholder notes for texture
+const EV = [
+  { lane: 0, y: 1995.0, len: 1.0, label: "<b>1995</b> · NA DIL DE PARDESI NU", row: 1, anchor: "l" },
+  { lane: 2, y: 2022.19, len: 0.8, label: "<b>11 MAR 2022</b> · RANJHA x WAALIAN", row: 0, anchor: "r" },
+  { lane: 3, y: 2025.92, len: 0.6, label: "<b>DEC 2025</b> · DHURANDHAR, BUILT ON THE 1995 SONG", row: 1, anchor: "r" },
+];
+const TX = [[0,1998.5,.8],[0,2003,.9],[0,2008,.7],[0,2014,.6],[1,2001.5,.7],[1,2003.8,.5],[1,2006.2,.8],[1,2009,.6],[1,2012.4,.5],
+  [2,2011,.6],[2,2014.5,.5],[2,2017.2,.7],[2,2019.6,.5],[3,2016.3,.6],[3,2019,.5],[3,2023.4,.5],[4,2024.3,.4],[4,2025.2,.3],[4,2026.1,.4]]
+  .map(([lane, y, len]) => ({ lane, y, len }));
+const ALL = [...EV, ...TX];
+const vel = (i) => (ALL[i].label ? 1 : 0.42 + 0.4 * Math.abs(Math.sin(i * 12.9898) % 1));
+const tCopy = tAt(2025.92);
+const copyP = (t) => cl((t - (tCopy - 0.9)) / 0.9);
+const flagSvg = (x, y) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - 64}" stroke="#ece6da" stroke-width="2"/><path d="M${x} ${y - 64} l-28 9 l28 9 Z" fill="#ece6da"/>`;
+const flText = (x, top) => `<div class="fl mono" style="left:${x - 40}px;top:${top}px">21 AUG 2026<div>LAST UPLOAD</div></div>`;
+const lbl = (n, k, x, top, id) => `<div id="${id}${k}" class="lbl mono" style="left:${n.anchor === "r" ? x + 13 : x - 13}px;top:${top}px;transform:translateX(${n.anchor === "r" ? "-100%" : "0"})">${n.label}</div>`;
+const fret = (y, x) => Math.floor(y - Y0); // key / fret / bar index
+
+/* ================= A. PIANO KEYS ================= */
+const A = { X0: 96, W: 1728, top: 470, kh: 300 }; A.kw = A.W / NY;
+const ax = (y) => A.X0 + (y - Y0) * A.kw;
+const AROW = [220, 280];
+(function () {
+  const { X0, W, top, kh, kw } = A, bh = 186, bw = kw * 0.58;
+  let s = `<svg width="1920" height="1080"><defs>
+    <linearGradient id="wk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9d1c2"/><stop offset="0.12" stop-color="#efe8dc"/><stop offset="1" stop-color="#e2d9c9"/></linearGradient>
+    <linearGradient id="wkp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9b800"/><stop offset="0.15" stop-color="#ffe14d"/><stop offset="1" stop-color="#f2cd00"/></linearGradient>
+    <linearGradient id="bk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#050506"/><stop offset="0.85" stop-color="#1d1d20"/><stop offset="1" stop-color="#2c2c30"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="sh"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.6"/></filter></defs>`;
+  s += `<rect x="${X0 - 18}" y="${top - 44}" width="${W + 36}" height="${kh + 66}" rx="10" fill="#141416" stroke="#232326"/>`;
+  s += `<rect x="${X0 - 4}" y="${top - 10}" width="${W + 8}" height="10" fill="#5a1c1c" opacity="0.85"/>`;
+  s += `<ellipse id="aglow" cx="${X0}" cy="${top + kh * 0.6}" rx="120" ry="200" fill="#ffd900" opacity="0" filter="url(#glow)"/>`;
+  for (let i = 0; i < NY; i++) {
+    const x = X0 + i * kw;
+    s += `<g id="ak${i}"><rect id="akb${i}" x="${x + 1}" y="${top}" width="${kw - 2}" height="${kh}" rx="5" fill="url(#wk)" filter="url(#sh)"/>
+      <rect id="ako${i}" x="${x + 1}" y="${top}" width="${kw - 2}" height="${kh}" rx="5" fill="#ffd900" opacity="0"/>
+      <rect x="${x + 1}" y="${top + kh - 14}" width="${kw - 2}" height="14" rx="5" fill="rgba(0,0,0,0.08)"/></g>`;
+  }
+  for (let i = 0; i < NY - 1; i++) {
+    if ([2, 6].includes(i % 7)) continue;
+    const x = X0 + (i + 1) * kw - bw / 2;
+    s += `<rect x="${x}" y="${top}" width="${bw}" height="${bh}" rx="3" fill="url(#bk)" filter="url(#sh)"/><rect x="${x + 3}" y="${top + bh - 16}" width="${bw - 6}" height="10" rx="2" fill="#3a3a3f" opacity="0.6"/>`;
+  }
+  // copy arc 1995 -> 2025
+  const x1 = ax(1995.5), x2 = ax(2025.5);
+  s += `<path id="acopy" d="M${x1} ${top - 50} C${x1} ${top - 150} ${x2} ${top - 150} ${x2} ${top - 50}" fill="none" stroke="#ffd900" stroke-width="2.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+  s += `<path id="acopyh" d="M${x2 - 9} ${top - 64} L${x2} ${top - 48} L${x2 + 9} ${top - 64}" fill="none" stroke="#ffd900" stroke-width="2.5" opacity="0"/>`;
+  EV.forEach((n, k) => (s += `<line id="ast${k}" x1="${ax(n.y + 0.5)}" y1="${AROW[n.row] + 38}" x2="${ax(n.y + 0.5)}" y2="${top - 48}" stroke="#6a6862" stroke-width="1.5" opacity="0"/>`));
+  s += flagSvg(ax(PEND), top - 44);
+  s += `</svg>`;
+  EV.forEach((n, k) => (s += lbl(n, k, ax(n.y + 0.5), AROW[n.row], "al")));
+  s += `<div class="fl mono" style="left:${ax(PEND) + 8}px;top:840px;font-size:16px;color:#8d8a83">LAST UPLOAD · 21 AUG 2026</div>`;
+  MARK.forEach((y) => (s += `<div class="yr mono" style="left:${ax(y + 0.5)}px;top:${top + kh + 34}px">${y}</div>`));
+  s += `<div id="aro" class="ro mono" style="top:${top - 82}px">▶ 1994</div>`;
+  s += `<div class="foot mono" style="top:880px">ONE KEY = ONE YEAR · A KEY LIGHTS WHEN A SONG FROM THAT YEAR PLAYS</div>`;
+  $("A").innerHTML = s;
+})();
+function drawA(t) {
+  const p = P(t), run = t > 0.9 && t < 7.7, ki = Math.min(NY - 1, Math.floor(p - Y0));
+  for (let i = 0; i < NY; i++) {
+    const pressed = run && i === ki;
+    $("akb" + i).setAttribute("fill", pressed ? "url(#wkp)" : "url(#wk)");
+    $("ak" + i).setAttribute("transform", `translate(0 ${pressed ? 4 : 0})`);
+    let o = 0;
+    ALL.forEach((n) => {
+      if (fret(n.y) !== i) return;
+      const tp = tAt(n.y); if (t < tp) return;
+      o = Math.max(o, n.label ? 0.55 + 0.35 * Math.exp(-(t - tp) * 3) : 0.45 * Math.exp(-(t - tp) * 2.5));
+    });
+    $("ako" + i).setAttribute("opacity", pressed ? 0 : o.toFixed(3));
+  }
+  $("aglow").setAttribute("cx", ax(p)); $("aglow").setAttribute("opacity", run ? 0.3 : 0.12);
+  EV.forEach((n, k) => { const o = cl((t - tAt(n.y)) / 0.3); $("al" + k).style.opacity = o; $("ast" + k).setAttribute("opacity", o); });
+  const c = copyP(t);
+  $("acopy").setAttribute("stroke-dashoffset", 1 - c); $("acopyh").setAttribute("opacity", c >= 1 ? 1 : 0);
+  const ro = $("aro"); ro.style.opacity = cl((7.6 - t) / 0.4); ro.textContent = "▶ " + Math.floor(p); ro.style.left = ax(p) + "px"; ro.style.transform = `translateX(${ax(p) > 1500 ? "calc(-100% - 14px)" : "-4px"})`;
+}
+
+/* ================= B. PIANO ROLL ================= */
+const B = { KX: 96, KW: 150, GX: 246, GW: 1578, top: 330, rh: 76 }; B.bw = B.GW / NY; B.T = B.top - 56;
+const bx = (y) => B.GX + (y - Y0) * B.bw;
+const bly = (lane) => B.top + lane * B.rh;
+const BROW = [800, 846], VB = 770;
+(function () {
+  const { KX, KW, GX, GW, top, rh, bw, T } = B, H = LANES.length * rh;
+  let s = `<svg width="1920" height="1080"><defs>
+    <linearGradient id="wk2" x1="0" x2="1"><stop offset="0" stop-color="#cfc6b6"/><stop offset="0.15" stop-color="#efe8dc"/><stop offset="1" stop-color="#e4dbcb"/></linearGradient>
+    <linearGradient id="bk2" x1="0" x2="1"><stop offset="0" stop-color="#050506"/><stop offset="1" stop-color="#26262a"/></linearGradient>
+    <filter id="nglow"><feGaussianBlur stdDeviation="6"/></filter></defs>`;
+  s += `<rect x="${GX}" y="${T}" width="${GW}" height="34" fill="#141416"/>`;
+  for (let i = 0; i <= NY; i++) { const x = GX + i * bw; s += `<line x1="${x}" y1="${T + (MARK.includes(Y0 + i) ? 8 : 22)}" x2="${x}" y2="${T + 34}" stroke="#3a3a3c"/>`; }
+  LANES.forEach((n, r) => {
+    const y = top + r * rh;
+    s += `<rect x="${GX}" y="${y}" width="${GW}" height="${rh}" fill="${r % 2 ? "#0f0f11" : "#131315"}"/>`;
+    s += `<rect x="${KX}" y="${y + 1}" width="${KW}" height="${rh - 2}" rx="3" fill="url(#wk2)"/>`;
+    s += `<text x="${KX + 14}" y="${y + rh / 2 + 5}" font-family="IBM Plex Mono, Menlo, monospace" font-size="14" letter-spacing="2.4" fill="#2a2621">${n}</text>`;
+  });
+  [0, 1, 3].forEach((r) => (s += `<rect x="${KX}" y="${top + (r + 1) * rh - 16}" width="${KW * 0.55}" height="32" rx="2" fill="url(#bk2)"/>`));
+  for (let i = 0; i < NY * 4; i++) { const x = GX + (i / 4) * bw; s += `<line x1="${x}" y1="${top}" x2="${x}" y2="${top + H}" stroke="${i % 4 === 0 ? "#26262a" : "#18181b"}"/>`; }
+  for (let r = 0; r <= LANES.length; r++) s += `<line x1="${GX}" y1="${top + r * rh}" x2="${GX + GW}" y2="${top + r * rh}" stroke="#202023"/>`;
+  // velocity lane (FL style)
+  s += `<rect x="${GX}" y="${VB - 52}" width="${GW}" height="56" fill="#0e0e10"/><line x1="${GX}" y1="${VB}" x2="${GX + GW}" y2="${VB}" stroke="#26262a"/>`;
+  s += `<text x="${KX}" y="${VB - 18}" font-family="IBM Plex Mono, Menlo, monospace" font-size="13" letter-spacing="2.4" fill="#6a6862">VELOCITY</text>`;
+  ALL.forEach((n, i) => {
+    const x = bx(n.y), y = bly(n.lane) + 18;
+    s += `<rect id="bnl${i}" x="${x + 1}" y="${y}" width="0" height="${rh - 36}" rx="4" fill="#ffd900" opacity="0" filter="url(#nglow)"/>`;
+    s += `<rect id="bn${i}" x="${x + 1}" y="${y}" width="0" height="${rh - 36}" rx="4" fill="#ece6da"/>`;
+    s += `<rect id="bnh${i}" x="${x + 1}" y="${y}" width="0" height="4" rx="2" fill="rgba(255,255,255,0.35)"/>`;
+    s += `<line id="bv${i}" x1="${x + 2}" y1="${VB}" x2="${x + 2}" y2="${VB}" stroke="#8d8a83" stroke-width="2"/><circle id="bvc${i}" cx="${x + 2}" cy="${VB}" r="4" fill="#8d8a83" opacity="0"/>`;
+  });
+  const x1 = bx(1995) + 20, y1 = bly(0) + rh / 2, x2 = bx(2025.92) + 10, y2 = bly(3) + rh / 2;
+  s += `<path id="bcopy" d="M${x1} ${y1} C${x1 + 300} ${y1 - 120} ${x2 - 200} ${y2 - 260} ${x2} ${y2}" fill="none" stroke="#ffd900" stroke-width="2" stroke-dasharray="6 8" opacity="0"/>`;
+  s += `<rect id="bghost" x="0" y="0" width="${0.8 * bw}" height="${rh - 36}" rx="4" fill="#ffd900" opacity="0"/>`;
+  EV.forEach((n, k) => (s += `<line id="bll${k}" x1="${bx(n.y) + 8}" y1="${bly(n.lane) + rh - 18}" x2="${bx(n.y) + 8}" y2="${BROW[n.row]}" stroke="#6a6862" stroke-width="1.5" stroke-dasharray="3 4" opacity="0"/>`));
+  s += `<g id="bph"><line x1="0" y1="${T}" x2="0" y2="${VB}" stroke="#ffd900" stroke-width="2.5"/><path d="M-9 ${T} h18 l-9 12 Z" fill="#ffd900"/></g>`;
+  const fx = bx(PEND);
+  s += `<line x1="${fx}" y1="${T}" x2="${fx}" y2="${top + H}" stroke="rgba(236,230,218,0.6)" stroke-width="1.5" stroke-dasharray="6 6"/>` + flagSvg(fx, T);
+  s += `</svg>`;
+  MARK.slice(0, 6).forEach((y) => (s += `<div class="yr mono" style="left:${bx(y) + 26}px;top:${T + 6}px;font-size:14px">${y}</div>`));
+  EV.forEach((n, k) => (s += lbl(n, k, bx(n.y) + 8, BROW[n.row], "bl")));
+  s += flText(fx, T - 120);
+  s += `<div id="bro" class="ro mono" style="top:${T - 42}px">▶ 1994</div>`;
+  s += `<div class="foot mono" style="top:920px">PIANO ROLL · LANES = KINDS OF SONG · ONE BAR = ONE YEAR · EVERY SONG IS A NOTE</div>`;
+  $("B").innerHTML = s;
+})();
+function drawB(t) {
+  const p = P(t);
+  $("bph").setAttribute("transform", `translate(${bx(p)} 0)`);
+  ALL.forEach((n, i) => {
+    const g = cl((p - n.y) / n.len), w = Math.max(0, g * n.len * B.bw - 2), on = p >= n.y && p < n.y + n.len + 0.15 && t < 7.7;
+    const col = on ? "#ffd900" : n.label ? "#ece6da" : "#5f5d58";
+    ["bn", "bnh", "bnl"].forEach((id) => $(id + i).setAttribute("width", w));
+    $("bn" + i).setAttribute("fill", col);
+    $("bnl" + i).setAttribute("opacity", on ? 0.7 : 0);
+    const vh = 44 * vel(i) * cl((p - n.y) / 0.12);
+    $("bv" + i).setAttribute("y2", VB - vh); $("bvc" + i).setAttribute("cy", VB - vh); $("bvc" + i).setAttribute("opacity", vh > 0 ? 1 : 0);
+    const vc = on ? "#ffd900" : "#8d8a83"; $("bv" + i).setAttribute("stroke", vc); $("bvc" + i).setAttribute("fill", vc);
+  });
+  EV.forEach((n, k) => { const o = cl((t - tAt(n.y)) / 0.3); $("bl" + k).style.opacity = o; $("bll" + k).setAttribute("opacity", o); });
+  const c = copyP(t), gh = $("bghost");
+  $("bcopy").setAttribute("opacity", c > 0 ? 0.8 : 0);
+  if (c > 0 && c < 1) {
+    const path = $("bcopy"), L = path.getTotalLength(), pt = path.getPointAtLength(L * ez(c));
+    gh.setAttribute("x", pt.x - 10); gh.setAttribute("y", pt.y - (B.rh - 36) / 2); gh.setAttribute("opacity", 0.9);
+  } else gh.setAttribute("opacity", 0);
+  const ro = $("bro"); ro.textContent = "▶ " + Math.floor(p); ro.style.left = bx(p) + "px"; ro.style.transform = `translateX(${bx(p) > 1500 ? "calc(-100% - 14px)" : "-4px"})`;
+}
+
+/* ================= C. GUITAR NECK ================= */
+const C = { X0: 246, W: 1578, top: 400, h: 330 }; C.fw = C.W / NY;
+const cx = (y) => C.X0 + (y - Y0) * C.fw;
+const cfx = (y) => C.X0 + (fret(y) + 0.5) * C.fw;   // finger sits between frets
+const CSY = LANES.map((_, i) => C.top + 42 + i * ((C.h - 84) / (LANES.length - 1)));
+const CROW = [250, 306];
+(function () {
+  const { X0, W, top, h, fw } = C;
+  let s = `<svg width="1920" height="1080"><defs>
+    <filter id="wood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 0.20  0 0 0 0 0.12  0 0 0 0 0.07  0 0 0 0.9 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <linearGradient id="fret" x1="0" x2="1"><stop offset="0" stop-color="#6d6a64"/><stop offset="0.5" stop-color="#e8e4dc"/><stop offset="1" stop-color="#6d6a64"/></linearGradient>
+    <pattern id="wound" width="5" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(70)"><rect width="5" height="8" fill="#b9a47a"/><rect width="2" height="8" fill="#6f5f42"/></pattern>
+    <radialGradient id="pearl"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#bdb3a3"/></radialGradient>
+    <filter id="glow2"><feGaussianBlur stdDeviation="14"/></filter><filter id="fg"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
+  s += `<rect x="${X0}" y="${top}" width="${W}" height="${h}" fill="#24170f"/><rect x="${X0}" y="${top}" width="${W}" height="${h}" fill="#000" filter="url(#wood)"/>`;
+  s += `<rect x="${X0}" y="${top}" width="${W}" height="6" fill="rgba(255,255,255,0.06)"/><rect x="${X0}" y="${top + h - 8}" width="${W}" height="8" fill="rgba(0,0,0,0.35)"/>`;
+  MARK.slice(1, 6).forEach((y) => { const x = X0 + (y - Y0 + 0.5) * fw; (y === 2020 ? [top + h * 0.3, top + h * 0.7] : [top + h / 2]).forEach((c) => (s += `<circle cx="${x}" cy="${c}" r="11" fill="url(#pearl)" opacity="0.9"/>`)); });
+  s += `<rect id="cband" x="${X0}" y="${top}" width="${fw}" height="${h}" fill="#ffd900" opacity="0"/>`;
+  for (let i = 1; i <= NY; i++) { const x = X0 + i * fw; s += `<rect x="${x - 2}" y="${top}" width="4" height="${h}" fill="url(#fret)"/>`; }
+  s += `<ellipse cx="${X0 + 6}" cy="${top + h / 2}" rx="40" ry="${h * 0.62}" fill="#ffd900" opacity="0.3" filter="url(#glow2)"/><rect x="${X0 - 4}" y="${top - 6}" width="14" height="${h + 12}" rx="2" fill="#efe6d2"/>`;
+  LANES.forEach((n, i) => {
+    const sw = 1.8 + i * 0.9;
+    s += `<path id="css${i}" d="" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="${sw}" transform="translate(0 3)"/>`;
+    s += `<path id="cs${i}" d="" fill="none" stroke="${i >= 3 ? "url(#wound)" : "#d8d2c8"}" stroke-width="${sw}"/>`;
+    s += `<text x="96" y="${CSY[i] + 5}" font-family="IBM Plex Mono, Menlo, monospace" font-size="14" letter-spacing="2.8" fill="#6a6862">${n}</text>`;
+  });
+  ALL.forEach((n, i) => (s += `<g id="cf${i}" opacity="0"><circle cx="${cfx(n.y)}" cy="${CSY[n.lane]}" r="16" fill="#ffd900" filter="url(#fg)" opacity="0.7"/><circle cx="${cfx(n.y)}" cy="${CSY[n.lane]}" r="10" fill="${n.label ? "#ffd900" : "#ece6da"}"/></g>`));
+  const x1 = cfx(1995), y1 = CSY[0], x2 = cfx(2025.92), y2 = CSY[3];
+  s += `<path id="ccopy" d="M${x1} ${y1 - 14} C${x1 + 200} ${top - 120} ${x2 - 300} ${top - 120} ${x2} ${y2 - 14}" fill="none" stroke="#ffd900" stroke-width="2.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+  EV.forEach((n, k) => (s += `<line id="cst${k}" x1="${cfx(n.y)}" y1="${CROW[n.row] + 38}" x2="${cfx(n.y)}" y2="${top - 2}" stroke="#6a6862" stroke-width="1.5" opacity="0"/>`));
+  s += flagSvg(cx(PEND), top - 8);
+  s += `</svg>`;
+  EV.forEach((n, k) => (s += lbl(n, k, cfx(n.y), CROW[n.row], "cl")));
+  s += flText(cx(PEND), 190);
+  MARK.forEach((y) => (s += `<div class="yr mono" style="left:${cfx(y)}px;top:${top + C.h + 26}px">${y}</div>`));
+  s += `<div id="cro" class="ro mono" style="top:${top + C.h + 64}px">▶ 1994</div>`;
+  s += `<div class="foot mono" style="top:870px">ONE FRET = ONE YEAR · STRINGS = KINDS OF SONG · EVERY SONG PLUCKS ITS STRING</div>`;
+  $("C").innerHTML = s;
+})();
+function drawC(t) {
+  const p = P(t), run = t > 0.9 && t < 7.7, XR = C.X0 + C.W;
+  $("cband").setAttribute("x", C.X0 + Math.min(NY - 1, fret(p)) * C.fw); $("cband").setAttribute("opacity", run ? 0.16 : 0);
+  LANES.forEach((_, i) => {
+    const pl = ALL.filter((n) => n.lane === i && t >= tAt(n.y)).map((n) => ({ xf: cfx(n.y), tp: tAt(n.y), a: n.label ? 14 : 7 }));
+    let d = "";
+    for (let k = 0; k <= 180; k++) {
+      const x = C.X0 - 4 + ((C.W + 4) * k) / 180; let dy = 0;
+      for (const q of pl) { if (x < q.xf) continue; const dt = t - q.tp; dy += q.a * Math.exp(-dt * 2.4) * Math.sin(2 * Math.PI * 5.5 * dt) * Math.sin((Math.PI * (x - q.xf)) / (XR - q.xf)); }
+      d += (k ? "L" : "M") + x.toFixed(1) + " " + (CSY[i] + dy).toFixed(2);
+    }
+    $("cs" + i).setAttribute("d", d); $("css" + i).setAttribute("d", d);
+  });
+  ALL.forEach((n, i) => {
+    const dt = t - tAt(n.y);
+    const o = dt < 0 ? 0 : n.label ? cl(dt / 0.15) * (0.8 + 0.2 * Math.exp(-dt * 3)) : cl(dt / 0.1) * Math.exp(-dt * 1.6) * 0.9;
+    $("cf" + i).setAttribute("opacity", o.toFixed(3));
+  });
+  EV.forEach((n, k) => { const o = cl((t - tAt(n.y)) / 0.3); $("cl" + k).style.opacity = o; $("cst" + k).setAttribute("opacity", o); });
+  $("ccopy").setAttribute("stroke-dashoffset", 1 - copyP(t));
+  const ro = $("cro"); ro.textContent = "▶ " + Math.floor(p); ro.style.left = cx(p) + "px"; ro.style.transform = `translateX(${cx(p) > 1500 ? "calc(-100% - 14px)" : "-50%"})`;
+}
+
+const NAMES = ["SAMPLE A · PIANO KEYS", "SAMPLE B · PIANO ROLL (FL)", "SAMPLE C · GUITAR NECK"];
+const DRAW = [drawA, drawB, drawC];
+function renderAt(T) {
+  grain(Math.round(T * 24));
+  const k = Math.min(2, Math.floor(T / SEC)), t = T - k * SEC;
+  ["A", "B", "C"].forEach((id, i) => ($(id).style.opacity = i === k ? cl(t / 0.5) * cl((SEC - t) / 0.3) : 0));
+  $("optname").textContent = NAMES[k];
+  DRAW[k](t);
+}
+boot(27, renderAt);
+</script>
+</body>
+</html>

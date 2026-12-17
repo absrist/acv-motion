@@ -38,10 +38,10 @@ const LAYERS = [
   { t: 2.0, bg: ["#1a2440", "#05070f"], title: ["PURANI", "KAHANI"], year: "2018", band: "REMAKE", acc: "#ff5c8a", rot: 0.01 },
   { t: 6.5, bg: ["#3a0f1c", "#0a0306"], title: ["PURANI", "KAHANI 2.0"], year: "2019", band: "REMAKE", acc: "#ffb43a", rot: -0.03 },
   { t: 7.4, bg: ["#0f2a24", "#020806"], title: ["PURANI", "KAHANI AGAIN"], year: "2020", band: "RETURNS", acc: "#6fe3c0", rot: 0.025 },
-  { t: 8.2, bg: ["#2a1f0a", "#090602"], title: ["PURANI", "KAHANI 3"], year: "2021", band: "REMAKE", acc: "#ffd900", rot: -0.015 },
+  { t: 8.2, bg: ["#2a1f0a", "#090602"], title: ["PURANI", "KAHANI 3"], year: "2021", band: "REMAKE", acc: "#ffc857", rot: -0.015 },
   { t: 16.4, bg: ["#1d1030", "#06030c"], title: ["PURANI", "KAHANI 4"], year: "2022", band: "REMAKE", acc: "#b48cff", rot: 0.02 },
   { t: 17.4, bg: ["#301010", "#0c0303"], title: ["PURANI", "KAHANI FOREVER"], year: "2023", band: "REMAKE", acc: "#ff7a5c", rot: -0.025 },
-  { t: 18.3, bg: ["#102030", "#03080c"], title: ["PURANI", "KAHANI"], year: "20__", band: "REMAKE", acc: "#ffd900", rot: 0.01 },
+  { t: 18.3, bg: ["#102030", "#03080c"], title: ["PURANI", "KAHANI"], year: "20__", band: "REMAKE", acc: "#ffc857", rot: 0.01 },
 ];
 function poster(o, a, drop, lift) {
   if (a <= 0) return;
@@ -62,7 +62,7 @@ function poster(o, a, drop, lift) {
   c.textAlign = "center"; c.fillStyle = o.old ? o.ink : "#f6f1e7"; c.font = `800 ${o.old ? 58 : 54}px Poppins`;
   o.title.forEach((ln, i) => c.fillText(ln, PWD / 2, (o.old ? 110 : 96) + i * 60));
   label(c, o.year, PWD / 2, PHT - 40, 22, o.old ? o.ink : (o.acc || "#fff"), 8, 800);
-  if (o.band) { c.save(); c.translate(PWD / 2, PHT * 0.9 - 40); c.rotate(-0.06); c.fillStyle = "#ffd900"; c.fillRect(-PWD * 0.7, -28, PWD * 1.4, 56); label(c, o.band, 0, 12, 30, "#120e00", 14, 800); c.restore(); }
+  if (o.band) { c.save(); c.translate(PWD / 2, PHT * 0.9 - 40); c.rotate(-0.06); c.fillStyle = "#ffc857"; c.fillRect(-PWD * 0.7, -28, PWD * 1.4, 56); label(c, o.band, 0, 12, 30, "#120e00", 14, 800); c.restore(); }
   // paste wrinkles on new posters
   if (!o.old) { c.strokeStyle = "rgba(255,255,255,0.05)"; c.lineWidth = 2; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(0, 80 + k * 120); c.bezierCurveTo(PWD * 0.3, 70 + k * 120, PWD * 0.6, 100 + k * 120, PWD, 85 + k * 120); c.stroke(); } }
   c.textAlign = "left"; c.restore(); c.globalAlpha = 1;
@@ -81,7 +81,7 @@ function renderAt(t) {
   const lz = out(lin(t, 13.8, 14.5)) * (1 - lin(t, 16.2, 16.6));
   if (lz > 0) { c.fillStyle = `rgba(5,5,6,${(0.72 * lz).toFixed(3)})`; c.fillRect(0, 0, PW, PH);
     c.globalAlpha = lz; c.textAlign = "center"; c.fillStyle = "#ece6da"; c.font = "800 120px Poppins"; c.fillText("Laziness pays.", PW / 2, PH / 2 + 40); c.textAlign = "left";
-    dot(c, "rgba(255,217,0,0.6)", PW / 2, PH / 2, 500, 0.12 * lz); c.globalAlpha = 1; }
+    dot(c, "rgba(255,200,87,0.6)", PW / 2, PH / 2, 500, 0.12 * lz); c.globalAlpha = 1; }
   C1.clock(t, { yr: 2019, phA: out(lin(t, 0.3, 0.8)), down: [2019], glow: 0.35, panel: out(lin(t, 0, 0.5)) });
 }
 boot(20, renderAt);

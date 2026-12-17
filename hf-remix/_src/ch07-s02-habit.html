@@ -51,7 +51,7 @@ function renderAt(t) {
     col(150, 110, 680, 480, "THE GOOD", ["Hits that are", "almost guaranteed"], "And old songs reaching new ears", M.C.lime, ga * p1);
     c.globalAlpha = ga * p1; M.headphones(c, 690, 200, 90, M.C.lime, "#121214"); c.globalAlpha = 1;
     col(900, 110, 680, 480, "THE BAD", ["Fewer chances for", "new composers"], "", M.C.cor, ba * p1);
-    c.globalAlpha = ba * p1; M.stave(c, 950, 440, 580, 14, "rgba(143,107,255,0.55)"); c.globalAlpha = ba * p1 * 0.5; M.note(c, 1300, 480, 60, M.C.cor, "q"); c.globalAlpha = 1;
+    c.globalAlpha = ba * p1; M.stave(c, 950, 440, 580, 14, "rgba(45,91,124,0.55)"); c.globalAlpha = ba * p1 * 0.5; M.note(c, 1300, 480, 60, M.C.cor, "q"); c.globalAlpha = 1;
   }
   // the habit loop (7.4+)
   const p2 = out(lin(t, 7.2, 7.8));
@@ -77,7 +77,7 @@ function renderAt(t) {
     const na = out(lin(t, 12.0, 12.6));
     if (na > 0) { const x = 1250, y = 300; c.globalAlpha = p2 * na;
       rr(c, x, y, 300, 160, 16); c.fillStyle = "#101418"; c.fill(); c.setLineDash([8, 7]); c.strokeStyle = M.C.cya; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
-      M.stave(c, x + 30, y + 30, 240, 9, "rgba(143,107,255,0.35)", p2 * na); c.globalAlpha = p2 * na; M.note(c, x + 140, y + 66, 44, M.C.cya, "e");
+      M.stave(c, x + 30, y + 30, 240, 9, "rgba(45,91,124,0.35)", p2 * na); c.globalAlpha = p2 * na; M.note(c, x + 140, y + 66, 44, M.C.cya, "e");
       label(c, "A NEW TUNE", x + 150, y + 122, 22, "#ece6da", 6, 800);
       const qa = 0.5 + 0.5 * Math.sin(t * 4); c.globalAlpha = p2 * na * qa; label(c, "?", x + 150, y + 200, 34, M.C.cya, 0, 800); }
     c.globalAlpha = 1;

@@ -52,7 +52,7 @@ function renderAt(t) {
     }
     const ga = out(lin(t, 2.8 + k * 0.12, 3.3 + k * 0.12));
     if (ga > 0) { c.globalAlpha = ga; c.font = `700 ${30 * S}px ${IND}`; c.fillStyle = [M.C.B, M.C.B, M.C.B, M.C.B, M.C.A][k]; c.fillText(GLY[k], (ex + 22) * S, (ty + 10) * S); c.globalAlpha = 1;
-      if (lit) C1.dot(c, "rgba(255,217,0,0.6)", (ex + 40) * S, ty * S, 40 * S, ga * 0.6); }
+      if (lit) C1.dot(c, "rgba(255,200,87,0.6)", (ex + 40) * S, ty * S, 40 * S, ga * 0.6); }
   }
   C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });
 }

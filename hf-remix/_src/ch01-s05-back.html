@@ -51,14 +51,14 @@ const HINDI81 = { bg: ["#f7d35b", "#c2421a"], ink: "#2a1206", tsz: 46, title: ["
 const US02 = { bg: ["#151515", "#3a3a3a"], ink: "#f2f2f2", tsz: 70, title: ["ADDICTIVE"], sub: "US R&B SINGLE", year: "2002",
   deco: (x, y, S) => { c.fillStyle = "#c1121f"; c.fillRect(x, y + S * 0.48, S, S * 0.05); } };
 const BEP = { bg: ["#0e1a2b", "#24406b"], ink: "#f2f2f2", tsz: 40, title: ["DON'T PHUNK", "WITH MY HEART"], sub: "BLACK EYED PEAS", year: "2005",
-  deco: (x, y, S) => { c.strokeStyle = "rgba(255,217,0,0.35)"; c.lineWidth = 3; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(x, y + S * (0.62 + k * 0.03)); for (let u = 0; u <= 1.001; u += 0.05) c.lineTo(x + S * u, y + S * (0.62 + k * 0.03) + Math.sin(u * 12 + k) * 6); c.stroke(); } } };
+  deco: (x, y, S) => { c.strokeStyle = "rgba(255,200,87,0.35)"; c.lineWidth = 3; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(x, y + S * (0.62 + k * 0.03)); for (let u = 0; u <= 1.001; u += 0.05) c.lineTo(x + S * u, y + S * (0.62 + k * 0.03) + Math.sin(u * 12 + k) * 6); c.stroke(); } } };
 const ASHA1 = { bg: ["#e9e2cf", "#bfae86"], ink: "#2a1d08", tsz: 30, title: ["YEH MERA DIL"], sub: "DON · ASHA BHOSLE", year: "1978" };
 const ASHA2 = { bg: ["#d8e6d0", "#8fae84"], ink: "#132a10", tsz: 22, title: ["AE NAUJAWAN HAI", "SAB KUCHH YAHAN"], sub: "APRADH · ASHA BHOSLE", year: "1972" };
 
 function thread(x0, y0, x1, y1, u, col, lift = 60, label, la = 0) {
   const n = 44; c.fillStyle = col;
   for (let k = 0; k <= n * u; k++) { const v = k / n, x = mix(x0, x1, v), y = mix(y0, y1, v) - Math.sin(Math.PI * v) * lift; c.beginPath(); c.arc(x, y, 2.6, 0, TAU); c.fill(); }
-  if (u > 0 && u < 1) { const x = mix(x0, x1, u), y = mix(y0, y1, u) - Math.sin(Math.PI * u) * lift; dot(c, "rgba(255,217,0,0.8)", x, y, 30, 0.8); }
+  if (u > 0 && u < 1) { const x = mix(x0, x1, u), y = mix(y0, y1, u) - Math.sin(Math.PI * u) * lift; dot(c, "rgba(255,200,87,0.8)", x, y, 30, 0.8); }
   if (label && la > 0) { c.globalAlpha = la; c.font = "600 16px Poppins"; c.fillStyle = "#ece6da"; C1.spacedC(c, label, (x0 + x1) / 2, Math.min(y0, y1) - lift - 22, 4); c.globalAlpha = 1; }
 }
 function courtPaper(t) {
@@ -101,7 +101,7 @@ function renderAt(t) {
   if (A > 0) { const S = 400;
     sleeve(200, 150, S, HINDI81, out(lin(t, 0.6, 1.3)) * A);
     sleeve(1130, 150, S, US02, out(lin(t, 2.6, 3.3)) * A);
-    c.globalAlpha = A; thread(200 + S + 20, 350, 1130 - 20, 350, io(lin(t, 5.6, 7.4)), "rgba(255,217,0,0.9)", 80, "LATA MANGESHKAR'S VOICE", out(lin(t, 6.2, 6.8))); c.globalAlpha = 1; }
+    c.globalAlpha = A; thread(200 + S + 20, 350, 1130 - 20, 350, io(lin(t, 5.6, 7.4)), "rgba(255,200,87,0.9)", 80, "LATA MANGESHKAR'S VOICE", out(lin(t, 6.2, 6.8))); c.globalAlpha = 1; }
   // 2. the court paper
   const B = out(lin(t, 8.6, 9.0)) * (1 - io(lin(t, 14.0, 14.6)));
   if (B > 0) { c.globalAlpha = B; courtPaper(t); c.globalAlpha = 1; }
@@ -109,12 +109,12 @@ function renderAt(t) {
   if (t > 14.4) { const a = out(lin(t, 14.6, 15.3));
     sleeve(170, 90, 260, ASHA1, a); sleeve(170, 390, 260, ASHA2, out(lin(t, 15.0, 15.7)));
     sleeve(1060, 130, 430, BEP, out(lin(t, 15.6, 16.3)));
-    thread(450, 220, 1040, 300, io(lin(t, 16.4, 18.0)), "rgba(255,217,0,0.9)", 40);
-    thread(450, 520, 1040, 420, io(lin(t, 16.8, 18.4)), "rgba(255,217,0,0.9)", -40);
+    thread(450, 220, 1040, 300, io(lin(t, 16.4, 18.0)), "rgba(255,200,87,0.9)", 40);
+    thread(450, 520, 1040, 420, io(lin(t, 16.8, 18.4)), "rgba(255,200,87,0.9)", -40);
     const g = out(lin(t, 19.7, 20.2)); if (g > 0) { c.save(); c.translate(1275, 610); c.scale(0.8 + 0.2 * g, 0.8 + 0.2 * g); c.globalAlpha = g;
       rr(c, -150, -30, 300, 60, 30); const gg = c.createLinearGradient(0, -30, 0, 30); gg.addColorStop(0, "#ffe27a"); gg.addColorStop(1, "#c99a1a"); c.fillStyle = gg; c.fill();
       c.fillStyle = "#2a1d04"; c.font = "800 22px Poppins"; c.textAlign = "center"; C1.spacedC(c, "WON A GRAMMY", 0, 8, 5); c.textAlign = "left"; c.restore();
-      dot(c, "rgba(255,217,0,0.6)", 1275, 610, 220, 0.25 * g); } }
+      dot(c, "rgba(255,200,87,0.6)", 1275, 610, 220, 0.25 * g); } }
   $("tg1").style.opacity = out(lin(t, 2.6, 3.1)) * (1 - lin(t, 8.0, 8.4));
   $("tg2").style.opacity = out(lin(t, 9.0, 9.5)) * (1 - lin(t, 13.6, 14.0));
   $("tg3").style.opacity = out(lin(t, 15.0, 15.5)) * (1 - lin(t, 21.4, 21.8));

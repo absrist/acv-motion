@@ -89,18 +89,18 @@ function lanes(t) {
   c.font = "600 15px Poppins"; c.textBaseline = "alphabetic";
   for (let i = 0; i < 3; i++) {
     const a = out(lin(t, 5.0 + i * 0.35, 5.6 + i * 0.35)); if (a <= 0) continue;
-    c.globalAlpha = a * (1 - m * 0.9); c.fillStyle = i ? "#ffd900" : "#ece6da"; C1.spaced(c, names[i], x0, yy(i) - 54, 4); c.globalAlpha = a;
+    c.globalAlpha = a * (1 - m * 0.9); c.fillStyle = i ? "#ffc857" : "#ece6da"; C1.spaced(c, names[i], x0, yy(i) - 54, 4); c.globalAlpha = a;
     const R = rng(7 + i);
     for (let x = x0; x < x1; x += 5) {
       const ph = (x - x0) / 5 + t * 24; let h;
       if (i === 0) h = 26 + 22 * Math.sin(ph * 0.11) * Math.sin(ph * 0.031 + 1) + R() * 6;
       else if (i === 1) { const b = ph % 16; h = b < 1.5 ? 40 : b > 8 && b < 9.5 ? 30 : 4 + R() * 4; }
       else { const b = ph % 16; h = (b > 4 && b < 5.2) || (b > 12 && b < 13.2) ? 34 : 3 + R() * 3; }
-      c.fillStyle = i ? "rgba(255,217,0,0.85)" : "rgba(236,230,218,0.8)"; c.fillRect(x, yy(i) - h / 2, 3, h);
+      c.fillStyle = i ? "rgba(255,200,87,0.85)" : "rgba(236,230,218,0.8)"; c.fillRect(x, yy(i) - h / 2, 3, h);
     }
   }
   c.globalAlpha = 1;
-  const ma = out(lin(t, 7.6, 8.1)); if (ma > 0) { c.globalAlpha = ma; c.fillStyle = "#ffd900"; c.font = "700 17px Poppins"; C1.spaced(c, "A NEW SONG FROM AN OLD ONE", x0, 390 - 62, 4); c.globalAlpha = 1; }
+  const ma = out(lin(t, 7.6, 8.1)); if (ma > 0) { c.globalAlpha = ma; c.fillStyle = "#ffc857"; c.font = "700 17px Poppins"; C1.spaced(c, "A NEW SONG FROM AN OLD ONE", x0, 390 - 62, 4); c.globalAlpha = 1; }
 }
 /* the tuner: 88 to 108 MHz, needle to Radio 1 (97.6 - 99.8) */
 function tuner(t) {
@@ -123,9 +123,9 @@ function tuner(t) {
   for (let f = 88; f <= 108.001; f += 0.5) { const X = fx(f), big = Math.abs(f % 2) < 0.01; c.lineWidth = big ? 2 : 1; c.beginPath(); c.moveTo(X, dy + 30); c.lineTo(X, dy + (big ? 64 : 48)); c.stroke(); if (big) c.fillText(String(f), X, dy + 90); }
   c.font = "600 13px Poppins"; C1.spacedC(c, "FM  MHz", dx + dw / 2, dy + dh - 20, 4);
   // Radio 1's band, lit when the needle arrives
-  const arr = out(lin(t, 10.3, 10.8)); c.fillStyle = `rgba(255,217,0,${0.25 * arr})`; c.fillRect(fx(97.6), dy + 20, fx(99.8) - fx(97.6), 52);
+  const arr = out(lin(t, 10.3, 10.8)); c.fillStyle = `rgba(255,200,87,${0.25 * arr})`; c.fillRect(fx(97.6), dy + 20, fx(99.8) - fx(97.6), 52);
   const f = mix(89.2, 98.8, io(lin(t, 9.0, 10.4))), nx = fx(f);
-  c.strokeStyle = "#ff3b2f"; c.lineWidth = 3; c.beginPath(); c.moveTo(nx, dy + 8); c.lineTo(nx, dy + dh - 8); c.stroke(); dot(c, "rgba(255,60,40,0.8)", nx, dy + dh / 2, 40, 0.35);
+  c.strokeStyle = "#ffc857"; c.lineWidth = 3; c.beginPath(); c.moveTo(nx, dy + 8); c.lineTo(nx, dy + dh - 8); c.stroke(); dot(c, "rgba(255,200,40,0.8)", nx, dy + dh / 2, 40, 0.35);
   c.textAlign = "left"; c.restore();
   // now playing strip
   const npA = out(lin(t, 10.6, 11.2)); rr(c, dx, dy + dh + 26, dw, 70, 8); c.fillStyle = "#120a02"; c.fill();
@@ -136,7 +136,7 @@ function tuner(t) {
   for (let i = 0; i < 8; i++) { const on = arr * (i < 7 ? 1 : 0.4); c.fillStyle = on > 0.5 ? (i > 5 ? "#ff5a3c" : "#7dff7a") : "#1c2a1c"; c.beginPath(); c.arc(dx + 30 + i * 24, y + h - 34, 5, 0, TAU); c.fill(); }
   // radio waves going out, over the country
   const wa = out(lin(t, 12.6, 13.4)) * (1 - lin(t, 17.0, 17.6));
-  if (wa > 0) { c.strokeStyle = "rgba(255,217,0,0.9)"; for (let k = 0; k < 6; k++) { const u = ((t - 12.6) * 0.45 + k / 6) % 1; c.globalAlpha = wa * (1 - u) * 0.5; c.lineWidth = 2; c.beginPath(); c.arc(x + w / 2, y + h / 2, 240 + u * 700, 0, TAU); c.stroke(); } c.globalAlpha = 1; }
+  if (wa > 0) { c.strokeStyle = "rgba(255,200,87,0.9)"; for (let k = 0; k < 6; k++) { const u = ((t - 12.6) * 0.45 + k / 6) % 1; c.globalAlpha = wa * (1 - u) * 0.5; c.lineWidth = 2; c.beginPath(); c.arc(x + w / 2, y + h / 2, 240 + u * 700, 0, TAU); c.stroke(); } c.globalAlpha = 1; }
 }
 /* the parents' record and the new CD */
 function pair(t) {
@@ -148,10 +148,10 @@ function pair(t) {
   c.font = "600 18px Poppins"; c.textAlign = "center";
   const la = a * (1 - m);
   c.fillStyle = `rgba(236,230,218,${la * 0.85})`; C1.spacedC(c, "THEIR PARENTS' MUSIC", 560, 650, 5);
-  c.fillStyle = `rgba(255,217,0,${la})`; C1.spacedC(c, "CHURA LIYA · 1994", 1170, 650, 5);
-  const ma = out(lin(t, 21.6, 22.4)); c.fillStyle = `rgba(255,217,0,${ma})`; c.font = "700 22px Poppins"; C1.spacedC(c, "FINALLY SOUNDING LIKE THEIRS", 864, 660, 6);
+  c.fillStyle = `rgba(255,200,87,${la})`; C1.spacedC(c, "CHURA LIYA · 1994", 1170, 650, 5);
+  const ma = out(lin(t, 21.6, 22.4)); c.fillStyle = `rgba(255,200,87,${ma})`; c.font = "700 22px Poppins"; C1.spacedC(c, "FINALLY SOUNDING LIKE THEIRS", 864, 660, 6);
   c.textAlign = "left"; c.globalAlpha = 1;
-  if (m > 0.6) dot(c, "rgba(255,217,0,0.6)", 864, cy, 300, (m - 0.6) * 0.5);
+  if (m > 0.6) dot(c, "rgba(255,200,87,0.6)", 864, cy, 300, (m - 0.6) * 0.5);
 }
 function renderAt(t) {
   grain(Math.round(t * 24));

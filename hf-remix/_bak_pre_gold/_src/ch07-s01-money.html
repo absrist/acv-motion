@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH07 S01 - Did it help?</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="20" data-track-index="1"><span><span class="dot">●</span>SESSION · THE COST</span><span>CH 07 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="20" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="20" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="20" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH07_S01; retime to the recording)
+   0.3 So did all this help the industry?  2.6 In some ways, yes.
+   4.2 Indian music earned about fifty-nine billion rupees in 2025,  7.6 up from fifty-three billion the year before.
+   10.0 More people pay for music than ever: fourteen point four million paid subscriptions.
+   14.6 Old songs found new listeners.  16.6 Some remakes even sent people back to the originals.
+   Facts: EY-IMI 2025 report, Rs 59 bn (2025) vs Rs 53 bn (2024); paid subscriptions 14.4 M (Research v1.md line 136).
+   Picture: two revenue bars (2024, 2025) rise like level meters; a subscriber counter fills a field of dots (1 dot = 100,000);
+   then a remake card sends a line of listeners back to the original card.
+   Colour pass (2026-12-17, user): headphones for listeners, level-meter colours, a vinyl on the original. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, T, label, counter, shadow } = C2;
+C1.shot = "ch07-s01-money";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>DID IT HELP?</b></div>
+  <div class="c1tag" id="tg2" style="left:28px;top:26px"><b>INDIAN MUSIC</b> · RECORDED-MUSIC REVENUE</div>
+  <div class="c1tag" id="tg3" style="left:28px;top:26px"><b>BACK TO THE ORIGINAL</b></div>` });
+const c = $("cv").getContext("2d");
+function tx(c, x, y, s, sz, col, align = "center", wgt = 800) { c.font = `${wgt} ${sz}px Poppins`; c.fillStyle = col; c.textAlign = align; c.fillText(s, x, y); c.textAlign = "left"; }
+function bars(t, a) {
+  if (a <= 0) return;
+  const BASE = 600, TOP = 170, MAX = 65, X0 = 170;
+  const B = [["2024", 53, 4.2, "#8d8a83"], ["2025", 59, 5.0, "#ffd900"]]; M.lights(c, t, PW, PH, a * 0.8, 9, [M.C.mag, M.C.cya, M.C.vio]);
+  c.globalAlpha = a;
+  // scale lines
+  for (const v of [20, 40, 60]) { const y = BASE - (v / MAX) * (BASE - TOP); c.strokeStyle = "rgba(236,230,218,0.07)"; c.lineWidth = 1; c.beginPath(); c.moveTo(X0 - 40, y); c.lineTo(X0 + 470, y); c.stroke(); c.font = "600 14px Poppins"; c.fillStyle = "#6a6862"; c.fillText("₹" + v + " BN", X0 - 40, y - 8); }
+  B.forEach(([yr, v, t0, col], k) => {
+    const u = io(lin(t, t0, t0 + 1.6)), h = (v / MAX) * (BASE - TOP) * u, x = X0 + 40 + k * 220, w = 150;
+    // meter segments, like the CH02 mixer
+    const seg = 12; for (let y = BASE; y > BASE - h; y -= seg) { const f = (BASE - y) / (BASE - TOP); c.fillStyle = M.SPEC[Math.min(7, Math.floor(f * 1.0 * 8 + (k ? 0 : 0)))]; c.globalAlpha = a * (k ? 0.95 : 0.4); c.fillRect(x, y - seg + 3, w, seg - 3); }
+    c.globalAlpha = a; tx(c, x + w / 2, BASE - h - 26, "₹" + (v * u).toFixed(0) + " BN", 34, col, "center", 800);
+    label(c, yr, x + w / 2, BASE + 40, 18, "#8d8a83", 5, 700);
+  });
+  const up = out(lin(t, 7.6, 8.2)); if (up > 0) { c.globalAlpha = a * up; rr(c, X0 + 440, 250, 120, 44, 22); c.fillStyle = "rgba(255,217,0,0.14)"; c.fill(); label(c, "+11%", X0 + 500, 280, 20, "#ffd900", 2, 800); }
+  c.globalAlpha = 1;
+}
+const R = rng(5), DOTS = Array.from({ length: 144 }, (_, i) => ({ c: i % 16, r: Math.floor(i / 16), j: R(), col: M.PAL[Math.floor(R() * 7)] }));
+function subs(t, a) {
+  if (a <= 0) return;
+  const u = io(lin(t, 10.0, 13.6)), n = Math.floor(u * 144), X = 880, Y = 214, G = 42;
+  c.globalAlpha = a;
+  label(c, "PAID MUSIC SUBSCRIPTIONS · 2025", X + 315, 160, 16, "#8d8a83", 5, 700);
+  DOTS.forEach((d, i) => { const lit = i < n, pop = lit ? out(lin(u * 144 - i, 0, 3)) : 0;
+    M.headphones(c, X + d.c * G, Y + d.r * G - 6, 30 * (lit ? 0.85 + 0.15 * pop : 0.8), lit ? d.col : "rgba(236,230,218,0.1)", "#0b0b0c"); });
+  tx(c, X + 315, Y + 9 * G + 40, (u * 14.4).toFixed(1) + " MILLION", 56, "#ece6da", "center", 800);
+  label(c, "ONE PAIR · 100,000 PEOPLE", X + 315, Y + 9 * G + 80, 13, "#8d8a83", 4, 600);
+  c.globalAlpha = 1;
+}
+function backToOriginal(t, a) {
+  if (a <= 0) return;
+  c.globalAlpha = a; c.fillStyle = "rgba(11,11,12,0.94)"; c.fillRect(0, 0, PW, PH);
+  // two cards: the original (worn paper, left) and the remake (glossy, right)
+  const ox = 260, rx = 1120, y = 110, w = 340, h = 360;
+  shadow(c, ox, y, w, h, 18, 0.5); c.fillStyle = T(c, "oldpaper"); c.fillRect(ox, y, w, h);
+  M.vinyl(c, ox + w / 2, y + 190, 105, M.C.A, t * 0.25 + (lin(t, 16.6, 20) * 2));
+  label(c, "THE ORIGINAL", ox + w / 2, y + 50, 18, "#2a2621", 6, 800); label(c, "1990s", ox + w / 2, y + 336, 30, "#2a2621", 4, 800);
+  shadow(c, rx, y, w, h, 18, 0.5); const g = c.createLinearGradient(rx, y, rx + w, y + h); g.addColorStop(0, "#2a1650"); g.addColorStop(1, "#0f0a1c"); c.fillStyle = g; c.fillRect(rx, y, w, h);
+  c.save(); c.beginPath(); c.rect(rx, y, w, h); c.clip(); M.lights(c, t, PW, PH, 1.2, 4, [M.C.mag, M.C.cya]); c.restore();
+  M.eq(c, t * 1.6, rx + 40, y + 290, w - 80, 170, 12, 0.9, 13, 6);
+  label(c, "THE REMAKE", rx + w / 2, y + 50, 18, "#ece6da", 6, 800); label(c, "2010s", rx + w / 2, y + 336, 30, "#ece6da", 4, 800);
+  // new listeners arrive at the remake (14.6), then some walk back to the original (16.6)
+  for (let k = 0; k < 26; k++) {
+    const arr = lin(t, 14.8 + k * 0.05, 15.8 + k * 0.05), back = k % 3 === 0 ? io(lin(t, 16.8 + k * 0.04, 18.4 + k * 0.04)) : 0;
+    if (arr <= 0) continue;
+    const px = mix(PW + 40, rx + 40 + (k % 7) * 42, out(arr)), py = y + h + 50 + Math.floor(k / 7) * 40;
+    const bx = mix(px, ox + 40 + (k % 7) * 42, back);
+    const by = py - Math.sin(Math.PI * back) * 90; M.headphones(c, bx, by, 34, M.PAL[(k * 3) % 7], "#0b0b0c");
+    if (back > 0.05 && back < 0.95) { c.globalAlpha = a * 0.8; M.note(c, bx + 30, by - 20, 26, M.PAL[(k * 3) % 7], k % 2 ? "e" : "b"); c.globalAlpha = a; }
+  }
+  const la = out(lin(t, 15.0, 15.5)); c.globalAlpha = a * la; label(c, "NEW LISTENERS", rx + w / 2, y + h + 210, 15, "#ece6da", 5, 700);
+  const lb = out(lin(t, 17.4, 17.9)); c.globalAlpha = a * lb; label(c, "SOME WENT BACK", ox + w / 2, y + h + 210, 15, "#ffd900", 5, 700);
+  c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  c.fillStyle = "#0b0b0c"; c.fillRect(0, 0, PW, PH);
+  // the question (0 - 4)
+  const q = out(lin(t, 0.3, 0.9)) * (1 - io(lin(t, 3.8, 4.3)));
+  if (q > 0) { c.globalAlpha = q; c.textAlign = "center"; c.font = "800 92px Poppins"; c.fillStyle = "#ece6da"; c.fillText("Did it help?", PW / 2, PH / 2 + 10);
+    const y = out(lin(t, 2.6, 3.0)); if (y > 0) { c.globalAlpha = q * y; c.font = "700 30px Poppins"; c.fillStyle = "#ffd900"; c.fillText("In some ways, yes.", PW / 2, PH / 2 + 80); }
+    c.textAlign = "left"; c.globalAlpha = 1; }
+  const p2 = out(lin(t, 4.0, 4.6)) * (1 - io(lin(t, 14.2, 14.8)));
+  bars(t, p2); subs(t, p2 * out(lin(t, 9.8, 10.3)));
+  backToOriginal(t, out(lin(t, 14.4, 15.0)));
+  C2.tags(t, [["tg1", 0.4, 3.9], ["tg2", 4.3, 14.3], ["tg3", 16.6, 20.5]]);
+  C1.clock(t, { yr: 2025, phA: out(lin(t, 0.3, 0.8)), down: t > 4.2 ? [2025] : [], glow: 0.4, panel: out(lin(t, 0, 0.5)) });
+}
+boot(20, renderAt);
+</script>
+</body>
+</html>

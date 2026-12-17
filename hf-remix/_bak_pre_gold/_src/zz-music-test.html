@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape"><head><meta charset="UTF-8" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script><script src="assets/kit/data/music.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" /></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1920" data-height="1080">
+<canvas id="cv" class="clip" width="1920" height="1080" data-start="0" data-duration="4" data-track-index="1" style="position:absolute;left:0;top:0"></canvas></div>
+<script>
+const c = K.$("cv").getContext("2d");
+function renderAt(t){ c.fillStyle="#0b0b0c"; c.fillRect(0,0,1920,1080); M.lights(c,t,1920,1080,1,3);
+ const P=M.PAL; let x=160;
+ M.headphones(c,160,200,150,P[0]); M.headphones(c,360,200,150,P[1]); M.note(c,520,260,120,P[2],"e"); M.note(c,640,260,120,P[3],"b"); M.note(c,860,260,120,P[4],"q"); M.note(c,960,260,120,P[5],"h");
+ M.vinyl(c,1200,220,140,P[0],t,"ORIGINAL"); M.cassette(c,1560,220,300,P[1],t);
+ M.speaker(c,180,620,260,P[2],Math.sin(t*8)); M.mic(c,420,620,260,P[3]); M.guitar(c,640,640,300,P[4]); M.tabla(c,900,640,260,P[5]); M.keytar(c,1250,640,260,P[6]);
+ M.eq(c,t,1450,860,380,280,16,1); M.floatNotes(c,t,0,700,1920,380,20,1,7,40);
+ c.font="800 90px Poppins"; c.fillStyle=M.spectrum(c,200,0,1200,0); c.fillText("Every colour of a song",200,1000);
+}
+K.boot(4,renderAt);
+</script></body></html>

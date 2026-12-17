@@ -43,12 +43,12 @@ function meter(x, w, val, u, fresh, a) {
   for (let k = 0; k < segs; k++) {
     const y = BASE - (k + 1) * segH + 2, f = cl(on - k);
     c.globalAlpha = a * 0.16; c.fillStyle = "#ece6da"; c.fillRect(x, y, w, segH - 4);
-    if (f > 0) { c.globalAlpha = a * f; c.fillStyle = fresh ? (k > 36 ? "#fff3a0" : "#ffd900") : "#cbbd9f"; c.fillRect(x, y, w, segH - 4); }
+    if (f > 0) { c.globalAlpha = a * f; c.fillStyle = fresh ? (k > 36 ? "#fff3a0" : "#ffc857") : "#cbbd9f"; c.fillRect(x, y, w, segH - 4); }
   }
   // a thin always-on floor so a tiny value is still visible
-  if (val > 0 && u > 0) { c.globalAlpha = a; c.fillStyle = fresh ? "#ffd900" : "#cbbd9f"; c.fillRect(x, BASE - 3, w, 3); }
+  if (val > 0 && u > 0) { c.globalAlpha = a; c.fillStyle = fresh ? "#ffc857" : "#cbbd9f"; c.fillRect(x, BASE - 3, w, 3); }
   c.globalAlpha = 1;
-  if (fresh && on > 2) dot(c, "rgba(255,217,0,0.6)", x + w / 2, BASE - on * segH, 90, a * 0.35);
+  if (fresh && on > 2) dot(c, "rgba(255,200,87,0.6)", x + w / 2, BASE - on * segH, 90, a * 0.35);
 }
 function renderAt(t) {
   grain(Math.round(t * 24));
@@ -68,25 +68,25 @@ function renderAt(t) {
     // numbers on top of each meter
     c.globalAlpha = a; c.textAlign = "left";
     counter(c, cx - gx - mw / 2, TOP - 36, s.orig * u, 26, "#cbbd9f");
-    counter(c, cx + gx + mw / 2, TOP - 36, s.rem * u, 26, "#ffd900");
+    counter(c, cx + gx + mw / 2, TOP - 36, s.rem * u, 26, "#ffc857");
     label(c, "ORIGINAL · " + s.oy, cx - gx - mw / 2, BASE + 34, 14, "#8d8a83", 3, 600);
-    label(c, "REMAKE · " + s.ry, cx + gx + mw / 2, BASE + 34, 14, "#ffd900", 3, 700);
+    label(c, "REMAKE · " + s.ry, cx + gx + mw / 2, BASE + 34, 14, "#ffc857", 3, 700);
     label(c, s.name, cx, BASE + 86, 30, "#ece6da", 4, 800);
     // ratio chip once the count lands
     const ra = out(lin(t, s.t + 2.3, s.t + 2.8));
-    if (ra > 0) { c.globalAlpha = a * ra; const q = s.rem / s.orig, r = (q < 10 ? q.toFixed(1) : Math.round(q)) + "×"; label(c, r, cx, BASE + 128, 22, "#ffd900", 3, 800); }
+    if (ra > 0) { c.globalAlpha = a * ra; const q = s.rem / s.orig, r = (q < 10 ? q.toFixed(1) : Math.round(q)) + "×"; label(c, r, cx, BASE + 128, 22, "#ffc857", 3, 800); }
     c.globalAlpha = 1;
     // composer link: a line from each remake meter up to the name
-    if (tb > 0) { c.strokeStyle = `rgba(255,217,0,${(0.7 * tb).toFixed(3)})`; c.lineWidth = 2; c.setLineDash([6, 8]);
+    if (tb > 0) { c.strokeStyle = `rgba(255,200,87,${(0.7 * tb).toFixed(3)})`; c.lineWidth = 2; c.setLineDash([6, 8]);
       const mx = cx + gx + mw / 2, my = TOP - 66; c.beginPath(); c.moveTo(mx, my); c.lineTo(mix(mx, PW / 2 + (i - 1) * 150, tb), mix(my, 74, tb)); c.stroke(); c.setLineDash([]); }
   });
   // "+ ARABIC VERSION" next to Dilbar's remake
   const ar = out(lin(t, 5.0, 5.5));
-  if (ar > 0) { const x = x0 + colW / 2 + 50 + 120 + 18; c.globalAlpha = ar; rr(c, x, 300, 150, 40, 20); c.fillStyle = "rgba(255,217,0,0.14)"; c.fill(); c.strokeStyle = "rgba(255,217,0,0.6)"; c.lineWidth = 1.5; c.stroke(); label(c, "+ ARABIC", x + 75, 326, 15, "#ffd900", 3, 700); c.globalAlpha = 1; }
+  if (ar > 0) { const x = x0 + colW / 2 + 50 + 120 + 18; c.globalAlpha = ar; rr(c, x, 300, 150, 40, 20); c.fillStyle = "rgba(255,200,87,0.14)"; c.fill(); c.strokeStyle = "rgba(255,200,87,0.6)"; c.lineWidth = 1.5; c.stroke(); label(c, "+ ARABIC", x + 75, 326, 15, "#ffc857", 3, 700); c.globalAlpha = 1; }
   // the composer's name on top
   if (tb > 0) {
-    c.globalAlpha = tb; rr(c, PW / 2 - 230, 16, 460, 58, 29); c.fillStyle = "#1a1606"; c.fill(); c.strokeStyle = "#ffd900"; c.lineWidth = 2; c.stroke();
-    label(c, "TANISHK BAGCHI", PW / 2, 55, 26, "#ffd900", 6, 800);
+    c.globalAlpha = tb; rr(c, PW / 2 - 230, 16, 460, 58, 29); c.fillStyle = "#1a1606"; c.fill(); c.strokeStyle = "#ffc857"; c.lineWidth = 2; c.stroke();
+    label(c, "TANISHK BAGCHI", PW / 2, 55, 26, "#ffc857", 6, 800);
     const k = out(lin(t, 12.8, 13.4)); if (k > 0) { c.globalAlpha = k; rr(c, PW / 2 - 250, 82, 500, 34, 8); c.fillStyle = "#0e0e10"; c.fill(); label(c, "“BOLLYWOOD'S REMAKE KING”", PW / 2, 104, 18, "#ece6da", 5, 600); }
     c.globalAlpha = 1;
   }

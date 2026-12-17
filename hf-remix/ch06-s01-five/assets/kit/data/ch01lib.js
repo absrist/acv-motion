@@ -15,14 +15,14 @@ window.C1 = (() => {
       #c1edge { position:absolute; left:${PX - 1}px; top:${PY - 1}px; width:${PW + 2}px; height:${PH + 2}px; pointer-events:none; }
       #c1keys { position:absolute; left:0; top:0; width:1920px; height:1080px; pointer-events:none; }
       .c1yl { position:absolute; top:${KY + KH + 14}px; font: 500 15px "Poppins"; letter-spacing:0.14em; color:#6a6862; transform:translateX(-50%); }
-      #c1ph { position:absolute; top:${KY - 40}px; font: 600 17px "Poppins"; letter-spacing:0.16em; color:#ffd900; transform:translateX(-50%); white-space:nowrap; text-shadow:0 0 12px rgba(255,217,0,0.35); }
-      #c1ph::after { content:""; position:absolute; left:50%; top:24px; margin-left:-6px; border:6px solid transparent; border-top:7px solid #ffd900; }
+      #c1ph { position:absolute; top:${KY - 40}px; font: 600 17px "Poppins"; letter-spacing:0.16em; color:#ffc857; transform:translateX(-50%); white-space:nowrap; text-shadow:0 0 12px rgba(255,200,87,0.35); }
+      #c1ph::after { content:""; position:absolute; left:50%; top:24px; margin-left:-6px; border:6px solid transparent; border-top:7px solid #ffc857; }
       .c1tag { position:absolute; font: 600 16px "Poppins"; letter-spacing:0.22em; color:#ece6da; white-space:nowrap; padding:9px 16px; border-radius:8px; background:rgba(11,11,12,0.72); border:1px solid rgba(255,255,255,0.10); backdrop-filter: blur(6px); }
-      .c1tag b { color:#ffd900; font-weight:700; }`;
+      .c1tag b { color:#ffc857; font-weight:700; }`;
     document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
     let h = `<div id="c1panel">${opt.canvases || '<canvas id="cv" width="' + PW + '" height="' + PH + '"></canvas>'}${opt.inner || ""}</div>`;
     h += `<svg id="c1edge" viewBox="0 0 ${PW + 2} ${PH + 2}"><rect id="c1edgeR" x="0.5" y="0.5" width="${PW + 1}" height="${PH + 1}" rx="14.5" fill="none" stroke="#3a3936" stroke-width="1" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>`
-      + [[0, 0, 1, 1], [PW + 2, 0, -1, 1], [0, PH + 2, 1, -1], [PW + 2, PH + 2, -1, -1]].map(([x, y, sx, sy], i) => `<path id="c1tick${i}" d="M${x + sx * 1} ${y + sy * 30} L${x + sx * 1} ${y + sy * 1} L${x + sx * 30} ${y + sy * 1}" fill="none" stroke="#ffd900" stroke-width="2" opacity="0"/>`).join("") + `</svg>`;
+      + [[0, 0, 1, 1], [PW + 2, 0, -1, 1], [0, PH + 2, 1, -1], [PW + 2, PH + 2, -1, -1]].map(([x, y, sx, sy], i) => `<path id="c1tick${i}" d="M${x + sx * 1} ${y + sy * 30} L${x + sx * 1} ${y + sy * 1} L${x + sx * 30} ${y + sy * 1}" fill="none" stroke="#ffc857" stroke-width="2" opacity="0"/>`).join("") + `</svg>`;
     h += `<svg id="c1keys" viewBox="0 0 1920 1080">${K.piano({ id: "yk", x: KX, y: KY, w: KW, h: KH, n: NK })}</svg>`;
     [1994, 2000, 2005, 2010, 2015, 2020, 2026].forEach((y) => (h += `<div class="c1yl" id="c1y${y}" style="left:${KX + (y - T0 + 0.5) * kw}px">${y}</div>`));
     h += `<div id="c1ph"></div>`;
@@ -42,7 +42,7 @@ window.C1 = (() => {
     const txt = o.phText || (yr < T0 ? "BEFORE 1994" : String(Math.floor(yr + 1e-6)));
     if (ph.textContent !== txt) ph.textContent = txt;
     const la = typeof ka === "function" ? ka(16) : ka;
-    document.querySelectorAll(".c1yl").forEach((e) => { const y = parseInt(e.id.slice(3)); e.style.opacity = la; e.style.color = (o.down || []).includes(y) ? "#ffd900" : ""; });
+    document.querySelectorAll(".c1yl").forEach((e) => { const y = parseInt(e.id.slice(3)); e.style.opacity = la; e.style.color = (o.down || []).includes(y) ? "#ffc857" : ""; });
     const pa = o.panel === undefined ? 1 : o.panel;
     $("c1edgeR").setAttribute("stroke-dashoffset", (1000 * (1 - io(cl(pa)))).toFixed(1));
     for (let i = 0; i < 4; i++) $("c1tick" + i).setAttribute("opacity", (cl((pa - 0.6) / 0.4) * 0.9).toFixed(3));
