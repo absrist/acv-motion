@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #070707; }
+      #main { position: relative; width: 100%; height: 100%; overflow: hidden; background: #070707; }
+      #grain { position: absolute; inset: -64px; background: url("assets/grain.png"); opacity: 0.05; mix-blend-mode: overlay; z-index: 50; pointer-events: none; }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 62% at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%); z-index: 49; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="57.8" data-width="1080" data-height="1920">
+      <div id="i01" data-composition-id="i01" data-composition-src="compositions/i01-lockup.html" data-start="0.0" data-duration="8.8" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="i02" data-composition-id="i02" data-composition-src="compositions/i02-chips.html" data-start="8.8" data-duration="3.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="i03" data-composition-id="i03" data-composition-src="compositions/i03-hero.html" data-start="12.3" data-duration="4.7" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="i04" data-composition-id="i04" data-composition-src="compositions/i04-hero.html" data-start="17.0" data-duration="5.1" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="i05" data-composition-id="i05" data-composition-src="compositions/i05-hero.html" data-start="22.1" data-duration="6.6" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="i06" data-composition-id="i06" data-composition-src="compositions/i06-flu.html" data-start="28.7" data-duration="2.6" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="i07" data-composition-id="i07" data-composition-src="compositions/i07-hero.html" data-start="31.3" data-duration="7.0" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="i08" data-composition-id="i08" data-composition-src="compositions/i08-hero.html" data-start="38.3" data-duration="6.2" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="i09" data-composition-id="i09" data-composition-src="compositions/i09-hero.html" data-start="44.5" data-duration="2.95" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="i10" data-composition-id="i10" data-composition-src="compositions/i10-hero.html" data-start="47.45" data-duration="3.15" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="i11" data-composition-id="i11" data-composition-src="compositions/i11-endcard.html" data-start="50.6" data-duration="7.2" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- CTA: ready follow button (ACVIO_CTA_follow_glass_v1.webm) -->
+      <video id="cta" class="clip" src="assets/media/ACVIO_CTA_follow_glass_v1.webm" muted playsinline data-start="51.6" data-duration="6.1" data-track-index="4" style="position:absolute; left:0; top:0; width:1080px; height:1920px; z-index:46"></video>
+
+      <!-- Captions: glass pill -->
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="57.8" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 45"></div>
+
+      <!-- Sound: narration (Chatterbox clone, reference B) + temp ACE-Step score -->
+      <audio id="mix" class="clip" src="assets/media/mix.wav" data-start="0" data-duration="57.8" data-track-index="3" data-volume="1"></audio>
+
+      <div id="vignette"></div>
+      <div id="grain"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      for (let i = 0; i < 867; i++) {
+        const x = -((i * 137) % 64), y = -((i * 211) % 64);
+        tl.set("#grain", { x, y }, i / 15);
+      }
+      // full-screen cuts: the next scene settles in from 4% larger with a short fade; the outgoing one fades its last 0.2 s
+      const SC = [["i01", 0.0, 8.8], ["i02", 8.8, 3.5], ["i03", 12.3, 4.7], ["i04", 17.0, 5.1], ["i05", 22.1, 6.6], ["i06", 28.7, 2.6], ["i07", 31.3, 7.0], ["i08", 38.3, 6.2], ["i09", 44.5, 2.95], ["i10", 47.45, 3.15], ["i11", 50.6, 7.2]];
+      SC.forEach(([id, st, du], i) => {
+        if (st > 0) tl.fromTo("#" + id, { scale: 1.04, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, st);
+        if (i < SC.length - 1) tl.fromTo("#" + id, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power1.in", immediateRender: false }, st + du - 0.2);
+      });
+      tl.to({}, { duration: 0.01 }, 57.779999999999994);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

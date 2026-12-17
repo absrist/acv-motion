@@ -21,7 +21,8 @@ REMOTION_OUT = SOCIAL.parent / "acv-remotion" / "out" / "reels"
 BUILTMAP = SOCIAL.parent.parent / "motion" / "hf-shots" / "ch03-s03-builtmap"
 ED = SOCIAL / "eleven-days-reel1"
 FFMPEG = r"C:\Users\ACV\Documents\ACV-CLAUDE-Tools\bin\ffmpeg.exe"
-WORDS = json.loads(pathlib.Path(r"C:\Users\ACV\AppData\Local\Temp\claude\s\171988934443\scratchpad\words.json").read_text(encoding="utf-8"))
+_WJ = pathlib.Path(r"C:\Users\ACV\AppData\Local\Temp\claude\s\171988934443\scratchpad\words.json")
+WORDS = json.loads(_WJ.read_text(encoding="utf-8")) if _WJ.exists() else {}   # old BLR reels only; newer reels load their own words_json
 VO_OFFSET = 0.3
 EXTRA_KINDS = {}  # other reel scripts add scene kinds here
 
