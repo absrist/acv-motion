@@ -43,7 +43,7 @@ function paper(t) { // the CH01_S05 complaint with its stamp, sliding back in
   const R = rng(3); for (let k = 0; k < 14; k++) { c.fillStyle = "rgba(42,38,33,0.32)"; c.fillRect(x + 60, y + 124 + k * 26, (w - 120) * (0.55 + R() * 0.45), 7); }
   c.save(); c.translate(x + w / 2, y + 400); c.rotate(-0.06); c.strokeStyle = "#b3141c"; c.lineWidth = 6; c.strokeRect(-200, -48, 400, 96); c.lineWidth = 2; c.strokeRect(-190, -38, 380, 76);
   c.fillStyle = "#b3141c"; c.font = "800 50px Poppins"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("$500,000,000", 0, 4); c.textBaseline = "alphabetic"; c.textAlign = "left"; c.restore();
-  label(c, "SAREGAMA · THE ADDICTIVE CASE", x + w / 2, y + h - 40, 15, "#6a6862", 5, 600);
+  c.fillStyle = "rgba(42,38,33,0.32)"; c.fillRect(x + 60, y + h - 60, 180, 2); c.fillRect(x + w - 240, y + h - 60, 180, 2);
   // making vs owning (12.6 - 17.4)
   const m = out(lin(t, 12.6, 13.2));
   if (m > 0) { const bx = 1000, by = 140;

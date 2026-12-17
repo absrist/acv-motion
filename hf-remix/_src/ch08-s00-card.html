@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH08 card - Ending</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #ttl { position: absolute; left: 0; width: 1920px; top: 330px; text-align: center; font: 800 132px/1 "Poppins"; color: #ece6da; letter-spacing: -0.02em; opacity: 0; }
+  #ill { position: absolute; left: 560px; top: 500px; width: 800px; height: 230px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="6" data-track-index="1"><span><span class="dot">●</span>SESSION · THE NEXT SONG</span><span>CH 08 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="2">
+    <div id="ttl">The next song</div>
+    <canvas id="ill" width="1600" height="460"></canvas>
+  </div>
+  <div id="vig" class="clip" data-start="0" data-duration="6" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* Small moving picture: an empty stave; a pencil hovers over the first bar and does not touch it.
+   VARIANT "A" title "The next song"; VARIANT "B" title "Ending" (the script's section name). */
+const VARIANT = "A";
+if (VARIANT === "B") { document.getElementById("ttl").textContent = "Ending"; }
+const { lin, io, out, mix, $, grain, boot } = K;
+C1.shot = VARIANT === "A" ? "ch08-s00-card" : "ch08-s00-card-b";
+C1.setup({ canvases: "" });
+const c = $("ill").getContext("2d"), S = 2;
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const ta = out(lin(t, 0.25, 1.1)); $("ttl").style.opacity = ta; $("ttl").style.transform = `translateY(${(1 - ta) * 18}px)`;
+  c.clearRect(0, 0, 1600, 460);
+  const sa = out(lin(t, 1.0, 1.8)), u = io(lin(t, 1.0, 2.4));
+  c.globalAlpha = sa; c.strokeStyle = "rgba(236,230,218,0.5)"; c.lineWidth = 1.5 * S;
+  for (let k = 0; k < 5; k++) { const y = (80 + k * 18) * S; c.beginPath(); c.moveTo(100 * S, y); c.lineTo((100 + 600 * u) * S, y); c.stroke(); }
+  for (const bx of [100, 250, 400, 550, 700]) if (bx <= 100 + 600 * u) { c.beginPath(); c.moveTo(bx * S, 80 * S); c.lineTo(bx * S, 152 * S); c.stroke(); }
+  // the pencil: hovers, trembles, never lands
+  const pa = out(lin(t, 2.2, 2.8)); if (pa > 0) { const px = 190 + Math.sin(t * 1.7) * 6, py = 40 + Math.sin(t * 2.9) * 4;
+    c.globalAlpha = pa; c.save(); c.translate(px * S, py * S); c.rotate(0.6);
+    c.fillStyle = "#ffd900"; c.fillRect(-5 * S, -70 * S, 10 * S, 60 * S); c.fillStyle = "#e8c8a0"; c.beginPath(); c.moveTo(-5 * S, -10 * S); c.lineTo(5 * S, -10 * S); c.lineTo(0, 6 * S); c.fill();
+    c.fillStyle = "#2a2621"; c.beginPath(); c.moveTo(-1.6 * S, 1 * S); c.lineTo(1.6 * S, 1 * S); c.lineTo(0, 6 * S); c.fill(); c.restore(); }
+  c.globalAlpha = 1;
+  C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });
+}
+boot(6, renderAt);
+</script>
+</body>
+</html>
