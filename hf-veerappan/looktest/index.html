@@ -2,134 +2,149 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- Veerappan film, look test v1 (2026-12-18). LEMMiNO-JFK-style overlay kit:
-     .tag (mono label tags), .stamp (red-ring countdown), .mk (red marker), .card (record card). -->
+<!-- Veerappan film, look test v2 (2026-12-18). ACVIO's own "2000s analogue" kit (inspired by, not copied from, LEMMiNO JFK):
+     .osd  = camcorder on-screen-display labels;  .lcd = 7-segment date stamp + days-left counter (the countdown);
+     .paper = yellowed newsprint clipping record card with a halftone photo slot and a purple rubber stamp. -->
 <style>
+@font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2"); font-weight: 100 900; }
+@font-face { font-family: "Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2"); font-weight: 100 700; }
 html, body { margin: 0; background: #000; }
-#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff;
-        font-family: "IBM Plex Mono", monospace; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff; font-family: "IBM Plex Mono", monospace; }
 .scene { position: absolute; inset: 0; overflow: hidden; }
 .bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
-.vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%); }
+.vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%); }
 .grain { position: absolute; inset: 0; background: url("assets/grain.png"); opacity: .10; mix-blend-mode: overlay; }
+.lines { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, rgba(0,0,0,0) 1px 3px); mix-blend-mode: multiply; }
 
-/* label tags: black box, thin white line, mono text */
-.tags { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.tag { display: inline-block; background: rgba(8,8,8,.92); border: 2px solid rgba(255,255,255,.92); color: #fff;
-       font-size: 28px; line-height: 1; padding: 11px 16px 10px; letter-spacing: .01em;
-       box-shadow: 0 0 14px rgba(255,255,255,.25); }
-.tag.sub { margin-left: 34px; }
-.tag.small { font-size: 22px; padding: 8px 12px 7px; }
+/* OSD labels: chunky white text with a hard black edge, like a 2000s camcorder menu */
+.osd { position: absolute; font-family: "IBM Plex Mono"; font-weight: 700; color: #fff; letter-spacing: .06em; line-height: 1.15;
+       text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 0 14px rgba(0,0,0,.6); }
+.osd .big { font-size: 40px; }
+.osd .sm { font-size: 22px; color: #ffd27a; letter-spacing: .1em; }
+.lead { position: absolute; width: 3px; background: #fff; box-shadow: 1px 1px 0 #000, 0 0 6px rgba(0,0,0,.6); }
+.pin { position: absolute; width: 0; height: 0; }
+.pin i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; background: #ffb43a; transform: rotate(45deg);
+         box-shadow: 0 0 0 3px #000, 0 0 22px 6px rgba(255,170,40,.65); }
+.pin b { position: absolute; left: -30px; top: -30px; width: 54px; height: 54px; border: 3px solid #ffb43a; transform: rotate(45deg);
+         box-shadow: 0 0 14px rgba(255,170,40,.6); }
+.pin.small i { left: -6px; top: -6px; width: 12px; height: 12px; background: #fff; box-shadow: 0 0 0 2px #000, 0 0 12px rgba(255,255,255,.6); }
 
-/* red marker with a soft glow and a ring */
-.mk { position: absolute; width: 0; height: 0; }
-.mk::before { content: ""; position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%;
-              background: #ff2a1f; box-shadow: 0 0 18px 6px rgba(255,40,30,.75), 0 0 60px 18px rgba(255,40,30,.35); }
-.mk::after { content: ""; position: absolute; left: -34px; top: -34px; width: 64px; height: 64px; border-radius: 50%;
-             border: 3px solid rgba(255,60,50,.85); box-shadow: 0 0 16px rgba(255,40,30,.6), inset 0 0 12px rgba(255,40,30,.4); }
-.dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff;
-       box-shadow: 0 0 12px 3px rgba(255,255,255,.6); }
-.lead { position: absolute; width: 2px; background: rgba(255,255,255,.9); box-shadow: 0 0 8px rgba(255,255,255,.5); }
-.state { position: absolute; font-size: 30px; letter-spacing: .5em; color: rgba(255,255,255,.88);
-         text-shadow: 0 0 18px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.9); }
+/* LCD date stamp (bottom right, camcorder style) */
+.lcd { position: absolute; right: 70px; bottom: 64px; text-align: right; }
+.lcd svg { display: block; margin-left: auto; filter: drop-shadow(0 0 6px rgba(255,170,40,.75)) drop-shadow(2px 2px 0 rgba(0,0,0,.8)); }
+.lcd .cap { font-family: "IBM Plex Mono"; font-weight: 700; font-size: 22px; letter-spacing: .14em; color: #ffb43a; margin-top: 12px;
+            text-shadow: 0 0 8px rgba(255,170,40,.6), 2px 2px 0 #000; }
 
-/* countdown stamp: red ring + date, like an evidence clock */
-.stampbg { position: absolute; left: 0; top: 0; width: 1100px; height: 260px; background: radial-gradient(ellipse at 18% 30%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.45) 40%, rgba(0,0,0,0) 72%); }
-.stamp { position: absolute; left: 64px; top: 56px; display: flex; align-items: center; gap: 22px; }
-.ring { width: 64px; height: 64px; border-radius: 50%; border: 4px solid #ff3326; position: relative;
-        box-shadow: 0 0 20px rgba(255,40,30,.7), inset 0 0 14px rgba(255,40,30,.5); }
-.ring::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px; border-radius: 50%;
-               background: #ff3326; box-shadow: 0 0 14px rgba(255,40,30,.9); }
-.stamp .t1 { font-size: 30px; font-weight: 700; color: #ff4a3d; letter-spacing: .04em; text-shadow: 0 0 16px rgba(255,40,30,.55); }
-.stamp .t2 { font-size: 19px; color: rgba(255,140,130,.95); letter-spacing: .14em; margin-top: 8px; }
-
-/* record card */
-.cardbg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #232323 0%, #121212 70%, #0b0b0b 100%); }
-.photo { position: absolute; left: 344px; top: 264px; width: 360px; height: 470px; background: #1b1b1b; overflow: hidden; }
-.frame { position: absolute; left: 330px; top: 250px; width: 360px; height: 470px; border: 14px solid #f4f4f0; filter: url(#rough);
-         box-shadow: 0 0 26px 4px rgba(255,255,255,.35), 0 0 80px rgba(255,255,255,.12), inset 0 0 20px rgba(255,255,255,.18); }
-.sil { position: absolute; left: 50%; top: 46px; width: 200px; margin-left: -100px; height: 330px; filter: blur(9px); opacity: .55; }
-.sil .head { position: absolute; left: 52px; top: 30px; width: 96px; height: 120px; border-radius: 50%; background: #9a9a9a; }
-.sil .body { position: absolute; left: 0; top: 160px; width: 200px; height: 200px; border-radius: 100px 100px 0 0; background: #8a8a8a; }
-.nophoto { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 19px; letter-spacing: .08em; color: rgba(255,255,255,.86); }
-.role { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; font-size: 18px; font-weight: 700; letter-spacing: .14em; color: #fff; }
-.name { position: absolute; left: 330px; width: 388px; top: 708px; display: flex; justify-content: center; }
-.name span { background: #0a0a0a; border: 2px solid #fff; font-size: 22px; padding: 8px 14px 7px; box-shadow: 0 0 14px rgba(255,255,255,.35); }
-.qmark { position: absolute; font-size: 74px; font-weight: 700; line-height: 1; color: #f4f4f0; }
-.rule { position: absolute; height: 3px; background: #f4f4f0; box-shadow: 0 0 10px rgba(255,255,255,.35); }
-.quote { position: absolute; left: 790px; top: 330px; width: 820px; font-size: 34px; line-height: 1.75; letter-spacing: .02em; color: #f2f2ee; }
-.src { position: absolute; left: 790px; top: 640px; font-size: 21px; line-height: 1.6; color: rgba(255,255,255,.62); }
-.test { position: absolute; right: 40px; bottom: 30px; font-size: 16px; letter-spacing: .2em; color: rgba(255,255,255,.35); }
+/* record card: newsprint clipping */
+.desk { position: absolute; inset: 0; background: url("assets/media/card_bg.jpg") center/cover; }
+.desk::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.15) 0%, rgba(0,0,0,.65) 100%); }
+.paper { position: absolute; left: 300px; top: 190px; width: 1320px; height: 680px; transform: rotate(-1.2deg); }
+.paper .sheet { position: absolute; inset: 0; background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,250,232,.9), rgba(0,0,0,0) 60%),
+    linear-gradient(180deg, #ece2c6 0%, #e3d6b4 100%);
+  filter: url(#torn); box-shadow: 0 30px 80px rgba(0,0,0,.65); }
+.paper .pgrain { position: absolute; inset: 8px; background: url("assets/grain.png"); opacity: .22; mix-blend-mode: multiply; }
+.paper .tone { position: absolute; inset: 0; background: radial-gradient(ellipse at 85% 90%, rgba(150,110,50,.25), rgba(0,0,0,0) 55%); }
+.ph { position: absolute; left: 70px; top: 80px; width: 330px; height: 420px; background: #cfc3a3; border: 2px solid #2a2622; overflow: hidden; }
+.ph .dots { position: absolute; inset: 0; background: radial-gradient(circle, rgba(30,28,25,.55) 0 1.4px, rgba(0,0,0,0) 1.8px) 0 0/7px 7px; }
+.ph .head, .ph .body { position: absolute; background: radial-gradient(circle, #1e1c19 0 2.6px, rgba(0,0,0,0) 3px) 0 0/7px 7px; }
+.ph .head { left: 115px; top: 70px; width: 100px; height: 124px; border-radius: 50%; }
+.ph .body { left: 45px; top: 210px; width: 240px; height: 240px; border-radius: 120px 120px 0 0; }
+.ph .np { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-family: "IBM Plex Mono"; font-weight: 700; font-size: 18px; letter-spacing: .16em; color: #2a2622; }
+.pcap { position: absolute; left: 70px; top: 516px; width: 330px; font-family: "Plex Sans"; font-weight: 600; font-size: 22px; line-height: 1.3; color: #1d1b19; }
+.pcap span { display: block; font-family: "IBM Plex Mono"; font-weight: 400; font-size: 17px; letter-spacing: .08em; color: #4a443b; margin-top: 4px; }
+.kick { position: absolute; left: 460px; top: 86px; font-family: "IBM Plex Mono"; font-weight: 700; font-size: 19px; letter-spacing: .2em; color: #8a2a1e; }
+.rule2 { position: absolute; left: 460px; width: 790px; height: 0; border-top: 3px double #2a2622; }
+.qt { position: absolute; left: 460px; top: 160px; width: 790px; font-family: "Fraunces"; font-weight: 500; font-size: 52px; line-height: 1.24;
+      letter-spacing: -0.005em; color: #1a1816; text-shadow: 0 0 1px rgba(26,24,22,.55); }
+.qt::before { content: "\201C"; position: absolute; left: -62px; top: -30px; font-size: 120px; line-height: 1; color: #8a2a1e; }
+.srcl { position: absolute; left: 460px; top: 536px; width: 790px; font-family: "IBM Plex Mono"; font-size: 20px; line-height: 1.55; color: #3d382f; }
+.stamp { position: absolute; left: 1000px; top: 392px; transform: rotate(-9deg); border: 4px solid #5b3f8f; border-radius: 8px; padding: 8px 18px 6px;
+         font-family: "IBM Plex Mono"; font-weight: 700; font-size: 28px; letter-spacing: .14em; color: #5b3f8f; opacity: .9; filter: url(#ink); mix-blend-mode: multiply; }
+.stamp small { display: block; font-size: 15px; letter-spacing: .22em; text-align: center; }
+.tape { position: absolute; width: 150px; height: 46px; background: rgba(236,226,190,.55); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
-  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4"/>
-    <feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+  <filter id="torn"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+  <filter id="fibre"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.04" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/></filter>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.55" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
 </svg>
 <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="3" data-layout-allow-overlap>
 
-  <!-- 1: Gopinatham, the hero oblique of the clay model -->
+  <!-- 1: Gopinatham on the clay model -->
   <div id="s1" class="scene clip" data-start="0" data-duration="1" data-track-index="1">
-    <img class="bg" src="assets/media/CH01_S01_clay_forest_gopinatham_v1.png">
+    <img class="bg" src="assets/media/CH01_S01_clay_forest_gopinatham_v2.png">
     <div class="vig"></div>
-    <div class="mk" style="left:1045px; top:937px;"></div>
-    <div class="lead" style="left:1044px; top:774px; height:124px;"></div>
-    <div class="tags" style="left:850px; top:722px;">
-      <span class="tag">Gopinatham, Karnataka</span>
-    </div>
-    <div class="stampbg"></div>
-    <div class="stamp">
-      <div class="ring"></div>
-      <div><div class="t1">FRIDAY, JANUARY 18, 1952</div><div class="t2">52 YEARS, 9 MONTHS BEFORE THE AMBULANCE</div></div>
-    </div>
-    <div class="grain"></div>
-    <div class="test">LOOK TEST V1</div>
+    <div class="pin" style="left:1045px; top:937px;"><b></b><i></i></div>
+    <div class="lead" style="left:1044px; top:800px; height:100px;"></div>
+    <div class="osd" style="left:1000px; top:700px;"><div class="big">GOPINATHAM</div><div class="sm">KARNATAKA &nbsp;12.05°N 77.70°E</div></div>
+    <div class="osd" style="left:1300px; top:330px; transform: rotate(56deg); transform-origin: left top;"><div class="sm" style="color:#cfe6ff; font-size:24px; letter-spacing:.4em;">KAVERI</div></div>
+    <div class="lcd"><svg class="seg" data-text="18-01-1952" height="74"></svg><div class="cap">19,267 DAYS LEFT</div></div>
+    <div class="lines"></div><div class="grain"></div>
   </div>
 
-  <!-- 2: the whole forest block on the table -->
+  <!-- 2: the whole forest block -->
   <div id="s2" class="scene clip" data-start="1" data-duration="1" data-track-index="1">
-    <img class="bg" src="assets/media/CH01_S01_clay_forest_wide_v1.png">
+    <img class="bg" src="assets/media/CH01_S01_clay_forest_wide_v2.png">
     <div class="vig"></div>
-    <div class="state" style="left:250px; top:470px;">KARNATAKA</div>
-    <div class="state" style="left:1240px; top:560px;">TAMIL NADU</div>
-    <div class="dot" style="left:997px; top:284px;"></div>
-    <div class="lead" style="left:996px; top:196px; height:80px;"></div>
-    <div class="tags" style="left:900px; top:142px;"><span class="tag small">Hogenakkal</span></div>
-    <div class="mk" style="left:886px; top:691px;"></div>
-    <div class="lead" style="left:885px; top:742px; height:90px;"></div>
-    <div class="tags" style="left:780px; top:834px;"><span class="tag small">Gopinatham</span></div>
-    <div class="tags" style="left:64px; top:900px;">
-      <span class="tag">The Kaveri forests</span>
-      <span class="tag sub">Karnataka – Tamil Nadu border</span>
-    </div>
-    <div class="grain"></div>
-    <div class="test">LOOK TEST V1</div>
+    <div class="osd" style="left:230px; top:470px;"><div class="big" style="font-size:34px; letter-spacing:.3em;">KARNATAKA</div></div>
+    <div class="osd" style="left:1230px; top:560px;"><div class="big" style="font-size:34px; letter-spacing:.3em;">TAMIL NADU</div></div>
+    <div class="pin small" style="left:997px; top:284px;"><i></i></div>
+    <div class="lead" style="left:996px; top:206px; height:72px;"></div>
+    <div class="osd" style="left:930px; top:150px;"><div class="big" style="font-size:30px;">HOGENAKKAL</div></div>
+    <div class="pin" style="left:886px; top:691px;"><b></b><i></i></div>
+    <div class="lead" style="left:885px; top:744px; height:84px;"></div>
+    <div class="osd" style="left:820px; top:830px;"><div class="big" style="font-size:30px;">GOPINATHAM</div></div>
+    <div class="lcd"><svg class="seg" data-text="18-01-1952" height="74"></svg><div class="cap">19,267 DAYS LEFT</div></div>
+    <div class="lines"></div><div class="grain"></div>
   </div>
 
-  <!-- 3: record card (real quote: villagers' letter to Nakkheeran, quoted by Down To Earth, 15 Oct 1997) -->
+  <!-- 3: record card as a newsprint clipping (real quote: villagers' letter to Nakkheeran, quoted by Down To Earth, 15 Oct 1997) -->
   <div id="s3" class="scene clip" data-start="2" data-duration="1" data-track-index="1">
-    <div class="cardbg"></div>
-    <div class="photo">
-      <div class="sil"><div class="head"></div><div class="body"></div></div>
-      <div class="nophoto">NO PHOTOGRAPH</div>
-      <div class="role">LETTER TO NAKKHEERAN</div>
+    <div class="desk"></div>
+    <div class="paper">
+      <div class="sheet"></div><div class="tone"></div><div class="pgrain"></div>
+      <div class="ph"><div class="dots"></div><div class="head"></div><div class="body"></div><div class="np">NO PHOTOGRAPH</div></div>
+      <div class="pcap">Villagers, Mysore district<span>LETTER TO NAKKHEERAN</span></div>
+      <div class="kick">IN THEIR WORDS</div>
+      <div class="rule2" style="top:124px;"></div>
+      <div class="qt">Since we are Tamilians, we get no support from the police and public of the Mysore area.</div>
+      <div class="rule2" style="top:512px;"></div>
+      <div class="srcl">Letter to Nakkheeran, quoted in Down To Earth</div>
+      <div class="stamp">15 OCT 1997<small>QUOTED</small></div>
     </div>
-    <div class="frame"></div>
-    <div class="name"><span>Villagers, Mysore district</span></div>
-    <div class="qmark" style="left:790px; top:236px;">“</div>
-    <div class="rule" style="left:860px; top:262px; width:750px;"></div>
-    <div class="quote">Since we are Tamilians, we get no support from the police and public of the Mysore area.</div>
-    <div class="rule" style="left:790px; top:604px; width:740px;"></div>
-    <div class="qmark" style="left:1552px; top:574px;">”</div>
-    <div class="src">Letter from villagers to Nakkheeran, quoted in Down To Earth<br>October 15, 1997</div>
-    <div class="grain"></div>
-    <div class="test">LOOK TEST V1</div>
+    <div class="tape" style="left:860px; top:160px; transform:rotate(-4deg);"></div>
+    <div class="tape" style="left:1500px; top:830px; transform:rotate(-38deg);"></div>
+    <div class="lines"></div><div class="grain"></div>
   </div>
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <script>
+  // 7-segment LCD digits drawn as SVG (our own, no font needed)
+  const SEG = { "0":"abcdef","1":"bc","2":"abdeg","3":"abcdg","4":"bcfg","5":"acdfg","6":"acdefg","7":"abc","8":"abcdefg","9":"abcdfg","-":"g" };
+  document.querySelectorAll("svg.seg").forEach(svg => {
+    const H = +svg.getAttribute("height"), W = H * 0.56, t = H * 0.12, gap = H * 0.2, sk = 0.1;
+    const txt = svg.dataset.text; let x = 0, out = "";
+    const P = (pts, ox) => pts.map(([px, py]) => `${(ox + px + (H - py) * sk).toFixed(1)},${py.toFixed(1)}`).join(" ");
+    for (const ch of txt) {
+      const w = ch === "-" ? W * 0.6 : W, on = SEG[ch] || "", h2 = H / 2, e = t / 2;
+      const S = {
+        a: [[e,0],[w-e,0],[w-t,t],[t,t]], d: [[t,H-t],[w-t,H-t],[w-e,H],[e,H]], g: [[t,h2-e],[w-t,h2-e],[w-e,h2],[w-t,h2+e],[t,h2+e],[e,h2]],
+        f: [[0,e],[t,t],[t,h2-e],[0,h2-e/2]], e: [[0,h2+e/2],[t,h2+e],[t,H-t],[0,H-e]],
+        b: [[w,e],[w,h2-e/2],[w-t,h2-e],[w-t,t]], c: [[w,h2+e/2],[w,H-e],[w-t,H-t],[w-t,h2+e]] };
+      for (const k of "abcdefg") {
+        if (ch === "-" && k !== "g") continue;
+        out += `<polygon points="${P(S[k], x)}" fill="${on.includes(k) ? "#ffb43a" : "rgba(255,180,58,.08)"}"/>`;
+      }
+      x += w + gap;
+    }
+    svg.setAttribute("width", Math.ceil(x - gap + H * sk + 4)); svg.innerHTML = out;
+  });
   window.__timelines = window.__timelines || {};
   const tl = gsap.timeline({ paused: true });
   tl.set("#s1", { opacity: 1 }, 0);
