@@ -1,8 +1,8 @@
 """ACVIO reel: Influencers and the flu come from the same word (2026-12-17). First reel in the new style:
 Apple-keynote look (no paper), Poppins Bold hero words, Liquid Glass captions, ready glass CTA, two versions.
 
-Voice: VO\\Influencer_VO_user_v2.wav = "Influencer VO Original.wav" -> vo_clean.py -> vo_breaths_pauses.py; word times from
-whisper large-v3 fitted to the spoken stretches (VO\\Influencer_VO_user_v2_words.json). Music: ACE-Step,
+Voice: VO\\Influencer_VO_user_v3.wav = "Influencer VO Original.wav" -> vo_clean.py -> vo_breaths_pauses.py; word times from
+whisper large-v3 fitted to the spoken stretches (VO\\Influencer_VO_user_v3_words.json). Music: ACE-Step,
 Music\\influencer_stars_score_v1.mp3 (solo piano + low strings, no drums, A minor, 64 BPM).
 Footage: ComfyUI LTX portrait clips (output\\influencer\\t2v), Eleven Days look. Words behind objects where a matte exists.
 
@@ -55,7 +55,7 @@ SCENES = [
     S(id="i11", kind="endcard", start=END, dur=round(DUR - END, 2)),
 ]
 
-FIXES = {39: "influentia,", 59: "1743,", 86: "word"}
+FIXES = {39: "influentia,", 59: "1743,", 80: "flu.", 86: "word", 113: "influence"}
 GROUPS = [0, 4, 9, 13, 16, 20, 25, 29, 34, 39, 40, 44, 50, 54, 58, 62, 65, 67, 70, 74, 78, 81, 87, 90, 92, 94, 98, 103, 107, 111, 113, 118, 122]
 
 POP_CSS = """
@@ -165,15 +165,16 @@ def endcard(sc):
 
 
 def build(cta=None):
-    nk.NAME, nk.DUR = NAME, DUR
-    nk.PROJ = nk.b.SOCIAL / NAME
+    name = NAME + ("-short" if cta == "subscribe" else "")
+    nk.NAME, nk.DUR = name, DUR
+    nk.PROJ = nk.b.SOCIAL / name
     nk.FONTS = nk.b.FONTS + POP_CSS
     dm.FGDIR = REEL / "Mattes"
     nk.FOOT, nk.SCENES = FOOT, SCENES
     nk.CFG.clear()
-    nk.CFG.update(vo="Influencer_VO_user_v2", dur=DUR, vo_path=str(REEL / "VO" / "Influencer_VO_user_v2.wav"),
-                  words_json=str(REEL / "VO" / "Influencer_VO_user_v2_words.json"),
-                  music_path=str(REEL / "Music" / "influencer_stars_score_v1.mp3"), music_fade=3.0, fixes=FIXES, groups=GROUPS)
+    nk.CFG.update(vo="Influencer_VO_user_v3", dur=DUR, vo_path=str(REEL / "VO" / "Influencer_VO_user_v3.wav"),
+                  words_json=str(REEL / "VO" / "Influencer_VO_user_v3_words.json"),
+                  music_path=str(REEL / "Music" / "influencer_stars_score_suno_v1.wav"), music_fade=2.0, fixes=FIXES, groups=GROUPS)
     nk.KINDS.update(hero=hero, lockup=lockup, chips=chips, flu=flu, endcard=endcard)
     nk.EXTRA_ASSETS.clear()
     nk.EXTRA_ASSETS += [(POP / "Poppins-Bold.ttf", "assets/fonts/Poppins-Bold.ttf"), (POP / "Poppins-SemiBold.ttf", "assets/fonts/Poppins-SemiBold.ttf")]
