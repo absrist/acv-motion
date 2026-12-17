@@ -102,6 +102,7 @@ def hero(sc):
 def lockup(sc):
     """Hook: the opening frame of the sky clip holds 0.8 s under the two words, then the clip plays; words leave
     before 'Centuries ago' and a kicker takes over."""
+    # left nudges: measured ink centres were +3 / +4.5 px off x 540 (2026-12-17, user: "Be very precise. Symmetrical.")
     sid, dur = sc["id"], sc["dur"]
     parts = [f'    <img src="assets/media/sky_first.jpg" style="position:absolute; left:-4px; top:0; width:1088px; height:1920px; z-index:0">',
              f'    <video id="{sid}-v" class="clip" src="assets/media/sky.mp4" data-hf-media-start-basis="local" data-start="0.8" data-duration="{dur - 0.8:.2f}" data-media-start="0" '
@@ -109,8 +110,8 @@ def lockup(sc):
              '    <div class="topshade" style="z-index:2; height:900px; background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0))"></div>',
              f'    <div id="{sid}-k0" class="kick" style="z-index:5">TWO WORDS \u00b7 ONE ROOT</div>',
              f'    <div id="{sid}-w" style="position:absolute; inset:0; z-index:4">'
-             f'<div class="pop" style="top:400px; font-size:132px">INFLU<span style="color:rgba(255,255,255,.38)">ENCER</span></div>'
-             f'<div class="pop" style="top:540px; font-size:132px">INFLU<span style="color:rgba(255,255,255,.38)">ENZA</span></div></div>',
+             f'<div class="pop" style="top:400px; left:-3px; font-size:132px">INFLU<span style="color:rgba(255,255,255,.38)">ENCER</span></div>'
+             f'<div class="pop" style="top:540px; left:-4.5px; font-size:132px">INFLU<span style="color:rgba(255,255,255,.38)">ENZA</span></div></div>',
              f'    <div id="{sid}-k1" class="kick" style="z-index:5; opacity:0">CENTURIES AGO</div>']
     js = [f'tl.set(["#{sid}-k0", "#{sid}-w"], {{ opacity: 1 }}, 0);',
           f'tl.fromTo("#{sid}-w", {{ scale: 1 }}, {{ scale: 1.03, duration: 3.3, ease: "none" }}, 0);',
