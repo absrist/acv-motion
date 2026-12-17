@@ -48,7 +48,8 @@ def blocks_of(groups):
     return out
 
 
-def html_for(cfg, b, top=1160, size=44):
+def html_for(cfg, b, top=1160, size=44, nudges=None):
+    nudges = nudges or {}
     b.WORDS[cfg["vo"]] = json.loads(pathlib.Path(cfg["words_json"]).read_text())[cfg["vo"]]
     groups = split_long(b.caption_groups(cfg))
     blocks = blocks_of(groups)
@@ -68,7 +69,10 @@ def html_for(cfg, b, top=1160, size=44):
                 spans.append(f'<span class="cw" data-t="{t:.2f}" data-f="{fill:.2f}">{html.escape(w)}</span>')
             ls = bstart if k == 0 else round(ws[0][1] - 0.1, 2)
             le = bend if k == len(blk) - 1 else round(blk[k + 1][0][0][1] - 0.1, 2)
-            lines.append(f'<div id="cap-l{gi}" class="capline" data-ls="{ls}" data-le="{le}" data-first="{1 if k == 0 else 0}" data-last="{1 if k == len(blk) - 1 else 0}">{" ".join(spans)}</div>')
+            txt = " ".join(w for w, *_ in ws)
+            dx = nudges.get(txt, 0)
+            sty = f' style="left:{dx}px"' if dx else ""
+            lines.append(f'<div id="cap-l{gi}" class="capline"{sty} data-text="{html.escape(txt)}" data-ls="{ls}" data-le="{le}" data-first="{1 if k == 0 else 0}" data-last="{1 if k == len(blk) - 1 else 0}">{" ".join(spans)}</div>')
             gi += 1
         rows.append(f'    <div id="cap-b{bi}" class="clip capblock" data-start="{bstart}" data-duration="{round(bend - bstart, 2)}" data-track-index="0">'
                     f'<div class="lg">{"".join(lines)}</div></div>')
@@ -76,7 +80,7 @@ def html_for(cfg, b, top=1160, size=44):
   <style>
     #root {{ position: absolute; inset: 0; pointer-events: none; }}
     .capblock {{ position: absolute; left: 40px; width: 1000px; top: {top}px; height: 160px; display: flex; align-items: flex-start; justify-content: center; overflow: visible; }}
-    .lg {{ position: relative; display: grid; max-width: 1000px; padding: 13px 36px 15px; border-radius: 999px; isolation: isolate;
+    .lg {{ position: relative; display: grid; max-width: 1000px; padding: 15px 36px 13px; border-radius: 999px; isolation: isolate;
       background: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.04) 100%), rgba(18,20,24,0.34);
       backdrop-filter: blur(18px) saturate(120%); -webkit-backdrop-filter: blur(18px) saturate(120%);
       box-shadow: 0 12px 34px rgba(0,0,0,0.26), inset 0 0 0 1px rgba(255,255,255,0.10); }}
@@ -115,3 +119,12 @@ def html_for(cfg, b, top=1160, size=44):
   </script>
 </template>
 """
+
+
+NUDGES_DIR = pathlib.Path(__file__).parent / "caption_nudges"
+
+
+def load_nudges(reel_name):
+    """Per-line horizontal corrections (px) measured by caption_centre.py, so each line's ink sits exactly on x 540."""
+    f = NUDGES_DIR / f"{reel_name}.json"
+    return json.loads(f.read_text()) if f.exists() else {}

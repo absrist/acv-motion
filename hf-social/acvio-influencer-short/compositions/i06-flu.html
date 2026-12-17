@@ -35,14 +35,15 @@
   <div id="root" data-composition-id="i06" data-width="1080" data-height="1920" data-layout-allow-overlap>
     <video id="i06-v" class="clip" src="assets/media/window.mp4" data-start="0" data-duration="2.6" data-media-start="0.0" data-track-index="0" muted playsinline style="position:absolute; left:-4.0px; top:0.0px; width:1088.0px; height:1920.0px; z-index:1"></video>
     <div class="topshade" style="z-index:2"></div>
-    <div id="i06-word" class="pop" style="top:560px; font-size:132px; z-index:4; opacity:0"><span id="i06-a" style="display:inline-block">IN</span><span id="i06-f" style="display:inline-block">FLU</span><span id="i06-b" style="display:inline-block">ENZA</span></div>
+    <div id="i06-word" class="pop" style="top:560px; left:-2px; font-size:132px; z-index:4; opacity:0; white-space:nowrap"><span id="i06-f" style="position:relative; display:inline-block">FLU<span id="i06-a" style="position:absolute; right:100%; top:0; display:inline-block">IN</span><span id="i06-b" style="position:absolute; left:100%; top:0; display:inline-block">ENZA</span></span></div>
     <div id="i06-k" class="kick" style="z-index:5">ENGLAND</div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
+    tl.set("#i06-f", { x: -103.86 }, 0);
     tl.fromTo("#i06-word", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.15);
     tl.to(["#i06-a", "#i06-b"], { opacity: 0, y: 70, rotation: (i) => (i ? 8 : -8), duration: 0.55, ease: "power2.in" }, 1.05);
-    tl.to("#i06-f", { x: () => { const f = document.querySelector("#i06-f"); return 540 - (f.offsetLeft + f.offsetWidth / 2); }, scale: 1.12, duration: 0.6, ease: "power3.inOut" }, 1.40);
+    tl.to("#i06-f", { x: 0, scale: 1.12, duration: 0.6, ease: "power3.inOut" }, 1.40);
     tl.fromTo("#i06-k", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.2);
     tl.to({}, { duration: 0.01 }, 2.58);
     window.__timelines["i06"] = tl;

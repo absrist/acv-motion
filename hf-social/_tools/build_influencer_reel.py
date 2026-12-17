@@ -45,8 +45,8 @@ SCENES = [
     S(id="i03", kind="hero", start=12.3, dur=4.7, media="desk", kick="LATIN", big="influentia", big_top=470, big_size=124, t_big=1.25,
       pill="a flowing in", pill_top=680, t_pill=2.6),
     S(id="i04", kind="hero", start=17.0, dur=5.1, media="street", kick="ITALY", big="influenza", big_top=760, big_size=150, t_big=3.85),
-    S(id="i05", kind="hero", start=22.1, dur=6.6, media="jars", kick="ITALY \u2192 EUROPE \u2192 ENGLAND", big="1743", big_top=520, big_size=280, t_big=0.25),
-    S(id="i06", kind="flu", start=28.7, dur=2.6, media="window", kick="ENGLAND", big_top=560, big_size=132, t_word=0.15, t_drop=1.05),
+    S(id="i05", kind="hero", start=22.1, dur=6.6, media="jars", kick="ITALY \u2192 EUROPE \u2192 ENGLAND", big="1743", big_top=520, big_size=280, t_big=0.25, nudge=1.5),
+    S(id="i06", kind="flu", start=28.7, dur=2.6, media="window", kick="ENGLAND", big_top=560, big_size=132, t_word=0.15, t_drop=1.05, fl_dx=-103.86, nudge=-2),
     S(id="i07", kind="hero", start=31.3, dur=7.0, media="school", kick="THE FIRST MEANING", big="1600s", big_top=500, big_size=230, t_big=2.85,
       pill="a teacher", pill_top=770, t_pill=5.7),
     S(id="i08", kind="hero", start=38.3, dur=6.2, media="ring", kick="INFLUENCER \u00b7 TODAY"),
@@ -84,7 +84,7 @@ def hero(sc):
     v, f = dm.video_tags(sid, m, dur, sc.get("ms", 0.0))
     parts, js = [v, '    <div class="topshade" style="z-index:2"></div>'], []
     if sc.get("big"):
-        parts.append(f'    <div id="{sid}-big" class="pop" style="top:{sc["big_top"]}px; font-size:{sc["big_size"]}px; z-index:2; opacity:0">{html.escape(sc["big"])}</div>')
+        parts.append(f'    <div id="{sid}-big" class="pop" style="top:{sc["big_top"]}px; left:{sc.get("nudge", 0)}px; font-size:{sc["big_size"]}px; z-index:2; opacity:0">{html.escape(sc["big"])}</div>')
         tb = sc["t_big"]
         js.append(f'tl.fromTo("#{sid}-big", {{ opacity: 0, y: 26 }}, {{ opacity: 1, y: 0, duration: 0.9, ease: "power2.out" }}, {tb});')
         js.append(f'tl.fromTo("#{sid}-big", {{ scale: 1 }}, {{ scale: 1.04, duration: {dur - tb:.2f}, ease: "none" }}, {tb});')
@@ -133,18 +133,22 @@ def chips(sc):
 
 
 def flu(sc):
-    """INFLUENZA: the letters around FLU drop away, then FLU slides onto the centre line."""
+    """INFLUENZA: the letters around FLU drop away, then FLU slides onto the centre line.
+    2026-12-17 (user: "not correctly in the middle... Symmetrical"): FLU's final place is the layout centre itself
+    (IN and ENZA hang off its sides), and it starts shifted by fl_dx so the whole word INFLUENZA is centred first.
+    fl_dx = (width(IN) - width(ENZA)) / 2, measured with Poppins-Bold.ttf at big_size (no browser measuring)."""
     sid, m, dur = sc["id"], sc["media"], sc["dur"]
     v, _ = dm.video_tags(sid, m, dur)
-    td = sc["t_drop"]
+    td, dx0, nud = sc["t_drop"], sc["fl_dx"], sc.get("nudge", 0)
     parts = [v, '    <div class="topshade" style="z-index:2"></div>',
-             f'    <div id="{sid}-word" class="pop" style="top:{sc["big_top"]}px; font-size:{sc["big_size"]}px; z-index:4; opacity:0">'
-             f'<span id="{sid}-a" style="display:inline-block">IN</span><span id="{sid}-f" style="display:inline-block">FLU</span>'
-             f'<span id="{sid}-b" style="display:inline-block">ENZA</span></div>']
-    js = [f'tl.fromTo("#{sid}-word", {{ opacity: 0, y: 20 }}, {{ opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }}, {sc["t_word"]});',
+             f'    <div id="{sid}-word" class="pop" style="top:{sc["big_top"]}px; left:{nud}px; font-size:{sc["big_size"]}px; z-index:4; opacity:0; white-space:nowrap">'
+             f'<span id="{sid}-f" style="position:relative; display:inline-block">FLU'
+             f'<span id="{sid}-a" style="position:absolute; right:100%; top:0; display:inline-block">IN</span>'
+             f'<span id="{sid}-b" style="position:absolute; left:100%; top:0; display:inline-block">ENZA</span></span></div>']
+    js = [f'tl.set("#{sid}-f", {{ x: {dx0} }}, 0);',
+          f'tl.fromTo("#{sid}-word", {{ opacity: 0, y: 20 }}, {{ opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }}, {sc["t_word"]});',
           f'tl.to(["#{sid}-a", "#{sid}-b"], {{ opacity: 0, y: 70, rotation: (i) => (i ? 8 : -8), duration: 0.55, ease: "power2.in" }}, {td});',
-          f'tl.to("#{sid}-f", {{ x: () => {{ const f = document.querySelector("#{sid}-f"); return 540 - (f.offsetLeft + f.offsetWidth / 2); }}, '
-          f'scale: 1.12, duration: 0.6, ease: "power3.inOut" }}, {td + 0.35:.2f});']
+          f'tl.to("#{sid}-f", {{ x: 0, scale: 1.12, duration: 0.6, ease: "power3.inOut" }}, {td + 0.35:.2f});']
     k, kj = kick_html(sc)
     parts.append(k); js.append(kj)
     return nk.comp(sid, HERO_CSS, "\n".join(parts), "\n    ".join(js), dur)
@@ -178,7 +182,7 @@ def build(cta=None):
     nk.KINDS.update(hero=hero, lockup=lockup, chips=chips, flu=flu, endcard=endcard)
     nk.EXTRA_ASSETS.clear()
     nk.EXTRA_ASSETS += [(POP / "Poppins-Bold.ttf", "assets/fonts/Poppins-Bold.ttf"), (POP / "Poppins-SemiBold.ttf", "assets/fonts/Poppins-SemiBold.ttf")]
-    nk.glass_captions = lambda: captions_apple2.html_for(nk.CFG, nk.b, top=1160)
+    nk.glass_captions = lambda: captions_apple2.html_for(nk.CFG, nk.b, top=1160, nudges=captions_apple2.load_nudges(NAME))
     first = nk.PROJ / "assets" / "media" / "sky_first.jpg"
     first.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([nk.b.FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(FOOT["sky"]), "-frames:v", "1", "-q:v", "2", str(first)], check=True)
