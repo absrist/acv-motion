@@ -79,19 +79,61 @@ spx = spx - cx + sw / 2; spy = spy - cy + sh / 2
 samp = cv2.remap(sat, spx.astype(np.float32), spy.astype(np.float32), cv2.INTER_LINEAR)
 r, g, b = samp[..., 0], samp[..., 1], samp[..., 2]
 lum = 0.3 * r + 0.59 * g + 0.11 * b
-# water: dark, blue/green above red
-water = ((b + g) / 2 - r > 0.015) & (lum < 0.30)
 # open land (fields, villages, bare): warm and bright
 field = (r - g > 0.035) & (lum > 0.36)
-water = cv2.morphologyEx(water.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-water = cv2.morphologyEx(water, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-# keep only big water bodies (the Kaveri, the reservoir, tanks)
-n, lab, stats, _ = cv2.connectedComponentsWithStats(water)
-keep = np.zeros_like(water)
-for i in range(1, n):
-    if stats[i, cv2.CC_STAT_AREA] > 60:
-        keep[lab == i] = 1
-water = keep
+
+
+# water: OSM multipolygons (Kaveri river area, Mettur reservoir) + closed water ways
+def osm_water_rings():
+    rings = []
+    files = glob.glob(os.path.join(DATA, "rel_*.osm")) + [os.path.join(DATA, "area.osm")]
+    for f in files:
+        rt = ET.parse(f).getroot()
+        nd = {e.get("id"): (float(e.get("lat")), float(e.get("lon"))) for e in rt.iter("node")}
+        wy = {e.get("id"): [n.get("ref") for n in e.findall("nd")] for e in rt.iter("way")}
+        if os.path.basename(f) == "area.osm":
+            for e in rt.iter("way"):
+                t = {x.get("k"): x.get("v") for x in e.findall("tag")}
+                refs = wy[e.get("id")]
+                if t.get("natural") == "water" and refs[0] == refs[-1] and all(r_ in nd for r_ in refs):
+                    rings.append(("outer", [nd[r_] for r_ in refs]))
+            continue
+        for rel in rt.iter("relation"):
+            t = {x.get("k"): x.get("v") for x in rel.findall("tag")}
+            if t.get("natural") != "water":
+                continue
+            for role in ("outer", "inner"):
+                segs = [wy[m.get("ref")] for m in rel.findall("member")
+                        if m.get("type") == "way" and m.get("role") == role and m.get("ref") in wy]
+                segs = [s for s in segs if all(r_ in nd for r_ in s)]
+                while segs:  # join ways end to end into closed rings
+                    ring = list(segs.pop(0))
+                    grown = True
+                    while ring[0] != ring[-1] and grown:
+                        grown = False
+                        for i, s in enumerate(segs):
+                            if s[0] == ring[-1]:
+                                ring += s[1:]
+                            elif s[-1] == ring[-1]:
+                                ring += s[::-1][1:]
+                            elif s[-1] == ring[0]:
+                                ring = s[:-1] + ring
+                            elif s[0] == ring[0]:
+                                ring = s[::-1][:-1] + ring
+                            else:
+                                continue
+                            segs.pop(i); grown = True; break
+                    rings.append((role, [nd[r_] for r_ in ring]))
+    return rings
+
+
+water = np.zeros((NY, NX), np.uint8)
+inner = np.zeros((NY, NX), np.uint8)
+for role, pts in osm_water_rings():
+    poly = np.array([[((lon - CLON) * MX + W / 2) / STEP, ((lat - CLAT) * MY + H / 2) / STEP] for lat, lon in pts],
+                    np.float32)
+    cv2.fillPoly(water if role == "outer" else inner, [np.round(poly * 4).astype(np.int32)], 1, shift=2)
+water = (water & (1 - inner)).astype(np.uint8)
 field = cv2.morphologyEx(field.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
 field = cv2.GaussianBlur(field.astype(np.float32), (0, 0), 2.0) > 0.45
 field &= water == 0

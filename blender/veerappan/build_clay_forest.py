@@ -1,0 +1,296 @@
+"""Veerappan film: white clay scale model of the forest around Gopinatham (LEMMiNO JFK look).
+
+Background build + still render (PC fallback; Blender renders normally go to the Mac):
+  blender -b --factory-startup --python build_clay_forest.py -- <out.png> [samples] [shot]
+Reads data/grid.npz + data/vectors.json (made by prep_forest_data.py).
+Saves veer_clay_forest_v1.blend next to this script and <out>.json with 2D screen
+positions of the named places (for the label / marker overlay).
+"""
+import bpy, bmesh, json, math, os, sys, random
+import numpy as np
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data")
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+OUT = argv[0] if argv else os.path.join(HERE, "renders", "clay_test.png")
+SAMPLES = int(argv[1]) if len(argv) > 1 else 64
+SHOT = argv[2] if len(argv) > 2 else "gopinatham"
+
+S = 1 / 5000.0      # model scale: 1 m real = 0.2 mm
+ZE = 1.6            # vertical exaggeration
+SUB = 2             # use every 2nd grid cell (40 m)
+random.seed(7); rng = np.random.default_rng(7)
+
+d = np.load(os.path.join(DATA, "grid.npz"))
+vec = json.load(open(os.path.join(DATA, "vectors.json")))
+g = vec["grid"]
+H0 = d["height"]
+HMIN = float(H0.min())
+hgt = H0[::SUB, ::SUB]; water = d["water"][::SUB, ::SUB]; field = d["field"][::SUB, ::SUB]
+ny, nx = hgt.shape
+W, Hh = g["w"], g["h"]
+xs = np.linspace(-W / 2, W / 2, nx) * S
+ys = np.linspace(-Hh / 2, Hh / 2, ny) * S
+Z = (hgt - HMIN) * ZE * S
+# water: flatten to a level surface a touch below the banks
+Zw = Z.copy()
+
+
+def height_at(x, y):
+    """model-space height at model x,y (bilinear on the full-res grid)."""
+    gx = (x / S + W / 2) / g["step"]; gy = (y / S + Hh / 2) / g["step"]
+    gx = np.clip(gx, 0, H0.shape[1] - 1.001); gy = np.clip(gy, 0, H0.shape[0] - 1.001)
+    x0 = np.floor(gx).astype(int); y0 = np.floor(gy).astype(int)
+    fx = gx - x0; fy = gy - y0
+    h = (H0[y0, x0] * (1 - fx) * (1 - fy) + H0[y0, x0 + 1] * fx * (1 - fy)
+         + H0[y0 + 1, x0] * (1 - fx) * fy + H0[y0 + 1, x0 + 1] * fx * fy)
+    return (h - HMIN) * ZE * S
+
+
+def mask_at(m, x, y):
+    gx = ((x / S + W / 2) / g["step"]).astype(int); gy = ((y / S + Hh / 2) / g["step"]).astype(int)
+    gx = np.clip(gx, 0, m.shape[1] - 1); gy = np.clip(gy, 0, m.shape[0] - 1)
+    return m[gy, gx]
+
+
+# ---------------- scene reset ----------------
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scn = bpy.context.scene
+col = scn.collection
+
+
+def new_obj(name, me):
+    ob = bpy.data.objects.new(name, me); col.objects.link(ob); return ob
+
+
+def mat(name, color, rough=0.75, spec=0.3, emit=None, emit_str=0.0):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*color, 1)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Specular IOR Level"].default_value = spec
+    if emit:
+        b.inputs["Emission Color"].default_value = (*emit, 1)
+        b.inputs["Emission Strength"].default_value = emit_str
+    return m
+
+
+# ---------------- terrain block ----------------
+verts = np.stack([np.repeat(xs[None, :], ny, 0), np.repeat(ys[:, None], nx, 1), Z], -1).reshape(-1, 3)
+idx = np.arange(nx * ny).reshape(ny, nx)
+quads = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4)
+# skirt down to the table (cut-model edges)
+BASE = -0.06
+ring = np.concatenate([idx[0, :], idx[1:, -1], idx[-1, -2::-1], idx[-2:0:-1, 0]])
+bot0 = len(verts)
+bot = verts[ring].copy(); bot[:, 2] = BASE
+verts = np.concatenate([verts, bot])
+skirt = [(ring[i], ring[(i + 1) % len(ring)], bot0 + (i + 1) % len(ring), bot0 + i)[::-1] for i in range(len(ring))]
+bottom = [tuple(range(bot0 + len(ring) - 1, bot0 - 1, -1))]
+me = bpy.data.meshes.new("terrain")
+me.from_pydata(verts.tolist(), [], quads.tolist() + skirt + bottom)
+me.update()
+for p in me.polygons:
+    p.use_smooth = True
+terrain = new_obj("ACV_terrain", me)
+# masks as a per-vertex colour attribute: R = water, G = fields (soft edges)
+def soft(m):
+    a = m.astype(np.float32)
+    k = np.ones(3) / 3
+    a = np.apply_along_axis(lambda r: np.convolve(r, k, "same"), 1, a)
+    return np.apply_along_axis(lambda r: np.convolve(r, k, "same"), 0, a)
+cw = np.concatenate([soft(water).ravel(), np.zeros(len(verts) - nx * ny)])
+cf = np.concatenate([soft(field).ravel(), np.zeros(len(verts) - nx * ny)])
+ca = me.color_attributes.new("mask", "FLOAT_COLOR", "POINT")
+cols = np.stack([cw, cf, np.zeros_like(cw), np.ones_like(cw)], -1).astype(np.float32)
+ca.data.foreach_set("color", cols.ravel())
+
+# clay material: warm white, fields a little warmer, water muted blue (water stays blue, ACV rule)
+m_clay = bpy.data.materials.new("ACV_clay"); m_clay.use_nodes = True
+nt = m_clay.node_tree; N = nt.nodes; L = nt.links
+bsdf = N["Principled BSDF"]
+att = N.new("ShaderNodeAttribute"); att.attribute_name = "mask"
+sep = N.new("ShaderNodeSeparateColor"); L.new(att.outputs["Color"], sep.inputs["Color"])
+class _T:  # keep the old names below working: t_w = water, t_f = fields
+    pass
+t_w = _T(); t_w.outputs = {"Color": sep.outputs[0]}
+t_f = _T(); t_f.outputs = {"Color": sep.outputs[1]}
+# ShaderNodeMix has several sockets named A/B (float, vector, colour): use the colour ones by index
+mix1 = N.new("ShaderNodeMix"); mix1.data_type = "RGBA"
+mix1.inputs[6].default_value = (0.80, 0.785, 0.76, 1)    # clay
+mix1.inputs[7].default_value = (0.84, 0.78, 0.67, 1)     # fields
+L.new(t_f.outputs["Color"], mix1.inputs[0])
+mix2 = N.new("ShaderNodeMix"); mix2.data_type = "RGBA"
+mix2.inputs[7].default_value = (0.30, 0.43, 0.53, 1)     # Kaveri, muted blue
+L.new(mix1.outputs[2], mix2.inputs[6]); L.new(t_w.outputs["Color"], mix2.inputs[0])
+L.new(mix2.outputs[2], bsdf.inputs["Base Color"])
+rmix = N.new("ShaderNodeMapRange")
+rmix.inputs["To Min"].default_value = 0.78; rmix.inputs["To Max"].default_value = 0.18
+L.new(t_w.outputs["Color"], rmix.inputs["Value"]); L.new(rmix.outputs["Result"], bsdf.inputs["Roughness"])
+bsdf.inputs["Specular IOR Level"].default_value = 0.35
+# fine clay grain
+noi = N.new("ShaderNodeTexNoise"); noi.inputs["Scale"].default_value = 900; noi.inputs["Detail"].default_value = 6
+bump = N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.08; bump.inputs["Distance"].default_value = 0.0005
+L.new(noi.outputs["Fac"], bump.inputs["Height"]); L.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+terrain.data.materials.append(m_clay)
+
+# ---------------- trees (green puffs, instanced) ----------------
+def puff_mesh(name, sub=2, squash=0.85):
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1.0)
+    for v in bm.verts:
+        n = random.uniform(0.9, 1.1)
+        v.co = Vector((v.co.x * n, v.co.y * n, v.co.z * squash * n))
+    m = bpy.data.meshes.new(name); bm.to_mesh(m); bm.free()
+    for p in m.polygons: p.use_smooth = True
+    return m
+
+
+tree_mats = [mat("ACV_tree_a", (0.11, 0.30, 0.10), 0.8), mat("ACV_tree_b", (0.16, 0.36, 0.12), 0.8),
+             mat("ACV_tree_c", (0.20, 0.33, 0.12), 0.8)]
+area = W * Hh
+forest = (1 - d["water"]) * (1 - d["field"])
+N_TREES = 150000
+tx = rng.uniform(-W / 2, W / 2, N_TREES * 2) * S
+ty = rng.uniform(-Hh / 2, Hh / 2, N_TREES * 2) * S
+ok = mask_at(forest, tx, ty) > 0
+# fewer trees on the bare, steepest rock: keep all for now, thin randomly near fields
+tx, ty = tx[ok][:N_TREES], ty[ok][:N_TREES]
+tz = height_at(tx, ty)
+for k in range(3):
+    sel = np.arange(len(tx)) % 3 == k
+    size = [22, 30, 38][k] * S          # canopy radius (exaggerated for the miniature)
+    pm = puff_mesh(f"puff_{k}")
+    pm.materials.append(tree_mats[k])
+    proto = new_obj(f"ACV_tree_proto_{k}", pm)
+    proto.scale = (size, size, size)
+    pts = np.stack([tx[sel], ty[sel], tz[sel] + size * 0.55], -1)
+    pmesh = bpy.data.meshes.new(f"trees_{k}"); pmesh.from_pydata(pts.tolist(), [], [])
+    holder = new_obj(f"ACV_trees_{k}", pmesh)
+    holder.instance_type = "VERTS"
+    proto.parent = holder
+    proto.location = (0, 0, 0)
+    proto.hide_render = False
+
+# ---------------- villages (white boxes in the clearings) ----------------
+m_house = mat("ACV_house", (0.90, 0.89, 0.87), 0.6)
+box = bpy.data.meshes.new("house"); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); bm.to_mesh(box); bm.free()
+box.materials.append(m_house)
+hx_all, hy_all = [], []
+for p in vec["places"]:
+    px, py = p["x"], p["y"]
+    n = 260 if p["kind"] == "village" else 90
+    rx = rng.normal(px, 260, n * 4); ry = rng.normal(py, 260, n * 4)
+    fm = mask_at(d["field"], rx * S, ry * S) > 0
+    rx, ry = rx[fm][:n], ry[fm][:n]
+    hx_all += list(rx); hy_all += list(ry)
+hx = np.array(hx_all) * S; hy = np.array(hy_all) * S
+hz = height_at(hx, hy)
+hs = 14 * S
+pts = np.stack([hx, hy, hz + hs * 0.4], -1)
+hm = bpy.data.meshes.new("houses_pts"); hm.from_pydata(pts.tolist(), [], [])
+hholder = new_obj("ACV_houses", hm); hholder.instance_type = "VERTS"
+hproto = new_obj("ACV_house_proto", box); hproto.parent = hholder; hproto.scale = (hs, hs * 0.8, hs * 0.8)
+
+# ---------------- roads and the state border (draped curves) ----------------
+def drape(pts, step=30):
+    out = []
+    for a, b in zip(pts[:-1], pts[1:]):
+        a = np.array(a); b = np.array(b); n = max(1, int(np.linalg.norm(b - a) / step))
+        for t in range(n):
+            out.append(a + (b - a) * t / n)
+    out.append(np.array(pts[-1]))
+    out = np.array(out) * S
+    return out, height_at(out[:, 0], out[:, 1])
+
+
+def curve_obj(name, lines, radius, material, lift):
+    cu = bpy.data.curves.new(name, "CURVE"); cu.dimensions = "3D"
+    cu.bevel_depth = radius; cu.bevel_resolution = 1
+    clipped = []
+    for pts in lines:  # keep only the parts inside the model block
+        cur = []
+        for q in pts:
+            if abs(q[0]) < W / 2 - 60 and abs(q[1]) < Hh / 2 - 60:
+                cur.append(q)
+            else:
+                if len(cur) > 1: clipped.append(cur)
+                cur = []
+        if len(cur) > 1: clipped.append(cur)
+    for pts in clipped:
+        xy, z = drape(pts)
+        sp = cu.splines.new("POLY"); sp.points.add(len(xy) - 1)
+        for i, (p, zz) in enumerate(zip(xy, z)):
+            sp.points[i].co = (p[0], p[1], zz + lift, 1)
+    ob = new_obj(name, cu); cu.materials.append(material); return ob
+
+
+m_road = mat("ACV_road", (0.70, 0.68, 0.64), 0.85)
+m_border = mat("ACV_border", (0.05, 0.05, 0.05), 0.6)
+roads = [r["pts"] for r in vec["roads"] if r["cls"] in ("secondary", "tertiary", "unclassified", "primary")]
+curve_obj("ACV_roads", roads, 5 * S, m_road, 2 * S)
+curve_obj("ACV_border", vec["border"], 9 * S, m_border, 6 * S)
+
+# ---------------- table + light + world ----------------
+tb = bpy.data.meshes.new("table"); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=40)
+bm.to_mesh(tb); bm.free(); table = new_obj("ACV_table", tb); table.location.z = BASE
+table.data.materials.append(mat("ACV_table", (0.025, 0.024, 0.023), 0.55))
+
+sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 3.6; sun.angle = math.radians(6)
+sun.color = (1.0, 0.95, 0.88)
+so = new_obj("ACV_sun", sun); so.rotation_euler = (math.radians(52), 0, math.radians(-118))
+world = bpy.data.worlds.new("world"); scn.world = world; world.use_nodes = True
+bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.42, 0.44, 0.47, 1)
+bg.inputs["Strength"].default_value = 0.55
+
+# ---------------- camera ----------------
+P = {p["name"]: np.array([p["x"] * S, p["y"] * S]) for p in vec["places"]}
+gop = P["Gopinatham"]; hog = P["Hogenakkal"]
+gz = float(height_at(np.array([gop[0]]), np.array([gop[1]]))[0])
+dirv = (hog - gop) / np.linalg.norm(hog - gop)
+cam = bpy.data.cameras.new("cam"); cam.lens = 40; cam.sensor_width = 36
+camo = new_obj("ACV_cam", cam); scn.camera = camo
+if SHOT == "wide":
+    # the whole block on the dark table, seen from the south-west corner
+    target = Vector((0.15, 0.05, 0.0))
+    pos = Vector((-3.6, -4.3, 3.9)); cam.lens = 45
+    cam.dof.use_dof = True; cam.dof.aperture_fstop = 5.6
+else:  # gopinatham: low oblique, Gopinatham in the lower third, the gorge running away to Hogenakkal
+    target = Vector((*(gop + dirv * 0.55), gz + 0.02))
+    pos = Vector((*(gop - dirv * 1.25 + np.array([-dirv[1], dirv[0]]) * 0.25), gz + 1.45))
+    cam.dof.use_dof = True; cam.dof.aperture_fstop = 2.2
+camo.location = pos
+camo.rotation_euler = (target - pos).to_track_quat("-Z", "Y").to_euler()
+focus = bpy.data.objects.new("ACV_focus", None); col.objects.link(focus)
+focus.location = Vector((gop[0], gop[1], gz)) if SHOT != "wide" else Vector((0.0, 0.0, 0.0)); cam.dof.focus_object = focus
+
+# ---------------- render ----------------
+scn.render.engine = "CYCLES"
+scn.cycles.samples = SAMPLES; scn.cycles.use_denoising = True
+try:
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    prefs.compute_device_type = "OPTIX"; prefs.get_devices()
+    for dv in prefs.devices: dv.use = dv.type in ("OPTIX",)
+    scn.cycles.device = "GPU"
+except Exception as e:
+    print("GPU setup failed, CPU:", e)
+scn.render.resolution_x = 1920; scn.render.resolution_y = 1080
+scn.view_settings.view_transform = "AgX"; scn.view_settings.look = "AgX - Medium High Contrast"
+scn.render.image_settings.file_format = "PNG"; scn.render.image_settings.color_depth = "16"
+scn.render.filepath = OUT
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+
+# screen positions of places for the overlay
+bpy.context.view_layer.update()
+pos2d = {}
+for name, xy in P.items():
+    z = float(height_at(np.array([xy[0]]), np.array([xy[1]]))[0])
+    v = world_to_camera_view(scn, camo, Vector((xy[0], xy[1], z)))
+    pos2d[name] = {"x": round(v.x * 1920, 1), "y": round((1 - v.y) * 1080, 1), "in_front": v.z > 0}
+json.dump(pos2d, open(os.path.splitext(OUT)[0] + ".json", "w"), indent=1)
+
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "veer_clay_forest_v1.blend"), compress=True)
+bpy.ops.render.render(write_still=True)
+print("DONE", OUT)
