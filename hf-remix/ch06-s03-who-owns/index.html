@@ -5,6 +5,7 @@
 <title>CH06 S03 - Who owns it?</title>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/ch02lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
@@ -57,8 +58,14 @@ function paper(t) { // the CH01_S05 complaint with its stamp, sliding back in
 function question(t) { // "one question follows them everywhere" -> "Who owns it?"
   const a = out(lin(t, 0.4, 1.0)) * (1 - io(lin(t, 8.6, 9.2))); if (a <= 0) return;
   // songs moving freely: clips drifting across in lanes
-  for (let k = 0; k < 9; k++) { const y = 80 + k * 64, sp = 60 + (k % 3) * 30, x = ((t * sp + k * 230) % (PW + 400)) - 300;
-    c.globalAlpha = a * 0.5; rr(c, x, y, 220, 40, 8); c.fillStyle = k % 4 === 0 ? "rgba(255,217,0,0.6)" : "rgba(236,230,218,0.25)"; c.fill(); }
+  M.lights(c, t, PW, PH, a, 101, [M.C.mag, M.C.cya, M.C.org, M.C.vio]);
+  for (let k = 0; k < 9; k++) { const y = 80 + k * 64, sp = 60 + (k % 3) * 30, x = ((t * sp + k * 230) % (PW + 400)) - 300, col = M.PAL[k % 7];
+    c.globalAlpha = a * 0.85; rr(c, x, y, 220, 40, 8); c.fillStyle = col; c.fill();
+    c.fillStyle = "rgba(11,11,12,0.4)"; for (let q = 0; q < 26; q++) { const hh = 3 + 11 * Math.abs(Math.sin(q * 0.8 + k * 1.7)); c.fillRect(x + 12 + q * 7.6, y + 20 - hh, 3, hh * 2); }
+    // a record, a tape or a pair of headphones rides along on some lanes
+    const gx = ((t * sp * 0.8 + k * 410 + 700) % (PW + 400)) - 300;
+    if (k % 3 === 0) M.vinyl(c, gx, y + 20, 26, M.PAL[(k + 3) % 7], t); else if (k % 3 === 1) M.cassette(c, gx, y + 20, 64, M.PAL[(k + 2) % 7], t); else M.headphones(c, gx, y + 18, 42, M.PAL[(k + 4) % 7]); }
+  M.floatNotes(c, t, 0, 0, PW, PH, 16, a * 0.9, 103, 36);
   const q = out(lin(t, 7.4, 7.9));
   if (q > 0) { c.globalAlpha = a * q * 0.85; c.fillStyle = "#070708"; c.fillRect(0, 0, PW, PH); c.globalAlpha = a * q; c.textAlign = "center"; c.fillStyle = "#ece6da"; c.font = "800 120px Poppins"; c.fillText("Who owns it?", PW / 2, PH / 2 + 40); c.textAlign = "left"; }
   c.globalAlpha = 1;
@@ -73,9 +80,9 @@ function waves(t) { // Varaha Roopam vs Navarasam, laid over each other
   const ba = out(lin(t, 22.0, 22.6));
   if (ba > 0) { c.globalAlpha = a * ba;
     c.globalCompositeOperation = "lighter";
-    for (let i = 0; i < n; i++) { const h = WB[i] * 80; c.fillStyle = "rgba(111,183,255,0.75)"; c.fillRect(X + i * pw + pw * 0.3, y2 - h, pw * 0.6, h * 2); }
+    for (let i = 0; i < n; i++) { const h = WB[i] * 80; c.fillStyle = "rgba(143,107,255,0.75)"; c.fillRect(X + i * pw + pw * 0.3, y2 - h, pw * 0.6, h * 2); }
     c.globalCompositeOperation = "source-over";
-    if (ov < 0.5) label(c, "NAVARASAM · THAIKKUDAM BRIDGE", X + W / 2, y2 + 130, 18, "#6fb7ff", 4, 700);
+    if (ov < 0.5) label(c, "NAVARASAM · THAIKKUDAM BRIDGE", X + W / 2, y2 + 130, 18, "#8f6bff", 4, 700);
     else { c.globalAlpha = a * cl((ov - 0.5) * 2); label(c, "TOO CLOSE?", X + W / 2, y1 + 150, 26, "#ece6da", 8, 800); } }
   c.globalAlpha = 1;
 }

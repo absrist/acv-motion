@@ -5,6 +5,7 @@
 <title>CH07 S04 - AI</title>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/ch02lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
@@ -22,11 +23,11 @@
    0.3 And then, something else arrived.  3.0 [Long beat]  5.4 AI.
    7.0 Today you can type a few words, a mood, a language, a genre,  11.0 and get a full song in seconds.
    13.6 You can take any Bollywood track and turn it into lofi, or Afro house, or a Kannada version,  19.4 without touching an instrument.
-   21.6 Apps like Suno made it as easy as typing.  24.6 And India now downloads more apps than any country on earth,  28.4 with AI apps one of the big reasons why.
+   21.6 Apps like Suno made it as easy as typing.  24.6 In India, with almost everyone having access to cheap internet,  28.0 everyone downloads every other app.   (user's wording, 2026-12-17)
    31.4 Overnight, every song had thousands of remixes.  34.6 Then more than anyone could count.  37.4 [Beat]
    38.6 Even YouTube has drawn a line.  40.8 This December, it said songs made entirely by AI
    43.8 will no longer get a share of the money from YouTube Premium and YouTube Music subscriptions.  48.0 They can stay. They can still earn from ads.  50.6 But the line is there.
-   Facts: YouTube, 4 Dec 2026 (Research v1.md line 142). CHECK: "India downloads more apps than any country" has no source in the notes yet, so it stays VO only.
+   Facts: YouTube, 4 Dec 2026 (Research v1.md line 142). The apps line is the user's own wording now (no ranking claim).
    Picture: black, "AI." Then a prompt box types; a full waveform appears in a second; style chips spawn copies; a phone of apps;
    copies multiply 1 -> 4 -> 16 -> 64 -> 256 -> 1024 to the edge of the frame; then everything freezes and a yellow line is drawn: the payout rule. */
 const { lin, io, out, mix, $, grain, boot } = K;
@@ -49,23 +50,33 @@ function promptBox(t, a, x, y, w) {
   const g = t > 10.8; rr(c, x + w - 64, y + 14, 48, 48, 24); c.fillStyle = g ? "#ffd900" : "#2a2a2e"; c.fill(); c.fillStyle = g ? "#0b0b0c" : "#8d8a83"; c.beginPath(); c.moveTo(x + w - 48, y + 38); c.lineTo(x + w - 34, y + 28); c.lineTo(x + w - 34, y + 48); c.fill();
   c.globalAlpha = 1;
 }
-const STY = [["LOFI", 14.2, "#6fb7ff"], ["AFRO HOUSE", 15.4, "#ff8a5c"], ["KANNADA VERSION", 16.8, "#ffd900"]];
+const STY = [["LOFI", 14.2, "#8f6bff", "cas"], ["AFRO HOUSE", 15.4, "#8f6bff", "spk"], ["KANNADA VERSION", 16.8, "#ffd900", "tab"]];
 const R = rng(77);
+// a music app icon: 0 note, 1 headphones, 2 mic, 3 waveform, 4 record
+function icon(k, x, y, sz, col) {
+  if (k === 0) M.note(c, x - sz * 0.12, y + sz * 0.3, sz * 0.62, col, "b");
+  else if (k === 1) M.headphones(c, x, y - sz * 0.06, sz * 0.72, col, "rgba(0,0,0,0)");
+  else if (k === 2) { c.fillStyle = col; rr(c, x - sz * 0.15, y - sz * 0.38, sz * 0.3, sz * 0.46, sz * 0.15); c.fill(); c.strokeStyle = col; c.lineWidth = Math.max(2, sz * 0.07); c.beginPath(); c.arc(x, y - sz * 0.06, sz * 0.25, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke(); c.fillRect(x - 1.5, y + sz * 0.18, 3, sz * 0.12); c.fillRect(x - sz * 0.14, y + sz * 0.3, sz * 0.28, 3); }
+  else if (k === 3) { c.fillStyle = col; for (let q = 0; q < 6; q++) { const h = sz * (0.12 + 0.3 * Math.abs(Math.sin(q * 1.7))); c.fillRect(x - sz * 0.33 + q * sz * 0.12, y - h, sz * 0.07, h * 2); } }
+  else { c.fillStyle = col; c.beginPath(); c.arc(x, y, sz * 0.36, 0, Math.PI * 2); c.fill(); c.fillStyle = "rgba(255,255,255,0.6)"; c.beginPath(); c.arc(x, y, sz * 0.1, 0, Math.PI * 2); c.fill(); }
+}
 function renderAt(t) {
   grain(Math.round(t * 24));
   $("bar").style.opacity = lin(t, 0, 0.6);
   c.fillStyle = "#0b0b0c"; c.fillRect(0, 0, PW, PH);
   // 0 - 6.8: black, then "AI."
   const ai = out(lin(t, 5.4, 5.9)) * (1 - io(lin(t, 6.6, 7.1)));
-  if (ai > 0) { c.globalAlpha = ai; c.textAlign = "center"; c.font = "800 220px Poppins"; c.fillStyle = "#ece6da"; c.fillText("AI.", PW / 2, PH / 2 + 76); c.textAlign = "left"; c.globalAlpha = 1; }
+  if (ai > 0) { c.globalAlpha = ai; c.textAlign = "center"; c.font = "800 220px Poppins"; c.fillStyle = M.spectrum(c, PW / 2 - 200, 0, PW / 2 + 200, 0); M.glow(c, M.C.vio, 60, () => c.fillText("AI.", PW / 2, PH / 2 + 76)); c.textAlign = "left"; c.globalAlpha = 1; }
   // 7 - 21.4: a prompt, a full song in a second, style copies
   const p1 = out(lin(t, 6.9, 7.4)) * (1 - io(lin(t, 21.2, 21.8)));
   if (p1 > 0) {
+    M.lights(c, t, PW, PH, p1 * out(lin(t, 11.0, 12.0)), 41, [M.C.mag, M.C.cya, M.C.vio, M.C.org]);
     promptBox(t, p1, 214, 90, 1300);
     const wu = io(lin(t, 11.0, 11.9));
-    if (wu > 0) { c.globalAlpha = p1; label(c, "A FULL SONG · 3:12", PW / 2, 236, 15, "#8d8a83", 5, 700); wave(214, 300, 1300, 46, "#ffd900", p1, wu);
+    if (wu > 0) { c.globalAlpha = p1; label(c, "A FULL SONG · 3:12", PW / 2, 236, 15, "#8d8a83", 5, 700); wave(214, 300, 1300, 46, M.spectrum(c, 214, 0, 1514, 0), p1, wu);
       const sec = Math.min(1, (t - 11.0) / 0.9); c.globalAlpha = p1; label(c, "MADE IN " + Math.max(1, Math.round(sec * 4)) + " SECONDS", PW / 2, 382, 14, "#ffd900", 5, 700); c.globalAlpha = 1; }
-    STY.forEach(([s, t0, col], k) => { const a = out(lin(t, t0, t0 + 0.5)); if (a <= 0) return; const y = 460 + k * 80;
+    STY.forEach(([s, t0, col, ic], k) => { const a = out(lin(t, t0, t0 + 0.5)); if (a <= 0) return; const y = 460 + k * 80;
+      c.globalAlpha = p1 * a; if (ic === "cas") M.cassette(c, 140, y, 84, col, t); else if (ic === "spk") M.speaker(c, 140, y, 66, col, Math.sin(t * 9)); else M.tabla(c, 140, y, 60, col);
       c.globalAlpha = p1 * a; rr(c, 214, y - 26, 300, 52, 26); c.fillStyle = "#151517"; c.fill(); c.strokeStyle = col; c.lineWidth = 1.5; c.stroke(); label(c, s, 364, y + 6, 15, col, 4, 800);
       wave(560, y, 954 * io(lin(t, t0 + 0.2, t0 + 0.9)), 18, col, p1 * a * 0.85); });
     const ni = out(lin(t, 19.4, 19.9)); if (ni > 0) { c.globalAlpha = p1 * ni; label(c, "NO INSTRUMENT TOUCHED", PW / 2, 708, 15, "#8d8a83", 6, 700); c.globalAlpha = 1; }
@@ -74,11 +85,19 @@ function renderAt(t) {
   const p2 = out(lin(t, 21.6, 22.2)) * (1 - io(lin(t, 30.8, 31.4)));
   if (p2 > 0) {
     const x = 714, y = 40, w = 300, h = 640;
+    M.lights(c, t, PW, PH, p2, 43, [M.C.mag, M.C.cya, M.C.lime, M.C.org]);
+    // 24.6+: apps rain down around the phone too
+    const rain = io(lin(t, 24.6, 30.0));
+    for (let i = 0; i < Math.floor(rain * 70); i++) { const R2 = M.rng(500 + i), sx = R2() < 0.5 ? 60 + R2() * 560 : 1100 + R2() * 560, sp = 140 + R2() * 160, t0 = 24.6 + i * 0.07;
+      const sy = -60 + ((t - t0) * sp) % (PH + 80); const col = M.PAL[i % 7]; c.globalAlpha = p2 * 0.85; rr(c, sx, sy, 48, 48, 12); c.fillStyle = col; c.fill(); icon(i % 5, sx + 24, sy + 24, 30, "#0b0b0c"); }
     c.globalAlpha = p2; rr(c, x, y, w, h, 44); c.fillStyle = "#121214"; c.fill(); c.strokeStyle = "#2a2a2e"; c.lineWidth = 3; c.stroke(); rr(c, x + 110, y + 18, 80, 18, 9); c.fillStyle = "#050506"; c.fill();
+    // signal bars: cheap internet (24.6+)
+    const sg = out(lin(t, 24.6, 25.4)); for (let b = 0; b < 4; b++) { c.fillStyle = sg > b / 4 ? M.SPEC[b * 2 + 1] : "#2a2a2e"; c.fillRect(x + w - 70 + b * 11, y + 34 - b * 6, 7, 8 + b * 6); }
     const n = Math.floor(io(lin(t, 22.0, 30.0)) * 30);
-    for (let i = 0; i < n; i++) { const col = i % 5, row = Math.floor(i / 5); const tx = x + 30 + col * 50, ty = y + 70 + row * 86; const ai2 = i % 3 === 0;
-      rr(c, tx, ty, 42, 42, 11); c.fillStyle = ai2 ? "#ffd900" : "#3a3a40"; c.fill(); if (ai2) { c.fillStyle = "#0b0b0c"; c.font = "800 15px Poppins"; c.textAlign = "center"; c.fillText("AI", tx + 21, ty + 27); c.textAlign = "left"; } }
-    const ta = out(lin(t, 21.8, 22.4)); c.globalAlpha = p2 * ta; label(c, "AS EASY AS TYPING", x + w / 2, y + h + 34, 15, "#8d8a83", 6, 700);
+    for (let i = 0; i < n; i++) { const col = i % 5, row = Math.floor(i / 5); const tx = x + 30 + col * 50, ty = y + 70 + row * 86;
+      rr(c, tx, ty, 42, 42, 11); c.fillStyle = M.PAL[(i * 3) % 7]; c.fill(); icon(i % 5, tx + 21, ty + 21, 26, "#0b0b0c"); }
+    const ta = out(lin(t, 21.8, 22.4)) * (1 - lin(t, 24.2, 24.6)); c.globalAlpha = p2 * ta; label(c, "AS EASY AS TYPING", x + w / 2, y + h + 34, 15, "#ece6da", 6, 700);
+    const tb = out(lin(t, 24.8, 25.4)); c.globalAlpha = p2 * tb; rr(c, x + w / 2 - 330, y + h + 6, 660, 44, 22); c.fillStyle = "rgba(11,11,12,0.88)"; c.fill(); label(c, "CHEAP INTERNET · EVERY OTHER APP", x + w / 2, y + h + 34, 15, "#ece6da", 6, 700);
     c.globalAlpha = 1;
   }
   // 31.4 - 38: copies multiply to the edge of the frame
@@ -89,7 +108,7 @@ function renderAt(t) {
     const cols = Math.pow(2, lvl), rows = Math.pow(2, lvl), cw = PW / cols, ch = (PH - 40) / rows;
     for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
       const first = r === 0 && k === 0;
-      wave(k * cw + cw * 0.06, 20 + r * ch + ch / 2, cw * 0.88, ch * 0.34, first ? "#ffd900" : "rgba(236,230,218,0.6)", p3 * (first ? 1 : 0.55 + 0.4 * R()));
+      wave(k * cw + cw * 0.06, 20 + r * ch + ch / 2, cw * 0.88, ch * 0.34, first ? "#ffd900" : M.PAL[(r * 7 + k * 3) % 7], p3 * (first ? 1 : 0.45 + 0.45 * R()));
     }
     const shown = Math.pow(4, lvl), cnt = t < 34.6 ? shown : Math.floor(shown * Math.pow(10, (t - 34.6) * 1.6));
     c.globalAlpha = p3 * (t < 38.6 ? 1 : 0); rr(c, PW / 2 - 260, PH / 2 - 52, 520, 104, 20); c.fillStyle = "rgba(11,11,12,0.88)"; c.fill();
@@ -105,9 +124,9 @@ function renderAt(t) {
     if (la > 0) { c.globalAlpha = p4 * la; c.textAlign = "right"; c.font = "800 44px Poppins"; c.fillStyle = "#ece6da"; c.fillText("Songs made", lx - 60, 300); c.fillText("entirely by AI", lx - 60, 356); c.textAlign = "left"; }
     const ROWS = [[43.8, "SUBSCRIPTION MONEY", "Premium · Music", false], [48.0, "STAY ON THE PLATFORM", "", true], [48.8, "EARN FROM ADS", "", true]];
     ROWS.forEach(([t0, k, sub, ok], i) => { const ra = out(lin(t, t0, t0 + 0.5)); if (ra <= 0) return; const y = 220 + i * 130;
-      c.globalAlpha = p4 * ra; rr(c, lx + 60, y, 640, 96, 16); c.fillStyle = ok ? "#121214" : "#1c0c0b"; c.fill(); c.strokeStyle = ok ? "rgba(236,230,218,0.2)" : "rgba(224,83,61,0.7)"; c.lineWidth = 2; c.stroke();
+      c.globalAlpha = p4 * ra; rr(c, lx + 60, y, 640, 96, 16); c.fillStyle = ok ? "#121214" : "#14101f"; c.fill(); c.strokeStyle = ok ? "rgba(236,230,218,0.2)" : "rgba(143,107,255,0.7)"; c.lineWidth = 2; c.stroke();
       c.font = "800 26px Poppins"; c.fillStyle = "#ece6da"; C1.spaced(c, k, lx + 100, y + (sub ? 46 : 58), 4); if (sub) { c.font = "600 18px Poppins"; c.fillStyle = "#8d8a83"; c.fillText(sub, lx + 100, y + 76); }
-      c.font = "800 40px Poppins"; c.fillStyle = ok ? "#7fd18b" : "#e0533d"; c.textAlign = "center"; c.fillText(ok ? "✓" : "✕", lx + 650, y + 62); c.textAlign = "left"; });
+      c.font = "800 40px Poppins"; c.fillStyle = ok ? "#ffd900" : "#8f6bff"; c.textAlign = "center"; c.fillText(ok ? "✓" : "✕", lx + 650, y + 62); c.textAlign = "left"; });
     c.globalAlpha = 1;
   }
   C2.tags(t, [["tg1", 7.2, 13.4], ["tg2", 13.6, 21.4], ["tg3", 31.4, 38.4], ["tg4", 38.8, 53.5]]);

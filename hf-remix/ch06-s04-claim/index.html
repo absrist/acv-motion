@@ -5,6 +5,7 @@
 <title>CH06 S04 - The claim</title>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/ch02lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
@@ -54,13 +55,18 @@ function player(t, title, a, thumb, blocked) {
 }
 const thumbMash = (x, y, w, h) => { // a mashup: two song waveforms meeting
   const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, "#241032"); g.addColorStop(1, "#0b0b10"); c.fillStyle = g; c.fillRect(x, y, w, h);
-  for (let i = 0; i < 120; i++) { const u = i / 120, hh = (0.3 + 0.6 * Math.abs(Math.sin(i * 0.4) * Math.cos(i * 0.13))) * 90; c.fillStyle = u < 0.5 ? "rgba(255,92,138,0.8)" : "rgba(111,183,255,0.8)"; c.fillRect(x + 80 + u * (w - 160), y + h / 2 - hh, 5, hh * 2); }
+  for (let i = 0; i < 120; i++) { const u = i / 120, hh = (0.3 + 0.6 * Math.abs(Math.sin(i * 0.4) * Math.cos(i * 0.13))) * 90; c.fillStyle = u < 0.5 ? "rgba(255,92,138,0.8)" : "rgba(143,107,255,0.8)"; c.fillRect(x + 80 + u * (w - 160), y + h / 2 - hh, 5, hh * 2); }
   dot(c, "rgba(255,217,0,0.7)", x + w / 2, y + h / 2, 160, 0.5);
+  M.lights(c, tNow, w, h, 0.9, 111, [M.C.mag, M.C.blu, M.C.vio]);
+  M.vinyl(c, x + 70, y + h - 70, 52, M.C.mag, tNow); M.vinyl(c, x + w - 70, y + h - 70, 52, M.C.cya, -tNow);
+  M.floatNotes(c, tNow, x + 100, y, w - 200, h, 9, 0.9, 113, 30);
 };
+let tNow = 0;
 const thumbStage = (x, y, w, h) => { // a stand-up stage: mic stand under a spotlight
   c.fillStyle = "#120a08"; c.fillRect(x, y, w, h);
   const s = c.createRadialGradient(x + w / 2, y + h * 0.75, 20, x + w / 2, y + h * 0.75, 380); s.addColorStop(0, "rgba(255,220,170,0.4)"); s.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = s; c.fillRect(x, y, w, h);
   c.fillStyle = "#6b1f1f"; for (let k = 0; k < 14; k++) c.fillRect(x + k * w / 14, y, w / 28, h * 0.8); // curtain folds
+  M.spot(c, x + w * 0.25, y, -0.35, h * 1.1, 160, M.C.mag, 1); M.spot(c, x + w * 0.75, y, 0.35, h * 1.1, 160, M.C.cya, 1);
   c.fillStyle = "rgba(0,0,0,0.5)"; c.fillRect(x, y, w, h * 0.8);
   c.strokeStyle = "#0a0a0a"; c.lineWidth = 6; c.beginPath(); c.moveTo(x + w / 2, y + h * 0.95); c.lineTo(x + w / 2, y + h * 0.5); c.stroke(); c.fillStyle = "#0a0a0a"; c.beginPath(); c.ellipse(x + w / 2, y + h * 0.48, 12, 18, 0, 0, TAU); c.fill();
 };
@@ -93,7 +99,7 @@ function locks(t) { // 29.6+: the past keys lock
   return la;
 }
 function renderAt(t) {
-  grain(Math.round(t * 24));
+  tNow = t; grain(Math.round(t * 24));
   $("bar").style.opacity = lin(t, 0, 0.6);
   c.fillStyle = "#0b0b0c"; c.fillRect(0, 0, PW, PH);
   const p1 = out(lin(t, 0.3, 0.9)) * (1 - io(lin(t, 18.4, 19.0)));

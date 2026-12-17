@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH08 S03 - For now</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #c1keys { transform-origin: 0 0; }
+  #cut { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 50; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="13" data-width="1920" data-height="1080">
+  <div id="stage" class="clip" data-start="0" data-duration="13" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="13" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="13" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+  <div id="cut" class="clip" data-start="0" data-duration="13" data-track-index="5" data-layout-ignore></div>
+</div>
+<script>
+/* VO (script v5 CH08_S03; retime to the recording)
+   0.5 The score under this film is mine.  3.0 No remix. No machine.  [Long beat]  7.6 For now.
+   [MUSIC: one new original phrase; it stops before it resolves.]
+   Picture: black. Only the year keyboard; the 2026 key down. A slow move in to the right end of the keyboard shows one more key after 2026,
+   unlabelled. At 9.4 it starts to go down; at 10.6 a hard cut to black, before it lands. Nothing personal on screen. */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { KX, KW, KY, KH, kw } = C1;
+C1.shot = "ch08-s03-next-key";
+C1.setup({ canvases: "" });
+// one more key after 2026: a piece of case and a white key, in the keyboard's own SVG and look
+(() => { const svg = $("c1keys"), x = KX + KW, sp = Math.max(6, KH * 0.06), tp = Math.max(8, KH * 0.147), r = Math.min(5, kw * 0.12);
+  svg.insertAdjacentHTML("beforeend", `<g id="nxt"><rect x="${x - 3}" y="${KY - tp}" width="${kw + sp + 3}" height="${KH + tp + sp * 0.8}" rx="6" fill="#141416" stroke="#232326"/>
+    <g id="nk"><rect x="${x + 1}" y="${KY}" width="${kw - 2}" height="${KH}" rx="${r}" fill="url(#ykwk)" filter="url(#yksh)"/>
+    <rect id="nko" x="${x + 1}" y="${KY}" width="${kw - 2}" height="${KH}" rx="${r}" fill="#ffd900" opacity="0"/></g></g>`); })();
+const X26 = KX + (2026 - C1.T0 + 0.5) * kw, YC = KY + KH * 0.55;
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  C1.clock(t, { yr: 2026, phA: 0, down: [2026], glow: 0.45 * out(lin(t, 0.2, 1.2)), panel: 0, a: (i) => out(lin(t, 0.1, 0.9)) });
+  document.querySelectorAll(".c1yl").forEach((e) => (e.style.opacity = (1 - io(lin(t, 0.5, 2.5))).toFixed(3)));
+  // move in: the 2026 key ends up a little left of centre, the next key beside it
+  const u = io(lin(t, 0.6, 9.0)), s = mix(1, 3.4, u), dx = mix(0, 900 - s * X26, u), dy = mix(0, 560 - s * YC, u);
+  $("c1keys").style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  $("nxt").setAttribute("opacity", out(lin(t, 0.1, 0.9)).toFixed(3));
+  // 9.4: the next key starts to go down, slowly; a first hint of yellow; cut before it lands
+  const d = io(lin(t, 9.4, 11.4)) * 0.55;
+  $("nk").setAttribute("transform", `translate(0 ${(d * Math.max(1.5, KH * 0.013)).toFixed(2)})`);
+  $("nko").setAttribute("opacity", (0.22 * d).toFixed(3));
+  $("cut").style.opacity = t >= 10.6 ? 1 : 0;
+}
+boot(13, renderAt);
+</script>
+</body>
+</html>

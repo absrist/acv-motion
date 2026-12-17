@@ -5,6 +5,7 @@
 <title>CH07 S02 - The good, the bad, a habit</title>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/ch02lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
@@ -46,33 +47,39 @@ function renderAt(t) {
   const p1 = 1 - io(lin(t, 7.0, 7.6));
   if (p1 > 0) {
     const ga = out(lin(t, 0.3, 0.9)), ba = out(lin(t, 4.8, 5.4));
-    col(150, 110, 680, 480, "THE GOOD", ["Hits that are", "almost guaranteed"], "And old songs reaching new ears", "#ffd900", ga * p1);
-    col(900, 110, 680, 480, "THE BAD", ["Fewer chances for", "new composers"], "", "#e0533d", ba * p1);
+    M.lights(c, t, PW, PH, p1 * Math.max(ga, ba), 31, [M.C.lime, M.C.cor]);
+    col(150, 110, 680, 480, "THE GOOD", ["Hits that are", "almost guaranteed"], "And old songs reaching new ears", M.C.lime, ga * p1);
+    c.globalAlpha = ga * p1; M.headphones(c, 690, 200, 90, M.C.lime, "#121214"); c.globalAlpha = 1;
+    col(900, 110, 680, 480, "THE BAD", ["Fewer chances for", "new composers"], "", M.C.cor, ba * p1);
+    c.globalAlpha = ba * p1; M.stave(c, 950, 440, 580, 14, "rgba(143,107,255,0.55)"); c.globalAlpha = ba * p1 * 0.5; M.note(c, 1300, 480, 60, M.C.cor, "q"); c.globalAlpha = 1;
   }
   // the habit loop (7.4+)
   const p2 = out(lin(t, 7.2, 7.8));
   if (p2 > 0) {
     const cx = 700, cy = 370, r = 210;
     const spin = t < 9 ? 0 : (t - 9) * (0.9 + (t - 9) * 0.55); // faster and faster
-    c.globalAlpha = p2; c.strokeStyle = "rgba(255,217,0,0.35)"; c.lineWidth = 4; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+    M.lights(c, t, PW, PH, p2 * 0.8, 33, [M.C.mag, M.C.org, M.C.vio]);
+    c.globalAlpha = p2; M.vinyl(c, cx, cy, 150, M.C.org, spin * 0.6 + t * 0.2);
+    c.globalAlpha = p2; c.strokeStyle = M.spectrum(c, cx - r, cy, cx + r, cy); c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
     // arrow heads travelling round the loop
     for (let k = 0; k < 3; k++) { const ang = spin + k * TAU / 3; const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
-      c.save(); c.translate(x, y); c.rotate(ang + Math.PI / 2); c.fillStyle = "#ffd900"; c.beginPath(); c.moveTo(12, 0); c.lineTo(-10, -9); c.lineTo(-10, 9); c.fill(); c.restore(); }
+      c.save(); c.translate(x, y); c.rotate(ang + Math.PI / 2); c.fillStyle = M.SPEC[(k * 3 + 1) % 8]; c.beginPath(); c.moveTo(12, 0); c.lineTo(-10, -9); c.lineTo(-10, 9); c.fill(); c.restore(); }
     // the two stops on the loop
-    for (const [ang, txt, sub] of [[-Math.PI / 2, "OLD TUNE", ""], [Math.PI / 2, "HIT", ""]]) {
+    for (const [ang, txt, hc] of [[-Math.PI / 2, "OLD TUNE", M.C.org], [Math.PI / 2, "HIT", M.C.mag]]) {
       const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
       const pulse = 0.5 + 0.5 * Math.cos((spin - ang) * 1);
-      rr(c, x - 120, y - 34, 240, 68, 34); c.fillStyle = "#1a1606"; c.fill(); c.strokeStyle = "#ffd900"; c.lineWidth = 2; c.stroke();
-      dot(c, "rgba(255,217,0,0.6)", x, y, 120, 0.15 * pulse * p2);
-      label(c, txt, x, y + 8, 22, "#ffd900", 6, 800);
+      dot(c, M.hexA(hc, 0.7), x, y, 130, 0.25 * pulse * p2);
+      rr(c, x - 120, y - 34, 240, 68, 34); c.fillStyle = hc; c.fill();
+      label(c, txt, x, y + 8, 22, "#0b0b0c", 6, 800);
     }
-    label(c, "THE OLD TUNE ALWAYS WINS", cx, cy + 8, 16, "#8d8a83", 5, 700);
+    label(c, "THE OLD TUNE ALWAYS WINS", cx, cy + r + 90, 16, "#ece6da", 5, 700);
     // a new tune waits outside the loop, unplayed (12.0+)
     const na = out(lin(t, 12.0, 12.6));
     if (na > 0) { const x = 1250, y = 300; c.globalAlpha = p2 * na;
-      rr(c, x, y, 300, 140, 16); c.fillStyle = "#121214"; c.fill(); c.setLineDash([8, 7]); c.strokeStyle = "rgba(236,230,218,0.5)"; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
-      label(c, "A NEW TUNE", x + 150, y + 62, 22, "#ece6da", 6, 800);
-      const qa = 0.5 + 0.5 * Math.sin(t * 4); c.globalAlpha = p2 * na * qa; label(c, "?", x + 150, y + 112, 34, "#8d8a83", 0, 800); }
+      rr(c, x, y, 300, 160, 16); c.fillStyle = "#101418"; c.fill(); c.setLineDash([8, 7]); c.strokeStyle = M.C.cya; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
+      M.stave(c, x + 30, y + 30, 240, 9, "rgba(143,107,255,0.35)", p2 * na); c.globalAlpha = p2 * na; M.note(c, x + 140, y + 66, 44, M.C.cya, "e");
+      label(c, "A NEW TUNE", x + 150, y + 122, 22, "#ece6da", 6, 800);
+      const qa = 0.5 + 0.5 * Math.sin(t * 4); c.globalAlpha = p2 * na * qa; label(c, "?", x + 150, y + 200, 34, M.C.cya, 0, 800); }
     c.globalAlpha = 1;
   }
   C2.tags(t, [["tg1", 0.4, 7.0], ["tg2", 7.5, 15.5]]);

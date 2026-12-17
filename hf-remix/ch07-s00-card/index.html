@@ -5,6 +5,7 @@
 <title>CH07 card - The cost</title>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/ch02lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
@@ -38,7 +39,8 @@ function renderAt(t) {
   const ta = out(lin(t, 0.25, 1.1)); $("ttl").style.opacity = ta; $("ttl").style.transform = `translateY(${(1 - ta) * 18}px)`;
   c.clearRect(0, 0, 1600, 460);
   const n = Math.floor(io(lin(t, 1.6, 3.6)) * 18);
-  for (let k = 1; k <= n; k++) { const side = k % 2 ? -1 : 1, d = Math.ceil(k / 2); wv(115 + side * d * 11, 0.12 + 0.25 / d, "#ece6da", 0.45); }
+  for (let k = 1; k <= n; k++) { const side = k % 2 ? -1 : 1, d = Math.ceil(k / 2); wv(115 + side * d * 11, 0.3 + 0.4 / d, M.PAL[k % 7], 0.45); }
+  c.save(); c.scale(S, S); M.floatNotes(c, t, 60, 10, 680, 210, 10, out(lin(t, 2.0, 3.0)), 21, 22); c.restore();
   wv(115, out(lin(t, 1.0, 1.6)) * (1 - 0.6 * io(lin(t, 2.6, 3.8))), "#ffd900", 1);
   C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });
 }

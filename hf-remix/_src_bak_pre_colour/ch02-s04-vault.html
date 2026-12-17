@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH02 S04 - Who owns what</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="21" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="21" data-track-index="1"><span><span class="dot">●</span>SESSION · THE REMAKE MACHINE</span><span>CH 02 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="21" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="21" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="21" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH02_S04; retime to the recording)
+   0.2 So why did this happen?  2.0 The answer isn't really about creativity.  4.4 It's about who owns what.
+   6.4 In India, the big music labels own huge libraries of old songs.  10.2 T-Series.  11.0 Saregama.
+   12.0 One person inside the industry put it like this:  14.4 even if these labels stopped making new music today,  17.8 they would still be the biggest music companies in the country.
+   World: TAPE. A vault of master-tape boxes on shelves; label names are plain brass plates (text only, no logos). */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, T, shadow, label } = C2;
+C1.shot = "ch02-s04-vault";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>THE VAULT</b> · MASTER TAPES</div>
+  <div class="c1tag" id="tg2" style="left:28px;top:26px"><b>WHO OWNS WHAT</b></div>` });
+const c = $("cv").getContext("2d");
+// one long wall of boxes, built once: rows x columns of tape boxes with a year on the spine
+const ROWS = 4, BW = 92, GAP = 8, ROWH = 150, NCOL = 70;
+const R = rng(5), boxes = [];
+const tones = [["#c9b48a", "#a8915f"], ["#d8c9a6", "#b4a274"], ["#bfa175", "#94784c"], ["#e1d5b8", "#bba985"], ["#a88f62", "#7c6640"]];
+for (let r = 0; r < ROWS; r++) for (let k = 0; k < NCOL; k++) {
+  const yr = 1955 + Math.floor(R() * 42), w = BW - R() * 22;
+  boxes.push({ r, k, w, h: 112 + R() * 18, yr, tone: tones[Math.floor(R() * tones.length)], tilt: R() < 0.06 ? (R() - 0.5) * 0.12 : 0, tape: R() < 0.5 });
+}
+// brass plates along the shelves (label names, text only)
+const PLATES = [{ x: 520, r: 1, txt: "T-SERIES", t: 10.2 }, { x: 1360, r: 2, txt: "SAREGAMA", t: 11.0 }, { x: 2350, r: 1, txt: "T-SERIES", t: 10.5 }, { x: 3100, r: 2, txt: "SAREGAMA", t: 11.3 }];
+function shelfWall(t, cam) {
+  c.fillStyle = "#0b0907"; c.fillRect(0, 0, PW, PH);
+  const top = 40;
+  for (let r = 0; r < ROWS; r++) {
+    const sy = top + r * (ROWH + 18) + ROWH;
+    // back of the shelf
+    c.fillStyle = "#14100c"; c.fillRect(0, sy - ROWH, PW, ROWH);
+    // boxes
+    let x = 30 - cam;
+    for (const b of boxes) {
+      if (b.r !== r) continue;
+      const bx = x; x += b.w + GAP; if (bx > PW + 20 || bx + b.w < -20) continue;
+      c.save(); c.translate(bx + b.w / 2, sy); c.rotate(b.tilt);
+      const g = c.createLinearGradient(-b.w / 2, 0, b.w / 2, 0); g.addColorStop(0, b.tone[1]); g.addColorStop(0.15, b.tone[0]); g.addColorStop(0.85, b.tone[0]); g.addColorStop(1, b.tone[1]);
+      c.fillStyle = g; c.fillRect(-b.w / 2, -b.h, b.w, b.h);
+      c.fillStyle = "rgba(255,255,255,0.65)"; c.fillRect(-b.w / 2 + 8, -b.h + 16, b.w - 16, 30); // spine label
+      c.fillStyle = "#2a1d0c"; c.font = "700 17px Poppins"; c.textAlign = "center"; c.fillText(String(b.yr), 0, -b.h + 37);
+      c.fillStyle = "rgba(42,29,12,0.35)"; c.fillRect(-b.w / 2 + 14, -b.h + 58, b.w - 28, 4); c.fillRect(-b.w / 2 + 14, -b.h + 68, (b.w - 28) * 0.7, 4);
+      if (b.tape) { c.fillStyle = "rgba(180,40,30,0.55)"; c.fillRect(-b.w / 2, -34, b.w, 9); }
+      c.restore();
+    }
+    // shelf edge (wood) with a soft light from above
+    c.fillStyle = T(c, "desk"); c.fillRect(0, sy, PW, 18); c.fillStyle = "rgba(255,200,140,0.10)"; c.fillRect(0, sy, PW, 3);
+    c.fillStyle = "rgba(0,0,0,0.5)"; c.fillRect(0, sy + 18, PW, 6);
+  }
+  c.textAlign = "left";
+  // plates
+  for (const p of PLATES) {
+    const a = out(lin(t, p.t, p.t + 0.5)), px = p.x - cam, sy = top + p.r * (ROWH + 18) + ROWH; if (a <= 0 || px < -200 || px > PW + 200) continue;
+    c.globalAlpha = a; rr(c, px - 110, sy - 2, 220, 26, 4); const g = c.createLinearGradient(0, sy, 0, sy + 24); g.addColorStop(0, "#e8c76a"); g.addColorStop(1, "#9a7a2a"); c.fillStyle = g; c.fill();
+    label(c, p.txt, px, sy + 17, 15, "#2a1d04", 5, 800); dot(c, "rgba(255,217,0,0.7)", px, sy + 10, 160, 0.25 * a); c.globalAlpha = 1;
+  }
+  // light pools from ceiling lamps moving across as the camera slides
+  c.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 6; i++) { const lx = ((i * 520 - cam * 0.9) % 3120 + 3120) % 3120 - 300; dot(c, "rgba(255,190,120,0.35)", lx, 260, 420, 0.35); }
+  c.globalCompositeOperation = "source-over";
+  const v = c.createLinearGradient(0, 0, 0, PH); v.addColorStop(0, "rgba(0,0,0,0.55)"); v.addColorStop(0.3, "rgba(0,0,0,0)"); v.addColorStop(0.8, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.6)"); c.fillStyle = v; c.fillRect(0, 0, PW, PH);
+}
+function creativity(t) { // 2.0 - 4.4: a small empty frame "IDEAS" fades; 4.4: an OWNED tag crosses the whole wall
+  const a = out(lin(t, 2.0, 2.5)) * (1 - lin(t, 4.0, 4.4)); if (a > 0) { c.globalAlpha = a; rr(c, PW / 2 - 170, 260, 340, 200, 14); c.fillStyle = "rgba(11,11,12,0.82)"; c.fill(); c.strokeStyle = "rgba(236,230,218,0.25)"; c.setLineDash([8, 8]); c.lineWidth = 2; c.stroke(); c.setLineDash([]); label(c, "CREATIVITY", PW / 2, 370, 22, "#8d8a83", 6, 700); c.globalAlpha = 1; }
+}
+function quote(t) {
+  const a = out(lin(t, 14.2, 14.8)); if (a <= 0) return;
+  c.globalAlpha = a * 0.78; c.fillStyle = "#050505"; c.fillRect(0, 0, PW, PH);
+  c.globalAlpha = a; const x = PW / 2 - 640, y = 170 + (1 - a) * 20, w = 1280, h = 380;
+  shadow(c, x, y, w, h, 26, 0.7); c.fillStyle = T(c, "paper"); c.fillRect(x, y, w, h);
+  c.fillStyle = "#2a2621"; c.textAlign = "center";
+  const l1 = out(lin(t, 14.4, 15.0)), l2 = out(lin(t, 17.8, 18.4));
+  c.font = "800 50px Poppins"; c.globalAlpha = a * l1; c.fillText("Even if they stopped making", PW / 2, y + 104); c.fillText("new music today,", PW / 2, y + 166);
+  c.globalAlpha = a * l2; c.fillStyle = "#7a5a00"; c.fillText("they would still be the biggest", PW / 2, y + 240); c.font = "600 30px Poppins"; c.fillText("music companies in the country.", PW / 2, y + 286);
+  c.globalAlpha = a; label(c, "— A PERSON INSIDE THE INDUSTRY", PW / 2, y + h - 34, 16, "#6a6862", 5, 600);
+  c.textAlign = "left"; c.globalAlpha = 1;
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const cam = mix(0, 1500, io(lin(t, 0, 16)));
+  shelfWall(t, cam);
+  creativity(t); quote(t);
+  // "who owns what": a line of yellow light runs along every shelf edge
+  const own = io(lin(t, 4.4, 6.0)) * (1 - lin(t, 13.8, 14.3));
+  if (own > 0) for (let r = 0; r < ROWS; r++) { const sy = 40 + r * (ROWH + 18) + ROWH; c.fillStyle = `rgba(255,217,0,${(0.75 * own).toFixed(3)})`; c.fillRect(0, sy, PW * own, 3); dot(c, "rgba(255,217,0,0.8)", PW * own, sy, 40, own < 1 ? 0.8 : 0); }
+  C2.tags(t, [["tg1", 0.6, 4.3], ["tg2", 4.6, 14.0]]);
+  C1.clock(t, { yr: mix(2018, 2019, io(lin(t, 6, 12))), phA: out(lin(t, 0.3, 0.8)), down: t > 12 ? [2019] : [2018], glow: 0.4, panel: out(lin(t, 0, 0.5)) });
+}
+boot(21, renderAt);
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH02 S03 - The numbers</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="16" data-track-index="1"><span><span class="dot">●</span>SESSION · THE REMAKE MACHINE</span><span>CH 02 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="16" data-track-index="2"></div>
+  <div id="vig" class="clip" data-start="0" data-duration="16" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="16" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* VO (script v5 CH02_S03; retime to the recording)
+   0.2 And the numbers were enormous.  2.2 Dilbar has been watched about two billion times.  5.0 There's even an Arabic version.
+   6.6 Aankh Marey crossed one billion.  8.6 [Beat]  9.6 Many of these were made by one composer, Tanishk Bagchi.  12.8 People started calling him Bollywood's remake king.
+   Numbers: most-viewed official upload of each song, read 2026-12-17 (01 Research/Data and Charts/CH02_view_counts_2026-12-17.md). Re-check before the final render.
+   Picture: mixer meters, ORIGINAL vs REMAKE per song, linear scale (the original's meter is almost empty). */
+const { lin, io, out, mix, $, grain, boot } = K;
+const { PW, PH, cl, rng, rr, dot } = C1;
+const { TAU, T, counter, label } = C2;
+C1.shot = "ch02-s03-counters";
+C1.setup({ inner: `
+  <div class="c1tag" id="tg1" style="left:28px;top:26px"><b>VIEWS</b> · MOST-VIEWED OFFICIAL UPLOAD</div>` });
+const c = $("cv").getContext("2d");
+const MAX = 1700000000;
+const SONGS = [
+  { name: "DILBAR", rem: 1626466506, orig: 465274305, ry: 2018, oy: 1999, t: 2.2 },
+  { name: "AANKH MAREY", rem: 1294911621, orig: 45141801, ry: 2018, oy: 1996, t: 6.6 },
+  { name: "THE HUMMA SONG", rem: 424892062, orig: 9990751, ry: 2017, oy: 1995, t: 8.0 },
+];
+const BASE = 556, TOP = 210, MH = BASE - TOP; // meter area inside the panel
+function meter(x, w, val, u, fresh, a) {
+  const segs = 40, segH = MH / segs, on = (val / MAX) * u * segs;
+  for (let k = 0; k < segs; k++) {
+    const y = BASE - (k + 1) * segH + 2, f = cl(on - k);
+    c.globalAlpha = a * 0.16; c.fillStyle = "#ece6da"; c.fillRect(x, y, w, segH - 4);
+    if (f > 0) { c.globalAlpha = a * f; c.fillStyle = fresh ? (k > 36 ? "#fff3a0" : "#ffd900") : "#cbbd9f"; c.fillRect(x, y, w, segH - 4); }
+  }
+  // a thin always-on floor so a tiny value is still visible
+  if (val > 0 && u > 0) { c.globalAlpha = a; c.fillStyle = fresh ? "#ffd900" : "#cbbd9f"; c.fillRect(x, BASE - 3, w, 3); }
+  c.globalAlpha = 1;
+  if (fresh && on > 2) dot(c, "rgba(255,217,0,0.6)", x + w / 2, BASE - on * segH, 90, a * 0.35);
+}
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const bg = c.createLinearGradient(0, 0, 0, PH); bg.addColorStop(0, "#0e0e10"); bg.addColorStop(1, "#070708"); c.fillStyle = bg; c.fillRect(0, 0, PW, PH);
+  // mixer strip backgrounds
+  const colW = 470, x0 = PW / 2 - colW * 1.5 - 30;
+  const tb = io(lin(t, 9.6, 10.6)); // composer link
+  SONGS.forEach((s, i) => {
+    const cx = x0 + i * (colW + 30) + colW / 2, a = out(lin(t, i === 0 ? 0.3 : s.t - 0.6, (i === 0 ? 0.3 : s.t - 0.6) + 0.6));
+    if (a <= 0) return;
+    c.globalAlpha = a; rr(c, cx - colW / 2, 122, colW, 584, 14); c.fillStyle = "#121214"; c.fill(); c.strokeStyle = "#1f1f22"; c.lineWidth = 1; c.stroke(); c.globalAlpha = 1;
+    const u = io(lin(t, s.t, s.t + 2.3));
+    const mw = 120, gx = 50;
+    meter(cx - gx - mw, mw, s.orig, u, false, a);
+    meter(cx + gx, mw, s.rem, u, true, a);
+    // numbers on top of each meter
+    c.globalAlpha = a; c.textAlign = "left";
+    counter(c, cx - gx - mw / 2, TOP - 36, s.orig * u, 26, "#cbbd9f");
+    counter(c, cx + gx + mw / 2, TOP - 36, s.rem * u, 26, "#ffd900");
+    label(c, "ORIGINAL · " + s.oy, cx - gx - mw / 2, BASE + 34, 14, "#8d8a83", 3, 600);
+    label(c, "REMAKE · " + s.ry, cx + gx + mw / 2, BASE + 34, 14, "#ffd900", 3, 700);
+    label(c, s.name, cx, BASE + 86, 30, "#ece6da", 4, 800);
+    // ratio chip once the count lands
+    const ra = out(lin(t, s.t + 2.3, s.t + 2.8));
+    if (ra > 0) { c.globalAlpha = a * ra; const q = s.rem / s.orig, r = (q < 10 ? q.toFixed(1) : Math.round(q)) + "×"; label(c, r, cx, BASE + 128, 22, "#ffd900", 3, 800); }
+    c.globalAlpha = 1;
+    // composer link: a line from each remake meter up to the name
+    if (tb > 0) { c.strokeStyle = `rgba(255,217,0,${(0.7 * tb).toFixed(3)})`; c.lineWidth = 2; c.setLineDash([6, 8]);
+      const mx = cx + gx + mw / 2, my = TOP - 66; c.beginPath(); c.moveTo(mx, my); c.lineTo(mix(mx, PW / 2 + (i - 1) * 150, tb), mix(my, 74, tb)); c.stroke(); c.setLineDash([]); }
+  });
+  // "+ ARABIC VERSION" next to Dilbar's remake
+  const ar = out(lin(t, 5.0, 5.5));
+  if (ar > 0) { const x = x0 + colW / 2 + 50 + 120 + 18; c.globalAlpha = ar; rr(c, x, 300, 150, 40, 20); c.fillStyle = "rgba(255,217,0,0.14)"; c.fill(); c.strokeStyle = "rgba(255,217,0,0.6)"; c.lineWidth = 1.5; c.stroke(); label(c, "+ ARABIC", x + 75, 326, 15, "#ffd900", 3, 700); c.globalAlpha = 1; }
+  // the composer's name on top
+  if (tb > 0) {
+    c.globalAlpha = tb; rr(c, PW / 2 - 230, 16, 460, 58, 29); c.fillStyle = "#1a1606"; c.fill(); c.strokeStyle = "#ffd900"; c.lineWidth = 2; c.stroke();
+    label(c, "TANISHK BAGCHI", PW / 2, 55, 26, "#ffd900", 6, 800);
+    const k = out(lin(t, 12.8, 13.4)); if (k > 0) { c.globalAlpha = k; rr(c, PW / 2 - 250, 82, 500, 34, 8); c.fillStyle = "#0e0e10"; c.fill(); label(c, "“BOLLYWOOD'S REMAKE KING”", PW / 2, 104, 18, "#ece6da", 5, 600); }
+    c.globalAlpha = 1;
+  }
+  $("tg1").style.opacity = out(lin(t, 0.6, 1.1)) * (1 - lin(t, 9.4, 9.8));
+  C1.clock(t, { yr: 2018, phA: out(lin(t, 0.3, 0.8)), down: [2017, 2018], glow: 0.45, panel: out(lin(t, 0, 0.5)) });
+}
+boot(16, renderAt);
+</script>
+</body>
+</html>

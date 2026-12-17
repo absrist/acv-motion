@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>CH06 card - One song, five languages</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/music.js"></script>
+<script src="assets/kit/data/ch01lib.js"></script>
+<script src="assets/kit/data/ch02lib.js"></script>
+<script src="assets/kit/data/keynotes.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+<style>
+  #ttl { position: absolute; left: 0; width: 1920px; top: 330px; text-align: center; font: 800 132px/1 "Poppins"; color: #ece6da; letter-spacing: -0.02em; opacity: 0; }
+  #ill { position: absolute; left: 560px; top: 500px; width: 800px; height: 230px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+  <div id="bar" class="clip" data-start="0" data-duration="6" data-track-index="1"><span><span class="dot">●</span>SESSION · ONE SONG, FIVE LANGUAGES</span><span>CH 06 / 08</span></div>
+  <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="2">
+    <div id="ttl">One song, five languages</div>
+    <canvas id="ill" width="1600" height="460"></canvas>
+  </div>
+  <div id="vig" class="clip" data-start="0" data-duration="6" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="6" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* Small moving picture: one dotted melody line comes in from the left and splits into five, each ending on a letter in its own script.
+   Scripts drawn with "Nirmala UI" (Windows); on the Mac use Noto Sans / Sangam fonts (fallbacks listed). */
+const { lin, io, out, mix, $, grain, boot } = K;
+C1.shot = "ch06-s00-card";
+C1.setup({ canvases: "" });
+const c = $("ill").getContext("2d"), S = 2;
+const IND = '"Nirmala UI", "Noto Sans Telugu", "Noto Sans Kannada", "Kannada Sangam MN", sans-serif';
+const GLY = ["తె", "हि", "த", "മ", "ಕ"];
+function renderAt(t) {
+  grain(Math.round(t * 24));
+  $("bar").style.opacity = lin(t, 0, 0.6);
+  const ta = out(lin(t, 0.25, 1.1)); $("ttl").style.opacity = ta; $("ttl").style.transform = `translateY(${(1 - ta) * 18}px)`;
+  c.clearRect(0, 0, 1600, 460);
+  const u = io(lin(t, 1.0, 3.2)), sx = 40, mx = 300, ex = 700, cy = 110;
+  for (let k = 0; k < 5; k++) {
+    const ty = 20 + k * 45, lit = k === 4; // Kannada lights up last
+    c.fillStyle = lit ? "rgba(255,217,0,0.9)" : "rgba(236,230,218,0.55)";
+    for (let i = 0; i <= 80; i++) {
+      const v = i / 80; if (v > u) break;
+      const x = mix(sx, ex, v), w = Math.sin(v * 22 + k * 0.3) * 6, y = v < 0.37 ? cy + w : mix(cy, ty, io(Math.min(1, (v - 0.37) / 0.4))) + w;
+      if (v < 0.37 && k > 0) continue;
+      c.beginPath(); c.arc(x * S, y * S, 1.8 * S, 0, Math.PI * 2); c.fill();
+    }
+    const ga = out(lin(t, 2.8 + k * 0.12, 3.3 + k * 0.12));
+    if (ga > 0) { c.globalAlpha = ga; c.font = `700 ${30 * S}px ${IND}`; c.fillStyle = lit ? "#ffd900" : "#ece6da"; c.fillText(GLY[k], (ex + 22) * S, (ty + 10) * S); c.globalAlpha = 1;
+      if (lit) C1.dot(c, "rgba(255,217,0,0.6)", (ex + 40) * S, ty * S, 40 * S, ga * 0.6); }
+  }
+  C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });
+}
+boot(6, renderAt);
+</script>
+</body>
+</html>
