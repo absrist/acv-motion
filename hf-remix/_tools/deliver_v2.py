@@ -32,7 +32,6 @@ SHOTS = [
  ("ch03-s02-nostalgia", "CH03", "CH03_S02_nostalgia"), ("ch03-s03-reels", "CH03", "CH03_S03_reels"),
  ("ch03-s04-young", "CH03", "CH03_S04_young"),
  ("ch05-s06b-names", "CH05", "CH05_S06B_the_names"), ("ch05-s08-places", "CH05", "CH05_S08_A_where_remixes_live_graphics"),
- ("ch05-s08-places-real", "CH05", "CH05_S08_B_where_remixes_live_real_clips"),
  ("ch06-s00-card", "CH06", "CH06_S00_card_one_song_five_languages"), ("ch06-s01-five", "CH06", "CH06_S01_srivalli_five_languages"),
  ("ch06-s02-bengaluru", "CH06", "CH06_S02_A_bengaluru_codemade"), ("ch06-s02-bengaluru-real", "CH06", "CH06_S02_B_bengaluru_real_clip"),
  ("ch06-s03-who-owns", "CH06", "CH06_S03_who_owns_it"), ("ch06-s04-claim", "CH06", "CH06_S04_the_claim"),
