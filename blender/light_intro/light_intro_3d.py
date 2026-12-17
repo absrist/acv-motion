@@ -32,7 +32,7 @@ TRIS_PX = [[(690, 331), (572, 518), (805, 518)],
            [(794, 428), (972, 331), (972, 525)],
            [(995, 334), (1226, 334), (1111, 518)]]
 NEON = [(0.62, 0.80, 1.00), (1.00, 0.62, 0.10), (1.00, 0.82, 0.58)]     # ice white, gold, warm white
-GLASS_TINT = [(0.96, 0.98, 1.0), (1.0, 0.78, 0.38), (1.0, 0.97, 0.92)]
+GLASS_TINT = [(0.96, 0.98, 1.0), (1.0, 0.88, 0.62), (1.0, 0.97, 0.92)]
 RAY = (1.0, 0.92, 0.80)
 HIT = [P(628, 429), P(794, 428), P(1054, 428)]
 EXIT = P(1167, 425)
@@ -40,7 +40,7 @@ BEAM0 = P(150, 512)
 d_in = (HIT[0] - BEAM0) / np.linalg.norm(HIT[0] - BEAM0)
 J = BEAM0 + d_in * 0.95
 TRI_T = [(3.65, 4.65), (4.8, 5.8), (5.95, 6.95)]
-FAN_T0, FAN_SPEED, FAN_LEN = 6.95, 3.6, 5.2
+FAN_T0, FAN_SPEED, FAN_LEN = 6.95, 3.6, 6.4
 FAN_DIR = math.atan2(-(326 - 425), 1550 - 1167)          # up-right, as in the logo picture
 FAN_HALF = math.radians(11.5)                            # wide rainbow (user: wider)
 SETTLE = (8.4, 9.0)
@@ -227,7 +227,7 @@ for i, tp in enumerate(TRIS_PX):
     rad = value(nt, 0.0); fillk = value(nt, 0.0)
     lo = math_(nt, "SUBTRACT", rad.outputs[0], 0.6)
     mask = smooth_mask(nt, dist.outputs["Value"], lo, rad.outputs[0], invert=True)
-    near = smooth_mask(nt, dist.outputs["Value"], 0.0, 2.2, invert=True)         # brighter near the entry point
+    near = smooth_mask(nt, dist.outputs["Value"], 0.0, 1.6, invert=True)         # brighter near the entry point
     s = math_(nt, "MULTIPLY", math_(nt, "MULTIPLY", mask, math_(nt, "ADD", math_(nt, "MULTIPLY", near, 1.4), 0.35)), fillk.outputs[0])
     ve = node(nt, "ShaderNodeEmission"); ve.inputs["Color"].default_value = (*NEON[i], 1)
     link(nt, s, ve.inputs["Strength"]); link(nt, ve.outputs[0], out.inputs["Volume"])
@@ -242,7 +242,7 @@ for i, tp in enumerate(TRIS_PX):
     link(nt2, geo2.outputs["Position"], dist2.inputs[0]); dist2.inputs[1].default_value = tuple(HIT[i])
     rad2 = value(nt2, 0.0); k2 = value(nt2, 0.0)
     mask2 = smooth_mask(nt2, dist2.outputs["Value"], math_(nt2, "SUBTRACT", rad2.outputs[0], 0.35), rad2.outputs[0], invert=True)
-    emission_out(nt2, out2, NEON[i], math_(nt2, "MULTIPLY", mask2, k2.outputs[0]))
+    emission_out(nt2, out2, NEON[i], math_(nt2, "MULTIPLY", mask2, k2.outputs[0]), transparent=True)
     tube(f"neon_{i}", pts, 0.011, closed=True, sides=8, arc_attr=False, mat=m2)
     CTRL[f"neon_rad_{i}"] = rad2.outputs[0]; CTRL[f"neon_k_{i}"] = k2.outputs[0]
 
@@ -255,9 +255,9 @@ def softbox(name, loc, aim, size, energy, color=(1, 1, 1)):
     lo.rotation_euler = (Vector(aim) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
     lo.visible_camera = False; lo.visible_glossy = True
     return ld
-SOFT = [softbox("top", (0.5, -2.0, 7.0), (0.5, 0.2, 0.0), (14, 3), 900, (1.0, 0.97, 0.93)),
-        softbox("rim_left", (-11.0, 5.0, 1.0), (-2.0, 0.2, 0.0), (3, 8), 700, (0.85, 0.92, 1.0)),
-        softbox("rim_right", (12.0, 5.5, 2.0), (2.0, 0.2, 0.0), (3, 8), 500, (1.0, 0.9, 0.78)),
+SOFT = [softbox("top", (0.5, -2.0, 7.0), (0.5, 0.2, 0.0), (14, 0.7), 380, (1.0, 0.97, 0.93)),
+        softbox("rim_left", (-11.0, -1.0, 1.0), (-2.0, 0.2, 0.0), (0.5, 8), 260, (0.85, 0.92, 1.0)),
+        softbox("rim_right", (12.0, -1.5, 2.0), (2.0, 0.2, 0.0), (0.5, 8), 200, (1.0, 0.9, 0.78)),
         softbox("under", (0.0, -4.0, -6.5), (0.0, 0.2, 0.0), (14, 2), 220, (1.0, 0.95, 0.9))]
 
 # ---------------------------------------------------------------- the light
@@ -280,14 +280,14 @@ def beam_mat(name, color, kind):
             ramp = math_(nt, "POWER", smooth_mask(nt, a, 0.0, 0.75 * B_ARC_K[1]), 1.3)
             ease = math_(nt, "SUBTRACT", 1.0, math_(nt, "MULTIPLY", smooth_mask(nt, a, 0.93 * B_ARC_K[1], B_ARC_K[1]), 0.45))
             s = math_(nt, "MULTIPLY", math_(nt, "MULTIPLY", s, ramp), ease)
-    emission_out(nt, out, color, s)
+    emission_out(nt, out, color, s, transparent=True)
     CTRL[name + "_head"] = head.outputs[0]; CTRL[name + "_k"] = k.outputs[0]
     return m
 
 tube("comet", PATH_A, 0.02, mat=beam_mat("comet", RAY, "comet"), sides=10)
-SEG = [("b_in", 0, 1, RAY, "incoming", 0.016), ("b_t1", 1, 2, (0.95, 0.97, 1.0), "inside", 0.012),
-       ("b_g1", 2, 3, (1.0, 0.85, 0.55), "inside", 0.010), ("b_t2", 3, 4, (1.0, 0.68, 0.18), "inside", 0.012),
-       ("b_g2", 4, 5, (1.0, 0.80, 0.45), "inside", 0.010), ("b_t3", 5, 6, (1.0, 0.93, 0.82), "inside", 0.012)]
+SEG = [("b_in", 0, 1, RAY, "incoming", 0.016), ("b_t1", 1, 2, (0.95, 0.97, 1.0), "inside", 0.022),
+       ("b_g1", 2, 3, (1.0, 0.85, 0.55), "inside", 0.012), ("b_t2", 3, 4, (1.0, 0.68, 0.18), "inside", 0.022),
+       ("b_g2", 4, 5, (1.0, 0.80, 0.45), "inside", 0.012), ("b_t3", 5, 6, (1.0, 0.93, 0.82), "inside", 0.022)]
 for name, i0, i1, col, kind, r in SEG:
     seg = np.linspace(B_KNOTS[i0], B_KNOTS[i1], 40)
     ob = tube(name, seg, r, mat=beam_mat(name, col, kind), arc_attr=False)
@@ -299,7 +299,7 @@ for name, i0, i1, col, kind, r in SEG:
 bpy.ops.mesh.primitive_uv_sphere_add(radius=0.02, segments=24, ring_count=12)
 headball = bpy.context.active_object; headball.name = "head"
 mh, nth, outh = new_mat("head"); kh = value(nth, 0.0)
-emission_out(nth, outh, RAY, kh.outputs[0]); headball.data.materials.append(mh)
+emission_out(nth, outh, RAY, kh.outputs[0], transparent=True); headball.data.materials.append(mh)
 for f in headball.data.polygons: f.use_smooth = True
 CTRL["head_k"] = kh.outputs[0]
 hl = bpy.data.lights.new("head_light", "POINT"); hl.shadow_soft_size = 0.12; hl.color = RAY
@@ -343,8 +343,8 @@ for pos, c in SPEC[1:-1]:
     e = cr.elements.new(pos); e.color = (*c, 1)
 link(ntf, fac(ah), ramp.inputs["Fac"])
 reveal = value(ntf, 0.0); kf = value(ntf, 0.0)
-fall = math_(ntf, "POWER", math_(ntf, "SUBTRACT", 1.0, math_(ntf, "DIVIDE", fac(ar), FAN_LEN), clamp=True), 1.6)
-side = math_(ntf, "POWER", math_(ntf, "SINE", math_(ntf, "MULTIPLY", fac(ah), math.pi)), 0.7)
+fall = math_(ntf, "POWER", math_(ntf, "SUBTRACT", 1.0, math_(ntf, "DIVIDE", fac(ar), FAN_LEN), clamp=True), 2.6)
+side = math_(ntf, "POWER", math_(ntf, "SINE", math_(ntf, "MULTIPLY", fac(ah), math.pi)), 1.1)
 rev = smooth_mask(ntf, fac(ar), math_(ntf, "SUBTRACT", reveal.outputs[0], 0.8), reveal.outputs[0], invert=True)
 strength = math_(ntf, "MULTIPLY", math_(ntf, "MULTIPLY", math_(ntf, "MULTIPLY", fall, side), rev), kf.outputs[0])
 e = ntf.nodes.new("ShaderNodeEmission"); link(ntf, ramp.outputs["Color"], e.inputs["Color"]); link(ntf, strength, e.inputs["Strength"])
@@ -365,8 +365,8 @@ MOVE_END = 4.4
 def sph(v):
     d = np.linalg.norm(v); return math.atan2(v[0], -v[1]), math.asin(v[2] / d), d
 Y0, PI0, D0 = sph(CAM_START - AIM_START)
-Y1, PI1, D1 = math.radians(-9.0), math.radians(-4.5), END_DIST * 1.0     # end: from a little left and below
-Y2, PI2, D2 = math.radians(-6.5), math.radians(-3.5), END_DIST * 0.975   # slow drift to the last frame
+Y1, PI1, D1 = math.radians(-12.0), math.radians(-6.0), END_DIST * 1.0     # end: from a little left and below
+Y2, PI2, D2 = math.radians(-9.5), math.radians(-5.0), END_DIST * 0.975   # slow drift to the last frame
 def cam_state(t):
     k = smoother(t / MOVE_END); k = 1 - (1 - k) ** 1.25
     q = sm(MOVE_END - 0.6, 11.0, t)                                         # the drift overlaps the landing
@@ -395,7 +395,7 @@ def set_time(t):
     hB = head_B(t)
     for name, *_ in SEG:
         CTRL[name + "_head"].default_value = hB
-        CTRL[name + "_k"].default_value = (30.0 if name == "b_in" else 6.0) if hB > 0 else 0.0
+        CTRL[name + "_k"].default_value = (30.0 if name == "b_in" else 3.2) if hB > 0 else 0.0
     # head ball + its light
     hp, kk = None, 0.0
     if hA is not None and t <= 3.65:
@@ -407,8 +407,8 @@ def set_time(t):
         hp = EXIT; kk = 0.18 * (1 - sm(6.95, 7.4, t))
     if hp is not None:
         headball.location = Vector(hp); hlo.location = Vector(hp)
-    headball.hide_render = hp is None
-    CTRL["head_k"].default_value = 25.0 * kk
+    headball.hide_render = True          # the tip of the beam is the glow; a ball read as a hard disc
+    CTRL["head_k"].default_value = 12.0 * kk
     hl.energy = 900.0 * kk
     # each prism: fills from the entry point, edges glow up, peak just before the light moves on
     for i, (t0, t1) in enumerate(TRI_T):
@@ -422,13 +422,13 @@ def set_time(t):
         CTRL[f"fill_rad_{i}"].default_value = r + (0.6 if u > 0 else 0.0)
         CTRL[f"neon_rad_{i}"].default_value = r + (0.35 if u > 0 else 0.0)
         on = 1.0 if (t >= t0 or settle > 0) else 0.0
-        CTRL[f"fill_k_{i}"].default_value = on * (0.12 + 0.45 * pulse)
+        CTRL[f"fill_k_{i}"].default_value = on * (0.07 + 0.4 * pulse)
         CTRL[f"neon_k_{i}"].default_value = on * (12.0 + 18.0 * pulse)
         fk = math.exp(-((t - t0) / (0.05 if t < t0 else 0.18)) ** 2)
         FLASH[i].energy = 90.0 * fk
     # the rainbow opens from the exit point
     CTRL["fan_reveal"].default_value = max(0.0, (t - FAN_T0) * FAN_SPEED) if t >= FAN_T0 else -1.0
-    CTRL["fan_k"].default_value = 4.5 if t >= FAN_T0 else 0.0
+    CTRL["fan_k"].default_value = 6.5 if t >= FAN_T0 else 0.0
 
 if args.save: bpy.ops.wm.save_as_mainfile(filepath=args.save)
 def render(t, name):
