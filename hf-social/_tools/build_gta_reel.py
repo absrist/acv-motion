@@ -184,7 +184,7 @@ def build(cta=None):
     music = MUSIC if MUSIC.exists() else MUSIC_TMP
     nk.CFG.update(vo="GTA_VO_user_v1", dur=DUR, vo_path=str(REEL / "VO" / "GTA_VO_user_v1.wav"),
                   words_json=str(REEL / "VO" / "GTA_VO_user_v1_words.json"),
-                  music_path=str(music), music_fade=2.0, fixes=FIXES, groups=GROUPS)
+                  music_path=str(music), music_fade=2.0, steady_music_db=-12, fixes=FIXES, groups=GROUPS)   # no ducking (user, 2026-12-18)
     nk.KINDS.update(hero=hero, band=band, lockup=lockup, dates=dates, endcard=endcard)
     nk.EXTRA_ASSETS.clear()
     nk.EXTRA_ASSETS += [(inf.POP / "Poppins-Bold.ttf", "assets/fonts/Poppins-Bold.ttf"), (inf.POP / "Poppins-SemiBold.ttf", "assets/fonts/Poppins-SemiBold.ttf")]
