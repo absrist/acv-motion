@@ -276,7 +276,9 @@ else:
 wl.new(sky.outputs[0], outw.inputs["Surface"])
 
 # =============== grade in the view transform: teal-green darks, warm highlights ===============
-vs_ = scn.view_settings; vs_.view_transform = "AgX"; vs_.look = "AgX - Medium High Contrast"; vs_.exposure = 0.45
+vs_ = scn.view_settings; vs_.view_transform = "AgX"; vs_.look = "AgX - Medium High Contrast"; vs_.exposure = 1.3
+# exposure 0.45 -> 1.3 (2026-12-19 03:10, PC; user: "A little brighter please... use 'ours now' brightness level to the new
+# rich day scene"): S04 f200 mean brightness 0.31 like the clay model (0.30); measured 0.45/0.9/1.25/1.6/2.0 on one render
 vs_.use_curve_mapping = True; cm = vs_.curve_mapping
 def curve(c, pts):
     while len(c.points) > 2: c.points.remove(c.points[1])
