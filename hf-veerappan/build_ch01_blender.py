@@ -14,7 +14,8 @@ sys.path.insert(0, os.path.join(MOTION, "_kit"))
 import acv_cards  # noqa: E402
 
 CARDS = "--cards" in sys.argv
-PROJ = os.path.join(HERE, "ch01-blender-cards" if CARDS else "ch01-blender")
+GPT = "--gpt" in sys.argv          # 2026-12-19: ChatGPT's look (colour pass, white-hot pins, boxed date, day clouds)
+PROJ = os.path.join(HERE, ("ch01-blender-gpt-cards" if CARDS else "ch01-blender-gpt") if GPT else ("ch01-blender-cards" if CARDS else "ch01-blender"))
 TRK = os.path.join(MOTION, "blender", "veerappan", "tracks")
 
 # pin kinds: "mk" = red neon marker + lead down to a tag; "state" = tag centred on the point;
@@ -44,6 +45,47 @@ SCENES = [
 
 TITLE = ("Veerappan film, CH01 Blender shots with the Look V1 kit (built by build_ch01_blender.py, 2026-12-18).\n"
          "     Labels follow the 3D points tracked in Blender (tracks/*_track.json).")
-path, total = acv_cards.build(SCENES, TRK, PROJ, cards_only=CARDS, title=TITLE,
-                              date=("18 January 1952", "19,267 days left"))
-print("wrote", path, "duration", round(total, 2), "s")
+def main():
+    global TITLE
+    extra = ""
+    if GPT:
+        import json
+        import acv_routes as R, acv_grade as G, acv_clouds as C
+        SRC = r"S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender"
+        LOOK = {"CH01_S05_gopinatham_night": "gpt_night"}           # the rest: gpt_day (ChatGPT's "brigand's rise")
+        # small clouds on the day shots, placed on frame 1 (no, x, y, width, opacity); they ride on the ground
+        CLOUDS = {"CH01_S02_forest_push": [(1, 240, 300, 300, 0.5), (5, 760, 120, 260, 0.45), (9, 1380, 760, 320, 0.45),
+                                           (14, 1660, 230, 280, 0.45)],
+                  "CH01_S04_gorge_golden": [(1, 330, 250, 320, 0.5), (5, 1500, 170, 290, 0.45), (9, 1640, 720, 340, 0.45),
+                                            (14, 260, 860, 300, 0.42)]}
+        media = os.path.join(PROJ, "assets", "media"); os.makedirs(media, exist_ok=True)
+        for sc in SCENES:
+            ver = sc.get("ver", "v1"); name = f"{sc['shot']}_{ver}"
+            out = os.path.join(media, name + ".mp4")
+            if not CARDS and not os.path.exists(out):
+                fr = os.path.join(SRC, name, "frames")
+                src = fr if os.path.isdir(fr) and os.listdir(fr) else os.path.join(SRC, name, name + ".mp4")
+                G.encode(src, out, LOOK.get(sc["shot"], "gpt_day"))
+                print("graded", name)
+            if sc["shot"] in CLOUDS and not CARDS:
+                tr = json.load(open(os.path.join(TRK, sc["shot"] + "_track.json")))
+                keys = list(tr["pos"]["1"])
+                gp = [[tr["pos"][str(f)][k] for k in keys] for f in range(1, tr["frames"] + 1)]
+                lays = []
+                for i, (no, x, y, w, op) in enumerate(CLOUDS[sc["shot"]]):
+                    cl = C.cloud_rgba(no, w, op); sh, pad = C.shadow_of(cl)
+                    cf = f"cloud_{sc['shot'][5:8]}_{i}.png"; sf = cf.replace(".png", "_shadow.png")
+                    cl.save(os.path.join(media, cf)); sh.save(os.path.join(media, sf))
+                    lays.append(R.tcloud(f"cl{i}", R.ground_motion(gp, x, y), f"assets/media/{cf}", f"assets/media/{sf}",
+                                         cl.width, cl.height, sh.width, sh.height, drift=(2.6, -0.5), fade=1.4))
+                sc["under"] = [R.track_runtime()] + lays
+                sc["top"] = [R.track_kick()]
+        extra = R.CSS + R.theme_css("gpt")
+        TITLE = TITLE.replace("Look V1 kit", "Look V1 kit in ChatGPT's look (--gpt, 2026-12-19)")
+    path, total = acv_cards.build(SCENES, TRK, PROJ, cards_only=CARDS, title=TITLE,
+                                  date=("18 January 1952", "19,267 days left"), extra_css=extra)
+    print("wrote", path, "duration", round(total, 2), "s")
+
+
+if __name__ == "__main__":   # the grading workers import this file again
+    main()

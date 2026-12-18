@@ -1,0 +1,15 @@
+
+◆  Rendering S07 → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\ch10-gpt\S07\renders\CH10_S07_gpt_v1.mp4
+   24fps · looks (CRF 16) · 2 workers
+   GPU: browser GPU (auto-detect)
+
+
+  Lint: 0 error(s), 27 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  Waiting for another render to finish (pid 31796, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\ch10-gpt\S01, running 1s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 34756, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\ch10-gpt\S06, running 33s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock

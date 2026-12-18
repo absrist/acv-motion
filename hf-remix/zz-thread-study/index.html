@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>Thread study - the gold waveform through the chapters</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/kit/kit.js"></script>
+<script src="assets/kit/data/thread.js"></script>
+<link rel="stylesheet" href="assets/kit/kit.css" />
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="9" data-width="1920" data-height="1080">
+  <canvas id="cv" class="clip" width="1920" height="1080" data-start="0" data-duration="9" data-track-index="2" style="position:absolute;left:0;top:0"></canvas>
+  <div id="vig" class="clip" data-start="0" data-duration="9" data-track-index="3" data-layout-ignore></div>
+  <div id="grain" class="clip" data-start="0" data-duration="9" data-track-index="4" data-layout-ignore><div id="grain-tex"></div></div>
+</div>
+<script>
+/* STUDY ONLY (2026-12-19): one second per chapter, the same song strip in each chapter's form and light.
+   The small chapter line at the bottom left is for this study sheet, not for the film. */
+const { $ } = K;
+const { P, hexA, light, strip, ring, label, song, SONG, rng } = TH;
+const W = 1920, H = 1080, c = $("cv").getContext("2d");
+const NAMES = ["COLD OPEN", "CH01 · WHERE IT BEGAN", "CH02 · THE REMAKE MACHINE", "CH03 · WHY WE PRESS REPEAT", "CH04 · THE BACKLASH",
+  "CH05 · THE INTERNET REMIXED IT BACK", "CH06 · ONE SONG, FIVE LANGUAGES", "CH07 · THE COST", "ENDING"];
+const KEYS = ["open", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "end"];
+function study(i) { label(c, NAMES[i], 96, 1010, 15, hexA(P.ash, 0.7), 4, 600, "left"); }
+
+const S = [
+  // 0 cold open: the real counter, the song under it, a blue copy slipping out of step behind it
+  () => {
+    c.font = "800 150px Poppins"; c.fillStyle = P.cream; c.textAlign = "center"; c.fillText("27,410,597", W / 2, 470); c.textAlign = "left";
+    label(c, "VIEWS", W / 2, 530, 18, P.ash, 8);
+    strip(c, 360, 660, 1200, 60, { glow: 14 });
+    // the copy: same song, a little late, in steel blue
+    strip(c, 360 + 38, 800, 1200, 44, { col: hexA(P.blue2, 0.75) });
+  },
+  // 1 where it began: the song is the magnetic tape running between two reels
+  () => {
+    const ry = 430, rr = 130, xs = [620, 1300];
+    xs.forEach((x) => {
+      c.strokeStyle = hexA(P.cream, 0.55); c.lineWidth = 3; c.beginPath(); c.arc(x, ry, rr, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = hexA(P.gold, 0.1); c.beginPath(); c.arc(x, ry, rr * 0.82, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = hexA(P.cream, 0.4); c.lineWidth = 2; c.beginPath(); c.arc(x, ry, 34, 0, Math.PI * 2); c.stroke();
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.2; c.beginPath(); c.moveTo(x + Math.cos(a) * 34, ry + Math.sin(a) * 34); c.lineTo(x + Math.cos(a) * 52, ry + Math.sin(a) * 52); c.stroke(); }
+    });
+    // tape path: down from each reel to the guide posts, then along the bottom
+    const ty = 700, x0 = 380, x1 = 1540;
+    c.strokeStyle = hexA(P.gold, 0.35); c.lineWidth = 2;
+    c.beginPath(); c.moveTo(xs[0] - rr, ry); c.lineTo(x0, ty - 40); c.moveTo(xs[1] + rr, ry); c.lineTo(x1, ty - 40); c.stroke();
+    [x0, x1].forEach((x) => { c.fillStyle = P.cream; c.beginPath(); c.arc(x, ty - 40, 9, 0, Math.PI * 2); c.fill(); });
+    c.fillStyle = "#1a1408"; c.beginPath(); c.roundRect(x0, ty - 46, x1 - x0, 92, 8); c.fill();
+    c.strokeStyle = hexA(P.gold, 0.4); c.lineWidth = 1.5; c.stroke();
+    strip(c, x0 + 20, ty, x1 - x0 - 40, 36, { glow: 10 });
+  },
+  // 2 the remake machine: the gold original, stamped into identical blue copies
+  () => {
+    label(c, "THE ORIGINAL", 360, 300, 17, P.gold, 6, 700, "left");
+    strip(c, 360, 380, 1200, 56, { glow: 12 });
+    [560, 690, 820].forEach((y, k) => {
+      strip(c, 360, y, 1200, 46, { col: hexA(P.blue2, 0.85 - k * 0.15) });
+      c.fillStyle = hexA(P.blue, 0.9); c.beginPath(); c.roundRect(1600, y - 17, 130, 34, 17); c.fill();
+      label(c, "REMAKE", 1665, y + 6, 13, P.cream, 4, 700);
+    });
+  },
+  // 3 why we press repeat: the song wrapped into a groove, going round and round
+  () => {
+    c.fillStyle = hexA(P.gold, 0.06); c.beginPath(); c.arc(W / 2, 500, 330, 0, Math.PI * 2); c.fill();
+    ring(c, W / 2, 500, 300, 0, { col: hexA(P.gold, 0.12), lw: 2 });
+    ring(c, W / 2, 500, 250, 58, { glow: 12, lw: 4.5, rot: 0.4 });
+    ring(c, W / 2, 500, 150, 26, { col: hexA(P.gold, 0.35), lw: 3, rot: 1.9 });
+    c.fillStyle = P.gold; c.beginPath(); c.arc(W / 2, 500, 10, 0, Math.PI * 2); c.fill();
+    label(c, "ON REPEAT", W / 2, 900, 17, P.ash, 8);
+  },
+  // 4 the backlash: the song cut through; the cut line is the only rust in the film
+  () => {
+    const cx = 1080;
+    strip(c, 360, 540, 1200, 72, { col: (i, n) => (360 + (i + 0.5) * 1200 / n < cx ? P.gold : hexA(P.ash, 0.28)), amp: (i, n) => (360 + (i + 0.5) * 1200 / n < cx ? 1 : 0.6) });
+    c.strokeStyle = P.rust; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(cx + 46, 400); c.lineTo(cx - 46, 680); c.stroke();
+  },
+  // 5 the internet remixed it back: one song, five treatments
+  () => {
+    const x = 520, w = 1100, ys = [300, 430, 560, 690, 820];
+    const slowed = Array.from({ length: 120 }, (_, i) => SONG[Math.floor(i * 0.6)] * 0.85);
+    const club = SONG.map((v, i) => (i % 4 === 0 ? Math.max(v, 0.75) : v * 0.35));
+    label(c, "ORIGINAL", x - 40, ys[0] + 6, 15, P.ash, 4, 600, "right"); strip(c, x, ys[0], w, 40, { glow: 10 });
+    label(c, "SLOWED", x - 40, ys[1] + 6, 15, P.ash, 4, 600, "right"); strip(c, x, ys[1], w, 40, { vals: slowed, col: hexA(P.gold, 0.8), fill: 0.85 });
+    label(c, "REVERB", x - 40, ys[2] + 6, 15, P.ash, 4, 600, "right");
+    [3, 2, 1].forEach((k) => strip(c, x + k * 9, ys[2], w, 40, { col: hexA(P.gold, 0.1 * (4 - k)) })); strip(c, x, ys[2], w, 40, { col: hexA(P.gold, 0.9) });
+    label(c, "MASHUP", x - 40, ys[3] + 6, 15, P.ash, 4, 600, "right"); strip(c, x, ys[3], w, 40, { col: (i) => (Math.floor(i / 8) % 2 ? P.blue2 : P.gold) });
+    label(c, "CLUB EDIT", x - 40, ys[4] + 6, 15, P.ash, 4, 600, "right"); strip(c, x, ys[4], w, 40, { vals: club, col: P.blue2 });
+  },
+  // 6 one song, five languages: the same strip in every lane, one playhead through all five
+  () => {
+    const x = 560, w = 1080, ys = [300, 420, 540, 660, 780], L = ["TELUGU", "HINDI", "TAMIL", "MALAYALAM", "KANNADA"];
+    ys.forEach((y, k) => {
+      c.fillStyle = hexA(P.cream, 0.03); c.beginPath(); c.roundRect(x - 20, y - 46, w + 40, 92, 10); c.fill();
+      label(c, L[k], x - 50, y + 6, 15, k === 1 ? P.gold : P.ash, 4, 600, "right");
+      strip(c, x, y, w, 32, { col: k === 1 ? P.gold : hexA(P.blue2, 0.8) });
+    });
+    c.fillStyle = P.cream; c.fillRect(x + w * 0.58, 246, 3, 588);
+  },
+  // 7 the cost: one gold song lost among copies that look almost the same
+  () => {
+    const cols = 8, rows = 9, cw = 190, ch = 84, x0 = (W - cols * cw) / 2 + 10, y0 = 150;
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+      const me = r === 5 && q === 3, vals = me ? SONG : song(40, 100 + r * 13 + q);
+      strip(c, x0 + q * cw, y0 + r * ch, cw - 40, 18, me ? { vals: song(40, 7), glow: 10 } : { vals, col: hexA((r + q) % 3 ? P.ash : P.blue2, 0.22) });
+    }
+  },
+  // 8 ending: the song almost gone, a thin gold line
+  () => { strip(c, 360, 540, 1200, 70, { amp: () => 0.04, col: hexA(P.gold, 0.7), glow: 8 }); },
+];
+
+function renderAt(t) {
+  const i = Math.min(8, Math.floor(t));
+  light(c, W, H, KEYS[i]);
+  S[i](); study(i);
+  K.grain && K.grain(t);
+}
+K.boot(9, renderAt);
+</script>
+</body>
+</html>

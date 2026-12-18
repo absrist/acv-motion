@@ -151,7 +151,7 @@ def encode(src, out_mp4, look, first=1, last=None, hold=0, fps=24, crf=12, worke
             it = pool.imap(_grade_file, [(f, look) for f in files], chunksize=2)
         else:
             dec = subprocess.Popen([_ffmpeg(), "-v", "error", "-i", src, "-vf", f"select=between(n\\,{first - 1}\\,{(last or 10 ** 6) - 1}),scale=1920:1080",
-                                    "-vsync", "0", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+                                    "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
 
             def frames():
                 while True:
