@@ -5,6 +5,8 @@ the heartbeat is fresh). Ends when the Mac lane is done and everything is pushed
 import os, subprocess, time, base64
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLATES = {"K01_descent_night": 480, "K02_walk_night": 840, "K03_drift_day": 840}
+if os.environ.get("KIDNAP_PLATES"):   # e.g. "K06_erode_dusk:480 K07_release_night:720" (same variable as render_mac_kidnap.sh)
+    PLATES = {a.split(":")[0]: int(a.split(":")[1]) for a in os.environ["KIDNAP_PLATES"].split()}
 MAC = os.path.expanduser("~/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates")
 PC = "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates"
 os.makedirs(os.path.join(HERE, "renders", "logs"), exist_ok=True)   # renders/ is not synced: a log in the synced folder blocked the motion sync (2026-12-19)

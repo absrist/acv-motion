@@ -25,8 +25,14 @@ fetch() {
   fi
   [ "$want" = "$have" ]
 }
-for p in K03_drift_day K01_descent_night K02_walk_night; do
-  until fetch "$p"; do echo "$(date '+%d %b %H:%M:%S') waiting for $p (the PC is rebuilding it)" >> "$LOG"; sleep 120; done
+# KIDNAP_PLATES="K06_erode_dusk:480 K07_release_night:720 ..." picks other plates (2026-12-19 east plates); KIDNAP_DEADLINE
+# (epoch seconds) = stop waiting for a plate that has no SHA256SUMS line by then and skip it.
+PLIST="${KIDNAP_PLATES:-K03_drift_day K01_descent_night K02_walk_night}"
+for p in $PLIST; do
+  p=${p%%:*}
+  until fetch "$p"; do
+    if [ -n "$KIDNAP_DEADLINE" ] && [ "$(date +%s)" -ge "$KIDNAP_DEADLINE" ]; then echo "$(date '+%d %b %H:%M:%S') deadline: skipping $p" >> "$LOG"; continue 2; fi
+    echo "$(date '+%d %b %H:%M:%S') waiting for $p (the PC is rebuilding it)" >> "$LOG"; sleep 120; done
   out="$FILM/${p}_v1/frames"; mkdir -p "$out"
   echo "$(date '+%d %b %H:%M:%S') render $p" >> "$LOG"
   /Applications/Blender.app/Contents/MacOS/Blender -b "$BL/$p.blend" --python "$HERE/render_plate.py" -- "$out" all 48 >> "$HERE/renders/logs/blender_mac_kidnap.log" 2>&1
