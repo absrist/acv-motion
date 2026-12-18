@@ -240,8 +240,9 @@ if os.environ.get("VEER_CPU") == "1":
     c.device = "CPU"; c.denoiser = "OPENIMAGEDENOISE"
 else:
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = "OPTIX"; prefs.get_devices()
-    for dv in prefs.devices: dv.use = dv.type == "OPTIX"
+    kind = "METAL" if sys.platform == "darwin" else "OPTIX"  # Mac: M5 Pro GPU via Metal
+    prefs.compute_device_type = kind; prefs.get_devices()
+    for dv in prefs.devices: dv.use = dv.type == kind
     c.device = "GPU"; c.denoiser = "OPENIMAGEDENOISE"
     if hasattr(c, "denoising_use_gpu"): c.denoising_use_gpu = True
 scn.render.resolution_x = 1920; scn.render.resolution_y = 1080; scn.render.resolution_percentage = SCALE
@@ -290,6 +291,8 @@ class _MS(ctypes.Structure):
 
 
 def commit_free_gb():
+    if sys.platform != "win32":
+        return 99.0  # the memory guard is only needed on the PC
     m = _MS(); m.dwLength = ctypes.sizeof(_MS); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
     return m.ullAvailPageFile / 2**30
 

@@ -2,15 +2,22 @@
 
   python -I render_night.py cpu   -> renders the shots on the CPU now (low priority)
   python -I render_night.py gpu   -> waits until the ComfyUI queue is empty, then renders on the GPU
+  Mac (from 2026-12-18 the Blender renders run there): python3 render_night.py gpu   -> Metal GPU, no ComfyUI wait
 Both lanes claim frames, so they share the work. Each lane encodes a shot's MP4 when all its frames exist.
 """
 import json, os, subprocess, sys, time, urllib.request
 
 LANE = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
-BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
-FFMPEG = r"C:\Users\ACV\Documents\ACV-CLAUDE-Tools\bin\ffmpeg.exe"
-FILM = r"S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender"
+MAC = sys.platform == "darwin"
+if MAC:  # Mac: Blender from Homebrew, ffmpeg on PATH, the ~/ACViO copy (send finished shots back to the PC with scp)
+    BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
+    FFMPEG = "ffmpeg"
+    FILM = os.path.expanduser("~/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender")
+else:
+    BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+    FFMPEG = r"C:\Users\ACV\Documents\ACV-CLAUDE-Tools\bin\ffmpeg.exe"
+    FILM = r"S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender"
 SHOTS = {"CH01_S02_forest_push": 288, "CH01_S03_zoom_gopinatham": 120,
          "CH01_S04_gorge_golden": 288, "CH01_S05_gopinatham_night": 240}
 ORDER = {"cpu": ["CH01_S05_gopinatham_night", "CH01_S03_zoom_gopinatham", "CH01_S04_gorge_golden", "CH01_S02_forest_push"],
@@ -46,7 +53,7 @@ def encode(shot):
     log("encoded", out)
 
 
-if LANE == "gpu":
+if LANE == "gpu" and not MAC:
     quiet = 0
     while quiet < 1:  # three empty checks in a row, 2 min apart
         n = comfy_busy(); quiet = quiet + 1 if n == 0 else 0
@@ -61,7 +68,7 @@ for shot in ORDER:
         encode(shot); continue
     out = os.path.join(FILM, shot + "_v1", "frames"); os.makedirs(out, exist_ok=True)
     log("render", shot)
-    flags = 0x00004000 if LANE == "cpu" else 0  # BELOW_NORMAL_PRIORITY_CLASS for the CPU lane
+    flags = (0x00004000 if LANE == "cpu" else 0) if not MAC else 0  # BELOW_NORMAL_PRIORITY_CLASS for the CPU lane
     r = subprocess.run([BLENDER, "-b", os.path.join(HERE, "veer_clay_forest_v1.blend"), "--python", os.path.join(HERE, "shots.py"),
                         "--", shot, out, "48", "100", "all"], env=env, creationflags=flags,
                        stdout=open(os.path.join(HERE, f"blender_{LANE}.log"), "a"), stderr=subprocess.STDOUT)
