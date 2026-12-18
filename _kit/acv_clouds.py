@@ -15,7 +15,8 @@ import os
 import numpy as np
 from PIL import Image, ImageFilter
 
-PACK = r"E:/Overlays"
+# the packs: E:\Overlays on the PC; on the Mac a copy of just the files it needs (scp from the PC, same subfolder names)
+PACK = os.environ.get("ACV_OVERLAYS") or (r"E:/Overlays" if os.name == "nt" else os.path.expanduser("~/Documents/ACV-CLAUDE-Tools/overlays"))
 CLOUDS = os.path.join(PACK, "Resource Boy - Cloud Textures")
 FOG = os.path.join(PACK, "Resource Boy - Fog Textures")
 
