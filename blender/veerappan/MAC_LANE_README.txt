@@ -1,5 +1,6 @@
-2026-12-18 15:32 - The Mac is rendering these shots too (user: "go for the full generation ... Tell that to pc").
-The Mac renders each shot from its LAST frame backwards (order S04, S03, S05, S02) on Metal, ~4 s a frame,
-and copies its finished frames into the same S:\ACViO\...\05 Videos\Blender\<shot>_v1\frames\ folders every ~45 s.
-The PC lanes skip those frames by themselves. Keep both PC lanes running; don't delete or re-render frames you
-didn't make. render_night.py encodes each MP4 when all frames exist. Details: claude-memory\current-work.md, "For the PC".
+2026-12-18 16:52 (Mac) - AGREED SPLIT for the Veerappan Blender shots (full text: claude-memory\current-work.md, "For the PC", READ FIRST block).
+PC : GPU = ComfyUI only. CPU pcshare lane keeps rendering S05 backwards; no encoding. It skips frames already on S: and ends by itself.
+Mac: S02 backwards (meets the PC's 1-78), then S05 forwards from f_0001 (meets pcshare). Mac frames land on S: every ~45 s.
+     The Mac skips any frame with a fresh .claim on S:, so nothing is rendered twice.
+Mac, at the end: fills gaps, encodes the four <shot>_v1.mp4, builds the finishing comp (hf-veerappan/ch01-blender), copies all to S:,
+     updates the film's Project Notes and current-work.md, and shows the user.
