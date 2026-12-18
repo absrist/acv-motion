@@ -661,7 +661,7 @@ def mix_steady(proj, vo, mus, dur, ms, cfg):
     subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(vo), "-af",
                     f"aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms},apad=whole_dur={dur},atrim=0:{dur}",
                     "-c:a", "pcm_f32le", str(qv)], check=True)
-    eq = MUSIC_EQ if cfg.get("music_eq", True) else "anull"
+    eq = (MUSIC_EQ + ("," + cfg["music_eq_extra"] if cfg.get("music_eq_extra") else "")) if cfg.get("music_eq", True) else "anull"   # music_eq_extra: per-reel extra cut (2026-12-19)
     subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(mus), "-af",
                     f"aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{dur},asetpts=N/SR/TB,{eq},"
                     f"afade=t=in:st=0:d=0.8,afade=t=out:st={dur - fade}:d={fade}", "-c:a", "pcm_f32le", str(qm)], check=True)

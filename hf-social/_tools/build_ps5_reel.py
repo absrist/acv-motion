@@ -5,8 +5,8 @@ music at one steady level (no ducking; MUSIC_EQ + 11 LU under the voice).
 Voice: VO\\PS5_VO_user_v1.wav = "PS5 VO.wav" -> Adobe Enhance Speech -> vo_clean.py --nr 0 -> vo_breaths_pauses.py;
 word times from whisper large-v3 (VO\\PS5_VO_user_v1_words.json). Script: VO\\PS5India_VO_timed_script_v3.txt.
 Footage: official PlayStation pieces laid out 9:16 by prep_ps5_footage.py (Footage\\PS_*_v1.mp4), ComfyUI LTX portrait
-clips (output\\ps5\\t2v), and a real PS5 Slim photo (Unsplash, Devan Morgan, Unsplash License) as a 2.5D parallax
-(MoGe depth -> parallax.py, Footage\\PS_S09_ps5_parallax_v1.mp4). Logo: playstation5.svg (Simple Icons, from the Library).
+clips (output\\ps5\\t2v), and a real PS5 photo (Unsplash, Martin Katler, Unsplash License) as a 2.5D parallax
+(MoGe depth -> parallax.py, Footage\\PS_S09_ps5_parallax_v3.mp4). Logo: playstation5.svg (Simple Icons, from the Library).
 
 Shot list (tool per shot):
  p01 0.0  lockup  Trailer (console reveal) + real PS5 logo + HyperFrames title  "The console country"
@@ -17,7 +17,7 @@ Shot list (tool per shot):
  p06 24.5 stat    PlayStation India store video + glass  95% of India's console market
  p07 29.9 hero    ComfyUI (indie studio) + pill          India Hero Project / games made in India
  p08 33.8 price   Trailer (PS5 line-up) + glass card     Rs 49,990 struck -> Rs 69,990
- p09 39.4 hero    Real photo (PS5 Slim) 2.5D parallax    a phone country making room for a console
+ p09 39.4 hero    Real photo (PS5) 2.5D parallax         a phone country making room for a console
  p10 44.6 endcard HyperFrames                            + ready glass Follow / Subscribe
 
 Run:  python -I build_ps5_reel.py follow     -> hf-social/acvio-ps5        (Instagram reel)
@@ -53,7 +53,7 @@ def ltx(shot):
 
 
 FOOT = {"phone": ltx("phone_glow_bed_v2"), "market": ltx("market_game_shop_night"), "studio": ltx("indie_studio_india"),
-        "photo": FTG / "PS_S09_ps5_parallax_v1.mp4",
+        "photo": FTG / "PS_S09_ps5_parallax_v3.mp4",   # v3 (2026-12-19, centred): Martin Katler's photo; v1 had a dark smudge on the console's left edge
         **{k: FTG / f"PS_{k}_v1.mp4" for k in ("reveal", "dualsense", "bluelines", "store", "lineup")}}
 
 S = dict
@@ -73,7 +73,7 @@ SCENES = [
       pill="Games made in India", pill_top=840, t_pill=2.1),
     S(id="p08", kind="price", start=33.8, dur=5.6, media="lineup", title="PS5 PRICE IN INDIA",
       rows=[("\u20b949,990", "LAUNCH \u00b7 2021"), ("\u20b969,990", "NOW \u00b7 2026")], t_rows=(1.2, 3.83), t_strike=3.27),
-    S(id="p09", kind="hero", start=39.4, dur=5.2, media="photo", ms=0.6, zoom=1.14),   # controller below the captions
+    S(id="p09", kind="hero", start=39.4, dur=5.2, media="photo", ms=0.6),   # crop already puts the controller below the captions
     S(id="p10", kind="endcard", start=END, dur=round(DUR - END, 2)),
 ]
 
@@ -203,7 +203,7 @@ def build(cta=None):
     music = MUSIC if MUSIC.exists() else MUSIC_TMP
     nk.CFG.update(vo="PS5_VO_user_v1", dur=DUR, vo_path=str(REEL / "VO" / "PS5_VO_user_v1.wav"),
                   words_json=str(REEL / "VO" / "PS5_VO_user_v1_words.json"),
-                  music_path=str(music), music_fade=2.0, steady_music_db=-12, music_gap_lu=11, fixes=FIXES, groups=GROUPS)   # no ducking; music EQ + 11 LU under the voice (user, 2026-12-18)
+                  music_path=str(music), music_fade=2.0, steady_music_db=-12, music_gap_lu=11, music_eq_extra="equalizer=f=2000:t=q:w=1.2:g=-2", fixes=FIXES, groups=GROUPS)   # no ducking; music EQ + 11 LU under the voice (user, 2026-12-18)
     nk.KINDS.update(hero=hero, lockup=lockup, card=card, stat=stat, price=price, endcard=endcard)
     nk.EXTRA_ASSETS.clear()
     nk.EXTRA_ASSETS += [(inf.POP / "Poppins-Bold.ttf", "assets/fonts/Poppins-Bold.ttf"), (inf.POP / "Poppins-SemiBold.ttf", "assets/fonts/Poppins-SemiBold.ttf")]
