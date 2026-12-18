@@ -99,7 +99,66 @@ _LINE = ('if (!window.__acvLine) window.__acvLine = (P, m, r, fa, fe, C, G) => {
          'for (let b = 0; b < nb; b++) { C[b].setAttribute("d", d[b]); if (G) G[b].setAttribute("d", d[b]); } };')
 
 
-def _line_layer(gid, frames, m, rv, fade, fade_end, grey, letter, letter_at, gw, glow, t0, fps, out):
+# ---------------- the people on a route (user, 2026-12-19: "Those maps route should also show the movements of these
+# people") ----------------
+# A small group of dots walks ahead of the line, and the line is the trail they leave (it ends at the last walker): the armed men in the route colour, the hostages
+# in warm white with a faint halo, in the middle of the column. Bunched at the start (they all left from one place),
+# stretched out on the way, gone where the line fades out (we lose them). Each dot sways a little, so they read as
+# people walking, not a symbol. Counts come from the research (say "about", and show the spread when accounts differ).
+CSS += """
+.rparty circle { stroke: rgba(0,0,0,.55); stroke-width: .6; }
+.rparty .g { fill: #ff9a80; }
+.rparty .h { fill: #fff3e2; }
+.rparty .hh { fill: rgba(255,238,210,.38); stroke: none; }
+.ptag { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.ptag .tag { position: absolute; left: 16px; top: -46px; white-space: nowrap; }
+"""
+_PARTY = ('if (!window.__acvParty) window.__acvParty = (P, m, r, fa, fe, E, HH, T, lt, sp, kinds) => { '
+          'const sm = (x) => { x = Math.min(Math.max(x, 0), 1); return x*x*(3-2*x); }; '
+          'const op = (f) => { let o = 1; if (fa > 0 && f < fa) o *= Math.max(0.05, sm(f / fa)); if (fe > 0 && f > 1 - fe) o *= sm((1 - f) / fe); return o; }; '
+          'let head = Math.min(r, 1) * (m - 1); let s = Math.min(m - 2, Math.floor(head)); const u = head - s; '
+          'const ok = (k) => P[2*k] > -9000; '
+          'const st = { x: ok(s) && ok(s+1) ? P[2*s] + (P[2*s+2] - P[2*s]) * u : -9999, y: ok(s) && ok(s+1) ? P[2*s+1] + (P[2*s+3] - P[2*s+1]) * u : -9999, s: s }; '
+          'const go = r > 0.002 ? op(head / (m - 1)) * Math.min(1, r / 0.015) : 0; '
+          'const back = (want) => { while (want > 1e-6 && st.s >= 0) { const ax = P[2*st.s], ay = P[2*st.s+1]; '
+          'if (ax < -9000 || st.x < -9000) { st.x = ax; st.y = ay; st.s--; want -= sp; continue; } '
+          'const dl = Math.hypot(st.x - ax, st.y - ay); '
+          'if (dl >= want) { const f = want / dl; st.x += (ax - st.x) * f; st.y += (ay - st.y) * f; return; } '
+          'want -= dl; st.x = ax; st.y = ay; st.s--; } }; '
+          'let cx = 0, cy = 0, cn = 0, hi = 0; '
+          'for (let j = 0; j < E.length; j++) { if (j > 0) back(sp); '
+          'const k = Math.max(0, Math.min(m - 2, st.s)); let dx = P[2*k+2] - P[2*k], dy = P[2*k+3] - P[2*k+1]; '
+          'const dn = Math.hypot(dx, dy) || 1; dx /= dn; dy /= dn; if (!(Math.abs(dx) < 2)) { dx = 1; dy = 0; } '
+          'const lat = (((j * 7919) % 13) / 12 - 0.5) * 7.5, bob = 0.55 * Math.sin(lt * 3.1 + j * 1.9) + (st.s < 0 ? (((j * 4513) % 11) / 10 - 0.5) * sp * 1.6 : 0); '
+          'const x = st.x + dx * bob - dy * lat, y = st.y + dy * bob + dx * lat; const vis = st.x > -9000; '
+          'E[j].setAttribute("cx", x.toFixed(1)); E[j].setAttribute("cy", y.toFixed(1)); E[j].style.opacity = vis ? go : 0; '
+          'if (kinds[j] === "h" && HH[hi]) { HH[hi].setAttribute("cx", x.toFixed(1)); HH[hi].setAttribute("cy", y.toFixed(1)); HH[hi].style.opacity = vis ? go : 0; hi++; } '
+          'if (vis) { cx += x; cy += y; cn++; } } '
+          'if (T) { if (cn) { T.style.transform = "translate3d(" + (cx / cn).toFixed(1) + "px," + (cy / cn).toFixed(1) + "px,0)"; T.style.opacity = go; } else T.style.opacity = 0; } };')
+
+
+def _party_layer(gid, party, label, label_at, t0):
+    """party = (armed men ahead, hostages, armed men behind); label = one-line tag that follows the group,
+    shown between label_at = (in, out) seconds."""
+    a, h, b = party
+    kinds = "g" * a + "h" * h + "g" * b
+    solo = len(kinds) == 1          # one person alone (Nagappa's escape): a little bigger, so he reads
+    halos = "".join(f'<circle class="hh" r="{6.5 if solo else 4.2}" cx="-50" cy="-50" style="opacity:0"/>' for _ in range(h))
+    dots = "".join(f'<circle class="{k}" r="{3.2 if solo else (2.4 if k == "h" else 1.9)}" cx="-50" cy="-50" style="opacity:0"/>' for k in kinds)
+    html = f'<svg class="mapsvg rparty" id="{gid}p" viewBox="0 0 1920 1080"><g>{halos}</g><g class="pd">{dots}</g></svg>'
+    js = []
+    if label:
+        html += (f'<div class="ptag" id="{gid}pt" style="opacity:0"><div id="{gid}pti" style="opacity:0"><div class="tag small">'
+                 f'<div class="row"><div class="edge"></div><span class="t">{label}</span></div></div></div></div>')
+        li, lo = label_at
+        js.append(f'tl.to("#{gid}pti", {{opacity: 1, duration: 0.4, ease: "power1.out"}}, {t0 + li:.4f});')
+        if lo is not None:
+            js.append(f'tl.to("#{gid}pti", {{opacity: 0, duration: 0.5, ease: "power1.inOut"}}, {t0 + lo:.4f});')
+    return html, js, kinds
+
+
+def _line_layer(gid, frames, m, rv, fade, fade_end, grey, letter, letter_at, gw, glow, t0, fps, out,
+                party=None, party_sp=None, party_label=None, party_label_at=(0.0, None)):
     """frames: per frame, flat [x0, y0, x1, y1, ...] screen points (hidden -9999); gw: per frame glow width (px)."""
     paths = "".join(f'<path style="opacity:{b / (NB - 1):.3f}"/>' for b in range(NB))
     use_glow = (not grey) and glow > 0
@@ -113,19 +172,32 @@ def _line_layer(gid, frames, m, rv, fade, fade_end, grey, letter, letter_at, gw,
     if letter:
         html += (f'<svg class="mapsvg" viewBox="0 0 1920 1080"><g class="rl" id="{gid}l" style="opacity:0"><circle cx="0" cy="0" r="17"/>'
                  f'<text x="0" y="1">{letter}</text></g></svg>')
+    pjs = []; kinds = ""
+    if party:
+        ph, pjs, kinds = _party_layer(gid, party, party_label, party_label_at, t0)
+        html += ph
     D = "[" + ",".join("[" + ",".join(f"{v:.1f}" for v in fr) + "]" for fr in frames) + "]"
     Wj = "[" + ",".join(f"{w:.1f}" for w in gw) + "]"
-    js = [_RT, _LINE,
+    Sj = "[" + ",".join(f"{v:.2f}" for v in (party_sp or [5.0])) + "]"
+    js = [_RT, _LINE] + ([_PARTY] if party else []) + [
           f"{{ const D = {D}; const W = {Wj}; const C = document.querySelectorAll('#{gid} path'); "
           f"const G = {f'document.querySelectorAll(' + chr(39) + '#' + gid + 'g path' + chr(39) + ')' if use_glow else 'null'}; "
           f"const B = {f'document.querySelector(' + chr(39) + '#' + gid + 'b feGaussianBlur' + chr(39) + ')' if use_glow else 'null'}; "
           f"const L = document.getElementById('{gid}l'); const rv = {rv}; "
+          + (f"const PE = document.querySelectorAll('#{gid}p .pd circle'); const PH = document.querySelectorAll('#{gid}p .hh'); "
+             f"const PT = document.getElementById('{gid}pt'); const S = {Sj}; const PK = '{kinds}'; " if party else "") +
           f"window.__acvT.push({{ t0: {t0:.4f}, n: D.length, fps: {fps}, draw: (k, lt) => {{ const P = D[k]; const r = rv(lt); "
-          f"window.__acvLine(P, {m}, r, {fade}, {fade_end}, C, G); "
+          + ("const sp = S[Math.min(k, S.length - 1)]; let Lt = 0; for (let i = 0; i < " + str(m - 1) + "; i++) { if (P[2*i] > -9000 && P[2*i+2] > -9000) "
+             "Lt += Math.hypot(P[2*i+2] - P[2*i], P[2*i+3] - P[2*i+1]); } const dl = Lt > 0 ? (PE.length - 1) * sp / Lt : 0; "
+             "const rp = Math.min(1, r * (1 + dl)), rl = Math.max(0, rp - dl); " if party else "const rl = r; ") +
+          f"window.__acvLine(P, {m}, rl, {fade}, {fade_end}, C, G); "
+          + (f"window.__acvParty(P, {m}, rp, {fade}, {fade_end}, PE, PH, PT, lt, sp, PK); " if party else "") +
           "if (G) { const w = W[Math.min(k, W.length - 1)]; for (const g of G) g.style.strokeWidth = w; B.setAttribute('stdDeviation', (w * 0.42).toFixed(1)); } "
           f"if (L) {{ const x = P[2*{li}], y = P[2*{li}+1]; L.setAttribute('transform', 'translate(' + x + ',' + y + ')'); "
           f"L.style.opacity = (x < -9000 || r < {letter_at}) ? 0 : Math.min(1, (r - {letter_at}) / 0.04); }} }} }}); }}"]
-    js.extend(_out(f"#{gid}, #{gid}l" if letter else f"#{gid}", out, t0))
+    js.extend(pjs)
+    sel = f"#{gid}" + (f", #{gid}l" if letter else "") + (f", #{gid}p, #{gid}pt" if party else "")
+    js.extend(_out(sel, out, t0))
     if use_glow and out:
         t, o = (out, 0.0) if isinstance(out, (int, float)) else out
         js.extend(_out(f"#{gid}g", (t, o * glow), t0))
@@ -133,12 +205,14 @@ def _line_layer(gid, frames, m, rv, fade, fade_end, grey, letter, letter_at, gw,
 
 
 def route(rid, pts, start=0.6, dur=2.0, spacing=14.0, r=3.4, fade=0.3, grey=False, letter=None, letter_at=0.5, out=None,
-          style="line", glow_px=22.0, glow=0.5):
+          style="line", glow_px=22.0, glow=0.5, party=None, party_px=2.6, party_label=None, party_label_at=(0.0, None)):
     """Route that draws on from its first point: a softly lit line (default) or style="dots" (the first look).
     fade = the share of the length that fades in at the start (the direction is unknown there); 0 for a route whose
     start is on record. letter = route letter on the line. out = (time, opacity): the route steps back (dims, or
     goes at 0) when the next thing comes in. glow_px / glow: width (px) and strength of the light on the ground;
-    grey routes (a version no eyewitness report backs) get no glow."""
+    grey routes (a version no eyewitness report backs) get no glow.
+    party = (armed men ahead, hostages, armed men behind): the people walking at the head of the line, party_px
+    apart; party_label = a one-line tag that follows them, shown from party_label_at[0] to [1] (None = stays)."""
     if style == "line":
         def lay_line(sid, t0, fps):
             dots, _ = _resample(pts, 5.0)
@@ -146,7 +220,8 @@ def route(rid, pts, start=0.6, dur=2.0, spacing=14.0, r=3.4, fade=0.3, grey=Fals
             for x, y, f, vis in dots:
                 flat += [x, y] if vis else [-9999.0, -9999.0]
             rv = _ease_keys([(start, 0.0), (start + dur, 1.0)])
-            return _line_layer(f"{sid}{rid}", [flat], len(dots), rv, fade, 0.0, grey, letter, letter_at, [glow_px], glow, t0, fps, out)
+            return _line_layer(f"{sid}{rid}", [flat], len(dots), rv, fade, 0.0, grey, letter, letter_at, [glow_px], glow, t0, fps, out,
+                               party, [party_px], party_label, party_label_at)
         return lay_line
 
     def lay(sid, t0, fps):
@@ -242,6 +317,7 @@ THEMES = {   # name: (accent rgb: the date, routes, letters, version text; zone 
     "yellow": ((255, 218, 46), None, ""),
     "mustard": ((226, 170, 36), None, ""),
     "amber": ((255, 168, 40), None, ""),
+    "forest_amber": ((244, 163, 64), (57, 127, 120), TEAL_GRADE),   # ChatGPT's pick 2026-12-19 ("Sathyamangalam: deep forest + amber"), for comparison
 }
 
 
@@ -267,6 +343,7 @@ def theme_css(name):
 .rline path {{ stroke: rgb({hi}); }}
 .rline {{ filter: drop-shadow(0 0 2px rgba({A},.95)) drop-shadow(0 0 6px rgba({A},.5)); }}
 .rglow path {{ stroke: rgb({A}); }}
+.rparty .g {{ fill: rgb({hi}); }}
 .vr, .fn {{ color: rgb({hi}); }}
 {extra}"""
 
@@ -479,23 +556,28 @@ def _ease_keys(keys):
 
 
 def troute(rid, track, start=0.6, dur=2.0, reveal=None, step=2, r=3.4, fade=0.0, fade_end=0.0, grey=False,
-           letter=None, letter_at=0.5, out=None, style="line", glow_m=260.0, glow=0.5, step_m=60.0):
+           letter=None, letter_at=0.5, out=None, style="line", glow_m=260.0, glow=0.5, step_m=60.0,
+           party=None, party_m=55.0, party_label=None, party_label_at=(0.0, None)):
     """Route on a moving camera. track = per frame, the route's ground points (step_m apart) as [x, y, v].
     Draws on from its first point between start and start+dur (or along reveal = [(time, fraction), ...]);
     fade = share of the length fading in at the start, fade_end = share fading out at the end (we lose them).
     style "line" (default): the softly lit line; its ground glow is glow_m metres wide on the ground (from the
-    track's own spacing each frame, 12-44 px). style "dots": dots every `step` track points."""
+    track's own spacing each frame, 12-44 px). style "dots": dots every `step` track points.
+    party = (armed men ahead, hostages, armed men behind) walking at the head of the line, party_m metres apart on
+    the ground (2.4-4.5 px on screen); party_label / party_label_at as in route()."""
     if style == "line":
         def lay_line(sid, t0, fps):
             import statistics
-            frames, gw = [], []
+            frames, gw, psp = [], [], []
             for fr in track:
                 frames.append([v for p in fr for v in ((p[0], p[1]) if p[2] else (-9999.0, -9999.0))])
                 seg = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(fr[:-1], fr[1:]) if a[2] and b[2]]
                 ppm = statistics.median(seg) / step_m if seg else (gw and gw[-1] / glow_m) or 0.08
                 gw.append(min(44.0, max(12.0, glow_m * ppm)))
+                psp.append(min(4.5, max(2.4, party_m * ppm)))
             rv = _ease_keys(reveal) if reveal else _ease_keys([(start, 0.0), (start + dur, 1.0)])
-            return _line_layer(f"{sid}{rid}", frames, len(track[0]), rv, fade, fade_end, grey, letter, letter_at, gw, glow, t0, fps, out)
+            return _line_layer(f"{sid}{rid}", frames, len(track[0]), rv, fade, fade_end, grey, letter, letter_at, gw, glow, t0, fps, out,
+                               party, psp, party_label, party_label_at)
         return lay_line
 
     def lay(sid, t0, fps):

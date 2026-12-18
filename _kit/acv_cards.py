@@ -70,12 +70,14 @@ def _pin_html(pid, p, tr, n):
             f'<span class="t">{p["text"]}</span></div>{sub}</div></div>')
 
 
-def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fps=24, edge=70, extra_css=""):
+def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fps=24, edge=70, extra_css="", dust=False):
     """Write <out_dir>/index.html (+ kit assets). date = (big date text, small line) for scenes with date=True.
     A scene may also carry "under", "over" and "top": lists of layers drawn under its cards, over them, and over
     the date block too (its dark backing would dim anything under it), each a function
     f(scene_id, t0, fps) -> (html, [gsap lines]) (acv_routes.py makes them: zones, dotted routes, version cards).
-    extra_css is added after the Look V1 CSS (acv_routes.CSS for those layers)."""
+    extra_css is added after the Look V1 CSS (acv_routes.CSS for those layers).
+    dust=False (user, 2026-12-19: "remove the grunge/noise overlays, just a bit of grain is more than enough. Make it
+    look cinematic"): no dust specks or scratches, only the fine moving grain; dust=True brings the old look back."""
     _copy_kit(out_dir)
     css = open(os.path.join(LOOK, "look_v1.css"), encoding="utf-8").read() + extra_css
     svgdefs = open(os.path.join(LOOK, "look_v1_defs.svg"), encoding="utf-8").read()
@@ -125,14 +127,17 @@ def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fp
         for lay in sc.get("top", []):     # layers above the date block too (acv_routes.day_tag: under the days box)
             h, j = lay(sid, t0, fps); els.append(h); js.extend(j)
         if not cards_only:
-            els.append(f'<div class="dust" id="{sid}d"></div><div class="grain" id="{sid}g"></div>')
+            els.append((f'<div class="dust" id="{sid}d"></div>' if dust else '') + f'<div class="grain" id="{sid}g"></div>')
         html_scenes.append(f'<div id="{sid}" class="scene clip" data-start="{t0:.4f}" data-duration="{dur:.4f}" data-track-index="1">\n  '
                            + "\n  ".join(els) + "\n</div>")
         if not cards_only:   # film dust and grain move every 2 frames (seeded, so every render is the same)
-            js.append(f'for (let f = 0; f < {n}; f += 2) {{ const r = rnd(); tl.set("#{sid}d", {{backgroundPosition: Math.floor(r*900)+"px "+Math.floor(rnd()*700)+"px", opacity: .32 + rnd()*.16}}, {t0:.4f} + f/{fps}); '
+            dj = (f'tl.set("#{sid}d", {{backgroundPosition: Math.floor(r*900)+"px "+Math.floor(rnd()*700)+"px", opacity: .32 + rnd()*.16}}, {t0:.4f} + f/{fps}); ') if dust else ''
+            js.append(f'for (let f = 0; f < {n}; f += 2) {{ const r = rnd(); ' + dj +
                       f'tl.set("#{sid}g", {{backgroundPosition: Math.floor(rnd()*512)+"px "+Math.floor(rnd()*512)+"px"}}, {t0:.4f} + f/{fps}); }}')
         t0 += dur
     total = t0
+    if not dust:   # cinematic finish: a slightly softer vignette (the grain stays at 12 %)
+        css += ".vig { background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.48) 100%); }\n"
     if cards_only:
         css += "html, body, #root { background: transparent !important; }\n"   # the look paints #root black too
     html = f"""<!DOCTYPE html>

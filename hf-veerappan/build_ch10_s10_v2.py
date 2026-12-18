@@ -81,8 +81,8 @@ def scene(marker):
     tx, ty = P["Talavadi"][:2]; bnx, bny = P["Bannari"][:2]
     return dict(shot="CH10_S10", ver="v2", date=True, pins=[],
                 under=[R.zone("z", ov["zone"], start=4.4, out=(7.6, 0.55)),
-                       R.route("ra", A, start=7.8, dur=2.0, fade=0.3, letter="A", letter_at=0.42, out=(12.4, 0.4)),
-                       R.route("rb", B, start=12.6, dur=2.0, fade=0.3, letter="B", letter_at=0.47)],
+                       R.route("ra", A, start=7.8, dur=2.0, fade=0.3, letter="A", letter_at=0.42, out=(12.4, 0.4), party=(0, 1, 0)),
+                       R.route("rb", B, start=12.6, dur=2.0, fade=0.3, letter="B", letter_at=0.47, party=(0, 1, 0))],
                 over=[mark, name,
                       R.label("zl", *P["zone_label"][:2], "Thalamalai&ndash;Bannari forests", start=4.9, out=7.6),
                       R.side_label("tv", tx + 4, ty, "Talavadi", side="right", start=9.6, out=12.4),
