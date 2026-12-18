@@ -123,7 +123,7 @@ SHOTS = {
     "CH01_S02_forest_push": dict(
         light="day", lens=35, fstop=6.0, frames=288,
         keys=[(1, Vector((-0.339, -0.801, 4.25)), Vector((-0.185, 0.187, 0.20)), None),
-              (288, gop - d * 1.55 - side * 0.35 + Vector((0, 0, 2.10)), gop + d * 0.45, gop)]),
+              (288, gop - d * 1.55 - side * 0.35 + Vector((0, 0, 2.10)), gop + d * 0.20, gop)]),  # v2 (2026-12-18, Mac): look point 0.45 -> 0.20 so the model's far edge stays out of the top-left corner
     # 5 s: hold on the forest, then a fast zoom down to Gopinatham (the particulars), then settle
     "CH01_S03_zoom_gopinatham": dict(
         light="day", lens=35, fstop=4.0, frames=120,
@@ -171,6 +171,7 @@ elif sh["light"] == "golden":
 elif sh["light"] == "night":
     sun.data.energy = 0.55; sun.data.color = (0.62, 0.74, 1.0); sun.data.angle = math.radians(1.2)
     sun.rotation_euler = (math.radians(50), 0, math.radians(150))  # moon, high, from the south
+    sun.visible_glossy = False  # v2 (2026-12-18, Mac): the moon is not mirrored, so the lake doesn't flare white during the orbit (Cycles ignores specular_factor)
     bg.inputs["Color"].default_value = (0.10, 0.14, 0.26, 1); bg.inputs["Strength"].default_value = 0.035
     set_house_glow(3.0)
     # pools of warm lamp light on the clay around each village (LEMMiNO-style night: dark model, small warm pools)
@@ -286,6 +287,8 @@ elif FRAMES == "rev":  # PC share: from the last frame backwards, so the Mac (go
     frames = range(sh["frames"], 0, -1)
 else:
     frames = [int(x) for x in FRAMES.split(",")]
+if os.environ.get("VEER_REVERSE") == "1":  # Mac lane: from the end backwards
+    frames = list(frames)[::-1]
 STOP_FLAG = os.path.join(OUT, "STOP_PC.flag")  # the Mac creates this over SSH when it takes over the shot
 import time, ctypes
 
@@ -309,6 +312,8 @@ for f in frames:
     path = os.path.join(OUT, f"f_{f:04d}.png")
     claim = path + ".claim"
     if os.path.exists(path) and os.path.getsize(path) > 1000:
+        continue
+    if os.path.exists(path + ".pc"):  # Mac pusher: the PC already has this frame
         continue
     if os.path.exists(claim) and time.time() - os.path.getmtime(claim) < 900:
         continue  # another render lane is on this frame

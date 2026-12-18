@@ -1,0 +1,73 @@
+18 Dec 15:32:43 push FAILED scp: remote mkdir "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/": No such file or directory
+ CH01_S04_gorge_golden 6 f_0283.png .. f_0288.png
+18 Dec 15:33:41 pushed CH01_S04_gorge_golden 19 f_0270.png .. f_0288.png
+18 Dec 15:34:37 pushed CH01_S04_gorge_golden 14 f_0256.png .. f_0269.png
+18 Dec 15:35:34 pushed CH01_S04_gorge_golden 14 f_0242.png .. f_0255.png
+18 Dec 15:36:30 pushed CH01_S04_gorge_golden 14 f_0228.png .. f_0241.png
+18 Dec 15:37:25 pushed CH01_S04_gorge_golden 15 f_0213.png .. f_0227.png
+18 Dec 15:38:18 pushed CH01_S04_gorge_golden 13 f_0200.png .. f_0212.png
+18 Dec 15:39:12 pushed CH01_S04_gorge_golden 13 f_0187.png .. f_0199.png
+18 Dec 15:40:06 pushed CH01_S04_gorge_golden 14 f_0173.png .. f_0186.png
+18 Dec 15:40:59 pushed CH01_S04_gorge_golden 13 f_0160.png .. f_0172.png
+18 Dec 15:42:25 pushed CH01_S04_gorge_golden 15 f_0145.png .. f_0159.png
+18 Dec 15:43:18 pushed CH01_S04_gorge_golden 12 f_0133.png .. f_0144.png
+18 Dec 15:44:12 pushed CH01_S04_gorge_golden 13 f_0120.png .. f_0132.png
+18 Dec 15:45:05 pushed CH01_S04_gorge_golden 12 f_0108.png .. f_0119.png
+18 Dec 15:46:00 pushed CH01_S04_gorge_golden 10 f_0098.png .. f_0107.png
+18 Dec 15:46:54 pushed CH01_S04_gorge_golden 13 f_0085.png .. f_0097.png
+18 Dec 15:47:49 pushed CH01_S04_gorge_golden 14 f_0071.png .. f_0084.png
+18 Dec 15:48:43 pushed CH01_S04_gorge_golden 14 f_0057.png .. f_0070.png
+18 Dec 15:49:36 pushed CH01_S04_gorge_golden 13 f_0044.png .. f_0056.png
+18 Dec 15:50:29 pushed CH01_S04_gorge_golden 14 f_0030.png .. f_0043.png
+18 Dec 15:51:23 pushed CH01_S04_gorge_golden 13 f_0017.png .. f_0029.png
+18 Dec 15:52:16 pushed CH01_S04_gorge_golden 14 f_0003.png .. f_0016.png
+18 Dec 15:53:06 pushed CH01_S04_gorge_golden 2 f_0001.png .. f_0002.png
+18 Dec 15:53:51 PUSHER DONE
+18 Dec 16:12:08 PUSHER DONE
+18 Dec 16:13:05 PUSHER DONE
+18 Dec 16:14:50 pushed CH01_S03_zoom_gopinatham 8 f_0113.png .. f_0120.png
+18 Dec 16:15:42 pushed CH01_S03_zoom_gopinatham 13 f_0100.png .. f_0112.png
+18 Dec 16:16:37 pushed CH01_S03_zoom_gopinatham 14 f_0086.png .. f_0099.png
+18 Dec 16:17:30 pushed CH01_S03_zoom_gopinatham 14 f_0072.png .. f_0085.png
+18 Dec 16:18:23 pushed CH01_S03_zoom_gopinatham 13 f_0059.png .. f_0071.png
+18 Dec 16:19:17 pushed CH01_S03_zoom_gopinatham 14 f_0045.png .. f_0058.png
+18 Dec 16:20:11 pushed CH01_S03_zoom_gopinatham 13 f_0032.png .. f_0044.png
+18 Dec 16:21:05 pushed CH01_S03_zoom_gopinatham 14 f_0018.png .. f_0031.png
+18 Dec 16:21:57 pushed CH01_S03_zoom_gopinatham 12 f_0006.png .. f_0017.png
+18 Dec 16:22:47 pushed CH01_S03_zoom_gopinatham 5 f_0001.png .. f_0005.png
+18 Dec 16:23:33 PUSHER DONE
+18 Dec 16:37:01 pushed CH01_S02_forest_push 8 f_0281.png .. f_0288.png
+18 Dec 16:37:55 pushed CH01_S02_forest_push 13 f_0268.png .. f_0280.png
+18 Dec 16:38:49 pushed CH01_S02_forest_push 13 f_0255.png .. f_0267.png
+18 Dec 16:39:43 pushed CH01_S02_forest_push 14 f_0241.png .. f_0254.png
+18 Dec 16:40:37 pushed CH01_S02_forest_push 13 f_0228.png .. f_0240.png
+18 Dec 16:41:32 pushed CH01_S02_forest_push 14 f_0214.png .. f_0227.png
+18 Dec 16:42:25 pushed CH01_S02_forest_push 12 f_0202.png .. f_0213.png
+18 Dec 16:43:17 pushed CH01_S02_forest_push 11 f_0191.png .. f_0201.png
+18 Dec 16:44:11 pushed CH01_S02_forest_push 12 f_0179.png .. f_0190.png
+18 Dec 16:45:03 pushed CH01_S02_forest_push 13 f_0166.png .. f_0178.png
+18 Dec 16:45:57 pushed CH01_S02_forest_push 13 f_0153.png .. f_0165.png
+18 Dec 16:46:51 pushed CH01_S02_forest_push 13 f_0140.png .. f_0152.png
+18 Dec 16:47:45 pushed CH01_S02_forest_push 14 f_0126.png .. f_0139.png
+18 Dec 16:48:42 pushed CH01_S02_forest_push 13 f_0113.png .. f_0125.png
+18 Dec 16:49:31 pushed CH01_S02_forest_push 13 f_0100.png .. f_0112.png
+18 Dec 16:50:24 pushed CH01_S02_forest_push 13 f_0087.png .. f_0099.png
+18 Dec 16:51:15 pushed CH01_S02_forest_push 8 f_0079.png .. f_0086.png
+18 Dec 16:51:19 pushed CH01_S05_gopinatham_night 5 f_0017.png .. f_0021.png
+18 Dec 16:52:10 pushed CH01_S05_gopinatham_night 10 f_0022.png .. f_0031.png
+18 Dec 16:53:01 pushed CH01_S05_gopinatham_night 9 f_0032.png .. f_0040.png
+18 Dec 16:53:52 pushed CH01_S05_gopinatham_night 10 f_0041.png .. f_0050.png
+18 Dec 16:54:44 pushed CH01_S05_gopinatham_night 10 f_0051.png .. f_0060.png
+18 Dec 16:55:34 pushed CH01_S05_gopinatham_night 9 f_0061.png .. f_0069.png
+18 Dec 16:56:26 pushed CH01_S05_gopinatham_night 10 f_0070.png .. f_0079.png
+18 Dec 16:57:17 pushed CH01_S05_gopinatham_night 10 f_0080.png .. f_0089.png
+18 Dec 16:58:09 pushed CH01_S05_gopinatham_night 9 f_0090.png .. f_0098.png
+18 Dec 16:59:00 pushed CH01_S05_gopinatham_night 10 f_0099.png .. f_0108.png
+18 Dec 16:59:51 pushed CH01_S05_gopinatham_night 10 f_0109.png .. f_0118.png
+18 Dec 17:00:41 pushed CH01_S05_gopinatham_night 8 f_0119.png .. f_0126.png
+18 Dec 17:01:32 pushed CH01_S05_gopinatham_night 8 f_0127.png .. f_0134.png
+18 Dec 17:02:22 pushed CH01_S05_gopinatham_night 7 f_0135.png .. f_0141.png
+18 Dec 17:03:12 pushed CH01_S05_gopinatham_night 7 f_0142.png .. f_0148.png
+18 Dec 17:04:02 pushed CH01_S05_gopinatham_night 9 f_0149.png .. f_0157.png
+18 Dec 17:04:50 pushed CH01_S05_gopinatham_night 3 f_0158.png .. f_0160.png
+18 Dec 17:05:36 PUSHER DONE

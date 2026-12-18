@@ -2,7 +2,7 @@
 
   python -I build_ch01_blender.py
 Reads the Blender track files (motion/blender/veerappan/tracks/*_track.json) and the look kit CSS from
-looktest/index.html, writes ch01-blender/index.html. Videos expected in ch01-blender/assets/media/<shot>_v1.mp4.
+looktest/index.html, writes ch01-blender/index.html. Videos expected in ch01-blender/assets/media/<shot>_<ver>.mp4 (ver per scene, default v1; S02 and S05 are v2 since 2026-12-18).
 Labels follow the tracked 3D points frame by frame; they fade out near the frame edge.
 """
 import json, os, re, shutil
@@ -10,7 +10,7 @@ import json, os, re, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOOK = os.path.join(HERE, "looktest")
 PROJ = os.path.join(HERE, "ch01-blender")
-TRK = r"C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\blender\veerappan\tracks"
+TRK = os.path.join(os.path.dirname(HERE), "blender", "veerappan", "tracks")  # same folder on the PC and the Mac
 FPS = 24
 
 os.makedirs(os.path.join(PROJ, "assets", "media"), exist_ok=True)
@@ -29,7 +29,7 @@ svgdefs = src[src.index('<svg width="0"'):src.index("</svg>") + 6]
 # pin kinds: "mk" = red neon marker + lead down to a tag; "state" = tag centred on the point;
 # "ptr" = white dot + pointer line up-right to a tag. win = (first, last) frame the label may show.
 SCENES = [
-    dict(shot="CH01_S02_forest_push", date=True, pins=[
+    dict(shot="CH01_S02_forest_push", ver="v2", date=True, pins=[
         dict(a="TAMIL NADU", kind="state", text="TAMIL NADU", win=(14, 288), dy=-120),
         dict(a="KARNATAKA", kind="state", text="KARNATAKA", win=(10, 288)),
         dict(a="Hogenakkal", kind="mk", small=True, text="Hogenakkal", win=(20, 288)),
@@ -46,7 +46,7 @@ SCENES = [
         dict(a="Kaveri_b", kind="ptr", text="Kaveri river", sub="the state border", win=(20, 150)),
         dict(a="Kaveri_d", kind="ptr", text="towards Hogenakkal", win=(170, 288)),
     ]),
-    dict(shot="CH01_S05_gopinatham_night", date=False, pins=[
+    dict(shot="CH01_S05_gopinatham_night", ver="v2", date=False, pins=[
         dict(a="Gopinatham", kind="mk", text="Gopinatham, Karnataka", win=(30, 240)),
     ]),
 ]
@@ -58,7 +58,7 @@ for si, sc in enumerate(SCENES):
     tr = json.load(open(os.path.join(TRK, sc["shot"] + "_track.json")))
     n = tr["frames"]; dur = n / FPS
     sid = f"s{si}"
-    videos.append(f'<video class="bg clip" id="{sid}v" src="assets/media/{sc["shot"]}_v1.mp4" muted playsinline '
+    videos.append(f'<video class="bg clip" id="{sid}v" src="assets/media/{sc["shot"]}_{sc.get("ver", "v1")}.mp4" muted playsinline '
                   f'data-start="{t0:.4f}" data-duration="{dur:.4f}" data-track-index="0"></video>')
     els = ['<div class="grade"></div><div class="vig"></div>']
     for pi, p in enumerate(sc["pins"]):

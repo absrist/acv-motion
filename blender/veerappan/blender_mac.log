@@ -1,0 +1,597 @@
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [15:31:54.323, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [15:31:54.323, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [15:31:54.324, client_lib.py:164]
+Created history step b19fae08-6c40-45bc-9a7e-42ccae2015ac
+ℹ️  blendkit: Created new search history step [15:31:54.326, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [15:31:54.326, download.py:470]
+00:00.886  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/veer_clay_forest_v1.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [15:31:54.413, download.py:470]
+00:10.799  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0288.png'
+detail pass: field plots on
+FRAME 288
+00:15.479  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0287.png'
+FRAME 287
+00:19.224  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0286.png'
+FRAME 286
+00:23.162  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0285.png'
+FRAME 285
+00:26.981  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0284.png'
+FRAME 284
+00:30.802  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0283.png'
+FRAME 283
+00:34.643  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0282.png'
+FRAME 282
+00:38.497  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0281.png'
+FRAME 281
+00:42.369  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0280.png'
+FRAME 280
+00:46.252  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0279.png'
+FRAME 279
+00:50.140  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0278.png'
+FRAME 278
+00:54.067  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0277.png'
+FRAME 277
+00:57.977  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0276.png'
+FRAME 276
+01:01.812  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0275.png'
+FRAME 275
+01:05.737  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0274.png'
+FRAME 274
+01:09.590  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0273.png'
+FRAME 273
+01:13.530  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0272.png'
+FRAME 272
+01:17.470  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0271.png'
+FRAME 271
+01:21.406  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0270.png'
+FRAME 270
+01:25.287  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0269.png'
+FRAME 269
+01:29.236  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0268.png'
+FRAME 268
+01:33.189  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0267.png'
+FRAME 267
+01:37.151  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0266.png'
+FRAME 266
+01:41.114  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0265.png'
+FRAME 265
+01:45.080  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0264.png'
+FRAME 264
+01:49.058  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0263.png'
+FRAME 263
+01:53.030  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0262.png'
+FRAME 262
+01:56.995  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0261.png'
+FRAME 261
+02:01.157  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0260.png'
+FRAME 260
+02:05.400  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0259.png'
+FRAME 259
+02:09.406  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0258.png'
+FRAME 258
+02:13.534  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0257.png'
+FRAME 257
+02:17.549  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0256.png'
+FRAME 256
+02:21.496  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0255.png'
+FRAME 255
+02:25.462  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0254.png'
+FRAME 254
+02:29.413  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0253.png'
+FRAME 253
+02:33.364  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0252.png'
+FRAME 252
+02:37.312  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0251.png'
+FRAME 251
+02:41.288  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0250.png'
+FRAME 250
+02:45.270  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0249.png'
+FRAME 249
+02:49.205  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0248.png'
+FRAME 248
+02:53.149  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0247.png'
+FRAME 247
+02:57.082  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0246.png'
+FRAME 246
+03:01.012  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0245.png'
+FRAME 245
+03:04.949  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0244.png'
+FRAME 244
+03:08.894  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0243.png'
+FRAME 243
+03:12.839  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0242.png'
+FRAME 242
+03:16.786  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0241.png'
+FRAME 241
+03:20.721  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0240.png'
+FRAME 240
+03:24.665  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0239.png'
+FRAME 239
+03:28.642  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0238.png'
+FRAME 238
+03:32.659  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0237.png'
+FRAME 237
+03:36.658  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0236.png'
+FRAME 236
+03:40.653  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0235.png'
+FRAME 235
+03:44.635  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0234.png'
+FRAME 234
+03:48.619  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0233.png'
+FRAME 233
+03:52.606  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0232.png'
+FRAME 232
+03:56.596  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0231.png'
+FRAME 231
+04:00.596  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0230.png'
+FRAME 230
+04:04.591  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0229.png'
+FRAME 229
+04:08.592  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0228.png'
+FRAME 228
+04:12.586  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0227.png'
+FRAME 227
+04:16.569  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0226.png'
+FRAME 226
+04:20.703  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0225.png'
+FRAME 225
+04:24.655  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0224.png'
+FRAME 224
+04:28.655  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0223.png'
+FRAME 223
+04:32.656  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0222.png'
+FRAME 222
+04:36.651  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0221.png'
+FRAME 221
+04:40.666  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0220.png'
+FRAME 220
+04:44.681  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0219.png'
+FRAME 219
+04:48.677  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0218.png'
+FRAME 218
+04:52.676  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0217.png'
+FRAME 217
+04:56.677  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0216.png'
+FRAME 216
+05:00.677  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0215.png'
+FRAME 215
+05:04.678  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0214.png'
+FRAME 214
+05:08.681  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0213.png'
+FRAME 213
+05:12.691  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S04_gorge_golden_v1/frames/f_0212.png'
+FRAME 212
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [15:52:03.431, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [15:52:03.431, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [15:52:03.432, client_lib.py:164]
+Created history step 553cd376-9b3c-4f5a-a294-5a9ff0beb670
+ℹ️  blendkit: Created new search history step [15:52:03.434, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [15:52:03.434, download.py:470]
+00:00.557  reports          | ERROR Cannot read file "/Users/abhishek/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/veer_clay_forest_v1.blend": No such file or directory
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+ℹ️  blendkit: Unregistering Blendkit add-on [15:52:03.437, __init__.py:3141]
+ℹ️  blendkit: No temporarily enabled addons to clean up [15:52:03.437, download.py:470]
+
+Blender quit
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [15:52:04.150, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [15:52:04.150, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [15:52:04.151, client_lib.py:164]
+Created history step c826221b-7cd9-4021-9f50-833e75191aef
+ℹ️  blendkit: Created new search history step [15:52:04.152, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [15:52:04.153, download.py:470]
+00:00.332  reports          | ERROR Cannot read file "/Users/abhishek/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/veer_clay_forest_v1.blend": No such file or directory
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+ℹ️  blendkit: Unregistering Blendkit add-on [15:52:04.155, __init__.py:3141]
+ℹ️  blendkit: No temporarily enabled addons to clean up [15:52:04.155, download.py:470]
+
+Blender quit
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [15:52:04.863, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [15:52:04.863, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [15:52:04.864, client_lib.py:164]
+Created history step 4145ad47-217c-4fe7-86d4-751e370f5827
+ℹ️  blendkit: Created new search history step [15:52:04.866, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [15:52:04.866, download.py:470]
+00:00.327  reports          | ERROR Cannot read file "/Users/abhishek/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/veer_clay_forest_v1.blend": No such file or directory
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+ℹ️  blendkit: Unregistering Blendkit add-on [15:52:04.868, __init__.py:3141]
+ℹ️  blendkit: No temporarily enabled addons to clean up [15:52:04.869, download.py:470]
+
+Blender quit
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [16:13:55.305, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [16:13:55.306, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [16:13:55.306, client_lib.py:164]
+Created history step 5a3aa01c-0df1-4b8b-85de-9e21f1a9589e
+ℹ️  blendkit: Created new search history step [16:13:55.308, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:13:55.308, download.py:470]
+00:00.340  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/veer_clay_forest_v1.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:13:55.392, download.py:470]
+detail pass: field plots on
+SHOT DONE CH01_S04_gorge_golden
+ℹ️  blendkit: Unregistering Blendkit add-on [16:13:55.476, __init__.py:3141]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:13:55.476, download.py:470]
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [16:13:56.144, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [16:13:56.144, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [16:13:56.145, client_lib.py:164]
+Created history step 25b37efb-e9ca-486b-9f69-c452e783f88b
+ℹ️  blendkit: Created new search history step [16:13:56.147, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:13:56.147, download.py:470]
+00:00.310  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/veer_clay_forest_v1.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:13:56.230, download.py:470]
+00:05.356  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0120.png'
+detail pass: field plots on
+FRAME 120
+00:09.092  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0119.png'
+FRAME 119
+00:12.754  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0118.png'
+FRAME 118
+00:16.426  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0117.png'
+FRAME 117
+00:20.139  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0116.png'
+FRAME 116
+00:23.851  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0115.png'
+FRAME 115
+00:27.597  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0114.png'
+FRAME 114
+00:31.343  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0113.png'
+FRAME 113
+00:35.101  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0112.png'
+FRAME 112
+00:38.999  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0111.png'
+FRAME 111
+00:43.049  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0110.png'
+FRAME 110
+00:47.005  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0109.png'
+FRAME 109
+00:51.012  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0108.png'
+FRAME 108
+00:55.019  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0107.png'
+FRAME 107
+00:58.937  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0106.png'
+FRAME 106
+01:02.787  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0105.png'
+FRAME 105
+01:06.628  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0104.png'
+FRAME 104
+01:10.598  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S03_zoom_gopinatham_v1/frames/f_0103.png'
+FRAME 103
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [16:21:59.373, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [16:21:59.374, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [16:21:59.375, client_lib.py:164]
+Created history step f5b06050-aaf6-40a3-9d87-492ff4845848
+ℹ️  blendkit: Created new search history step [16:21:59.376, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:21:59.376, download.py:470]
+00:00.453  reports          | ERROR Cannot read file "/Users/abhishek/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/veer_clay_forest_v1.blend": No such file or directory
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+ℹ️  blendkit: Unregistering Blendkit add-on [16:21:59.379, __init__.py:3141]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:21:59.379, download.py:470]
+
+Blender quit
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [16:22:00.076, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [16:22:00.076, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [16:22:00.077, client_lib.py:164]
+Created history step 62777cd1-5baa-45c0-ac15-3f94fa098a59
+ℹ️  blendkit: Created new search history step [16:22:00.078, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:22:00.078, download.py:470]
+00:00.320  reports          | ERROR Cannot read file "/Users/abhishek/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/veer_clay_forest_v1.blend": No such file or directory
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+ℹ️  blendkit: Unregistering Blendkit add-on [16:22:00.080, __init__.py:3141]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:22:00.081, download.py:470]
+
+Blender quit
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [16:36:06.387, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [16:36:06.387, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [16:36:06.388, client_lib.py:164]
+Created history step 8090e3c3-bddd-48af-9337-38cbbaea7f84
+ℹ️  blendkit: Created new search history step [16:36:06.390, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:36:06.390, download.py:470]
+00:00.334  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/blender-local/veerappan/veer_clay_forest_v1.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:36:06.473, download.py:470]
+detail pass: field plots on
+SHOT DONE CH01_S04_gorge_golden
+ℹ️  blendkit: Unregistering Blendkit add-on [16:36:06.549, __init__.py:3141]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:36:06.550, download.py:470]
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [16:36:07.219, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [16:36:07.219, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [16:36:07.220, client_lib.py:164]
+Created history step 68e70dad-349d-4f2f-b10f-e0b6325c57c4
+ℹ️  blendkit: Created new search history step [16:36:07.221, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:36:07.221, download.py:470]
+00:00.309  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/blender-local/veerappan/veer_clay_forest_v1.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:36:07.305, download.py:470]
+detail pass: field plots on
+SHOT DONE CH01_S03_zoom_gopinatham
+ℹ️  blendkit: Unregistering Blendkit add-on [16:36:07.374, __init__.py:3141]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:36:07.374, download.py:470]
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [16:36:08.043, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [16:36:08.044, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [16:36:08.044, client_lib.py:164]
+Created history step adaa67a8-b436-41ad-a1e7-ad53bba2115f
+ℹ️  blendkit: Created new search history step [16:36:08.046, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:36:08.046, download.py:470]
+00:00.309  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/blender-local/veerappan/veer_clay_forest_v1.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:36:08.130, download.py:470]
+00:05.206  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0288.png'
+detail pass: field plots on
+FRAME 288
+00:09.047  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0287.png'
+FRAME 287
+00:12.787  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0286.png'
+FRAME 286
+00:16.539  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0285.png'
+FRAME 285
+00:20.317  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0284.png'
+FRAME 284
+00:24.112  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0283.png'
+FRAME 283
+00:27.931  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0282.png'
+FRAME 282
+00:31.777  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0281.png'
+FRAME 281
+00:35.615  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0280.png'
+FRAME 280
+00:39.606  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0279.png'
+FRAME 279
+00:43.650  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0278.png'
+FRAME 278
+00:47.530  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0277.png'
+FRAME 277
+00:51.547  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0276.png'
+FRAME 276
+00:55.433  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0275.png'
+FRAME 275
+00:59.363  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0274.png'
+FRAME 274
+01:03.297  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0273.png'
+FRAME 273
+01:07.239  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0272.png'
+FRAME 272
+01:11.140  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0271.png'
+FRAME 271
+01:15.088  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0270.png'
+FRAME 270
+01:19.046  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0269.png'
+FRAME 269
+01:22.996  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v1/frames/f_0268.png'
+FRAME 268
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [16:50:32.903, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [16:50:32.903, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [16:50:32.904, client_lib.py:164]
+Created history step 21f734a4-31a0-4442-9d27-ee85b4f54ecd
+ℹ️  blendkit: Created new search history step [16:50:32.906, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:50:32.906, download.py:470]
+00:00.463  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/blender-local/veerappan/veer_clay_forest_v1.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [16:50:33.031, download.py:470]
+00:07.301  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v1/frames/f_0017.png'
+detail pass: field plots on
+FRAME 17
+00:12.898  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v1/frames/f_0018.png'
+FRAME 18
+00:18.091  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v1/frames/f_0019.png'
+FRAME 19
+00:23.073  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v1/frames/f_0020.png'
+FRAME 20
+00:28.068  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v1/frames/f_0021.png'
+FRAME 21
+00:33.092  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v1/frames/f_0022.png'
+FRAME 22
+00:38.186  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v1/frames/f_0023.png'
+FRAME 23
+00:43.202  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v1/frames/f_0024.png'
+FRAME 24
+00:48.252  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v1/frames/f_0025.png'
+FRAME 25
+00:53.272  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v1/frames/f_0026.png'
+FRAME 26
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [17:21:00.385, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [17:21:00.385, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [17:21:00.386, client_lib.py:164]
+Created history step b5fd1187-ea62-4308-acc8-4713627769df
+ℹ️  blendkit: Created new search history step [17:21:00.388, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [17:21:00.388, download.py:470]
+00:00.319  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/blender-local/veerappan/veer_clay_forest_v1.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [17:21:00.472, download.py:470]
+00:05.382  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0001.png'
+detail pass: field plots on
+FRAME 1
+00:09.257  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0002.png'
+FRAME 2
+00:13.052  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0003.png'
+FRAME 3
+00:16.861  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0004.png'
+FRAME 4
+00:20.682  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0005.png'
+FRAME 5
+00:24.544  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0006.png'
+FRAME 6
+00:28.455  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0007.png'
+FRAME 7
+00:32.368  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0008.png'
+FRAME 8
+00:36.285  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0009.png'
+FRAME 9
+00:40.299  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0010.png'
+FRAME 10
+00:44.243  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0011.png'
+FRAME 11
+00:48.418  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0012.png'
+FRAME 12
+00:52.443  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0013.png'
+FRAME 13
+00:56.409  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0014.png'
+FRAME 14
+01:00.382  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0015.png'
+FRAME 15
+01:04.350  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0016.png'
+FRAME 16
+01:08.327  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S02_forest_push_v2/frames/f_0017.png'
+FRAME 17
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [17:41:27.218, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [17:41:27.218, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [17:41:27.219, client_lib.py:164]
+Created history step 595366ea-5230-4c0b-bf14-e0c98b863016
+ℹ️  blendkit: Created new search history step [17:41:27.221, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [17:41:27.221, download.py:470]
+00:00.606  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/blender-local/veerappan/veer_clay_forest_v1.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [17:41:27.355, download.py:470]
+00:08.689  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0001.png'
+detail pass: field plots on
+FRAME 1
+00:15.659  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0002.png'
+FRAME 2
+00:22.773  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0003.png'
+FRAME 3
+00:29.930  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0004.png'
+FRAME 4
+00:37.092  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0005.png'
+FRAME 5
+00:44.248  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0006.png'
+FRAME 6
+00:51.473  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0007.png'
+FRAME 7
+00:58.622  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0008.png'
+FRAME 8
+01:05.979  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0009.png'
+FRAME 9
+01:13.185  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0010.png'
+FRAME 10
+01:20.385  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0011.png'
+FRAME 11
+01:27.573  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0012.png'
+FRAME 12
+01:34.843  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0013.png'
+FRAME 13
+01:41.984  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0014.png'
+FRAME 14
+01:49.283  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0015.png'
+FRAME 15
+01:56.507  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0016.png'
+FRAME 16
+02:03.818  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0017.png'
+FRAME 17
+02:10.978  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0018.png'
+FRAME 18
+02:18.184  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0019.png'
+FRAME 19
+02:25.379  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0020.png'
+FRAME 20
+02:32.582  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0021.png'
+FRAME 21
+02:39.738  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0022.png'
+FRAME 22
+02:46.943  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0023.png'
+FRAME 23
+02:54.192  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0024.png'
+FRAME 24
+03:01.384  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0025.png'
+FRAME 25
+03:08.676  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0026.png'
+FRAME 26
+03:15.891  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0027.png'
+FRAME 27
+03:23.128  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0028.png'
+FRAME 28
+03:30.338  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0029.png'
+FRAME 29
+03:37.599  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0030.png'
+FRAME 30
+03:44.818  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0031.png'
+FRAME 31
+03:52.119  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0032.png'
+FRAME 32
+03:59.319  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0033.png'
+FRAME 33
+04:06.622  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0034.png'
+FRAME 34
+04:13.864  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0035.png'
+FRAME 35
+04:21.096  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0036.png'
+FRAME 36
+04:28.326  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0037.png'
+FRAME 37
+04:35.587  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0038.png'
+FRAME 38
+04:42.809  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0039.png'
+FRAME 39
+04:50.071  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0040.png'
+FRAME 40
+04:57.280  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0041.png'
+FRAME 41
+01:27:57.242  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0042.png'
+FRAME 42
+01:28:04.980  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0043.png'
+FRAME 43
+01:28:12.292  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0044.png'
+FRAME 44
+01:28:19.640  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0045.png'
+FRAME 45
+01:28:28.169  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0046.png'
+FRAME 46
+01:28:35.644  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0047.png'
+FRAME 47
+01:28:43.023  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH01_S05_gopinatham_night_v2/frames/f_0048.png'
+FRAME 48

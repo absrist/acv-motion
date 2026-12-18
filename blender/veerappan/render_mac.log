@@ -1,0 +1,32 @@
+18 Dec 15:31:52 render CH01_S04_gorge_golden
+18 Dec 15:52:02 blender exit 0 CH01_S04_gorge_golden
+18 Dec 15:52:02 render CH01_S03_zoom_gopinatham
+18 Dec 15:52:03 blender exit 0 CH01_S03_zoom_gopinatham
+18 Dec 15:52:03 render CH01_S05_gopinatham_night
+18 Dec 15:52:04 blender exit 0 CH01_S05_gopinatham_night
+18 Dec 15:52:04 render CH01_S02_forest_push
+18 Dec 15:52:04 blender exit 0 CH01_S02_forest_push
+18 Dec 15:52:04 MAC LANE DONE
+18 Dec 16:11:42 RESTART (the .blend was removed by the motion sync at 15:43; copied again)
+18 Dec 16:13:54 render CH01_S04_gorge_golden
+18 Dec 16:13:55 blender exit 0 CH01_S04_gorge_golden
+18 Dec 16:13:55 render CH01_S03_zoom_gopinatham
+18 Dec 16:21:58 blender exit 0 CH01_S03_zoom_gopinatham
+18 Dec 16:21:58 render CH01_S05_gopinatham_night
+18 Dec 16:21:59 blender exit 0 CH01_S05_gopinatham_night
+18 Dec 16:21:59 render CH01_S02_forest_push
+18 Dec 16:22:00 blender exit 0 CH01_S02_forest_push
+18 Dec 16:22:00 MAC LANE DONE
+18 Dec 16:36:05 RESTART 2 (.blend deleted again by the sync at 16:15; now kept in blender-local)
+18 Dec 16:36:05 render CH01_S04_gorge_golden reverse=1
+18 Dec 16:36:06 blender exit 0 CH01_S04_gorge_golden
+18 Dec 16:36:06 render CH01_S03_zoom_gopinatham reverse=1
+18 Dec 16:36:07 blender exit 0 CH01_S03_zoom_gopinatham
+18 Dec 16:36:07 render CH01_S02_forest_push reverse=1
+18 Dec 16:50:32 blender exit 0 CH01_S02_forest_push
+18 Dec 16:50:32 render CH01_S05_gopinatham_night reverse=0
+18 Dec 17:04:08 blender exit 0 CH01_S05_gopinatham_night
+18 Dec 17:04:08 MAC LANE DONE
+18 Dec 17:20:59 render v2 CH01_S02_forest_push
+18 Dec 17:41:25 done v2 CH01_S02_forest_push (288 frames)
+18 Dec 17:41:25 render v2 CH01_S05_gopinatham_night
