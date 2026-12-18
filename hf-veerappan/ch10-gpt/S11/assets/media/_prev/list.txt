@@ -1,0 +1,2 @@
+file 'C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\ch10-gpt\S11\assets\media\_prev\s0.mp4'
+file 'C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\ch10-gpt\S11\assets\media\_prev\s1.mp4'

@@ -14,7 +14,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import plates as PL
-DATA = os.path.join(HERE, "data")
+DATA = PL.DATA_DIR          # data/ or data_east/ (plates K06+, 2026-12-19)
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 PLATE = argv[0]
 OUTB = argv[1] if len(argv) > 1 else os.path.join(HERE, "plates", PLATE + ".blend")
@@ -155,8 +155,10 @@ def soft(m):
 
 
 cw = np.concatenate([soft(water).ravel(), np.zeros(nb)]); cf = np.concatenate([soft(field).ravel(), np.zeros(nb)])
+# blue = green irrigated farmland (east stage only, from the satellite; the west stage has none, so it renders as before)
+cg = np.concatenate([(d["green"].astype(np.float32) / 255).ravel(), np.zeros(nb)]) if "green" in d.files else np.zeros_like(cw)
 ca = me.color_attributes.new("mask", "FLOAT_COLOR", "POINT")
-ca.data.foreach_set("color", np.stack([cw, cf, np.zeros_like(cw), np.ones_like(cw)], -1).astype(np.float32).ravel())
+ca.data.foreach_set("color", np.stack([cw, cf, cg, np.ones_like(cw)], -1).astype(np.float32).ravel())
 
 # ---------------- clay material: identical to CH01 (build_clay_forest.py) ----------------
 m_clay = bpy.data.materials.new("ACV_clay"); m_clay.use_nodes = True
@@ -222,7 +224,25 @@ bmr.inputs["To Min"].default_value = 1.0; bmr.inputs["To Max"].default_value = 0
 L.new(pe.outputs["Distance"], bmr.inputs["Value"])
 bund = N.new("ShaderNodeMix"); bund.data_type = "RGBA"; bund.inputs[7].default_value = (0.34, 0.30, 0.22, 1)
 L.new(fur.outputs[2], bund.inputs[6]); L.new(bmr.outputs["Result"], bund.inputs[0])
-L.new(bund.outputs[2], mix1.inputs[7])
+# green irrigated farmland: the same plots, recoloured with crop greens (paddy, cane, banana, coconut) and a little fallow
+gr = N.new("ShaderNodeValToRGB"); gcr = gr.color_ramp; gcr.interpolation = "CONSTANT"
+gcols = [(0.0, (0.26, 0.36, 0.14)), (0.18, (0.36, 0.46, 0.18)), (0.36, (0.20, 0.31, 0.12)), (0.52, (0.44, 0.50, 0.24)),
+         (0.66, (0.30, 0.40, 0.16)), (0.82, (0.55, 0.48, 0.32)), (0.92, (0.23, 0.34, 0.13))]
+gcr.elements[0].position, gcr.elements[0].color = gcols[0][0], (*gcols[0][1], 1)
+gcr.elements[1].position, gcr.elements[1].color = gcols[-1][0], (*gcols[-1][1], 1)
+for pos_, c in gcols[1:-1]:
+    e = gcr.elements.new(pos_); e.color = (*c, 1)
+L.new(ps.outputs[0], gr.inputs["Fac"])
+gfur = N.new("ShaderNodeMix"); gfur.data_type = "RGBA"; gfur.blend_type = "MULTIPLY"; gfur.inputs[7].default_value = (0.90, 0.90, 0.86, 1)
+L.new(fmr.outputs["Result"], gfur.inputs[0]); L.new(gr.outputs["Color"], gfur.inputs[6])
+gmix = N.new("ShaderNodeMix"); gmix.data_type = "RGBA"
+L.new(bund.outputs[2], gmix.inputs[6]); L.new(gfur.outputs[2], gmix.inputs[7]); L.new(sep.outputs[2], gmix.inputs[0])
+gbund = N.new("ShaderNodeMix"); gbund.data_type = "RGBA"; gbund.inputs[7].default_value = (0.20, 0.24, 0.12, 1)
+L.new(gmix.outputs[2], gbund.inputs[6]); L.new(bmr.outputs["Result"], gbund.inputs[0])
+gsel = N.new("ShaderNodeMath"); gsel.operation = "MULTIPLY"; L.new(sep.outputs[2], gsel.inputs[0]); gsel.inputs[1].default_value = 1.0
+fin = N.new("ShaderNodeMix"); fin.data_type = "RGBA"
+L.new(gmix.outputs[2], fin.inputs[6]); L.new(gbund.outputs[2], fin.inputs[7]); L.new(gsel.outputs[0], fin.inputs[0])
+L.new(fin.outputs[2], mix1.inputs[7])
 
 # ---------------- trees: as CH01 (4 kinds, random size / turn / colour, clumped), only where the camera looks ----------------
 def blob(parts, name, squash=0.85, sub=2):
@@ -322,8 +342,8 @@ box = bpy.data.meshes.new("house"); bm = bmesh.new(); bmesh.ops.create_cube(bm, 
 box.materials.append(m_house)
 hx_all, hy_all = [], []
 for p in vec["places"]:
-    n_ = {"town": 900, "village": 260}.get(p["kind"], 90)
-    spread = 650 if p["kind"] == "town" else 260
+    n_ = {"city": 3200, "town": 900, "village": 260}.get(p["kind"], 90)      # city: Erode (east stage, 2026-12-19)
+    spread = {"city": 1900, "town": 650}.get(p["kind"], 260)
     rx = rng.normal(p["x"], spread, n_ * 4); ry = rng.normal(p["y"], spread, n_ * 4)
     fm = mask_at(field, rx * S, ry * S) > 0
     hx_all += list(rx[fm][:n_]); hy_all += list(ry[fm][:n_])
@@ -409,16 +429,16 @@ if LIGHT == "night":
     # CH01's distance, so the pools are a little bigger and brighter)
     nl = 0
     for p in vec["places"]:
-        if p["kind"] not in ("village", "town"):
+        if p["kind"] not in ("village", "town", "city"):
             continue
         x0_, y0_ = p["x"] * S, p["y"] * S
         if not in_fp(np.array([x0_]), np.array([y0_]))[0]:
             continue
-        for k in range(4 if p["kind"] == "town" else 2):
+        for k in range({"city": 9, "town": 4}.get(p["kind"], 2)):
             ang = k * 2.1 + 0.4
             x = x0_ + math.cos(ang) * 0.016 * k; y = y0_ + math.sin(ang) * 0.016 * k
             li = bpy.data.lights.new(f"lamp_{nl}", "POINT"); nl += 1
-            li.energy = 0.05 if p["kind"] == "town" else 0.03; li.color = (1.0, 0.45, 0.12) if os.environ.get("VEER_NIGHT") == "gpt" else (1.0, 0.58, 0.26); li.shadow_soft_size = 0.004
+            li.energy = 0.05 if p["kind"] in ("town", "city") else 0.03; li.color = (1.0, 0.45, 0.12) if os.environ.get("VEER_NIGHT") == "gpt" else (1.0, 0.58, 0.26); li.shadow_soft_size = 0.004
             ob = new_obj(li.name, li); ob.location = (x, y, float(height_at(x, y)) + 0.012)
     print("night lamps", nl, flush=True)
 
@@ -429,7 +449,7 @@ if LIGHT == "night":
     # under it, so it lights nothing else and adds no render noise. LAMP = brightness (VEER_LAMP to try others).
     LAMP = float(os.environ.get("VEER_LAMP", "1.3"))
     cen_ = np.array([[p["x"], p["y"]] for p in vec["places"]])
-    rad_ = np.array([{"town": 1300.0, "village": 450.0}.get(p["kind"], 200.0) for p in vec["places"]])
+    rad_ = np.array([{"city": 3800.0, "town": 1300.0, "village": 450.0}.get(p["kind"], 200.0) for p in vec["places"]])
     rng_l = np.random.default_rng(2000)
     lamps = {"main": [], "minor": []}
     for r in vec["roads"]:

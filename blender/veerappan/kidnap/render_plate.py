@@ -29,7 +29,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 OUT = os.path.abspath(argv[0])
 MODE = argv[1] if len(argv) > 1 else "all"
 SAMPLES = int(argv[2]) if len(argv) > 2 else 48
-MAC_SHARE = 0.70
+MAC_SHARE = float(os.environ.get("VEER_MAC_SHARE", "0.70"))   # 0 = the PC lane goes on down until it meets the Mac's frames
 scn = bpy.context.scene
 PLATE = scn.get("acv_plate") or os.path.splitext(os.path.basename(bpy.data.filepath))[0]
 NF = scn.frame_end

@@ -9,13 +9,19 @@ Distances are model units: 1 unit = 5 km (scale 1:5000, as CH01). The home view 
 
   python -I plates.py            prints each plate's frame edges (must stay on the model) and draws plates_check.jpg
 """
-import json, math, os
+import json, math, os, re, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = 1 / 5000.0
 ZE = 1.6
-_vec = json.load(open(os.path.join(HERE, "data", "region_vectors.json")))
+# 2026-12-19: a second stage, EAST (lon 77.00-77.86, lat 11.28-11.82: the zone's south edge to Erode, Anthiyur and the
+# Kaveri up to Mettur) for S11, S13, S14; data in data_east/ (prep_east_data.py). Its plates are K06-K09. Any script that
+# names one of them (plate name, .blend path) or sets VEER_STAGE=east, or `python plates.py east`, loads that stage.
+EAST_PLATE = re.compile(r"K0[6-9]_")
+STAGE = os.environ.get("VEER_STAGE") or ("east" if (EAST_PLATE.search(" ".join(sys.argv)) or "east" in sys.argv[1:]) else "west")
+DATA_DIR = os.path.join(HERE, "data_east" if STAGE == "east" else "data")
+_vec = json.load(open(os.path.join(DATA_DIR, "region_vectors.json")))
 G = _vec["grid"]
 HALF_W, HALF_H = G["w"] / 2 * S, G["h"] / 2 * S          # the model runs from -HALF to +HALF in x and y
 
@@ -35,6 +41,13 @@ PINS = {
     "Thalamalai": (11.668, 77.037), "zone_label": (11.640, 77.020), "Sathyamangalam_dir": (11.505, 77.225),
     "Chamarajanagar": (11.926, 76.940), "KARNATAKA": (11.900, 77.030), "TAMIL NADU": (11.560, 77.290),
     "walk_end": (11.680, 77.010), "erode_dir": (11.520, 77.330),
+    # east stage (S11, S13, S14). Checked: Boothapadi, Singampettai (Google, 18 Dec); the rest OSM town nodes.
+    # Sathyamangalam: OSM's town node; the research table's 11.5524, 77.2654 is ~6 km off the town.
+    "Sathyamangalam": (11.5011, 77.2451), "Gobichettipalayam": (11.4552, 77.4351), "Anthiyur": (11.5753, 77.5886),
+    "Erode": (11.3306, 77.7277), "Bhavani": (11.4406, 77.6824), "Boothapadi": (11.6102, 77.7080),
+    "Singampettai": (11.5922, 77.7286), "Ammapettai": (11.6198, 77.7426), "Nerunjipettai": (11.6543, 77.7585),
+    "Mettur": (11.7902, 77.7981), "Muzhiyanur_zone": (11.6745, 77.7650), "Coimbatore_dir": (11.185, 77.345),
+    "Bhavanisagar": (11.470, 77.110),
 }
 START = (11.655, 77.060)   # S10: the camp is not known, so both lines fade in from inside the forests
 ROUTES = {
@@ -46,6 +59,43 @@ ROUTES = {
     # S07, mission 1 (2 Aug): Gopal walks in from Talavadi; it fades into the forests (the camp was never shown)
     "gopal": [(11.7771, 77.0053), (11.757, 77.018), (11.733, 77.031), (11.706, 77.043), (11.684, 77.052)],
 }
+
+
+# ---- EAST stage routes (2026-12-19 overnight): real roads from fetch_east_routes.py (OSRM / OpenStreetMap), towns and
+# roads checked on Google Maps' default, traffic and terrain views and its directions. Only the east stage loads them.
+# Where a start or end is not on record the overlay fades it (troute fade / fade_end), never a solid claim.
+_RJ = os.path.join(HERE, "data_east", "routes_osrm.json")
+EAST_FADE = {}            # route: share of its length that fades in at the start (the direction is unknown there)
+if STAGE == "east" and os.path.exists(_RJ):
+    _r = json.load(open(_RJ)); _ll = lambda k: [tuple(q) for q in _r[k]["ll"]]
+    _gh = _ll("ghat"); _rh, _bi = _r["_roadhead_i"], _r["_bannari_i"]
+    ROUTES = {
+        # S11, 16 Oct: Govindaraj out of the forest's southern edge at 5 pm (where exactly is not known: it fades in),
+        # onto NH 948, through Sathyamangalam and Gobichettipalayam (SH 15) to Erode by 7.30 pm
+        "gov": [(11.600, 77.168), (11.582, 77.172), (11.563, 77.178)] + _ll("gov_road"),
+        # S13, version A: out to Anthiyur by 9 pm (from where in the hills is not known: it fades in from the north-west)
+        "relA": [(11.660, 77.530), (11.640, 77.545), (11.620, 77.560), (11.598, 77.575), (11.5753, 77.5886)],
+        # S13, version B: about 5 km on foot to a road-head on the Dhimbam ghat (7.5 km of road above Bannari), then by
+        # vehicle down the ghat, past Bannari by midnight; after that the line fades (where they went next: S14)
+        "relB": [(11.628, 77.155), (11.616, 77.146), (11.605, 77.136)] + [tuple(q) for q in _gh[_rh:_bi + 60]],
+        # S13, version C (grey: no eyewitness report backs it): the Dimbam guesthouse, Erode, a Coimbatore hospital
+        "relC": _ll("c_erode") + [q for q in _ll("c_coimbatore") if q[0] > 11.17],
+        # S14: the Erode-Mettur road (NH 544H) along the Kaveri, drawn as a quiet road highlight, not a journey
+        "kaveri": _ll("kaveri_road"),
+        # S14, 16 Nov: from the Muzhiyanur zone (by Nerunjipettai) down the road to the Singampettai school ground
+        "muzh": _ll("muzh_singam"),
+    }
+    EAST_FADE = {"gov": 0.09, "relA": 1.0, "relB": 0.0}
+    # the Muzhiyanur zone (our reading: a hamlet on no map, on the Erode-Mettur road about 10 km of road north of
+    # Singampettai) as a closed ring, for the overlays' dashed outline only (no plate draws ROUTES): an ellipse
+    # 4.4 x 2.4 km along the road, which runs 18.6 degrees east of north there (OSRM road, 2026-12-19)
+    _zc = PINS["Muzhiyanur_zone"]; _bb = math.radians(18.6)
+    _ring = []
+    for _i in range(49):
+        _t = 2 * math.pi * _i / 48; _al, _ac = 2.2 * math.cos(_t), 1.2 * math.sin(_t)
+        _de = _al * math.sin(_bb) + _ac * math.cos(_bb); _dn = _al * math.cos(_bb) - _ac * math.sin(_bb)
+        _ring.append((_zc[0] + _dn / 110.6, _zc[1] + _de / (111.32 * math.cos(math.radians(_zc[0])))))
+    ROUTES["muzh_zone"] = _ring
 
 
 # ---------------- plates ----------------
@@ -74,6 +124,22 @@ PLATES = {
     # S10 (still): the same view at night, for the dissolve from the night Nagappa walked out to the 5 pm fact
     "K05_home_night": dict(light="night", frames=1, fstop=0.4, keys=[
         (1, (11.6656, 77.0727), 7.5, 35.0, 55.0, 32)]),
+    # ---- EAST stage (2026-12-19 overnight) ----
+    # S11 (20 s): 16 Oct, Govindaraj walks out at 5 pm and is in Erode by 7.30 pm. Golden light; the camera travels
+    # east-south-east with the line, from the forest's southern edge past Sathyamangalam and Gobichettipalayam to Erode.
+    "K06_erode_dusk": dict(light="golden", frames=480, fstop=0.5, keys=[
+        (1, (11.520, 77.200), 5.4, 108.0, 52.0, 33),
+        (480, (11.350, 77.690), 4.6, 115.0, 56.0, 33)]),
+    # S13 (30 s): 14 Nov, the release night, three versions. A wide hold from Dimbam and Bannari in the west to Anthiyur
+    # and the Kaveri side in the east (where the release ended up), a very slow push.
+    "K07_release_night": dict(light="night", frames=720, fstop=0.5, keys=[
+        (1, (11.490, 77.440), 14.2, -1.0, 72.0, 32),
+        (720, (11.494, 77.440), 14.0, -1.0, 72.0, 32)]),
+    # S14 (20 s): 15-16 Nov, the Kaveri side: a morning push north along the Erode-Mettur road, from Bhavani past
+    # Singampettai and Boothapadi into the Muzhiyanur zone (the hamlet is on no map).
+    "K08_kaveri_side": dict(light="day", frames=480, fstop=0.5, keys=[
+        (1, (11.480, 77.700), 4.2, 12.0, 52.0, 35),
+        (480, (11.636, 77.736), 4.4, 14.0, 52.0, 44)]),
     # TEST (2026-12-19, user: "Can you generate one frame from blender to get that night look as shown in the image"):
     # ChatGPT's night frame: a closer, lower view, the village near the bottom, the walk heading away into the forest
     "KT_gpt_night": dict(light="night", frames=1, fstop=0.6, keys=[
@@ -130,18 +196,21 @@ def footprint(name, f, height_at, grow=1.0, z=None):
 
 if __name__ == "__main__":
     from PIL import Image, ImageDraw
-    d = np.load(os.path.join(HERE, "data", "region_grid.npz")); H0 = d["height"]; HMIN = float(H0.min())
+    d = np.load(os.path.join(DATA_DIR, "region_grid.npz")); H0 = d["height"]; HMIN = float(H0.min())
     ny, nx = H0.shape
 
     def height_at(x, y):
         gx = int(np.clip((x / S + G["w"] / 2) / G["step"], 0, nx - 1)); gy = int(np.clip((y / S + G["h"] / 2) / G["step"], 0, ny - 1))
         return (H0[gy, gx] - HMIN) * ZE * S
 
-    im = Image.open(os.path.join(HERE, "data", "preview_region_sat.jpg")).convert("RGB")
+    im = Image.open(os.path.join(DATA_DIR, "preview_region_sat.jpg")).convert("RGB")
     IW, IH = im.size; dr = ImageDraw.Draw(im)
     to_px = lambda x, y: ((x + HALF_W) / (2 * HALF_W) * IW, (HALF_H - y) / (2 * HALF_H) * IH)
-    cols = {"K01": (255, 80, 60), "K02": (60, 200, 255), "K03": (255, 220, 40), "K04": (255, 255, 255), "K05": (200, 120, 255)}
+    cols = {"K01": (255, 80, 60), "K02": (60, 200, 255), "K03": (255, 220, 40), "K04": (255, 255, 255), "K05": (200, 120, 255),
+            "K06": (255, 80, 60), "K07": (60, 200, 255), "K08": (255, 220, 40), "KT_": (120, 255, 120)}
     for name, p in PLATES.items():
+        if bool(EAST_PLATE.match(name)) != (STAGE == "east"):
+            continue
         worst = 9.0
         for f in sorted(set([1, p["frames"]] + list(range(1, p["frames"] + 1, 24)))):
             fp = footprint(name, f, height_at, z=0.0)          # the lowest ground: the widest the frame gets
@@ -155,5 +224,6 @@ if __name__ == "__main__":
         x, y = model_xy(la, lo); px, py = to_px(x, y); dr.ellipse((px - 4, py - 4, px + 4, py + 4), fill=(255, 255, 255)); dr.text((px + 6, py - 6), k, fill=(255, 255, 255))
     for k, path in ROUTES.items():
         dr.line([to_px(*model_xy(la, lo)) for la, lo in path], fill=(255, 140, 40), width=3)
-    im.save(os.path.join(HERE, "renders", "plates_check.jpg"), quality=88)
-    print("drawn renders/plates_check.jpg", im.size)
+    chk = "plates_check_east.jpg" if STAGE == "east" else "plates_check.jpg"
+    im.save(os.path.join(HERE, "renders", chk), quality=88)
+    print("drawn renders/" + chk, im.size)

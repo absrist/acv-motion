@@ -15,7 +15,12 @@ import acv_cards  # noqa: E402
 
 CARDS = "--cards" in sys.argv
 GPT = "--gpt" in sys.argv          # 2026-12-19: ChatGPT's look (colour pass, white-hot pins, boxed date, day clouds)
-PROJ = os.path.join(HERE, ("ch01-blender-gpt-cards" if CARDS else "ch01-blender-gpt") if GPT else ("ch01-blender-cards" if CARDS else "ch01-blender"))
+RICH = "--rich" in sys.argv        # 2026-12-19: + the rich day scene (dense varied canopy, deep blue water) for S02-S04,
+GPT = GPT or RICH                  #   graded with a contrast curve, not the gpt_day colour pass (user: "use 'ours now' brightness")
+PROJ = os.path.join(HERE, "ch01-blender-rich" if RICH else (("ch01-blender-gpt-cards" if CARDS else "ch01-blender-gpt") if GPT else ("ch01-blender-cards" if CARDS else "ch01-blender")))
+# rich renders: folder under 05 Videos/Blender per shot (S05 stays the clay night plate: the night look is a colour change only)
+RICH_SRC = {"CH01_S02_forest_push": "CH01_S02_forest_push_rich_v1", "CH01_S03_zoom_gopinatham": "CH01_S03_zoom_gopinatham_rich_v1",
+            "CH01_S04_gorge_golden": "CH01_S04_gorge_rich_v1"}
 TRK = os.path.join(MOTION, "blender", "veerappan", "tracks")
 
 # pin kinds: "mk" = red neon marker + lead down to a tag; "state" = tag centred on the point;
@@ -53,6 +58,7 @@ def main():
         import acv_routes as R, acv_grade as G, acv_clouds as C
         SRC = r"S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender"
         LOOK = {"CH01_S05_gopinatham_night": "gpt_night"}           # the rest: gpt_day (ChatGPT's "brigand's rise")
+        RICH_LOOK = {}                                              # rich frames: rich_day unless a shot has its own curve
         # small clouds on the day shots, placed on frame 1 (no, x, y, width, opacity); they ride on the ground
         CLOUDS = {"CH01_S02_forest_push": [(1, 240, 300, 300, 0.5), (5, 760, 120, 260, 0.45), (9, 1380, 760, 320, 0.45),
                                            (14, 1660, 230, 280, 0.45)],
@@ -61,12 +67,16 @@ def main():
         media = os.path.join(PROJ, "assets", "media"); os.makedirs(media, exist_ok=True)
         for sc in SCENES:
             ver = sc.get("ver", "v1"); name = f"{sc['shot']}_{ver}"
+            look = LOOK.get(sc["shot"], "gpt_day")
+            src_name = name
+            if RICH and sc["shot"] in RICH_SRC:
+                src_name = RICH_SRC[sc["shot"]]; look = RICH_LOOK.get(sc["shot"], "rich_day")
             out = os.path.join(media, name + ".mp4")
             if not CARDS and not os.path.exists(out):
-                fr = os.path.join(SRC, name, "frames")
+                fr = os.path.join(SRC, src_name, "frames")
                 src = fr if os.path.isdir(fr) and os.listdir(fr) else os.path.join(SRC, name, name + ".mp4")
-                G.encode(src, out, LOOK.get(sc["shot"], "gpt_day"))
-                print("graded", name)
+                G.encode(src, out, look)
+                print("graded", src_name, "with", look)
             if sc["shot"] in CLOUDS and not CARDS:
                 gf = os.path.join(TRK, sc["shot"] + "_grid_track.json")   # shots.py track + VEER_TRACK_GRID=0.12
                 if os.path.exists(gf):
@@ -85,7 +95,8 @@ def main():
                 sc["under"] = [R.track_runtime()] + lays
                 sc["top"] = [R.track_kick()]
         extra = R.CSS + R.theme_css("gpt")
-        TITLE = TITLE.replace("Look V1 kit", "Look V1 kit in ChatGPT's look (--gpt, 2026-12-19)")
+        TITLE = TITLE.replace("Look V1 kit", "Look V1 kit in ChatGPT's look (--rich: rich day scene, 2026-12-19)" if RICH
+                              else "Look V1 kit in ChatGPT's look (--gpt, 2026-12-19)")
     path, total = acv_cards.build(SCENES, TRK, PROJ, cards_only=CARDS, title=TITLE,
                                   date=("18 January 1952", "19,267 days left"), extra_css=extra)
     print("wrote", path, "duration", round(total, 2), "s")
