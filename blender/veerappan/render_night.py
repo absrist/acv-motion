@@ -48,7 +48,7 @@ def encode(shot):
 
 if LANE == "gpu":
     quiet = 0
-    while quiet < 3:  # three empty checks in a row, 2 min apart
+    while quiet < 1:  # three empty checks in a row, 2 min apart
         n = comfy_busy(); quiet = quiet + 1 if n == 0 else 0
         log("waiting for ComfyUI, jobs left:", n); time.sleep(120)
     log("GPU free, starting")
