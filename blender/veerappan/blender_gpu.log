@@ -45,3 +45,16 @@ DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
 DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
 00:01.250  blend            | Read blend: "C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\blender\veerappan\veer_clay_forest_v1.blend"
 00:04.046  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:13.359  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0001.png'
+detail pass: field plots on
+FRAME 1
+00:20.625  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0002.png'
+FRAME 2
+00:27.890  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0003.png'
+FRAME 3
+00:35.359  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0004.png'
+FRAME 4
+00:41.656  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0005.png'
+FRAME 5
+00:48.984  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0006.png'
+FRAME 6
