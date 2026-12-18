@@ -144,7 +144,7 @@ video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-f
 if not OLDSNAP:  # v2 fix (2026-12-18): cards moved in whole-pixel steps (shook against the smooth map); a GPU layer moves them in sub-pixel steps
     extra_css += ".pin { will-change: transform; }\n"
 if CARDS:
-    extra_css += "html, body { background: transparent !important; }\n"
+    extra_css += "html, body, #root { background: transparent !important; }\n"  # the look kit paints #root black too
 html = f"""<!DOCTYPE html>
 <html>
 <head>
