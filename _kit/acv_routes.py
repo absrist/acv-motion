@@ -302,27 +302,49 @@ CSS += """
 .beacon { position: absolute; width: 0; height: 0; pointer-events: none; }
 .beacon .bd { position: absolute; border-radius: 50%; background: #ff2f22;
               box-shadow: 0 0 0 1px rgba(70,0,0,.55), 0 0 5px 1px rgba(255,40,25,.85), 0 0 12px 2px rgba(255,30,20,.35); }
+.beacon .bw { position: absolute; overflow: visible; filter: drop-shadow(0 0 3px rgba(255,40,25,.85)); }
 .beacon .br { position: absolute; border-radius: 50%; box-sizing: border-box; border: 1.6px solid #ff3a2a; opacity: .5;
               will-change: transform, opacity; box-shadow: 0 0 5px rgba(255,40,25,.7), inset 0 0 4px rgba(255,40,25,.4); }
 """
 
 
-def beacon(bid, x, y, start=0.8, period=2.4, until=None, out=None, dot=10, ring=26):
-    """A small red dot with a thin ring around it that beats slowly like a heart: a strong beat, a softer one, then a
-    rest, every `period` seconds; the whole beat stretches with the period, so a slower beat swells more gently too.
-    2.4 s is the user's speed (2026-12-18: 1.3 s was "even slower" please). It stays red whatever the colour theme.
-    Small on purpose (dot 10 px, ring 26 px, 38 px at the strongest beat), so it marks a place without covering
-    the map."""
+def beacon(bid, x, y, start=0.8, period=None, until=None, out=None, dot=10, ring=26, mode="ripple", reach=22):
+    """A small red dot that marks a place without covering the map. It stays red whatever the colour theme.
+    mode "ripple" (the user's pick, 2026-12-18: "The outer circle should be leaving out slowly and fading out followed
+    by another"): a thin ring comes out of the dot, drifts slowly outwards to `reach` px (44 px across) while it
+    fades away, and as it goes the next one comes out; one ring every `period` seconds (default 2.8).
+    mode "heartbeat" (the step before): a ring around the dot that beats, strong then soft, every `period` (2.4)."""
     def lay(sid, t0, fps):
         gid = f"{sid}{bid}"
+        dot_html = f'<div class="bd" style="left:{-dot / 2:.1f}px;top:{-dot / 2:.1f}px;width:{dot}px;height:{dot}px"></div>'
+        end = until if until is not None else 30.0
+        js = [f'tl.to("#{gid}", {{opacity: 1, duration: 0.35, ease: "power1.out"}}, {t0 + start:.4f});']
+        if mode == "ripple":
+            per = period or 2.8
+            r0 = dot / 2 + 1.5
+            n = 2                                                   # two rings take turns (one fading out, one coming)
+            box = reach * 2 + 16
+            circles = "".join(f'<circle id="{gid}c{k}" r="{r0:.1f}" fill="none" stroke="#ff3a2a" stroke-width="1.6" style="opacity:0"/>'
+                              for k in range(n))
+            html = (f'<div class="beacon" id="{gid}" style="left:{x:.1f}px;top:{y:.1f}px;opacity:0">'
+                    f'<svg class="bw" width="{box}" height="{box}" viewBox="{-box / 2} {-box / 2} {box} {box}" '
+                    f'style="left:{-box / 2}px;top:{-box / 2}px">{circles}</svg>{dot_html}</div>')
+            t, k = start + 0.5, 0
+            while t < end:
+                T = t0 + t; c = f"#{gid}c{k % n}"
+                js += [f'tl.set("{c}", {{attr: {{r: {r0:.1f}}}, opacity: 0}}, {T:.4f});',
+                       f'tl.to("{c}", {{attr: {{r: {reach}}}, duration: {per:.3f}, ease: "sine.out"}}, {T:.4f});',
+                       f'tl.to("{c}", {{opacity: 0.95, duration: 0.3, ease: "power1.out"}}, {T:.4f});',
+                       f'tl.to("{c}", {{opacity: 0, duration: {per - 0.3:.3f}, ease: "none"}}, {T + 0.3:.4f});']
+                t += per; k += 1
+            return html, js + _out(f"#{gid}", out, t0)
+        per = period or 2.4
         html = (f'<div class="beacon" id="{gid}" style="left:{x:.1f}px;top:{y:.1f}px;opacity:0">'
                 f'<div class="br" id="{gid}r" style="left:{-ring / 2:.1f}px;top:{-ring / 2:.1f}px;width:{ring}px;height:{ring}px"></div>'
-                f'<div class="bd" style="left:{-dot / 2:.1f}px;top:{-dot / 2:.1f}px;width:{dot}px;height:{dot}px"></div></div>')
-        js = [f'tl.set("#{gid}r", {{scale: 0.5, force3D: true}}, {t0:.4f});',
-              f'tl.to("#{gid}", {{opacity: 1, duration: 0.35, ease: "power1.out"}}, {t0 + start:.4f});',
-              f'tl.to("#{gid}r", {{scale: 1, duration: 0.6, ease: "power2.out"}}, {t0 + start:.4f});']
-        end = until if until is not None else 30.0
-        k = period / 1.3                       # the beat's shape was drawn for 1.3 s; stretch it to the period
+                f'{dot_html}</div>')
+        js = [f'tl.set("#{gid}r", {{scale: 0.5, force3D: true}}, {t0:.4f});'] + js + \
+             [f'tl.to("#{gid}r", {{scale: 1, duration: 0.6, ease: "power2.out"}}, {t0 + start:.4f});']
+        k = per / 1.3                          # the beat's shape was drawn for 1.3 s; stretch it to the period
         t = start + 0.7
         while t + 0.9 * k <= end:
             T = t0 + t
@@ -330,6 +352,6 @@ def beacon(bid, x, y, start=0.8, period=2.4, until=None, out=None, dot=10, ring=
                    f'tl.to("#{gid}r", {{scale: 1, opacity: 0.55, duration: {0.2 * k:.3f}, ease: "power2.in"}}, {T + 0.13 * k:.4f});',
                    f'tl.to("#{gid}r", {{scale: 1.25, opacity: 0.85, duration: {0.11 * k:.3f}, ease: "power2.out"}}, {T + 0.36 * k:.4f});',
                    f'tl.to("#{gid}r", {{scale: 1, opacity: 0.5, duration: {0.42 * k:.3f}, ease: "power1.inOut"}}, {T + 0.47 * k:.4f});']
-            t += period
+            t += per
         return html, js + _out(f"#{gid}", out, t0)
     return lay
