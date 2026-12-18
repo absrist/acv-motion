@@ -165,10 +165,10 @@ def S04(proj):
     sc = dict(shot="CH10_S04", date=True, pins=[],
               under=[R.track_runtime(), R.tzone("z", zone, start=0.0, dur=0.3),
                      R.troute("w", walk, reveal=[(0.0, 1.0), (1.0, 1.0)], fade=0.0, fade_end=0.3)],
-              over=[R.tbeacon("db", dim, start=4.2),
-                    R.tside_label("dl", dim, "Dimbam", side="right", start=4.8)],
-              top=[R.card("c1", 1180, 250, "Both STF chiefs were at Dimbam", ["55 km away, on a tip"], fn=3, start=5.8, out=9.8),
-                   R.card("c2", 1180, 250, "Was the tip planted?", ["no record says"], start=10.3),
+              over=[R.tbeacon("db", dim, start=6.6),   # Dimbam enters the frame at ~6.7 s
+                    R.tside_label("dl", dim, "Dimbam", side="right", start=7.8)],
+              top=[R.card("c1", 1180, 250, "Both STF chiefs were at Dimbam", ["55 km away, on a tip"], fn=3, start=8.0, out=10.8),
+                   R.card("c2", 1180, 250, "Was the tip planted?", ["no record says"], start=11.1),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("30 July 2000", "DAY 1 OF 108")
 

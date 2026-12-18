@@ -109,7 +109,36 @@ def gpt_overcast(a):
     return gpt_day(a, haze=0.13, contrast=1.12, clay_k=0.58, clay_mix=0.85, warm=0.4)
 
 
-LOOKS = {"gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "none": lambda a: a}
+# Rich day scene (veer_rich_day_v1, rendered at exposure 1.3): put the contrast back. The exposure lift matched the clay
+# model's average brightness but squeezed the frame into 0.19-0.55 (faded blacks; user, 2026-12-19: "Dont just add the
+# exposure here, it makes the blacks like a faded film. I think highlights/brightness/contrast correction would help
+# more"). This curve maps the rich frames' brightness spread onto the clay model's (measured on S04 f10/33/265/280:
+# darkest 10% 0.23 -> 0.12, middle 0.32 -> 0.30, brightest 10% 0.42 -> 0.50), on brightness only, so hue and
+# saturation ratios stay; the 16-bit frames keep all the shadow detail.
+_RC_X = np.array([0, .19, .234, .317, .419, .507, .65, 1.0]); _RC_Y = np.array([0, .07, .12, .29, .50, .62, .78, 1.0])
+_RC_GRID = np.linspace(0, 1, 4097)
+_k = np.exp(-np.linspace(-3, 3, 121) ** 2 / 2); _k /= _k.sum()
+_RC_LUT = np.convolve(np.pad(np.interp(_RC_GRID, _RC_X, _RC_Y), 60, mode="edge"), _k, "valid")
+
+
+def rich_contrast(a):
+    L = a[..., 0] * .2126 + a[..., 1] * .7152 + a[..., 2] * .0722
+    Ln = np.interp(L, _RC_GRID, _RC_LUT)
+    return np.clip(a * (Ln / np.maximum(L, 1e-4))[..., None], 0, 1)
+
+
+def rich_day(a):
+    """rich day plates: the contrast curve plus our soft vignette, no colour change. (gpt_day's canopy darkening on top
+    took the middle brightness from 0.31 back to 0.23, undoing the brightness the user asked for; colour grade later.)"""
+    out = rich_contrast(a)
+    H, W = out.shape[:2]
+    xx, y2 = np.meshgrid(np.linspace(-1, 1, W), np.linspace(-1, 1, H))
+    out = out * (1 - 0.18 * smooth(0.6, 1.5, np.sqrt(xx ** 2 + y2 ** 2)))[..., None]
+    return np.clip(out, 0, 1)
+
+
+LOOKS = {"gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
+         "rich_day": rich_day, "none": lambda a: a}
 
 
 # ---------------- whole plates: grade every frame and encode straight to a video (no graded PNGs on disk) ----------------

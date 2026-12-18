@@ -38,8 +38,9 @@ hz = cv2.remap(height, mx_.astype(np.float32), my_.astype(np.float32), cv2.INTER
 
 hexc = lambda s: np.array([int(s[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
 # drape colours: real land cover in a muted Monsoon Concrete grade (teal stays for water)
-LC_COL = {10: hexc("#26352B"), 20: hexc("#4A4936"), 30: hexc("#5B5A45"), 40: hexc("#625C45"),
-          50: hexc("#6E716E"), 60: hexc("#857D6F"), 80: hexc("#245E5D"), 90: hexc("#2F5A52"), 0: hexc("#4A4936")}
+LC_COL = {10: hexc("#1E2B24"), 20: hexc("#38422F"), 30: hexc("#47503B"), 40: hexc("#4F5440"),
+          50: hexc("#7D8483"), 60: hexc("#7A7468"), 80: hexc("#245E5D"), 90: hexc("#2F5A52"), 0: hexc("#47503B")}
+# v2 (2026-12-19): monsoon greens (wet season) and lighter concrete so the city reads; v1 was dry ochre
 
 
 def lc_sample(x, y):
@@ -106,7 +107,8 @@ for iy in range(TY):
         # winding: counter-clockwise seen from +y (up)
         idx = np.stack([a, a + 1, a + w_, a + 1, a + w_ + 1, a + w_], 1).ravel()
         name = f"T_{ix}_{iy}"
-        write_glb(os.path.join(OUT, name + ".glb"), pos, uv, nrm, idx)
+        if "--tex-only" not in sys.argv:
+            write_glb(os.path.join(OUT, name + ".glb"), pos, uv, nrm, idx)
         # textures: north at the top row
         tx_ = np.linspace(xs[j0], xs[j1], TEX); ty_ = np.linspace(ys[i1], ys[i0], TEX)
         TXm, TYm = np.meshgrid(tx_, ty_)
