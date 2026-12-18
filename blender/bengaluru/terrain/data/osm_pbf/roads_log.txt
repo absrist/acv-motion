@@ -1,0 +1,5 @@
+2000 blocks, 2521408 nodes in area, 0 ways, 2 s
+4000 blocks, 2702039 nodes in area, 0 ways, 4 s
+6000 blocks, 3012785 nodes in area, 0 ways, 6 s
+8000 blocks, 3615661 nodes in area, 0 ways, 7 s
+10000 blocks, 5847507 nodes in area, 390345 ways, 53 s
