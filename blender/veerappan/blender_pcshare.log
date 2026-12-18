@@ -3,3 +3,8 @@ DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
 DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
 DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
 00:01.063  blend            | Read blend: "C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\blender\veerappan\veer_clay_forest_v1.blend"
+01:08.609  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S05_gopinatham_night_v1\frames\f_0240.png'
+detail pass: field plots on
+FRAME 240
+01:47.797  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S05_gopinatham_night_v1\frames\f_0239.png'
+FRAME 239
