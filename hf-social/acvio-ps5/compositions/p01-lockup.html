@@ -1,0 +1,51 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Poppins"; font-weight: 700; src: url("assets/fonts/Poppins-Bold.ttf"); }
+    @font-face { font-family: "Poppins"; font-weight: 600; src: url("assets/fonts/Poppins-SemiBold.ttf"); }
+
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .kick { position: absolute; left: 156px; top: 300px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 30px; line-height: 36px; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }
+    .paperbg { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 47% 38%, #F5EEE1 0%, #EFE6D6 55%, #DFD2BC 100%); }
+    .darkbg { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 55% at 47% 36%, #1b1a18 0%, #0e0e0d 60%, #070707 100%); }
+    .num { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1; color: #1E1B18; font-variant-numeric: lining-nums tabular-nums; }
+    .sub { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 40px; line-height: 1.3; color: #1E1B18; }
+    .leg { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.08em; color: #6B6257; }
+
+
+    .bigt { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1;
+      color: #F2E9DA; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums;
+      text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35); transform-origin: 50% 60%; }
+    .bigsplit { width: 0; height: 1em; transform-origin: 0 60%; }
+    .bigsplit span { position: absolute; top: 0; white-space: nowrap; }
+    .subt { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
+      font-size: 40px; line-height: 1.3; color: rgba(242,233,218,0.9); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+    .topshade { position: absolute; left: 0; top: 0; width: 1080px; height: 520px; background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0)); }
+
+    .pop { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-weight: 700; line-height: 1.02;
+      letter-spacing: -0.02em; color: #ffffff; text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.35); transform-origin: 50% 60%; }
+    .gl { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04)), rgba(18,20,24,.30); backdrop-filter: blur(22px) saturate(120%);
+      -webkit-backdrop-filter: blur(22px) saturate(120%); border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 18px 50px rgba(0,0,0,.32); }   /* frosted, matte (user 2026-12-17: less glossy) */
+    .pillw { position: absolute; left: 0; width: 1080px; display: flex; justify-content: center; }
+    .pill { padding: 0 40px; height: 92px; line-height: 92px; border-radius: 46px; font-family: "Poppins", sans-serif; font-weight: 600; font-size: 44px; color: #fff; }
+    .kick { color: rgba(255,255,255,0.78); text-shadow: 0 0 14px rgba(0,0,0,0.7); }
+    .accent { color: #5aa9ff; }
+  </style>
+  <div id="root" data-composition-id="p01" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <video id="p01-v" class="clip" src="assets/media/reveal.mp4" data-start="0" data-duration="4.4" data-media-start="0.0" data-track-index="0" muted playsinline style="position:absolute; left:-4.0px; top:0.0px; width:1088.0px; height:1920.0px; z-index:1"></video>
+    <div class="topshade" style="z-index:2; height:960px; background: linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0))"></div>
+    <div id="p01-logo" style="position:absolute; left:390px; top:230px; width:300px; height:300px; z-index:5; opacity:0"><svg width="300" height="300" fill="#ffffff" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>PlayStation 5</title><path d="M10.4499 14.56905a1.38287 1.38287 0 001.38287-1.38287v-2.37841a.83315.83315 0 01.83416-.83315h2.68403a.03732.03732 0 00.03631-.03732V9.4612a.03631.03631 0 00-.0363-.0363H12.1172a1.38287 1.38287 0 00-1.38388 1.38286v2.38043a.83416.83416 0 01-.83315.83415H7.25347a.03631.03631 0 00-.03631.03632v.47608a.03631.03631 0 00.03631.03631zm6.04488-3.21156V9.4612a.03631.03631 0 01.0363-.0363h7.30772a.03732.03732 0 01.03732.0363v.47609a.03833.03833 0 01-.03732.03732h-6.20929a.03631.03631 0 00-.0363.03631v1.2356a.3954.3954 0 00.3964.39741h4.62267a1.46457 1.46457 0 010 2.9251h-6.0812a.03631.03631 0 01-.0363-.0363v-.47407a.03631.03631 0 01.0363-.03632h5.53047a.91586.91586 0 10-.00706-1.8307h-4.72656a.83315.83315 0 01-.83315-.83416m-10.84608.28645a.83466.83466 0 000-1.66932H.03654a.03732.03732 0 01-.03632-.03732V9.4612a.03631.03631 0 01.03632-.0363h6.1528a1.38388 1.38388 0 010 2.76673H1.9328a.83315.83315 0 00-.83315.83416v1.51299a.03631.03631 0 01-.03631.0363H.03654a.03631.03631 0 01-.03632-.04034v-1.51298a1.38287 1.38287 0 011.38388-1.37783Z"/></svg></div>
+    <div id="p01-w" style="position:absolute; inset:0; z-index:4; opacity:0"><div class="pop" style="top:470px; left:0.0px; font-size:116px">THE CONSOLE</div><div class="pop" style="top:592px; left:-2.5px; font-size:116px"><span class=accent>COUNTRY</span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#p01-logo", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.1);
+    tl.fromTo("#p01-w", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 0.2);
+    tl.fromTo("#p01-w", { scale: 1 }, { scale: 1.03, duration: 3.3, ease: "none" }, 0.2);
+    tl.to(["#p01-w", "#p01-logo"], { opacity: 0, y: -10, duration: 0.4, ease: "power2.in" }, 3.75);
+    tl.to({}, { duration: 0.01 }, 4.38);
+    window.__timelines["p01"] = tl;
+  </script>
+</template>

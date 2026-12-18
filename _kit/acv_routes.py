@@ -307,10 +307,12 @@ CSS += """
 """
 
 
-def beacon(bid, x, y, start=0.8, period=1.3, until=None, out=None, dot=10, ring=26):
+def beacon(bid, x, y, start=0.8, period=2.4, until=None, out=None, dot=10, ring=26):
     """A small red dot with a thin ring around it that beats slowly like a heart: a strong beat, a softer one, then a
-    rest, every `period` seconds. It stays red whatever the colour theme. Small on purpose (dot 10 px, ring 26 px,
-    38 px at the strongest beat), so it marks a place without covering the map."""
+    rest, every `period` seconds; the whole beat stretches with the period, so a slower beat swells more gently too.
+    2.4 s is the user's speed (2026-12-18: 1.3 s was "even slower" please). It stays red whatever the colour theme.
+    Small on purpose (dot 10 px, ring 26 px, 38 px at the strongest beat), so it marks a place without covering
+    the map."""
     def lay(sid, t0, fps):
         gid = f"{sid}{bid}"
         html = (f'<div class="beacon" id="{gid}" style="left:{x:.1f}px;top:{y:.1f}px;opacity:0">'
@@ -320,13 +322,14 @@ def beacon(bid, x, y, start=0.8, period=1.3, until=None, out=None, dot=10, ring=
               f'tl.to("#{gid}", {{opacity: 1, duration: 0.35, ease: "power1.out"}}, {t0 + start:.4f});',
               f'tl.to("#{gid}r", {{scale: 1, duration: 0.6, ease: "power2.out"}}, {t0 + start:.4f});']
         end = until if until is not None else 30.0
+        k = period / 1.3                       # the beat's shape was drawn for 1.3 s; stretch it to the period
         t = start + 0.7
-        while t + 0.9 <= end:
+        while t + 0.9 * k <= end:
             T = t0 + t
-            js += [f'tl.to("#{gid}r", {{scale: 1.45, opacity: 1, duration: 0.13, ease: "power2.out"}}, {T:.4f});',
-                   f'tl.to("#{gid}r", {{scale: 1, opacity: 0.55, duration: 0.2, ease: "power2.in"}}, {T + 0.13:.4f});',
-                   f'tl.to("#{gid}r", {{scale: 1.25, opacity: 0.85, duration: 0.11, ease: "power2.out"}}, {T + 0.36:.4f});',
-                   f'tl.to("#{gid}r", {{scale: 1, opacity: 0.5, duration: 0.42, ease: "power1.inOut"}}, {T + 0.47:.4f});']
+            js += [f'tl.to("#{gid}r", {{scale: 1.45, opacity: 1, duration: {0.13 * k:.3f}, ease: "power2.out"}}, {T:.4f});',
+                   f'tl.to("#{gid}r", {{scale: 1, opacity: 0.55, duration: {0.2 * k:.3f}, ease: "power2.in"}}, {T + 0.13 * k:.4f});',
+                   f'tl.to("#{gid}r", {{scale: 1.25, opacity: 0.85, duration: {0.11 * k:.3f}, ease: "power2.out"}}, {T + 0.36 * k:.4f});',
+                   f'tl.to("#{gid}r", {{scale: 1, opacity: 0.5, duration: {0.42 * k:.3f}, ease: "power1.inOut"}}, {T + 0.47 * k:.4f});']
             t += period
         return html, js + _out(f"#{gid}", out, t0)
     return lay
