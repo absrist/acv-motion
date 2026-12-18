@@ -242,7 +242,8 @@ else:
     prefs = bpy.context.preferences.addons["cycles"].preferences
     prefs.compute_device_type = "OPTIX"; prefs.get_devices()
     for dv in prefs.devices: dv.use = dv.type == "OPTIX"
-    c.device = "GPU"; c.denoiser = "OPTIX"
+    c.device = "GPU"; c.denoiser = "OPENIMAGEDENOISE"
+    if hasattr(c, "denoising_use_gpu"): c.denoising_use_gpu = True
 scn.render.resolution_x = 1920; scn.render.resolution_y = 1080; scn.render.resolution_percentage = SCALE
 scn.render.image_settings.file_format = "PNG"; scn.render.image_settings.color_depth = "16"
 os.makedirs(OUT, exist_ok=True)

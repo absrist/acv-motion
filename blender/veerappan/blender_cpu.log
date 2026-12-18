@@ -20,3 +20,15 @@ FRAME 6
 FRAME 7
 05:22.266  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S05_gopinatham_night_v1\frames\f_0008.png'
 FRAME 8
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+00:00.859  blend            | Read blend: "C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\blender\veerappan\veer_clay_forest_v1.blend"
+00:40.703  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S05_gopinatham_night_v1\frames\f_0001.png'
+detail pass: field plots on
+FRAME 1
+01:17.390  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S05_gopinatham_night_v1\frames\f_0002.png'
+FRAME 2
+01:56.672  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S05_gopinatham_night_v1\frames\f_0003.png'
+FRAME 3

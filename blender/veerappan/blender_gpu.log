@@ -1,0 +1,47 @@
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+00:04.078  blend            | Read blend: "C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\blender\veerappan\veer_clay_forest_v1.blend"
+00:05.890  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:13.328  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0001.png'
+detail pass: field plots on
+FRAME 1
+00:19.125  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0002.png'
+FRAME 2
+00:24.968  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0003.png'
+FRAME 3
+00:30.734  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0004.png'
+FRAME 4
+00:36.546  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0005.png'
+FRAME 5
+00:42.187  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0006.png'
+FRAME 6
+00:47.812  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0007.png'
+FRAME 7
+00:53.390  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0008.png'
+FRAME 8
+00:59.109  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0009.png'
+FRAME 9
+01:04.750  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0010.png'
+FRAME 10
+01:10.390  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0011.png'
+FRAME 11
+01:16.125  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0012.png'
+FRAME 12
+01:21.906  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0013.png'
+FRAME 13
+01:27.671  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0014.png'
+FRAME 14
+01:33.359  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0015.png'
+FRAME 15
+01:38.921  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0016.png'
+FRAME 16
+01:44.625  render           | Saved: 'S:\ACViO\Veerappan - The Man The Forest Hid\05 Videos\Blender\CH01_S02_forest_push_v1\frames\f_0017.png'
+FRAME 17
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+00:01.250  blend            | Read blend: "C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\blender\veerappan\veer_clay_forest_v1.blend"
+00:04.046  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
