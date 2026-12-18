@@ -2,12 +2,14 @@
   - "too many details to read on screen, keep it simple, one by one": one short thing to read at a time; each label
     leaves (or steps back) when the next one comes in; every tag one line, cards one head line + one fact;
   - the date, outlines and routes in a new colour (samples: teal + orange, yellow, mustard, orange-yellow);
-  - Gajanur marked by a 3D red glowing ball pin or a small flag flying in the wind (Blender, markers.py) instead of
-    the neon ring;
+  - Gajanur marked by a small red dot whose thin ring beats slowly like a heart (user's pick after the samples
+    below: "just a small red dot but its outer circle pulsating slowly like a heart beat, it shouldn't cover too much
+    of the map"). Tried first and turned down ("I dont like them"): a 3D red pin and a small flag in the wind
+    (Blender, markers.py); markers "pin" and "flag" still build them;
   - one clock at a time in this chapter: the date and DAY 61 OF 108 (the days-left box comes back after the chapter).
 
-Builds one HyperFrames page per variant: ch10-s10-v2-<theme>-<pin|flag>.
-  python -I build_ch10_s10_v2.py [theme:marker ...]     default: the four colour samples with the pin + teal and orange with the flag
+Builds one HyperFrames page per variant: ch10-s10-v2-<theme>-<dot|pin|flag>.
+  python -I build_ch10_s10_v2.py [theme:marker ...]     default: the four colour samples with the dot
 Then snapshot each page at 3.2, 6.6, 11.4, 16.2 s.
 Facts: research doc "Rajkumar Kidnap - How It Happened v1" (Nagappa's escape, Rediff 28 and 30 Sep 2000). Footnote
 numbers are placeholders until the film's source list is numbered.
@@ -36,7 +38,7 @@ CARD_A = (650, 226)
 CARD_B = (1330, 430)
 
 
-def media(proj):
+def media(proj, marker):
     os.makedirs(os.path.join(proj, "assets", "media"), exist_ok=True)
     out = os.path.join(proj, "assets", "media", "CH10_S10_v2.mp4")
     if not os.path.exists(out):
@@ -44,9 +46,10 @@ def media(proj):
                         "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "10",
                         "-preset", "medium", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", out], check=True)
     m = os.path.join(proj, "assets", "media")
-    shutil.copy(os.path.join(MK, "pin_obj.png"), m)
-    R.split_shadow(os.path.join(MK, "pin_full.png"), os.path.join(MK, "pin_obj.png"), os.path.join(m, "pin_shadow.png"))
-    fs = sorted(glob.glob(os.path.join(MK, "flag", "f_*.png")))
+    if marker == "pin":
+        shutil.copy(os.path.join(MK, "pin_obj.png"), m)
+        R.split_shadow(os.path.join(MK, "pin_full.png"), os.path.join(MK, "pin_obj.png"), os.path.join(m, "pin_shadow.png"))
+    fs = sorted(glob.glob(os.path.join(MK, "flag", "f_*.png"))) if marker == "flag" else []
     if fs:                                   # the flying flag, cropped to the flag and its long 5 pm shadow
         from PIL import Image
         os.makedirs(os.path.join(m, "flag"), exist_ok=True)
@@ -61,7 +64,11 @@ def media(proj):
 
 def scene(marker):
     A, B = ov["routes"]["A"], ov["routes"]["B"]
-    if marker == "pin":
+    if marker == "dot":
+        gx, gy = P["farm"][:2]
+        mark = R.beacon("gb", gx, gy, start=0.8, until=N / FPS)
+        name = R.side_label("gn", gx - 22, gy, "Gajanur", side="left", start=1.3, out=4.2)
+    elif marker == "pin":
         pin = mk["pin"]; bx, by = pin["ball"]
         mark = R.pin3d("pn", "assets/media/pin_obj.png", "assets/media/pin_shadow.png", pin["ball"], pin["ball_px"], start=0.8)
         name = R.side_label("gn", bx - 26, by, "Gajanur", side="left", start=1.4, out=4.2)
@@ -87,13 +94,13 @@ def scene(marker):
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["teal_orange:pin", "yellow:pin", "mustard:pin", "amber:pin", "teal_orange:flag"]
+    want = sys.argv[1:] or ["teal_orange:dot", "yellow:dot", "mustard:dot", "amber:dot"]
     for w in want:
         theme, marker = w.split(":")
         proj = os.path.join(HERE, f"ch10-s10-v2-{theme}-{marker}")
         tracks = os.path.join(proj, "tracks"); os.makedirs(tracks, exist_ok=True)
         json.dump({"frames": N, "pos": {}}, open(os.path.join(tracks, "CH10_S10_track.json"), "w"))
-        media(proj)
+        media(proj, marker)
         path, total = acv_cards.build([scene(marker)], tracks, proj, date=("28 September 2000", "DAY 61 OF 108"),
                                       title=f"Veerappan CH10_S10 v2 ({theme}, {marker})", fps=FPS,
                                       extra_css=R.CSS + R.theme_css(theme))

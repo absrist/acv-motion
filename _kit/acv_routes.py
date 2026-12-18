@@ -295,3 +295,38 @@ def side_label(lid, x, y, text, side="left", start=1.0, out=None):
                 f'<div class="row"><div class="edge"></div><span class="t">{text}</span></div></div></div>')
         return html, [f'tl.to("#{gid}", {{opacity: 1, duration: 0.4, ease: "power1.out"}}, {t0 + start:.4f});'] + _out(f"#{gid}", out, t0)
     return lay
+
+
+# ---------------- heartbeat dot (user, 2026-12-18: "just a small red dot but its outer circle pulsating slowly like a heart beat, it shouldn't cover too much of the map") ----------------
+CSS += """
+.beacon { position: absolute; width: 0; height: 0; pointer-events: none; }
+.beacon .bd { position: absolute; border-radius: 50%; background: #ff2f22;
+              box-shadow: 0 0 0 1px rgba(70,0,0,.55), 0 0 5px 1px rgba(255,40,25,.85), 0 0 12px 2px rgba(255,30,20,.35); }
+.beacon .br { position: absolute; border-radius: 50%; box-sizing: border-box; border: 1.6px solid #ff3a2a; opacity: .5;
+              will-change: transform, opacity; box-shadow: 0 0 5px rgba(255,40,25,.7), inset 0 0 4px rgba(255,40,25,.4); }
+"""
+
+
+def beacon(bid, x, y, start=0.8, period=1.3, until=None, out=None, dot=10, ring=26):
+    """A small red dot with a thin ring around it that beats slowly like a heart: a strong beat, a softer one, then a
+    rest, every `period` seconds. It stays red whatever the colour theme. Small on purpose (dot 10 px, ring 26 px,
+    38 px at the strongest beat), so it marks a place without covering the map."""
+    def lay(sid, t0, fps):
+        gid = f"{sid}{bid}"
+        html = (f'<div class="beacon" id="{gid}" style="left:{x:.1f}px;top:{y:.1f}px;opacity:0">'
+                f'<div class="br" id="{gid}r" style="left:{-ring / 2:.1f}px;top:{-ring / 2:.1f}px;width:{ring}px;height:{ring}px"></div>'
+                f'<div class="bd" style="left:{-dot / 2:.1f}px;top:{-dot / 2:.1f}px;width:{dot}px;height:{dot}px"></div></div>')
+        js = [f'tl.set("#{gid}r", {{scale: 0.5, force3D: true}}, {t0:.4f});',
+              f'tl.to("#{gid}", {{opacity: 1, duration: 0.35, ease: "power1.out"}}, {t0 + start:.4f});',
+              f'tl.to("#{gid}r", {{scale: 1, duration: 0.6, ease: "power2.out"}}, {t0 + start:.4f});']
+        end = until if until is not None else 30.0
+        t = start + 0.7
+        while t + 0.9 <= end:
+            T = t0 + t
+            js += [f'tl.to("#{gid}r", {{scale: 1.45, opacity: 1, duration: 0.13, ease: "power2.out"}}, {T:.4f});',
+                   f'tl.to("#{gid}r", {{scale: 1, opacity: 0.55, duration: 0.2, ease: "power2.in"}}, {T + 0.13:.4f});',
+                   f'tl.to("#{gid}r", {{scale: 1.25, opacity: 0.85, duration: 0.11, ease: "power2.out"}}, {T + 0.36:.4f});',
+                   f'tl.to("#{gid}r", {{scale: 1, opacity: 0.5, duration: 0.42, ease: "power1.inOut"}}, {T + 0.47:.4f});']
+            t += period
+        return html, js + _out(f"#{gid}", out, t0)
+    return lay
