@@ -355,3 +355,140 @@ def beacon(bid, x, y, start=0.8, period=None, until=None, out=None, dot=10, ring
             t += per
         return html, js + _out(f"#{gid}", out, t0)
     return lay
+
+
+# ---------------- tracked layers: the same grammar on a moving camera (2026-12-19, Veerappan CH10 plates) ----------------
+# Points come from blender/veerappan/kidnap/render_plate.py "track" mode: for every frame, [x, y, visible] in 1920x1080.
+# The layers redraw themselves from the timeline time in HyperFrames' hf-seek listener (frames render out of order,
+# so nothing depends on the previous frame). Put R.track_runtime() first in the first scene's "under" list and
+# R.track_kick() last in the last scene's "top" list. Routes are dotted at fixed spacing ON THE GROUND (every
+# `step` track points), so the dots stay glued to the map while the camera moves.
+TRACK_CSS = """
+.tlay { position: absolute; left: 0; top: 0; will-change: transform; }
+"""
+CSS += TRACK_CSS
+
+
+def _enc(frames_pts):
+    """frames x points x [x, y, v] -> JS array of flat per-frame arrays, hidden points as -9999."""
+    rows = []
+    for pts in frames_pts:
+        rows.append("[" + ",".join(f"{p[0]:.1f},{p[1]:.1f}" if p[2] else "-9999,-9999" for p in pts) + "]")
+    return "[" + ",".join(rows) + "]"
+
+
+def track_runtime():
+    """the one hf-seek listener that redraws every tracked layer on the page."""
+    def lay(sid, t0, fps):
+        return "", ["window.__acvT = window.__acvT || [];",
+                    "window.__acvDraw = (time) => { for (const it of window.__acvT) { const k = Math.max(0, Math.min(it.n - 1, "
+                    "Math.round((time - it.t0) * it.fps))); it.draw(k, time - it.t0); } };",
+                    'window.addEventListener("hf-seek", (e) => window.__acvDraw(e.detail.time));']
+    return lay
+
+
+def track_kick():
+    """draw frame 0 once everything is registered (put it last)."""
+    def lay(sid, t0, fps):
+        return "", ["window.__acvDraw && window.__acvDraw(0);"]
+    return lay
+
+
+def _ease_keys(keys):
+    """JS function lt -> fraction from [(time, fraction), ...], smootherstep between keys."""
+    ks = ",".join(f"[{t:.4f},{f:.4f}]" for t, f in keys)
+    return (f"((K) => (t) => {{ if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) {{ if (t <= K[i][0]) {{ "
+            f"let u = (t - K[i-1][0]) / (K[i][0] - K[i-1][0]); u = u*u*u*(u*(u*6-15)+10); return K[i-1][1] + (K[i][1] - K[i-1][1]) * u; }} }} "
+            f"return K[K.length-1][1]; }})([{ks}])")
+
+
+def troute(rid, track, start=0.6, dur=2.0, reveal=None, step=2, r=3.4, fade=0.0, fade_end=0.0, grey=False,
+           letter=None, letter_at=0.5, out=None):
+    """Dotted route on a moving camera. track = per frame, the route's ground points (60 m apart) as [x, y, v].
+    Draws on from its first point between start and start+dur (or along reveal = [(time, fraction), ...]);
+    fade = share of the length fading in at the start, fade_end = share fading out at the end (we lose them)."""
+    def lay(sid, t0, fps):
+        pts = [fr[::step] for fr in track]
+        m = len(pts[0]); gid = f"{sid}{rid}"
+        circles = "".join(f'<circle r="{r}" cx="-50" cy="-50" style="opacity:0"/>' for _ in range(m))
+        html = f'<svg class="mapsvg" viewBox="0 0 1920 1080"><g class="rt{" grey" if grey else ""}" id="{gid}">{circles}</g>'
+        li = int(round(letter_at * (m - 1)))
+        if letter:
+            html += (f'<g class="rl" id="{gid}l" style="opacity:0"><circle cx="0" cy="0" r="17"/>'
+                     f'<text x="0" y="1">{letter}</text></g>')
+        rv = _ease_keys(reveal) if reveal else _ease_keys([(start, 0.0), (start + dur, 1.0)])
+        js = [f"{{ const D = {_enc(pts)}; const g = document.getElementById('{gid}'); const C = g.querySelectorAll('circle'); "
+              f"const L = document.getElementById('{gid}l'); const rv = {rv}; const m = {m}, fa = {fade}, fe = {fade_end}; "
+              "const sm = (x) => { x = Math.min(Math.max(x, 0), 1); return x*x*(3-2*x); }; "
+              f"window.__acvT.push({{ t0: {t0:.4f}, n: D.length, fps: {fps}, draw: (k, lt) => {{ const P = D[k]; const r = rv(lt); "
+              "for (let i = 0; i < m; i++) { const x = P[2*i], y = P[2*i+1], f = m > 1 ? i/(m-1) : 0; "
+              "let o = x < -9000 ? 0 : Math.min(Math.max((r - f) / 0.025, 0), 1); "
+              "if (fa > 0 && f < fa) o *= Math.max(0.05, sm(f / fa)); if (fe > 0 && f > 1 - fe) o *= Math.max(0.0, sm((1 - f) / fe)); "
+              "C[i].setAttribute('cx', x); C[i].setAttribute('cy', y); C[i].style.opacity = o; } "
+              f"if (L) {{ const x = P[2*{li}], y = P[2*{li}+1]; L.setAttribute('transform', 'translate(' + x + ',' + y + ')'); "
+              f"L.style.opacity = (x < -9000 || r < {letter_at}) ? 0 : Math.min(1, (r - {letter_at}) / 0.04); }} }} }}); }}"]
+        js.extend(_out(f"#{gid}, #{gid}l" if letter else f"#{gid}", out, t0))
+        return html + "</svg>", js
+    return lay
+
+
+def tzone(zid, rings_track, start=0.2, dur=0.8, hatch=14, angle=-38, out=None):
+    """Hatched zone on a moving camera. rings_track = per ring, per frame, the outline's points [x, y, v]; the hatch
+    moves with the zone's centre, so it stays on the ground."""
+    def lay(sid, t0, fps):
+        gid = f"{sid}{zid}"
+        n = len(rings_track[0])
+        ds, offs = [], []
+        c0 = None
+        for k in range(n):
+            ds.append(" ".join("M " + " L ".join(f"{p[0]:.1f} {p[1]:.1f}" for p in ring[k]) + " Z" for ring in rings_track))
+            allp = [p for ring in rings_track for p in ring[k]]
+            cx = sum(p[0] for p in allp) / len(allp); cy = sum(p[1] for p in allp) / len(allp)
+            c0 = c0 or (cx, cy); offs.append((cx - c0[0], cy - c0[1]))
+        html = (f'<svg class="mapsvg zone" id="{gid}" viewBox="0 0 1920 1080" style="opacity:0"><defs>'
+                f'<pattern id="{gid}h" width="{hatch}" height="{hatch}" patternUnits="userSpaceOnUse" patternTransform="rotate({angle})">'
+                f'<line x1="0" y1="0" x2="0" y2="{hatch}" class="hl"/></pattern></defs>'
+                f'<path class="zsoft"/><path fill="url(#{gid}h)"/><path class="zedge"/></svg>')
+        dj = "[" + ",".join('"' + d + '"' for d in ds) + "]"
+        oj = "[" + ",".join(f"[{a:.1f},{b:.1f}]" for a, b in offs) + "]"
+        js = [f"{{ const D = {dj}; const O = {oj}; const s = document.getElementById('{gid}'); const Ps = s.querySelectorAll('path'); "
+              f"const pat = document.getElementById('{gid}h'); "
+              f"window.__acvT.push({{ t0: {t0:.4f}, n: D.length, fps: {fps}, draw: (k, lt) => {{ for (const p of Ps) p.setAttribute('d', D[k]); "
+              f"pat.setAttribute('patternTransform', 'translate(' + O[k][0] + ',' + O[k][1] + ') rotate({angle})'); }} }}); }}",
+              f'tl.to("#{gid}", {{opacity: 1, duration: {dur}, ease: "power1.out"}}, {t0 + start:.4f});'] + _out(f"#{gid}", out, t0)
+        return html, js
+    return lay
+
+
+def _follow(gid, track, t0, fps):
+    """JS that moves element gid to the tracked point every frame (hidden when the point is)."""
+    xs = ",".join(f"{p[0]:.1f},{p[1]:.1f}" if p[2] else "-9999,-9999" for p in track)
+    return (f"{{ const D = [{xs}]; const e = document.getElementById('{gid}'); "
+            f"window.__acvT.push({{ t0: {t0:.4f}, n: D.length / 2, fps: {fps}, draw: (k) => {{ const x = D[2*k], y = D[2*k+1]; "
+            "if (x < -9000) { e.style.visibility = 'hidden'; return; } e.style.visibility = 'visible'; "
+            "e.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'; } }); }")
+
+
+def tbeacon(bid, track, start=0.8, period=None, until=None, out=None, dot=10, ring=26, reach=22):
+    """The place marker (red dot, drifting rings) following a tracked point."""
+    base = beacon(bid, 0, 0, start=start, period=period, until=until, out=out, dot=dot, ring=ring, mode="ripple", reach=reach)
+
+    def lay(sid, t0, fps):
+        html, js = base(sid, t0, fps)
+        gid = f"{sid}{bid}"
+        html = html.replace(f'id="{gid}" style="left:0.0px;top:0.0px;', f'id="{gid}" style="left:0;top:0;will-change:transform;', 1)
+        return html, js + [_follow(gid, track, t0, fps)]
+    return lay
+
+
+def tside_label(lid, track, text, side="left", start=1.0, out=None, gap=22):
+    """A one-line tag beside a tracked point (gap px from it)."""
+    def lay(sid, t0, fps):
+        gid = f"{sid}{lid}"
+        inner = side_label(lid + "i", 0, 0, text, side=side, start=0, out=None)(sid, t0, fps)[0]
+        shift = -gap if side == "left" else gap
+        html = (f'<div class="tlay" id="{gid}" style="opacity:0"><div style="position:absolute;left:{shift}px;top:0">{inner}</div></div>')
+        js = [_follow(gid, track, t0, fps), f'tl.set("#{gid}i", {{opacity: 1}}, {t0:.4f});',
+              f'tl.to("#{gid}", {{opacity: 1, duration: 0.4, ease: "power1.out"}}, {t0 + start:.4f});'] + _out(f"#{gid}", out, t0)
+        return html, js
+    return lay
