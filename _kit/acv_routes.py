@@ -5,14 +5,16 @@ routes for a version no eyewitness report backs, hatched zones (forests named in
 route letters, VERSION cards with footnote numbers, small place dots with labels, and the DAY n OF 108 tag.
 
 Each function returns a layer for acv_cards.build(): put it in a scene's "under" list (drawn under the cards: zones,
-routes) or "over" list (over them: cards, labels), and pass extra_css=acv_routes.CSS:
+routes), "over" list (over them: cards, labels) or "top" list (over the date block too: the DAY tag), and pass
+extra_css=acv_routes.CSS:
 
     import acv_cards, acv_routes as R
     ov = json.load(open("<plate>_overlay.json"))        # screen points from blender/veerappan/kidnap/build_region_clay.py
     sc = dict(shot="CH10_S10", date=True, pins=[...],
               under=[R.zone("z", ov["zone"]), R.route("a", ov["routes"]["A"], letter="A")],
               over=[R.card("ca", 640, 236, R.version("A", "his account"), ["about 15 hours on foot to Talavadi"], fn=1),
-                    R.place("pt", *ov["pins"]["Talavadi"][:2], "Talavadi", side="left"), R.day_tag("DAY 61 OF 108")])
+                    R.place("pt", *ov["pins"]["Talavadi"][:2], "Talavadi", side="left")],
+              top=[R.day_tag("DAY 61 OF 108")])
     acv_cards.build([sc], tracks_dir, out_dir, date=("28 September 2000", "1,481 days left"), extra_css=R.CSS)
 
 Points are [x, y, visible] in 1920x1080 pixels; a hidden point (behind a hill) drops its dots. These layers are for
@@ -24,8 +26,8 @@ import math
 CSS = """
 /* acv_routes: map grammar layers (Look V1) */
 .mapsvg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
-.zone .zsoft { fill: rgba(255,40,25,.07); }
-.zone .hl { stroke: #ff3a2a; stroke-width: 1.7; stroke-opacity: .5; }
+.zone .zsoft { fill: rgba(255,40,25,.035); }
+.zone .hl { stroke: #ff3a2a; stroke-width: 1.6; stroke-opacity: .4; }
 .zone .zedge { fill: none; stroke: #ff3a2a; stroke-width: 2.4; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(255,35,20,.8)); }
 .rt circle { fill: #ff4733; }
 .rt { filter: drop-shadow(0 0 2px rgba(255,40,25,.95)) drop-shadow(0 0 7px rgba(255,30,20,.55)); }
@@ -136,7 +138,7 @@ def label(lid, x, y, text, rows=(), start=1.0):
 
 
 def day_tag(text, x=74, y=184):
-    """The chapter's second clock (DAY n OF 108), a smaller tag under the days-left box."""
+    """The chapter's second clock (DAY n OF 108), a smaller tag under the days-left box. Put it in "top"."""
     def lay(sid, t0, fps):
         return (f'<div class="tag small dayn" style="left:{x}px;top:{y}px"><div class="row"><div class="edge"></div>'
                 f'<span class="t">{text}</span></div></div>'), []

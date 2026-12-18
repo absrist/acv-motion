@@ -35,7 +35,7 @@ def media(proj, black):
 def scene():
     A, B = ov["routes"]["A"], ov["routes"]["B"]
     return dict(shot="CH10_S10", ver="v1", date=True,
-                pins=[dict(a="farm", kind="mk", text="Gajanur: Rajkumar's farm", sub="28 Sep, about 5 pm", win=(63, N))],
+                pins=[dict(a="farm", kind="mk", text="Gajanur", sub=["Rajkumar's farm", "28 Sep, about 5 pm"], align="right", win=(63, N))],
                 under=[R.zone("z", ov["zone"], start=0.2),
                        R.route("ra", A, start=0.6, dur=2.0, fade=0.3, letter="A", letter_at=0.5),
                        R.route("rb", B, start=0.6, dur=2.0, fade=0.3, letter="B", letter_at=0.55)],
@@ -45,12 +45,12 @@ def scene():
                       R.card("ca", CARD_A[0], CARD_A[1], R.version("A", "his account"),
                              ["about 15 hours on foot to Talavadi", "then on to the farm"], fn=1, start=2.9),
                       R.card("cb", CARD_B[0], CARD_B[1], R.version("B", "as the DGP reported it"),
-                             ["10+ hours on foot to Bannari", "then on to Gajanur"], fn=2, start=3.1),
-                      R.day_tag("DAY 61 OF 108")])
+                             ["10+ hours on foot to Bannari", "then on to Gajanur"], fn=2, start=3.1)],
+                top=[R.day_tag("DAY 61 OF 108")])
 
 
 CARD_A = (650, 226)
-CARD_B = (1236, 452)
+CARD_B = (1330, 430)
 
 if __name__ == "__main__":
     tracks = os.path.join(HERE, "ch10-s10-demo", "tracks"); os.makedirs(tracks, exist_ok=True)

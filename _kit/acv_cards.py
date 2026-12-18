@@ -11,7 +11,8 @@ SCENES: one dict per shot, in film order:
         dict(a="Gopinatham", kind="mk", text="Gopinatham", win=(24, 288)),           # red neon marker + lead + tag
         dict(a="Hogenakkal", kind="mk", small=True, text="Hogenakkal", win=(20, 288)),
         dict(a="Kaveri_c", kind="ptr", text="Kaveri river", sub="the state border", win=(30, 288)),  # dot + pointer line
-    ])
+        dict(a="farm", kind="mk", text="Gajanur", sub=["Rajkumar's farm", "28 Sep, about 5 pm"], align="right", win=(63, 120)),
+    ])                                                       # sub may be a list; align="right" hangs an mk tag left of its lead
   a    = the point's name in <tracks_dir>/<shot>_track.json (written by blender/veerappan/shots.py in "track" mode:
          {"frames": n, "pos": {"1": {"Gopinatham": [x, y, visible], ...}, ...}}, x/y in 1920x1080 pixels)
   win  = first and last frame the card may show; it also hides near the frame edge and when the point is hidden.
@@ -40,14 +41,19 @@ def _copy_kit(out_dir):
 
 
 def _pin_html(pid, p, tr, n):
-    sub = f'<div class="row sub"><div class="edge"></div><span class="t">{p["sub"]}</span></div>' if p.get("sub") else ""
+    subs = p.get("sub") or []          # one line, or a list of lines
+    subs = [subs] if isinstance(subs, str) else subs
+    ral = p.get("align") == "right"    # mk only: the tag hangs to the left of its lead (rows aligned right)
+    rs = ' style="margin-left:auto;margin-right:0"' if ral else ""
+    sub = "".join(f'<div class="row sub"{rs}><div class="edge"></div><span class="t">{t}</span></div>' for t in subs)
     if p["kind"] == "mk":
         small = " small" if p.get("small") else ""
         L = 64 if p.get("small") else 76
+        top = (34 if not small else 10) + L
         return (f'<div class="pin" id="{pid}"><div class="mk{small}" style="left:0;top:0"></div>'
                 f'<div class="lead" style="left:-1px;top:{34 if not small else 10}px;height:{L}px"></div>'
-                f'<div class="tag{" small" if small else ""} ctr" style="top:{(34 if not small else 10) + L}px">'
-                f'<div class="row"><div class="edge"></div><span class="t">{p["text"]}</span></div>{sub}</div></div>')
+                f'<div class="tag{" small" if small else ""}{"" if ral else " ctr"}" style="{"right:-12px;" if ral else ""}top:{top}px">'
+                f'<div class="row"{rs}><div class="edge"></div><span class="t">{p["text"]}</span></div>{sub}</div></div>')
     if p["kind"] == "state":
         return (f'<div class="pin" id="{pid}"><div class="tag ctr mid" style="top:{p.get("dy", 0)}px">'
                 f'<div class="row"><div class="edge"></div><span class="t">{p["text"]}</span></div></div></div>')
@@ -66,7 +72,8 @@ def _pin_html(pid, p, tr, n):
 
 def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fps=24, edge=70, extra_css=""):
     """Write <out_dir>/index.html (+ kit assets). date = (big date text, small line) for scenes with date=True.
-    A scene may also carry "under" and "over": lists of layers drawn under / over its cards, each a function
+    A scene may also carry "under", "over" and "top": lists of layers drawn under its cards, over them, and over
+    the date block too (its dark backing would dim anything under it), each a function
     f(scene_id, t0, fps) -> (html, [gsap lines]) (acv_routes.py makes them: zones, dotted routes, version cards).
     extra_css is added after the Look V1 CSS (acv_routes.CSS for those layers)."""
     _copy_kit(out_dir)
@@ -115,6 +122,8 @@ def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fp
         if sc.get("date") and date:
             els.append(f'<div class="dateback"></div><div class="neon">{date[0]}</div>'
                        f'<div class="tag small days"><div class="row"><div class="edge"></div><span class="t">{date[1]}</span></div></div>')
+        for lay in sc.get("top", []):     # layers above the date block too (acv_routes.day_tag: under the days box)
+            h, j = lay(sid, t0, fps); els.append(h); js.extend(j)
         if not cards_only:
             els.append(f'<div class="dust" id="{sid}d"></div><div class="grain" id="{sid}g"></div>')
         html_scenes.append(f'<div id="{sid}" class="scene clip" data-start="{t0:.4f}" data-duration="{dur:.4f}" data-track-index="1">\n  '
