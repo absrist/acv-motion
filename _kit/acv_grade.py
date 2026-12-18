@@ -57,7 +57,10 @@ def gpt_night(a):
     h = (np.clip(lum - 0.32, 0, None) * warm)
     b1 = gaussian_filter(h, 3.0); b2 = gaussian_filter(h, 14.0)
     out += (b1 * 0.9 + b2 * 1.6)[..., None] * amber
-    # 4. a light vignette
+    # 4. rivers and reservoirs keep a faint cold sheen, as in ChatGPT's frame (water = blue-leaning pixels)
+    water = smooth(0.015, 0.07, a[..., 2] - np.maximum(a[..., 0], a[..., 1])) * (1 - light)
+    out += water[..., None] * np.array([0.0, 0.05, 0.085], np.float32)
+    # 5. a light vignette
     H, W = lum.shape
     yy, xx = np.mgrid[0:H, 0:W]
     r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
