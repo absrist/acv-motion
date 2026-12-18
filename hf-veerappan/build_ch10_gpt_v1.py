@@ -20,6 +20,13 @@ KID = os.path.join(MOTION, "blender", "veerappan", "kidnap")
 TRK = os.path.join(KID, "renders", "tracks")
 PLATES = r"S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates"
 FPS = 24
+# day plates: ChatGPT's "brigand's rise" zone, a light teal fill with pale hatching (the night values vanish on green)
+DAY_CSS = """
+.zone .zsoft { fill: rgba(57,127,120,.22); }
+.zone .hl { stroke: rgba(176,238,224,.62); stroke-width: 1.5px; }
+.zone .zedge { stroke: #9fe6d8; stroke-width: 2.4px; filter: drop-shadow(0 0 2px rgba(0,0,0,.55)) drop-shadow(0 0 5px rgba(120,220,200,.5)); }
+"""
+DAY = {"S06", "S07", "S12"}
 
 _tracks = {}
 
@@ -239,16 +246,19 @@ def S12(proj):
             lat += [g["clat"] + (y0 + (y1 - y0) * i / k) / g["my"] for i in range(k)]
     zp = tk["zone"][0][0]
     assert len(zp) == len(lat), (len(zp), len(lat))
-    south = [(p[0], p[1]) for p, la in zip(zp, lat) if la < 11.625]
+    south = [(p[0], p[1]) for p, la in zip(zp, lat) if la < 11.652]
     B = tk["routes"]["B"][0]
     gov = [B[int(len(B) * 0.55)], P["erode_dir"]]                      # 16 Oct: camp at 5 pm, Erode by 7.30 pm (direction only)
-    rel = [B[int(len(B) * 0.72)], P["Bannari"]]                        # 14 Nov, version B: about 5 km on foot to the highway
+    rel = [B[int(len(B) * 0.72)], P["Bannari"]]
+    (gx0, gy0), (gx1, gy1) = gov[0][:2], gov[1][:2]
+    ey = gy0 + (gy1 - gy0) * (1700 - gx0) / (gx1 - gx0)               # where the Erode line passes x = 1700                        # 14 Nov, version B: about 5 km on foot to the highway
     sc = dict(shot="CH10_S12", date=False, pins=[],
               under=[R.track_runtime(), R.tzone("z", zone, start=0.4, dur=1.0, out=(16.4, 0.35)),
                      R.route("rg", [tuple(p[:2]) for p in gov], start=7.4, dur=2.2, fade=0.0, out=(11.6, 0.0)),
                      R.route("rr", [tuple(p[:2]) for p in rel], start=12.2, dur=1.4, fade=0.0, out=(16.4, 0.0)),
                      outline("os", south, start=16.6, dur=1.6)],
-              over=[R.beacon("tb", *P["Talavadi"][:2], start=1.6, out=(6.6, 0.0)),
+              over=[R.label("el", 1700, ey - 40, "towards Erode", start=8.8, out=11.6),
+                    R.beacon("tb", *P["Talavadi"][:2], start=1.6, out=(6.6, 0.0)),
                     R.side_label("tl", P["Talavadi"][0] + 4, P["Talavadi"][1], "Talavadi", side="right", start=2.0, out=6.6),
                     R.beacon("bb", *P["Bannari"][:2], start=2.6),
                     R.side_label("bl", P["Bannari"][0] + 4, P["Bannari"][1], "Bannari", side="right", start=3.0, out=16.4)],
@@ -257,7 +267,7 @@ def S12(proj):
                    R.card("c3", 1180, 250, "14 Nov &middot; " + R.version("B", "the release"), ["about 5 km on foot to the highway"], fn=3, start=12.6, out=16.4),
                    R.card("c4", 1180, 250, "OUR READING", ["the camps drifted south, near the roads"], start=17.6),
                    R.track_kick()])
-    clouds = [(9, 1500, 140, 300, 0.42), (1, 330, 330, 280, 0.42), (14, 980, 70, 260, 0.38)]
+    clouds = [(9, 1500, 140, 300, 0.42), (1, 150, 700, 280, 0.40), (14, 980, 70, 260, 0.38)]
     media = os.path.join(proj, "assets", "media"); os.makedirs(media, exist_ok=True)
     for i, (no, x, y, w, op) in enumerate(clouds):
         cl = C.cloud_rgba(no, w, op); sh, pad = C.shadow_of(cl)
@@ -281,5 +291,5 @@ if __name__ == "__main__":
             json.dump({"frames": n, "pos": {}}, open(os.path.join(tracks, sc["shot"] + "_track.json"), "w"))
         path, total = acv_cards.build(scenes, tracks, proj, date=date, fps=FPS,
                                       title=f"Veerappan {scenes[0]['shot']} in ChatGPT's look (build_ch10_gpt_v1.py)",
-                                      extra_css=R.CSS + R.theme_css("gpt"))
+                                      extra_css=R.CSS + R.theme_css("gpt") + (DAY_CSS if name in DAY else ""))
         print(name, "built", round(total, 2), "s", "" if ok else "(plate not ready: no video yet)")

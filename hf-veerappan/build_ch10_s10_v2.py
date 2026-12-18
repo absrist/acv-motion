@@ -99,8 +99,13 @@ if __name__ == "__main__":
     for w in want:
         theme, marker, *pl = w.split(":")
         plate = pl[0] if pl else "golden"
-        if plate == "night":   # the K05 night still (street lamps, 2026-12-19); same home view as K04, so K04's track
-            PLATE = NIGHT
+        if plate == "gptnight":   # 2026-12-19: the K05 night still with ChatGPT's night colour pass (acv_grade.gpt_night)
+            import acv_grade as G
+            PLATE = os.path.join(os.path.dirname(NIGHT), "K05_home_night_gpt_v1.png")
+            if not os.path.exists(PLATE):
+                G._save(G.gpt_night(G._load(NIGHT)), PLATE)
+        if plate in ("night", "gptnight"):   # the K05 night still (street lamps, 2026-12-19); same home view as K04, so K04's track
+            PLATE = PLATE if plate == "gptnight" else NIGHT
             tk = json.load(open(os.path.join(KID, "tracks", "K04_home_day_track.json")))
             ov = {"pins": {k: v[0] for k, v in tk["pins"].items()}, "routes": {k: v[0] for k, v in tk["routes"].items()},
                   "zone": [r[0] for r in tk["zone"]]}
