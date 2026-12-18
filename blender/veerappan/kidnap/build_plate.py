@@ -424,7 +424,7 @@ if LIGHT == "night":
     # runs through a village or town, about one in four out; the roads through the forest between them stay dark.
     # Each lamp is a flat pool of warm light lying on the road, seen by the camera only and added on top of what is
     # under it, so it lights nothing else and adds no render noise. LAMP = brightness (VEER_LAMP to try others).
-    LAMP = float(os.environ.get("VEER_LAMP", "0.9"))
+    LAMP = float(os.environ.get("VEER_LAMP", "1.3"))
     cen_ = np.array([[p["x"], p["y"]] for p in vec["places"]])
     rad_ = np.array([{"town": 1300.0, "village": 450.0}.get(p["kind"], 200.0) for p in vec["places"]])
     rng_l = np.random.default_rng(2000)

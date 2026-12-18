@@ -23,6 +23,7 @@ import acv_cards, acv_routes as R
 KID = os.path.join(HERE, "..", "blender", "veerappan", "kidnap", "renders")
 PLATE = os.path.join(KID, "CH10_S10_plate_golden_v1.png")
 MK = os.path.join(KID, "S10_markers_v1")
+NIGHT = r"S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K05_home_night_v1/K05_home_night_v1.png"
 ov = json.load(open(os.path.splitext(PLATE)[0] + "_overlay.json"))
 mk = json.load(open(os.path.join(MK, "markers.json")))
 if "pin" not in mk and os.path.exists(os.path.join(MK, "markers_pin.json")):
@@ -96,8 +97,15 @@ def scene(marker):
 if __name__ == "__main__":
     want = sys.argv[1:] or ["teal_orange:dot", "yellow:dot", "mustard:dot", "amber:dot"]
     for w in want:
-        theme, marker = w.split(":")
-        proj = os.path.join(HERE, f"ch10-s10-v2-{theme}-{marker}")
+        theme, marker, *pl = w.split(":")
+        plate = pl[0] if pl else "golden"
+        if plate == "night":   # the K05 night still (street lamps, 2026-12-19); same home view as K04, so K04's track
+            PLATE = NIGHT
+            tk = json.load(open(os.path.join(KID, "tracks", "K04_home_day_track.json")))
+            ov = {"pins": {k: v[0] for k, v in tk["pins"].items()}, "routes": {k: v[0] for k, v in tk["routes"].items()},
+                  "zone": [r[0] for r in tk["zone"]]}
+            P = ov["pins"]
+        proj = os.path.join(HERE, f"ch10-s10-v2-{theme}-{marker}" + ("" if plate == "golden" else f"-{plate}"))
         tracks = os.path.join(proj, "tracks"); os.makedirs(tracks, exist_ok=True)
         json.dump({"frames": N, "pos": {}}, open(os.path.join(tracks, "CH10_S10_track.json"), "w"))
         media(proj, marker)

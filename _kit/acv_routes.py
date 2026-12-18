@@ -1,7 +1,8 @@
 """ACVIO kit: the map grammar drawn over a Blender plate in the Look V1 style (made for Veerappan CH10, 2026-12-18).
 
-Dotted red routes that draw on (a route nobody recorded), a fading start where the direction is unknown, grey
-routes for a version no eyewitness report backs, hatched zones (forests named in reports, no spot made public),
+Routes that draw on as a softly lit line whose glow lights the ground (a route nobody recorded; the dotted first
+look is style="dots"), a fading start where the direction is unknown, grey routes for a version no eyewitness
+report backs, hatched zones (forests named in reports, no spot made public),
 route letters, VERSION cards with footnote numbers, small place dots with labels, and the DAY n OF 108 tag.
 
 Each function returns a layer for acv_cards.build(): put it in a scene's "under" list (drawn under the cards: zones,
@@ -17,9 +18,9 @@ extra_css=acv_routes.CSS:
               top=[R.day_tag("DAY 61 OF 108")])
     acv_cards.build([sc], tracks_dir, out_dir, date=("28 September 2000", "1,481 days left"), extra_css=R.CSS)
 
-Points are [x, y, visible] in 1920x1080 pixels; a hidden point (behind a hill) drops its dots. These layers are for
-held frames (a still, or a locked-off shot). A moving camera needs per-frame points, as acv_cards does for its pins:
-not built yet.
+Points are [x, y, visible] in 1920x1080 pixels; a hidden point (behind a hill) breaks the line. route(), zone(),
+place() and the rest are for held frames (a still or a locked-off shot); troute(), tzone(), tbeacon() and
+tside_label() take per-frame points from blender/veerappan/kidnap/render_plate.py "track" mode for a moving camera.
 """
 import math
 
@@ -69,10 +70,85 @@ def _smooth(t):
     return t * t * (3 - 2 * t)
 
 
-def route(rid, pts, start=0.6, dur=2.0, spacing=14.0, r=3.4, fade=0.3, grey=False, letter=None, letter_at=0.5, out=None):
-    """Dotted route that draws on from its first point. fade = the share of the length that fades in at the start
-    (the direction is unknown there); 0 for a route whose start is on record. letter = route letter on the line.
-    out = (time, opacity): the route steps back (dims, or goes at 0) when the next thing comes in."""
+# ---------------- the lit route line (user, 2026-12-19: "instead of dotted routing showing the kidnap route, use a
+# line, a bit lit, its glow lights the ground as well, not too much again very subtle") ----------------
+# A thin bright core with a small halo, over a wide blurred glow in the accent colour blended with `screen`, so the
+# ground under the line looks lit. Drawn from the timeline time in HyperFrames' hf-seek listener (still and moving
+# shots alike): the line draws on, fades in where the start is unknown, breaks where a hill hides it.
+CSS += """
+.rline path { fill: none; stroke: #ff7a66; stroke-width: 2.4; stroke-linecap: butt; stroke-linejoin: round; }
+.rline { filter: drop-shadow(0 0 2px rgba(255,40,25,.95)) drop-shadow(0 0 6px rgba(255,30,20,.5)); }
+.rline.grey path { stroke: #a39e94; stroke-width: 2.0; }
+.rline.grey { filter: drop-shadow(0 0 2px rgba(0,0,0,.85)); }
+.rglow { mix-blend-mode: screen; }
+.rglow path { fill: none; stroke: #ff3a2a; stroke-linecap: butt; stroke-linejoin: round; }
+"""
+NB = 21     # opacity steps along a line (step 0 is not drawn)
+_RT = ('if (!window.__acvT) { window.__acvT = []; window.__acvDraw = (time) => { for (const it of window.__acvT) { '
+       'const k = Math.max(0, Math.min(it.n - 1, Math.round((time - it.t0) * it.fps))); it.draw(k, time - it.t0); } }; '
+       'window.addEventListener("hf-seek", (e) => window.__acvDraw(e.detail.time)); }')
+_LINE = ('if (!window.__acvLine) window.__acvLine = (P, m, r, fa, fe, C, G) => { const nb = C.length; const d = new Array(nb).fill(""); '
+         'const sm = (x) => { x = Math.min(Math.max(x, 0), 1); return x*x*(3-2*x); }; '
+         'const op = (f) => { let o = 1; if (fa > 0 && f < fa) o *= Math.max(0.05, sm(f / fa)); if (fe > 0 && f > 1 - fe) o *= sm((1 - f) / fe); return o; }; '
+         'const last = r * (m - 1); let pb = -1; '
+         'for (let i = 0; i < m - 1 && i < last; i++) { const x0 = P[2*i], y0 = P[2*i+1], x1 = P[2*i+2], y1 = P[2*i+3]; '
+         'if (x0 < -9000 || x1 < -9000) { pb = -1; continue; } const u = Math.min(1, last - i); '
+         'const xe = x0 + (x1 - x0) * u, ye = y0 + (y1 - y0) * u; const b = Math.round(op((i + 0.5 * u) / (m - 1)) * (nb - 1)); '
+         'if (b <= 0) { pb = -1; continue; } if (b !== pb) d[b] += "M" + x0.toFixed(1) + " " + y0.toFixed(1); '
+         'd[b] += "L" + xe.toFixed(1) + " " + ye.toFixed(1); pb = b; } '
+         'for (let b = 0; b < nb; b++) { C[b].setAttribute("d", d[b]); if (G) G[b].setAttribute("d", d[b]); } };')
+
+
+def _line_layer(gid, frames, m, rv, fade, fade_end, grey, letter, letter_at, gw, glow, t0, fps, out):
+    """frames: per frame, flat [x0, y0, x1, y1, ...] screen points (hidden -9999); gw: per frame glow width (px)."""
+    paths = "".join(f'<path style="opacity:{b / (NB - 1):.3f}"/>' for b in range(NB))
+    use_glow = (not grey) and glow > 0
+    html = ""
+    if use_glow:
+        html += (f'<svg class="mapsvg rglow" id="{gid}g" viewBox="0 0 1920 1080" style="opacity:{glow}"><defs>'
+                 f'<filter id="{gid}b" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">'
+                 f'<feGaussianBlur stdDeviation="8"/></filter></defs><g filter="url(#{gid}b)">{paths}</g></svg>')
+    html += f'<svg class="mapsvg rline{" grey" if grey else ""}" id="{gid}" viewBox="0 0 1920 1080"><g>{paths}</g></svg>'
+    li = int(round(letter_at * (m - 1)))
+    if letter:
+        html += (f'<svg class="mapsvg" viewBox="0 0 1920 1080"><g class="rl" id="{gid}l" style="opacity:0"><circle cx="0" cy="0" r="17"/>'
+                 f'<text x="0" y="1">{letter}</text></g></svg>')
+    D = "[" + ",".join("[" + ",".join(f"{v:.1f}" for v in fr) + "]" for fr in frames) + "]"
+    Wj = "[" + ",".join(f"{w:.1f}" for w in gw) + "]"
+    js = [_RT, _LINE,
+          f"{{ const D = {D}; const W = {Wj}; const C = document.querySelectorAll('#{gid} path'); "
+          f"const G = {f'document.querySelectorAll(' + chr(39) + '#' + gid + 'g path' + chr(39) + ')' if use_glow else 'null'}; "
+          f"const B = {f'document.querySelector(' + chr(39) + '#' + gid + 'b feGaussianBlur' + chr(39) + ')' if use_glow else 'null'}; "
+          f"const L = document.getElementById('{gid}l'); const rv = {rv}; "
+          f"window.__acvT.push({{ t0: {t0:.4f}, n: D.length, fps: {fps}, draw: (k, lt) => {{ const P = D[k]; const r = rv(lt); "
+          f"window.__acvLine(P, {m}, r, {fade}, {fade_end}, C, G); "
+          "if (G) { const w = W[Math.min(k, W.length - 1)]; for (const g of G) g.style.strokeWidth = w; B.setAttribute('stdDeviation', (w * 0.42).toFixed(1)); } "
+          f"if (L) {{ const x = P[2*{li}], y = P[2*{li}+1]; L.setAttribute('transform', 'translate(' + x + ',' + y + ')'); "
+          f"L.style.opacity = (x < -9000 || r < {letter_at}) ? 0 : Math.min(1, (r - {letter_at}) / 0.04); }} }} }}); }}"]
+    js.extend(_out(f"#{gid}, #{gid}l" if letter else f"#{gid}", out, t0))
+    if use_glow and out:
+        t, o = (out, 0.0) if isinstance(out, (int, float)) else out
+        js.extend(_out(f"#{gid}g", (t, o * glow), t0))
+    return html, js
+
+
+def route(rid, pts, start=0.6, dur=2.0, spacing=14.0, r=3.4, fade=0.3, grey=False, letter=None, letter_at=0.5, out=None,
+          style="line", glow_px=22.0, glow=0.5):
+    """Route that draws on from its first point: a softly lit line (default) or style="dots" (the first look).
+    fade = the share of the length that fades in at the start (the direction is unknown there); 0 for a route whose
+    start is on record. letter = route letter on the line. out = (time, opacity): the route steps back (dims, or
+    goes at 0) when the next thing comes in. glow_px / glow: width (px) and strength of the light on the ground;
+    grey routes (a version no eyewitness report backs) get no glow."""
+    if style == "line":
+        def lay_line(sid, t0, fps):
+            dots, _ = _resample(pts, 5.0)
+            flat = []
+            for x, y, f, vis in dots:
+                flat += [x, y] if vis else [-9999.0, -9999.0]
+            rv = _ease_keys([(start, 0.0), (start + dur, 1.0)])
+            return _line_layer(f"{sid}{rid}", [flat], len(dots), rv, fade, 0.0, grey, letter, letter_at, [glow_px], glow, t0, fps, out)
+        return lay_line
+
     def lay(sid, t0, fps):
         dots, _ = _resample(pts, spacing)
         cs = []
@@ -188,6 +264,9 @@ def theme_css(name):
 .rt circle {{ fill: rgb({hi}); }}
 .rt {{ filter: drop-shadow(0 0 2px rgba({A},.95)) drop-shadow(0 0 7px rgba({A},.55)); }}
 .rl circle {{ stroke: rgb({A}); filter: drop-shadow(0 0 5px rgba({A},.7)); }}
+.rline path {{ stroke: rgb({hi}); }}
+.rline {{ filter: drop-shadow(0 0 2px rgba({A},.95)) drop-shadow(0 0 6px rgba({A},.5)); }}
+.rglow path {{ stroke: rgb({A}); }}
 .vr, .fn {{ color: rgb({hi}); }}
 {extra}"""
 
@@ -378,12 +457,9 @@ def _enc(frames_pts):
 
 
 def track_runtime():
-    """the one hf-seek listener that redraws every tracked layer on the page."""
+    """the one hf-seek listener that redraws every tracked layer on the page (the line layers install it themselves)."""
     def lay(sid, t0, fps):
-        return "", ["window.__acvT = window.__acvT || [];",
-                    "window.__acvDraw = (time) => { for (const it of window.__acvT) { const k = Math.max(0, Math.min(it.n - 1, "
-                    "Math.round((time - it.t0) * it.fps))); it.draw(k, time - it.t0); } };",
-                    'window.addEventListener("hf-seek", (e) => window.__acvDraw(e.detail.time));']
+        return "", [_RT]
     return lay
 
 
@@ -403,10 +479,25 @@ def _ease_keys(keys):
 
 
 def troute(rid, track, start=0.6, dur=2.0, reveal=None, step=2, r=3.4, fade=0.0, fade_end=0.0, grey=False,
-           letter=None, letter_at=0.5, out=None):
-    """Dotted route on a moving camera. track = per frame, the route's ground points (60 m apart) as [x, y, v].
+           letter=None, letter_at=0.5, out=None, style="line", glow_m=260.0, glow=0.5, step_m=60.0):
+    """Route on a moving camera. track = per frame, the route's ground points (step_m apart) as [x, y, v].
     Draws on from its first point between start and start+dur (or along reveal = [(time, fraction), ...]);
-    fade = share of the length fading in at the start, fade_end = share fading out at the end (we lose them)."""
+    fade = share of the length fading in at the start, fade_end = share fading out at the end (we lose them).
+    style "line" (default): the softly lit line; its ground glow is glow_m metres wide on the ground (from the
+    track's own spacing each frame, 12-44 px). style "dots": dots every `step` track points."""
+    if style == "line":
+        def lay_line(sid, t0, fps):
+            import statistics
+            frames, gw = [], []
+            for fr in track:
+                frames.append([v for p in fr for v in ((p[0], p[1]) if p[2] else (-9999.0, -9999.0))])
+                seg = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(fr[:-1], fr[1:]) if a[2] and b[2]]
+                ppm = statistics.median(seg) / step_m if seg else (gw and gw[-1] / glow_m) or 0.08
+                gw.append(min(44.0, max(12.0, glow_m * ppm)))
+            rv = _ease_keys(reveal) if reveal else _ease_keys([(start, 0.0), (start + dur, 1.0)])
+            return _line_layer(f"{sid}{rid}", frames, len(track[0]), rv, fade, fade_end, grey, letter, letter_at, gw, glow, t0, fps, out)
+        return lay_line
+
     def lay(sid, t0, fps):
         pts = [fr[::step] for fr in track]
         m = len(pts[0]); gid = f"{sid}{rid}"
