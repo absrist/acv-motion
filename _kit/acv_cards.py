@@ -64,10 +64,13 @@ def _pin_html(pid, p, tr, n):
             f'<span class="t">{p["text"]}</span></div>{sub}</div></div>')
 
 
-def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fps=24, edge=70):
-    """Write <out_dir>/index.html (+ kit assets). date = (big date text, small line) for scenes with date=True."""
+def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fps=24, edge=70, extra_css=""):
+    """Write <out_dir>/index.html (+ kit assets). date = (big date text, small line) for scenes with date=True.
+    A scene may also carry "under" and "over": lists of layers drawn under / over its cards, each a function
+    f(scene_id, t0, fps) -> (html, [gsap lines]) (acv_routes.py makes them: zones, dotted routes, version cards).
+    extra_css is added after the Look V1 CSS (acv_routes.CSS for those layers)."""
     _copy_kit(out_dir)
-    css = open(os.path.join(LOOK, "look_v1.css"), encoding="utf-8").read()
+    css = open(os.path.join(LOOK, "look_v1.css"), encoding="utf-8").read() + extra_css
     svgdefs = open(os.path.join(LOOK, "look_v1_defs.svg"), encoding="utf-8").read()
     html_scenes, js, videos = [], [], []
     t0 = 0.0
@@ -79,6 +82,8 @@ def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fp
             videos.append(f'<video class="bg clip" id="{sid}v" src="assets/media/{sc["shot"]}_{sc.get("ver", "v1")}.mp4" muted playsinline '
                           f'data-start="{t0:.4f}" data-duration="{dur:.4f}" data-track-index="0"></video>')
         els = [] if cards_only else ['<div class="grade"></div><div class="vig"></div>']
+        for lay in sc.get("under", []):   # map layers under the cards (acv_routes: zones, dotted routes)
+            h, j = lay(sid, t0, fps); els.append(h); js.extend(j)
         for pi, p in enumerate(sc["pins"]):
             pid = f"{sid}p{pi}"
             els.append(_pin_html(pid, p, tr, n))
@@ -105,6 +110,8 @@ def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fp
                     f = g + 1
                 else:
                     f += 1
+        for lay in sc.get("over", []):    # layers over the cards (acv_routes: version cards, place labels, DAY n tag)
+            h, j = lay(sid, t0, fps); els.append(h); js.extend(j)
         if sc.get("date") and date:
             els.append(f'<div class="dateback"></div><div class="neon">{date[0]}</div>'
                        f'<div class="tag small days"><div class="row"><div class="edge"></div><span class="t">{date[1]}</span></div></div>')

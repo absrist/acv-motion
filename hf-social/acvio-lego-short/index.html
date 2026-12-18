@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #070707; }
+      #main { position: relative; width: 100%; height: 100%; overflow: hidden; background: #070707; }
+      #grain { position: absolute; inset: -64px; background: url("assets/grain.png"); opacity: 0.05; mix-blend-mode: overlay; z-index: 50; pointer-events: none; }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 62% at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%); z-index: 49; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="65.2" data-width="1080" data-height="1920">
+      <div id="l01" data-composition-id="l01" data-composition-src="compositions/l01-lockup.html" data-start="0.0" data-duration="3.3" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l02" data-composition-id="l02" data-composition-src="compositions/l02-hero.html" data-start="3.3" data-duration="4.1" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l03" data-composition-id="l03" data-composition-src="compositions/l03-hero.html" data-start="7.4" data-duration="3.9" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l04" data-composition-id="l04" data-composition-src="compositions/l04-hero.html" data-start="11.3" data-duration="4.2" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l05" data-composition-id="l05" data-composition-src="compositions/l05-card.html" data-start="15.5" data-duration="5.6" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l06" data-composition-id="l06" data-composition-src="compositions/l06-hero.html" data-start="21.1" data-duration="6.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l07" data-composition-id="l07" data-composition-src="compositions/l07-hero.html" data-start="27.6" data-duration="4.3" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l08" data-composition-id="l08" data-composition-src="compositions/l08-hero.html" data-start="31.9" data-duration="4.4" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l09" data-composition-id="l09" data-composition-src="compositions/l09-card.html" data-start="36.3" data-duration="2.3" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l10" data-composition-id="l10" data-composition-src="compositions/l10-hero.html" data-start="38.6" data-duration="1.9" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l11" data-composition-id="l11" data-composition-src="compositions/l11-hero.html" data-start="40.5" data-duration="4.4" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l12" data-composition-id="l12" data-composition-src="compositions/l12-hero.html" data-start="44.9" data-duration="7.0" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l13" data-composition-id="l13" data-composition-src="compositions/l13-hero.html" data-start="51.9" data-duration="6.1" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="l14" data-composition-id="l14" data-composition-src="compositions/l14-endcard.html" data-start="58.0" data-duration="7.2" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- CTA: ready subscribe button (ACVIO_CTA_subscribe_glass_v1.webm) -->
+      <video id="cta" class="clip" src="assets/media/ACVIO_CTA_subscribe_glass_v1.webm" muted playsinline data-start="59.0" data-duration="6.1" data-track-index="4" style="position:absolute; left:0; top:0; width:1080px; height:1920px; z-index:46"></video>
+
+      <!-- Captions: glass pill -->
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="65.2" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 45"></div>
+
+      <!-- Sound: narration (Chatterbox clone, reference B) + temp ACE-Step score -->
+      <audio id="mix" class="clip" src="assets/media/mix.wav" data-start="0" data-duration="65.2" data-track-index="3" data-volume="1"></audio>
+
+      <div id="vignette"></div>
+      <div id="grain"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      for (let i = 0; i < 978; i++) {
+        const x = -((i * 137) % 64), y = -((i * 211) % 64);
+        tl.set("#grain", { x, y }, i / 15);
+      }
+      // full-screen cuts: the next scene settles in from 4% larger with a short fade; the outgoing one fades its last 0.2 s
+      const SC = [["l01", 0.0, 3.3], ["l02", 3.3, 4.1], ["l03", 7.4, 3.9], ["l04", 11.3, 4.2], ["l05", 15.5, 5.6], ["l06", 21.1, 6.5], ["l07", 27.6, 4.3], ["l08", 31.9, 4.4], ["l09", 36.3, 2.3], ["l10", 38.6, 1.9], ["l11", 40.5, 4.4], ["l12", 44.9, 7.0], ["l13", 51.9, 6.1], ["l14", 58.0, 7.2]];
+      SC.forEach(([id, st, du], i) => {
+        if (st > 0) tl.fromTo("#" + id, { scale: 1.04, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, st);
+        if (i < SC.length - 1) tl.fromTo("#" + id, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power1.in", immediateRender: false }, st + du - 0.2);
+      });
+      tl.to({}, { duration: 0.01 }, 65.18);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
