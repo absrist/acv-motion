@@ -318,6 +318,9 @@ GPT_EXTRA = """
         text-shadow: 0 0 5px rgba(255,170,70,.85), 0 0 16px rgba(244,140,40,.45);
         box-shadow: 0 0 9px rgba(244,163,64,.6), 0 0 26px rgba(244,140,40,.22), inset 0 0 12px rgba(244,163,64,.22); }
 .days { top: 140px; }
+.mk::before { background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff3ec 20%, #ff9a80 40%, #ff3a26 64%, #d8160c 100%);
+  box-shadow: 0 0 0 1px rgba(70,0,0,.30), 0 0 5px 2px rgba(255,50,32,.95), 0 0 14px 5px rgba(255,36,20,.48), 0 0 32px 10px rgba(255,30,18,.16); }
+.mk::after { border: 2px solid rgba(255,58,38,.85); box-shadow: 0 0 8px rgba(255,40,24,.6), inset 0 0 6px rgba(255,40,24,.35); }
 """
 THEMES = {   # name: (accent rgb: the date, routes, letters, version text; zone rgb or None = accent; extra css)
     "red": ((255, 58, 42), None, ""),
@@ -681,3 +684,54 @@ def tside_label(lid, track, text, side="left", start=1.0, out=None, gap=22):
               f'tl.to("#{gid}", {{opacity: 1, duration: 0.4, ease: "power1.out"}}, {t0 + start:.4f});'] + _out(f"#{gid}", out, t0)
         return html, js
     return lay
+
+
+# ---------------- clouds that sit on the ground of a moving plate (2026-12-19) ----------------
+def ground_motion(pts_track, x0, y0, k=24):
+    """Per frame (x, y, scale) of a spot that starts at screen (x0, y0) on frame 0 and moves with the ground under it.
+    pts_track = per frame, a list of tracked ground points [x, y, v] (pins, route and zone points: the same points in
+    every frame). Fits a similarity (move + scale + turn) to the k points nearest the spot on frame 0, frame by frame."""
+    import numpy as np
+    P0 = np.array([[p[0], p[1]] for p in pts_track[0]], float)
+    d = np.hypot(P0[:, 0] - x0, P0[:, 1] - y0)
+    near = np.argsort(d)[:max(k, 3)]
+    out, last = [], (x0, y0, 1.0)
+    for fr in pts_track:
+        Q = np.array([[fr[i][0], fr[i][1]] for i in near], float)
+        ok = np.isfinite(Q).all(1) & (np.abs(Q).max(1) < 6000)
+        if ok.sum() < 3:
+            out.append(last); continue
+        A, B = P0[near][ok], Q[ok]
+        ca, cb = A.mean(0), B.mean(0); a, b = A - ca, B - cb
+        za, zb = a[:, 0] + 1j * a[:, 1], b[:, 0] + 1j * b[:, 1]
+        m = (np.conj(za) @ zb) / max(1e-9, (np.conj(za) @ za).real)          # complex scale + turn
+        z = complex(x0 - ca[0], y0 - ca[1]) * m
+        last = (float(cb[0] + z.real), float(cb[1] + z.imag), float(abs(m))); out.append(last)
+    return out
+
+
+def tcloud(cid, motion, img, shadow, w, h, sw, sh, shadow_off=(70, 110), drift=(3.0, -0.6), fade=1.2, start=0.0, out=None):
+    """A cloud (and its soft shadow on the ground) riding on `motion` = per frame (x, y, scale) from ground_motion; it
+    also drifts slowly with the wind (drift px a second at the first frame's scale). img/shadow = paths in the project;
+    w, h / sw, sh = their pixel sizes (acv_clouds.layer writes them)."""
+    def lay(sid, t0, fps):
+        gid = f"{sid}{cid}"
+        rows = []
+        for k, (x, y, s) in enumerate(motion):
+            t = k / fps
+            rows.append(f"{x + drift[0] * t * s:.1f},{y + drift[1] * t * s:.1f},{s:.4f}")
+        html = (f'<div class="cloudl" id="{gid}" style="opacity:0">'
+                f'<img id="{gid}s" src="{shadow}" style="position:absolute;left:0;top:0;width:{sw}px;height:{sh}px;transform-origin:0 0;will-change:transform">'
+                f'<img id="{gid}c" src="{img}" style="position:absolute;left:0;top:0;width:{w}px;height:{h}px;transform-origin:0 0;will-change:transform"></div>')
+        js = [f"{{ const D = [{','.join(rows)}]; const c = document.getElementById('{gid}c'), s = document.getElementById('{gid}s'); "
+              f"window.__acvT.push({{ t0: {t0:.4f}, n: D.length / 3, fps: {fps}, draw: (k) => {{ const x = D[3*k], y = D[3*k+1], q = D[3*k+2]; "
+              f"c.style.transform = 'translate3d(' + (x - {w / 2:.1f} * q) + 'px,' + (y - {h / 2:.1f} * q) + 'px,0) scale(' + q + ')'; "
+              f"s.style.transform = 'translate3d(' + (x + ({shadow_off[0]} - {sw / 2:.1f}) * q) + 'px,' + (y + ({shadow_off[1]} - {sh / 2:.1f}) * q) + 'px,0) scale(' + q + ')'; }} }}); }}",
+              f'tl.to("#{gid}", {{opacity: 1, duration: {fade}, ease: "sine.inOut"}}, {t0 + start:.4f});'] + _out(f"#{gid}", out, t0)
+        return html, js
+    return lay
+
+
+CSS += """
+.cloudl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+"""

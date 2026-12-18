@@ -68,7 +68,7 @@ def gpt_night(a):
     return np.clip(out, 0, 1)
 
 
-def gpt_day(a):
+def gpt_day(a, haze=0.30, contrast=1.03, clay_k=0.72, clay_mix=0.75, warm=1.0):
     """ChatGPT's "brigand's rise" frame: deep, rich forest greens, a deep blue river, warm low sun on the ridges,
     the bare clay fields pulled back to a dusty olive, a soft warm haze towards the top of the frame."""
     lum = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
@@ -84,25 +84,102 @@ def gpt_day(a):
     out = out * (1 - green[..., None]) + can * green[..., None]
     # bare clay: a dusty olive, less bright
     clay = lum[..., None] * np.array([0.84, 0.80, 0.62], np.float32) * 0.72 + out * 0.22
-    out = out * (1 - bare[..., None] * 0.75) + clay * (bare[..., None] * 0.75)
+    clay = lum[..., None] * np.array([0.84, 0.80, 0.62], np.float32) * clay_k + out * 0.22
+    out = out * (1 - bare[..., None] * clay_mix) + clay * (bare[..., None] * clay_mix)
     # water: deep blue-teal (#102F48 in the shade, lighter where the sun hits)
     wat = np.stack([lum * 0.22 + 0.02, lum * 0.40 + 0.06, lum * 0.52 + 0.10], -1)
     out = out * (1 - water[..., None]) + wat * water[..., None]
     # warm sun on the ridges: highlights warmer, shadows a touch cooler
     hi = smooth(0.35, 0.8, lum)[..., None]
-    out = out * (1 + hi * np.array([0.10, 0.04, -0.06], np.float32)) + (1 - hi) * np.array([-0.004, 0.002, 0.008], np.float32)
+    out = out * (1 + hi * np.array([0.10, 0.04, -0.06], np.float32) * warm) + (1 - hi) * np.array([-0.004, 0.002, 0.008], np.float32)
     # contrast, then a warm haze towards the top (aerial depth)
-    out = np.clip((out - 0.5) * 1.03 + 0.5 - 0.02, 0, 1)
+    out = np.clip((out - 0.5) * contrast + 0.5 - 0.02, 0, 1)
     H, W = lum.shape
     yy = np.linspace(0, 1, H)[:, None, None]
-    hz = (1 - smooth(0.0, 0.55, yy)) * 0.30
+    hz = (1 - smooth(0.0, 0.55, yy)) * haze
     out = out * (1 - hz) + np.array([0.74, 0.77, 0.72], np.float32) * hz
     xx, y2 = np.meshgrid(np.linspace(-1, 1, W), np.linspace(-1, 1, H))
     out *= (1 - 0.22 * smooth(0.6, 1.5, np.sqrt(xx ** 2 + y2 ** 2)))[..., None]
     return np.clip(out, 0, 1)
 
 
-LOOKS = {"gpt_night": gpt_night, "gpt_day": gpt_day}
+def gpt_overcast(a):
+    """gpt_day for the overcast monsoon plates (K03, K04): less haze, more contrast, the clay fields pulled further
+    back, a cooler light (no low sun that day)."""
+    return gpt_day(a, haze=0.13, contrast=1.12, clay_k=0.58, clay_mix=0.85, warm=0.4)
+
+
+LOOKS = {"gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "none": lambda a: a}
+
+
+# ---------------- whole plates: grade every frame and encode straight to a video (no graded PNGs on disk) ----------------
+def _ffmpeg():
+    import shutil
+    g = glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg_*\ffmpeg-*\bin\ffmpeg.exe"))
+    return g[0] if g else (shutil.which("ffmpeg") or "ffmpeg")
+
+
+def _grade_file(job):
+    f, look = job
+    return (np.clip(LOOKS[look](_load(f)), 0, 1) * 255 + 0.5).astype(np.uint8).tobytes()
+
+
+def _grade_arr(job):
+    a, look = job
+    return (np.clip(LOOKS[look](a.astype(np.float32) / 255.0), 0, 1) * 255 + 0.5).astype(np.uint8).tobytes()
+
+
+def _enc_cmd(out_mp4, fps, crf, w=1920, h=1080):
+    return [_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
+            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", str(crf),
+            "-preset", "medium", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", out_mp4]
+
+
+def encode(src, out_mp4, look, first=1, last=None, hold=0, fps=24, crf=12, workers=None):
+    """Grade a plate and write it as an H.264 video. src = a folder of f_NNNN.png frames (16-bit is fine) or a video
+    file; first/last = frame numbers (1-based) to use; hold = extra frames repeating the last one. Runs on the CPU,
+    one frame per worker (about 20 frames a second with 12 workers on the PC's i9)."""
+    import subprocess, multiprocessing as mp
+    os.makedirs(os.path.dirname(os.path.abspath(out_mp4)), exist_ok=True)
+    workers = workers or max(2, min(12, (os.cpu_count() or 4) - 4))
+    p = subprocess.Popen(_enc_cmd(out_mp4, fps, crf), stdin=subprocess.PIPE)
+    n = 0
+    with mp.Pool(workers) as pool:
+        if os.path.isdir(src):
+            files = sorted(glob.glob(os.path.join(src, "f_*.png")))
+            files = [f for f in files if first <= int(os.path.basename(f)[2:6]) <= (last or 10 ** 6)]
+            it = pool.imap(_grade_file, [(f, look) for f in files], chunksize=2)
+        else:
+            dec = subprocess.Popen([_ffmpeg(), "-v", "error", "-i", src, "-vf", f"select=between(n\\,{first - 1}\\,{(last or 10 ** 6) - 1}),scale=1920:1080",
+                                    "-vsync", "0", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+
+            def frames():
+                while True:
+                    b = dec.stdout.read(1920 * 1080 * 3)
+                    if len(b) < 1920 * 1080 * 3:
+                        return
+                    yield np.frombuffer(b, np.uint8).reshape(1080, 1920, 3), look
+            it = pool.imap(_grade_arr, frames(), chunksize=2)
+        lastb = None
+        for b in it:
+            p.stdin.write(b); lastb = b; n += 1
+        for _ in range(hold if lastb else 0):
+            p.stdin.write(lastb); n += 1
+    p.stdin.close(); p.wait()
+    return out_mp4, n
+
+
+def encode_still(png, out_mp4, look, seconds, fps=24, crf=10):
+    """A graded still as a video of `seconds` (for the still plates: S10, S12)."""
+    import subprocess
+    os.makedirs(os.path.dirname(os.path.abspath(out_mp4)), exist_ok=True)
+    b = _grade_file((png, look)); n = int(round(seconds * fps))
+    p = subprocess.Popen(_enc_cmd(out_mp4, fps, crf), stdin=subprocess.PIPE)
+    for _ in range(n):
+        p.stdin.write(b)
+    p.stdin.close(); p.wait()
+    return out_mp4, n
+
 
 if __name__ == "__main__":
     src, dst = sys.argv[1], sys.argv[2]; look = LOOKS[sys.argv[3] if len(sys.argv) > 3 else "gpt_night"]
