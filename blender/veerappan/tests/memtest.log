@@ -1,0 +1,12 @@
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+00:00.813  blend            | Read blend: "C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\blender\veerappan\veer_clay_forest_v1.blend"
+00:44.391  render           | Saved: 'C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\blender\veerappan\tests\cpu_full\f_0002.png'
+detail pass: field plots on
+FRAME 2
+SHOT DONE CH01_S05_gopinatham_night
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit
