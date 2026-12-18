@@ -74,6 +74,10 @@ PLATES = {
     # S10 (still): the same view at night, for the dissolve from the night Nagappa walked out to the 5 pm fact
     "K05_home_night": dict(light="night", frames=1, fstop=0.4, keys=[
         (1, (11.6656, 77.0727), 7.5, 35.0, 55.0, 32)]),
+    # TEST (2026-12-19, user: "Can you generate one frame from blender to get that night look as shown in the image"):
+    # ChatGPT's night frame: a closer, lower view, the village near the bottom, the walk heading away into the forest
+    "KT_gpt_night": dict(light="night", frames=1, fstop=0.6, keys=[
+        (1, (11.7315, 76.9996), 2.1, 130.0, 40.0, 30)]),
 }
 
 # sun (azimuth from north, elevation) per light; night = a dim cool sky from the south-west (no moon that night)

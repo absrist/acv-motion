@@ -311,13 +311,25 @@ TEAL_GRADE = """
 .grade::after { content: ""; position: absolute; inset: 0; background: rgba(0,72,82,.42); mix-blend-mode: screen; }
 .grade::before { content: ""; position: absolute; inset: 0; background: rgba(255,150,80,.10); mix-blend-mode: soft-light; }
 """
+GPT_EXTRA = """
+.neon { font-family: "Courier Prime"; font-weight: 700; font-size: 50px; letter-spacing: .06em; text-transform: uppercase;
+        left: 64px; top: 44px; padding: 10px 22px 12px; border-radius: 7px; -webkit-text-stroke: 0; color: #ffb547;
+        background: rgba(8,14,13,.62); border: 2px solid rgba(244,163,64,.92); filter: none;
+        text-shadow: 0 0 5px rgba(255,170,70,.85), 0 0 16px rgba(244,140,40,.45);
+        box-shadow: 0 0 9px rgba(244,163,64,.6), 0 0 26px rgba(244,140,40,.22), inset 0 0 12px rgba(244,163,64,.22); }
+.days { top: 140px; }
+"""
 THEMES = {   # name: (accent rgb: the date, routes, letters, version text; zone rgb or None = accent; extra css)
     "red": ((255, 58, 42), None, ""),
     "teal_orange": ((255, 128, 46), (52, 212, 198), TEAL_GRADE),
     "yellow": ((255, 218, 46), None, ""),
     "mustard": ((226, 170, 36), None, ""),
     "amber": ((255, 168, 40), None, ""),
-    "forest_amber": ((244, 163, 64), (57, 127, 120), TEAL_GRADE),   # ChatGPT's pick 2026-12-19 ("Sathyamangalam: deep forest + amber"), for comparison
+    "forest_amber": ((244, 163, 64), (57, 127, 120), TEAL_GRADE),
+    # ChatGPT's palette (user, 2026-12-19: "Lets use those colors as ChatGPT has given"): amber routes and date, a quiet
+    # teal zone, the date in a thin amber box as in its kidnap-night frame. No CSS grade: the plates get their colour
+    # from acv_grade.py ("gpt_night"), so the blacks stay black.
+    "gpt": ((244, 163, 64), (57, 127, 120), GPT_EXTRA),   # ChatGPT's pick 2026-12-19 ("Sathyamangalam: deep forest + amber"), for comparison
 }
 
 
@@ -458,6 +470,10 @@ CSS += """
 .beacon { position: absolute; width: 0; height: 0; pointer-events: none; }
 .beacon .bd { position: absolute; border-radius: 50%; background: #ff2f22;
               box-shadow: 0 0 0 1px rgba(70,0,0,.55), 0 0 5px 1px rgba(255,40,25,.85), 0 0 12px 2px rgba(255,30,20,.35); }
+/* the dot's core (user, 2026-12-19: "we still use the pulsating one but with inner red to white glow as exactly shown in
+   the image", ChatGPT's kidnap-night frame): white-hot in the middle, red at the rim, a soft red glow on the map */
+.beacon .bd { background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff3ec 20%, #ff9a80 40%, #ff3a26 64%, #d8160c 100%);
+              box-shadow: 0 0 0 1px rgba(70,0,0,.30), 0 0 5px 2px rgba(255,50,32,.95), 0 0 14px 5px rgba(255,36,20,.48), 0 0 32px 10px rgba(255,30,18,.16); }
 .beacon .bw { position: absolute; overflow: visible; filter: drop-shadow(0 0 3px rgba(255,40,25,.85)); }
 .beacon .br { position: absolute; border-radius: 50%; box-sizing: border-box; border: 1.6px solid #ff3a2a; opacity: .5;
               will-change: transform, opacity; box-shadow: 0 0 5px rgba(255,40,25,.7), inset 0 0 4px rgba(255,40,25,.4); }

@@ -391,6 +391,9 @@ elif LIGHT == "night":     # CH01_S05 night: a dark model, a dim cool sky, small
     sun.energy = 0.80; sun.color = (0.60, 0.72, 1.0); sun.angle = math.radians(8)
     so.visible_glossy = False
     bg.inputs["Color"].default_value = (0.10, 0.14, 0.26, 1); bg.inputs["Strength"].default_value = 0.055
+    if os.environ.get("VEER_NIGHT") == "gpt":   # ChatGPT's night (2026-12-19 test): a teal-blue moonless sky
+        sun.color = (0.55, 0.82, 0.88); sun.energy = 0.62
+        bg.inputs["Color"].default_value = (0.06, 0.16, 0.18, 1); bg.inputs["Strength"].default_value = 0.05
 else:                      # Look V1 day light (CH01)
     sun.energy = 3.6; sun.color = (1.0, 0.95, 0.88); sun.angle = math.radians(6)
     bg.inputs["Color"].default_value = (0.42, 0.44, 0.47, 1); bg.inputs["Strength"].default_value = 0.55
@@ -401,7 +404,7 @@ if LIGHT == "night":
     oi_ = hn.nodes.new("ShaderNodeObjectInfo"); gt_ = hn.nodes.new("ShaderNodeMath"); gt_.operation = "GREATER_THAN"; gt_.inputs[1].default_value = 0.72
     mu_ = hn.nodes.new("ShaderNodeMath"); mu_.operation = "MULTIPLY"; mu_.inputs[1].default_value = 3.0
     hn.links.new(oi_.outputs["Random"], gt_.inputs[0]); hn.links.new(gt_.outputs[0], mu_.inputs[0]); hn.links.new(mu_.outputs[0], HB.inputs["Emission Strength"])
-    HB.inputs["Emission Color"].default_value = (1.0, 0.55, 0.22, 1)
+    HB.inputs["Emission Color"].default_value = (1.0, 0.42, 0.10, 1) if os.environ.get("VEER_NIGHT") == "gpt" else (1.0, 0.55, 0.22, 1)
     # pools of lamp light on the clay around the villages and towns the camera sees (this stage is seen from twice
     # CH01's distance, so the pools are a little bigger and brighter)
     nl = 0
@@ -415,7 +418,7 @@ if LIGHT == "night":
             ang = k * 2.1 + 0.4
             x = x0_ + math.cos(ang) * 0.016 * k; y = y0_ + math.sin(ang) * 0.016 * k
             li = bpy.data.lights.new(f"lamp_{nl}", "POINT"); nl += 1
-            li.energy = 0.05 if p["kind"] == "town" else 0.03; li.color = (1.0, 0.58, 0.26); li.shadow_soft_size = 0.004
+            li.energy = 0.05 if p["kind"] == "town" else 0.03; li.color = (1.0, 0.45, 0.12) if os.environ.get("VEER_NIGHT") == "gpt" else (1.0, 0.58, 0.26); li.shadow_soft_size = 0.004
             ob = new_obj(li.name, li); ob.location = (x, y, float(height_at(x, y)) + 0.012)
     print("night lamps", nl, flush=True)
 
@@ -465,7 +468,7 @@ if LIGHT == "night":
     vr_.inputs["To Min"].default_value = 0.55; vr_.inputs["To Max"].default_value = 1.0
     K_.new(oi_l.outputs["Random"], vr_.inputs["Value"])                               # each lamp a little different
     st_ = mth("MULTIPLY", mth("MULTIPLY", mth("ADD", pool_, head_), vr_.outputs["Result"]), LAMP)
-    em_ = N_.new("ShaderNodeEmission"); em_.inputs["Color"].default_value = (1.0, 0.52, 0.20, 1)
+    em_ = N_.new("ShaderNodeEmission"); em_.inputs["Color"].default_value = (1.0, 0.40, 0.09, 1) if os.environ.get("VEER_NIGHT") == "gpt" else (1.0, 0.52, 0.20, 1)
     K_.new(st_, em_.inputs["Strength"])
     ad_ = N_.new("ShaderNodeAddShader"); t1_ = N_.new("ShaderNodeBsdfTransparent"); t2_ = N_.new("ShaderNodeBsdfTransparent")
     K_.new(t1_.outputs[0], ad_.inputs[0]); K_.new(em_.outputs[0], ad_.inputs[1])
