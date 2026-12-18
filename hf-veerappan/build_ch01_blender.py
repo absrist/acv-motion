@@ -5,11 +5,14 @@ Reads the Blender track files (motion/blender/veerappan/tracks/*_track.json) and
 looktest/index.html, writes ch01-blender/index.html. Videos expected in ch01-blender/assets/media/<shot>_<ver>.mp4 (ver per scene, default v1; S02 and S05 are v2 since 2026-12-18).
 Labels follow the tracked 3D points frame by frame; they fade out near the frame edge.
 """
-import json, os, re, shutil
+import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOOK = os.path.join(HERE, "looktest")
-PROJ = os.path.join(HERE, "ch01-blender")
+CARDS = "--cards" in sys.argv          # cards-only overlay (no footage, no grade/grain), transparent, for Premiere
+OLDSNAP = "--oldsnap" in sys.argv      # without the GPU-layer change (will-change / force3D), only for comparing
+PROJ = os.path.join(HERE, "ch01-blender-cards" if CARDS else "ch01-blender")
+if OLDSNAP: PROJ += "-oldsnap"
 TRK = os.path.join(os.path.dirname(HERE), "blender", "veerappan", "tracks")  # same folder on the PC and the Mac
 FPS = 24
 
@@ -58,9 +61,9 @@ for si, sc in enumerate(SCENES):
     tr = json.load(open(os.path.join(TRK, sc["shot"] + "_track.json")))
     n = tr["frames"]; dur = n / FPS
     sid = f"s{si}"
-    videos.append(f'<video class="bg clip" id="{sid}v" src="assets/media/{sc["shot"]}_{sc.get("ver", "v1")}.mp4" muted playsinline '
+    if not CARDS: videos.append(f'<video class="bg clip" id="{sid}v" src="assets/media/{sc["shot"]}_{sc.get("ver", "v1")}.mp4" muted playsinline '
                   f'data-start="{t0:.4f}" data-duration="{dur:.4f}" data-track-index="0"></video>')
-    els = ['<div class="grade"></div><div class="vig"></div>']
+    els = [] if CARDS else ['<div class="grade"></div><div class="vig"></div>']
     for pi, p in enumerate(sc["pins"]):
         pid = f"{sid}p{pi}"
         sub = f'<div class="row sub"><div class="edge"></div><span class="t">{p["sub"]}</span></div>' if p.get("sub") else ""
@@ -96,7 +99,11 @@ for si, sc in enumerate(SCENES):
         js.append(f'tl.set("#{pid}", {{autoAlpha: 0}}, 0);')
         for f in range(1, n + 1):
             x, y, _ = pos[str(f)][p["a"]]
-            js.append(f'tl.set("#{pid}", {{x: {x}, y: {y}}}, {t0 + (f - 1) / FPS:.4f});')
+            # v2 fix (2026-12-18): each position is set half a frame BEFORE its frame. The first version set it at the frame time
+            # rounded to 4 decimals, so on some frames it landed just after the capture and the card showed the previous
+            # frame's spot: an irregular stutter, worse the faster the card moved (up to 4 px in S04).
+            ts = t0 if f == 1 else t0 + (f - 1.5) / FPS
+            js.append(f'tl.set("#{pid}", {{x: {x}, y: {y}{"" if OLDSNAP else ", force3D: true"}}}, {ts:.6f});')
         # fade in/out on each visible run
         f = 0
         while f < n:
@@ -114,11 +121,11 @@ for si, sc in enumerate(SCENES):
     if sc["date"]:
         els.append('<div class="dateback"></div><div class="neon">18 January 1952</div>'
                    '<div class="tag small days"><div class="row"><div class="edge"></div><span class="t">19,267 days left</span></div></div>')
-    els.append(f'<div class="dust" id="{sid}d"></div><div class="grain" id="{sid}g"></div>')
+    if not CARDS: els.append(f'<div class="dust" id="{sid}d"></div><div class="grain" id="{sid}g"></div>')
     html_scenes.append(f'<div id="{sid}" class="scene clip" data-start="{t0:.4f}" data-duration="{dur:.4f}" data-track-index="1">\n  '
                        + "\n  ".join(els) + "\n</div>")
     # film dust and grain move every 2 frames (seeded, so every render is the same)
-    js.append(f'for (let f = 0; f < {n}; f += 2) {{ const r = rnd(); tl.set("#{sid}d", {{backgroundPosition: Math.floor(r*900)+"px "+Math.floor(rnd()*700)+"px", opacity: .32 + rnd()*.16}}, {t0:.4f} + f/{FPS}); '
+    if not CARDS: js.append(f'for (let f = 0; f < {n}; f += 2) {{ const r = rnd(); tl.set("#{sid}d", {{backgroundPosition: Math.floor(r*900)+"px "+Math.floor(rnd()*700)+"px", opacity: .32 + rnd()*.16}}, {t0:.4f} + f/{FPS}); '
               f'tl.set("#{sid}g", {{backgroundPosition: Math.floor(rnd()*512)+"px "+Math.floor(rnd()*512)+"px"}}, {t0:.4f} + f/{FPS}); }}')
     t0 += dur
 
@@ -134,6 +141,10 @@ extra_css = """
 video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
 .dust, .grain { background-repeat: repeat; }
 """
+if not OLDSNAP:  # v2 fix (2026-12-18): cards moved in whole-pixel steps (shook against the smooth map); a GPU layer moves them in sub-pixel steps
+    extra_css += ".pin { will-change: transform; }\n"
+if CARDS:
+    extra_css += "html, body { background: transparent !important; }\n"
 html = f"""<!DOCTYPE html>
 <html>
 <head>
