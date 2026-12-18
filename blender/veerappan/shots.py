@@ -280,7 +280,13 @@ if FRAMES == "track":
     print("TRACK DONE", SHOT, flush=True)
     sys.exit(0)
 
-frames = range(1, sh["frames"] + 1) if FRAMES == "all" else [int(x) for x in FRAMES.split(",")]
+if FRAMES == "all":
+    frames = range(1, sh["frames"] + 1)
+elif FRAMES == "rev":  # PC share: from the last frame backwards, so the Mac (going forwards) meets it in the middle
+    frames = range(sh["frames"], 0, -1)
+else:
+    frames = [int(x) for x in FRAMES.split(",")]
+STOP_FLAG = os.path.join(OUT, "STOP_PC.flag")  # the Mac creates this over SSH when it takes over the shot
 import time, ctypes
 
 
@@ -298,6 +304,8 @@ def commit_free_gb():
 
 
 for f in frames:
+    if sys.platform == "win32" and os.path.exists(STOP_FLAG):
+        print("STOP flag from the Mac, handing over", flush=True); break
     path = os.path.join(OUT, f"f_{f:04d}.png")
     claim = path + ".claim"
     if os.path.exists(path) and os.path.getsize(path) > 1000:
