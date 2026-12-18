@@ -631,26 +631,59 @@ def mix_audio(proj, cfg):
                     "-filter_complex", fc, "-map", "[out]", "-c:a", "pcm_s16le", str(proj / "assets/media/mix.wav")], check=True)
 
 
+# Music bed EQ for every reel (user, 2026-12-18: "I see a bit of rumble on the music... Balance the volume of both,
+# both should blend, just like in the movies, not over powering each other"). Static, never keyed from the voice:
+#   - rumble out: 24 dB/oct high-pass at 60 Hz (Suno puts sub-bass lines at 40-50 Hz under piano cues; Lego's peaked at 49 Hz)
+#   - less boom: low shelf -2 dB at 140 Hz
+#   - a pocket for the voice: -2 dB at 300 Hz (the voice's body), -3 dB at 650 Hz (vowels, where a piano melody sits) and
+#     -3 dB at 2.5 kHz (where words are understood). Tried on Lego against the user's own Eleven Days mix (score about
+#     10 LU under the narration): this shape gave the voice the most room for the same bed level.
+MUSIC_EQ = ("highpass=f=60:poles=2,highpass=f=60:poles=2,lowshelf=f=140:g=-2,"
+            "equalizer=f=300:t=q:w=1.0:g=-2,equalizer=f=650:t=q:w=1.0:g=-3,equalizer=f=2500:t=q:w=1.0:g=-3")
+
+
+def _lufs(path, af=None):
+    cmd = [FFMPEG, "-hide_banner", "-i", str(path)] + (["-af", af + ",ebur128"] if af else ["-af", "ebur128"]) + ["-f", "null", "-"]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    return float(r.stderr.rsplit("I:", 1)[1].split("LUFS")[0])
+
+
 def mix_steady(proj, vo, mus, dur, ms, cfg):
     """Music at one fixed level the whole way (user, 2026-12-18: "one level of volume, no up and down, dont side chain
-    with vo"): no ducking, no dynamic loudnorm. Music = levelled track (about -18.8 LUFS) + steady_music_db, fade in 0.8 s
-    and out over music_fade s; the mix is then raised to -14 LUFS with one fixed gain, a peak limiter (-1.5 dBFS) only
-    catching peaks."""
-    g, fade = cfg["steady_music_db"], cfg.get("music_fade", 2.0)
-    tmp = proj / "assets/media/_mix_pre.wav"
-    fc = (f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms},apad=whole_dur={dur}[vo];"
-          f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{dur},asetpts=N/SR/TB,volume={g}dB,"
-          f"afade=t=in:st=0:d=0.8,afade=t=out:st={dur - fade}:d={fade}[m];"
-          f"[vo][m]amix=inputs=2:normalize=0,atrim=0:{dur}[out]")
-    subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(vo), "-i", str(mus),
-                    "-filter_complex", fc, "-map", "[out]", "-c:a", "pcm_f32le", str(tmp)], check=True)
-    r = subprocess.run([FFMPEG, "-hide_banner", "-i", str(tmp), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True)
-    i = float(r.stderr.rsplit("I:", 1)[1].split("LUFS")[0])
+    with vo"): no ducking, no dynamic loudnorm. The music goes through MUSIC_EQ (rumble out, a pocket for the voice), then
+    one fixed gain puts it music_gap_lu below the narration (both measured in LUFS; 11 LU = a film-style bed that is heard
+    but never covers a word). Older builders without music_gap_lu use steady_music_db as a fixed gain. Fade in 0.8 s, out
+    over music_fade s; the mix is raised to -14 LUFS with one fixed gain and a peak limiter (-1.5 dBFS) only catches peaks.
+    Stems _qc_vo.wav / _qc_music.wav are kept next to mix.wav for audio_qc.py."""
+    fade = cfg.get("music_fade", 2.0)
+    med = proj / "assets/media"
+    qv, qm, tmp = med / "_qc_vo.wav", med / "_qc_music.wav", med / "_mix_pre.wav"
+    subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(vo), "-af",
+                    f"aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms},apad=whole_dur={dur},atrim=0:{dur}",
+                    "-c:a", "pcm_f32le", str(qv)], check=True)
+    eq = MUSIC_EQ if cfg.get("music_eq", True) else "anull"
+    subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(mus), "-af",
+                    f"aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{dur},asetpts=N/SR/TB,{eq},"
+                    f"afade=t=in:st=0:d=0.8,afade=t=out:st={dur - fade}:d={fade}", "-c:a", "pcm_f32le", str(qm)], check=True)
+    if cfg.get("music_gap_lu") is not None:
+        vi, mi = _lufs(qv), _lufs(qm)
+        g = (vi - cfg["music_gap_lu"]) - mi
+        how = f"music {mi:.1f} LUFS after EQ, narration {vi:.1f}: gain {g:+.1f} dB = {cfg['music_gap_lu']} LU under the voice"
+    else:
+        g = cfg["steady_music_db"]; how = f"music {g} dB (fixed)"
+    subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(qv), "-i", str(qm), "-filter_complex",
+                    f"[1:a]volume={g:.2f}dB[m];[0:a][m]amix=inputs=2:normalize=0,atrim=0:{dur}[out]",
+                    "-map", "[out]", "-c:a", "pcm_f32le", str(tmp)], check=True)
+    subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(qm), "-af", f"volume={g:.2f}dB",
+                    "-c:a", "pcm_f32le", str(qm.with_suffix(".tmp.wav"))], check=True)
+    qm.with_suffix(".tmp.wav").replace(qm)
+    i = _lufs(tmp)
     subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(tmp), "-af",
                     f"volume={-14 - i:.2f}dB,alimiter=limit=0.84:attack=3:release=60:level=disabled",
-                    "-c:a", "pcm_s16le", str(proj / "assets/media/mix.wav")], check=True)
+                    "-c:a", "pcm_s16le", str(med / "mix.wav")], check=True)
     tmp.unlink()
-    print(f"steady mix: music {g} dB, mix {i:.1f} -> -14 LUFS")
+    (med / "_qc_gain.txt").write_text(f"{-14 - i:.2f}\n", encoding="utf-8")   # the mix gain, so audio_qc.py can place the stems
+    print(f"steady mix: {how}; mix {i:.1f} -> -14 LUFS")
 
 
 def build(name):

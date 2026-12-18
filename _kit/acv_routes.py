@@ -56,14 +56,23 @@ def _resample(pts, spacing):
     return out, total
 
 
+def _out(sel, out, t0):
+    """GSAP line that takes a layer out (opacity 0) or steps it back (a lower opacity) at out = (time, opacity)."""
+    if not out:
+        return []
+    t, o = (out, 0.0) if isinstance(out, (int, float)) else out
+    return [f'tl.to("{sel}", {{opacity: {o}, duration: 0.5, ease: "power1.inOut"}}, {t0 + t:.4f});']
+
+
 def _smooth(t):
     t = min(max(t, 0.0), 1.0)
     return t * t * (3 - 2 * t)
 
 
-def route(rid, pts, start=0.6, dur=2.0, spacing=14.0, r=3.4, fade=0.3, grey=False, letter=None, letter_at=0.5):
+def route(rid, pts, start=0.6, dur=2.0, spacing=14.0, r=3.4, fade=0.3, grey=False, letter=None, letter_at=0.5, out=None):
     """Dotted route that draws on from its first point. fade = the share of the length that fades in at the start
-    (the direction is unknown there); 0 for a route whose start is on record. letter = route letter on the line."""
+    (the direction is unknown there); 0 for a route whose start is on record. letter = route letter on the line.
+    out = (time, opacity): the route steps back (dims, or goes at 0) when the next thing comes in."""
     def lay(sid, t0, fps):
         dots, _ = _resample(pts, spacing)
         cs = []
@@ -81,11 +90,12 @@ def route(rid, pts, start=0.6, dur=2.0, spacing=14.0, r=3.4, fade=0.3, grey=Fals
             html += (f'<g class="rl" id="{gid}l" style="opacity:0"><circle cx="{lx:.1f}" cy="{ly:.1f}" r="17"/>'
                      f'<text x="{lx:.1f}" y="{ly + 1:.1f}">{letter}</text></g>')
             js.append(f'tl.to("#{gid}l", {{opacity: 1, duration: 0.3, ease: "power1.out"}}, {t0 + start + dur * letter_at:.4f});')
+        js.extend(_out(f"#{gid}, #{gid}l" if letter else f"#{gid}", out, t0))
         return html + "</svg>", js
     return lay
 
 
-def zone(zid, rings, start=0.2, dur=0.8, hatch=14, angle=-38):
+def zone(zid, rings, start=0.2, dur=0.8, hatch=14, angle=-38, out=None):
     """Hatched zone with a thin neon edge: rings = outlines in screen points (Blender drapes them on the terrain)."""
     def lay(sid, t0, fps):
         d = " ".join("M " + " L ".join(f"{p[0]:.1f} {p[1]:.1f}" for p in ring) + " Z" for ring in rings)
@@ -94,7 +104,7 @@ def zone(zid, rings, start=0.2, dur=0.8, hatch=14, angle=-38):
                 f'<pattern id="{gid}h" width="{hatch}" height="{hatch}" patternUnits="userSpaceOnUse" patternTransform="rotate({angle})">'
                 f'<line x1="0" y1="0" x2="0" y2="{hatch}" class="hl"/></pattern></defs>'
                 f'<path d="{d}" class="zsoft"/><path d="{d}" fill="url(#{gid}h)"/><path d="{d}" class="zedge"/></svg>')
-        return html, [f'tl.to("#{gid}", {{opacity: 1, duration: {dur}, ease: "power1.out"}}, {t0 + start:.4f});']
+        return html, [f'tl.to("#{gid}", {{opacity: 1, duration: {dur}, ease: "power1.out"}}, {t0 + start:.4f});'] + _out(f"#{gid}", out, t0)
     return lay
 
 
@@ -103,7 +113,7 @@ def version(letter, who):
     return f'<span class="vr">VERSION {letter}</span> &middot; {who}'
 
 
-def card(cid, x, y, head, rows=(), fn=None, start=2.9, small=True):
+def card(cid, x, y, head, rows=(), fn=None, start=2.9, small=True, out=None):
     """Typewriter card (black box, rough white edge): a head line, indented rows, an optional red footnote number."""
     def lay(sid, t0, fps):
         fnh = f'<span class="fn">{fn}</span>' if fn else ""
@@ -111,29 +121,29 @@ def card(cid, x, y, head, rows=(), fn=None, start=2.9, small=True):
         gid = f"{sid}{cid}"
         html = (f'<div class="tag{" small" if small else ""}" id="{gid}" style="left:{x}px;top:{y}px;opacity:0">'
                 f'<div class="row"><div class="edge"></div><span class="t">{head}{fnh}</span></div>{rr}</div>')
-        return html, [f'tl.to("#{gid}", {{opacity: 1, duration: 0.45, ease: "power2.out"}}, {t0 + start:.4f});']
+        return html, [f'tl.to("#{gid}", {{opacity: 1, duration: 0.45, ease: "power2.out"}}, {t0 + start:.4f});'] + _out(f"#{gid}", out, t0)
     return lay
 
 
-def place(pid, x, y, text, side="right", start=2.2):
+def place(pid, x, y, text, side="right", start=2.2, out=None):
     """Small red neon dot for a place on record, its name beside it (no lead line)."""
     def lay(sid, t0, fps):
         pos = "left:18px" if side == "right" else "right:18px"
         gid = f"{sid}{pid}"
         html = (f'<div class="pin" id="{gid}" style="transform:translate({x:.1f}px,{y:.1f}px);opacity:0"><div class="mk small"></div>'
                 f'<div class="tag small" style="{pos};top:-21px"><div class="row"><div class="edge"></div><span class="t">{text}</span></div></div></div>')
-        return html, [f'tl.to("#{gid}", {{opacity: 1, duration: 0.4, ease: "power1.out"}}, {t0 + start:.4f});']
+        return html, [f'tl.to("#{gid}", {{opacity: 1, duration: 0.4, ease: "power1.out"}}, {t0 + start:.4f});'] + _out(f"#{gid}", out, t0)
     return lay
 
 
-def label(lid, x, y, text, rows=(), start=1.0):
+def label(lid, x, y, text, rows=(), start=1.0, out=None):
     """Tag centred on a point, no marker (an area's name)."""
     def lay(sid, t0, fps):
         rr = "".join(f'<div class="row sub"><div class="edge"></div><span class="t">{t}</span></div>' for t in rows)
         gid = f"{sid}{lid}"
         html = (f'<div class="pin" id="{gid}" style="transform:translate({x:.1f}px,{y:.1f}px);opacity:0"><div class="tag small ctr mid">'
                 f'<div class="row"><div class="edge"></div><span class="t">{text}</span></div>{rr}</div></div>')
-        return html, [f'tl.to("#{gid}", {{opacity: 1, duration: 0.5, ease: "power1.out"}}, {t0 + start:.4f});']
+        return html, [f'tl.to("#{gid}", {{opacity: 1, duration: 0.5, ease: "power1.out"}}, {t0 + start:.4f});'] + _out(f"#{gid}", out, t0)
     return lay
 
 
@@ -142,4 +152,146 @@ def day_tag(text, x=74, y=184):
     def lay(sid, t0, fps):
         return (f'<div class="tag small dayn" style="left:{x}px;top:{y}px"><div class="row"><div class="edge"></div>'
                 f'<span class="t">{text}</span></div></div>'), []
+    return lay
+
+
+# ---------------- colour themes (user, 2026-12-18: samples in teal + orange, yellow, mustard, orange-yellow) ----------------
+TEAL_GRADE = """
+.grade::after { content: ""; position: absolute; inset: 0; background: rgba(0,72,82,.42); mix-blend-mode: screen; }
+.grade::before { content: ""; position: absolute; inset: 0; background: rgba(255,150,80,.10); mix-blend-mode: soft-light; }
+"""
+THEMES = {   # name: (accent rgb: the date, routes, letters, version text; zone rgb or None = accent; extra css)
+    "red": ((255, 58, 42), None, ""),
+    "teal_orange": ((255, 128, 46), (52, 212, 198), TEAL_GRADE),
+    "yellow": ((255, 218, 46), None, ""),
+    "mustard": ((226, 170, 36), None, ""),
+    "amber": ((255, 168, 40), None, ""),
+}
+
+
+def theme_css(name):
+    """CSS that recolours the Look V1 date, markers, zones, routes and VERSION text. Add it after CSS."""
+    if name == "red":
+        return ""
+    a, z, extra = THEMES[name]
+    z = z or a
+    A = ",".join(map(str, a)); Z = ",".join(map(str, z))
+    hi = ",".join(str(min(255, int(c + (255 - c) * 0.35))) for c in a)       # a paler core for small dots and text
+    return f"""
+/* theme: {name} */
+.neon {{ color: rgba({A},.34); -webkit-text-stroke: 1.6px rgb({A}); filter: drop-shadow(0 0 3px rgba({A},.8)) drop-shadow(0 0 11px rgba({A},.5)) drop-shadow(0 0 26px rgba({A},.26)); }}
+.mk::before {{ background: rgb({hi}); box-shadow: 0 0 4px 2px rgb({A}), 0 0 18px 6px rgba({A},.85), 0 0 50px 16px rgba({A},.35); }}
+.mk::after {{ border-color: rgb({A}); box-shadow: 0 0 10px rgba({A},.9), 0 0 26px rgba({A},.5), inset 0 0 10px rgba({A},.6); }}
+.zone .zsoft {{ fill: rgba({Z},.035); }}
+.zone .hl {{ stroke: rgb({Z}); }}
+.zone .zedge {{ stroke: rgb({Z}); filter: drop-shadow(0 0 4px rgba({Z},.8)); }}
+.rt circle {{ fill: rgb({hi}); }}
+.rt {{ filter: drop-shadow(0 0 2px rgba({A},.95)) drop-shadow(0 0 7px rgba({A},.55)); }}
+.rl circle {{ stroke: rgb({A}); filter: drop-shadow(0 0 5px rgba({A},.7)); }}
+.vr, .fn {{ color: rgb({hi}); }}
+{extra}"""
+
+
+CSS += """
+.mklayer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.pinglow { position: absolute; border-radius: 50%; mix-blend-mode: screen; pointer-events: none;
+           background: radial-gradient(circle, rgba(255,70,50,.62) 0%, rgba(255,40,25,.30) 28%, rgba(255,25,15,.10) 52%, rgba(255,20,10,0) 72%); }
+.side { position: absolute; width: 0; height: 0; }
+.mkbox { position: absolute; pointer-events: none; }
+.side .tag { top: -24px; }
+"""
+
+
+def split_shadow(full_png, obj_png, out_png):
+    """The marker's shadow alone (its layer minus the marker), so the marker can drop in while its shadow fades in."""
+    from PIL import Image
+    import numpy as np
+    full = np.asarray(Image.open(full_png).convert("RGBA")).astype(np.float32)
+    obj = np.asarray(Image.open(obj_png).convert("RGBA")).astype(np.float32)
+    full[..., 3] *= 1 - obj[..., 3] / 255.0
+    Image.fromarray(full.clip(0, 255).astype(np.uint8)).save(out_png)
+
+
+def fade_shadow(img, foot, tip, keep=0.25, floor=0.35):
+    """Soften a marker's long low-sun shadow with distance from its foot (PIL RGBA image; foot and tip in its own
+    pixels). Full strength up to `keep` of the way to the tip, then down to `floor` at the tip. Only shadow pixels
+    (near black, not red) change, so a flag's cloth shadow far up the hill no longer floats there like a smudge."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(img.convert("RGBA")).astype(np.float32)
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    lum = 0.3 * r + 0.59 * g + 0.11 * b
+    shadow = (al > 0) & (lum < 40) & (r < 1.5 * g + 20)
+    fx, fy = foot; ux, uy = tip[0] - fx, tip[1] - fy; L2 = ux * ux + uy * uy
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
+    t = ((xx - fx) * ux + (yy - fy) * uy) / L2
+    k = np.clip((t - keep) / (1 - keep), 0, 1)
+    f = 1 - (1 - floor) * k
+    a[..., 3] = np.where(shadow, al * f, al)
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+def pin3d(mid, obj_src, shadow_src, ball, ball_px=44, start=0.8, drop=110, glow=True, out=None):
+    """A Blender pin layer (blender/veerappan/kidnap/markers.py): it drops in and sticks, its shadow comes in as it
+    lands, then the ball glows softly. obj_src / shadow_src: full-frame transparent PNGs under assets/."""
+    def lay(sid, t0, fps):
+        gid = f"{sid}{mid}"; gs = ball_px * 3.4
+        html = (f'<img class="mklayer" id="{gid}s" src="{shadow_src}" style="opacity:0">'
+                f'<img class="mklayer" id="{gid}o" src="{obj_src}" style="opacity:0">')
+        js = [f'tl.set("#{gid}o", {{y: -{drop}, opacity: 0}}, {t0:.4f});',
+              f'tl.to("#{gid}o", {{opacity: 1, duration: 0.12, ease: "none"}}, {t0 + start:.4f});',
+              f'tl.to("#{gid}o", {{y: 0, duration: 0.42, ease: "power3.in"}}, {t0 + start:.4f});',
+              f'tl.to("#{gid}o", {{y: -5, duration: 0.09, ease: "power1.out", yoyo: true, repeat: 1}}, {t0 + start + 0.42:.4f});',
+              f'tl.to("#{gid}s", {{opacity: 1, duration: 0.5, ease: "power1.in"}}, {t0 + start + 0.05:.4f});']
+        if glow:
+            html += (f'<div class="pinglow" id="{gid}g" style="left:{ball[0] - gs / 2:.1f}px;top:{ball[1] - gs / 2:.1f}px;'
+                     f'width:{gs:.0f}px;height:{gs:.0f}px;opacity:0"></div>')
+            js += [f'tl.to("#{gid}g", {{opacity: 1, duration: 0.6, ease: "power1.out"}}, {t0 + start + 0.45:.4f});',
+                   f'tl.to("#{gid}g", {{opacity: 0.55, scale: 0.9, duration: 1.3, ease: "sine.inOut", yoyo: true, repeat: 9}}, {t0 + start + 1.05:.4f});']
+        js += _out(f"#{gid}o, #{gid}s" + (f", #{gid}g" if glow else ""), out, t0)
+        return html, js
+    return lay
+
+
+def flag3d(mid, foot, src=None, frames=None, box=(0, 0), start=0.8, until=None, out=None):
+    """A Blender flag layer (blender/veerappan/kidnap/markers.py): it rises out of the ground at its foot, then flies.
+    src: one held frame (a full-frame transparent PNG). frames: the flying flag as a list of PNGs (all one size,
+    cropped to the flag and its shadow, top left at box), played back and forth at the film's frame rate until
+    `until` (seconds into the scene; default: 30 s). A picture sequence rather than a video, so the flag stays inside
+    the scene's layers: above the routes drawn on the ground, below the labels."""
+    def lay(sid, t0, fps):
+        gid = f"{sid}{mid}"
+        x, y = box
+        org = f"transform-origin:{foot[0] - x:.1f}px {foot[1] - y:.1f}px"
+        if frames:
+            imgs = "".join(f'<img id="{gid}f{i}" src="{f}" style="position:absolute;left:0;top:0;opacity:{1 if i == 0 else 0}">'
+                           for i, f in enumerate(frames))
+        else:
+            imgs = f'<img src="{src}" style="position:absolute;left:0;top:0">'
+        html = f'<div class="mkbox" id="{gid}" style="left:{x:.1f}px;top:{y:.1f}px;{org};opacity:0">{imgs}</div>'
+        js = [f'tl.set("#{gid}", {{scale: 0.15}}, {t0:.4f});',
+              f'tl.to("#{gid}", {{opacity: 1, duration: 0.2, ease: "none"}}, {t0 + start:.4f});',
+              f'tl.to("#{gid}", {{scale: 1, duration: 0.55, ease: "back.out(1.6)"}}, {t0 + start:.4f});']
+        if frames:
+            n = len(frames)
+            seq = list(range(n)) + list(range(n - 2, 0, -1))          # forward, then back, without repeating the ends
+            end = until if until is not None else 30.0
+            cur, k = 0, 1
+            while start + k / fps <= end:
+                t = t0 + start + (k - 0.5) / fps                       # half a frame early, so each capture sees its frame
+                nxt = seq[k % len(seq)]
+                js.append(f'tl.set("#{gid}f{cur}", {{opacity: 0}}, {t:.6f}); tl.set("#{gid}f{nxt}", {{opacity: 1}}, {t:.6f});')
+                cur, k = nxt, k + 1
+        return html, js + _out(f"#{gid}", out, t0)
+    return lay
+
+
+def side_label(lid, x, y, text, side="left", start=1.0, out=None):
+    """One-line tag beside a point (no dot, no lead): for a place that already has a pin or a flag."""
+    def lay(sid, t0, fps):
+        gid = f"{sid}{lid}"
+        pos = "right:14px" if side == "left" else "left:14px"
+        html = (f'<div class="side" id="{gid}" style="left:{x:.1f}px;top:{y:.1f}px;opacity:0"><div class="tag small" style="{pos}">'
+                f'<div class="row"><div class="edge"></div><span class="t">{text}</span></div></div></div>')
+        return html, [f'tl.to("#{gid}", {{opacity: 1, duration: 0.4, ease: "power1.out"}}, {t0 + start:.4f});'] + _out(f"#{gid}", out, t0)
     return lay
