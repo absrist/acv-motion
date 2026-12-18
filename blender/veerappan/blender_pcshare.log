@@ -1,0 +1,5 @@
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+00:01.063  blend            | Read blend: "C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\blender\veerappan\veer_clay_forest_v1.blend"
