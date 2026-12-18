@@ -10,6 +10,7 @@
 <script src="assets/kit/data/ch02lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
 <link rel="stylesheet" href="assets/kit/kit.css" />
+<script src="assets/kit/data/thread.js"></script>
 <style>
   #ttl { position: absolute; left: 0; width: 1920px; top: 330px; text-align: center; font: 800 132px/1 "Poppins"; color: #ece6da; letter-spacing: -0.02em; opacity: 0; }
   #ill { position: absolute; left: 560px; top: 500px; width: 800px; height: 230px; }
@@ -56,6 +57,7 @@ function renderAt(t) {
   }
   C1.clock(t, { a: (i) => out(lin(t, 3.4 + i * 0.03, 3.9 + i * 0.03)), panel: 0, phA: 0 });
 }
+TH.mount("ch06"); // the film's gold thread, this chapter's form (2026-12-19)
 boot(6, renderAt);
 </script>
 </body>

@@ -687,26 +687,38 @@ def tside_label(lid, track, text, side="left", start=1.0, out=None, gap=22):
 
 
 # ---------------- clouds that sit on the ground of a moving plate (2026-12-19) ----------------
-def ground_motion(pts_track, x0, y0, k=24):
+def ground_motion(pts_track, x0, y0, k=24, win=(2600, 1800), smooth=9):
     """Per frame (x, y, scale) of a spot that starts at screen (x0, y0) on frame 0 and moves with the ground under it.
     pts_track = per frame, a list of tracked ground points [x, y, v] (pins, route and zone points: the same points in
-    every frame). Fits a similarity (move + scale + turn) to the k points nearest the spot on frame 0, frame by frame."""
+    every frame). Fits a similarity (move + scale + turn) to the k points nearest the spot among those near the frame
+    (within win px of its centre) on both frame 0 and the frame in question; 2 points are enough, 1 gives a move only.
+    The result is smoothed over `smooth` frames, so a point leaving the set gives no jump."""
     import numpy as np
     P0 = np.array([[p[0], p[1]] for p in pts_track[0]], float)
+    near0 = (np.abs(P0[:, 0] - 960) < win[0]) & (np.abs(P0[:, 1] - 540) < win[1])
     d = np.hypot(P0[:, 0] - x0, P0[:, 1] - y0)
-    near = np.argsort(d)[:max(k, 3)]
     out, last = [], (x0, y0, 1.0)
     for fr in pts_track:
-        Q = np.array([[fr[i][0], fr[i][1]] for i in near], float)
-        ok = np.isfinite(Q).all(1) & (np.abs(Q).max(1) < 6000)
-        if ok.sum() < 3:
+        Q = np.array([[p[0], p[1]] for p in fr], float)
+        ok = near0 & np.isfinite(Q).all(1) & (np.abs(Q[:, 0] - 960) < win[0]) & (np.abs(Q[:, 1] - 540) < win[1])
+        idx = np.where(ok)[0]
+        if len(idx) == 0:
             out.append(last); continue
-        A, B = P0[near][ok], Q[ok]
+        idx = idx[np.argsort(d[idx])][:k]
+        A, B = P0[idx], Q[idx]
+        if len(idx) == 1:
+            last = (float(x0 + B[0, 0] - A[0, 0]), float(y0 + B[0, 1] - A[0, 1]), last[2]); out.append(last); continue
         ca, cb = A.mean(0), B.mean(0); a, b = A - ca, B - cb
         za, zb = a[:, 0] + 1j * a[:, 1], b[:, 0] + 1j * b[:, 1]
         m = (np.conj(za) @ zb) / max(1e-9, (np.conj(za) @ za).real)          # complex scale + turn
         z = complex(x0 - ca[0], y0 - ca[1]) * m
         last = (float(cb[0] + z.real), float(cb[1] + z.imag), float(abs(m))); out.append(last)
+    if smooth > 1 and len(out) > smooth:
+        arr = np.array(out); h = smooth // 2
+        pad = np.concatenate([arr[:1].repeat(h, 0), arr, arr[-1:].repeat(h, 0)])
+        ker = np.ones(smooth) / smooth
+        arr = np.stack([np.convolve(pad[:, c], ker, "valid") for c in range(3)], 1)
+        out = [tuple(map(float, r)) for r in arr]
     return out
 
 

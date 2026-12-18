@@ -273,6 +273,25 @@ if FRAMES == "track":
     gl = (gop - pm).dot(sd) > 0
     anchors["KARNATAKA"] = anchors.pop("side_left" if gl else "side_right")
     anchors["TAMIL NADU"] = anchors.pop("side_right" if gl else "side_left")
+    if os.environ.get("VEER_TRACK_GRID"):
+        # 2026-12-19: a grid of ground points every VEER_TRACK_GRID units (default 0.1 = 500 m) over the terrain, for
+        # overlays that must sit on the ground (clouds); written to <SHOT>_grid_track.json, the label track is untouched
+        step = float(os.environ.get("VEER_TRACK_GRID") or 0.1)
+        bb = [terrain.matrix_world @ Vector(c) for c in terrain.bound_box]
+        x0, x1 = min(v.x for v in bb), max(v.x for v in bb); y0, y1 = min(v.y for v in bb), max(v.y for v in bb)
+        pts = [Vector((x, y, ground(x, y))) for x in np.arange(x0 + step / 2, x1, step) for y in np.arange(y0 + step / 2, y1, step)]
+        grid = []
+        for f in range(1, sh["frames"] + 1):
+            scn.frame_set(f); fr = []
+            for v in pts:
+                c = world_to_camera_view(scn, camo, v)
+                fr.append([round(c.x * RW, 1), round((1 - c.y) * RH, 1), int(c.z > 0 and 0 <= c.x <= 1 and 0 <= c.y <= 1)] if c.z > 0
+                          else [-99999.0, -99999.0, 0])
+            grid.append(fr)
+        os.makedirs(OUT, exist_ok=True)
+        json.dump({"shot": SHOT, "frames": sh["frames"], "step": step, "grid": grid}, open(os.path.join(OUT, SHOT + "_grid_track.json"), "w"))
+        print("GRID TRACK DONE", SHOT, len(pts), "points", flush=True)
+        sys.exit(0)
     out = {"shot": SHOT, "frames": sh["frames"], "pos": {}}
     for f in range(1, sh["frames"] + 1):
         scn.frame_set(f); fr = {}

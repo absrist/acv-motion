@@ -57,7 +57,7 @@ def main():
         CLOUDS = {"CH01_S02_forest_push": [(1, 240, 300, 300, 0.5), (5, 760, 120, 260, 0.45), (9, 1380, 760, 320, 0.45),
                                            (14, 1660, 230, 280, 0.45)],
                   "CH01_S04_gorge_golden": [(1, 330, 250, 320, 0.5), (5, 1500, 170, 290, 0.45), (9, 1640, 720, 340, 0.45),
-                                            (14, 260, 860, 300, 0.42)]}
+                                            (14, 900, -250, 300, 0.45)]}
         media = os.path.join(PROJ, "assets", "media"); os.makedirs(media, exist_ok=True)
         for sc in SCENES:
             ver = sc.get("ver", "v1"); name = f"{sc['shot']}_{ver}"
@@ -68,9 +68,13 @@ def main():
                 G.encode(src, out, LOOK.get(sc["shot"], "gpt_day"))
                 print("graded", name)
             if sc["shot"] in CLOUDS and not CARDS:
-                tr = json.load(open(os.path.join(TRK, sc["shot"] + "_track.json")))
-                keys = list(tr["pos"]["1"])
-                gp = [[tr["pos"][str(f)][k] for k in keys] for f in range(1, tr["frames"] + 1)]
+                gf = os.path.join(TRK, sc["shot"] + "_grid_track.json")   # shots.py track + VEER_TRACK_GRID=0.12
+                if os.path.exists(gf):
+                    gp = json.load(open(gf))["grid"]
+                else:
+                    tr = json.load(open(os.path.join(TRK, sc["shot"] + "_track.json")))
+                    keys = list(tr["pos"]["1"])
+                    gp = [[tr["pos"][str(f)][k] for k in keys] for f in range(1, tr["frames"] + 1)]
                 lays = []
                 for i, (no, x, y, w, op) in enumerate(CLOUDS[sc["shot"]]):
                     cl = C.cloud_rgba(no, w, op); sh, pad = C.shadow_of(cl)

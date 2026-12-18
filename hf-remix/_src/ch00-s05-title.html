@@ -7,6 +7,7 @@
 <script src="assets/kit/data/rxw.js"></script>
 <script src="assets/kit/kit.js"></script>
 <link rel="stylesheet" href="assets/kit/kit.css" />
+<script src="assets/kit/data/thread.js"></script>
 <style>
   #title { left: 0; right: 0; top: 380px; text-align: center; font-family: "Poppins", sans-serif; font-weight: 800; font-size: 96px; line-height: 1.08; letter-spacing: -0.02em; color: #f3ece0; }
   #wave { left: 0; top: 0; width: 1920px; height: 1080px; }
@@ -38,6 +39,7 @@ function renderAt(t) {
   K.pianoSet("tp", (i) => ({ a: out(lin(t, 0.8 + i * 0.06, 1.4 + i * 0.06)), press: i === 0 && pr }));
   K.pianoGlow("tp", K.pianoX("tp", 0), out(lin(t, 2.5, 3.0)) * (0.3 + 0.06 * Math.sin(t * 2.2)));
 }
+TH.mount("open", { y: 920, w: 1200, alpha: 0.26, t0: 1.0, t1: 2.6 }); // the film's gold thread, this chapter's form (2026-12-19)
 boot(DUR, renderAt);
 </script>
 </body>

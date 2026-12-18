@@ -8,6 +8,7 @@
 <script src="assets/kit/data/ch01lib.js"></script>
 <script src="assets/kit/data/keynotes.js"></script>
 <link rel="stylesheet" href="assets/kit/kit.css" />
+<script src="assets/kit/data/thread.js"></script>
 <script src="assets/kit/data/overlay.js"></script>
 <script src="assets/preview.js"></script>
 <style>
@@ -68,6 +69,7 @@ function renderAt(t) {
   // the year keyboard: playhead to 2019, its key goes down
   C1.clock(t, { yr: mix(2018, 2019, io(lin(t, 2.8, 3.6))), down: t >= 3.6 ? [2019] : [], phA: 1, panel: 0, glow: out(lin(t, 3.6, 4.1)) * 0.24 });
 }
+TH.mount("ch03"); // the film's gold thread, this chapter's form (2026-12-19)
 boot(6, renderAt);
 </script>
 </body>
