@@ -1,15 +1,25 @@
-/* Remix film kit: session spine look (acvbeats black + yellow). Shared by every shot. */
+/* Remix film kit: session spine look (acvbeats black + yellow). Shared by every shot. Font: Poppins everywhere, ExtraBold (800) for titles (user, 2026-12-17). */
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-ExtraLight.ttf") format("truetype"); font-weight: 200; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-Light.ttf") format("truetype"); font-weight: 300; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-Medium.ttf") format("truetype"); font-weight: 500; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-SemiBold.ttf") format("truetype"); font-weight: 600; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-Bold.ttf") format("truetype"); font-weight: 700; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-ExtraBold.ttf") format("truetype"); font-weight: 800; }
 @font-face { font-family: "Fraunces"; src: url("../fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
 @font-face { font-family: "IBM Plex Sans"; src: url("../fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
 @font-face { font-family: "Caveat"; src: url("../fonts/Caveat-700-latin.woff2") format("woff2"); font-weight: 700; }
-:root { --bg: #0b0b0c; --ink: #ece6da; --dim: #8d8a83; --mute: #6a6862; --line: #1d1d1f; --yel: #ffd900; --paper: #efe5d3; }
+:root { --bg: #0b0b0c; --ink: #ece6da; --dim: #8d8a83; --mute: #6a6862; --line: #1d1d1f; --yel: #ffc857; --paper: #efe5d3;
+  /* 2026-12-19 palette roles (ChatGPT ideas, user adopted for this film): gold = music/original, blue = industry, ash = secondary text, rust = CH04 only */
+  --gold: #ffc857; --blue: #2d5b7c; --cream: #ece6da; --black: #08090b; --ash: #a9a49b; --rust: #a65c50; }
 html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
-#root { position: relative; width: 1920px; height: 1080px; background: var(--bg); color: var(--ink); font-family: "IBM Plex Sans", sans-serif; overflow: hidden; }
-.mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.08em; }
+#root { position: relative; width: 1920px; height: 1080px; background: var(--bg); color: var(--ink); font-family: "Poppins", sans-serif; overflow: hidden; }
+.mono { font-family: "Poppins", sans-serif; font-weight: 500; letter-spacing: 0.08em; }
+.title { font-family: "Poppins", sans-serif; font-weight: 800; letter-spacing: -0.02em; }
 .abs { position: absolute; }
 /* session bar: never leaves the screen */
 #bar { position: absolute; left: 96px; right: 96px; top: 56px; height: 28px; display: flex; justify-content: space-between; align-items: center;
-  font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 20px; letter-spacing: 0.1em; color: var(--dim); z-index: 40; }
+  font-family: "Poppins", sans-serif; font-weight: 500; font-size: 19px; letter-spacing: 0.1em; color: var(--dim); z-index: 40; }
 #bar .dot { color: var(--yel); margin-right: 18px; }
 /* stage light + vignette + grain (grain about 10 %, total stays under 15-18 %) */
 #vig { position: absolute; inset: 0; pointer-events: none; z-index: 50;
@@ -17,3 +27,6 @@ html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hid
 #grain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 60; }
 #grain-tex { position: absolute; left: -256px; top: -256px; width: 2432px; height: 1592px; opacity: 0.10; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* 2026-12-18 user: no running "SESSION" bar on top of every frame; tags only where needed */
+#bar { display: none !important; }

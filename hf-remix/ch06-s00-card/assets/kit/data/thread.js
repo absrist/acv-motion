@@ -79,7 +79,7 @@ window.TH = (() => {
     // the backlash: cut by one rust line, the rest goes grey
     ch04: (c, o) => { const cx = o.x + o.w * 0.66, g = (i, n) => (typeof o.gold === "function" ? o.gold(i, n) : o.gold);
       strip(c, o.x, o.y, o.w, 80, { k: o.k, col: (i, n) => (o.x + (i + 0.5) * o.w / n < cx ? g(i, n) : hexA(P.ash, 0.18 * o.a)), amp: (i, n) => (o.x + (i + 0.5) * o.w / n < cx ? 1 : 0.6) });
-      const ca = ease(lin(o.t, 1.6, 2.0)) * o.a; if (ca > 0) { c.save(); c.strokeStyle = hexA(P.rust, 0.85 * ca); c.lineWidth = 4; c.lineCap = "round";
+      const ca = ease(lin(o.t, 1.6, 2.0)) * Math.min(1, o.a * 3.2); if (ca > 0) { c.save(); c.strokeStyle = hexA(P.rust, 0.8 * ca); c.lineWidth = 5; c.lineCap = "round";
         c.beginPath(); c.moveTo(cx + 40, o.y - 120); c.lineTo(cx - 40, o.y + 120); c.stroke(); c.restore(); } },
     // the internet remixed it back: the same song in four treatments
     ch05: (c, o) => { const ys = [-96, -32, 32, 96];
