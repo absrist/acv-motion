@@ -246,6 +246,10 @@ else:
     for dv in prefs.devices: dv.use = dv.type == kind
     c.device = "GPU"; c.denoiser = "OPENIMAGEDENOISE"
     if hasattr(c, "denoising_use_gpu"): c.denoising_use_gpu = True
+    # VEER_CPU_DENOISE=1 (2026-12-19, Mac): the rich-day scene (veer_rich_day_v1.blend, 4.6 M trees) came out as a
+    # corrupt frame (squashed, repeated band on flat grey) twice at 1920x1080 with Metal GPU denoising; CPU denoising
+    # was clean and only ~1 s slower. Use it for the rich-day renders.
+    if os.environ.get("VEER_CPU_DENOISE") == "1" and hasattr(c, "denoising_use_gpu"): c.denoising_use_gpu = False
 scn.render.resolution_x = 1920; scn.render.resolution_y = 1080; scn.render.resolution_percentage = SCALE
 scn.render.image_settings.file_format = "PNG"; scn.render.image_settings.color_depth = "16"
 os.makedirs(OUT, exist_ok=True)
