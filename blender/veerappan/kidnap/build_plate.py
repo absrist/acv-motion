@@ -419,6 +419,76 @@ if LIGHT == "night":
             ob = new_obj(li.name, li); ob.location = (x, y, float(height_at(x, y)) + 0.012)
     print("night lamps", nl, flush=True)
 
+    # street lamps (user, 2026-12-19: "add some minimal lights to the roads as well. Place them very subtle, as if the
+    # roads are lit by the street lamps"). As in a real village of 2000: a lamp about every 40 m on the road where it
+    # runs through a village or town, about one in four out; the roads through the forest between them stay dark.
+    # Each lamp is a flat pool of warm light lying on the road, seen by the camera only and added on top of what is
+    # under it, so it lights nothing else and adds no render noise. LAMP = brightness (VEER_LAMP to try others).
+    LAMP = float(os.environ.get("VEER_LAMP", "0.9"))
+    cen_ = np.array([[p["x"], p["y"]] for p in vec["places"]])
+    rad_ = np.array([{"town": 1300.0, "village": 450.0}.get(p["kind"], 200.0) for p in vec["places"]])
+    rng_l = np.random.default_rng(2000)
+    lamps = {"main": [], "minor": []}
+    for r in vec["roads"]:
+        pts = np.array(r["pts"], float)
+        if len(pts) < 2:
+            continue
+        seg = np.diff(pts, axis=0); L_ = np.hypot(seg[:, 0], seg[:, 1]); cum = np.concatenate([[0.0], np.cumsum(L_)])
+        if cum[-1] < 40:
+            continue
+        s_ = np.arange(rng_l.uniform(0, 40), cum[-1], 40.0)
+        i_ = np.clip(np.searchsorted(cum, s_, side="right") - 1, 0, len(L_) - 1)
+        q = pts[i_] + seg[i_] * ((s_ - cum[i_]) / np.maximum(L_[i_], 1e-9))[:, None]
+        near = (((q[:, None, :] - cen_[None]) ** 2).sum(-1) < rad_[None] ** 2).any(1)
+        edge = (np.abs(q[:, 0]) < W / 2 - 80) & (np.abs(q[:, 1]) < Hh / 2 - 80)
+        keep = near & edge & (rng_l.random(len(q)) < 0.75)
+        if keep.any():
+            lamps["main" if r["cls"] in ("trunk", "primary", "secondary") else "minor"].append(q[keep])
+    ml = bpy.data.materials.new("ACV_streetlamp"); ml.use_nodes = True
+    nt = ml.node_tree; N_ = nt.nodes; K_ = nt.links
+    for n_ in list(N_):
+        N_.remove(n_)
+
+    def mth(op, a=None, b=None, clamp=False):
+        n_ = N_.new("ShaderNodeMath"); n_.operation = op; n_.use_clamp = clamp
+        for k_, v_ in ((0, a), (1, b)):
+            if isinstance(v_, (int, float)):
+                n_.inputs[k_].default_value = v_
+            elif v_ is not None:
+                K_.new(v_, n_.inputs[k_])
+        return n_.outputs[0]
+    tc_ = N_.new("ShaderNodeTexCoord"); ln_ = N_.new("ShaderNodeVectorMath"); ln_.operation = "LENGTH"
+    K_.new(tc_.outputs["Object"], ln_.inputs[0]); r_ = ln_.outputs["Value"]          # 0 at the lamp, 1 at the pool's edge
+    pool_ = mth("POWER", mth("SUBTRACT", 1.0, r_, True), 2.5)                         # the pool on the road
+    head_ = mth("MULTIPLY", mth("POWER", mth("SUBTRACT", 1.0, mth("MULTIPLY", r_, 4.0), True), 2.0), 1.6)   # the lamp itself
+    oi_l = N_.new("ShaderNodeObjectInfo"); vr_ = N_.new("ShaderNodeMapRange")
+    vr_.inputs["To Min"].default_value = 0.55; vr_.inputs["To Max"].default_value = 1.0
+    K_.new(oi_l.outputs["Random"], vr_.inputs["Value"])                               # each lamp a little different
+    st_ = mth("MULTIPLY", mth("MULTIPLY", mth("ADD", pool_, head_), vr_.outputs["Result"]), LAMP)
+    em_ = N_.new("ShaderNodeEmission"); em_.inputs["Color"].default_value = (1.0, 0.52, 0.20, 1)
+    K_.new(st_, em_.inputs["Strength"])
+    ad_ = N_.new("ShaderNodeAddShader"); t1_ = N_.new("ShaderNodeBsdfTransparent"); t2_ = N_.new("ShaderNodeBsdfTransparent")
+    K_.new(t1_.outputs[0], ad_.inputs[0]); K_.new(em_.outputs[0], ad_.inputs[1])
+    lp_ = N_.new("ShaderNodeLightPath"); mx_ = N_.new("ShaderNodeMixShader"); out_ = N_.new("ShaderNodeOutputMaterial")
+    K_.new(lp_.outputs["Is Camera Ray"], mx_.inputs[0]); K_.new(t2_.outputs[0], mx_.inputs[1]); K_.new(ad_.outputs[0], mx_.inputs[2])
+    K_.new(mx_.outputs[0], out_.inputs["Surface"])
+    dm_ = bpy.data.meshes.new("lamp_pool"); bm = bmesh.new()
+    bmesh.ops.create_circle(bm, cap_ends=True, cap_tris=True, segments=20, radius=1.0); bm.to_mesh(dm_); bm.free()
+    dm_.materials.append(ml)
+    for grp_, (lift_, rr_, pool_r) in {"main": (12 * S, 22 * S, 30 * S), "minor": (7 * S, 12 * S, 22 * S)}.items():
+        if not lamps[grp_]:
+            continue
+        q = np.concatenate(lamps[grp_]) * S
+        q = q[in_fp(q[:, 0], q[:, 1])]
+        z_ = height_at(q[:, 0], q[:, 1]) + lift_ + rr_ + 2 * S                      # just above the road's crown
+        lm_ = bpy.data.meshes.new(f"streetlamps_{grp_}"); lm_.vertices.add(len(q))
+        lm_.vertices.foreach_set("co", np.stack([q[:, 0], q[:, 1], z_], -1).astype(np.float32).ravel())
+        hl_ = new_obj(f"ACV_streetlamps_{grp_}", lm_); hl_.instance_type = "VERTS"
+        pr_ = new_obj(f"ACV_streetlamp_{grp_}", dm_); pr_.parent = hl_; pr_.scale = (pool_r, pool_r, pool_r)
+        pr_.visible_shadow = False; pr_.visible_diffuse = False; pr_.visible_glossy = False
+        pr_.visible_transmission = False; pr_.visible_volume_scatter = False
+        print("street lamps", grp_, len(q), flush=True)
+
 # ---------------- render settings ----------------
 scn.render.engine = "CYCLES"
 c = scn.cycles

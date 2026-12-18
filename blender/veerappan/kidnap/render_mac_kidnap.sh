@@ -3,12 +3,30 @@
 # bit faster"). The Mac renders every plate from frame 1 forwards (Metal); the PC goes from the last frame
 # backwards and stops at its 30 % while the Mac is working. push_frames_kidnap.py copies the Mac's frames to the
 # PC's S: folder, marks the frames the PC already has (.pc) so they're skipped, and keeps a heartbeat file there.
+# Before each plate the lane reads the PC's plates/SHA256SUMS.txt over ssh and copies the .blend from the PC unless
+# the local copy already matches (a plate the PC is still rebuilding has no line yet: the lane waits). So the night
+# plates rebuilt with street lamps (00:50) are picked up by themselves; no copying by hand.
 # The .blend files live OUTSIDE the synced motion folder: ~/Documents/ACV-CLAUDE-Tools/blender-local/veerappan/kidnap/
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BL="$HOME/Documents/ACV-CLAUDE-Tools/blender-local/veerappan/kidnap"
+PCK="C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/kidnap/plates"
 FILM="$HOME/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates"
 LOG="$HERE/render_mac_kidnap.log"
-for p in K01_descent_night K02_walk_night K03_drift_day; do
+mkdir -p "$BL"
+fetch() {
+  local want have
+  want=$(ssh -o ConnectTimeout=10 acv-pc "Get-Content '$PCK/SHA256SUMS.txt'" 2>/dev/null | tr -d '\r' | grep "[ *]$1.blend$" | cut -d' ' -f1)
+  [ -n "$want" ] || return 1
+  have=$(shasum -a 256 "$BL/$1.blend" 2>/dev/null | cut -d' ' -f1)
+  if [ "$want" != "$have" ]; then
+    echo "$(date '+%d %b %H:%M:%S') copying $1 from the PC" >> "$LOG"
+    scp -q "acv-pc:$PCK/$1.blend" "$BL/$1.blend.part" && mv "$BL/$1.blend.part" "$BL/$1.blend"
+    have=$(shasum -a 256 "$BL/$1.blend" 2>/dev/null | cut -d' ' -f1)
+  fi
+  [ "$want" = "$have" ]
+}
+for p in K03_drift_day K01_descent_night K02_walk_night; do
+  until fetch "$p"; do echo "$(date '+%d %b %H:%M:%S') waiting for $p (the PC is rebuilding it)" >> "$LOG"; sleep 120; done
   out="$FILM/${p}_v1/frames"; mkdir -p "$out"
   echo "$(date '+%d %b %H:%M:%S') render $p" >> "$LOG"
   /Applications/Blender.app/Contents/MacOS/Blender -b "$BL/$p.blend" --python "$HERE/render_plate.py" -- "$out" all 48 >> "$HERE/blender_mac_kidnap.log" 2>&1
