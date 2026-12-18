@@ -1,0 +1,104 @@
+DEBUG:BlenderGIS.core.checkdeps:GDAL Python binding unavailable
+DEBUG:BlenderGIS.core.checkdeps:PyProj unavailable
+DEBUG:BlenderGIS.core.checkdeps:Pillow unavailable
+DEBUG:BlenderGIS.core.checkdeps:ImageIO Freeimage plugin available
+ℹ️  blendkit: Verbose is enabled [00:51:21.055, addon_updater.py:158]
+ℹ️  blendkit: Read in JSON settings from file [00:51:21.056, addon_updater.py:158]
+ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [00:51:21.056, client_lib.py:164]
+Created history step f0626615-8482-4671-9490-f497db5c1e7d
+ℹ️  blendkit: Created new search history step [00:51:21.058, search.py:2933]
+ℹ️  blendkit: No temporarily enabled addons to clean up [00:51:21.058, download.py:470]
+00:00.561  blend            | Read blend: "/Users/abhishek/Documents/ACV-CLAUDE-Tools/blender-local/veerappan/kidnap/K03_drift_day.blend"
+ℹ️  blendkit: No temporarily enabled addons to clean up [00:51:21.229, download.py:470]
+00:06.226  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0001.png'
+FRAME K03_drift_day 1 5.5 s
+00:10.121  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0002.png'
+FRAME K03_drift_day 2 3.9 s
+00:13.789  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0003.png'
+FRAME K03_drift_day 3 3.7 s
+00:17.465  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0004.png'
+FRAME K03_drift_day 4 3.7 s
+00:21.153  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0005.png'
+FRAME K03_drift_day 5 3.7 s
+00:24.850  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0006.png'
+FRAME K03_drift_day 6 3.7 s
+00:28.565  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0007.png'
+FRAME K03_drift_day 7 3.7 s
+00:32.288  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0008.png'
+FRAME K03_drift_day 8 3.7 s
+00:36.022  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0009.png'
+FRAME K03_drift_day 9 3.7 s
+00:39.769  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0010.png'
+FRAME K03_drift_day 10 3.7 s
+00:43.518  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0011.png'
+FRAME K03_drift_day 11 3.7 s
+00:47.278  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0012.png'
+FRAME K03_drift_day 12 3.8 s
+00:51.071  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0013.png'
+FRAME K03_drift_day 13 3.8 s
+00:54.867  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0014.png'
+FRAME K03_drift_day 14 3.8 s
+00:58.680  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0015.png'
+FRAME K03_drift_day 15 3.8 s
+01:02.497  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0016.png'
+FRAME K03_drift_day 16 3.8 s
+01:06.309  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0017.png'
+FRAME K03_drift_day 17 3.8 s
+01:10.118  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0018.png'
+FRAME K03_drift_day 18 3.8 s
+01:13.925  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0019.png'
+FRAME K03_drift_day 19 3.8 s
+01:17.748  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0020.png'
+FRAME K03_drift_day 20 3.8 s
+01:21.566  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0021.png'
+FRAME K03_drift_day 21 3.8 s
+01:25.419  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0022.png'
+FRAME K03_drift_day 22 3.9 s
+01:29.266  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0023.png'
+FRAME K03_drift_day 23 3.8 s
+01:33.117  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0024.png'
+FRAME K03_drift_day 24 3.9 s
+01:36.960  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0025.png'
+FRAME K03_drift_day 25 3.8 s
+01:40.811  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0026.png'
+FRAME K03_drift_day 26 3.9 s
+01:44.667  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0027.png'
+FRAME K03_drift_day 27 3.9 s
+01:48.535  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0028.png'
+FRAME K03_drift_day 28 3.9 s
+01:52.385  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0029.png'
+FRAME K03_drift_day 29 3.9 s
+01:56.241  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0030.png'
+FRAME K03_drift_day 30 3.9 s
+02:00.092  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0031.png'
+FRAME K03_drift_day 31 3.9 s
+02:03.941  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0032.png'
+FRAME K03_drift_day 32 3.8 s
+02:07.794  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0033.png'
+FRAME K03_drift_day 33 3.9 s
+02:11.639  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0034.png'
+FRAME K03_drift_day 34 3.8 s
+02:15.490  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0035.png'
+FRAME K03_drift_day 35 3.8 s
+02:19.351  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0036.png'
+FRAME K03_drift_day 36 3.9 s
+02:23.205  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0037.png'
+FRAME K03_drift_day 37 3.9 s
+02:27.096  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0038.png'
+FRAME K03_drift_day 38 3.9 s
+02:30.995  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0039.png'
+FRAME K03_drift_day 39 3.9 s
+02:34.888  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0040.png'
+FRAME K03_drift_day 40 3.9 s
+02:38.764  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0041.png'
+FRAME K03_drift_day 41 3.9 s
+02:42.646  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0042.png'
+FRAME K03_drift_day 42 3.9 s
+02:46.512  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0043.png'
+FRAME K03_drift_day 43 3.9 s
+02:50.407  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0044.png'
+FRAME K03_drift_day 44 3.9 s
+02:54.303  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0045.png'
+FRAME K03_drift_day 45 3.9 s
+02:58.195  render           | Saved: '/Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates/K03_drift_day_v1/frames/f_0046.png'
+FRAME K03_drift_day 46 3.9 s
