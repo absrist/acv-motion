@@ -7,8 +7,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PLATES = {"K01_descent_night": 480, "K02_walk_night": 840, "K03_drift_day": 840}
 MAC = os.path.expanduser("~/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates")
 PC = "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates"
-LOG = os.path.join(HERE, "push_frames_kidnap.log")
-HEART = os.path.join(HERE, "MAC_HEARTBEAT.txt")
+os.makedirs(os.path.join(HERE, "renders", "logs"), exist_ok=True)   # renders/ is not synced: a log in the synced folder blocked the motion sync (2026-12-19)
+LOG = os.path.join(HERE, "renders", "logs", "push_frames_kidnap.log")
+HEART = os.path.join(HERE, "renders", "logs", "MAC_HEARTBEAT.txt")
 
 
 def log(*a):

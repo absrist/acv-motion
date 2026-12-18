@@ -11,7 +11,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 BL="$HOME/Documents/ACV-CLAUDE-Tools/blender-local/veerappan/kidnap"
 PCK="C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/kidnap/plates"
 FILM="$HOME/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates"
-LOG="$HERE/render_mac_kidnap.log"
+mkdir -p "$HERE/renders/logs"; LOG="$HERE/renders/logs/render_mac_kidnap.log"   # renders/ is not synced: a log in the synced folder blocked the motion sync (2026-12-19)
 mkdir -p "$BL"
 fetch() {
   local want have
@@ -29,7 +29,7 @@ for p in K03_drift_day K01_descent_night K02_walk_night; do
   until fetch "$p"; do echo "$(date '+%d %b %H:%M:%S') waiting for $p (the PC is rebuilding it)" >> "$LOG"; sleep 120; done
   out="$FILM/${p}_v1/frames"; mkdir -p "$out"
   echo "$(date '+%d %b %H:%M:%S') render $p" >> "$LOG"
-  /Applications/Blender.app/Contents/MacOS/Blender -b "$BL/$p.blend" --python "$HERE/render_plate.py" -- "$out" all 48 >> "$HERE/blender_mac_kidnap.log" 2>&1
+  /Applications/Blender.app/Contents/MacOS/Blender -b "$BL/$p.blend" --python "$HERE/render_plate.py" -- "$out" all 48 >> "$HERE/renders/logs/blender_mac_kidnap.log" 2>&1
   echo "$(date '+%d %b %H:%M:%S') blender exit $? $p" >> "$LOG"
 done
 echo "$(date '+%d %b %H:%M:%S') MAC LANE DONE" >> "$LOG"

@@ -9,7 +9,7 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"
 B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 FILM="S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates"
-LOG="$HERE/render_pc_kidnap.log"
+mkdir -p "$HERE/renders/logs"; LOG="$HERE/renders/logs/render_pc_kidnap.log"   # renders/ is not synced: a log in the synced folder blocked the motion sync (2026-12-19)
 PLATES="${*:-K03_drift_day K01_descent_night K02_walk_night}"
 ready() {
   local want have
