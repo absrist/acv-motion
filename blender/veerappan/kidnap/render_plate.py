@@ -26,7 +26,7 @@ for cand in (KID, os.path.dirname(os.path.abspath(__file__))):
 import plates as PL
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-OUT = argv[0]
+OUT = os.path.abspath(argv[0])
 MODE = argv[1] if len(argv) > 1 else "all"
 SAMPLES = int(argv[2]) if len(argv) > 2 else 48
 MAC_SHARE = 0.70

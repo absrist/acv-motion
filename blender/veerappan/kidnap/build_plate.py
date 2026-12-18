@@ -385,12 +385,12 @@ if LIGHT == "golden":      # CH01_S04 golden preset, with the real sun direction
     sun.energy = 4.2; sun.color = (1.0, 0.74, 0.50); sun.angle = math.radians(3)
     bg.inputs["Color"].default_value = (0.36, 0.40, 0.50, 1); bg.inputs["Strength"].default_value = 0.42
 elif LIGHT == "overcast":  # a monsoon day: no hard shadows, soft cool light from a bright grey sky
-    sun.energy = 1.15; sun.color = (0.93, 0.96, 1.0); sun.angle = math.radians(35)
-    bg.inputs["Color"].default_value = (0.50, 0.54, 0.60, 1); bg.inputs["Strength"].default_value = 0.95
+    sun.energy = 1.9; sun.color = (0.93, 0.96, 1.0); sun.angle = math.radians(20)
+    bg.inputs["Color"].default_value = (0.50, 0.54, 0.60, 1); bg.inputs["Strength"].default_value = 0.80
 elif LIGHT == "night":     # CH01_S05 night: a dark model, a dim cool sky, small warm pools of village light (no moon on 30 Jul 2000)
-    sun.energy = 0.45; sun.color = (0.60, 0.72, 1.0); sun.angle = math.radians(8)
+    sun.energy = 0.80; sun.color = (0.60, 0.72, 1.0); sun.angle = math.radians(8)
     so.visible_glossy = False
-    bg.inputs["Color"].default_value = (0.10, 0.14, 0.26, 1); bg.inputs["Strength"].default_value = 0.035
+    bg.inputs["Color"].default_value = (0.10, 0.14, 0.26, 1); bg.inputs["Strength"].default_value = 0.055
 else:                      # Look V1 day light (CH01)
     sun.energy = 3.6; sun.color = (1.0, 0.95, 0.88); sun.angle = math.radians(6)
     bg.inputs["Color"].default_value = (0.42, 0.44, 0.47, 1); bg.inputs["Strength"].default_value = 0.55
