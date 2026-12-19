@@ -84,6 +84,19 @@ if MODE == "track":
     print("TRACK DONE", PLATE, NF, "frames", flush=True)
     sys.exit(0)
 
+# ---------------- image paths ----------------
+# a .blend built on the PC keeps its images' S:/ACViO paths (the land v2 HDRI sky); on the Mac the same files sit under
+# ~/ACViO (acvio_pull.sh), so point every missing image there before rendering
+for im in bpy.data.images:
+    fp = bpy.path.abspath(im.filepath) if im.source == "FILE" else ""
+    if fp and not os.path.exists(fp):
+        norm = fp.replace("\\", "/"); i = norm.find("ACViO/")
+        alt = os.path.join(os.path.expanduser("~/ACViO"), norm[i + 6:]) if i >= 0 else ""
+        if alt and os.path.exists(alt):
+            im.filepath = alt; im.reload(); print("image path ->", alt, flush=True)
+        else:
+            print("MISSING IMAGE", fp, flush=True)
+
 # ---------------- render settings ----------------
 c = scn.cycles
 c.samples = SAMPLES; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.02; c.use_denoising = True

@@ -363,7 +363,12 @@ slp = maprange(N, 0.72, 0.86, 0.55, 0.0, sxyz.outputs["Z"], L)
 rock = mixc(N, b=lin("#3a3630")); L.new(town.outputs[2], rock.inputs[6]); L.new(slp.outputs["Result"], rock.inputs[0])
 wsoft = maprange(N, 0.35, 0.65, 0.0, 1.0, wat, L)
 wdeep = maprange(N, 0.6, 1.0, 0.0, 1.0, wat, L)
-wcol = mixc(N, a=lin("#24504f"), b=lin("#0f2f3a")); L.new(wdeep.outputs["Result"], wcol.inputs[0])
+# the banks take the dark of the tree line, the middle the lighter sky (user, 2026-12-19, S14 K08 v2n: "The shore should be
+# a bit darker rather than bright... as the shadows of the trees fall on the shore, make the inner river a bit lighter").
+# Before: a light teal "shallow" edge (#24504f) round a dark middle (#0f2f3a), half glossy, read as a pale halo round
+# every river. VEER_SHORE / VEER_RIVER_MID / VEER_BANK_SHADE override for a test.
+SHORE_C = os.environ.get("VEER_SHORE", "#0b2126"); MID_C = os.environ.get("VEER_RIVER_MID", "#173e54")
+wcol = mixc(N, a=lin(SHORE_C), b=lin(MID_C)); L.new(wdeep.outputs["Result"], wcol.inputs[0])
 # sandbanks and rock shelves in the river margins (the Kaveri in November: bars, sand and granite; GPT_06), never in
 # the deep middle; water stays the colour of the palette
 sbn_ = N.new("ShaderNodeTexNoise"); sbn_.inputs["Scale"].default_value = 45; sbn_.inputs["Detail"].default_value = 4
@@ -389,9 +394,14 @@ L.new(tc.outputs["Object"], rkn_.inputs["Vector"])
 sdc_ = N.new("ShaderNodeValToRGB"); ramp_set(sdc_, [(0.40, lin("#a39066")), (0.60, lin("#8b7b58")), (0.68, lin("#5a554b"))])
 L.new(rkn_.outputs["Fac"], sdc_.inputs["Fac"])
 sdm_ = mixc(N); L.new(rock.outputs[2], sdm_.inputs[6]); L.new(sdc_.outputs["Color"], sdm_.inputs[7]); L.new(sand_.outputs[0], sdm_.inputs[0])
-colr = mixc(N); L.new(sdm_.outputs[2], colr.inputs[6]); L.new(wcol.outputs[2], colr.inputs[7]); L.new(wsf_, colr.inputs[0])
+# shaded, damp banks: the land darkens toward the waterline (tree shade on the shore), so a river's edge is a dark line
+BANK = float(os.environ.get("VEER_BANK_SHADE", "0.6"))
+bk_ = maprange(N, 0.10, 0.45, 1.0, BANK, wat, L)
+bkm_ = N.new("ShaderNodeMix"); bkm_.data_type = "RGBA"; bkm_.blend_type = "MULTIPLY"; bkm_.inputs[0].default_value = 1.0
+L.new(sdm_.outputs[2], bkm_.inputs[6]); L.new(bk_.outputs["Result"], bkm_.inputs[7])
+colr = mixc(N); L.new(bkm_.outputs[2], colr.inputs[6]); L.new(wcol.outputs[2], colr.inputs[7]); L.new(wsf_, colr.inputs[0])
 L.new(colr.outputs[2], B.inputs["Base Color"])
-rough = maprange(N, 0.0, 1.0, 0.9, 0.06, wsf_, L); L.new(rough.outputs["Result"], B.inputs["Roughness"])
+rough = maprange(N, 0.55, 1.0, 0.9, 0.06, wsf_, L); L.new(rough.outputs["Result"], B.inputs["Roughness"])   # the half-wet edge stays matte (0.0-1.0 made a glossy sheen band)
 spec = maprange(N, 0.0, 1.0, 0.35, 0.22, wsf_, L); L.new(spec.outputs["Result"], B.inputs["Specular IOR Level"])
 gn = N.new("ShaderNodeTexNoise"); gn.inputs["Scale"].default_value = 700; gn.inputs["Detail"].default_value = 6
 L.new(tc.outputs["Object"], gn.inputs["Vector"])
