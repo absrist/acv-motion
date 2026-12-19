@@ -251,6 +251,40 @@ for name in names:
         lat_ = G["lat0"] + (ap[:, 1] + max(r0_, 0)) / (G["ny"] - 1) * (G["lat1"] - G["lat0"])
         lon_ = G["lon0"] + (ap[:, 0] + max(c0_, 0)) / (G["nx"] - 1) * (G["lon1"] - G["lon0"])
         lakes.append(np.stack(ll2m(lat_, lon_), 1))
+    # ---- clean lake outlines (PC 2026-12-20): every source drawn into one fine mask, then traced back as outer rings + island
+    #      holes. Fixes self-crossing / self-touching rings (Ulsoor's 30 m mask outline crossed itself 13 times and half its fill
+    #      was missing). The main lakes use their exact OSM multipolygon (Nominatim, with islands), checked against Google Maps.
+    res_ = max(3.0, (x1 - x0) / 8000.0); Wl_, Hl_ = int((x1 - x0) / res_) + 1, int((y1 - y0) / res_) + 1
+    topx = lambda a: np.c_[(a[:, 0] - x0) / res_, (y1 - a[:, 1]) / res_].round().astype(np.int32)
+    can_ = np.zeros((Hl_, Wl_), np.uint8)
+    for a_ in lakes:
+        if len(a_) >= 3: cv2.fillPoly(can_, [topx(np.asarray(a_))], 255)
+    import glob as _g
+    for f_ in sorted(_g.glob(os.path.join(TER, "lakes_nominatim", "*.json"))):
+        try: r_ = [r for r in json.load(open(f_, encoding="utf-8")) if r.get("category") in ("water", "natural") and r["geojson"]["type"] in ("Polygon", "MultiPolygon")][0]
+        except (IndexError, ValueError): continue
+        g_ = r_["geojson"]; polys_ = [g_["coordinates"]] if g_["type"] == "Polygon" else g_["coordinates"]
+        for poly_ in polys_:
+            rings_ = [np.stack(ll2m(np.array(rg)[:, 1], np.array(rg)[:, 0]), 1) for rg in poly_]
+            o_ = rings_[0]
+            if o_[:, 0].max() < x0 or o_[:, 0].min() > x1 or o_[:, 1].max() < y0 or o_[:, 1].min() > y1: continue
+            tmp_ = np.zeros_like(can_); cv2.fillPoly(tmp_, [topx(o_)], 255)
+            k_ = max(1, int(round(40.0 / res_))); tmp_ = cv2.dilate(tmp_, np.ones((2 * k_ + 1, 2 * k_ + 1), np.uint8))
+            can_[tmp_ > 0] = 0; cv2.fillPoly(can_, [topx(o_)], 255)
+            for h_ in rings_[1:]: cv2.fillPoly(can_, [topx(h_)], 0)
+    cs_, hi_ = cv2.findContours(can_, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    eps_ = max(0.8, 1.5 / res_); back = lambda c: np.c_[x0 + c[:, 0] * res_, y1 - c[:, 1] * res_].astype(np.float64)
+    lakes, lakeh, lakeh_of = [], [], []; idx_ = {}
+    if hi_ is not None:
+        for i_, c_ in enumerate(cs_):
+            if hi_[0][i_][3] == -1 and cv2.contourArea(c_) * res_ * res_ >= 300:
+                ap_ = cv2.approxPolyDP(c_, eps_, True)[:, 0, :]
+                if len(ap_) >= 3: idx_[i_] = len(lakes); lakes.append(back(ap_))
+        for i_, c_ in enumerate(cs_):
+            par_ = hi_[0][i_][3]
+            if par_ != -1 and par_ in idx_ and cv2.contourArea(c_) * res_ * res_ >= 150:
+                ap_ = cv2.approxPolyDP(c_, eps_, True)[:, 0, :]
+                if len(ap_) >= 3: lakeh.append(back(ap_)); lakeh_of.append(idx_[par_])
     drains = clip_lines([s["pts"] for s in VEC["streams"]], x0, y0, x1, y1)
     # lost water (JRC Global Surface Water 1984-2021 transitions, CC BY 4.0: 3 lost permanent, 6 lost seasonal):
     # shown in the past, they drain away in the year the city reached them (GHSL-timed, never before 1985)
@@ -307,7 +341,7 @@ for name in names:
     arrs = dict(GH=GH.astype(np.float32), cls=cls, flip=flip, CGH=CGH.astype(np.float32),
                 cgx0=np.float32(cgx[0] - ax), cgy0=np.float32(cgy[0] - ay),
                 bpts=bpts.astype(np.float32), bn=kc.astype(np.int32), bh=BH[sel].astype(np.float32), bacc=acc, bbyr=bbyr, btw=btw, btyr=btyr, bflo=bflo, fyr=fyr,
-                trees=trees, lake_pts=pack(lakes), lake_n=lens(lakes), drain_pts=pack(drains), drain_n=lens(drains),
+                trees=trees, lake_pts=pack(lakes), lake_n=lens(lakes), lakeh_pts=pack(lakeh) if lakeh else np.zeros((0, 2), np.float32), lakeh_n=lens(lakeh) if lakeh else np.zeros(0, np.int32), lakeh_of=np.array(lakeh_of, np.int32), drain_pts=pack(drains), drain_n=lens(drains),
                 lost_pts=pack(lost), lost_n=lens(lost), lost_yr=np.array(lyr, np.float32),
                 w73_pts=pack(w73), w73_n=lens(w73), w73_yr=np.array(w73y, np.float32), w07_pts=pack(w07), w07_n=lens(w07))
     for k, L in rd.items(): arrs["road_%s_pts" % k] = pack(L); arrs["road_%s_n" % k] = lens(L)

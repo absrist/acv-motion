@@ -83,12 +83,15 @@ if os.environ.get("BLR_GPU") == "1":
     scn.cycles.device = "GPU"
 
 
-def clean_tri(p, tri):
+def clean_tri(p, tri, rings=None):
     """Keep only fill triangles whose centre is inside the ring p, and turn them all face-up (Mac 2026-12-20)."""
     if not len(tri): return tri
-    cxy = p[tri].mean(1); xa_, ya_ = p[:, 0], p[:, 1]; xb_, yb_ = np.roll(xa_, -1), np.roll(ya_, -1)
+    cxy = p[tri].mean(1)
+    if rings is None: rings = [p]
+    xa_ = np.concatenate([r[:, 0] for r in rings]); ya_ = np.concatenate([r[:, 1] for r in rings])
+    xb_ = np.concatenate([np.roll(r[:, 0], -1) for r in rings]); yb_ = np.concatenate([np.roll(r[:, 1], -1) for r in rings])
     ins = np.zeros(len(cxy), bool)
-    for i0 in range(0, len(p), 512):
+    for i0 in range(0, len(xa_), 512):
         A = slice(i0, i0 + 512)
         cr_ = ((ya_[A][None] > cxy[:, 1:2]) != (yb_[A][None] > cxy[:, 1:2])) & \
               (cxy[:, 0:1] < (xb_[A] - xa_[A])[None] * (cxy[:, 1:2] - ya_[A][None]) / ((yb_[A] - ya_[A])[None] + 1e-12) + xa_[A][None])
@@ -280,18 +283,38 @@ def ribbon(name, lines, width, hexc, lift, step=22.0, rough=0.8, emit=0.0):
 
 # ---- water: lakes (flat), drains (the connections between lakes) ----
 lakes = unpack("w07" if SAT else "lake"); LV, LF, LN = [], [], []; vo = 0
-for p in lakes:
+ISV, ISF, isv_ = [], [], [0]
+HOLES = {}                                   # island holes per lake (prep 2026-12-20: clean outlines + islands)
+if not SAT and "lakeh_n" in D.files and len(D["lakeh_n"]):
+    for hp_, ho_ in zip(unpack("lakeh"), D["lakeh_of"]): HOLES.setdefault(int(ho_), []).append(hp_)
+for li__, p in enumerate(lakes):
     if np.allclose(p[0], p[-1]): p = p[:-1]
     if len(p) < 3: continue
+    hl_ = [h_[:-1] if np.allclose(h_[0], h_[-1]) else h_ for h_ in HOLES.get(li__, [])]
+    hl_ = [h_ for h_ in hl_ if len(h_) >= 3]
     zz = surf(p[:, 0], p[:, 1]); lvl = float(np.percentile(zz, 75)) + 1.2
     from mathutils.geometry import tessellate_polygon
-    tri = np.array(tessellate_polygon([[Vector((float(a_), float(b_), 0)) for a_, b_ in p]]), np.int64).reshape(-1, 3)
+    rings_ = [p] + hl_
+    tri = np.array(tessellate_polygon([[Vector((float(a_), float(b_), 0)) for a_, b_ in r_] for r_ in rings_]), np.int64).reshape(-1, 3)
     if not len(tri): continue
+    pall_ = np.concatenate(rings_)
     # drop triangles that fall outside the outline (a bad fill of a self-touching ring), and turn every triangle face-up
     # (Mac 2026-12-20: overlapping fill triangles and down-facing ones made dark stripes on Madiwala lake in the cards)
-    tri = clean_tri(p, tri)
+    n0_ = len(tri); tri = clean_tri(pall_, tri, rings_)
+    if os.environ.get('BLR_DEBUG_LAKES') and len(p) > 60: print('LAKEDBG', len(p), len(hl_), n0_, len(tri), round(lvl, 1), flush=True)
     if not len(tri): continue
-    LV.append(np.c_[p, np.full(len(p), lvl)]); LF.append(tri + vo); vo += len(p)
+    # the ground inside a lake can sit above its shoreline (DEM): sample inside every triangle and lift the water over it,
+    # or land shows through as pale squares and creases (Ulsoor, PC 2026-12-20)
+    bc_ = np.array([[1/3, 1/3, 1/3], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6]])
+    ins_ = np.einsum("kj,tjd->tkd", bc_, pall_[tri]).reshape(-1, 2)
+    zi_ = surf(ins_[:, 0], ins_[:, 1])
+    if len(zi_): lvl = max(lvl, float(np.percentile(zi_, 98)) + 1.2)
+    LV.append(np.c_[pall_, np.full(len(pall_), lvl)]); LF.append(tri + vo); vo += len(pall_)
+    for h_ in hl_:                           # islands: green land just above the water, so a hole never shows a pit
+        th_ = np.array(tessellate_polygon([[Vector((float(a_), float(b_), 0)) for a_, b_ in h_]]), np.int64).reshape(-1, 3)
+        if len(th_): th_ = clean_tri(h_, th_); ISV.append(np.c_[h_, np.full(len(h_), lvl + 0.7)]); ISF.append(th_ + isv_[0]); isv_[0] += len(h_)
+if ISV:
+    mesh_obj("ACV_islands", np.concatenate(ISV), np.concatenate(ISF), mat_flat("ACV_islands", P["trees"], rough=0.9))
 if LV:
     LFa = np.concatenate(LF)
     mesh_obj("ACV_lakes", np.concatenate(LV), LFa, mat_flat("ACV_lakes", P["lake"], rough=0.25, spec=0.6,

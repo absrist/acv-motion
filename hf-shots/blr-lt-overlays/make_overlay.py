@@ -325,7 +325,11 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if "--all" in sys.argv: args = [k for k in SHOTS if not k.startswith("_")]
     for s in args:
-        if "--render" in sys.argv and os.path.exists(os.path.join(FILMOUT, s + "_LT_%s.mp4" % OUTV)): continue
+        fo_ = os.path.join(FILMOUT, s + "_LT_%s.mp4" % OUTV)
+        if "--render" in sys.argv and os.path.exists(fo_):
+            pp_ = plate_path(s)          # remake the film shot when its plate is newer (a re-render, e.g. the lake fix 2026-12-20)
+            pp_ = pp_[0] if isinstance(pp_, tuple) else pp_
+            if not (pp_ and os.path.exists(pp_) and os.path.getmtime(pp_) > os.path.getmtime(fo_) + 60): continue
         p = build(s)
         if p and "--render" in sys.argv: render(s, p)
         elif p:
