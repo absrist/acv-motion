@@ -197,7 +197,7 @@ def mul_into_base(mat, fac):
 
 # ---- fine terrain (regular 100 m grid, random diagonals = low-poly facets) ----
 GH = (D["GH"] - M["at_h"]) * ZE; cls = D["cls"]; flip = D["flip"].astype(bool)
-if SAT: cls = np.where(cls == 4, 2, cls)
+if SAT or (SHOT and SHOT.get("cascade")): cls = np.where(cls == 4, 2, cls)   # cascade (1.4): only the 1973 tanks carry water
 ny, nx = GH.shape; bx0, by0, bx1, by1 = M["box"]; ST = M["step"]
 gx = np.linspace(bx0, bx1, nx); gy = np.linspace(by0, by1, ny)
 
@@ -1196,6 +1196,11 @@ if SHOT:
             lo_.location.z = 0.0; lo_.keyframe_insert("location", index=2, frame=h0)
             lo_.location.z = -60.0; lo_.keyframe_insert("location", index=2, frame=h1)
         print("lines layer", li_, LY["src"], len(FFa), "faces", flush=True)
+    # ---- tank cascade (shot option "cascade", 1.4 three valleys; Mac 2026-12-20): see cascade_kit.py ----
+    if SHOT.get("cascade"):
+        import importlib.util as _iu
+        _sp = _iu.spec_from_file_location("cascade_kit", os.path.join(HERE, "cascade_kit.py")); _ck = _iu.module_from_spec(_sp); _sp.loader.exec_module(_ck)
+        _ck.build(globals())
     # ---- water pools that spread over the streets (shot option "pools", 7.4 floods): [[lat, lon, radius m, f0, f1], ...] ----
     PLV, PLF = [], []
     for pi_, (pla, plo, prad, pf0, pf1) in enumerate(SHOT.get("pools", [])):
@@ -1213,6 +1218,9 @@ if SHOT:
     pts3 = {n: Vector((x, y, float(surf(np.array([x]), np.array([y]))[0]) + 4)) for n, (x, y) in M["labels"].items()}
     for n, (la, lo) in SHOT.get("pins", {}).items():
         x, y = ll_local(la, lo); pts3[n] = Vector((x, y, float(surf(np.array([x]), np.array([y]))[0]) + 4))
+    for n, (x, y) in (globals().get("CASCADE_PINS") or {}).items():
+        pts3[n] = Vector((x, y, float(surf(np.array([x]), np.array([y]))[0]) + 4))
+    if globals().get("CASCADE_TRACK"): trk["cascade"] = CASCADE_TRACK
     for n in pts3: trk["labels"][n] = []
     trk["year"] = []
     for f in range(1, NF + 1):
