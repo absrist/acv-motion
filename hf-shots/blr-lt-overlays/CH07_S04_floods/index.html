@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>CH07_S04_floods Living Terrain</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+      html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #C7DCE4; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      #plate { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+      .pin .dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 6px; background: #C8613A; box-shadow: 0 0 0 3px rgba(248,247,241,0.85); }
+      .pin .stem { position: absolute; left: -0.75px; top: -78px; width: 1.5px; height: 70px; background: rgba(40,43,41,0.6); }
+      .pin .lab { text-shadow: 0 0 6px rgba(255,255,255,0.9), 0 0 2px rgba(255,255,255,0.9); position: absolute; left: 0; top: -112px; transform: translateX(-50%); white-space: nowrap; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 22px; letter-spacing: 0.34em; margin-right: -0.34em; color: #282B29; }
+      .pin.r .lab { transform: translateX(-100%); margin-left: 10px; }
+      .pin.l .lab { transform: none; margin-left: -10px; }
+      #lines { position: absolute; left: 0; top: 0; }
+      .llab, .qm { position: absolute; left: 0; top: 0; will-change: transform; white-space: nowrap; text-shadow: 0 0 6px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.95); }
+      .llab { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.3em; color: #282B29; margin: -46px 0 0 -40px; }
+      .qm { font-family: "Fraunces", serif; font-weight: 700; font-size: 60px; color: #8E3A22; margin: -62px 0 0 14px; }
+      #cap { position: absolute; left: 360px; top: 790px; width: 1200px; padding: 30px 0 34px; background: radial-gradient(ellipse at 50% 50%, rgba(250,249,245,0.62) 0%, rgba(250,249,245,0.35) 45%, rgba(250,249,245,0) 72%); text-align: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 54px; line-height: 1.18; color: #212423; text-shadow: 0 0 18px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.9); }
+      .capn { position: absolute; left: 360px; top: 880px; width: 1200px; padding: 26px 0 30px; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(250,249,245,0.66) 0%, rgba(250,249,245,0.36) 45%, rgba(250,249,245,0) 72%); text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 40px; letter-spacing: 0.14em; color: #212423; text-shadow: 0 0 16px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.9); }
+      #cnt { position: absolute; right: 150px; top: 150px; text-align: right; text-shadow: 0 0 14px rgba(255,255,255,0.85), 0 0 3px rgba(255,255,255,0.9); }
+      #cnt .kick { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.42em; margin-right: -0.42em; color: #8E3A22; }
+      #cnt .rule { width: 260px; height: 1.5px; background: rgba(40,43,41,0.55); margin: 18px 0 16px auto; }
+      #cnt .yr { font-family: "Fraunces", serif; font-weight: 700; font-size: 112px; line-height: 1; color: #212423; font-variant-numeric: tabular-nums; }
+      #cnt .pc { font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 30px; color: #3C403D; margin-top: 14px; font-variant-numeric: tabular-nums; }
+      #corner { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; opacity: 0;
+        background: radial-gradient(ellipse 1420px 830px at 100% 0%, rgba(30,35,33,0.82) 0%, rgba(30,35,33,0.64) 34%, rgba(30,35,33,0.30) 60%, rgba(30,35,33,0) 82%); }
+      #cnt.g { right: 120px; top: 105px; text-shadow: 0 1px 16px rgba(16,20,18,0.30); }
+      #cnt.g .kick { color: #E0916C; font-weight: 600; }
+      #cnt.g .rule { width: 470px; background: rgba(236,230,218,0.75); margin: 16px 0 18px auto; }
+      #cnt.g .yr { color: #ECE6DA; font-size: 92px; }
+      #cnt.g .chip { display: inline-block; margin-top: 16px; padding: 5px 12px 3px; border-radius: 4px; background: rgba(236,230,218,0.9); color: #2A2E2C; text-shadow: none;
+        font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 26px; letter-spacing: 0.06em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+      #cnt.g #cmp { display: flex; justify-content: flex-end; gap: 18px; margin-top: 34px; opacity: 0; }
+      #cnt.g #cmp .v { font-family: "Fraunces", serif; font-weight: 700; font-size: 46px; line-height: 1; color: rgba(236,230,218,0.92); font-variant-numeric: tabular-nums; }
+      #cnt.g #cmp .chip { font-size: 22px; margin-top: 10px; background: rgba(236,230,218,0.78); }
+      #cnt.g #cmp .bar { width: 3px; background: #C96B4B; border-radius: 1px; }
+      #cnt.g .pc { color: #DCD6CA; font-size: 28px; max-width: 600px; margin: 22px 0 0 auto; line-height: 1.3; opacity: 0; }
+      .pin.g .lab { background: rgba(246,243,236,0.94); color: #2A2E2C; text-shadow: none; padding: 6px 10px 4px 16px; border-radius: 4px; font-size: 22px; letter-spacing: 0.3em; margin-right: 0; box-shadow: 0 1px 6px rgba(20,24,22,0.18); }
+      .pin.g .stem { background: rgba(42,46,44,0.78); }
+      .pin.g .dot { left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 7px; background: #C96B4B; box-shadow: 0 0 0 2.5px #F6F3EC; }
+      .pin.g .ring { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #C96B4B; box-sizing: border-box; opacity: 0; }
+      .grade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 64%, rgba(25,30,34,0.20) 100%); }
+      #grain { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; pointer-events: none; }
+      #grain-tex { position: absolute; left: -256px; top: -256px; width: 2432px; height: 1592px; opacity: 0.07; mix-blend-mode: multiply;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E"); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30.0000" data-width="1920" data-height="1080">
+      <video id="plate" class="clip" src="assets/media/plate.mp4" muted playsinline data-start="0" data-duration="30.0000" data-track-index="0"></video>
+      <div id="ovl" class="clip" data-start="0" data-duration="30.0000" data-track-index="1" data-layout-allow-overflow>
+      <div class="capn" id="cap0">THE OLD CHANNELS</div>
+      <div class="capn" id="cap1">SEPTEMBER 2022</div>
+      
+      </div>
+      <div class="grade clip" id="vig" data-start="0" data-duration="30.0000" data-track-index="2"></div>
+      <div id="grain" class="clip" data-start="0" data-duration="30.0000" data-track-index="3"><div id="grain-tex"></div></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#cap0",{opacity:0,y:12},{opacity:1,y:0,duration:0.9,ease:"power2.out"},2.500);
+      tl.to("#cap0",{opacity:0,y:-8,duration:0.6,ease:"power2.in"},13.000);
+      tl.fromTo("#cap1",{opacity:0,y:12},{opacity:1,y:0,duration:0.9,ease:"power2.out"},14.500);
+      for (let i = 0; i * 0.0833 < 30.0000; i++) tl.set("#grain-tex", { x: ((i * 73) % 256) - 128, y: ((i * 151) % 256) - 128 }, i * 0.0833);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
