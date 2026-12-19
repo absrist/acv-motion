@@ -119,7 +119,9 @@ elif MODE == "cams":
         rows.append(dict(f=f, m=[list(r) for r in M], lens=cd.lens, sx=cd.shift_x, sy=cd.shift_y, fd=fd))
     ter = bpy.data.objects["ACV_terrain"]
     bb = [ter.matrix_world @ Vector(c) for c in ter.bound_box]
-    json.dump(dict(sensor=shot_cam.data.sensor_width, res=[scn.render.resolution_x, scn.render.resolution_y],
+    suns = [o for o in scn.objects if o.type == "LIGHT" and o.data.type == "SUN"]
+    sun = list((suns[0].matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()) if suns else None   # towards the sun
+    json.dump(dict(sun=sun, sensor=shot_cam.data.sensor_width, res=[scn.render.resolution_x, scn.render.resolution_y],
                    fstop=shot_cam.data.dof.aperture_fstop, use_dof=shot_cam.data.dof.use_dof,
                    terrain_min=[min(v[i] for v in bb) for i in range(3)], terrain_max=[max(v[i] for v in bb) for i in range(3)],
                    frames=rows), open(os.path.join(OUT, "cams.json"), "w"))

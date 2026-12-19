@@ -4,14 +4,15 @@ User: "For wider shots like showing the ariel view, you can use the picture and 
 check if it looks good)". ChatGPT's layer plan the same day: thin clouds that drift, town lights that breathe 5-15 %,
 "Don't animate every layer simultaneously. The camera should be almost imperceptible."
 
-  python -I acv_alive.py <frames_dir> <cams.json> <out.mp4> <night|day|golden> [--first 1] [--last N]
-         [--clouds 12] [--seed 3] [--wind 1800] [--workers 6] [--png <dir>]
+  python -I acv_alive.py <frames_dir> <cams.json> <out.mp4|out_dir> <night|day|golden> [--frames 1,420,840]
+         [--first 1] [--last N] [--clouds 12] [--seed 3] [--wind 1800] [--workers 4] [--png <dir>]
 
-Bottom to top: the projected frames (kidnap/proj_still.py shot) -> grade with glow (acv_grade night_glow / day_glow)
--> thin clouds pinned to the land: each a flat quad 0.6-1.6 km above the highest hills, warped with every frame's real
-camera (cams.json), so it keeps true parallax and drifts with the wind (Resource Boy cloud PNGs, E:/Overlays; the
-user's licence: films only, never the files) -> day: their soft shadows on the ground, offset away from the sun ->
-night: town lights that breathe +-6 %, out of step across the map -> light grain -> H.264 (NVENC) for review.
+Bottom to top: the frames (kidnap/proj_still.py shot, or any plate with a cams.json from its `cams` mode) -> grade
+with glow (acv_grade night_glow / day_glow / golden) -> thin clouds pinned to the land: each a flat quad 0.6-1.6 km
+above the highest hills, warped with every frame's real camera (cams.json), so it keeps true parallax and drifts
+with the wind (Resource Boy cloud PNGs in E:/Overlays: the user's licence covers films, never the files) -> by day
+their soft shadows on the ground, cast away from the plate's own sun (cams.json "sun") -> at night town lights that
+breathe +-6 %, out of step across the map -> light grain -> H.264 (NVENC) for review, or PNG stills with --frames.
 Labels, routes and cards go on top in HyperFrames, pinned with the same cams.json.
 """
 import os, sys, json, argparse, glob, subprocess
@@ -24,9 +25,18 @@ from scipy.ndimage import gaussian_filter
 PACK = os.environ.get("ACV_OVERLAYS") or (r"E:/Overlays" if os.name == "nt" else os.path.expanduser("~/Documents/ACV-CLAUDE-Tools/overlays"))
 CLOUDS = os.path.join(PACK, "Resource Boy - Cloud Textures")
 S = 1 / 5000.0                                       # model units per metre (plates.py: 1 unit = 5 km)
-LOOK = {"night": dict(grade=lambda a, b: G.night_glow(a, breath=b), tint=(0.30, 0.35, 0.42), op=(0.10, 0.26), size=(0.05, 0.11), shadow=0.0),
-        "day": dict(grade=lambda a, b: G.day_glow(a), tint=(0.86, 0.88, 0.90), op=(0.30, 0.60), size=(0.05, 0.12), shadow=0.22),
-        "golden": dict(grade=lambda a, b: G.day_glow(a, base=G.rich_golden), tint=(0.95, 0.86, 0.72), op=(0.25, 0.50), size=(0.05, 0.11), shadow=0.25)}
+LW = np.array([0.2126, 0.7152, 0.0722], np.float32)
+LOOK = {"night": dict(tint=(0.30, 0.35, 0.42), op=(0.10, 0.26), size=(0.05, 0.11), shadow=0.0),
+        "day": dict(tint=(0.86, 0.88, 0.90), op=(0.30, 0.60), size=(0.05, 0.12), shadow=0.22),
+        "golden": dict(tint=(0.95, 0.86, 0.72), op=(0.25, 0.50), size=(0.05, 0.11), shadow=0.25)}
+
+
+def grade(kind, a, breath):
+    if kind == "night":
+        return G.night_glow(a, breath=breath)
+    if kind == "golden":
+        return G.day_glow(a, base=G.rich_golden)
+    return G.day_glow(a)
 
 
 def project(cam, sensor, W, H, P):
@@ -46,39 +56,52 @@ def ground_hit(cam, sensor, W, H, px, py, zg):
     return o + (zg - o[2]) / d[2] * d
 
 
-def load_cloud(no, maxw=900):
-    im = Image.open(os.path.join(CLOUDS, f"{no:02d}.png")).convert("RGBA")
-    im = im.crop(im.getchannel("A").getbbox())
-    if im.width > maxw:
-        im = im.resize((maxw, max(2, int(im.height * maxw / im.width))), Image.LANCZOS)
-    return np.asarray(im).astype(np.float32) / 255.0
+_TEX = {}
 
 
-def plan(C, kind, n, seed, wind_m, sun):
-    """cloud quads over the land the shot sees (first, middle and last frame), thinner over the middle of the frame"""
+def tex(no, maxw=900):
+    if no not in _TEX:
+        im = Image.open(os.path.join(CLOUDS, f"{no:02d}.png")).convert("RGBA")
+        im = im.crop(im.getchannel("A").getbbox())
+        if im.width > maxw:
+            im = im.resize((maxw, max(2, int(im.height * maxw / im.width))), Image.LANCZOS)
+        _TEX[no] = np.asarray(im).astype(np.float32) / 255.0
+    return _TEX[no]
+
+
+def plan(C, kind, n, seed, wind_m, sun_fallback):
+    """cloud quads over the land the shot sees (first, middle and last frame), fewer over the middle of the frame"""
     rng = np.random.default_rng(seed)
     W, H = C["res"]; sn = C["sensor"]; fr = C["frames"]
     zlo, zhi = C["terrain_min"][2], C["terrain_max"][2]; zg = zlo + 0.35 * (zhi - zlo)
     pts = np.array([ground_hit(c, sn, W, H, px, py, zg) for c in (fr[0], fr[len(fr) // 2], fr[-1])
                     for px, py in ((0, 0), (W, 0), (0, H), (W, H), (W / 2, H / 2))])
     x0, y0 = pts[:, :2].min(0); x1, y1 = pts[:, :2].max(0); span = max(x1 - x0, y1 - y0)
-    L = LOOK[kind]; files = sorted(int(os.path.basename(f)[:-4]) for f in glob.glob(os.path.join(CLOUDS, "*.png")) if os.path.basename(f)[:-4].isdigit())
-    mid = fr[len(fr) // 2]; out = []
-    while len(out) < n:
+    L = LOOK[kind]
+    files = sorted(int(os.path.basename(f)[:-4]) for f in glob.glob(os.path.join(CLOUDS, "*.png")) if os.path.basename(f)[:-4].isdigit())
+    mid = fr[len(fr) // 2]; out = []; tries = 0
+    while len(out) < n and tries < 5000:
+        tries += 1
         x, y = rng.uniform(x0 - 0.1 * span, x1 + 0.1 * span), rng.uniform(y0 - 0.1 * span, y1 + 0.1 * span)
         z = zhi + rng.uniform(600, 1600) * S
-        (u, v), d = project(mid, sn, W, H, np.array([[x, y, z]]))[0][0], 0
-        r = np.hypot((u - W / 2) / (W / 2), (v - H / 2) / (H / 2))
-        if r < 0.25 and rng.random() < 0.7:            # keep the middle of the frame (the story) mostly clear
+        uv, zc = project(mid, sn, W, H, np.array([[x, y, z]]))
+        if zc[0] <= 0:
             continue
-        w = span * rng.uniform(*L["size"])
-        tex = load_cloud(int(rng.choice(files)))
-        out.append(dict(x=x, y=y, z=z, w=w, h=w * tex.shape[0] / tex.shape[1], rot=rng.uniform(0, np.pi), tex=tex,
+        u, v = uv[0]
+        r = np.hypot((u - W / 2) / (W / 2), (v - H / 2) / (H / 2))
+        if r > 1.6 or (r < 0.25 and rng.random() < 0.7):     # off screen all shot / keep the story's centre mostly clear
+            continue
+        no = int(rng.choice(files)); t = tex(no); w = span * rng.uniform(*L["size"])
+        out.append(dict(no=no, x=x, y=y, z=z, w=w, h=w * t.shape[0] / t.shape[1], rot=rng.uniform(0, np.pi),
                         op=rng.uniform(*L["op"]) * (0.45 + 0.55 * G.smooth(0.2, 0.6, r))))
     ang = np.radians(rng.uniform(60, 75) if kind != "night" else rng.uniform(220, 240))      # monsoon to ENE; Nov wind to SW
     wind = np.array([np.sin(ang), np.cos(ang)]) * wind_m * S / max(1, len(fr) - 1)
-    saz, sel = np.radians(sun[0]), np.radians(sun[1])
-    return out, wind, zg, np.array([np.sin(saz), np.cos(saz)]) / np.tan(sel)
+    if C.get("sun") and C["sun"][2] > 0.05:
+        sx, sy, sz = C["sun"]; sunv = np.array([sx, sy]) / sz          # horizontal offset per unit of height, towards the sun
+    else:
+        saz, sel = np.radians(sun_fallback[0]), np.radians(sun_fallback[1])
+        sunv = np.array([np.sin(saz), np.cos(saz)]) / np.tan(sel)
+    return out, wind, zg, sunv
 
 
 def quad(c, dx, dy, zz=None):
@@ -87,14 +110,14 @@ def quad(c, dx, dy, zz=None):
     return np.c_[loc[:, 0] + c["x"] + dx, loc[:, 1] + c["y"] + dy, np.full(4, c["z"] if zz is None else zz)]
 
 
-def warp(tex, uv, W, H):
+def warp(t, uv, W, H):
     x0 = max(0, int(np.floor(uv[:, 0].min()))); y0 = max(0, int(np.floor(uv[:, 1].min())))
     x1 = min(W, int(np.ceil(uv[:, 0].max()))); y1 = min(H, int(np.ceil(uv[:, 1].max())))
     if x1 - x0 < 2 or y1 - y0 < 2:
         return None
-    th, tw = tex.shape[:2]
+    th, tw = t.shape[:2]
     M = cv2.getPerspectiveTransform(np.float32([[0, 0], [tw, 0], [tw, th], [0, th]]), np.float32(uv - [x0, y0]))
-    return x0, y0, cv2.warpPerspective(tex, M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    return x0, y0, cv2.warpPerspective(t, M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
 
 
 JOB = {}
@@ -102,40 +125,41 @@ JOB = {}
 
 def _init(job):
     JOB.update(job)
+    if job.get("phase_small") is not None:
+        W, H = job["C"]["res"]
+        JOB["phase"] = cv2.resize(job["phase_small"], (W, H)).astype(np.float32)
 
 
 def frame(i):
-    J = JOB; C = J["C"]; cam = C["frames"][i - 1]; W, H = C["res"]; sn = C["sensor"]; L = LOOK[J["kind"]]
+    J = JOB; C = J["C"]; cam = C["frames"][i - 1]; W, H = C["res"]; sn = C["sensor"]; kind = J["kind"]; L = LOOK[kind]
     a = G._load(os.path.join(J["src"], "f_%04d.png" % i))
-    t = (i - 1) / 24.0
-    breath = None
-    if J["kind"] == "night":
-        breath = 1 + 0.06 * np.sin(2 * np.pi * t / 6.0 + J["phase"])
-    out = np.clip(L["grade"](a, breath), 0, 1).astype(np.float32)
+    breath = 1 + 0.06 * np.sin(2 * np.pi * ((i - 1) / 24.0) / 6.0 + J["phase"]) if kind == "night" else None
+    out = np.clip(grade(kind, a, breath), 0, 1).astype(np.float32)
     if breath is not None:                               # the lights themselves breathe too, not only their glow
-        lum = out @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+        lum = out @ LW
         lm = G.smooth(0.25, 0.6, lum) * G.smooth(0.03, 0.15, out[..., 0] - out[..., 2])
         out = np.clip(out * (1 + (breath - 1) * lm)[..., None], 0, 1)
     dx, dy = J["wind"] * (i - 1)
-    if L["shadow"] > 0:                                   # cloud shadows on the ground, away from the sun
+    if L["shadow"] > 0:                                   # cloud shadows on the ground, cast away from the sun
         sh = np.zeros((H, W), np.float32)
         for c in J["clouds"]:
             off = -J["sunv"] * (c["z"] - J["zg"])
             uv, z = project(cam, sn, W, H, quad(c, dx + off[0], dy + off[1], J["zg"]))
             if (z <= 0).any():
                 continue
-            r = warp(c["tex"][..., 3], uv, W, H)
+            r = warp(tex(c["no"])[..., 3], uv, W, H)
             if r:
-                x0, y0, m = r; sh[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] = np.maximum(sh[y0:y0 + m.shape[0], x0:x0 + m.shape[1]], m * c["op"])
+                x0, y0, m = r; reg = sh[y0:y0 + m.shape[0], x0:x0 + m.shape[1]]
+                np.maximum(reg, m * c["op"], out=reg)
         out *= (1 - L["shadow"] * gaussian_filter(sh, 9))[..., None]
     drawn = []
     for c in J["clouds"]:
         uv, z = project(cam, sn, W, H, quad(c, dx, dy))
         if (z > 0).all():
             drawn.append((z.mean(), c, uv))
-    zs = [d[0] for d in drawn] or [1]
+    zs = [d[0] for d in drawn] or [1.0]
     for zm, c, uv in sorted(drawn, key=lambda d: -d[0]):     # far first
-        r = warp(c["tex"], uv, W, H)
+        r = warp(tex(c["no"]), uv, W, H)
         if not r:
             continue
         x0, y0, m = r
@@ -153,21 +177,27 @@ def frame(i):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("src"); ap.add_argument("cams"); ap.add_argument("out"); ap.add_argument("kind", choices=list(LOOK))
-    ap.add_argument("--first", type=int, default=1); ap.add_argument("--last", type=int, default=0)
+    ap.add_argument("--frames", default=""); ap.add_argument("--first", type=int, default=1); ap.add_argument("--last", type=int, default=0)
     ap.add_argument("--clouds", type=int, default=12); ap.add_argument("--seed", type=int, default=3)
     ap.add_argument("--wind", type=float, default=1800.0); ap.add_argument("--sun", default="300,40")
-    ap.add_argument("--workers", type=int, default=6); ap.add_argument("--png", default="")
+    ap.add_argument("--workers", type=int, default=4); ap.add_argument("--png", default="")
     A = ap.parse_args()
     C = json.load(open(A.cams))
-    last = A.last or len(C["frames"])
     clouds, wind, zg, sunv = plan(C, A.kind, A.clouds, A.seed, A.wind, [float(v) for v in A.sun.split(",")])
     W, H = C["res"]
     rng = np.random.default_rng(A.seed)
-    phase = gaussian_filter(rng.normal(0, 1, (H // 8, W // 8)), 6)
-    phase = cv2.resize((phase - phase.min()) / (np.ptp(phase) + 1e-6) * 2 * np.pi, (W, H)).astype(np.float32)
+    ps = gaussian_filter(rng.normal(0, 1, (H // 8, W // 8)), 6)
+    ps = ((ps - ps.min()) / (np.ptp(ps) + 1e-6) * 2 * np.pi).astype(np.float32)
+    job = dict(C=C, kind=A.kind, src=A.src, clouds=clouds, wind=wind, zg=zg, sunv=sunv, phase_small=ps, png=A.png)
+    print("clouds", len(clouds), "wind/frame %.2f m" % (np.hypot(*wind) / S), "sun offset/height", np.round(sunv, 2))
+    if A.frames:                                          # stills to check: PNG only
+        os.makedirs(A.out, exist_ok=True); job["png"] = A.out; _init(job)
+        for f in [int(x) for x in A.frames.split(",")]:
+            frame(f)
+        print("wrote", A.frames, "to", A.out); sys.exit(0)
+    last = A.last or len(C["frames"])
     if A.png:
         os.makedirs(A.png, exist_ok=True)
-    job = dict(C=C, kind=A.kind, src=A.src, clouds=clouds, wind=wind, zg=zg, sunv=sunv, phase=phase, png=A.png)
     ff = G._ffmpeg()
     enc = [ff, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "24", "-i", "-",
            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "17",
