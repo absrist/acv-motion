@@ -191,7 +191,25 @@ def night_v3(a, gain=1.0, chroma=1.7):
     return night_v2(a, gain, chroma)
 
 
-LOOKS = {"night_v2": night_v2, "night_v3": night_v3, "gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
+def golden_balance(g, k=0.36, kb=0.18):
+    """5 pm plates: turn salmon-pink toward golden orange. Under the low sun (1.0 / 0.72 / 0.48) with blue skylight in
+    the shade, terracotta and cream roofs came out salmon (hue 17; ChatGPT's golden town idea is hue 38): Sathyamangalam
+    read as a pink patch (S11a, K06a v2p, 2026-12-19). Only warm, saturated, lit pixels (red > green >= blue) move:
+    green is raised and blue lowered by a share of red - green. Forest and grass (green above red) are untouched."""
+    r, gg, b = g[..., 0], g[..., 1], g[..., 2]
+    mx = g.max(-1); mn = g.min(-1); sat = (mx - mn) / np.maximum(mx, 1e-4)
+    w = ((r > gg) & (gg >= b)) * smooth(0.10, 0.28, sat) * smooth(0.10, 0.30, mx)
+    d = (r - gg) * w
+    out = g.copy(); out[..., 1] = gg + k * d; out[..., 2] = np.maximum(b - kb * d, 0)
+    return np.clip(out, 0, 1)
+
+
+def rich_golden(a):
+    """the rich day grade, then golden_balance: for the 5 pm plates (S10 day half K04g, S11a K06a)"""
+    return golden_balance(np.clip(rich_day(a), 0, 1))
+
+
+LOOKS = {"rich_golden": rich_golden, "night_v2": night_v2, "night_v3": night_v3, "gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
          "rich_day": rich_day, "none": lambda a: a}
 
 

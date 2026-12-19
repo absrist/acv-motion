@@ -139,8 +139,9 @@ PLATES = {
         # Earlier: from above the Dimbam ghat looking south-east (v2i: the town a salmon smear on the top edge, 16-18 km)
         # and from above the forest north of the town looking south (v2o: a big near hill with thin crowns, a black
         # shadow, the town still a pink patch at 12-13 km). Focus on the far side of the town.
-        (1, (11.517, 77.245), 1.55, 0.0, 15.0, 40),
-        (240, (11.519, 77.245), 1.46, 0.0, 15.5, 40)]),
+        # tilt 16 (not 15-15.5): the top edge showed a strip of sky over the far hills at the start (v2p f 1)
+        (1, (11.517, 77.245), 1.55, 0.0, 16.0, 40),
+        (240, (11.519, 77.245), 1.46, 0.0, 16.0, 40)]),
     "K06_erode_night": dict(light="night", frames=240, fstop=1.0, keys=[
         (1, (11.3306, 77.7277), 1.50, 75.0, 40.0, 32),
         (240, (11.3350, 77.7220), 1.30, 80.0, 41.0, 32)]),
