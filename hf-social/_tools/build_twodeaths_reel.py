@@ -255,7 +255,7 @@ def build(cta=None):
     music = MUSIC if MUSIC.exists() else MUSIC_TMP
     nk.CFG.update(vo="twodeaths", dur=DUR, vo_path=str(REEL / "VO" / "TwoDeaths_VO_user_v1.wav"),
                   words_json=str(REEL / "VO" / "TwoDeaths_VO_user_v1_words.json"),
-                  music_path=str(music), music_fade=2.0, steady_music_db=-12, music_gap_lu=11, music_eq_extra="equalizer=f=2000:t=q:w=1.2:g=-2", fixes=FIXES, groups=GROUPS)
+                  music_path=str(music), music_fade=2.0, steady_music_db=-12, music_gap_lu=11, music_eq_extra="highpass=f=75:poles=2,highpass=f=75:poles=2,equalizer=f=2000:t=q:w=1.2:g=-2", fixes=FIXES, groups=GROUPS)
     nk.KINDS.update(hero=hero, photo=photo, pair=pair, dates=dates, endcard=endcard)
     nk.EXTRA_ASSETS.clear()
     nk.EXTRA_ASSETS += [(inf.POP / "Poppins-Bold.ttf", "assets/fonts/Poppins-Bold.ttf"), (inf.POP / "Poppins-SemiBold.ttf", "assets/fonts/Poppins-SemiBold.ttf")]

@@ -58,4 +58,11 @@
       // full-screen cuts: the next scene settles in from 4% larger with a short fade; the outgoing one fades its last 0.2 s
       const SC = [["d01", 0.0, 5.57], ["d02", 5.57, 3.6], ["d03", 9.17, 1.6], ["d04", 10.77, 2.75], ["d05", 13.52, 4.6], ["d06", 18.12, 5.5], ["d07", 23.62, 3.7], ["d08", 27.32, 2.5], ["d09", 29.82, 3.9], ["d10", 33.72, 5.2], ["d11", 38.92, 5.55], ["d12", 44.47, 9.3], ["d13", 53.77, 6.45], ["d14", 60.22, 3.7], ["d15", 63.92, 4.25], ["d16", 68.17, 4.85], ["d17", 73.02, 4.7], ["d18", 77.72, 1.95], ["d19", 79.67, 8.35], ["d20", 88.02, 3.85], ["d21", 91.87, 4.83], ["d22", 96.7, 7.2]];
       SC.forEach(([id, st, du], i) => {
-        if (st > 0) tl.fromTo("#" + id, { scale: 1.04, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power2.o
+        if (st > 0) tl.fromTo("#" + id, { scale: 1.04, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, st);
+        if (i < SC.length - 1) tl.fromTo("#" + id, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power1.in", immediateRender: false }, st + du - 0.2);
+      });
+      tl.to({}, { duration: 0.01 }, 103.88000000000001);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
