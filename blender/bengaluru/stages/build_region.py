@@ -246,6 +246,15 @@ hillg = np.array(srgb(PAL["forest2"]), np.float32)
 HG = 0.2 if "brown" in PAL else 0.65
 col = col * (1 - HG * steep[:, None]) + hillg * HG * steep[:, None]
 col *= (0.965 + 0.07 * rng.random(len(F)))[:, None]
+FOREST = SHOT.get("forest") if SHOT else None
+def ring_mean(x, y, r):
+    return sum(hgt(x + r * math.cos(a_ * math.pi / 4), y + r * math.sin(a_ * math.pi / 4)) for a_ in range(8)) / 8.0
+if FOREST:     # 7.2 Kodagu opener (PC 02:33): folds a darker green, open ridge tops lighter (grassland), like Google terrain
+    hc_ = hgt(cen[:, 0], cen[:, 1]); cav_ = hc_ - 0.5 * (ring_mean(cen[:, 0], cen[:, 1], 1200) + ring_mean(cen[:, 0], cen[:, 1], 2600))
+    gr_ = (cl == 1) | (cl == 2) | (steep > 0.25)
+    vf_ = np.clip(-cav_ / float(FOREST.get("cav_m", 110)), 0, 1); rf_ = np.clip(cav_ / 160.0, 0, 1)
+    col[gr_] *= (1 - 0.32 * vf_[gr_])[:, None]
+    col[gr_] = col[gr_] * (1 - 0.22 * rf_[gr_, None]) + np.array(srgb("#C9DDA6"), np.float32) * 0.22 * rf_[gr_, None]
 col = np.concatenate([col, np.ones((len(F), 1), np.float32)], 1)
 if KRS is not None:                       # cut the terrain where the modelled reservoir bed goes
     cj = np.clip(((cen[:, 0] - KRS["x0"]) / KS).astype(int), 0, KRS["nx"] - 1); ci = np.clip(((cen[:, 1] - KRS["y0"]) / KS).astype(int), 0, KRS["ny"] - 1)
@@ -479,6 +488,82 @@ else:
     apv = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]], np.float32) * 20000
     mesh_obj("ACV_apron", np.c_[apv, np.full(4, ap_h)], np.array([[0, 1, 2, 3]]), mat_flat("ACV_apron", PAL["land"], rough=0.9), nverts=4)
 
+# ---- forest (7.2 Kodagu opener): the city's low-poly tree kit, dense on the forested slopes, sized to read from the air ----
+if FOREST:
+    from mathutils.kdtree import KDTree
+    la0, la1, lo0, lo1 = FOREST["box"]; bx0_, by0_ = ll2xy(la0, lo0); bx1_, by1_ = ll2xy(la1, lo1)
+    sp_ = float(FOREST.get("spacing_m", 120)); rr_ = np.random.default_rng(7)
+    TX, TY = np.meshgrid(np.arange(bx0_, bx1_, sp_), np.arange(by0_, by1_, sp_)); TX = TX.ravel(); TY = TY.ravel()
+    TX = TX + (rr_.random(TX.size) - 0.5) * sp_ * 0.9; TY = TY + (rr_.random(TY.size) - 0.5) * sp_ * 0.9
+    tcl = cls_at(TX, TY); th_ = hgt(TX, TY); e_ = 150.0
+    slope_ = np.hypot(hgt(TX + e_, TY) - hgt(TX - e_, TY), hgt(TX, TY + e_) - hgt(TX, TY - e_)) / (2 * e_)
+    cavt = th_ - ring_mean(TX, TY, 1500)
+    keep = (tcl == 2) | ((tcl == 1) & (slope_ > 0.10)) | (slope_ > 0.20)
+    keep &= ~((cavt > 50) & (slope_ < 0.16) & (th_ > 1050))          # open grassy ridge tops (real in Kodagu)
+    keep &= tcl != 3
+    wi_ = np.clip(((TY - y0) / wm_res).astype(int), 0, wh_ - 1); wj_ = np.clip(((TX - x0) / wm_res).astype(int), 0, ww_ - 1); keep &= wmask[wi_, wj_] == 0
+    rp_ = []                                                          # keep the river threads clear of crowns
+    for l_ in kav + oth:
+        q_ = np.asarray(l_, np.float64).reshape(-1, 2)
+        if len(q_) < 2: continue
+        sg_ = np.linalg.norm(np.diff(q_, axis=0), axis=1); L_ = np.concatenate([[0], np.cumsum(sg_)]); t_ = np.arange(0, L_[-1], 60.0)
+        qq = np.stack([np.interp(t_, L_, q_[:, 0]), np.interp(t_, L_, q_[:, 1])], 1)
+        qq = qq[(qq[:, 0] > bx0_ - 500) & (qq[:, 0] < bx1_ + 500) & (qq[:, 1] > by0_ - 500) & (qq[:, 1] < by1_ + 500)]
+        rp_.append(qq)
+    rp_ = np.concatenate(rp_) if rp_ else np.zeros((0, 2))
+    if len(rp_):
+        kd_ = KDTree(len(rp_))
+        for i_, (a_, b_) in enumerate(rp_): kd_.insert((a_, b_, 0), i_)
+        kd_.balance(); ii_ = np.where(keep)[0]
+        near_ = np.array([kd_.find((TX[i_], TY[i_], 0))[2] < float(FOREST.get("river_clear_m", 260)) for i_ in ii_], bool)
+        keep[ii_[near_]] = False
+    TX, TY, th_ = TX[keep], TY[keep], th_[keep]; NT = len(TX)
+    KITF = os.path.normpath(os.path.join(HERE, "..", "assets", "citykit", "gpt_v1", "gpt_trees_v1.blend"))
+    TT = [("rain_tree", .30, 10.5, 17.0), ("neem", .28, 7.5, 19.0), ("silver_oak", .24, 5.0, 25.0), ("ashoka", .18, 2.4, 19.0)]
+    k_ = float(FOREST.get("crown_m", 55)) / 10.5
+    tmc = bpy.data.materials.new("ACV_ftree"); tmc.use_nodes = True; tn_ = tmc.node_tree; tp_ = tn_.nodes["Principled BSDF"]; tp_.inputs["Roughness"].default_value = 0.85
+    ta_ = tn_.nodes.new("ShaderNodeAttribute"); ta_.attribute_name = "tc"; ta_.attribute_type = "INSTANCER"; tn_.links.new(ta_.outputs["Color"], tp_.inputs["Base Color"])
+    tms = tmc.copy(); tms.name = "ACV_ftree_shade"; n2_ = tms.node_tree; a2_ = [n_ for n_ in n2_.nodes if n_.type == "ATTRIBUTE"][0]
+    mm_ = n2_.nodes.new("ShaderNodeMix"); mm_.data_type = "RGBA"; mm_.blend_type = "MULTIPLY"; mm_.inputs["Factor"].default_value = 1.0
+    n2_.links.new(a2_.outputs["Color"], mm_.inputs["A"]); mm_.inputs["B"].default_value = (0.74, 0.78, 0.72, 1)
+    n2_.links.new(mm_.outputs["Result"], n2_.nodes["Principled BSDF"].inputs["Base Color"])
+    trk_m = mat_flat("ACV_ftrunk", "#6E5E4D", rough=0.9)
+    cpal_ = np.array([srgb(h_) for h_ in FOREST.get("crowns", ["#4E8A3A", "#5C9944", "#467F35", "#6AA34F", "#3F7631"])], np.float32)
+    tcol_ = cpal_[rr_.integers(0, len(cpal_), NT)] * (0.88 + 0.24 * rr_.random((NT, 1)))
+    tcol_ = np.concatenate([tcol_, np.ones((NT, 1), np.float32)], 1)
+    tsc_ = (0.75 + 0.55 * rr_.random(NT)).astype(np.float32)
+    acc_ = np.cumsum([t_[1] for t_ in TT]); acc_ = acc_ / acc_[-1]; tsel_ = np.searchsorted(acc_, rr_.random(NT), side="right").clip(0, len(TT) - 1)
+    with bpy.data.libraries.load(KITF, link=False) as (src_, dst_): dst_.objects = ["GPT_tree_" + t_[0] for t_ in TT]
+    tz_ = th_ * ZE / 1000.0 - 0.004
+    for ti_, (tn, _w, Rt, Ht) in enumerate(TT):
+        go_ = dst_.objects[ti_]; me_ = go_.data.copy(); me_.name = "ACV_ftree_" + tn
+        vs = np.empty(len(me_.vertices) * 3, np.float32); me_.vertices.foreach_get("co", vs); vs = vs.reshape(-1, 3)
+        sxy = Rt * k_ / 1000.0 / max(1e-3, float(np.hypot(vs[:, 0], vs[:, 1]).max())); szz = Ht * k_ / 1000.0 / max(1e-3, float(vs[:, 2].max()))
+        vs *= np.array([sxy, sxy, szz], np.float32); me_.vertices.foreach_set("co", vs.ravel()); me_.update()
+        for si_, m_ in enumerate((tmc, tms, trk_m)):
+            if si_ < len(me_.materials): me_.materials[si_] = m_
+        tpl = bpy.data.objects.new("ACV_ftpl_" + tn, me_); scn.collection.objects.link(tpl); tpl.location = (0, 0, -500); tpl.hide_render = True; tpl.hide_viewport = True
+        mk_ = tsel_ == ti_
+        if not mk_.any(): continue
+        pm = bpy.data.meshes.new("ACV_forest_" + tn); P_ = np.c_[TX[mk_] / 1000, TY[mk_] / 1000, tz_[mk_]].astype(np.float32)
+        pm.vertices.add(len(P_)); pm.vertices.foreach_set("co", P_.ravel())
+        a_ = pm.attributes.new("s", "FLOAT", "POINT"); a_.data.foreach_set("value", tsc_[mk_])
+        a_ = pm.attributes.new("tc", "FLOAT_COLOR", "POINT"); a_.data.foreach_set("color", tcol_[mk_].ravel())
+        po = bpy.data.objects.new("ACV_forest_" + tn, pm); scn.collection.objects.link(po)
+        ng = bpy.data.node_groups.new("ACV_forest_gn_" + tn, "GeometryNodeTree")
+        ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry"); ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+        gi_ = ng.nodes.new("NodeGroupInput"); go2 = ng.nodes.new("NodeGroupOutput"); ip_ = ng.nodes.new("GeometryNodeInstanceOnPoints")
+        oi_ = ng.nodes.new("GeometryNodeObjectInfo"); oi_.inputs["Object"].default_value = tpl
+        na_ = ng.nodes.new("GeometryNodeInputNamedAttribute"); na_.data_type = "FLOAT"; na_.inputs["Name"].default_value = "s"
+        rv_ = ng.nodes.new("FunctionNodeRandomValue"); rv_.data_type = "FLOAT"; rv_.inputs["Max"].default_value = 6.283
+        cx_ = ng.nodes.new("ShaderNodeCombineXYZ"); er_ = ng.nodes.new("FunctionNodeEulerToRotation")
+        ng.links.new(gi_.outputs[0], ip_.inputs["Points"]); ng.links.new(oi_.outputs["Geometry"], ip_.inputs["Instance"])
+        ng.links.new(na_.outputs["Attribute"], ip_.inputs["Scale"]); ng.links.new(rv_.outputs["Value"], cx_.inputs["Z"])
+        ng.links.new(cx_.outputs[0], er_.inputs[0]); ng.links.new(er_.outputs[0], ip_.inputs["Rotation"]); ng.links.new(ip_.outputs[0], go2.inputs[0])
+        po.modifiers.new("inst", "NODES").node_group = ng
+        bpy.data.objects.remove(go_, do_unlink=True)
+    print("forest trees", NT, flush=True)
+
 # ---- light, sky, haze ----
 sun_d = bpy.data.lights.new("sun", "SUN"); sun_d.energy = float(os.environ.get("BLR_SUN", "3.4")); sun_d.angle = math.radians(5)
 sun_d.color = (1.0, 0.95, 0.88)
@@ -511,7 +596,7 @@ if HZ > 0:
     top = float(np.percentile(dem, 99.5)) * ZE / 1000 + 1.5
     hz.scale = (40000, 40000, top + 1); hz.location = (0, 0, (top - 1) / 2)
     hm_ = bpy.data.materials.new("ACV_haze"); hm_.use_nodes = True; hnt = hm_.node_tree; hnt.nodes.remove(hnt.nodes["Principled BSDF"])
-    pv = hnt.nodes.new("ShaderNodeVolumePrincipled"); pv.inputs["Color"].default_value = (*srgb(PAL["haze"]), 1)
+    pv = hnt.nodes.new("ShaderNodeVolumePrincipled"); pv.inputs["Color"].default_value = (*srgb(PAL["haze"]), 1); HAZE_NODE = pv
     pv.inputs["Density"].default_value = HZ
     if "Emission Strength" in pv.inputs:
         pv.inputs["Emission Color"].default_value = (*srgb(PAL["haze_glow"]), 1); pv.inputs["Emission Strength"].default_value = HZ * float(os.environ.get("BLR_HAZE_GLOW", "1.3"))
@@ -576,6 +661,12 @@ if SHOT:
         smooth(KOBJ["water"]); [smooth(KOBJ["bed"].data.materials[0].node_tree)]
     if KRS is not None and SHOT["krs"].get("edge"):
         for n_ in EDGE_NODES: keyv(n_.outputs[0], SHOT["krs"]["edge"], KOBJ["bed"].data.materials[0].node_tree)
+    if SHOT.get("haze_keys") and HZ > 0:      # haze can thicken / thin over the shot (7.2: far ridges fade at the Kodagu opener)
+        for f, v in SHOT["haze_keys"]:
+            HAZE_NODE.inputs["Density"].default_value = v; HAZE_NODE.inputs["Density"].keyframe_insert("default_value", frame=f)
+            if "Emission Strength" in HAZE_NODE.inputs:
+                HAZE_NODE.inputs["Emission Strength"].default_value = v * 1.3; HAZE_NODE.inputs["Emission Strength"].keyframe_insert("default_value", frame=f)
+        smooth(HAZE_NODE.id_data)
     for nm, keys in DRAW.items():
         for n_ in PROG.get(nm, []): keyv(n_.outputs[0], keys, n_.id_data)
     for nm, keys in SHOT.get("stations", {}).items():
