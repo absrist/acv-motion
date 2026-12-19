@@ -16,7 +16,10 @@ VIEWS = json.load(open(os.path.join(HERE, "lpcity_views.json")))
 names = [a for a in sys.argv[1:]] or [k for k in VIEWS if not k.startswith("_")]
 LABELS = {"Lalbagh": (12.9507, 77.5848), "Cubbon Park": (12.9763, 77.5929), "Bellandur Lake": (12.9355, 77.6640),
           "Silk Board": (12.9172, 77.6229), "Ulsoor Lake": (12.9826, 77.6197), "Vidhana Soudha": (12.9794, 77.5909),
-          "Hebbal Lake": (13.0450, 77.5850), "Bengaluru": (12.9757, 77.5720)}
+          "Hebbal Lake": (13.0450, 77.5850), "Bengaluru": (12.9757, 77.5720),
+          "Yelahanka": (13.1007, 77.5963), "Whitefield": (12.9698, 77.7500), "Kengeri": (12.9081, 77.4826),
+          "Marathahalli": (12.9560, 77.7010), "Varthur Lake": (12.9415, 77.7385), "Madiwala Lake": (12.9083, 77.6177),
+          "Sankey Tank": (13.0094, 77.5743), "Electronic City": (12.8452, 77.6602), "Majestic": (12.9774, 77.5723)}
 
 T0 = time.time()
 G = json.load(open(os.path.join(TER, "blr_vectors.json")))["grid"]
@@ -35,7 +38,22 @@ BH = fl * 3.2 + rng0.uniform(-0.5, 0.7, nB)
 ROADS = json.load(open(os.path.join(TER, "blr_roads.json")))["roads"]
 VEC = json.load(open(os.path.join(TER, "blr_vectors.json")))
 WW = json.load(open(os.path.join(TER, "blr_waterworks.json")))
-print("loaded", round(time.time() - T0), "s", flush=True)
+GSW_P = os.path.join(TER, "gsw", "blr_transitions.npy")
+GSW = np.load(GSW_P) if os.path.exists(GSW_P) else None
+GH_P = os.path.join(TER, "ghsl", "blr_ghsl.npz")
+if os.path.exists(GH_P):
+    _g = np.load(GH_P); GBYR, GLAT, GLON = _g["byr"], _g["lats"], _g["lons"]
+else:
+    GBYR = None
+print("loaded", round(time.time() - T0), "s", "GHSL" if GBYR is not None else "no GHSL", flush=True)
+
+
+def byr_at(x, y):
+    """year a spot was first built (GHSL R2023A, see terrain/prep_ghsl.py); 1960 where no GHSL data."""
+    if GBYR is None: return np.full(np.shape(x), 1960.0, np.float32)
+    lat, lon = m2ll(x, y); res = GLAT[0] - GLAT[1]
+    r = np.clip(((GLAT[0] - lat) / res).astype(int), 0, len(GLAT) - 1); c = np.clip(((lon - GLON[0]) / res).astype(int), 0, len(GLON) - 1)
+    return GBYR[r, c].astype(np.float32)
 
 
 def ll2m(lat, lon): return (np.asarray(lon) - G["clon"]) * G["mx"], (np.asarray(lat) - G["clat"]) * G["my"]
@@ -112,6 +130,9 @@ for name in names:
     if "accent" in V:
         acx, acy = ll2m(V["accent"][0], V["accent"][1])
         acc = (np.hypot(bcx[sel] - acx, bcy[sel] - acy) < V["accent"][2]) & (area[sel] > 1500)
+    bbyr = byr_at(bcx[sel], bcy[sel]) + rng.random(len(sel)).astype(np.float32) * 1.5
+    fcx = (GX[:-1, :-1] + GX[1:, 1:]) / 2; fcy = (GY[:-1, :-1] + GY[1:, 1:]) / 2
+    fyr = np.where(cls == 0, byr_at(fcx, fcy), 0).astype(np.float32)
     # ---- trees: WorldCover tree cover at 25 m cells ----
     TC = 25.0
     ft = lc_fracs(x0, y0, x1, y1, TC)
@@ -121,8 +142,13 @@ for name in names:
     dd = np.hypot(wx - cxm, wy - cym) / 1000.0
     keep_p = pt * np.clip(1.4 - dd / 9.0, 0.12, 1.0)
     tk = rng.random(pt.shape) < keep_p
-    trees = np.stack([wx[tk] - ax, wy[tk] - ay, 0.75 + 0.6 * rng.random(int(tk.sum()))], 1).astype(np.float32)
-    if len(trees) > 420000: trees = trees[rng.choice(len(trees), 420000, replace=False)]
+    trees = np.stack([wx[tk] - ax, wy[tk] - ay, 0.75 + 0.6 * rng.random(int(tk.sum())), np.full(int(tk.sum()), 9999.0)], 1).astype(np.float32)
+    # old trees: where the land is built today but was not before (GHSL), trees that go when the city arrives
+    oyr = byr_at(wx, wy)
+    po = (ft[50] > 0.4) & (oyr > 1976) & (rng.random(pt.shape) < 0.22 * np.clip(1.4 - dd / 9.0, 0.12, 1.0))
+    old_t = np.stack([wx[po] - ax, wy[po] - ay, 0.75 + 0.6 * rng.random(int(po.sum())), oyr[po]], 1).astype(np.float32)
+    trees = np.concatenate([trees, old_t])
+    if len(trees) > 520000: trees = trees[rng.choice(len(trees), 520000, replace=False)]
     # ---- roads, lakes, drains ----
     rd = {}
     for k in ("major", "primary", "secondary", "tertiary"):
@@ -145,18 +171,37 @@ for name in names:
         lon_ = G["lon0"] + (ap[:, 0] + max(c0_, 0)) / (G["nx"] - 1) * (G["lon1"] - G["lon0"])
         lakes.append(np.stack(ll2m(lat_, lon_), 1))
     drains = clip_lines([s["pts"] for s in VEC["streams"]], x0, y0, x1, y1)
+    # lost water (JRC Global Surface Water 1984-2021 transitions, CC BY 4.0: 3 lost permanent, 6 lost seasonal):
+    # shown in the past, they drain away in the year the city reached them (GHSL-timed, never before 1985)
+    lost, lyr = [], []
+    if GSW is not None:
+        la0g, lo0g = m2ll(x0, y0); la1g, lo1g = m2ll(x1, y1); R = 0.00025
+        rr0, rr1 = int((13.25 - la1g) / R), int((13.25 - la0g) / R) + 1; cc0, cc1 = int((lo0g - 77.05) / R), int((lo1g - 77.05) / R) + 1
+        sub = GSW[max(rr0, 0):rr1, max(cc0, 0):cc1]
+        m = np.isin(sub, (3, 6)).astype(np.uint8)
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+        cn_, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        for cn in cn_:
+            if cv2.contourArea(cn) < 25: continue                                    # ~2 ha
+            ap = cv2.approxPolyDP(cn, 0.8, True)[:, 0, :].astype(np.float64)
+            if len(ap) < 4: continue
+            lat_ = 13.25 - (ap[:, 1] + max(rr0, 0) + 0.5) * R; lon_ = 77.05 + (ap[:, 0] + max(cc0, 0) + 0.5) * R
+            xy = np.stack(ll2m(lat_, lon_), 1); lost.append(xy)
+            yb = float(byr_at(np.array([xy[:, 0].mean()]), np.array([xy[:, 1].mean()]))[0])
+            lyr.append(max(1985.0 + rng.random() * 8, yb))
     pack = lambda L: (np.concatenate(L).astype(np.float32) - np.array([ax, ay], np.float32)) if L else np.zeros((0, 2), np.float32)
     lens = lambda L: np.array([len(a) for a in L], np.int32)
     labels = {n: [float(v) - o for v, o in zip(ll2m(*LABELS[n]), (ax, ay))] for n in V.get("labels", [])}
     meta = dict(view=name, look=V["look"], at=[0.0, 0.0], cam=[cxm - ax, cym - ay, V["cam"][2]], lens=V["lens"],
                 box=[x0 - ax, y0 - ay, x1 - ax, y1 - ay], step=STEP, cstep=CST, labels=labels,
-                traffic=bool(V.get("traffic")), dawn=bool(V.get("dawn")), at_h=float(np.ravel(hgt_master(np.array([[ax]]), np.array([[ay]])))[0]))
+                traffic=bool(V.get("traffic")), dawn=bool(V.get("dawn")), at_m=[ax, ay], grid=G, at_h=float(np.ravel(hgt_master(np.array([[ax]]), np.array([[ay]])))[0]))
     arrs = dict(GH=GH.astype(np.float32), cls=cls, flip=flip, CGH=CGH.astype(np.float32),
                 cgx0=np.float32(cgx[0] - ax), cgy0=np.float32(cgy[0] - ay),
-                bpts=bpts.astype(np.float32), bn=kc.astype(np.int32), bh=BH[sel].astype(np.float32), bacc=acc,
-                trees=trees, lake_pts=pack(lakes), lake_n=lens(lakes), drain_pts=pack(drains), drain_n=lens(drains))
+                bpts=bpts.astype(np.float32), bn=kc.astype(np.int32), bh=BH[sel].astype(np.float32), bacc=acc, bbyr=bbyr, fyr=fyr,
+                trees=trees, lake_pts=pack(lakes), lake_n=lens(lakes), drain_pts=pack(drains), drain_n=lens(drains),
+                lost_pts=pack(lost), lost_n=lens(lost), lost_yr=np.array(lyr, np.float32))
     for k, L in rd.items(): arrs["road_%s_pts" % k] = pack(L); arrs["road_%s_n" % k] = lens(L)
     np.savez_compressed(os.path.join(OUT, name + ".npz"), meta=json.dumps(meta), **arrs)
-    print(name, "buildings", len(sel), "trees", len(trees), "lakes", len(lakes), "drains", len(drains),
+    print(name, "buildings", len(sel), "trees", len(trees), "lakes", len(lakes), "lost", len(lost), "drains", len(drains),
           {k: len(v) for k, v in rd.items()}, "cls%", [round(float((cls == i).mean()) * 100) for i in range(5)],
           round(time.time() - t1), "s", flush=True)

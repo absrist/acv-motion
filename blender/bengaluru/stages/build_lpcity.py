@@ -23,6 +23,10 @@ D = np.load(os.path.join(HERE, "lpcity", VIEW + ".npz")); M = json.loads(str(D["
 ZE = float(os.environ.get("BLR_ZE", "2.5")); LOOK = M["look"]
 TRAFFIC = os.environ.get("BLR_TRAFFIC", "1" if M["traffic"] else "0") == "1"
 DAWN = M["dawn"]
+# shot mode (2026-12-19): BLR_SHOT=<id> in lpshots.json -> an animated move rendered to lpcity/frames/<id>/f_####.png
+SHOT_ID = os.environ.get("BLR_SHOT", "")
+SHOT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lpshots.json")))[SHOT_ID] if SHOT_ID else None
+if SHOT and "traffic" in SHOT: TRAFFIC = True
 rng = np.random.default_rng(5)
 
 
@@ -51,6 +55,17 @@ scn.view_settings.view_transform = "AgX"; scn.view_settings.look = os.environ.ge
 scn.view_settings.exposure = float(os.environ.get("BLR_EXP", "0.15" if M["dawn"] else "-0.45"))
 scn.render.image_settings.file_format = "PNG"; scn.render.image_settings.color_depth = "16"
 scn.cycles.max_bounces = 4; scn.cycles.volume_bounces = 0
+ENGINE = os.environ.get("BLR_ENGINE", "CYCLES").upper()
+if ENGINE == "EEVEE":   # fast engine for moving shots (2026-12-19): raytraced soft shadows + AO
+    scn.render.engine = "BLENDER_EEVEE"; ee = scn.eevee
+    ee.taa_render_samples = SAMPLES
+    for a, v in (("use_raytracing", True), ("use_shadows", True), ("shadow_ray_count", 3), ("shadow_step_count", 12),
+                 ("use_gtao", True), ("gtao_distance", 60.0), ("fast_gi_distance", 60.0), ("volumetric_end", 60000.0),
+                 ("volumetric_tile_size", "8"), ("volumetric_samples", 48), ("use_volumetric_shadows", False)):
+        try: setattr(ee, a, v)
+        except Exception as e: print("eevee setting skipped", a, e)
+    try: ee.ray_tracing_method = "SCREEN"
+    except Exception: pass
 if os.environ.get("BLR_GPU") == "1":
     pr = bpy.context.preferences.addons["cycles"].preferences
     for t in ("OPTIX", "CUDA"):
@@ -90,6 +105,32 @@ def mat_flat(name, hexc=None, rough=0.85, attr=None, spec=0.3, emit=0.0):
     return m
 
 
+# ---- the year control (2026-12-19): one value "T" (a year) drives buildings, old green land, old trees;
+#      "TF" (0..1) drives how much traffic shows. Keyed per frame in shot mode, fixed for stills (BLR_YEAR). ----
+YEAR0 = float(os.environ.get("BLR_YEAR", "2026")); TNODES, TFNODES = [], []
+
+
+def t_value(nt, which="T"):
+    v = nt.nodes.new("ShaderNodeValue"); v.outputs[0].default_value = YEAR0 if which == "T" else 1.0
+    (TNODES if which == "T" else TFNODES).append(v); return v.outputs[0]
+
+
+def gn_math(nt, op, a, b=None, clamp=False):
+    m = nt.nodes.new("ShaderNodeMath"); m.operation = op; m.use_clamp = clamp
+    for i, x in enumerate((a, b)):
+        if x is None: continue
+        if isinstance(x, (int, float)): m.inputs[i].default_value = x
+        else: nt.links.new(x, m.inputs[i])
+    return m.outputs[0]
+
+
+def named(nt, name):
+    a = nt.nodes.new("GeometryNodeInputNamedAttribute"); a.data_type = "FLOAT"; a.inputs["Name"].default_value = name
+    return a.outputs["Attribute"]
+
+
+OLDGREEN = {"white": "#BFD9A4", "green": "#9CCB67"}
+
 # ---- fine terrain (regular 100 m grid, random diagonals = low-poly facets) ----
 GH = (D["GH"] - M["at_h"]) * ZE; cls = D["cls"]; flip = D["flip"].astype(bool)
 ny, nx = GH.shape; bx0, by0, bx1, by1 = M["box"]; ST = M["step"]
@@ -117,7 +158,17 @@ F = np.concatenate([t1.reshape(-1, 3), t2.reshape(-1, 3)])
 cl2 = np.concatenate([cls.ravel(), cls.ravel()])
 pal = np.array([srgb(P[k]) for k in ("land", "trees", "green", "brown", "water")], np.float32)
 col = pal[cl2] * (0.97 + 0.05 * rng.random(len(F)))[:, None]
-mesh_obj("ACV_terrain", V, F, mat_flat("ACV_terrain", attr=("col", "GEOMETRY"), rough=0.9), col)
+_tm = mat_flat("ACV_terrain", attr=("col", "GEOMETRY"), rough=0.9)
+_to = mesh_obj("ACV_terrain", V, F, _tm, col)
+if "fyr" in D.files:
+    fa = _to.data.attributes.new("fyr", "FLOAT", "FACE"); fa.data.foreach_set("value", np.concatenate([D["fyr"].ravel(), D["fyr"].ravel()]).astype(np.float32))
+    nt_ = _tm.node_tree; pb = nt_.nodes["Principled BSDF"]; ca = pb.inputs["Base Color"].links[0].from_node
+    fy = nt_.nodes.new("ShaderNodeAttribute"); fy.attribute_name = "fyr"; fy.attribute_type = "GEOMETRY"
+    gt = nt_.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"
+    nt_.links.new(fy.outputs["Fac"], gt.inputs[0]); nt_.links.new(t_value(nt_), gt.inputs[1])
+    mx = nt_.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs["B"].default_value = (*srgb(OLDGREEN[LOOK]), 1)
+    nt_.links.new(gt.outputs[0], mx.inputs["Factor"]); nt_.links.new(ca.outputs["Color"], mx.inputs["A"])
+    nt_.links.new(mx.outputs["Result"], pb.inputs["Base Color"])
 print("terrain", len(F), flush=True)
 
 # ---- far land (500 m facets out to 60 km), skipping the fine box ----
@@ -176,6 +227,29 @@ for p in lakes:
 if LV:
     LFa = np.concatenate(LF)
     mesh_obj("ACV_lakes", np.concatenate(LV), LFa, mat_flat("ACV_lakes", P["lake"], rough=0.25, spec=0.6))
+# lost lakes (1984-2021 satellite record): flat blue that sinks under the land in its year (only shown before it)
+if "lost_n" in D.files and len(D["lost_n"]):
+    LV, LF, LY = [], [], []; vo = 0
+    for p_, yv in zip(unpack("lost"), D["lost_yr"]):
+        if np.allclose(p_[0], p_[-1]): p_ = p_[:-1]
+        if len(p_) < 3: continue
+        zz = surf(p_[:, 0], p_[:, 1]); lvl = float(np.percentile(zz, 60)) + 1.0
+        from mathutils.geometry import tessellate_polygon
+        tri = np.array(tessellate_polygon([[Vector((float(a_), float(b_), 0)) for a_, b_ in p_]]), np.int64).reshape(-1, 3)
+        if not len(tri): continue
+        LV.append(np.c_[p_, np.full(len(p_), lvl)]); LF.append(tri + vo); LY.append(np.full(len(p_), yv)); vo += len(p_)
+    if LV:
+        lo_ = mesh_obj("ACV_lost_lakes", np.concatenate(LV), np.concatenate(LF), mat_flat("ACV_lost_lakes", P["lake"], rough=0.25, spec=0.6))
+        aa = lo_.data.attributes.new("lyr", "FLOAT", "POINT"); aa.data.foreach_set("value", np.concatenate(LY).astype(np.float32))
+        ng = bpy.data.node_groups.new("ACV_lost_year", "GeometryNodeTree")
+        ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+        ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+        gi = ng.nodes.new("NodeGroupInput"); go = ng.nodes.new("NodeGroupOutput"); sp = ng.nodes.new("GeometryNodeSetPosition")
+        cxz = ng.nodes.new("ShaderNodeCombineXYZ")
+        sink = gn_math(ng, "MULTIPLY", gn_math(ng, "DIVIDE", gn_math(ng, "SUBTRACT", t_value(ng), named(ng, "lyr")), 1.5, clamp=True), -14.0)
+        ng.links.new(sink, cxz.inputs[2]); ng.links.new(gi.outputs[0], sp.inputs["Geometry"]); ng.links.new(cxz.outputs[0], sp.inputs["Offset"])
+        ng.links.new(sp.outputs[0], go.inputs[0]); lo_.modifiers.new("year", "NODES").node_group = ng
+        print("lost lakes", len(LV), flush=True)
 ribbon("ACV_drains", unpack("drain"), 9.0, P["drain"], 1.4, rough=0.3)
 # ---- roads (real OSM routes) ----
 W = dict(major=36, primary=26, secondary=18, tertiary=12, minor=7)
@@ -206,12 +280,29 @@ BS = np.concatenate([np.full(T, 4), bn]).astype(np.int32)
 bc = np.array(srgb(P["bld"]), np.float32) * (0.95 + 0.06 * rng.random((nb, 1)))
 bc[bacc] = srgb(ACCENT)
 fc = np.concatenate([bc[own], bc])
-mesh_obj("ACV_buildings", BV, BF, mat_flat("ACV_bld", attr=("col", "GEOMETRY"), rough=0.75), fc, sizes=BS)
+_bo = mesh_obj("ACV_buildings", BV, BF, mat_flat("ACV_bld", attr=("col", "GEOMETRY"), rough=0.75), fc, sizes=BS)
+if "bbyr" in D.files:
+    byr_b = D["bbyr"].astype(np.float32)[_keep]; byr_b[bacc] = np.minimum(byr_b[bacc], float(os.environ.get("BLR_ACC_YR", "1900")))
+    for nm, val in (("byr", np.concatenate([byr_b[own], byr_b[own]])), ("bz0", np.concatenate([base[own], base[own]]))):
+        aa = _bo.data.attributes.new(nm, "FLOAT", "POINT"); aa.data.foreach_set("value", val.astype(np.float32))
+    ng = bpy.data.node_groups.new("ACV_bld_year", "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    gi = ng.nodes.new("NodeGroupInput"); go = ng.nodes.new("NodeGroupOutput"); sp = ng.nodes.new("GeometryNodeSetPosition")
+    pos = ng.nodes.new("GeometryNodeInputPosition"); sx = ng.nodes.new("ShaderNodeSeparateXYZ"); cxz = ng.nodes.new("ShaderNodeCombineXYZ")
+    ng.links.new(pos.outputs[0], sx.inputs[0])
+    g = gn_math(ng, "DIVIDE", gn_math(ng, "SUBTRACT", t_value(ng), named(ng, "byr")), 1.6, clamp=True)   # 0..1 over 1.6 years
+    g = gn_math(ng, "MULTIPLY", g, gn_math(ng, "SUBTRACT", 3.0, gn_math(ng, "MULTIPLY", g, 2.0)))        # smoothstep-ish
+    g = gn_math(ng, "MULTIPLY", g, g) if False else g
+    z0 = named(ng, "bz0"); zz = gn_math(ng, "ADD", z0, gn_math(ng, "MULTIPLY", gn_math(ng, "SUBTRACT", sx.outputs[2], z0), gn_math(ng, "MINIMUM", g, 1.0)))
+    ng.links.new(sx.outputs[0], cxz.inputs[0]); ng.links.new(sx.outputs[1], cxz.inputs[1]); ng.links.new(zz, cxz.inputs[2])
+    ng.links.new(gi.outputs[0], sp.inputs["Geometry"]); ng.links.new(cxz.outputs[0], sp.inputs["Position"]); ng.links.new(sp.outputs[0], go.inputs[0])
+    _bo.modifiers.new("year", "NODES").node_group = ng
 print("buildings", nb, round(time.time() - T0), "s", flush=True)
 
 
 # ---- instanced things (trees, traffic) via Geometry Nodes ----
-def instancer(name, pts, scale, template, extra=None):
+def instancer(name, pts, scale, template, extra=None, gate=None):
     me = bpy.data.meshes.new(name); me.vertices.add(len(pts)); me.vertices.foreach_set("co", pts.astype(np.float32).ravel())
     a = me.attributes.new("s", "FLOAT", "POINT"); a.data.foreach_set("value", scale.astype(np.float32))
     if extra is not None:
@@ -231,7 +322,12 @@ def instancer(name, pts, scale, template, extra=None):
     rv = n.new("FunctionNodeRandomValue"); rv.data_type = "FLOAT"; rv.inputs["Max"].default_value = 6.283
     cx = n.new("ShaderNodeCombineXYZ"); er = n.new("FunctionNodeEulerToRotation")
     L.new(gi.outputs[0], ip.inputs["Points"]); L.new(oi.outputs["Geometry"], ip.inputs["Instance"])
-    L.new(na.outputs["Attribute"], ip.inputs["Scale"]); L.new(rv.outputs["Value"], cx.inputs["Z"])
+    sc = na.outputs["Attribute"]
+    if gate == "gone":     # old trees shrink away in the year the city reaches them
+        sc = gn_math(ng, "MULTIPLY", sc, gn_math(ng, "DIVIDE", gn_math(ng, "SUBTRACT", named(ng, "gone"), t_value(ng)), 1.2, clamp=True))
+    elif gate == "rk":     # traffic: a car shows when its random rank is under the traffic amount TF
+        sc = gn_math(ng, "MULTIPLY", sc, gn_math(ng, "LESS_THAN", named(ng, "rk"), t_value(ng, "TF")))
+    L.new(sc, ip.inputs["Scale"]); L.new(rv.outputs["Value"], cx.inputs["Z"])
     L.new(cx.outputs[0], er.inputs[0]); L.new(er.outputs[0], ip.inputs["Rotation"])
     L.new(ip.outputs[0], go.inputs[0])
     mod = o.modifiers.new("inst", "NODES"); mod.node_group = ng
@@ -266,7 +362,9 @@ if len(TR):
     cpal = np.array([srgb(h) for h in P["crown"]], np.float32)
     tcol = cpal[rng.integers(0, len(cpal), len(TR))] * (0.9 + 0.2 * rng.random((len(TR), 1)))
     tcol = np.concatenate([tcol, np.ones((len(TR), 1), np.float32)], 1)
-    instancer("ACV_trees", np.c_[TR[:, :2], tz], TR[:, 2], tree_t, {"tc": tcol})
+    ex = {"tc": tcol}
+    if TR.shape[1] > 3: ex["gone"] = TR[:, 3]
+    instancer("ACV_trees", np.c_[TR[:, :2], tz], TR[:, 2], tree_t, ex, gate="gone" if TR.shape[1] > 3 else None)
     print("trees", len(TR), flush=True)
 
 # traffic: red blocks queued along the main roads, both directions
@@ -290,7 +388,7 @@ if TRAFFIC:
     if pts:
         q = np.concatenate(pts); ang = np.concatenate(rot)
         zq = surf(q[:, 0], q[:, 1]) + 2.6
-        o = instancer("ACV_traffic", np.c_[q, zq], np.ones(len(q)), car_t, {"ang": ang})
+        o = instancer("ACV_traffic", np.c_[q, zq], np.ones(len(q)), car_t, {"ang": ang, "rk": rng.random(len(q))}, gate="rk")
         # car heading: replace the random rotation with the road direction
         ng = o.modifiers["inst"].node_group; nn = ng.nodes
         rvn = [x for x in nn if x.bl_idname == "FunctionNodeRandomValue"][0]; cxn = [x for x in nn if x.bl_idname == "ShaderNodeCombineXYZ"][0]
@@ -343,9 +441,76 @@ ov = {"view": VIEW, "res": [1920, 1080], "pins": {}}
 for nme, (x, y) in M["labels"].items():
     v = world_to_camera_view(scn, camo, Vector((x, y, float(surf(np.array([x]), np.array([y]))[0]) + 4)))
     ov["pins"][nme] = [round(v.x * 1920, 1), round((1 - v.y) * 1080, 1), int(v.z > 0 and 0 <= v.x <= 1 and 0 <= v.y <= 1)]
-json.dump(ov, open(os.path.splitext(OUT)[0] + "_overlay.json", "w"))
-print("built in", round(time.time() - T0), "s", flush=True)
-if os.environ.get("BLR_SAVE") == "1":
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "lpcity", VIEW + "_v1.blend"), compress=True)
-scn.render.filepath = OUT; bpy.ops.render.render(write_still=True)
-print("DONE", OUT, "total", round(time.time() - T0), "s", flush=True)
+
+
+def ll_local(lat, lon):
+    """lat/lon -> this view's local metres (needs meta at_m + grid from prep_lpcity, 2026-12-19)."""
+    G_ = M["grid"]; return (lon - G_["clon"]) * G_["mx"] - M["at_m"][0], (lat - G_["clat"]) * G_["my"] - M["at_m"][1]
+
+
+def key_curve(fc_owner, path, keys, idx=-1):
+    """keys = [[frame, value], ...]; smooth Bezier (auto-clamped = ease in/out, no overshoot)."""
+    for f, v in keys:
+        if idx >= 0:
+            arr = getattr(fc_owner, path); arr[idx] = v; fc_owner.keyframe_insert(path, index=idx, frame=f)
+        else:
+            setattr(fc_owner, path, v); fc_owner.keyframe_insert(path, frame=f)
+
+
+if SHOT:
+    NF = int(SHOT["frames"]); scn.frame_start, scn.frame_end = 1, NF; scn.render.fps = 24
+    # camera: keys of [frame, cam lat, lon, height above ground (m)] and [frame, look-at lat, lon]; Track To an aim empty
+    aim = bpy.data.objects.new("aim", None); scn.collection.objects.link(aim)
+    camo.rotation_euler = (0, 0, 0); tc = camo.constraints.new("TRACK_TO"); tc.target = aim
+    tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
+    for k in SHOT["cam"]:
+        f = k["f"]; x, y = ll_local(*k["cam"][:2]); z = float(surf(np.array([x]), np.array([y]))[0]) + k["cam"][2]
+        camo.location = (x, y, z); camo.keyframe_insert("location", frame=f)
+        ax_, ay_ = ll_local(*k["at"][:2]); az_ = float(surf(np.array([ax_]), np.array([ay_]))[0]) + (k["at"][2] if len(k["at"]) > 2 else 0)
+        aim.location = (ax_, ay_, az_); aim.keyframe_insert("location", frame=f)
+        if "lens" in k: cam.lens = k["lens"]; cam.keyframe_insert("lens", frame=f)
+    for o in (camo, aim):
+        for fc in o.animation_data.action.fcurves if hasattr(o.animation_data.action, "fcurves") else []:
+            for kp in fc.keyframe_points: kp.interpolation = "BEZIER"; kp.handle_left_type = kp.handle_right_type = "AUTO_CLAMPED"
+    # the year and the traffic amount
+    for nodes, keys in ((TNODES, SHOT.get("year")), (TFNODES, SHOT.get("traffic"))):
+        if not keys: continue
+        for nd in nodes:
+            for f, v in keys:
+                nd.outputs[0].default_value = v; nd.outputs[0].keyframe_insert("default_value", frame=f)
+    # label tracks for the HyperFrames overlay: screen position of each label on every frame
+    trk = {"shot": SHOT_ID, "view": VIEW, "frames": NF, "fps": 24, "res": [1920, 1080], "labels": {}}
+    pts3 = {n: Vector((x, y, float(surf(np.array([x]), np.array([y]))[0]) + 4)) for n, (x, y) in M["labels"].items()}
+    for n, (la, lo) in SHOT.get("pins", {}).items():
+        x, y = ll_local(la, lo); pts3[n] = Vector((x, y, float(surf(np.array([x]), np.array([y]))[0]) + 4))
+    for n in pts3: trk["labels"][n] = []
+    trk["year"] = []
+    for f in range(1, NF + 1):
+        scn.frame_set(f)
+        for n, P3 in pts3.items():
+            v = world_to_camera_view(scn, camo, P3)
+            trk["labels"][n].append([round(v.x * 1920, 2), round((1 - v.y) * 1080, 2), int(v.z > 0)])
+        trk["year"].append(round(TNODES[0].outputs[0].default_value, 3) if TNODES else YEAR0)
+    FD = os.path.join(HERE, "lpcity", "frames", SHOT_ID); os.makedirs(FD, exist_ok=True)
+    json.dump(trk, open(os.path.join(FD, "_track.json"), "w"))
+    print("built in", round(time.time() - T0), "s; shot", SHOT_ID, NF, "frames", flush=True)
+    if os.environ.get("BLR_SAVE") == "1":
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "lpcity", SHOT_ID + "_shot.blend"), compress=True)
+    scn.render.image_settings.color_depth = "8"
+    scn.render.filepath = os.path.join(FD, "f_"); scn.render.use_overwrite = False; scn.render.use_placeholder = True
+    fr = os.environ.get("BLR_FRAMES", "")                     # "a-b" to render part (two machines can share a shot)
+    if fr:
+        a_, b_ = [int(v) for v in fr.split("-")]; scn.frame_start, scn.frame_end = a_, b_
+    if os.environ.get("BLR_STILLS"):                          # only these frames, e.g. "1,120,240" (look checks)
+        for f in [int(v) for v in os.environ["BLR_STILLS"].split(",")]:
+            scn.frame_set(f); scn.render.filepath = os.path.join(FD, "still_%04d.png" % f); bpy.ops.render.render(write_still=True)
+    else:
+        bpy.ops.render.render(animation=True)
+    print("DONE shot", SHOT_ID, "total", round(time.time() - T0), "s", flush=True)
+else:
+    json.dump(ov, open(os.path.splitext(OUT)[0] + "_overlay.json", "w"))
+    print("built in", round(time.time() - T0), "s", flush=True)
+    if os.environ.get("BLR_SAVE") == "1":
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "lpcity", VIEW + "_v1.blend"), compress=True)
+    scn.render.filepath = OUT; bpy.ops.render.render(write_still=True)
+    print("DONE", OUT, "total", round(time.time() - T0), "s", flush=True)
