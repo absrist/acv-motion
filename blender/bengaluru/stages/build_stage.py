@@ -24,7 +24,8 @@ SCALE = int(argv[4]) if len(argv) > 4 else 100
 SAVE = len(argv) > 5 and argv[5] == "save"
 IN = os.path.join(HERE, STAGE, "inputs")
 
-PIPE_R = float(os.environ.get("BLR_PIPE_R", "26"))   # pipe drawn ~50 m wide so it reads from 20-40 km away
+PIPE_R = float(os.environ.get("BLR_PIPE_R", "22"))   # pipe drawn ~45 m wide so it reads from 20-40 km away
+BEACON_R = float(os.environ.get("BLR_BEACON_R", "70"))
 S = 1 / 5000.0          # model scale: 1 m real = 0.2 mm
 ZE = 1.8                # relief exaggeration (1.8 keeps the southern hills believable, notes 2026-12-19)
 BASE_M = 250.0          # heights from 250 m, so the Kaveri gorge below the falls (~260 m) keeps its depth
@@ -81,10 +82,21 @@ VIEWS = {
     # 7.2 end: over Tataguni, the pipe running north into the city's lights
     "arrive": dict(cam=(12.70, 77.47, 2600), at=(12.93, 77.565, 880), lens=35, fstop=0.0, light="dusk"),
     "arrive_day": dict(cam=(12.70, 77.47, 2600), at=(12.93, 77.565, 880), lens=35, fstop=0.0, light="overcast"),
+    # check view for the city: 12 km out over Tataguni's north, the pipe running into the buildings
+    "arrive_close": dict(cam=(12.80, 77.50, 1500), at=(12.93, 77.57, 900), lens=35, fstop=0.0, light="overcast"),
     "top": dict(cam=(12.70, 77.4751, 300000), at=(12.6999, 77.4751, 0), lens=50, fstop=0.0, light="overcast"),
     "low": dict(cam=(12.36, 77.17, 2300), at=(12.70, 77.44, 760), lens=32, fstop=0.0, light="overcast"),
 }
+# 7.2 move (24 s at 24 fps): follow the pipe from the Kaveri at Shivanasamudra up the climb, past TK Halli and
+# Harohalli, to Tataguni with the city ahead. Keys: (second, camera lat, lon, m above sea, target lat, lon, m).
+MOVE = [(0.0, 12.235, 77.135, 4200, 12.50, 77.30, 700),
+        (6.0, 12.315, 77.165, 3300, 12.60, 77.40, 760),
+        (12.0, 12.47, 77.27, 2700, 12.78, 77.50, 850),
+        (18.0, 12.65, 77.42, 2050, 12.90, 77.56, 900),
+        (24.0, 12.80, 77.50, 1500, 12.93, 77.57, 900)]
+VIEWS["move"] = dict(cam=MOVE[0][1:4], at=MOVE[0][4:7], lens=32, fstop=0.0, light="overcast")
 V = VIEWS[VIEW]
+FPS = 24
 
 
 def at_ll(lat, lon, h_m=None, lift=0.0):
@@ -99,6 +111,18 @@ cam = bpy.data.cameras.new("cam"); cam.lens = V["lens"]; cam.sensor_width = 36; 
 cam.clip_start = 0.01; cam.clip_end = 400
 camo = new_obj("ACV_cam", cam); scn.camera = camo
 camo.location = campos; camo.rotation_euler = dirv.to_track_quat("-Z", "Y").to_euler()
+if VIEW == "move":     # keyframed camera + a target empty it tracks; Bezier keys, eased at both ends
+    tgt = bpy.data.objects.new("ACV_target", None); col.objects.link(tgt)
+    tr = camo.constraints.new("TRACK_TO"); tr.target = tgt; tr.track_axis = "TRACK_NEGATIVE_Z"; tr.up_axis = "UP_Y"
+    for k in MOVE:
+        f = 1 + round(k[0] * FPS)
+        camo.location = at_ll(k[1], k[2], k[3]); camo.keyframe_insert("location", frame=f)
+        tgt.location = at_ll(k[4], k[5], k[6]); tgt.keyframe_insert("location", frame=f)
+    for ob in (camo, tgt):
+        for fc in ob.animation_data.action.fcurves if hasattr(ob.animation_data.action, "fcurves") else []:
+            for kp in fc.keyframe_points:
+                kp.interpolation = "BEZIER"; kp.handle_left_type = kp.handle_right_type = "AUTO_CLAMPED"
+    scn.frame_start = 1; scn.frame_end = 1 + round(MOVE[-1][0] * FPS); scn.render.fps = FPS
 if V["fstop"] > 0:
     cam.dof.use_dof = True; cam.dof.aperture_fstop = V["fstop"]
     fo = bpy.data.objects.new("ACV_focus", None); col.objects.link(fo); fo.location = look; cam.dof.focus_object = fo
@@ -208,7 +232,16 @@ L.new(n1.outputs["Fac"], b1.inputs["Height"])
 b2 = N.new("ShaderNodeBump"); b2.inputs["Strength"].default_value = 0.45; b2.inputs["Distance"].default_value = 0.0003
 L.new(can.outputs[0], b2.inputs["Height"]); L.new(b1.outputs["Normal"], b2.inputs["Normal"])
 L.new(b2.outputs["Normal"], bsdf.inputs["Normal"])
-terrain.data.materials.append(m); apron_ob.data.materials.append(m)
+terrain.data.materials.append(m)
+# apron: the image's edge pixels stretched out make streaks, so it gets the land's typical colour, mottled, instead
+ma = bpy.data.materials.new("ACV_apron"); ma.use_nodes = True; an = ma.node_tree.nodes; al = ma.node_tree.links
+ab = an["Principled BSDF"]; ab.inputs["Roughness"].default_value = 0.85
+atc = an.new("ShaderNodeTexCoord"); anz = an.new("ShaderNodeTexNoise"); anz.inputs["Scale"].default_value = 60; anz.inputs["Detail"].default_value = 8
+al.new(atc.outputs["Object"], anz.inputs["Vector"])
+ar = an.new("ShaderNodeValToRGB"); ar.color_ramp.elements[0].color = (*srgb("#34453A"), 1); ar.color_ramp.elements[1].color = (*srgb("#5A6450"), 1)
+ar.color_ramp.elements[0].position = 0.35; ar.color_ramp.elements[1].position = 0.65
+al.new(anz.outputs["Fac"], ar.inputs["Fac"]); al.new(ar.outputs["Color"], ab.inputs["Base Color"])
+apron_ob.data.materials.append(ma)
 
 
 def flat_mat(name, color, rough=0.6, emit=None, strength=0.0):
@@ -253,6 +286,41 @@ pipe_lines = [p["xy"] for p in vec["pipeline"]] + [c["xy"] for c in vec["canals"
 _, npipe = curve_obj("ACV_pipeline", pipe_lines, PIPE_R, m_pipe, 30, step_m=45)
 print("pipeline segments", npipe, flush=True)
 
+# ---------------- the city: Microsoft footprints as prisms (inputs/buildings.npz, prep_stage_buildings.py) ----------------
+BEX = float(os.environ.get("BLR_BLD_EX", "1.0"))     # extra height on top of the relief exaggeration
+bpath = os.path.join(IN, "buildings.npz")
+if os.path.exists(bpath) and os.environ.get("BLR_NO_CITY") != "1":
+    Bd = np.load(bpath)
+    rsb = Bd["ring_start"].astype(np.int64); cnt = np.diff(rsb); nbld = len(cnt); P = int(rsb[-1])
+    own = np.repeat(np.arange(nbld), cnt)
+    off = Bd["off"].astype(np.float32) / 10.0
+    bx = (Bd["cx"][own] + off[:, 0]) * S; by = (Bd["cy"][own] + off[:, 1]) * S
+    g0 = height_at(Bd["cx"] * S, Bd["cy"] * S).astype(np.float32)
+    topz = g0 + Bd["h"].astype(np.float32) * ZE * BEX * S; botz = g0 - 4 * ZE * S
+    bv = np.concatenate([np.stack([bx, by, topz[own]], -1), np.stack([bx, by, botz[own]], -1)]).astype(np.float32)
+    k_in = np.arange(P) - rsb[own]; nxt = rsb[own] + (k_in + 1) % cnt[own]
+    wl = np.stack([np.arange(P), nxt, P + nxt, P + np.arange(P)], -1).ravel()
+    loops = np.concatenate([wl, np.arange(P)]).astype(np.int32)                  # walls, then one roof n-gon each
+    lstart = np.concatenate([np.arange(0, 4 * P, 4), 4 * P + rsb[:-1]]).astype(np.int32)
+    bme = bpy.data.meshes.new("city")
+    bme.vertices.add(len(bv)); bme.vertices.foreach_set("co", bv.ravel())
+    bme.loops.add(len(loops)); bme.loops.foreach_set("vertex_index", loops)
+    bme.polygons.add(len(lstart)); bme.polygons.foreach_set("loop_start", lstart)
+    bme.update(calc_edges=True)
+    lin = lambda a: np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    wc = lin(Bd["wall"].astype(np.float32) / 255) * 0.82; rc = lin(Bd["roof"].astype(np.float32) / 255)
+    fc = np.concatenate([wc[own], rc]); fc = np.concatenate([fc, np.ones((len(fc), 1))], 1).astype(np.float32)
+    ca = bme.color_attributes.new("bcol", "FLOAT_COLOR", "FACE"); ca.data.foreach_set("color", fc.ravel())
+    city_ob = new_obj("ACV_city", bme)
+    mc = bpy.data.materials.new("ACV_city"); mc.use_nodes = True; cn = mc.node_tree.nodes
+    ca_n = cn.new("ShaderNodeAttribute"); ca_n.attribute_name = "bcol"
+    cb = cn["Principled BSDF"]; mc.node_tree.links.new(ca_n.outputs["Color"], cb.inputs["Base Color"])
+    cb.inputs["Roughness"].default_value = 0.85
+    if V["light"] == "dusk":
+        cb.inputs["Emission Color"].default_value = (*AMBER, 1); cb.inputs["Emission Strength"].default_value = 0.0
+    bme.materials.append(mc)
+    print("city", nbld, "buildings", len(lstart), "faces", round(time.time() - T0), "s", flush=True)
+
 # ---------------- stations: small beacons on the real works ----------------
 m_beacon = flat_mat("ACV_beacon", LIME, 0.3, emit=TEAL, strength=25.0)
 bcn = bpy.data.meshes.new("beacon"); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=1.0)
@@ -261,7 +329,7 @@ for s in vec["places"]:
     if s["kind"] != "station" or s["name"] in ("Shiva Balancing Reservoir", "Netkal Balancing Reservoir"):
         continue
     o = new_obj("ACV_beacon_" + s["name"], bcn); x, y = model_xy(s["lat"], s["lon"])
-    o.location = (x, y, float(height_at(x, y)) + 60 * ZE * S); o.scale = (120 * S,) * 3
+    o.location = (x, y, float(height_at(x, y)) + 50 * ZE * S); o.scale = (BEACON_R * S,) * 3
 
 # ---------------- table, light, haze ----------------
 HOR, ZEN = ("#A7B1AF", "#56676C") if V["light"] == "overcast" else ("#6E625A", "#24333B")
@@ -340,16 +408,42 @@ def screen(p3):
     return [round(vv.x * RW, 1), round((1 - vv.y) * RH, 1), int(vv.z > 0 and not hit)]
 
 
-ov = {"stage": STAGE, "view": VIEW, "res": [RW, RH], "pins": {}, "route": []}
-for s in vec["places"]:
-    ov["pins"][s["name"]] = screen(at_ll(s["lat"], s["lon"], lift=80 * ZE * S))
-for xy in pipe_lines:
-    p, z = drape(xy, 400)
-    ov["route"].append([screen(Vector((q[0], q[1], zz + 40 * ZE * S))) for q, zz in zip(p, z)])
-json.dump(ov, open(os.path.splitext(OUT)[0] + "_overlay.json", "w"))
-print("pins", ov["pins"], flush=True)
+def overlay_now():
+    o = {"pins": {}, "route": []}
+    for s_ in vec["places"]:
+        o["pins"][s_["name"]] = screen(at_ll(s_["lat"], s_["lon"], lift=80 * ZE * S))
+    for xy in pipe_lines:
+        p, z = drape(xy, 400 if VIEW != "move" else 1200)
+        o["route"].append([screen(Vector((q[0], q[1], zz + 40 * ZE * S))) for q, zz in zip(p, z)])
+    return o
+
+
+ov_path = os.path.splitext(OUT)[0].replace("#", "") + "_overlay.json"
+if VIEW == "move":    # one entry per frame, for HyperFrames labels that ride the move
+    ov = {"stage": STAGE, "view": VIEW, "res": [RW, RH], "fps": FPS, "frames": []}
+    if not os.path.exists(ov_path):
+        for f in range(scn.frame_start, scn.frame_end + 1):
+            scn.frame_set(f); campos = camo.matrix_world.translation.copy(); ov["frames"].append(overlay_now())
+        json.dump(ov, open(ov_path, "w"))
+    scn.frame_set(scn.frame_start)
+else:
+    ov = {"stage": STAGE, "view": VIEW, "res": [RW, RH], **overlay_now()}
+    json.dump(ov, open(ov_path, "w"))
+    print("pins", ov["pins"], flush=True)
 if SAVE:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, STAGE, f"blr_{STAGE}_stage_v1.blend"), compress=True)
 print("built in", round(time.time() - T0), "s", flush=True)
-bpy.ops.render.render(write_still=True)
+if VIEW == "move":
+    # BLR_FRAMES: "all" (the whole move, skipping frames already on disk) or a list "1,145,289" for checks.
+    # OUT is a frame pattern like .../f_####.png
+    fr = os.environ.get("BLR_FRAMES", "1,145,289,433,577")
+    scn.render.use_overwrite = False; scn.render.use_placeholder = True
+    if fr == "all":
+        scn.render.filepath = OUT; bpy.ops.render.render(animation=True)
+    else:
+        for f in [int(x) for x in fr.split(",")]:
+            scn.frame_set(f); scn.render.filepath = OUT.replace("####", f"{f:04d}"); bpy.ops.render.render(write_still=True)
+            print("frame", f, round(time.time() - T0), "s", flush=True)
+else:
+    bpy.ops.render.render(write_still=True)
 print("DONE", OUT, "total", round(time.time() - T0), "s", flush=True)

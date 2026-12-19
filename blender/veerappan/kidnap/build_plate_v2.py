@@ -36,7 +36,7 @@ if os.environ.get("VEER_LOOK"):                       # tests: another light on 
 # lens blur like the approved CH01 shots (f-number x distance ~2 model units there; the v1 plates had 4x the blur)
 FMUL = float(os.environ.get("VEER_FMUL", "4"))
 # share of dry plots under a growing crop: monsoon plates (Jul-Sep, west) half; Oct-Nov plates (east) 40 %
-SEASON_GREEN = float(os.environ.get("VEER_SEASON", {"K06": 0.40, "K07": 0.40, "K08": 0.40}.get(PLATE[:3], 0.50)))
+SEASON_GREEN = float(os.environ.get("VEER_SEASON", {"K06": 0.65, "K07": 0.65, "K08": 0.65}.get(PLATE[:3], 0.50)))
 NIGHT = LOOK in ("moonless", "moonlit")
 SAMPLES = int(argv[2]) if len(argv) > 2 else (128 if NIGHT else 96 if LOOK == "overcast" else 64)
 P = PL.PLATES[PLATE]
@@ -177,14 +177,21 @@ def inside_quad(q, X, Y):
 
 
 NEAR, FAR = 1e9, 0.0
+# the frame is cut where it meets the ground at several heights, not only the lowest: from above the Dimbam ghat the
+# near hills are 1 km up, so the lowest plane put the frame's near edge past them and they got no trees (K06a v2i)
+ZPL = sorted(set([0.0] + [float(np.quantile(CZ, qq)) for qq in (0.5, 0.8, 0.95)] + [float(CZ.max())]))
 for f in sorted(set(list(range(1, NF + 1, 12)) + [NF])):
-    q = PL.footprint(PLATE, f, height_at, grow=1.12, z=0.0); _fps.append(q)
-    c0_ = np.clip(np.searchsorted(_gx, q[:, 0].min()) - 1, 0, MR - 1); c1_ = np.clip(np.searchsorted(_gx, q[:, 0].max()) + 1, 0, MR)
-    r0_ = np.clip(np.searchsorted(-_gy, -q[:, 1].max()) - 1, 0, MR - 1); r1_ = np.clip(np.searchsorted(-_gy, -q[:, 1].min()) + 1, 0, MR)
-    X, Y = np.meshgrid(_gx[c0_:c1_], _gy[r0_:r1_])
-    FPM[r0_:r1_, c0_:c1_] |= inside_quad(q, X, Y)
     pos, lk, lens = CAMS[f]
-    vis = inside_quad(q, CX, CY)
+    vis = np.zeros(CX.shape, bool)
+    for zz in ZPL:
+        if zz > pos[2] - 0.04:          # a plane at or above the camera (0.2 km margin)
+            continue
+        q = PL.footprint(PLATE, f, height_at, grow=1.12, z=zz); _fps.append(q)
+        c0_ = np.clip(np.searchsorted(_gx, q[:, 0].min()) - 1, 0, MR - 1); c1_ = np.clip(np.searchsorted(_gx, q[:, 0].max()) + 1, 0, MR)
+        r0_ = np.clip(np.searchsorted(-_gy, -q[:, 1].max()) - 1, 0, MR - 1); r1_ = np.clip(np.searchsorted(-_gy, -q[:, 1].min()) + 1, 0, MR)
+        X, Y = np.meshgrid(_gx[c0_:c1_], _gy[r0_:r1_])
+        FPM[r0_:r1_, c0_:c1_] |= inside_quad(q, X, Y)
+        vis |= inside_quad(q, CX, CY)
     dist = np.sqrt((CX - pos[0]) ** 2 + (CY - pos[1]) ** 2 + (CZ - pos[2]) ** 2) / S     # metres
     mpx = dist * 36.0 / (lens * 1920.0)
     MPX = np.where(vis, np.minimum(MPX, mpx), MPX)
@@ -332,8 +339,8 @@ rmc_ = N.new("ShaderNodeValToRGB")
 # khaki, sand and grey concrete with dark gaps, no red: the town floor is what a town averages to from far away, and
 # any red in it (tiles) under a warm sun mixed with blue skylight came out salmon-pink next to the green fields (K06 v2e
 # and v2f, K08 v2f, 2026-12-19). The red tiles live on the house roofs only, which read as roofs up close.
-ramp_set(rmc_, [(0.00, lin("#6f6150")), (0.14, lin("#8a7f68")), (0.32, lin("#a39478")), (0.46, lin("#6f6a5c")),
-                (0.60, lin("#7a6448")), (0.70, lin("#2e2c25"))], "CONSTANT")   # darker, ochre: a pale floor read as a pink blob (K08 v2h)
+ramp_set(rmc_, [(0.00, lin("#62564a")), (0.14, lin("#7a705c")), (0.32, lin("#91856c")), (0.46, lin("#625e52")),
+                (0.60, lin("#6b5840")), (0.70, lin("#2e2c25"))], "CONSTANT")   # darker, ochre: a pale floor read as a pink blob (K08 v2h)
 L.new(rms_.outputs[0], rmc_.inputs["Fac"])
 core_ = maprange(N, 0.35, 0.75, 0.0, 0.9, a_blt.outputs["Fac"], L)
 tg2_ = mixc(N); L.new(tgr.outputs["Color"], tg2_.inputs[6]); L.new(rmc_.outputs["Color"], tg2_.inputs[7]); L.new(core_.outputs["Result"], tg2_.inputs[0])
@@ -341,7 +348,7 @@ tgo_ = tg2_.outputs[2]
 if NIGHT:   # at night a town reads through its lights: a pale town floor under the blue key, with warm spill on it, made
             # lilac patches round every village (K02 v2g, 2026-12-19)
     tgd_ = N.new("ShaderNodeMix"); tgd_.data_type = "RGBA"; tgd_.blend_type = "MULTIPLY"; tgd_.inputs[0].default_value = 1.0
-    tgd_.inputs[7].default_value = (0.5, 0.5, 0.5, 1.0); L.new(tgo_, tgd_.inputs[6]); tgo_ = tgd_.outputs[2]
+    tgd_.inputs[7].default_value = (0.3, 0.3, 0.3, 1.0); L.new(tgo_, tgd_.inputs[6]); tgo_ = tgd_.outputs[2]
 town = mixc(N); L.new(land.outputs[2], town.inputs[6]); L.new(tgo_, town.inputs[7]); L.new(bsoft.outputs["Result"], town.inputs[0])
 geo = N.new("ShaderNodeNewGeometry"); sxyz = N.new("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Normal"], sxyz.inputs[0])
 slp = maprange(N, 0.72, 0.86, 0.55, 0.0, sxyz.outputs["Z"], L)
@@ -354,7 +361,7 @@ wcol = mixc(N, a=lin("#24504f"), b=lin("#0f2f3a")); L.new(wdeep.outputs["Result"
 sbn_ = N.new("ShaderNodeTexNoise"); sbn_.inputs["Scale"].default_value = 45; sbn_.inputs["Detail"].default_value = 4
 L.new(tc.outputs["Object"], sbn_.inputs["Vector"])
 sbm_ = maprange(N, 0.60, 0.65, 0.0, 1.0 if EAST_ else 0.4, sbn_.outputs["Fac"], L)   # west plates: monsoon rivers, little sand
-marg_ = maprange(N, 0.60, 1.0, 1.0, 0.55, wat, L)
+marg_ = maprange(N, 0.60, 0.85, 1.0, 0.0, wat, L)
 sand_ = N.new("ShaderNodeMath"); sand_.operation = "MULTIPLY"; sand_.use_clamp = True
 L.new(sbm_.outputs["Result"], sand_.inputs[0]); L.new(marg_.outputs["Result"], sand_.inputs[1])
 nsd_ = N.new("ShaderNodeMath"); nsd_.operation = "SUBTRACT"; nsd_.use_clamp = True; nsd_.inputs[0].default_value = 1.0
@@ -363,7 +370,7 @@ wsf_n = N.new("ShaderNodeMath"); wsf_n.operation = "MULTIPLY"; L.new(wsoft.outpu
 wsf_ = wsf_n.outputs[0]
 rkn_ = N.new("ShaderNodeTexNoise"); rkn_.inputs["Scale"].default_value = 160; rkn_.inputs["Detail"].default_value = 3
 L.new(tc.outputs["Object"], rkn_.inputs["Vector"])
-sdc_ = N.new("ShaderNodeValToRGB"); ramp_set(sdc_, [(0.40, lin("#a8997a")), (0.60, lin("#8f8268")), (0.68, lin("#5a554b"))])
+sdc_ = N.new("ShaderNodeValToRGB"); ramp_set(sdc_, [(0.40, lin("#a39066")), (0.60, lin("#8b7b58")), (0.68, lin("#5a554b"))])
 L.new(rkn_.outputs["Fac"], sdc_.inputs["Fac"])
 sdm_ = mixc(N); L.new(rock.outputs[2], sdm_.inputs[6]); L.new(sdc_.outputs["Color"], sdm_.inputs[7]); L.new(sand_.outputs[0], sdm_.inputs[0])
 colr = mixc(N); L.new(sdm_.outputs[2], colr.inputs[6]); L.new(wcol.outputs[2], colr.inputs[7]); L.new(wsf_, colr.inputs[0])
@@ -589,9 +596,9 @@ forest = (1 - wv) * (1 - fv) * (1 - rv_) * (1 - bv)
 prob = forest * (0.80 + 0.20 * clump_at(tx, ty)) * np.where(sv > 34, 0.45, 1.0)
 FT_ = (0.030, 0.035) if EAST_ else (0.045, 0.10)                                          # east: open irrigated fields
 prob += (1 - wv) * fv * (1 - bv) * (1 - rv_) * (FT_[0] + FT_[1] * np.clip(pv_ * 2, 0, 1))  # field trees, groves by villages
-town_tree = (1 - wv) * (1 - rv_) * np.clip(bv * 1.6, 0, 1) * 0.16                              # yard and temple trees in towns (0.10 -> 0.16)
+town_tree = (1 - wv) * (1 - rv_) * np.clip(bv * 1.6, 0, 1) * 0.28                              # yard and temple trees in towns (0.10 -> 0.16 -> 0.22 -> 0.28)
 if EAST_:   # grove cores near villages, canals and rivers: closed blocks of broadleaf trees among the palms
-    prob += (1 - wv) * fv * (1 - bv) * (1 - rv_) * np.clip((grove_at(tx, ty) - 0.55) * 4, 0, 1) * np.clip(pv_ * 2, 0, 1) * 0.75
+    prob += (1 - wv) * fv * (1 - bv) * (1 - rv_) * np.clip((grove_at(tx, ty) - 0.48) * 4, 0, 1) * np.clip(pv_ * 2, 0, 1) * 0.80
 prob += town_tree
 keep = rng.random(len(tx)) < prob
 tx, ty = tx[keep], ty[keep]; n = len(tx)
@@ -663,7 +670,11 @@ oih = HN.new("ShaderNodeObjectInfo")
 hv = maprange(HN, 0.0, 1.0, 0.85, 1.12, oih.outputs["Random"], HL)
 hvc = HN.new("ShaderNodeCombineColor"); [HL.new(hv.outputs["Result"], hvc.inputs[i]) for i in range(3)]
 hmul = HN.new("ShaderNodeMix"); hmul.data_type = "RGBA"; hmul.blend_type = "MULTIPLY"; hmul.inputs[0].default_value = 1.0
-HL.new(rr_.outputs["Color"], hmul.inputs[6]); HL.new(hvc.outputs[0], hmul.inputs[7]); HL.new(hmul.outputs[2], HB.inputs["Base Color"])
+HL.new(rr_.outputs["Color"], hmul.inputs[6]); HL.new(hvc.outputs[0], hmul.inputs[7]); hcol_ = hmul.outputs[2]
+if NIGHT:   # at night roofs are dark and nearly colourless, only the lights are warm: terracotta roofs graded into an orange carpet (Erode, K06b v2j)
+    hs_ = HN.new("ShaderNodeHueSaturation"); hs_.inputs["Saturation"].default_value = 0.05; hs_.inputs["Value"].default_value = 0.22   # 0.45 read as a frosty lilac city (K06b v2k)
+    HL.new(hcol_, hs_.inputs["Color"]); hcol_ = hs_.outputs["Color"]
+HL.new(hcol_, HB.inputs["Base Color"])
 HB.inputs["Roughness"].default_value = 0.8; HB.inputs["Specular IOR Level"].default_value = 0.3
 if NIGHT:   # lit windows: about 45 % of town houses, 30 % in villages
     al = HN.new("ShaderNodeAttribute"); al.attribute_type = "INSTANCER"; al.attribute_name = "lit"
@@ -687,7 +698,15 @@ town_h = H_[:, 7] <= 1
 LG = float(np.clip(K_MED / 1.34, 1.0, 6.0))
 # from the air you see street lights and a few doors, windows and shopfronts, not every house: 40 % lit turned Erode
 # into an orange carpet at 7 km and every town into a disc at 75 km (K06b, K07 v2h, 2026-12-19)
-lit = np.where(rng.random(nh) < np.where(town_h, 0.15, 0.12), rng.uniform(0.5, 1.4, nh), 0.0).astype(np.float32)   # warm doors and windows (x0.35 after the K02 tune, 2026-12-19)
+# and they gather where life is at night: the bazaar, bus stand and temple streets; the outskirts are dark (a town
+# lit evenly reads as a flat disc; bright middle, dim edge reads as a town)
+_PX = np.array([p_["x"] for p_ in lines["places"]]); _PY = np.array([p_["y"] for p_ in lines["places"]])
+_PR = np.array([p_["R"] for p_ in lines["places"]], float)
+cw_ = np.zeros(nh, np.float32)
+for j_ in range(len(_PX)):
+    cw_ = np.maximum(cw_, np.clip(1.0 - np.hypot(hx / S - _PX[j_], hy / S - _PY[j_]) / max(_PR[j_], 1.0), 0.0, 1.0))
+p_lit = np.where(town_h, 0.03 + 0.22 * cw_ ** 1.5, 0.04 + 0.10 * cw_)
+lit = np.where(rng.random(nh) < p_lit, rng.uniform(0.6, 1.4, nh), 0.0).astype(np.float32)   # warm doors and windows (x0.35 after the K02 tune, 2026-12-19)
 hgrow = np.sqrt(np.clip(k_at(hx, hy), 1.0, 3.0)).astype(np.float32)   # k 1.5 -> 1.22 x the footprint, heights kept
 houses_ob = point_obj("ACV_houses", hx, hy, height_at(hx, hy) - 0.3 * S, [
     ("scale", "FLOAT_VECTOR", np.stack([H_[:, 3] * S * hgrow, H_[:, 4] * S * hgrow, H_[:, 5] * S], -1)),
@@ -732,7 +751,9 @@ def curve_obj(name, plist, radius, material, lift, step=40):
 
 def flat_mat(name, hexs, rough=0.92, spec=0.25):
     mt = bpy.data.materials.new(name); mt.use_nodes = True; b_ = mt.node_tree.nodes["Principled BSDF"]
-    b_.inputs["Base Color"].default_value = (*lin(hexs), 1); b_.inputs["Roughness"].default_value = rough
+    # at night roads are dark between the lamps: pale road surfaces under the starlight drew the street grid in lilac (K06b v2k)
+    mul_ = 0.45 if (NIGHT and name.startswith(("ACV_road", "ACV_lane", "ACV_village_road"))) else 1.0
+    b_.inputs["Base Color"].default_value = (*[c_ * mul_ for c_ in lin(hexs)], 1); b_.inputs["Roughness"].default_value = rough
     b_.inputs["Specular IOR Level"].default_value = spec
     return mt
 
@@ -782,12 +803,12 @@ wn = world.node_tree.nodes; wl = world.node_tree.links
 bg = wn["Background"]; outw = wn["World Output"]
 RIG = {   # sun: energy, colour, angle (deg); sky: HDRI strength, tint, saturation, or night colour + strength
     "day":      dict(e=3.6, c=(1.0, 0.95, 0.88), a=6, hdri=0.30, tint=(1.0, 0.97, 0.92), sat=1.0),
-    "golden":   dict(e=6.0, c=(1.0, 0.80, 0.60), a=3, hdri=0.20, tint=(1.0, 0.88, 0.74), sat=1.0),   # 4.8 -> 6: flat land at a 14 deg sun was murky (K06a v2h)
+    "golden":   dict(e=6.0, c=(1.0, 0.72, 0.48), a=3, hdri=0.20, tint=(1.0, 0.88, 0.74), sat=1.0),   # 4.8 -> 6: flat land at a 14 deg sun was murky (K06a v2h)
     "morning":  dict(e=3.9, c=(1.0, 0.90, 0.76), a=4, hdri=0.30, tint=(1.0, 0.96, 0.90), sat=1.0),
     "overcast": dict(e=1.1, c=(0.93, 0.96, 1.0), a=30, hdri=0.55, tint=(0.92, 0.96, 0.98), sat=0.35),
     "broken":   dict(e=3.6, c=(1.0, 0.96, 0.90), a=6, hdri=0.30, tint=(0.96, 0.98, 1.0), sat=0.85),
     "moonless": dict(e=1.5, c=(0.80, 0.88, 1.0), a=14, night=((0.05, 0.08, 0.14), 0.06)),   # tuned on K02 f228 (tune C)
-    "moonlit":  dict(e=1.8, c=(0.72, 0.80, 0.92), a=1.0, night=((0.05, 0.07, 0.11), 0.08)),   # K07 v2e (e 0.75) was black; fill 0.08: v2f hill shadows were crushed
+    "moonlit":  dict(e=2.1, c=(0.72, 0.80, 0.92), a=1.0, night=((0.05, 0.07, 0.11), 0.08)),   # K07 v2e (e 0.75) was black; fill 0.08: v2f hill shadows were crushed; e 1.8 -> 2.1: "a bit moonlight" (S13, user)
 }[LOOK]
 sun.energy = RIG["e"]; sun.color = RIG["c"]; sun.angle = math.radians(RIG["a"])
 if LOOK == "moonless":
@@ -907,7 +928,7 @@ if NIGHT:
     PLX = np.array([p_["x"] for p_ in lines["places"]]); PLY = np.array([p_["y"] for p_ in lines["places"]])
     PLR = np.array([p_["R"] for p_ in lines["places"]]); PLC = np.array([p_["cls"] for p_ in lines["places"]])
     lamp_pts = []
-    for pts in lines["lanes"] + [r["pts"] for r in vec["roads"]]:
+    for main_, pts in [(False, p_) for p_ in lines["lanes"]] + [(True, r["pts"]) for r in vec["roads"]]:
         pts = np.asarray(pts, float)
         if len(pts) < 2:
             continue
@@ -917,13 +938,16 @@ if NIGHT:
         s_ = np.arange(rng.uniform(0, 40), cum[-1], 40.0)
         i_ = np.clip(np.searchsorted(cum, s_, side="right") - 1, 0, len(Lg) - 1)
         q = pts[i_] + seg[i_] * ((s_ - cum[i_]) / np.maximum(Lg[i_], 1e-9))[:, None]
-        near = np.zeros(len(q), bool)
+        cwl = np.zeros(len(q))
         for j in np.nonzero((np.abs(PLX - q[:, 0].mean()) < 8000) & (np.abs(PLY - q[:, 1].mean()) < 8000))[0]:
-            near |= np.hypot(q[:, 0] - PLX[j], q[:, 1] - PLY[j]) < PLR[j] * (0.9 if PLC[j] <= 1 else 0.7)
-        keep = near & (rng.random(len(q)) < 0.75)
+            cwl = np.maximum(cwl, np.clip(1.0 - np.hypot(q[:, 0] - PLX[j], q[:, 1] - PLY[j]) / (PLR[j] * (0.9 if PLC[j] <= 1 else 0.7)), 0, 1))
+        # main roads stay lit through the town (sodium lamps), lanes mostly round the middle
+        keep = (cwl > 0) & (rng.random(len(q)) < np.where(main_, 0.40 + 0.50 * cwl, 0.10 + 0.60 * cwl))
         if keep.any():
             lamp_pts.append(q[keep])
-    nl1 = pool_set("ACV_streetlamps", np.concatenate(lamp_pts) * S, 5.0 * RK, 0.25 * LG, 3.0) if lamp_pts else 0   # pinpoints, not pools (gain 0.45 -> 0.18)
+    # far plates: a lamp is under a pixel there, so it needs more than LG to read as a point (K07 v2k: brightest 0.5 % of
+    # pixels at 82 vs 159 in the approved CH01 S05 night, the towns were faint lilac discs); near plates (LG < 1.8) unchanged
+    nl1 = pool_set("ACV_streetlamps", np.concatenate(lamp_pts) * S, 5.0 * RK, 0.25 * LG * max(1.0, LG / 1.8) ** 1.5, 3.0) if lamp_pts else 0   # pinpoints, not pools (gain 0.45 -> 0.18)
     # a soft warm glow over each town centre (ChatGPT: town-centre glow 0.15-0.3), Erode clearly the brightest
     tg = [(x_, y_, r_ * 1.25, 0.28 if c_ == 0 else 0.20) for x_, y_, r_, c_ in zip(PLX, PLY, PLR, PLC) if c_ <= 1]
     nl2 = 0
@@ -935,7 +959,7 @@ if NIGHT:
         if c_ > 2 or not in_fp(np.array([x_ * S]), np.array([y_ * S]))[0]:
             continue
         li = bpy.data.lights.new(f"warm_{nl3}", "POINT"); nl3 += 1
-        li.energy = {0: 0.14, 1: 0.033, 2: 0.0066}[int(c_)] * (r_ / 700.0)       # ~2 / 1.5 / 1 W m-2 under the centre
+        li.energy = {0: 0.14, 1: 0.033, 2: 0.0066}[int(c_)] * (r_ / 700.0) * 0.3   # x0.3: warm spill on the blue-lit floor read mauve (K06b v2i)       # ~2 / 1.5 / 1 W m-2 under the centre
         li.color = lin("#D99B53"); li.shadow_soft_size = r_ * 0.4 * S
         ob = new_obj(li.name, li); ob.location = (x_ * S, y_ * S, float(height_at(x_ * S, y_ * S)) + max(60.0, r_ * 0.25) * S)
     log("street lamps", nl1, "town glows", nl2, "warm lights", nl3)

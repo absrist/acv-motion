@@ -171,7 +171,27 @@ def night_v2(a, gain=1.0, chroma=1.7):
     return np.clip(out, 0, 1)
 
 
-LOOKS = {"night_v2": night_v2, "gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
+def demagenta(a, amt=1.0):
+    """pull magenta, lilac and pink (red and blue both above green) toward warm: the night palette has teal darks and
+    amber lights, no magenta. Dim warm lamps over blue-lit ground averaged to mauve, and the chroma boost made them pink
+    (K01, K02, K06b, K07 v2i, 2026-12-19). Water (r < g) and teal (g high) are untouched."""
+    m = np.clip(np.minimum(a[..., 0], a[..., 2]) - a[..., 1], 0, None) * amt
+    out = a.copy(); out[..., 2] = a[..., 2] - m
+    return out
+
+
+def night_v3(a, gain=1.0, chroma=1.7):
+    """night_v2 after demagenta, and dim warm surfaces (bare soil, roofs) calmed before the colour boost, so only real
+    lights turn amber (bare fields read as orange light patches round Erode, K06b v2k): the CH10 kidnap plates (2026-12-19)."""
+    a = demagenta(a)
+    lum = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    dimwarm = ((1 - smooth(0.18, 0.35, lum)) * smooth(0.0, 0.06, a[..., 0] - a[..., 2]))[..., None]
+    m = a.mean(-1, keepdims=True)
+    a = m + (a - m) * (1 - 0.65 * dimwarm)
+    return night_v2(a, gain, chroma)
+
+
+LOOKS = {"night_v2": night_v2, "night_v3": night_v3, "gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
          "rich_day": rich_day, "none": lambda a: a}
 
 

@@ -132,13 +132,13 @@ PLATES = {
     # plan's "golden, then dusk, then city lights" reads: (a) 5 pm at the forest's edge above Bannari, looking south over
     # Bannari, the Bhavanisagar dam and the Bhavani valley to Sathyamangalam, the sun from the right (side light), the
     # camera drifting east, the way he went; (b) 7.30 pm, Erode from the west (the way he came in), no moon yet.
-    "K06_forest_edge_golden": dict(light="golden", frames=240, fstop=1.0, keys=[
+    "K06_forest_edge_golden": dict(light="golden", frames=240, fstop=2.0, keys=[   # f 2: Sathyamangalam at 18 km read as a smear at f 1
         # v2i: from above the Dimbam ghat, looking south-east down the forest edge to Sathyamangalam (top centre), the
         # 5 pm sun over the right shoulder (130 deg from the view), so the crowns we see are sunlit; south-facing (v2h)
         # showed only the shade side of the hills
         (1, (11.575, 77.170), 1.50, 128.0, 30.0, 30),
         (240, (11.562, 77.188), 1.40, 126.0, 31.0, 30)]),
-    "K06_erode_night": dict(light="night", frames=240, fstop=0.5, keys=[
+    "K06_erode_night": dict(light="night", frames=240, fstop=1.0, keys=[
         (1, (11.3306, 77.7277), 1.50, 75.0, 40.0, 32),
         (240, (11.3350, 77.7220), 1.30, 80.0, 41.0, 32)]),
     # S13 (30 s): 14 Nov, the release night, three versions. A wide hold from Dimbam and Bannari in the west to Anthiyur

@@ -30,6 +30,7 @@ import { LAKE3D_NOIR_FRAMES, LakeToStation3DNoir } from "./acv/LakeToStation3DNo
 import { KKLofiPlayer, KKLofiThumb } from "./acv/KKLofiPlayer";
 import KK_COVERS from "./acv/kk_covers.json";
 import type { SkinName } from "./acv/KKPlayers";
+import { TwoDeathsMap } from "./acv/TwoDeathsMap";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -125,6 +126,7 @@ export const RemotionRoot: React.FC = () => {
         </React.Fragment>
       ))}
       {/* overlays: render with alpha (ProRes 4444) */}
+      <Composition id="TD-MontBlancMap" component={TwoDeathsMap} durationInFrames={144} fps={24} width={1088} height={1920} />
       <Composition id="OV-Fact" component={FactCard} durationInFrames={120} fps={24} width={1920} height={1080} defaultProps={{ kicker: "MAR 2024", big: "6,900", sub: "of 13,900 borewells ran dry" }} />
       <Composition id="OV-Stamp" component={StampOverlay} durationInFrames={96} fps={24} width={1920} height={1080} defaultProps={{ text: "SEP 2022" }} />
       <Composition id="OV-Place" component={PlaceLabel} durationInFrames={120} fps={24} width={1920} height={1080} defaultProps={{ name: "Outer Ring Road" }} />

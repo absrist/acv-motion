@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #070707; }
+      #main { position: relative; width: 100%; height: 100%; overflow: hidden; background: #070707; }
+      #grain { position: absolute; inset: -64px; background: url("assets/grain.png"); opacity: 0.05; mix-blend-mode: overlay; z-index: 50; pointer-events: none; }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 62% at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%); z-index: 49; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="103.9" data-width="1080" data-height="1920">
+      <div id="d01" data-composition-id="d01" data-composition-src="compositions/d01-hero.html" data-start="0.0" data-duration="5.57" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d02" data-composition-id="d02" data-composition-src="compositions/d02-photo.html" data-start="5.57" data-duration="3.6" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d03" data-composition-id="d03" data-composition-src="compositions/d03-hero.html" data-start="9.17" data-duration="1.6" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d04" data-composition-id="d04" data-composition-src="compositions/d04-photo.html" data-start="10.77" data-duration="2.75" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d05" data-composition-id="d05" data-composition-src="compositions/d05-hero.html" data-start="13.52" data-duration="4.6" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d06" data-composition-id="d06" data-composition-src="compositions/d06-dates.html" data-start="18.12" data-duration="5.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d07" data-composition-id="d07" data-composition-src="compositions/d07-pair.html" data-start="23.62" data-duration="3.7" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d08" data-composition-id="d08" data-composition-src="compositions/d08-pair.html" data-start="27.32" data-duration="2.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d09" data-composition-id="d09" data-composition-src="compositions/d09-photo.html" data-start="29.82" data-duration="3.9" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d10" data-composition-id="d10" data-composition-src="compositions/d10-pair.html" data-start="33.72" data-duration="5.2" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d11" data-composition-id="d11" data-composition-src="compositions/d11-hero.html" data-start="38.92" data-duration="5.55" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d12" data-composition-id="d12" data-composition-src="compositions/d12-pair.html" data-start="44.47" data-duration="9.3" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d13" data-composition-id="d13" data-composition-src="compositions/d13-hero.html" data-start="53.77" data-duration="6.45" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d14" data-composition-id="d14" data-composition-src="compositions/d14-photo.html" data-start="60.22" data-duration="3.7" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d15" data-composition-id="d15" data-composition-src="compositions/d15-photo.html" data-start="63.92" data-duration="4.25" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d16" data-composition-id="d16" data-composition-src="compositions/d16-pair.html" data-start="68.17" data-duration="4.85" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d17" data-composition-id="d17" data-composition-src="compositions/d17-hero.html" data-start="73.02" data-duration="4.7" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d18" data-composition-id="d18" data-composition-src="compositions/d18-hero.html" data-start="77.72" data-duration="1.95" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d19" data-composition-id="d19" data-composition-src="compositions/d19-pair.html" data-start="79.67" data-duration="8.35" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d20" data-composition-id="d20" data-composition-src="compositions/d20-pair.html" data-start="88.02" data-duration="3.85" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d21" data-composition-id="d21" data-composition-src="compositions/d21-dates.html" data-start="91.87" data-duration="4.83" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="d22" data-composition-id="d22" data-composition-src="compositions/d22-endcard.html" data-start="96.7" data-duration="7.2" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- CTA: ready subscribe button (ACVIO_CTA_subscribe_glass_v1.webm) -->
+      <video id="cta" class="clip" src="assets/media/ACVIO_CTA_subscribe_glass_v1.webm" muted playsinline data-start="97.7" data-duration="6.1" data-track-index="4" style="position:absolute; left:0; top:0; width:1080px; height:1920px; z-index:46"></video>
+
+      <!-- Captions: glass pill -->
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="103.9" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 45"></div>
+
+      <!-- Sound: narration (Chatterbox clone, reference B) + temp ACE-Step score -->
+      <audio id="mix" class="clip" src="assets/media/mix.wav" data-start="0" data-duration="103.9" data-track-index="3" data-volume="1"></audio>
+
+      <div id="vignette"></div>
+      <div id="grain"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      for (let i = 0; i < 1559; i++) {
+        const x = -((i * 137) % 64), y = -((i * 211) % 64);
+        tl.set("#grain", { x, y }, i / 15);
+      }
+      // full-screen cuts: the next scene settles in from 4% larger with a short fade; the outgoing one fades its last 0.2 s
+      const SC = [["d01", 0.0, 5.57], ["d02", 5.57, 3.6], ["d03", 9.17, 1.6], ["d04", 10.77, 2.75], ["d05", 13.52, 4.6], ["d06", 18.12, 5.5], ["d07", 23.62, 3.7], ["d08", 27.32, 2.5], ["d09", 29.82, 3.9], ["d10", 33.72, 5.2], ["d11", 38.92, 5.55], ["d12", 44.47, 9.3], ["d13", 53.77, 6.45], ["d14", 60.22, 3.7], ["d15", 63.92, 4.25], ["d16", 68.17, 4.85], ["d17", 73.02, 4.7], ["d18", 77.72, 1.95], ["d19", 79.67, 8.35], ["d20", 88.02, 3.85], ["d21", 91.87, 4.83], ["d22", 96.7, 7.2]];
+      SC.forEach(([id, st, du], i) => {
+        if (st > 0) tl.fromTo("#" + id, { scale: 1.04, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power2.o
