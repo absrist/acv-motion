@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>ACVIO Bengaluru documentary overlay kit — 1920x1080</title>
+<desc>Editable vector overlay components. Text uses IBM Plex Mono, Fraunces, and IBM Plex Sans. No gradients or strokes.</desc>
+<defs><path id="corner-shape" d="M1920 0H1040C1210 80 1300 210 1410 360C1530 520 1690 610 1920 650Z"/></defs>
+<g id="soft_dark_corner"><use xlink:href="#corner-shape" fill="#242A27" opacity="0.82"/></g>
+<g id="single_counter" transform="translate(1240 112)">
+<text id="kicker" x="0" y="0" fill="#C96B4B" font-family="IBM Plex Mono" font-size="19" letter-spacing="6">REGISTERED VEHICLES</text>
+<rect id="counter_rule" x="0" y="28" width="560" height="2" fill="#827D73"/>
+<text id="main_number" x="560" y="140" text-anchor="end" fill="#ECE6DA" font-family="Fraunces" font-size="92" font-weight="700">1 crore 28 lakh</text>
+<rect id="year_chip" x="452" y="160" width="108" height="44" rx="7" fill="#ECE6DA"/>
+<text id="year_text" x="506" y="190" text-anchor="middle" fill="#242A27" font-family="IBM Plex Sans" font-size="25" font-weight="500">2026</text></g>
+<g id="comparison_counter" transform="translate(1240 400)">
+<text id="comparison_number" x="560" y="0" text-anchor="end" fill="#C5C0B6" font-family="Fraunces" font-size="43" font-weight="700">56 lakh</text>
+<text id="comparison_year" x="560" y="40" text-anchor="end" fill="#B7B0A4" font-family="IBM Plex Sans" font-size="23">2015</text>
+<rect id="comparison_bar" x="576" y="-48" width="4" height="96" fill="#C96B4B"/></g>
+<g id="map_label" transform="translate(760 445)">
+<rect id="map_label_chip" x="-104" y="-35" width="208" height="42" rx="5" fill="#ECE6DA"/>
+<text id="map_label_text" x="0" y="-7" text-anchor="middle" fill="#242A27" font-family="IBM Plex Mono" font-size="20" letter-spacing="3">SILK BOARD</text>
+<rect id="leader_line" x="-1" y="7" width="2" height="62" fill="#827D73"/>
+<circle id="map_pin_outer" cx="0" cy="75" r="10" fill="#C96B4B"/><circle id="map_pin_inner" cx="0" cy="75" r="4" fill="#ECE6DA"/></g>
+</svg>

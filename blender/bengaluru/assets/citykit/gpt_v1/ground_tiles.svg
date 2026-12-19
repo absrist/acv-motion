@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2080cm" height="1040cm" viewBox="0 0 2080 1040">
+<g id="lawn_tile" transform="translate(0,0)">
+<path id="lawn_base" d="M0 0H500V500H0Z" fill="#5E9E3F"/>
+<path id="lawn_tuft_0" d="M0 0l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_1" d="M83 137l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_2" d="M166 274l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_3" d="M249 411l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_4" d="M332 48l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_5" d="M415 185l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_6" d="M498 322l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_7" d="M81 459l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_8" d="M164 96l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_9" d="M247 233l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_10" d="M330 370l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_11" d="M413 7l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_12" d="M496 144l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_13" d="M79 281l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_14" d="M162 418l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_15" d="M245 55l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_16" d="M328 192l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_17" d="M411 329l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_18" d="M494 466l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_19" d="M77 103l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_20" d="M160 240l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_21" d="M243 377l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_22" d="M326 14l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_23" d="M409 151l12 -5l-4 12Z" fill="#7DAE5C"/>
+<path id="lawn_tuft_24" d="M492 288l12 -5l-4 12Z" fill="#7DAE5C"/>
+</g>
+<g id="bare_red_earth_tile" transform="translate(520,0)">
+<path id="bare_red_earth_base" d="M0 0H500V500H0Z" fill="#D6C1A0"/>
+<path id="earth_patch_0" d="M0 0l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_1" d="M71 113l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_2" d="M142 226l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_3" d="M213 339l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_4" d="M284 452l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_5" d="M355 65l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_6" d="M426 178l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_7" d="M497 291l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_8" d="M68 404l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_9" d="M139 17l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_10" d="M210 130l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_11" d="M281 243l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_12" d="M352 356l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_13" d="M423 469l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_14" d="M494 82l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_15" d="M65 195l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_16" d="M136 308l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_17" d="M207 421l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_18" d="M278 34l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_19" d="M349 147l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_20" d="M420 260l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+<path id="earth_patch_21" d="M491 373l22 -8l17 13l-24 9Z" fill="#CDB38F"/>
+</g>
+<g id="farm_rows_tile" transform="translate(1040,0)">
+<path id="farm_rows_base" d="M0 0H500V500H0Z" fill="#D6C1A0"/>
+<path id="farm_row_-500" d="M0 -500H500V-492H0Z" fill="#C1A77F"/>
+<path id="farm_row_-468" d="M0 -468H500V-460H0Z" fill="#C1A77F"/>
+<path id="farm_row_-436" d="M0 -436H500V-428H0Z" fill="#C1A77F"/>
+<path id="farm_row_-404" d="M0 -404H500V-396H0Z" fill="#C1A77F"/>
+<path id="farm_row_-372" d="M0 -372H500V-364H0Z" fill="#C1A77F"/>
+<path id="farm_row_-340" d="M0 -340H500V-332H0Z" fill="#C1A77F"/>
+<path id="farm_row_-308" d="M0 -308H500V-300H0Z" fill="#C1A77F"/>
+<path id="farm_row_-276" d="M0 -276H500V-268H0Z" fill="#C1A77F"/>
+<path id="farm_row_-244" d="M0 -244H500V-236H0Z" fill="#C1A77F"/>
+<path id="farm_row_-212" d="M0 -212H500V-204H0Z" fill="#C1A77F"/>
+<path id="farm_row_-180" d="M0 -180H500V-172H0Z" fill="#C1A77F"/>
+<path id="farm_row_-148" d="M0 -148H500V-140H0Z" fill="#C1A77F"/>
+<path id="farm_row_-116" d="M0 -116H500V-108H0Z" fill="#C1A77F"/>
+<path id="farm_row_-84" d="M0 -84H500V-76H0Z" fill="#C1A77F"/>
+<path id="farm_row_-52" d="M0 -52H500V-44H0Z" fill="#C1A77F"/>
+<path id="farm_row_-20" d="M0 -20H500V-12H0Z" fill="#C1A77F"/>
+<path id="farm_row_12" d="M0 12H500V20H0Z" fill="#C1A77F"/>
+<path id="farm_row_44" d="M0 44H500V52H0Z" fill="#C1A77F"/>
+<path id="farm_row_76" d="M0 76H500V84H0Z" fill="#C1A77F"/>
+<path id="farm_row_108" d="M0 108H500V116H0Z" fill="#C1A77F"/>
+<path id="farm_row_140" d="M0 140H500V148H0Z" fill="#C1A77F"/>
+<path id="farm_row_172" d="M0 172H500V180H0Z" fill="#C1A77F"/>
+<path id="farm_row_204" d="M0 204H500V212H0Z" fill="#C1A77F"/>
+<path id="farm_row_236" d="M0 236H500V244H0Z" fill="#C1A77F"/>
+<path id="farm_row_268" d="M0 268H500V276H0Z" fill="#C1A77F"/>
+<path id="farm_row_300" d="M0 300H500V308H0Z" fill="#C1A77F"/>
+<path id="farm_row_332" d="M0 332H500V340H0Z" fill="#C1A77F"/>
+<path id="farm_row_364" d="M0 364H500V372H0Z" fill="#C1A77F"/>
+<path id="farm_row_396" d="M0 396H500V404H0Z" fill="#C1A77F"/>
+<path id="farm_row_428" d="M0 428H500V436H0Z" fill="#C1A77F"/>
+<path id="farm_row_460" d="M0 460H500V468H0Z" fill="#C1A77F"/>
+<path id="farm_row_492" d="M0 492H500V500H0Z" fill="#C1A77F"/>
+<path id="farm_row_524" d="M0 524H500V532H0Z" fill="#C1A77F"/>
+<path id="farm_row_556" d="M0 556H500V564H0Z" fill="#C1A77F"/>
+<path id="farm_row_588" d="M0 588H500V596H0Z" fill="#C1A77F"/>
+<path id="farm_row_620" d="M0 620H500V628H0Z" fill="#C1A77F"/>
+<path id="farm_row_652" d="M0 652H500V660H0Z" fill="#C1A77F"/>
+<path id="farm_row_684" d="M0 684H500V692H0Z" fill="#C1A77F"/>
+<path id="farm_row_716" d="M0 716H500V724H0Z" fill="#C1A77F"/>
+<path id="farm_row_748" d="M0 748H500V756H0Z" fill="#C1A77F"/>
+<path id="farm_row_780" d="M0 780H500V788H0Z" fill="#C1A77F"/>
+<path id="farm_row_812" d="M0 812H500V820H0Z" fill="#C1A77F"/>
+<path id="farm_row_844" d="M0 844H500V852H0Z" fill="#C1A77F"/>
+<path id="farm_row_876" d="M0 876H500V884H0Z" fill="#C1A77F"/>
+<path id="farm_row_908" d="M0 908H500V916H0Z" fill="#C1A77F"/>
+<path id="farm_row_940" d="M0 940H500V948H0Z" fill="#C1A77F"/>
+<path id="farm_row_972" d="M0 972H500V980H0Z" fill="#C1A77F"/>
+</g>
+<g id="dry_lake_bed_tile" transform="translate(1560,0)">
+<path id="dry_lake_bed_base" d="M0 0H500V500H0Z" fill="#D6C1A0"/>
+<path id="crack_0" d="M0 0l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_1" d="M97 157l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_2" d="M194 314l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_3" d="M291 471l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_4" d="M388 128l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_5" d="M485 285l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_6" d="M82 442l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_7" d="M179 99l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_8" d="M276 256l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_9" d="M373 413l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_10" d="M470 70l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_11" d="M67 227l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_12" d="M164 384l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_13" d="M261 41l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+<path id="crack_14" d="M358 198l24 -13l17 17l-8 18l22 11l-4 5l-23 -12l7 -18l-14 -13l-21 11Z" fill="#BBA98E"/>
+</g>
+<g id="asphalt_tile" transform="translate(0,520)">
+<path id="asphalt_base" d="M0 0H500V500H0Z" fill="#D3CEC4"/>
+<path id="asphalt_grain_0" d="M0 0h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_1" d="M67 101h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_2" d="M134 202h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_3" d="M201 303h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_4" d="M268 404h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_5" d="M335 5h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_6" d="M402 106h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_7" d="M469 207h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_8" d="M36 308h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_9" d="M103 409h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_10" d="M170 10h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_11" d="M237 111h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_12" d="M304 212h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_13" d="M371 313h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_14" d="M438 414h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_15" d="M5 15h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_16" d="M72 116h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_17" d="M139 217h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_18" d="M206 318h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_19" d="M273 419h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_20" d="M340 20h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_21" d="M407 121h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_22" d="M474 222h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_23" d="M41 323h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_24" d="M108 424h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_25" d="M175 25h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_26" d="M242 126h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_27" d="M309 227h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_28" d="M376 328h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_29" d="M443 429h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_30" d="M10 30h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_31" d="M77 131h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_32" d="M144 232h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_33" d="M211 333h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_34" d="M278 434h4v3h-4Z" fill="#C4BFB5"/>
+<path id="asphalt_grain_35" d="M345 35h4v3h-4Z" fill="#C4BFB5"/>
+</g>
+<g id="paving_stones_tile" transform="translate(520,520)">
+<path id="paving_stones_base" d="M0 0H500V500H0Z" fill="#D3CEC4"/>
+<path id="paver_0_0" d="M0 0h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_100_0" d="M100 0h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_200_0" d="M200 0h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_300_0" d="M300 0h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_400_0" d="M400 0h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_0_50" d="M50 50h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_100_50" d="M150 50h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_200_50" d="M250 50h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_300_50" d="M350 50h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_400_50" d="M450 50h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_0_100" d="M0 100h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_100_100" d="M100 100h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_200_100" d="M200 100h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_300_100" d="M300 100h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_400_100" d="M400 100h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_0_150" d="M50 150h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_100_150" d="M150 150h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_200_150" d="M250 150h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_300_150" d="M350 150h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_400_150" d="M450 150h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_0_200" d="M0 200h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_100_200" d="M100 200h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_200_200" d="M200 200h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_300_200" d="M300 200h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_400_200" d="M400 200h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_0_250" d="M50 250h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_100_250" d="M150 250h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_200_250" d="M250 250h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_300_250" d="M350 250h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_400_250" d="M450 250h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_0_300" d="M0 300h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_100_300" d="M100 300h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_200_300" d="M200 300h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_300_300" d="M300 300h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_400_300" d="M400 300h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_0_350" d="M50 350h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_100_350" d="M150 350h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_200_350" d="M250 350h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_300_350" d="M350 350h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_400_350" d="M450 350h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_0_400" d="M0 400h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_100_400" d="M100 400h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_200_400" d="M200 400h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_300_400" d="M300 400h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_400_400" d="M400 400h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_0_450" d="M50 450h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_100_450" d="M150 450h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_200_450" d="M250 450h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_300_450" d="M350 450h96v46h-96Z" fill="#E0DDD6"/>
+<path id="paver_400_450" d="M450 450h96v46h-96Z" fill="#E0DDD6"/>
+</g>
+<g id="water_ripples_tile" transform="translate(1040,520)">
+<path id="water_ripples_base" d="M0 0H500V500H0Z" fill="#4FA3D9"/>
+<path id="ripple_0" d="M0 0h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_1" d="M89 127h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_2" d="M178 254h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_3" d="M267 381h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_4" d="M356 8h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_5" d="M445 135h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_6" d="M34 262h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_7" d="M123 389h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_8" d="M212 16h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_9" d="M301 143h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_10" d="M390 270h60v4h-60Z" fill="#78B9E2"/>
+<path id="ripple_11" d="M479 397h60v4h-60Z" fill="#78B9E2"/>
+</g>
+</svg>

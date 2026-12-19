@@ -15,14 +15,14 @@ if [ "$(uname)" = "Darwin" ]; then
 else
   BL="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; MAC=0
 fi
-# look versions: city moves v3 = whites with subtle light greys, window rows, real high-rises (user, 2026-12-19 22:05);
+# look versions: city moves v4 = v3 + ChatGPT city kit (facade tiles, roof tanks, six tree types, ground detail, dressed junctions; 2026-12-19 23:59); v3 = whites with subtle light greys, window rows, real high-rises (user, 2026-12-19 22:05);
 # data plinths v2. Frames go to lpcity/frames/<shot>_<v>/, plates to lpcity/out/<shot>_plate_<v>.mp4 + <shot>_track_<v>.json
 GRADE="eq=contrast=1.12:saturation=1.30:gamma=0.97,curves=all='0/0 0.25/0.22 0.75/0.78 1/1',format=yuv420p"
 for SHOT in "$@"; do
   # the shot is a city move (lpshots.json) or a data plinth (plinths.json)
   Q="import json;a=json.load(open('lpshots.json'));b=json.load(open('plinths.json'));s=a.get('$SHOT') or b['$SHOT'];print(s.get('view','PLINTH'), s['frames'])"
   read VIEW NF <<< "$(python3 -c "$Q" 2>/dev/null || python -c "$Q")"
-  if [ "$VIEW" = "PLINTH" ]; then V="${LT_PVER:-v2}"; else V="${LT_VER:-v3}"; fi
+  if [ "$VIEW" = "PLINTH" ]; then V="${LT_PVER:-v2}"; else V="${LT_VER:-v4}"; fi
   export BLR_FSUFFIX="_$V"
   echo "$(date '+%F %T') START $SHOT ($VIEW, $NF frames, $V)" >> "$LOG"
   t0=$(date +%s)

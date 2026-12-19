@@ -6,7 +6,7 @@ OUT="/s/ACViO/Bengaluru - The City Running Out Of Room/05 Videos/Graphics/Living
 for i in $(seq 1 300); do
   python -I make_overlay.py --all --render 2>&1 | grep -v "^no plate yet\|render:" 
   n=$(python -I -c "import json;a=json.load(open('../../blender/bengaluru/stages/lpshots.json'));b=json.load(open('../../blender/bengaluru/stages/plinths.json'));print(len([k for k in list(a)+list(b) if not k.startswith('_')]))")
-  have=$(ls "$OUT" | grep -c "_LT_v2.mp4")
+  have=$(ls "$OUT" | grep -c "_LT_${LT_OUT:-v3}.mp4")
   echo "$(date +%T) finished $have of $n"
   [ "$have" -ge "$n" ] && break
   sleep 120

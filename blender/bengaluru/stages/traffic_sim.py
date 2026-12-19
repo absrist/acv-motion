@@ -16,8 +16,8 @@ RANK = {"major": 3, "primary": 2, "secondary": 1, "tertiary": 0}
 LANES = {"major": 3, "primary": 2, "secondary": 1, "tertiary": 1}
 LANE_W = 3.3
 # vehicle kinds: two-wheeler, auto-rickshaw, car, bus/truck (sizes a touch larger than life so they read from above)
-VT_P = [0.62, 0.08, 0.24, 0.06]
-VT_LEN = np.array([2.4, 3.2, 5.0, 11.5]); VT_W = np.array([1.0, 1.6, 2.0, 2.7])
+VT_P = [0.62, 0.08, 0.24, 0.03, 0.03]                       # two-wheeler, auto, car, bus, truck (7 in 10 two-wheelers)
+VT_LEN = np.array([2.0, 2.65, 4.4, 12.0, 5.4]); VT_W = np.array([0.75, 1.3, 1.75, 2.6, 2.0])
 
 
 def _resample(p, step):
@@ -184,12 +184,12 @@ def simulate(arms, NF, fps=24, fill=((1, 0.2), (100, 0.2), (330, 1.0)), out_rate
             if ln["dir"] == "out":
                 # free-flowing traffic leaving the junction
                 if t >= ln["next_out"]:
-                    k = rng.choice(4, p=VT_P); ln["arr"].append([vid, k, 0.0, rng.normal(0, 0.35 * scale) if k == 0 else 0.0]); vid += 1
+                    k = rng.choice(5, p=VT_P); ln["arr"].append([vid, k, 0.0, rng.normal(0, 0.35 * scale) if k == 0 else 0.0]); vid += 1
                     ln["next_out"] = t + rng.exponential(1.0 / max(0.05, keyed(free_rate if ln.get("free") else out_rate, f)))
                 for v in ln["arr"]: v[2] += v_out * dt
                 ln["arr"] = [v for v in ln["arr"] if v[2] < L - 2]
                 for v in ln["arr"]:
-                    if f >= 1: REC.append((f, ln, v[2], v[1], v[3]))
+                    if f >= 1: REC.append((f, ln, v[2], v[1], v[3], v[0]))
                 continue
             # inbound: the queue (front first), arrivals heading for the tail, departures through the stop line
             tail_target = L - stop_gap - keyed(fill, max(f, 1)) * (L - stop_gap)
@@ -205,7 +205,7 @@ def simulate(arms, NF, fps=24, fill=((1, 0.2), (100, 0.2), (330, 1.0)), out_rate
             tail = pos
             # new arrivals while the queue (with what is on its way) has not reached the target tail
             while tail > tail_target and tail > 8:
-                k = rng.choice(4, p=VT_P); ln_ = VTL[k]
+                k = rng.choice(5, p=VT_P); ln_ = VTL[k]
                 slot = tail - ln_ / 2
                 start = max(0.0, slot - rng.uniform(80, 200))
                 ln["arr"].append([vid, k, start, rng.normal(0, 0.35 * scale) if k == 0 else 0.0, slot]); vid += 1
@@ -221,9 +221,9 @@ def simulate(arms, NF, fps=24, fill=((1, 0.2), (100, 0.2), (330, 1.0)), out_rate
             for v in ln["dep"]: v[2] += 7.5 * dt
             ln["dep"] = [v for v in ln["dep"] if v[2] < L + 40]
             if f >= 1:
-                for v in ln["q"] + ln["arr"] + ln["dep"]: REC.append((f, ln, v[2], v[1], v[3]))
+                for v in ln["q"] + ln["arr"] + ln["dep"]: REC.append((f, ln, v[2], v[1], v[3], v[0]))
     # positions
-    fr = np.array([r[0] for r in REC], np.int32); kind = np.array([r[3] for r in REC], np.int8)
+    fr = np.array([r[0] for r in REC], np.int32); kind = np.array([r[3] for r in REC], np.int8); vids = np.array([r[5] for r in REC], np.int64)
     x = np.zeros(len(REC)); y = np.zeros(len(REC)); ang = np.zeros(len(REC))
     by_lane = {}
     for i, r in enumerate(REC): by_lane.setdefault(id(r[1]), (r[1], []))[1].append(i)
@@ -236,7 +236,7 @@ def simulate(arms, NF, fps=24, fill=((1, 0.2), (100, 0.2), (330, 1.0)), out_rate
         nx, ny = -np.sin(aa), np.cos(aa)
         x[idx] = xx + nx * (ln["off"] + jit); y[idx] = yy + ny * (ln["off"] + jit); ang[idx] = aa
     np.add.at(counts, fr - 1, 1)
-    return dict(frame=fr, x=x.astype(np.float32), y=y.astype(np.float32), ang=ang.astype(np.float32), kind=kind, counts=counts)
+    return dict(frame=fr, x=x.astype(np.float32), y=y.astype(np.float32), ang=ang.astype(np.float32), kind=kind, vid=vids, counts=counts)
 
 
 if __name__ == "__main__":

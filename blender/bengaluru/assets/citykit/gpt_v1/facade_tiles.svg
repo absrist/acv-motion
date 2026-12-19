@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2240cm" height="300cm" viewBox="0 0 2240 300">
+<g id="apartment_bay" transform="translate(0,0)">
+<path id="apartment_wall" d="M0 0H360V300H0Z" fill="#F2F0EA"/>
+<path id="apartment_edge" d="M0 0H18V300H0Z" fill="#DAD7D0"/>
+<path id="apartment_slab_0 " d="M0 0H360V4H0Z" fill="#C9C5BC"/>
+<path id="apartment_slab_296 " d="M0 296H360V300H0Z" fill="#C9C5BC"/>
+<path id="apartment_window_0_0" d="M30 42H92V100H30Z" fill="#3A3F42"/>
+<path id="apartment_window_inner_0_0" d="M35 47H87V95H35Z" fill="#4B5558"/>
+<path id="apartment_grille_v_0_0" d="M60 42H63V100H60Z" fill="#C9C5BC"/>
+<path id="apartment_chajja_0_0" d="M25 37H97V42H25Z" fill="#D5D1C8"/>
+<path id="apartment_balcony_0_1" d="M134 102H220V110H134Z" fill="#C9C5BC"/>
+<path id="apartment_rail_0_1" d="M137 78H217V82H137Z" fill="#B8B5AE"/>
+<path id="apartment_window_0_1" d="M142 42H204V100H142Z" fill="#3A3F42"/>
+<path id="apartment_window_inner_0_1" d="M147 47H199V95H147Z" fill="#4B5558"/>
+<path id="apartment_grille_v_0_1" d="M172 42H175V100H172Z" fill="#C9C5BC"/>
+<path id="apartment_chajja_0_1" d="M137 37H209V42H137Z" fill="#D5D1C8"/>
+<path id="apartment_window_0_2" d="M254 42H316V100H254Z" fill="#3A3F42"/>
+<path id="apartment_window_inner_0_2" d="M259 47H311V95H259Z" fill="#4B5558"/>
+<path id="apartment_grille_v_0_2" d="M284 42H287V100H284Z" fill="#C9C5BC"/>
+<path id="apartment_chajja_0_2" d="M249 37H321V42H249Z" fill="#D5D1C8"/>
+<path id="apartment_window_1_0" d="M30 142H92V200H30Z" fill="#3A3F42"/>
+<path id="apartment_window_inner_1_0" d="M35 147H87V195H35Z" fill="#4B5558"/>
+<path id="apartment_grille_v_1_0" d="M60 142H63V200H60Z" fill="#C9C5BC"/>
+<path id="apartment_chajja_1_0" d="M25 137H97V142H25Z" fill="#D5D1C8"/>
+<path id="apartment_balcony_1_1" d="M134 202H220V210H134Z" fill="#C9C5BC"/>
+<path id="apartment_rail_1_1" d="M137 178H217V182H137Z" fill="#B8B5AE"/>
+<path id="apartment_window_1_1" d="M142 142H204V200H142Z" fill="#3A3F42"/>
+<path id="apartment_window_inner_1_1" d="M147 147H199V195H147Z" fill="#4B5558"/>
+<path id="apartment_grille_v_1_1" d="M172 142H175V200H172Z" fill="#C9C5BC"/>
+<path id="apartment_chajja_1_1" d="M137 137H209V142H137Z" fill="#D5D1C8"/>
+<path id="apartment_window_1_2" d="M254 142H316V200H254Z" fill="#3A3F42"/>
+<path id="apartment_window_inner_1_2" d="M259 147H311V195H259Z" fill="#4B5558"/>
+<path id="apartment_grille_v_1_2" d="M284 142H287V200H284Z" fill="#C9C5BC"/>
+<path id="apartment_chajja_1_2" d="M249 137H321V142H249Z" fill="#D5D1C8"/>
+<path id="apartment_window_2_0" d="M30 242H92V300H30Z" fill="#3A3F42"/>
+<path id="apartment_window_inner_2_0" d="M35 247H87V295H35Z" fill="#4B5558"/>
+<path id="apartment_grille_v_2_0" d="M60 242H63V300H60Z" fill="#C9C5BC"/>
+<path id="apartment_chajja_2_0" d="M25 237H97V242H25Z" fill="#D5D1C8"/>
+<path id="apartment_balcony_2_1" d="M134 302H220V310H134Z" fill="#C9C5BC"/>
+<path id="apartment_rail_2_1" d="M137 278H217V282H137Z" fill="#B8B5AE"/>
+<path id="apartment_window_2_1" d="M142 242H204V300H142Z" fill="#3A3F42"/>
+<path id="apartment_window_inner_2_1" d="M147 247H199V295H147Z" fill="#4B5558"/>
+<path id="apartment_grille_v_2_1" d="M172 242H175V300H172Z" fill="#C9C5BC"/>
+<path id="apartment_chajja_2_1" d="M137 237H209V242H137Z" fill="#D5D1C8"/>
+<path id="apartment_window_2_2" d="M254 242H316V300H254Z" fill="#3A3F42"/>
+<path id="apartment_window_inner_2_2" d="M259 247H311V295H259Z" fill="#4B5558"/>
+<path id="apartment_grille_v_2_2" d="M284 242H287V300H284Z" fill="#C9C5BC"/>
+<path id="apartment_chajja_2_2" d="M249 237H321V242H249Z" fill="#D5D1C8"/>
+</g>
+<g id="independent_house_bay" transform="translate(18240,0)">
+<path id="independent_house_wall" d="M0 0H360V300H0Z" fill="#F2F0EA"/>
+<path id="independent_house_edge" d="M0 0H18V300H0Z" fill="#DAD7D0"/>
+<path id="independent_house_slab_0 " d="M0 0H360V4H0Z" fill="#C9C5BC"/>
+<path id="independent_house_slab_296 " d="M0 296H360V300H0Z" fill="#C9C5BC"/>
+<path id="independent_house_window_0_0" d="M30 42H92V100H30Z" fill="#3A3F42"/>
+<path id="independent_house_window_inner_0_0" d="M35 47H87V95H35Z" fill="#4B5558"/>
+<path id="independent_house_grille_v_0_0" d="M60 42H63V100H60Z" fill="#C9C5BC"/>
+<path id="independent_house_chajja_0_0" d="M25 37H97V42H25Z" fill="#D5D1C8"/>
+<path id="independent_house_window_0_1" d="M142 42H204V100H142Z" fill="#3A3F42"/>
+<path id="independent_house_window_inner_0_1" d="M147 47H199V95H147Z" fill="#4B5558"/>
+<path id="independent_house_grille_v_0_1" d="M172 42H175V100H172Z" fill="#C9C5BC"/>
+<path id="independent_house_chajja_0_1" d="M137 37H209V42H137Z" fill="#D5D1C8"/>
+<path id="independent_house_window_0_2" d="M254 42H316V100H254Z" fill="#3A3F42"/>
+<path id="independent_house_window_inner_0_2" d="M259 47H311V95H259Z" fill="#4B5558"/>
+<path id="independent_house_grille_v_0_2" d="M284 42H287V100H284Z" fill="#C9C5BC"/>
+<path id="independent_house_chajja_0_2" d="M249 37H321V42H249Z" fill="#D5D1C8"/>
+<path id="independent_house_window_1_0" d="M30 142H92V200H30Z" fill="#3A3F42"/>
+<path id="independent_house_window_inner_1_0" d="M35 147H87V195H35Z" fill="#4B5558"/>
+<path id="independent_house_grille_v_1_0" d="M60 142H63V200H60Z" fill="#C9C5BC"/>
+<path id="independent_house_chajja_1_0" d="M25 137H97V142H25Z" fill="#D5D1C8"/>
+<path id="independent_house_window_1_1" d="M142 142H204V200H142Z" fill="#3A3F42"/>
+<path id="independent_house_window_inner_1_1" d="M147 147H199V195H147Z" fill="#4B5558"/>
+<path id="independent_house_grille_v_1_1" d="M172 142H175V200H172Z" fill="#C9C5BC"/>
+<path id="independent_house_chajja_1_1" d="M137 137H209V142H137Z" fill="#D5D1C8"/>
+<path id="independent_house_window_1_2" d="M254 142H316V200H254Z" fill="#3A3F42"/>
+<path id="independent_house_window_inner_1_2" d="M259 147H311V195H259Z" fill="#4B5558"/>
+<path id="independent_house_grille_v_1_2" d="M284 142H287V200H284Z" fill="#C9C5BC"/>
+<path id="independent_house_chajja_1_2" d="M249 137H321V142H249Z" fill="#D5D1C8"/>
+<path id="independent_house_window_2_0" d="M30 242H92V300H30Z" fill="#3A3F42"/>
+<path id="independent_house_window_inner_2_0" d="M35 247H87V295H35Z" fill="#4B5558"/>
+<path id="independent_house_grille_v_2_0" d="M60 242H63V300H60Z" fill="#C9C5BC"/>
+<path id="independent_house_chajja_2_0" d="M25 237H97V242H25Z" fill="#D5D1C8"/>
+<path id="independent_house_window_2_1" d="M142 242H204V300H142Z" fill="#3A3F42"/>
+<path id="independent_house_window_inner_2_1" d="M147 247H199V295H147Z" fill="#4B5558"/>
+<path id="independent_house_grille_v_2_1" d="M172 242H175V300H172Z" fill="#C9C5BC"/>
+<path id="independent_house_chajja_2_1" d="M137 237H209V242H137Z" fill="#D5D1C8"/>
+<path id="independent_house_window_2_2" d="M254 242H316V300H254Z" fill="#3A3F42"/>
+<path id="independent_house_window_inner_2_2" d="M259 247H311V295H259Z" fill="#4B5558"/>
+<path id="independent_house_grille_v_2_2" d="M284 242H287V300H284Z" fill="#C9C5BC"/>
+<path id="independent_house_chajja_2_2" d="M249 237H321V242H249Z" fill="#D5D1C8"/>
+<path id="independent_house_balcony_slab" d="M12 202H348V214H12Z" fill="#C9C5BC"/>
+</g>
+<g id="office_glass_bay" transform="translate(34580,0)">
+<path id="office_glass_wall" d="M0 0H360V300H0Z" fill="#F2F0EA"/>
+<path id="office_glass_edge" d="M0 0H18V300H0Z" fill="#DAD7D0"/>
+<path id="office_glass_slab_0 " d="M0 0H360V4H0Z" fill="#C9C5BC"/>
+<path id="office_glass_slab_296 " d="M0 296H360V300H0Z" fill="#C9C5BC"/>
+<path id="office_glass_window_0_0" d="M30 42H92V100H30Z" fill="#3A3F42"/>
+<path id="office_glass_window_inner_0_0" d="M35 47H87V95H35Z" fill="#4B5558"/>
+<path id="office_glass_grille_v_0_0" d="M60 42H63V100H60Z" fill="#C9C5BC"/>
+<path id="office_glass_chajja_0_0" d="M25 37H97V42H25Z" fill="#D5D1C8"/>
+<path id="office_glass_window_0_1" d="M142 42H204V100H142Z" fill="#3A3F42"/>
+<path id="office_glass_window_inner_0_1" d="M147 47H199V95H147Z" fill="#4B5558"/>
+<path id="office_glass_grille_v_0_1" d="M172 42H175V100H172Z" fill="#C9C5BC"/>
+<path id="office_glass_chajja_0_1" d="M137 37H209V42H137Z" fill="#D5D1C8"/>
+<path id="office_glass_window_0_2" d="M254 42H316V100H254Z" fill="#3A3F42"/>
+<path id="office_glass_window_inner_0_2" d="M259 47H311V95H259Z" fill="#4B5558"/>
+<path id="office_glass_grille_v_0_2" d="M284 42H287V100H284Z" fill="#C9C5BC"/>
+<path id="office_glass_chajja_0_2" d="M249 37H321V42H249Z" fill="#D5D1C8"/>
+<path id="office_glass_window_1_0" d="M30 142H92V200H30Z" fill="#3A3F42"/>
+<path id="office_glass_window_inner_1_0" d="M35 147H87V195H35Z" fill="#4B5558"/>
+<path id="office_glass_grille_v_1_0" d="M60 142H63V200H60Z" fill="#C9C5BC"/>
+<path id="office_glass_chajja_1_0" d="M25 137H97V142H25Z" fill="#D5D1C8"/>
+<path id="office_glass_window_1_1" d="M142 142H204V200H142Z" fill="#3A3F42"/>
+<path id="office_glass_window_inner_1_1" d="M147 147H199V195H147Z" fill="#4B5558"/>
+<path id="office_glass_grille_v_1_1" d="M172 142H175V200H172Z" fill="#C9C5BC"/>
+<path id="office_glass_chajja_1_1" d="M137 137H209V142H137Z" fill="#D5D1C8"/>
+<path id="office_glass_window_1_2" d="M254 142H316V200H254Z" fill="#3A3F42"/>
+<path id="office_glass_window_inner_1_2" d="M259 147H311V195H259Z" fill="#4B5558"/>
+<path id="office_glass_grille_v_1_2" d="M284 142H287V200H284Z" fill="#C9C5BC"/>
+<path id="office_glass_chajja_1_2" d="M249 137H321V142H249Z" fill="#D5D1C8"/>
+<path id="office_glass_window_2_0" d="M30 242H92V300H30Z" fill="#3A3F42"/>
+<path id="office_glass_window_inner_2_0" d="M35 247H87V295H35Z" fill="#4B5558"/>
+<path id="office_glass_grille_v_2_0" d="M60 242H63V300H60Z" fill="#C9C5BC"/>
+<path id="office_glass_chajja_2_0" d="M25 237H97V242H25Z" fill="#D5D1C8"/>
+<path id="office_glass_window_2_1" d="M142 242H204V300H142Z" fill="#3A3F42"/>
+<path id="office_glass_window_inner_2_1" d="M147 247H199V295H147Z" fill="#4B5558"/>
+<path id="office_glass_grille_v_2_1" d="M172 242H175V300H172Z" fill="#C9C5BC"/>
+<path id="office_glass_chajja_2_1" d="M137 237H209V242H137Z" fill="#D5D1C8"/>
+<path id="office_glass_window_2_2" d="M254 242H316V300H254Z" fill="#3A3F42"/>
+<path id="office_glass_window_inner_2_2" d="M259 247H311V295H259Z" fill="#4B5558"/>
+<path id="office_glass_grille_v_2_2" d="M284 242H287V300H284Z" fill="#C9C5BC"/>
+<path id="office_glass_chajja_2_2" d="M249 237H321V242H249Z" fill="#D5D1C8"/>
+<path id="office_glass_mullion_0" d="M0 0H3V300H0Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_30" d="M30 0H33V300H30Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_60" d="M60 0H63V300H60Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_90" d="M90 0H93V300H90Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_120" d="M120 0H123V300H120Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_150" d="M150 0H153V300H150Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_180" d="M180 0H183V300H180Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_210" d="M210 0H213V300H210Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_240" d="M240 0H243V300H240Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_270" d="M270 0H273V300H270Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_300" d="M300 0H303V300H300Z" fill="#C9C5BC"/>
+<path id="office_glass_mullion_330" d="M330 0H333V300H330Z" fill="#C9C5BC"/>
+</g>
+<g id="highrise_tower_bay" transform="translate(55100,0)">
+<path id="highrise_tower_wall" d="M0 0H360V300H0Z" fill="#F2F0EA"/>
+<path id="highrise_tower_edge" d="M0 0H18V300H0Z" fill="#DAD7D0"/>
+<path id="highrise_tower_slab_0 " d="M0 0H360V4H0Z" fill="#C9C5BC"/>
+<path id="highrise_tower_slab_296 " d="M0 296H360V300H0Z" fill="#C9C5BC"/>
+<path id="highrise_tower_window_0_0" d="M30 42H92V100H30Z" fill="#3A3F42"/>
+<path id="highrise_tower_window_inner_0_0" d="M35 47H87V95H35Z" fill="#4B5558"/>
+<path id="highrise_tower_grille_v_0_0" d="M60 42H63V100H60Z" fill="#C9C5BC"/>
+<path id="highrise_tower_chajja_0_0" d="M25 37H97V42H25Z" fill="#D5D1C8"/>
+<path id="highrise_tower_balcony_0_1" d="M134 102H220V110H134Z" fill="#C9C5BC"/>
+<path id="highrise_tower_rail_0_1" d="M137 78H217V82H137Z" fill="#B8B5AE"/>
+<path id="highrise_tower_window_0_1" d="M142 42H204V100H142Z" fill="#3A3F42"/>
+<path id="highrise_tower_window_inner_0_1" d="M147 47H199V95H147Z" fill="#4B5558"/>
+<path id="highrise_tower_grille_v_0_1" d="M172 42H175V100H172Z" fill="#C9C5BC"/>
+<path id="highrise_tower_chajja_0_1" d="M137 37H209V42H137Z" fill="#D5D1C8"/>
+<path id="highrise_tower_window_0_2" d="M254 42H316V100H254Z" fill="#3A3F42"/>
+<path id="highrise_tower_window_inner_0_2" d="M259 47H311V95H259Z" fill="#4B5558"/>
+<path id="highrise_tower_grille_v_0_2" d="M284 42H287V100H284Z" fill="#C9C5BC"/>
+<path id="highrise_tower_chajja_0_2" d="M249 37H321V42H249Z" fill="#D5D1C8"/>
+<path id="highrise_tower_window_1_0" d="M30 142H92V200H30Z" fill="#3A3F42"/>
+<path id="highrise_tower_window_inner_1_0" d="M35 147H87V195H35Z" fill="#4B5558"/>
+<path id="highrise_tower_grille_v_1_0" d="M60 142H63V200H60Z" fill="#C9C5BC"/>
+<path id="highrise_tower_chajja_1_0" d="M25 137H97V142H25Z" fill="#D5D1C8"/>
+<path id="highrise_tower_balcony_1_1" d="M134 202H220V210H134Z" fill="#C9C5BC"/>
+<path id="highrise_tower_rail_1_1" d="M137 178H217V182H137Z" fill="#B8B5AE"/>
+<path id="highrise_tower_window_1_1" d="M142 142H204V200H142Z" fill="#3A3F42"/>
+<path id="highrise_tower_window_inner_1_1" d="M147 147H199V195H147Z" fill="#4B5558"/>
+<path id="highrise_tower_grille_v_1_1" d="M172 142H175V200H172Z" fill="#C9C5BC"/>
+<path id="highrise_tower_chajja_1_1" d="M137 137H209V142H137Z" fill="#D5D1C8"/>
+<path id="highrise_tower_window_1_2" d="M254 142H316V200H254Z" fill="#3A3F42"/>
+<path id="highrise_tower_window_inner_1_2" d="M259 147H311V195H259Z" fill="#4B5558"/>
+<path id="highrise_tower_grille_v_1_2" d="M284 142H287V200H284Z" fill="#C9C5BC"/>
+<path id="highrise_tower_chajja_1_2" d="M249 137H321V142H249Z" fill="#D5D1C8"/>
+<path id="highrise_tower_window_2_0" d="M30 242H92V300H30Z" fill="#3A3F42"/>
+<path id="highrise_tower_window_inner_2_0" d="M35 247H87V295H35Z" fill="#4B5558"/>
+<path id="highrise_tower_grille_v_2_0" d="M60 242H63V300H60Z" fill="#C9C5BC"/>
+<path id="highrise_tower_chajja_2_0" d="M25 237H97V242H25Z" fill="#D5D1C8"/>
+<path id="highrise_tower_balcony_2_1" d="M134 302H220V310H134Z" fill="#C9C5BC"/>
+<path id="highrise_tower_rail_2_1" d="M137 278H217V282H137Z" fill="#B8B5AE"/>
+<path id="highrise_tower_window_2_1" d="M142 242H204V300H142Z" fill="#3A3F42"/>
+<path id="highrise_tower_window_inner_2_1" d="M147 247H199V295H147Z" fill="#4B5558"/>
+<path id="highrise_tower_grille_v_2_1" d="M172 242H175V300H172Z" fill="#C9C5BC"/>
+<path id="highrise_tower_chajja_2_1" d="M137 237H209V242H137Z" fill="#D5D1C8"/>
+<path id="highrise_tower_window_2_2" d="M254 242H316V300H254Z" fill="#3A3F42"/>
+<path id="highrise_tower_window_inner_2_2" d="M259 247H311V295H259Z" fill="#4B5558"/>
+<path id="highrise_tower_grille_v_2_2" d="M284 242H287V300H284Z" fill="#C9C5BC"/>
+<path id="highrise_tower_chajja_2_2" d="M249 237H321V242H249Z" fill="#D5D1C8"/>
+</g>
+<g id="shop_row_bay" transform="translate(73340,0)">
+<path id="shop_row_wall" d="M0 0H360V300H0Z" fill="#F2F0EA"/>
+<path id="shop_row_edge" d="M0 0H18V300H0Z" fill="#DAD7D0"/>
+<path id="shop_row_slab_0 " d="M0 0H360V4H0Z" fill="#C9C5BC"/>
+<path id="shop_row_slab_296 " d="M0 296H360V300H0Z" fill="#C9C5BC"/>
+<path id="shop_row_shutter_0" d="M25 75H113V278H25Z" fill="#C9C5BC"/>
+<path id="shop_row_shutter_shadow_0" d="M30 82H108V270H30Z" fill="#B8B5AE"/>
+<path id="shop_row_slat_0_100" d="M32 100H106V102H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_112" d="M32 112H106V114H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_124" d="M32 124H106V126H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_136" d="M32 136H106V138H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_148" d="M32 148H106V150H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_160" d="M32 160H106V162H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_172" d="M32 172H106V174H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_184" d="M32 184H106V186H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_196" d="M32 196H106V198H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_208" d="M32 208H106V210H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_220" d="M32 220H106V222H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_232" d="M32 232H106V234H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_244" d="M32 244H106V246H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_256" d="M32 256H106V258H32Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_0_268" d="M32 268H106V270H32Z" fill="#DAD7D0"/>
+<path id="shop_row_shutter_1" d="M137 75H225V278H137Z" fill="#C9C5BC"/>
+<path id="shop_row_shutter_shadow_1" d="M142 82H220V270H142Z" fill="#B8B5AE"/>
+<path id="shop_row_slat_1_100" d="M144 100H218V102H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_112" d="M144 112H218V114H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_124" d="M144 124H218V126H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_136" d="M144 136H218V138H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_148" d="M144 148H218V150H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_160" d="M144 160H218V162H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_172" d="M144 172H218V174H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_184" d="M144 184H218V186H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_196" d="M144 196H218V198H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_208" d="M144 208H218V210H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_220" d="M144 220H218V222H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_232" d="M144 232H218V234H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_244" d="M144 244H218V246H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_256" d="M144 256H218V258H144Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_1_268" d="M144 268H218V270H144Z" fill="#DAD7D0"/>
+<path id="shop_row_shutter_2" d="M249 75H337V278H249Z" fill="#C9C5BC"/>
+<path id="shop_row_shutter_shadow_2" d="M254 82H332V270H254Z" fill="#B8B5AE"/>
+<path id="shop_row_slat_2_100" d="M256 100H330V102H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_112" d="M256 112H330V114H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_124" d="M256 124H330V126H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_136" d="M256 136H330V138H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_148" d="M256 148H330V150H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_160" d="M256 160H330V162H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_172" d="M256 172H330V174H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_184" d="M256 184H330V186H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_196" d="M256 196H330V198H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_208" d="M256 208H330V210H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_220" d="M256 220H330V222H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_232" d="M256 232H330V234H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_244" d="M256 244H330V246H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_256" d="M256 256H330V258H256Z" fill="#DAD7D0"/>
+<path id="shop_row_slat_2_268" d="M256 268H330V270H256Z" fill="#DAD7D0"/>
+</g>
+<g id="old_tiled_house_bay" transform="translate(95000,0)">
+<path id="old_tiled_house_wall" d="M0 0H360V300H0Z" fill="#F2F0EA"/>
+<path id="old_tiled_house_edge" d="M0 0H18V300H0Z" fill="#DAD7D0"/>
+<path id="old_tiled_house_slab_0 " d="M0 0H360V4H0Z" fill="#C9C5BC"/>
+<path id="old_tiled_house_slab_296 " d="M0 296H360V300H0Z" fill="#C9C5BC"/>
+<path id="old_tiled_house_roof" d="M0 0L180 55L360 0V34L180 88L0 34Z" fill="#C9C5BC"/>
+<path id="old_tiled_house_tile_18" d="M18 24L180 76L180 80L18 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_46" d="M46 24L180 76L180 80L46 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_74" d="M74 24L180 76L180 80L74 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_102" d="M102 24L180 76L180 80L102 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_130" d="M130 24L180 76L180 80L130 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_158" d="M158 24L180 76L180 80L158 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_186" d="M186 24L180 76L180 80L186 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_214" d="M214 24L180 76L180 80L214 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_242" d="M242 24L180 76L180 80L242 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_270" d="M270 24L180 76L180 80L270 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_298" d="M298 24L180 76L180 80L298 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_326" d="M326 24L180 76L180 80L326 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_tile_354" d="M354 24L180 76L180 80L354 29Z" fill="#D6D2C9"/>
+<path id="old_tiled_house_door" d="M140 140H220V300H140Z" fill="#C9C5BC"/>
+<path id="old_tiled_house_window_35" d="M35 130H87V205H35Z" fill="#3A3F42"/>
+<path id="old_tiled_house_grille_35" d="M58 130H63V205H58Z" fill="#C9C5BC"/>
+<path id="old_tiled_house_window_275" d="M275 130H327V205H275Z" fill="#3A3F42"/>
+<path id="old_tiled_house_grille_275" d="M298 130H303V205H298Z" fill="#C9C5BC"/>
+</g>
+</svg>

@@ -501,6 +501,53 @@ M = dict(
 )
 
 
+def round_edges(m_, radius, samples=6):
+    """2026-12-19 23:15 (user): "use a very tiny about of rounded edges, very tiny and subtle". A Cycles Bevel node in the
+    normal chain rounds the shading of every edge within `radius`. It needs no welded geometry (our MB faces are separate),
+    only faces of the same object, so whole houses round at their corners, sills, slabs and steps."""
+    nt = m_.node_tree; done = 0
+    for B in [n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"]:
+        sock = B.inputs["Normal"]
+        bev = nt.nodes.new("ShaderNodeBevel"); bev.samples = samples; bev.inputs["Radius"].default_value = radius
+        if not sock.is_linked:
+            nt.links.new(bev.outputs["Normal"], sock); done += 1
+        elif sock.links[0].from_node.type == "BUMP" and not sock.links[0].from_node.inputs["Normal"].is_linked:
+            nt.links.new(bev.outputs["Normal"], sock.links[0].from_node.inputs["Normal"]); done += 1
+        else:
+            nt.nodes.remove(bev)
+    return done
+
+
+ROUND = dict(wall=0.02, wall_in=0.015, tile=0.015, conc=0.02, asb=0.01, wood=0.01, plinth=0.02, door=0.008, blue=0.012,
+             redox=0.01, iron=0.004, stone=0.02, newwall=0.02, tank=0.012, brick=0.015, pole=0.012, steel=0.005, pvc=0.006,
+             ceil=0.01, tvbody=0.005, alm=0.006, frame=0.003)          # metres: ~2 cm on a house, a few mm on small things
+log("rounded edges", {k_: round_edges(M[k_], r_) for k_, r_ in ROUND.items()})
+
+
+def wet_gloss(m_, k, coat=0.0, coat_r=0.08):
+    """2026-12-19 23:50 (user): "Try adding that touch of gloss to the rainy night gajanur scene too". Wet surfaces: roughness
+    scaled by k (linked or not), an optional thin clear coat, so the lamps leave soft glossy highlights. A touch, not a mirror."""
+    nt = m_.node_tree
+    for B in [n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"]:
+        r_ = B.inputs["Roughness"]
+        if r_.is_linked:
+            src = r_.links[0].from_socket; mm = nt.nodes.new("ShaderNodeMath"); mm.operation = "MULTIPLY"
+            mm.inputs[1].default_value = k; nt.links.new(src, mm.inputs[0]); nt.links.new(mm.outputs[0], r_)
+        else:
+            r_.default_value *= k
+        if coat: B.inputs["Coat Weight"].default_value = coat; B.inputs["Coat Roughness"].default_value = coat_r
+
+
+GLOSS = dict(tile=(0.5, 0.45), conc=(0.6, 0.3), asb=(0.6, 0.3), wall=(0.75, 0.1), newwall=(0.65, 0.25), plinth=(0.55, 0.38),
+             stone=(0.6, 0.2), pole=(0.6, 0.25), wood=(0.7, 0.25), door=(0.7, 0.3), blue=(0.7, 0.3), tank=(0.6, 0.35),
+             brick=(0.7, 0.1), trunk=(0.6, 0.1), palmbark=(0.65, 0.1), leaf_tam=(0.5, 0.0), leaf_neem=(0.5, 0.0),
+             frond=(0.5, 0.0), banleaf=(0.5, 0.0), ground=(0.8, 0.0), field=(0.85, 0.0), bund=(0.85, 0.0),
+             thatch=(0.85, 0.0), hay=(0.85, 0.0))      # v2 23:58: v1 (k 0.6-0.8, coat <= 0.2) did not show
+for k_, (kk, cc) in GLOSS.items():
+    if k_ in M: wet_gloss(M[k_], kk, cc)
+log("wet gloss", len(GLOSS))
+
+
 def nightify(m_, sat, val):
     """night: surfaces darker and nearly colourless (build_plate_v2.py does the same to roofs at night, so only real
     lights read warm and the night grade's amber never catches a cream wall). ChatGPT's mood frame, 2026-12-19."""

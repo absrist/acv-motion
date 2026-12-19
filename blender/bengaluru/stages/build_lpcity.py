@@ -9,7 +9,7 @@ and saturation." Reads stages/lpcity/<view>.npz from prep_lpcity.py (all real da
 Env: BLR_GPU=1, BLR_ZE (terrain height x, 2.5), BLR_EXP, BLR_HZ (horizon height in px from the top, 330),
 BLR_TRAFFIC=0/1 (overrides the view), BLR_SAVE=1 (keep a .blend).
 """
-import bpy, json, math, os, sys, time
+import bpy, bmesh, json, math, os, sys, time
 import numpy as np
 from mathutils import Vector
 
@@ -29,6 +29,12 @@ SHOT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "
 if SHOT and "traffic" in SHOT: TRAFFIC = True
 SAT = bool(SHOT and SHOT.get("water") == "sat" and "w73_n" in D.files)   # 1973 / 2007 satellite water instead of OSM + GSW
 rng = np.random.default_rng(5)
+# ChatGPT's city dressing pack (2026-12-19; user: "Get all the vectors like Buildings, window panes, windows, trees, all the
+# possible textures needed from GPT and use them"): facade tiles on the walls, black water tanks and stair-heads on the
+# roofs, six Bengaluru tree types, ground detail tiles. BLR_KIT=0 gives the earlier look.
+KITD = os.path.normpath(os.path.join(HERE, "..", "assets", "citykit", "gpt_v1"))
+CITYKIT = os.environ.get("BLR_KIT", "1") != "0" and os.path.exists(os.path.join(KITD, "gpt_trees_v1.blend"))
+print("city kit", CITYKIT, flush=True)
 
 
 def srgb(h):
@@ -132,6 +138,43 @@ def named(nt, name):
 
 OLDGREEN = {"white": "#BFD9A4", "green": "#9CCB67"}
 
+MEANS = json.load(open(os.path.join(KITD, "png", "ground_tiles", "means.json"))) if CITYKIT else {}
+
+
+def detail_mul(nt, tiles, cls_name=None, scale=5.0, strength=0.7, d0=450.0, d1=2000.0):
+    """a brightness multiplier (mean 1) from ChatGPT's 5 m ground tiles, one tile per class, fading out with distance;
+    only the tile's light and dark matter, so our palette colours stay exact"""
+    nn = nt.nodes; L = nt.links.new
+    geo = nn.new("ShaderNodeNewGeometry"); vm = nn.new("ShaderNodeVectorMath"); vm.operation = "MULTIPLY"
+    vm.inputs[1].default_value = (1.0 / scale, 1.0 / scale, 0.0); L(geo.outputs["Position"], vm.inputs[0])
+    cls_ = None
+    if cls_name:
+        a = nn.new("ShaderNodeAttribute"); a.attribute_name = cls_name; a.attribute_type = "GEOMETRY"; cls_ = a.outputs["Fac"]
+    out, cache = None, {}
+    for i, t in enumerate(tiles):
+        if t not in cache:
+            tx = nn.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(os.path.join(KITD, "png", "ground_tiles", t + ".png"), check_existing=True)
+            L(vm.outputs[0], tx.inputs["Vector"]); bw = nn.new("ShaderNodeRGBToBW"); L(tx.outputs["Color"], bw.inputs[0])
+            ml = sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), MEANS[t]))
+            cache[t] = gn_math(nt, "DIVIDE", bw.outputs[0], ml)
+        d = cache[t]
+        if out is None: out = d
+        else:
+            mk = gn_math(nt, "MULTIPLY", gn_math(nt, "GREATER_THAN", cls_, i - 0.5), gn_math(nt, "LESS_THAN", cls_, i + 0.5))
+            out = gn_math(nt, "ADD", out, gn_math(nt, "MULTIPLY", mk, gn_math(nt, "SUBTRACT", d, out)))
+    cam = nn.new("ShaderNodeCameraData")
+    near = gn_math(nt, "MULTIPLY", gn_math(nt, "SUBTRACT", 1.0, gn_math(nt, "DIVIDE", gn_math(nt, "SUBTRACT", cam.outputs["View Distance"], d0), d1 - d0, clamp=True)), strength)
+    return gn_math(nt, "ADD", 1.0, gn_math(nt, "MULTIPLY", near, gn_math(nt, "SUBTRACT", out, 1.0)))
+
+
+def mul_into_base(mat, fac):
+    nt = mat.node_tree; pb = nt.nodes["Principled BSDF"]; bc_in = pb.inputs["Base Color"]
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 1.0
+    if bc_in.links: nt.links.new(bc_in.links[0].from_socket, mx.inputs["A"])
+    else: mx.inputs["A"].default_value = bc_in.default_value
+    nt.links.new(fac, mx.inputs["B"]); nt.links.new(mx.outputs["Result"], bc_in)
+
+
 # ---- fine terrain (regular 100 m grid, random diagonals = low-poly facets) ----
 GH = (D["GH"] - M["at_h"]) * ZE; cls = D["cls"]; flip = D["flip"].astype(bool)
 if SAT: cls = np.where(cls == 4, 2, cls)
@@ -171,6 +214,9 @@ if "fyr" in D.files:
     mx = nt_.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs["B"].default_value = (*srgb(OLDGREEN[LOOK]), 1)
     nt_.links.new(gt.outputs[0], mx.inputs["Factor"]); nt_.links.new(ca.outputs["Color"], mx.inputs["A"])
     nt_.links.new(mx.outputs["Result"], pb.inputs["Base Color"])
+if CITYKIT:      # ground detail: city ground fine grain, grass tufts on green and forest land, earth patches on brown
+    _ca = _to.data.attributes.new("cls", "FLOAT", "FACE"); _ca.data.foreach_set("value", cl2.astype(np.float32))
+    mul_into_base(_tm, detail_mul(_tm.node_tree, ["asphalt_tile", "lawn_tile", "lawn_tile", "bare_red_earth_tile", "water_ripples_tile"], "cls"))
 print("terrain", len(F), flush=True)
 
 # ---- far land (500 m facets out to 60 km), skipping the fine box ----
@@ -282,6 +328,8 @@ for k in ("minor", "tertiary", "secondary", "primary", "major"):
            1.6 + 0.15 * list(W).index(k) * -1 + 0.8)
 ribbon("ACV_rail", unpack("road_rail"), 4.0, P["rail"], 2.0)
 print("water + roads", round(time.time() - T0), "s", flush=True)
+if CITYKIT and bpy.data.materials.get("ACV_lakes"):     # fine ripples on the lakes, close up
+    _lm = bpy.data.materials["ACV_lakes"]; mul_into_base(_lm, detail_mul(_lm.node_tree, ["water_ripples_tile"], None, scale=6.0, strength=0.6))
 
 # ---- buildings: real footprints, white blocks ----
 bp = D["bpts"].astype(np.float64); bn = D["bn"].astype(np.int64); bh = D["bh"].astype(np.float64); bacc = D["bacc"]
@@ -314,6 +362,70 @@ _tc = np.array([srgb(h) for h, _ in BTONES], np.float32)
 bc = _tc[rng.choice(len(BTONES), nb, p=_tw)] * (0.97 + 0.04 * rng.random((nb, 1))).astype(np.float32)
 bc[bacc] = srgb(ACCENT)
 fc = np.concatenate([bc[own], bc])
+VB = np.concatenate([own, own]); PROPV = np.zeros(len(BV), np.float32)          # building of each vertex; roof props
+if CITYKIT:
+    hgt = top - base - 3.0
+    _qx = bp[:, 0] - cxb[own]; _qy = bp[:, 1] - cyb[own]                         # true footprint area (ring closed per building)
+    arb = 0.5 * np.abs(np.add.reduceat(_qx * _qy[nxt] - _qx[nxt] * _qy, st[:-1]))
+    fk = np.zeros(nb, np.float32)                                          # 0 apartment block
+    fk[(arb < 220) | (hgt < 7.5)] = 1                                      # 1 independent house
+    fk[(arb > 900) & (hgt > 14) & (rng.random(nb) < 0.45)] = 2             # 2 office, glass
+    fk[btw_k] = 3                                                          # 3 high-rise tower (real OSM towers)
+    shop = np.zeros(nb, np.float32)                                        # shop shutters on the ground floor near main roads
+    from mathutils.kdtree import KDTree as _KD
+    _rp = []
+    for _kr in ("major", "primary", "secondary"):
+        for _p in unpack("road_" + _kr):
+            _sg = np.linalg.norm(np.diff(_p, axis=0), axis=1); _Lr = np.concatenate([[0], np.cumsum(_sg)])
+            if _Lr[-1] < 1: continue
+            _tt = np.linspace(0, _Lr[-1], max(2, int(_Lr[-1] / 8) + 1))
+            _rp.append(np.c_[np.interp(_tt, _Lr, _p[:, 0]), np.interp(_tt, _Lr, _p[:, 1])])
+    if _rp:
+        _rp = np.concatenate(_rp); _kdr = _KD(len(_rp))
+        for _i, (_x, _y) in enumerate(_rp): _kdr.insert((float(_x), float(_y), 0.0), _i)
+        _kdr.balance()
+        for _b in np.nonzero(fk <= 1)[0]:
+            if _kdr.find((float(cxb[_b]), float(cyb[_b]), 0.0))[2] < 32.0: shop[_b] = 1.0
+    # roof frame of each building: its longest wall sets the axis; extents and centre in that frame
+    _ev = bp[nxt] - bp; _el = np.hypot(_ev[:, 0], _ev[:, 1]); _lng = np.lexsort((_el, own))[st[1:] - 1]
+    _an = np.arctan2(_ev[_lng, 1], _ev[_lng, 0]); ca_, sa_ = np.cos(_an), np.sin(_an)
+    _rx = bp[:, 0] - cxb[own]; _ry = bp[:, 1] - cyb[own]
+    _pu = _rx * ca_[own] + _ry * sa_[own]; _pv = -_rx * sa_[own] + _ry * ca_[own]
+    _u1, _u0 = np.maximum.reduceat(_pu, st[:-1]), np.minimum.reduceat(_pu, st[:-1])
+    _v1, _v0 = np.maximum.reduceat(_pv, st[:-1]), np.minimum.reduceat(_pv, st[:-1])
+    exu, exv = _u1 - _u0, _v1 - _v0; _um, _vm = (_u1 + _u0) / 2, (_v1 + _v0) / 2
+    ccx = cxb + _um * ca_ - _vm * sa_; ccy = cyb + _um * sa_ + _vm * ca_
+    # stair-head room (a lift room on towers)
+    shd = (exu >= 9) & (exv >= 6) & (arb >= 90); bi = np.nonzero(shd)[0]
+    su = np.where(btw_k, 5.5, np.minimum(3.4, 0.3 * exu))[bi]; sv = np.where(btw_k, 5.5, np.minimum(3.8, 0.42 * exv))[bi]
+    sz = np.where(btw_k, 3.4, 2.6)[bi]
+    bxc = ccx[bi] - 0.2 * exu[bi] * ca_[bi]; byc = ccy[bi] - 0.2 * exu[bi] * sa_[bi]
+    _cu = np.array([-1, 1, 1, -1]); _cv = np.array([-1, -1, 1, 1])
+    _hu = su[:, None] / 2 * _cu; _hv = sv[:, None] / 2 * _cv
+    _X = bxc[:, None] + _hu * ca_[bi, None] - _hv * sa_[bi, None]; _Y = byc[:, None] + _hu * sa_[bi, None] + _hv * ca_[bi, None]
+    _z0 = np.repeat(top[bi, None], 4, 1)
+    SV = np.stack([np.concatenate([_X, _X], 1), np.concatenate([_Y, _Y], 1), np.concatenate([_z0, _z0 + sz[:, None]], 1)], -1).reshape(-1, 3)
+    SF = ((len(BV) + np.arange(len(bi))[:, None] * 8) + np.array([4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7])).ravel()
+    SS = np.full(len(bi) * 5, 4); Sc = np.repeat(bc[bi] * 0.95, 5, axis=0)
+    # black water tanks (Bengaluru's rooftop mark): 1 to 4 a roof, by roof size, in rows beside the stair-head
+    ntk = np.clip(1 + (arb > 260).astype(int) + (arb > 650) + (arb > 1300), 1, 4); okt = (exu >= 4) & (exv >= 3) & (arb >= 35)
+    tb, tu, tv = [], [], []
+    for _k in range(4):
+        _ix = np.nonzero(okt & (ntk > _k))[0]; _nr = (ntk[_ix] + 1) // 2
+        _u = np.minimum(np.where(shd[_ix], 0.12 * exu[_ix], 0.0) + (_k % 2) * 1.9, exu[_ix] / 2 - 1.0)
+        tb.append(_ix); tu.append(_u); tv.append((_k // 2 - (_nr - 1) / 2) * 1.9)
+    tb = np.concatenate(tb); tu = np.concatenate(tu); tv = np.concatenate(tv)
+    _tx = ccx[tb] + tu * ca_[tb] - tv * sa_[tb]; _ty = ccy[tb] + tu * sa_[tb] + tv * ca_[tb]
+    _a8 = np.arange(8) * np.pi / 4; _RX = _tx[:, None] + 0.78 * np.cos(_a8); _RY = _ty[:, None] + 0.78 * np.sin(_a8)
+    _tz = np.repeat(top[tb, None], 8, 1)
+    TV = np.stack([np.concatenate([_RX, _RX], 1), np.concatenate([_RY, _RY], 1), np.concatenate([_tz, _tz + 1.6], 1)], -1).reshape(-1, 3)
+    _i8 = np.arange(8); _sides = np.stack([_i8, (_i8 + 1) % 8, 8 + (_i8 + 1) % 8, 8 + _i8], 1).ravel()
+    TF = ((len(BV) + len(SV) + np.arange(len(tb))[:, None] * 16) + np.concatenate([_sides, 8 + _i8])).ravel()
+    TSz = np.tile(np.r_[np.full(8, 4), [8]], len(tb)); Tc = np.tile(np.array(srgb("#2E3133"), np.float32), (len(tb) * 9, 1))
+    BV = np.concatenate([BV, SV, TV]); BF = np.concatenate([BF, SF, TF]); BS = np.concatenate([BS, SS, TSz]).astype(np.int32)
+    fc = np.concatenate([fc, Sc, Tc]); VB = np.concatenate([VB, np.repeat(bi, 8), np.repeat(tb, 16)])
+    PROPV = np.concatenate([PROPV, np.ones(len(SV) + len(TV), np.float32)])
+    print("roof props: stair-heads", len(bi), "tanks", len(tb), flush=True)
 
 
 def mat_bld():
@@ -339,7 +451,7 @@ def mat_bld():
     band = M("MULTIPLY", M("GREATER_THAN", fz, 0.36), M("LESS_THAN", fz, 0.78))
     bay = M("MULTIPLY", M("GREATER_THAN", fu, 0.2), M("LESS_THAN", fu, 0.8))
     cam = nn.new("ShaderNodeCameraData")
-    near = M("SUBTRACT", 1.0, M("DIVIDE", M("SUBTRACT", cam.outputs["View Distance"], float(os.environ.get("BLR_WIN_NEAR", "900"))), float(os.environ.get("BLR_WIN_FADE", "2400")), clamp=True))
+    near = M("SUBTRACT", 1.0, M("DIVIDE", M("SUBTRACT", cam.outputs["View Distance"], float(os.environ.get("BLR_WIN_NEAR", "700" if CITYKIT else "900"))), float(os.environ.get("BLR_WIN_FADE", "1500" if CITYKIT else "2400")), clamp=True))
     win = M("MULTIPLY", M("MULTIPLY", M("MULTIPLY", band, bay), wall), near)
     roof = M("SUBTRACT", 1.0, wall)
     nz = nn.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1.6; L(geo.outputs["Position"], nz.inputs["Vector"])
@@ -354,12 +466,42 @@ def mat_bld():
     gl = nn.new("ShaderNodeMix"); gl.data_type = "RGBA"; gl.blend_type = "MULTIPLY"; gl.inputs["Factor"].default_value = 1.0
     L(at.outputs["Color"], gl.inputs["A"]); gl.inputs["B"].default_value = (*srgb("#8C98A4"), 1)      # blue-grey glass
     L(gl.outputs["Result"], glass.inputs["B"])
-    L(glass.outputs["Result"], p.inputs["Base Color"])
-    rr = M("ADD", 0.78, M("MULTIPLY", win, -0.5)); L(rr, p.inputs["Roughness"])         # glass a little shinier
+    if not CITYKIT:
+        L(glass.outputs["Result"], p.inputs["Base Color"])
+        rr = M("ADD", 0.78, M("MULTIPLY", win, -0.5)); L(rr, p.inputs["Roughness"])         # glass a little shinier
+        return m
+    # ChatGPT's facade tiles (one floor 3 m x one bay 3.6 m, glass lightened to our blue-grey), one per building kind,
+    # shop shutters on the ground floor near main roads; tinted by the building's own tone; fade to plain with distance
+    def A_(name):
+        a = nn.new("ShaderNodeAttribute"); a.attribute_name = name; a.attribute_type = "GEOMETRY"; return a.outputs["Fac"]
+    fk_, zb_, sh_, pr_ = A_("fk"), A_("zb"), A_("shop"), A_("prop")
+    vv = M("DIVIDE", M("SUBTRACT", M("SUBTRACT", sx.outputs["Z"], zb_), 3.0), 3.0)        # floors from ground level
+    uv = nn.new("ShaderNodeCombineXYZ"); L(M("DIVIDE", u, 3.6), uv.inputs["X"]); L(vv, uv.inputs["Y"])
+
+    def tex(kind):
+        t = nn.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(KITD, "png", "facade_lt", kind + ".png"), check_existing=True)
+        L(uv.outputs[0], t.inputs["Vector"]); return t.outputs["Color"]
+
+    def pick(c, b, f):
+        mx = nn.new("ShaderNodeMix"); mx.data_type = "RGBA"; L(f, mx.inputs["Factor"]); L(c, mx.inputs["A"]); L(b, mx.inputs["B"]); return mx.outputs["Result"]
+    c = tex("apartment")
+    for k, kind in ((1, "independent_house"), (2, "office_glass"), (3, "highrise_tower")):
+        c = pick(c, tex(kind), M("MULTIPLY", M("GREATER_THAN", fk_, k - 0.5), M("LESS_THAN", fk_, k + 0.5)))
+    c = pick(c, tex("shop_row"), M("MULTIPLY", sh_, M("MULTIPLY", M("LESS_THAN", vv, 1.0), M("GREATER_THAN", vv, -0.5))))
+    tn = nn.new("ShaderNodeMix"); tn.data_type = "RGBA"; tn.blend_type = "MULTIPLY"; tn.inputs["Factor"].default_value = 1.0
+    L(c, tn.inputs["A"]); L(at.outputs["Color"], tn.inputs["B"])
+    dv = nn.new("ShaderNodeVectorMath"); dv.operation = "DIVIDE"; L(tn.outputs["Result"], dv.inputs[0]); dv.inputs[1].default_value = srgb("#F2F0EA")
+    f = M("MULTIPLY", M("MULTIPLY", wall, near), M("SUBTRACT", 1.0, pr_))
+    L(pick(toned.outputs["Result"], dv.outputs[0], f), p.inputs["Base Color"])
     return m
 
 
 _bo = mesh_obj("ACV_buildings", BV, BF, mat_bld(), fc, sizes=BS)
+if CITYKIT:
+    try: _bo.data.shade_flat()          # crisp blocks like ChatGPT's frames (smooth shading melted roofs into walls)
+    except Exception as ex_: print("flat shading skipped", ex_)
+    for nm, val in (("fk", fk[VB]), ("shop", shop[VB]), ("zb", base[VB]), ("prop", PROPV)):
+        aa = _bo.data.attributes.new(nm, "FLOAT", "POINT"); aa.data.foreach_set("value", val.astype(np.float32))
 if "bbyr" in D.files:
     byr_b = np.minimum(D["bbyr"].astype(np.float32)[_keep], 2025.6)    # every footprint stands today, so all are up by 2026
     if "btyr" in D.files:                                              # real high-rises (OSM): their own year, maybe in two steps
@@ -372,8 +514,8 @@ if "bbyr" in D.files:
     byr_b[bacc] = float(SHOT["acc_year"]) if (SHOT and "acc_year" in SHOT) else np.minimum(byr_b[bacc], float(os.environ.get("BLR_ACC_YR", "1900")))
     tyr_b[bacc] = byr_b[bacc]; flo_b[bacc] = 1.0
     print("towers in view", int(btw_b.sum()), "tallest", round(float(bh[btw_b].max()), 1) if btw_b.any() else 0, flush=True)
-    for nm, val in (("byr", np.concatenate([byr_b[own], byr_b[own]])), ("bz0", np.concatenate([base[own], base[own]])),
-                    ("tyr", np.concatenate([tyr_b[own], tyr_b[own]])), ("flo", np.concatenate([flo_b[own], flo_b[own]]))):
+    for nm, val in (("byr", byr_b[VB]), ("bz0", base[VB]),
+                    ("tyr", tyr_b[VB]), ("flo", flo_b[VB])):
         aa = _bo.data.attributes.new(nm, "FLOAT", "POINT"); aa.data.foreach_set("value", val.astype(np.float32))
     ng = bpy.data.node_groups.new("ACV_bld_year", "GeometryNodeTree")
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
@@ -457,7 +599,33 @@ if len(TR):
     tcol = np.concatenate([tcol, np.ones((len(TR), 1), np.float32)], 1)
     ex = {"tc": tcol}
     if TR.shape[1] > 3: ex["gone"] = TR[:, 3]
-    instancer("ACV_trees", np.c_[TR[:, :2], tz], TR[:, 2], tree_t, ex, gate="gone" if TR.shape[1] > 3 else None)
+    if CITYKIT:     # ChatGPT's six tree types, stretched to our stylised sizes (crown radius, height in m at BLR_TREE 9)
+        TT = [("rain_tree", .22, 10.5, 17.0), ("gulmohar", .18, 8.5, 18.0), ("neem", .24, 7.5, 19.0),
+              ("coconut_palm", .14, 5.5, 22.0), ("ashoka", .10, 2.4, 19.0), ("silver_oak", .12, 5.0, 25.0)]
+        with bpy.data.libraries.load(os.path.join(KITD, "gpt_trees_v1.blend"), link=False) as (src_, dst_):
+            dst_.objects = ["GPT_tree_" + t_[0] for t_ in TT]
+        tm2 = tm.copy(); tm2.name = "ACV_tree_shade"; n2 = tm2.node_tree
+        a2 = [n_ for n_ in n2.nodes if n_.type == "ATTRIBUTE"][0]; mm = n2.nodes.new("ShaderNodeMix"); mm.data_type = "RGBA"
+        mm.blend_type = "MULTIPLY"; mm.inputs["Factor"].default_value = 1.0; n2.links.new(a2.outputs["Color"], mm.inputs["A"])
+        mm.inputs["B"].default_value = (0.74, 0.78, 0.72, 1); n2.links.new(mm.outputs["Result"], n2.nodes["Principled BSDF"].inputs["Base Color"])
+        trunk_m = mat_flat("ACV_trunk", "#7A6A58", rough=0.9)
+        hsh = ((np.arange(len(TR), dtype=np.int64) * 2654435761) % 4294967296) / 4294967296.0
+        acc = np.cumsum([t_[1] for t_ in TT]); acc = acc / acc[-1]; tsel = np.searchsorted(acc, hsh, side="right").clip(0, len(TT) - 1)
+        for ti, (tname, _w, Rt, Ht) in enumerate(TT):
+            go_ = dst_.objects[ti]; me_ = go_.data.copy(); me_.name = "ACV_tree_" + tname
+            vs = np.empty(len(me_.vertices) * 3, np.float32); me_.vertices.foreach_get("co", vs); vs = vs.reshape(-1, 3)
+            sxy = Rt * CR / 9.0 / max(1e-3, float(np.hypot(vs[:, 0], vs[:, 1]).max())); szz = Ht * CR / 9.0 / max(1e-3, float(vs[:, 2].max()))
+            vs *= np.array([sxy, sxy, szz], np.float32); me_.vertices.foreach_set("co", vs.ravel()); me_.update()
+            for si, m_ in enumerate((tm, tm2, trunk_m)): me_.materials[si] = m_
+            tpl = bpy.data.objects.new("ACV_tree_tpl_" + tname, me_); scn.collection.objects.link(tpl)
+            tpl.location = (0, 0, -5000); tpl.hide_render = True; tpl.hide_viewport = True
+            mk_ = tsel == ti
+            if mk_.any():
+                instancer("ACV_trees_" + tname, np.c_[TR[mk_, :2], tz[mk_]], TR[mk_, 2], tpl, {q_: v_[mk_] for q_, v_ in ex.items()},
+                          gate="gone" if TR.shape[1] > 3 else None)
+            bpy.data.objects.remove(go_, do_unlink=True)
+    else:
+        instancer("ACV_trees", np.c_[TR[:, :2], tz], TR[:, 2], tree_t, ex, gate="gone" if TR.shape[1] > 3 else None)
     print("trees", len(TR), flush=True)
 
 # traffic: red blocks queued along the main roads, both directions
@@ -507,8 +675,183 @@ if SHOT and SHOT.get("junction"):
     JUNC["fill"] = [TS.keyed(JD.get("fill", [[1, 0.2], [100, 0.2], [330, 1.0]]), f) for f in range(1, NFj + 1)]
     xs = JUNC["x"] + jx; ys = JUNC["y"] + jy
     nx_, ny_ = -np.sin(JUNC["ang"]), np.cos(JUNC["ang"])
-    zs = np.maximum.reduce([surf(xs, ys), surf(xs + nx_ * 7, ys + ny_ * 7), surf(xs - nx_ * 7, ys - ny_ * 7)]) + 2.45
+    def zdeck(X, Y):
+        """height of the junction's road deck: above the terrain and the city's road ribbons within 20 m"""
+        X = np.asarray(X, np.float64); Y = np.asarray(Y, np.float64); z = surf(X, Y)
+        for rr_ in (12.0, 24.0, 36.0):
+            for a8 in range(8):
+                z = np.maximum(z, surf(X + rr_ * math.cos(a8 * math.pi / 4), Y + rr_ * math.sin(a8 * math.pi / 4)))
+        return z + 2.9
+    if JD.get("dress", True):
+        zs = zdeck(xs, ys) + 0.08
+    else:
+        zs = np.maximum.reduce([surf(xs, ys), surf(xs + nx_ * 7, ys + ny_ * 7), surf(xs - nx_ * 7, ys - ny_ * 7)]) + 2.45
     tmat = mat_flat("ACV_vehicles", TRAFFIC_COL, rough=0.5, emit=0.2)
+
+    # ---- the junction's roads dressed like ChatGPT's 4.3 look frame (2026-12-19): darker asphalt decks on the real roads
+    #      (above the city's road ribbons), black-and-white kerbs, raised medians, footpaths, lane lines, turn arrows,
+    #      stop lines, zebras, signal poles and street lights, at the vehicles' scale; trees standing on these roads go ----
+    if JD.get("dress", True):
+        LWd = TS.LANE_W * JD.get("scale", 1.9); k_ = JD.get("scale", 1.9) / 1.9; a_s = 1.9 * k_
+        DV, DF, DC, EV, EF = [], [], [], [], []
+        ASP = srgb(JD.get("asphalt", "#8E8983")); PNT = srgb("#F6F3EC"); BLK = np.array(srgb("#2C2F31")); LGT = np.array(srgb("#F2F0EA"))
+        MED = srgb("#DAD6CD"); POLE = srgb("#CFCBC3"); DARK = srgb("#3A3D3F")
+        from mathutils.geometry import tessellate_polygon as _tess
+        # turn arrows in metres (across: + is the driver's left; along: + is forward); "straight" is ChatGPT's
+        # turn_arrow mark (road_markings.svg, its left/right marks are the same straight arrow), the turns drawn here
+        ARW = {"straight": [(-1.05, 1.5), (0.0, 2.4), (1.05, 1.5), (0.4, 1.5), (0.4, 0.0), (-0.4, 0.0), (-0.4, 1.5)],
+               "left": [(-0.4, 0.0), (0.4, 0.0), (0.4, 1.6), (1.1, 1.6), (1.1, 1.3), (1.9, 2.0), (1.1, 2.7), (1.1, 2.4), (-0.4, 2.4)]}
+        ARW["right"] = [(-x, y) for x, y in reversed(ARW["left"])]
+        ARWT = {kk_: [tuple(t3) for t3 in _tess([[Vector((x, y, 0)) for x, y in v]])] for kk_, v in ARW.items()}
+
+        def normals(P):
+            tg = np.gradient(P, axis=0); tg /= np.linalg.norm(tg, axis=1, keepdims=True) + 1e-9
+            return np.c_[-tg[:, 1], tg[:, 0]], tg
+
+        def strip(P, nn, o0, o1, col, dz=0.0, keep=None):
+            A = P + [jx, jy] + nn * o0; B = P + [jx, jy] + nn * o1
+            za = zdeck(A[:, 0], A[:, 1]) + dz; zb_ = zdeck(B[:, 0], B[:, 1]) + dz
+            b0 = len(DV); per = np.ndim(col) == 2
+            for i in range(len(P)):
+                DV.append((A[i, 0], A[i, 1], za[i])); DV.append((B[i, 0], B[i, 1], zb_[i]))
+            for i in range(len(P) - 1):
+                if keep is not None and not keep[i]: continue
+                q = b0 + 2 * i; DF.append((q, q + 2, q + 3, q + 1)); DC.append(col[i] if per else col)
+
+        def bars(P, nn, s, s0, s1, o0, o1, col, dz, wbar=None, gapw=None, across=False):
+            """paint between path distances s0..s1 and offsets o0..o1; across=True: zebra bars (stripes along the road)"""
+            i0, i1 = int(np.searchsorted(s, s0)), int(np.searchsorted(s, s1))
+            if i1 <= i0: return
+            if not across:
+                strip(P[i0:i1 + 1], nn[i0:i1 + 1], o0, o1, col, dz); return
+            o = o0
+            while o + wbar <= o1 + 1e-6:
+                strip(P[i0:i1 + 1], nn[i0:i1 + 1], o, o + wbar, col, dz); o += wbar + gapw
+
+        def box(x, y, z0, du, dv, h, ux, uy, col, emis=False):
+            V_, F_ = (EV, EF) if emis else (DV, DF)
+            b0 = len(V_); vx, vy = -uy, ux
+            for zz in (z0, z0 + h):
+                for su_, sv_ in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    V_.append((x + ux * su_ * du / 2 + vx * sv_ * dv / 2, y + uy * su_ * du / 2 + vy * sv_ * dv / 2, zz))
+            for f_ in ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+                F_.append(tuple(b0 + i for i in f_))
+                if not emis: DC.append(col)
+
+        def at(P, nn, tg, s, sd):
+            i = int(np.clip(np.searchsorted(s, sd), 0, len(P) - 1)); return P[i] + [jx, jy], nn[i], tg[i]
+
+        def arrow(P, nn, tg, s, sd, oc, kind):
+            c, n_, t_ = at(P, nn, tg, s, sd); o = c + n_ * oc; b0 = len(DV)
+            XY = np.array([o + t_ * (y * a_s) + n_ * (x * a_s) for x, y in ARW[kind]]); Z = zdeck(XY[:, 0], XY[:, 1]) + 0.07
+            for (x_, y_), z_ in zip(XY, Z): DV.append((x_, y_, z_))
+            for t3 in ARWT[kind]: DF.append((b0 + t3[0], b0 + t3[1], b0 + t3[2])); DC.append(PNT)
+
+        def signal(P, nn, tg, s, sd, oo, span):
+            c, n_, t_ = at(P, nn, tg, s, sd); b_ = c + n_ * oo; z0 = float(zdeck(b_[0], b_[1])) + 0.18; ux, uy = t_
+            box(b_[0], b_[1], z0, 0.32 * k_, 0.32 * k_, 6.2 * k_, ux, uy, DARK)
+            ac = b_ - n_ * (span / 2 + 0.5 * k_)
+            box(ac[0], ac[1], z0 + 5.8 * k_, 0.22 * k_, span + 1.0 * k_, 0.22 * k_, ux, uy, DARK)
+            for hd in (b_ - n_ * (0.45 * span + 0.8 * k_), b_ - n_ * (span + 0.6 * k_)):
+                box(hd[0], hd[1], z0 + 4.5 * k_, 0.55 * k_, 0.55 * k_, 1.3 * k_, ux, uy, DARK)
+                lp = hd - t_ * 0.3 * k_
+                box(lp[0], lp[1], z0 + 5.25 * k_, 0.18 * k_, 0.36 * k_, 0.36 * k_, ux, uy, None, emis=True)
+
+        def lamp(P, nn, tg, s, sd, oo, side):
+            c, n_, t_ = at(P, nn, tg, s, sd); b_ = c + n_ * oo; z0 = float(zdeck(b_[0], b_[1])) + 0.18; ux, uy = t_
+            box(b_[0], b_[1], z0, 0.22 * k_, 0.22 * k_, 9.0 * k_, ux, uy, POLE)
+            ac = b_ - n_ * side * 1.3 * k_; box(ac[0], ac[1], z0 + 8.8 * k_, 0.16 * k_, 2.6 * k_, 0.16 * k_, ux, uy, POLE)
+            hc = b_ - n_ * side * 2.5 * k_; box(hc[0], hc[1], z0 + 8.6 * k_, 0.5 * k_, 1.0 * k_, 0.25 * k_, ux, uy, LGT.tolist())
+
+        for a_ in arms_:
+            P = a_["path"]; n = TS.LANES[a_["cls"]]; nn, tg = normals(P); s = TS._cum(P); se = s[-1]
+            two = a_["kind"] == "two-way"; inb = a_["kind"] in ("in", "two-way")
+            w0, w1 = (-n * LWd, n * LWd) if two else (-n * LWd / 2, n * LWd / 2)
+            mh = 0.7 * k_ if two else 0.0
+            strip(P, nn, w0, w1, ASP)
+            kk = s < se - 16 * k_; live = s < se - 22 * k_
+            kc = np.where((((s // (1.0 * k_)) % 2) == 0)[:, None], BLK, LGT)          # black-and-white kerb paint, 1 m
+            strip(P, nn, w0 - 0.9 * k_, w0, kc, 0.20, kk); strip(P, nn, w1, w1 + 0.9 * k_, kc, 0.20, kk)
+            if two:
+                strip(P, nn, w0 - 4.0 * k_, w0 - 0.9 * k_, MED, 0.18, kk); strip(P, nn, w1 + 0.9 * k_, w1 + 4.0 * k_, MED, 0.18, kk)
+                strip(P, nn, -mh, mh, MED, 0.25, live)                                     # raised median
+                strip(P, nn, -mh - 0.05, -mh + 0.3 * k_, kc, 0.26, live); strip(P, nn, mh - 0.3 * k_, mh + 0.05, kc, 0.26, live)
+                bnds = [j * LWd for j in range(1, n)] + [-j * LWd for j in range(1, n)]
+            else:
+                bnds = [(j - n / 2) * LWd for j in range(1, n)]
+            dash = ((s % (14.0 * k_)) < 5.5 * k_) & live
+            for ob in bnds: strip(P, nn, ob - 0.25 * k_, ob + 0.25 * k_, PNT, 0.06, dash)
+            for oe in (w0 + 0.7 * k_, w1 - 0.7 * k_): strip(P, nn, oe - 0.22 * k_, oe + 0.22 * k_, PNT, 0.06, live)
+            if inb:            # stop line, turn arrows, a signal pole over the inbound lanes
+                ia0, ia1 = (mh, w1) if two else (w0, w1)
+                bars(P, nn, s, se - 21 * k_, se - 19.6 * k_, ia0 + 0.6 * k_, ia1 - 0.6 * k_, PNT, 0.07)
+                for j in range(n):
+                    oc = ia0 + (j + 0.5) * (ia1 - ia0) / n
+                    kind_ = "straight" if n == 1 else ("left" if j == n - 1 else ("right" if (j == 0 and n >= 3) else "straight"))
+                    arrow(P, nn, tg, s, se - 36 * k_, oc, kind_)
+                signal(P, nn, tg, s, se - 19 * k_, ia1 + 2.0 * k_, ia1 - ia0)
+            bars(P, nn, s, se - 17 * k_, se - 10 * k_, w0 + 0.8 * k_, w1 - 0.8 * k_, PNT, 0.07, wbar=1.0 * k_, gapw=1.0 * k_, across=True)
+            for sl in np.arange(se - 40 * k_, max(0.0, se - 700.0), -42.0 * k_):           # street lights near the junction
+                for side, oo in ((1, w1 + 2.2 * k_), (-1, w0 - 2.2 * k_)):
+                    lamp(P, nn, tg, s, sl, oo, side)
+        # the junction floor: the hull of all the road mouths (not a round plaza), in rings that follow the deck height
+        R_ = JD.get("r0", 70.0) + 6; mo = []
+        for a_ in arms_:
+            P = a_["path"]; n = TS.LANES[a_["cls"]]; nn, tg = normals(P)
+            w0, w1 = (-n * LWd, n * LWd) if a_["kind"] == "two-way" else (-n * LWd / 2, n * LWd / 2)
+            for i_ in (-1, max(-len(P), -4)):
+                e_ = P[i_] + [jx, jy]; mo += [e_ + nn[i_] * (w0 - 1.0 * k_), e_ + nn[i_] * (w1 + 1.0 * k_)]
+        mo = np.array(sorted(map(tuple, mo)))
+        def _cr(o, a, b): return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+        lo_, hi_ = [], []
+        for q_ in mo:
+            while len(lo_) >= 2 and _cr(lo_[-2], lo_[-1], q_) <= 0: lo_.pop()
+            lo_.append(q_)
+        for q_ in mo[::-1]:
+            while len(hi_) >= 2 and _cr(hi_[-2], hi_[-1], q_) <= 0: hi_.pop()
+            hi_.append(q_)
+        H_ = np.array(lo_[:-1] + hi_[:-1]); hb = []
+        for i_ in range(len(H_)):                       # edges cut into pieces of at most 8 m
+            p0, p1 = H_[i_], H_[(i_ + 1) % len(H_)]; m_ = max(1, int(np.ceil(np.linalg.norm(p1 - p0) / 8.0)))
+            hb += [p0 + (p1 - p0) * t_ for t_ in np.arange(m_) / m_]
+        hb = np.array(hb); cen = hb.mean(0); seg = len(hb); c0 = len(DV); rings = np.linspace(0, 1, 7)
+        DV.append((cen[0], cen[1], float(zdeck(cen[0], cen[1]))))
+        for f_ in rings[1:]:
+            Q_ = cen + (hb - cen) * f_; Z_ = zdeck(Q_[:, 0], Q_[:, 1])
+            for q in range(seg): DV.append((Q_[q, 0], Q_[q, 1], Z_[q]))
+        for q in range(seg): DF.append((c0, c0 + 1 + q, c0 + 1 + (q + 1) % seg)); DC.append(ASP)
+        for ri in range(len(rings) - 2):
+            b_ = c0 + 1 + ri * seg; b2 = b_ + seg
+            for q in range(seg):
+                q2 = (q + 1) % seg; DF.append((b_ + q, b2 + q, b2 + q2, b_ + q2)); DC.append(ASP)
+        sizes_ = np.array([len(f_) for f_ in DF], np.int32)
+        _jr = mesh_obj("ACV_junction_roads", np.array(DV, np.float32), np.fromiter((i for f_ in DF for i in f_), np.int32),
+                 mat_flat("ACV_junction_roads", attr=("col", "GEOMETRY"), rough=0.85), np.array([np.asarray(c_, np.float32) for c_ in DC]), sizes_)
+        try: _jr.data.shade_flat()
+        except Exception: pass
+        if EF:
+            mesh_obj("ACV_junction_lamps", np.array(EV, np.float32), np.array(EF, np.int32).ravel(),
+                     mat_flat("ACV_signal_lamp", "#E8412F", rough=0.4, emit=8.0), None, np.full(len(EF), 4, np.int32))
+        # trees standing on these roads (or inside the junction) go
+        from mathutils.kdtree import KDTree
+        kds = []
+        for a_ in arms_:
+            P = a_["path"]; n = TS.LANES[a_["cls"]]; hw = (n * LWd if a_["kind"] == "two-way" else n * LWd / 2) + 4.0 * k_ + 2.0
+            kd = KDTree(len(P))
+            for i_, (px_, py_) in enumerate(P): kd.insert((px_ + jx, py_ + jy, 0.0), i_)
+            kd.balance(); kds.append((kd, hw))
+        nkill = 0
+        for to in [o_ for o_ in bpy.data.objects if o_.name.startswith("ACV_trees") and o_.type == "MESH"]:
+            co = np.empty(len(to.data.vertices) * 3, np.float32); to.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+            kill = np.hypot(co[:, 0] - jx, co[:, 1] - jy) < R_ + 10
+            for kd, hw in kds:
+                for vi in np.nonzero(~kill)[0]:
+                    if kd.find((float(co[vi, 0]), float(co[vi, 1]), 0.0))[2] < hw: kill[vi] = True
+            if kill.any():
+                bm_ = bmesh.new(); bm_.from_mesh(to.data); bm_.verts.ensure_lookup_table()
+                bmesh.ops.delete(bm_, geom=[bm_.verts[i] for i in np.nonzero(kill)[0]], context="VERTS"); bm_.to_mesh(to.data); bm_.free()
+            nkill += int(kill.sum())
+        print("junction roads: faces", len(DF), "lamps", len(EF), "trees removed", nkill, flush=True)
 
     def boxes_geo(bx):
         V, F = [], []
@@ -522,17 +865,39 @@ if SHOT and SHOT.get("junction"):
     KINDS = [[(0, 0, 0.45, 2.2, 0.7, 0.9), (-0.2, 0, 1.25, 0.6, 0.6, 0.7)],                       # two-wheeler with rider
              [(0, 0, 0.5, 3.0, 1.5, 1.0), (-0.2, 0, 1.4, 2.2, 1.45, 0.8)],                          # auto-rickshaw
              [(0, 0, 0.5, 4.8, 2.0, 0.75), (-0.25, 0, 1.12, 2.6, 1.8, 0.62)],                       # car
-             [(0, 0, 1.6, 11.5, 2.6, 3.0)]]                                                         # bus / truck
-    for kd in range(4):
-        m_ = JUNC["kind"] == kd
+             [(0, 0, 1.6, 11.5, 2.6, 3.0)], [(0, 0, 1.2, 5.4, 2.0, 2.4)]]                         # bus, truck
+    # vehicles drawn by ChatGPT (vehicle_kit.py, 2026-12-19): one template per drawing; plain boxes if the kit is missing
+    try:
+        import vehicle_kit as VK
+        VK_OK = os.path.exists(os.path.join(VK.ASSETS, "vehicles.json")) and JD.get("kit", True)
+    except Exception as ex_:
+        VK_OK = False; print("vehicle kit missing:", ex_, flush=True)
+    sc_ = JD.get("scale", 1.9)
+    if VK_OK:
+        vmat = VK.material(TRAFFIC_COL)
+        rr = ((JUNC["vid"] * 2654435761) % 4294967296) / 4294967296.0
+        groups = []
+        for kd, opts in VK.VARIANTS.items():
+            acc = np.cumsum([w for _, w in opts]); mk = JUNC["kind"] == kd
+            pick = np.searchsorted(acc, rr, side="right").clip(0, len(opts) - 1)
+            for oi_, (nm, _) in enumerate(opts):
+                groups.append((nm, mk & (pick == oi_)))
+    else:
+        groups = [("kind_%d" % kd, JUNC["kind"] == kd) for kd in range(5)]
+    for gname, m_ in groups:
         if not m_.any(): continue
-        V_, F_, S_ = boxes_geo([tuple(np.array(q) * JD.get("scale", 1.9)) for q in KINDS[kd]]); tpl = template_obj("ACV_vehicle_kind_%d" % kd, V_, F_, tmat, S_)
-        me = bpy.data.meshes.new("ACV_junction_%d" % kd); me.vertices.add(int(m_.sum()))
+        if VK_OK and JD.get("kit") == "gpt3d":      # ChatGPT's 3D blocks (its Blender script), body in our traffic red
+            tpl, _dims = VK.build_gpt(gname, scale=sc_, body_mat=tmat)
+        elif VK_OK:
+            tpl, _dims = VK.build(gname, scale=sc_, mat=vmat)
+        else:
+            kd = int(gname[-1]); V_, F_, S_ = boxes_geo([tuple(np.array(q) * sc_) for q in KINDS[kd]]); tpl = template_obj("ACV_vehicle_" + gname, V_, F_, tmat, S_)
+        me = bpy.data.meshes.new("ACV_junction_" + gname); me.vertices.add(int(m_.sum()))
         me.vertices.foreach_set("co", np.c_[xs[m_], ys[m_], zs[m_]].astype(np.float32).ravel())
         for an, av in (("fr", JUNC["frame"][m_].astype(np.float32)), ("ang", JUNC["ang"][m_])):
             aa = me.attributes.new(an, "FLOAT", "POINT"); aa.data.foreach_set("value", av.astype(np.float32))
-        o = bpy.data.objects.new("ACV_junction_%d" % kd, me); scn.collection.objects.link(o)
-        ng = bpy.data.node_groups.new("ACV_junction_%d_gn" % kd, "GeometryNodeTree")
+        o = bpy.data.objects.new("ACV_junction_" + gname, me); scn.collection.objects.link(o)
+        ng = bpy.data.node_groups.new("ACV_junction_%s_gn" % gname, "GeometryNodeTree")
         ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
         ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
         n_ = ng.nodes; L_ = ng.links

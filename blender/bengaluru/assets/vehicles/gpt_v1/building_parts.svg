@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800cm" height="1500cm" viewBox="0 0 1800 1500">
+<title>Bengaluru apartment building components — true scale, 1 SVG unit = 1 cm</title>
+<desc>Closed vector silhouettes and details, no strokes or gradients.</desc>
+<g id="window_with_grille" transform="translate(40,40)">
+<path id="window_with_grille_body" data-part="body" d="M 3.0,0.0 L 117.0,0.0 L 120.0,3.0 L 120.0,147.0 L 117.0,150.0 L 3.0,150.0 L 0.0,147.0 L 0.0,3.0 Z" fill="#F4F1EA"/>
+<path id="window_with_grille_glass" data-part="glass" d="M 12.0,10.0 L 108.0,10.0 L 110.0,12.0 L 110.0,138.0 L 108.0,140.0 L 12.0,140.0 L 10.0,138.0 L 10.0,12.0 Z" fill="#3A3F42"/>
+<path id="window_with_grille_trim" data-part="trim" d="M 56.0,10.0 L 64.0,10.0 L 64.0,140.0 L 56.0,140.0 Z" fill="#C9C5BC"/>
+<path id="window_with_grille_trim_02" data-part="trim" d="M 10.0,72.0 L 110.0,72.0 L 110.0,79.0 L 10.0,79.0 Z" fill="#C9C5BC"/>
+<path id="window_with_grille_trim_03" data-part="trim" d="M 18.0,20.0 L 22.0,20.0 L 22.0,130.0 L 18.0,130.0 Z" fill="#C9C5BC"/>
+<path id="window_with_grille_trim_04" data-part="trim" d="M 98.0,20.0 L 102.0,20.0 L 102.0,130.0 L 98.0,130.0 Z" fill="#C9C5BC"/>
+</g>
+<g id="balcony_railing" transform="translate(260,40)">
+<path id="balcony_railing_body" data-part="body" d="M 0.0,90.0 L 300.0,90.0 L 280.0,145.0 L 20.0,145.0 Z" fill="#F4F1EA"/>
+<path id="balcony_railing_trim" data-part="trim" d="M 0.0,80.0 L 300.0,80.0 L 300.0,92.0 L 0.0,92.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_02" data-part="trim" d="M 0.0,18.0 L 300.0,18.0 L 300.0,27.0 L 0.0,27.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_03" data-part="trim" d="M 8.0,25.0 L 15.0,25.0 L 15.0,80.0 L 8.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_04" data-part="trim" d="M 32.0,25.0 L 39.0,25.0 L 39.0,80.0 L 32.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_05" data-part="trim" d="M 56.0,25.0 L 63.0,25.0 L 63.0,80.0 L 56.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_06" data-part="trim" d="M 80.0,25.0 L 87.0,25.0 L 87.0,80.0 L 80.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_07" data-part="trim" d="M 104.0,25.0 L 111.0,25.0 L 111.0,80.0 L 104.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_08" data-part="trim" d="M 128.0,25.0 L 135.0,25.0 L 135.0,80.0 L 128.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_09" data-part="trim" d="M 152.0,25.0 L 159.0,25.0 L 159.0,80.0 L 152.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_10" data-part="trim" d="M 176.0,25.0 L 183.0,25.0 L 183.0,80.0 L 176.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_11" data-part="trim" d="M 200.0,25.0 L 207.0,25.0 L 207.0,80.0 L 200.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_12" data-part="trim" d="M 224.0,25.0 L 231.0,25.0 L 231.0,80.0 L 224.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_13" data-part="trim" d="M 248.0,25.0 L 255.0,25.0 L 255.0,80.0 L 248.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_14" data-part="trim" d="M 272.0,25.0 L 279.0,25.0 L 279.0,80.0 L 272.0,80.0 Z" fill="#C9C5BC"/>
+<path id="balcony_railing_trim_15" data-part="trim" d="M 296.0,25.0 L 303.0,25.0 L 303.0,80.0 L 296.0,80.0 Z" fill="#C9C5BC"/>
+</g>
+<g id="parapet_edge" transform="translate(650,40)">
+<path id="parapet_edge_body" data-part="body" d="M 0.0,45.0 L 360.0,45.0 L 345.0,12.0 L 15.0,12.0 Z" fill="#F4F1EA"/>
+<path id="parapet_edge_trim" data-part="trim" d="M 0.0,0.0 L 360.0,0.0 L 360.0,12.0 L 0.0,12.0 Z" fill="#C9C5BC"/>
+</g>
+<g id="water_tank_top" transform="translate(1080,35)">
+<path id="water_tank_top_body" data-part="body" d="M 5.00,65.00 a 60.00,60.00 0 1,0 120.00,0 a 60.00,60.00 0 1,0 -120.00,0 Z" fill="#F4F1EA"/>
+<path id="water_tank_top_trim" data-part="trim" d="M 17.00,65.00 a 48.00,48.00 0 1,0 96.00,0 a 48.00,48.00 0 1,0 -96.00,0 Z" fill="#C9C5BC"/>
+<path id="water_tank_top_glass" data-part="glass" d="M 57.00,65.00 a 8.00,8.00 0 1,0 16.00,0 a 8.00,8.00 0 1,0 -16.00,0 Z" fill="#3A3F42"/>
+</g>
+<g id="water_tank_side" transform="translate(1280,35)">
+<path id="water_tank_side_body" data-part="body" d="M 0.0,20.0 L 12.0,0.0 L 118.0,0.0 L 130.0,20.0 L 124.0,112.0 L 6.0,112.0 Z" fill="#F4F1EA"/>
+<path id="water_tank_side_trim" data-part="trim" d="M 0.0,18.0 L 130.0,18.0 L 130.0,27.0 L 0.0,27.0 Z" fill="#C9C5BC"/>
+<path id="water_tank_side_trim_02" data-part="trim" d="M 6.0,102.0 L 124.0,102.0 L 124.0,112.0 L 6.0,112.0 Z" fill="#C9C5BC"/>
+<path id="water_tank_side_glass" data-part="glass" d="M 57.0,35.0 L 73.0,35.0 L 78.0,40.0 L 78.0,48.0 L 73.0,53.0 L 57.0,53.0 L 52.0,48.0 L 52.0,40.0 Z" fill="#3A3F42"/>
+</g>
+<g id="stair_head_room" transform="translate(40,300)">
+<path id="stair_head_room_body" data-part="body" d="M 0.0,230.0 L 0.0,65.0 L 45.0,65.0 L 45.0,0.0 L 255.0,0.0 L 255.0,65.0 L 300.0,65.0 L 300.0,230.0 Z" fill="#F4F1EA"/>
+<path id="stair_head_room_glass" data-part="glass" d="M 116.0,85.0 L 184.0,85.0 L 188.0,89.0 L 188.0,226.0 L 184.0,230.0 L 116.0,230.0 L 112.0,226.0 L 112.0,89.0 Z" fill="#3A3F42"/>
+<path id="stair_head_room_trim" data-part="trim" d="M 95.0,72.0 L 205.0,72.0 L 205.0,84.0 L 95.0,84.0 Z" fill="#C9C5BC"/>
+<path id="stair_head_room_trim_02" data-part="trim" d="M 0.0,225.0 L 300.0,225.0 L 300.0,237.0 L 0.0,237.0 Z" fill="#C9C5BC"/>
+</g>
+<g id="solar_water_heater" transform="translate(420,300)">
+<path id="solar_water_heater_body" data-part="body" d="M 0.0,130.0 L 210.0,130.0 L 180.0,35.0 L 30.0,35.0 Z" fill="#F4F1EA"/>
+<path id="solar_water_heater_glass" data-part="glass" d="M 22.0,115.0 L 195.0,115.0 L 170.0,50.0 L 45.0,50.0 Z" fill="#3A3F42"/>
+<path id="solar_water_heater_trim" data-part="trim" d="M 72.0,130.0 L 84.0,130.0 L 84.0,175.0 L 72.0,175.0 Z" fill="#C9C5BC"/>
+<path id="solar_water_heater_trim_02" data-part="trim" d="M 160.0,130.0 L 172.0,130.0 L 172.0,175.0 L 160.0,175.0 Z" fill="#C9C5BC"/>
+<path id="solar_water_heater_body_02" data-part="body" d="M 59.0,175.0 L 186.0,175.0 L 190.0,179.0 L 190.0,196.0 L 186.0,200.0 L 59.0,200.0 L 55.0,196.0 L 55.0,179.0 Z" fill="#F4F1EA"/>
+</g>
+<g id="shop_shutter" transform="translate(700,300)">
+<path id="shop_shutter_body" data-part="body" d="M 3.0,0.0 L 297.0,0.0 L 300.0,3.0 L 300.0,217.0 L 297.0,220.0 L 3.0,220.0 L 0.0,217.0 L 0.0,3.0 Z" fill="#F4F1EA"/>
+<path id="shop_shutter_glass" data-part="glass" d="M 14.0,12.0 L 286.0,12.0 L 288.0,14.0 L 288.0,206.0 L 286.0,208.0 L 14.0,208.0 L 12.0,206.0 L 12.0,14.0 Z" fill="#3A3F42"/>
+<path id="shop_shutter_trim" data-part="trim" d="M 12.0,30.0 L 288.0,30.0 L 288.0,35.0 L 12.0,35.0 Z" fill="#C9C5BC"/>
+<path id="shop_shutter_trim_02" data-part="trim" d="M 12.0,48.0 L 288.0,48.0 L 288.0,53.0 L 12.0,53.0 Z" fill="#C9C5BC"/>
+<path id="shop_shutter_trim_03" data-part="trim" d="M 12.0,66.0 L 288.0,66.0 L 288.0,71.0 L 12.0,71.0 Z" fill="#C9C5BC"/>
+<path id="shop_shutter_trim_04" data-part="trim" d="M 12.0,84.0 L 288.0,84.0 L 288.0,89.0 L 12.0,89.0 Z" fill="#C9C5BC"/>
+<path id="shop_shutter_trim_05" data-part="trim" d="M 12.0,102.0 L 288.0,102.0 L 288.0,107.0 L 12.0,107.0 Z" fill="#C9C5BC"/>
+<path id="shop_shutter_trim_06" data-part="trim" d="M 12.0,120.0 L 288.0,120.0 L 288.0,125.0 L 12.0,125.0 Z" fill="#C9C5BC"/>
+<path id="shop_shutter_trim_07" data-part="trim" d="M 12.0,138.0 L 288.0,138.0 L 288.0,143.0 L 12.0,143.0 Z" fill="#C9C5BC"/>
+<path id="shop_shutter_trim_08" data-part="trim" d="M 12.0,156.0 L 288.0,156.0 L 288.0,161.0 L 12.0,161.0 Z" fill="#C9C5BC"/>
+<path id="shop_shutter_trim_09" data-part="trim" d="M 12.0,174.0 L 288.0,174.0 L 288.0,179.0 L 12.0,179.0 Z" fill="#C9C5BC"/>
+<path id="shop_shutter_trim_10" data-part="trim" d="M 12.0,192.0 L 288.0,192.0 L 288.0,197.0 L 12.0,197.0 Z" fill="#C9C5BC"/>
+<path id="shop_shutter_trim_11" data-part="trim" d="M 0.0,0.0 L 300.0,0.0 L 300.0,12.0 L 0.0,12.0 Z" fill="#C9C5BC"/>
+</g>
+<g id="service_ledge" transform="translate(1080,300)">
+<path id="service_ledge_body" data-part="body" d="M 0.0,90.0 L 170.0,90.0 L 155.0,20.0 L 15.0,20.0 Z" fill="#F4F1EA"/>
+<path id="service_ledge_trim" data-part="trim" d="M 0.0,90.0 L 170.0,90.0 L 170.0,100.0 L 0.0,100.0 Z" fill="#C9C5BC"/>
+<path id="service_ledge_glass" data-part="glass" d="M 29.0,38.0 L 141.0,38.0 L 145.0,42.0 L 145.0,76.0 L 141.0,80.0 L 29.0,80.0 L 25.0,76.0 L 25.0,42.0 Z" fill="#3A3F42"/>
+</g>
+</svg>

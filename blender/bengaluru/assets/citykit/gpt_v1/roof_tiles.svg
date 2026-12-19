@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540cm" height="500cm" viewBox="0 0 1540 500">
+<g id="terrace_roof" transform="translate(0,0)">
+<path id="terrace_slab" d="M0 0H500V500H0Z" fill="#F2F0EA"/>
+<path id="terrace_parapet_top" d="M0 0H500V18H0Z" fill="#C9C5BC"/>
+<path id="terrace_tank" d="M330 90H430V190H330Z" fill="#1E1F20"/>
+<path id="terrace_stair_head" d="M65 75H220V250H65Z" fill="#DAD7D0"/>
+</g>
+<g id="tiled_roof" transform="translate(520,0)">
+<path id="tiled_roof_base" d="M0 0H500V500H0Z" fill="#DAD7D0"/>
+<path id="tiled_roof_plane_a" d="M0 40L250 190L250 470L0 320Z" fill="#C9C5BC"/>
+<path id="tiled_roof_plane_b" d="M250 190L500 40V320L250 470Z" fill="#BDB9B0"/>
+<path id="tile_ridge_a_0" d="M0 55L250 205V210L0 60Z" fill="#D6D2C9"/>
+<path id="tile_ridge_b_0" d="M250 205L250 55V60L250 210Z" fill="#D6D2C9"/>
+<path id="tile_ridge_a_1" d="M25 70L250 220V225L25 75Z" fill="#D6D2C9"/>
+<path id="tile_ridge_b_1" d="M250 220L275 70V60L250 210Z" fill="#D6D2C9"/>
+<path id="tile_ridge_a_2" d="M50 85L250 235V240L50 90Z" fill="#D6D2C9"/>
+<path id="tile_ridge_b_2" d="M250 235L300 85V60L250 210Z" fill="#D6D2C9"/>
+<path id="tile_ridge_a_3" d="M75 100L250 250V255L75 105Z" fill="#D6D2C9"/>
+<path id="tile_ridge_b_3" d="M250 250L325 100V60L250 210Z" fill="#D6D2C9"/>
+<path id="tile_ridge_a_4" d="M100 115L250 265V270L100 120Z" fill="#D6D2C9"/>
+<path id="tile_ridge_b_4" d="M250 265L350 115V60L250 210Z" fill="#D6D2C9"/>
+<path id="tile_ridge_a_5" d="M125 130L250 280V285L125 135Z" fill="#D6D2C9"/>
+<path id="tile_ridge_b_5" d="M250 280L375 130V60L250 210Z" fill="#D6D2C9"/>
+<path id="tile_ridge_a_6" d="M150 145L250 295V300L150 150Z" fill="#D6D2C9"/>
+<path id="tile_ridge_b_6" d="M250 295L400 145V60L250 210Z" fill="#D6D2C9"/>
+<path id="tile_ridge_a_7" d="M175 160L250 310V315L175 165Z" fill="#D6D2C9"/>
+<path id="tile_ridge_b_7" d="M250 310L425 160V60L250 210Z" fill="#D6D2C9"/>
+<path id="tile_ridge_a_8" d="M200 175L250 325V330L200 180Z" fill="#D6D2C9"/>
+<path id="tile_ridge_b_8" d="M250 325L450 175V60L250 210Z" fill="#D6D2C9"/>
+<path id="tile_ridge_a_9" d="M225 190L250 340V345L225 195Z" fill="#D6D2C9"/>
+<path id="tile_ridge_b_9" d="M250 340L475 190V60L250 210Z" fill="#D6D2C9"/>
+</g>
+<g id="office_roof" transform="translate(1040,0)">
+<path id="office_roof_slab" d="M0 0H500V500H0Z" fill="#F2F0EA"/>
+<path id="office_ac_unit_0" d="M55 90H135V165H55Z" fill="#C9C5BC"/>
+<path id="office_ac_grille_0" d="M65 105H125V150H65Z" fill="#3A3F42"/>
+<path id="office_ac_unit_1" d="M190 90H270V165H190Z" fill="#C9C5BC"/>
+<path id="office_ac_grille_1" d="M200 105H260V150H200Z" fill="#3A3F42"/>
+<path id="office_ac_unit_2" d="M325 90H405V165H325Z" fill="#C9C5BC"/>
+<path id="office_ac_grille_2" d="M335 105H395V150H335Z" fill="#3A3F42"/>
+<path id="office_solar_panel_0" d="M40 270L95 250L125 330L70 350Z" fill="#3A3F42"/>
+<path id="office_solar_panel_1" d="M108 270L163 250L193 330L138 350Z" fill="#3A3F42"/>
+<path id="office_solar_panel_2" d="M176 270L231 250L261 330L206 350Z" fill="#3A3F42"/>
+<path id="office_solar_panel_3" d="M244 270L299 250L329 330L274 350Z" fill="#3A3F42"/>
+<path id="office_solar_panel_4" d="M312 270L367 250L397 330L342 350Z" fill="#3A3F42"/>
+<path id="office_solar_panel_5" d="M380 270L435 250L465 330L410 350Z" fill="#3A3F42"/>
+</g>
+</svg>

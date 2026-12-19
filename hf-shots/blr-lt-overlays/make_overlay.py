@@ -14,9 +14,9 @@ SHOTS = json.load(open(os.path.join(ST, "lpshots.json"), encoding="utf-8"))
 SHOTS.update(json.load(open(os.path.join(ST, "plinths.json"), encoding="utf-8")))   # data plinths (build_plinth.py)
 FONTS = os.path.join(HERE, "..", "blr-lp-titlecards", "assets", "fonts")
 # IISc / Ramachandra et al. 2023 (Table 5): built-up share of the city
-VER = os.environ.get("LT_VER", "v3")    # city plates: v3 = whites with subtle light greys, window rows, real high-rises
+VER = os.environ.get("LT_VER", "v4")    # city plates: v4 = v3 + ChatGPT city kit (2026-12-19); v3 = whites with subtle light greys, window rows, real high-rises
 PVER = os.environ.get("LT_PVER", "v2")  # data-plinth plates
-OUTV = os.environ.get("LT_OUT", "v2")   # finished shots in the film folder: _LT_v2 = this look (2026-12-19)
+OUTV = os.environ.get("LT_OUT", "v3")   # finished shots in the film folder: _LT_v3 = v4 plates (city kit), _LT_v2 = v3 plates
 PLN = set(json.load(open(os.path.join(ST, "plinths.json"), encoding="utf-8")))
 CURVE = [(1973, 8.05), (1999, 35.51), (2005, 48.52), (2014, 69.42), (2022, 86.63)]
 OVL = {
@@ -42,10 +42,10 @@ OVL = {
     "CH05_S05_traffic_returns": {"labels": ["Bellandur Lake"]},
     "CH08_S05_lake_push": {"labels": ["Ulsoor Lake"]},
     # data plinths: numbers as the narration says them (VO script v6)
-    "CH04_S03_vehicles_double": {"counter": "value", "kick": "REGISTERED VEHICLES", "fmt": "lakh", "sub_year_until": 840,
+    "CH04_S03_vehicles_double": {"style": "gpt", "compare": True, "counter": "value", "kick": "REGISTERED VEHICLES", "fmt": "lakh", "sub_year_until": 840,
         "from_track": {"key": "fill", "in": [0.4375, 1.0], "out": [56, 128]}, "subs": [[1, "2015"]],
         "labels": ["Silk Board"], "labels_from": 1.0, "stagger": 0.6, "yr_px": 92},
-    "CH03_S05_lakes_207_93": {"counter": "value", "kick": "WATER BODIES", "fmt": "{v}", "from_frac": [207, 93], "sub_year_until": 300,
+    "CH03_S05_lakes_207_93": {"style": "gpt", "compare": True, "counter": "value", "kick": "WATER BODIES", "fmt": "{v}", "from_frac": [207, 93], "sub_year_until": 300,
                               "subs": [[1, "1973"], [322, "thirty-odd years later"], [470, "A later survey of 105 lakes: building or dumping in almost all"]],
                               "labels": ["Bellandur Lake", "Varthur Lake", "Madiwala Lake"], "labels_from": 21.0, "stagger": 0.6},
     "CH02_S06_population_18x": {"labels": ["1951", "today"], "counter": "value", "kick": "PEOPLE", "fmt": "{v}x", "show_from": 150,
@@ -94,14 +94,21 @@ def build(shot):
             if a < b and abs(med[a][0] - med[b][0]) < 300 and abs(med[a][1] - med[b][1]) < 80:
                 far = a if med[a][1] < med[b][1] else b
                 stem[far] = 140
+    G = O.get("style") == "gpt"          # ChatGPT's number and label style (2026-12-19): ivory numbers on a soft dark corner, chip labels
     for i, lab in enumerate(labs):
         tr = T["labels"][lab]; pid = "p%d" % i
         side = " r" if med[lab][0] > 1480 else (" l" if 0 <= med[lab][0] < 440 else "")
         L = stem[lab]
-        pins.append('<div class="pin%s" id="%s"><div class="stem" style="top:-%dpx;height:%dpx"></div><div class="dot"></div><div class="lab" style="top:-%dpx">%s</div></div>'
-                    % (side, pid, L + 8, L, L + 42, O.get("text", {}).get(lab, lab.upper())))
+        pins.append('<div class="pin%s%s" id="%s"><div class="stem" style="top:-%dpx;height:%dpx"></div>%s<div class="dot"></div><div class="lab" style="top:-%dpx">%s</div></div>'
+                    % (side, " g" if G else "", pid, L + 8, L, ('<div class="ring" id="%sr"></div>' % pid) if G else "", L + 42 + (6 if G else 0),
+                       O.get("text", {}).get(lab, lab.upper())))
         t_in = O.get("labels_from", 0.8) + i * O.get("stagger", 0.35)
         js.append('tl.fromTo("#%s",{opacity:0},{opacity:1,duration:0.7,ease:"power1.out"},%.3f);' % (pid, t_in))
+        if G:                            # a thin ring leaves the dot slowly and fades, then the next (one every 2.8 s, gone by 44 px)
+            tq = t_in + 0.4
+            while tq < dur - 0.3:
+                js.append('tl.set("#%sr",{scale:1,opacity:0.9},%.3f);tl.to("#%sr",{scale:3.15,opacity:0,duration:2.8,ease:"sine.out"},%.3f);' % (pid, tq, pid, tq))
+                tq += 2.8
         last = None
         for f, (x, y, vis) in enumerate(tr, start=1):
             if not vis or not (96 < x < 1824 and 150 < y < 1026): x, y = -999, -999       # inside the action-safe box only
@@ -151,8 +158,22 @@ def build(shot):
             ft = O["from_track"]; (i0, i1), (o0, o1) = ft["in"], ft["out"]
             vals = [o0 + (o1 - o0) * min(1.0, max(0.0, (q - i0) / (i1 - i0))) for q in T[ft["key"]]]
         sub0 = O.get("subs", [[1, ""]])[0][1]
-        cnt = ('<div id="cnt"><div class="kick">%s</div><div class="rule"></div><div class="yr" id="yr"%s>%s</div><div class="pc" id="sb">%s</div></div>'
-               % (O.get("kick", ""), (' style="font-size:%dpx"' % O["yr_px"]) if O.get("yr_px") else "", fmtv(O, vals[f0 - 1]), sub0))
+        if G:
+            # ChatGPT's layout: terracotta kicker, ivory rule, ivory number, year chip; the first value stays below as the smaller comparison
+            cnt = ('<div id="cnt" class="g"><div class="kick">%s</div><div class="rule"></div><div class="yr" id="yr"%s>%s</div>'
+                   '<div><span class="chip" id="sb">%s</span></div>'
+                   '<div id="cmp"><div class="cv"><div class="v">%s</div><span class="chip">%s</span></div><div class="bar"></div></div>'
+                   '<div class="pc" id="pc2"></div></div>'
+                   % (O.get("kick", ""), (' style="font-size:%dpx"' % O["yr_px"]) if O.get("yr_px") else "", fmtv(O, vals[f0 - 1]), sub0,
+                      fmtv(O, vals[f0 - 1]), sub0))
+            pins.insert(0, '<div id="corner"></div>')
+            js.append('tl.fromTo("#corner",{opacity:0},{opacity:1,duration:1.2,ease:"power1.out"},%.3f);' % max(0.2, (f0 - 1) / FPS - 0.5))
+            if O.get("compare"):
+                v0 = fmtv(O, vals[f0 - 1]); fc = next((f for f, v in enumerate(vals, start=1) if f >= f0 and fmtv(O, v) != v0), None)
+                if fc: js.append('tl.fromTo("#cmp",{opacity:0,y:-8},{opacity:1,y:0,duration:0.8,ease:"power2.out"},%.3f);' % max(0.0, (fc - 1) / FPS - 0.2))
+        else:
+            cnt = ('<div id="cnt"><div class="kick">%s</div><div class="rule"></div><div class="yr" id="yr"%s>%s</div><div class="pc" id="sb">%s</div></div>'
+                   % (O.get("kick", ""), (' style="font-size:%dpx"' % O["yr_px"]) if O.get("yr_px") else "", fmtv(O, vals[f0 - 1]), sub0))
         js.append('tl.fromTo("#cnt",{opacity:0,y:10},{opacity:1,y:0,duration:0.9,ease:"power2.out"},%.3f);' % max(0.4, (f0 - 1) / FPS - 0.3))
         lv = int(round(vals[f0 - 1])) if O["fmt"] == "lakh" else int(vals[f0 - 1])
         for f, v in enumerate(vals, start=1):
@@ -166,8 +187,9 @@ def build(shot):
                 if int(yv + 1e-6) != ly_:
                     ly_ = int(yv + 1e-6); js.append('tl.set("#sb",{textContent:"%d"},%.6f);' % (ly_, max(0.0, (f - 1.5) / FPS)))
         for f, txt in O.get("subs", [])[1:]:
-            js.append('tl.to("#sb",{opacity:0,duration:0.3},%.3f);tl.set("#sb",{textContent:"%s"},%.3f);tl.to("#sb",{opacity:1,duration:0.5},%.3f);'
-                      % ((f - 1) / FPS - 0.3, txt, (f - 1) / FPS, (f - 1) / FPS + 0.02))
+            tgt = "#pc2" if (G and len(txt) > 26) else "#sb"      # gpt style: short words in the chip, a sentence on its own line
+            js.append('tl.to("%s",{opacity:0,duration:0.3},%.3f);tl.set("%s",{textContent:"%s"},%.3f);tl.to("%s",{opacity:1,duration:0.5},%.3f);'
+                      % (tgt, (f - 1) / FPS - 0.3, tgt, txt, (f - 1) / FPS, tgt, (f - 1) / FPS + 0.02))
         mode = None
     if mode:
         yrs = T.get("year") or [2026] * NF
@@ -216,6 +238,23 @@ TEMPLATE = """<!doctype html>
       #cnt .rule { width: 260px; height: 1.5px; background: rgba(40,43,41,0.55); margin: 18px 0 16px auto; }
       #cnt .yr { font-family: "Fraunces", serif; font-weight: 700; font-size: 112px; line-height: 1; color: #212423; font-variant-numeric: tabular-nums; }
       #cnt .pc { font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 30px; color: #3C403D; margin-top: 14px; font-variant-numeric: tabular-nums; }
+      #corner { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; opacity: 0;
+        background: radial-gradient(ellipse 1420px 830px at 100% 0%, rgba(30,35,33,0.82) 0%, rgba(30,35,33,0.64) 34%, rgba(30,35,33,0.30) 60%, rgba(30,35,33,0) 82%); }
+      #cnt.g { right: 120px; top: 105px; text-shadow: 0 1px 16px rgba(16,20,18,0.30); }
+      #cnt.g .kick { color: #E0916C; font-weight: 600; }
+      #cnt.g .rule { width: 470px; background: rgba(236,230,218,0.75); margin: 16px 0 18px auto; }
+      #cnt.g .yr { color: #ECE6DA; font-size: 92px; }
+      #cnt.g .chip { display: inline-block; margin-top: 16px; padding: 5px 12px 3px; border-radius: 4px; background: rgba(236,230,218,0.9); color: #2A2E2C; text-shadow: none;
+        font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 26px; letter-spacing: 0.06em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+      #cnt.g #cmp { display: flex; justify-content: flex-end; gap: 18px; margin-top: 34px; opacity: 0; }
+      #cnt.g #cmp .v { font-family: "Fraunces", serif; font-weight: 700; font-size: 46px; line-height: 1; color: rgba(236,230,218,0.92); font-variant-numeric: tabular-nums; }
+      #cnt.g #cmp .chip { font-size: 22px; margin-top: 10px; background: rgba(236,230,218,0.78); }
+      #cnt.g #cmp .bar { width: 3px; background: #C96B4B; border-radius: 1px; }
+      #cnt.g .pc { color: #DCD6CA; font-size: 28px; max-width: 600px; margin: 22px 0 0 auto; line-height: 1.3; opacity: 0; }
+      .pin.g .lab { background: rgba(246,243,236,0.94); color: #2A2E2C; text-shadow: none; padding: 6px 10px 4px 16px; border-radius: 4px; font-size: 22px; letter-spacing: 0.3em; margin-right: 0; box-shadow: 0 1px 6px rgba(20,24,22,0.18); }
+      .pin.g .stem { background: rgba(42,46,44,0.78); }
+      .pin.g .dot { left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 7px; background: #C96B4B; box-shadow: 0 0 0 2.5px #F6F3EC; }
+      .pin.g .ring { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #C96B4B; box-sizing: border-box; opacity: 0; }
       .grade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 64%, rgba(25,30,34,0.20) 100%); }
       #grain { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; pointer-events: none; }
       #grain-tex { position: absolute; left: -256px; top: -256px; width: 2432px; height: 1592px; opacity: 0.07; mix-blend-mode: multiply;
