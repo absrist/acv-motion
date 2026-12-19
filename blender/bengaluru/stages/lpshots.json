@@ -903,7 +903,8 @@
      0.32
     ]
    ],
-   "kit": "gpt3d"
+   "kit": "gpt3d",
+   "flyovers": "silkboard_flyovers.json"
   },
   "cam": [
    {

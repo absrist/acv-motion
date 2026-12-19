@@ -687,6 +687,30 @@ if SHOT and SHOT.get("junction"):
     else:
         zs = np.maximum.reduce([surf(xs, ys), surf(xs + nx_ * 7, ys + ny_ * 7), surf(xs - nx_ * 7, ys - ny_ * 7)]) + 2.45
     tmat = mat_flat("ACV_vehicles", TRAFFIC_COL, rough=0.5, emit=0.2)
+    # ---- the real flyovers and metro viaduct over the junction (flyover_kit.py, OSM paths; 2026-12-20) ----
+    if JD.get("flyovers"):
+        import flyover_kit as FK
+        _fo, FR, FCLR = FK.build(os.path.join(HERE, "lpcity", "data", JD["flyovers"]), M, surf, JD.get("scale", 1.9), mesh_obj, mat_flat,
+                                 srgb, NFj, lane_w=TS.LANE_W, vt_p=TS.VT_P)
+        xs = np.concatenate([xs, FR["x"]]); ys = np.concatenate([ys, FR["y"]]); zs = np.concatenate([zs, FR["z"]])
+        for kk_ in ("frame", "ang", "kind", "vid"): JUNC[kk_] = np.concatenate([JUNC[kk_], FR[kk_]])
+        from mathutils.kdtree import KDTree
+        cx_ = np.concatenate([c[0] for c in FCLR]); cy_ = np.concatenate([c[1] for c in FCLR])
+        chw = np.concatenate([np.full(len(c[0]), c[2]) for c in FCLR])
+        kdf = KDTree(len(cx_))
+        for i_ in range(len(cx_)): kdf.insert((float(cx_[i_]), float(cy_[i_]), 0.0), i_)
+        kdf.balance(); nk_ = 0
+        for to in [o_ for o_ in bpy.data.objects if o_.name.startswith("ACV_trees") and o_.type == "MESH"]:
+            co = np.empty(len(to.data.vertices) * 3, np.float32); to.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+            kill = np.zeros(len(co), bool)
+            for vi in range(len(co)):
+                _, ii_, dd_ = kdf.find((float(co[vi, 0]), float(co[vi, 1]), 0.0))
+                if ii_ is not None and dd_ < chw[ii_]: kill[vi] = True
+            if kill.any():
+                bm_ = bmesh.new(); bm_.from_mesh(to.data); bm_.verts.ensure_lookup_table()
+                bmesh.ops.delete(bm_, geom=[bm_.verts[i] for i in np.nonzero(kill)[0]], context="VERTS"); bm_.to_mesh(to.data); bm_.free()
+            nk_ += int(kill.sum())
+        print("flyovers: trees removed", nk_, flush=True)
 
     # ---- the junction's roads dressed like ChatGPT's 4.3 look frame (2026-12-19): darker asphalt decks on the real roads
     #      (above the city's road ribbons), black-and-white kerbs, raised medians, footpaths, lane lines, turn arrows,

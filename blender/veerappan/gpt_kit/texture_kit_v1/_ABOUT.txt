@@ -1,0 +1,5 @@
+ChatGPT 'texture kit' v1 (2026-12-20 00:45, downloaded on the user's request; ChatGPT output, ours).
+acv_texture_kit.py: read in full, safe (bpy only: builds 11 materials, saves a .blend). One shared noise graph, only numbers differ: not used.
+extracted/PBR: 11 x 2048 PBR sets, code-made noise, normals nearly flat; read as blobs at 15-60 m. Not used (Megascans scans are better).
+  Possibly useful later: ACV_tile_mangalore_wet (tile pattern), ACV_mud_lane_wet_Height alpha = puddle mask, ACV_mud_shoulder height (two ruts).
+extracted/Atlases: polygon sprigs, not used.

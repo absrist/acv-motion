@@ -330,7 +330,6 @@ def sight_ok(x, y, s_):
     """a crown (radius ~0.6*scale, at 0.4-1.0*scale height) must not sit between a camera and the road it looks down"""
     for c_ in CAMS.values():
         cl = Vector(c_["loc"]); tg = Vector(c_["look"])
-        if math.hypot(x - cl.x, y - cl.y) < 24.0: return False      # no crown hanging in front of the lens
         for t in (0.0, 0.25, 0.5, 0.75):
             p = cl.lerp(tg, t)
             if p.z > 0.35 * s_ and math.hypot(x - p.x, y - p.y) < 0.65 * s_ + 1.5: return False
@@ -427,18 +426,19 @@ for (hx, hy, sx, sy, sz) in ((1500, 900, 700, 300, 110), (1900, -300, 900, 380, 
 log("set")
 
 # ---------------------------------------------------------------- night light: faint teal skylight, the van's beams, haze
-sun_d = bpy.data.lights.new("ACV_key", "SUN"); sun_d.energy = 1.25; sun_d.color = (0.80, 0.93, 0.92)
-sun_d.angle = math.radians(12)          # crisper, so clods and ruts show
-so = new_obj("ACV_key", sun_d); so.rotation_euler = (math.radians(67), 0, math.radians(150))   # grazing (23 deg high): the mud reads; so.visible_glossy = False
+sun_d = bpy.data.lights.new("ACV_key", "SUN"); sun_d.energy = 0.9; sun_d.color = (0.80, 0.93, 0.92)
+sun_d.angle = math.radians(40)
+# night light level approved by the user, 2026-12-20 00:40 ("This much light is fine")
+so = new_obj("ACV_key", sun_d); so.rotation_euler = (math.radians(35), 0, math.radians(150)); so.visible_glossy = False
 world = bpy.data.worlds.new("world"); scn.world = world; world.use_nodes = True
 bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.040, 0.070, 0.064, 1); bg.inputs["Strength"].default_value = 0.18
 # haze along the beams (dry night dust), forward scattering so the cones read from behind the van
 hz = bpy.data.materials.new("ACV_beam_haze"); hz.use_nodes = True; N, L = hz.node_tree.nodes, hz.node_tree.links
 N.remove(N["Principled BSDF"]); pv = N.new("ShaderNodeVolumePrincipled")
-pv.inputs["Density"].default_value = 0.024; pv.inputs["Anisotropy"].default_value = 0.3
+pv.inputs["Density"].default_value = 0.018; pv.inputs["Anisotropy"].default_value = 0.6   # the foggy look the user picked (t4, 2026-12-20 00:45)
 pv.inputs["Color"].default_value = (0.9, 0.9, 0.9, 1)
 L.new(pv.outputs[0], N["Material Output"].inputs["Volume"])
-hb = box("ACV_beam_haze", (22.0, 0.8, 1.7), (44.0, 13.0, 3.4), hz, 0.0)      # a low slab along the beams: the headlights glow, the lamps above stay clean
+hb = box("ACV_beam_haze", (24.0, 0.0, 4.0), (56.0, 26.0, 8.0), hz, 0.0)      # night mist over the whole stretch, lamps included
 hb.visible_shadow = False
 # headlight shadows only from the vehicles: leaf cards overhead threw sticker-like leaf shadows on the tarpaulin
 for lo_ in [o_ for o_ in bpy.data.objects if o_.name.startswith("ACV_ambulance_beam")]:
