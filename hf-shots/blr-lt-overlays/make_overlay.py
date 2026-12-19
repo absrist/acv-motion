@@ -14,7 +14,10 @@ SHOTS = json.load(open(os.path.join(ST, "lpshots.json"), encoding="utf-8"))
 SHOTS.update(json.load(open(os.path.join(ST, "plinths.json"), encoding="utf-8")))   # data plinths (build_plinth.py)
 FONTS = os.path.join(HERE, "..", "blr-lp-titlecards", "assets", "fonts")
 # IISc / Ramachandra et al. 2023 (Table 5): built-up share of the city
-VER = os.environ.get("LT_VER", "v2")   # v2 = shades of white and grey with window rows (user, 2026-12-19 21:55)
+VER = os.environ.get("LT_VER", "v3")    # city plates: v3 = whites with subtle light greys, window rows, real high-rises
+PVER = os.environ.get("LT_PVER", "v2")  # data-plinth plates
+OUTV = os.environ.get("LT_OUT", "v2")   # finished shots in the film folder: _LT_v2 = this look (2026-12-19)
+PLN = set(json.load(open(os.path.join(ST, "plinths.json"), encoding="utf-8")))
 CURVE = [(1973, 8.05), (1999, 35.51), (2005, 48.52), (2014, 69.42), (2022, 86.63)]
 OVL = {
     "CH00_S02_1973_city": {"labels": ["Cubbon Park", "Lalbagh", "Hebbal Lake", "Bellandur Lake"], "counter": "year"},
@@ -27,7 +30,12 @@ OVL = {
     "CH03_S06_edge_north": {"labels": ["Yelahanka"], "counter": "year"},
     "CH03_S06_edge_east": {"labels": ["Whitefield"], "counter": "year"},
     "CH03_S06_edge_west": {"labels": ["Kengeri"], "counter": "year"},
-    "CH03_S10_east_towers": {"labels": ["Varthur Lake"]},
+    "CH03_S10_east_towers": {"labels": [], "lines": [
+        {"from": "water_src", "to": "water_end", "col": "#2F8FD0", "t": 7.0, "label": "WATER IN"},
+        {"from": "road_src", "to": "road_end", "col": "#4A4741", "t": 10.0, "label": "ROAD OUT"},
+        {"from": "drain_src", "to": "drain_end", "col": "#2F8FD0", "t": 13.0, "label": "DRAIN"}],
+        "dash_at": 16.0, "lines_out": 19.2,
+        "caption": {"t": 27.6, "text": "Every new tower needs all three.<br>The towers came first."}},
     "CH04_S02_orr": {"labels": ["Silk Board", "Marathahalli", "Bellandur Lake"]},
     "CH04_S05_orr_corridor": {"labels": ["Silk Board", "K.R. Puram"]},
     "CH05_S02_lockdown": {"labels": ["Bellandur Lake"]},
@@ -52,7 +60,8 @@ def share(y):
 
 def plate_path(shot):
     for d in ("out", "from_mac"):
-        p = os.path.join(ST, "lpcity", d, shot + "_plate_%s.mp4" % VER); t = os.path.join(ST, "lpcity", d, shot + "_track_%s.json" % VER)
+        v = PVER if shot in PLN else VER
+        p = os.path.join(ST, "lpcity", d, shot + "_plate_%s.mp4" % v); t = os.path.join(ST, "lpcity", d, shot + "_track_%s.json" % v)
         if os.path.exists(p) and os.path.exists(t): return p, t      # the track is copied after the plate is complete
     return None, None
 
@@ -96,6 +105,33 @@ def build(shot):
             if xy == last: continue
             last = xy
             js.append('tl.set("#%s",{x:%s,y:%s,force3D:true},%.6f);' % (pid, xy[0], xy[1], max(0.0, (f - 1.5) / FPS)))
+    # lines that reach out to a point and stop short (3.10), drawn on in turn, then dashed with a question mark
+    svg = []
+    for i, Ln in enumerate(O.get("lines", [])):
+        A, Bp = T["labels"][Ln["from"]], T["labels"][Ln["to"]]; lid = "ln%d" % i; t0 = Ln["t"]; du = Ln.get("dur", 1.6)
+        svg.append('<line id="%sw" stroke="rgba(255,255,255,0.85)" stroke-width="11" stroke-linecap="round" x1="0" y1="0" x2="0" y2="0"/>'
+                   '<line id="%s" stroke="%s" stroke-width="5" stroke-linecap="round" x1="0" y1="0" x2="0" y2="0"/>' % (lid, lid, Ln["col"]))
+        pins.append('<div class="llab" id="%sl">%s</div><div class="qm" id="%sq">?</div>' % (lid, Ln["label"], lid))
+        for f in range(1, NF + 1):
+            t = (f - 1) / FPS
+            if t < t0 - 0.1 or t > O.get("lines_out", 1e9) + 0.8: continue
+            q = min(1.0, max(0.0, (t - t0) / du)); q = q * q * (3 - 2 * q)
+            (ax_, ay_, _), (bx_, by_, _) = A[f - 1], Bp[f - 1]
+            ex, ey = ax_ + (bx_ - ax_) * q, ay_ + (by_ - ay_) * q
+            ts = max(0.0, (f - 1.5) / FPS); at = '{attr:{x1:%.1f,y1:%.1f,x2:%.1f,y2:%.1f}}' % (ax_, ay_, ex, ey)
+            js.append('tl.set("#%s",%s,%.6f);tl.set("#%sw",%s,%.6f);' % (lid, at, ts, lid, at, ts))
+            js.append('tl.set("#%sl",{x:%.1f,y:%.1f},%.6f);tl.set("#%sq",{x:%.1f,y:%.1f},%.6f);' % (lid, ax_ + (bx_ - ax_) * 0.72, ay_ + (by_ - ay_) * 0.72, ts, lid, bx_, by_, ts))
+        js.append('tl.fromTo("#%sl",{opacity:0},{opacity:1,duration:0.5},%.3f);' % (lid, t0 + 0.4))
+        if "dash_at" in O:
+            js.append('tl.set(["#%s","#%sw"],{attr:{"stroke-dasharray":"12 14"}},%.3f);tl.fromTo("#%sq",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.5,ease:"back.out(2)"},%.3f);'
+                      % (lid, lid, O["dash_at"] + i * 0.25, lid, O["dash_at"] + i * 0.25))
+        if "lines_out" in O:
+            js.append('tl.to(["#%s","#%sw","#%sl","#%sq"],{opacity:0,duration:0.7},%.3f);' % (lid, lid, lid, lid, O["lines_out"]))
+    if svg:
+        pins.insert(0, '<svg id="lines" width="1920" height="1080" viewBox="0 0 1920 1080">%s</svg>' % "".join(svg))
+    if "caption" in O:
+        pins.append('<div id="cap">%s</div>' % O["caption"]["text"])
+        js.append('tl.fromTo("#cap",{opacity:0,y:12},{opacity:1,y:0,duration:1.1,ease:"power2.out"},%.3f);' % O["caption"]["t"])
     cnt = ""
     mode = O.get("counter")
     if mode == "value":     # a number from the plinth track (tiles left, blocks so far), plus optional lines that change
@@ -150,6 +186,11 @@ TEMPLATE = """<!doctype html>
       .pin .lab { text-shadow: 0 0 6px rgba(255,255,255,0.9), 0 0 2px rgba(255,255,255,0.9); position: absolute; left: 0; top: -112px; transform: translateX(-50%); white-space: nowrap; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 22px; letter-spacing: 0.34em; margin-right: -0.34em; color: #282B29; }
       .pin.r .lab { transform: translateX(-100%); margin-left: 10px; }
       .pin.l .lab { transform: none; margin-left: -10px; }
+      #lines { position: absolute; left: 0; top: 0; }
+      .llab, .qm { position: absolute; left: 0; top: 0; will-change: transform; white-space: nowrap; text-shadow: 0 0 6px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.95); }
+      .llab { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.3em; color: #282B29; margin: -46px 0 0 -40px; }
+      .qm { font-family: "Fraunces", serif; font-weight: 700; font-size: 60px; color: #8E3A22; margin: -62px 0 0 14px; }
+      #cap { position: absolute; left: 360px; top: 790px; width: 1200px; padding: 30px 0 34px; background: radial-gradient(ellipse at 50% 50%, rgba(250,249,245,0.62) 0%, rgba(250,249,245,0.35) 45%, rgba(250,249,245,0) 72%); text-align: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 54px; line-height: 1.18; color: #212423; text-shadow: 0 0 18px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.9); }
       #cnt { position: absolute; right: 150px; top: 150px; text-align: right; text-shadow: 0 0 14px rgba(255,255,255,0.85), 0 0 3px rgba(255,255,255,0.9); }
       #cnt .kick { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.42em; margin-right: -0.42em; color: #8E3A22; }
       #cnt .rule { width: 260px; height: 1.5px; background: rgba(40,43,41,0.55); margin: 18px 0 16px auto; }
@@ -188,11 +229,11 @@ FILMOUT = r"S:\ACViO\Bengaluru - The City Running Out Of Room\05 Videos\Graphics
 def render(shot, p):
     """render the overlay project and copy it into the film folder (skips shots already there)"""
     import subprocess
-    dst = os.path.join(FILMOUT, shot + "_LT_%s.mp4" % VER)
+    dst = os.path.join(FILMOUT, shot + "_LT_%s.mp4" % OUTV)
     if os.path.exists(dst): print("already in the film folder:", dst); return
     env = dict(os.environ, HYPERFRAMES_TELEMETRY_DISABLED="1")
     cli = os.path.join(os.path.expanduser("~"), ".claude", "skills", "hyperframes", "scripts", "plugin-cli.mjs")
-    out = os.path.join("renders", shot + "_LT_%s.mp4" % VER)
+    out = os.path.join("renders", shot + "_LT_%s.mp4" % OUTV)
     r = subprocess.run(["node", cli, "render", "-o", out, "--fps", "24", "--crf", "14", "--browser-gpu", "--workers", "1"], cwd=p, env=env,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if r.returncode == 0 and os.path.exists(os.path.join(p, out)):
@@ -205,7 +246,7 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if "--all" in sys.argv: args = [k for k in SHOTS if not k.startswith("_")]
     for s in args:
-        if "--render" in sys.argv and os.path.exists(os.path.join(FILMOUT, s + "_LT_%s.mp4" % VER)): continue
+        if "--render" in sys.argv and os.path.exists(os.path.join(FILMOUT, s + "_LT_%s.mp4" % OUTV)): continue
         p = build(s)
         if p and "--render" in sys.argv: render(s, p)
         elif p:

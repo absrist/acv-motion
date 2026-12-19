@@ -265,13 +265,15 @@ _st = np.concatenate([[0], np.cumsum(bn)]); _x = bp[:, 0]; _y = bp[:, 1]
 _ar = 0.5 * np.abs(np.add.reduceat(_x * np.roll(_y, -1) - np.roll(_x, -1) * _y, _st[:-1]))   # approx (ring wrap ignored)
 _keep = (_ar > float(os.environ.get("BLR_AMIN", "320" if LOOK == "green" else "140"))) & (rng.random(len(bn)) < float(os.environ.get("BLR_BKEEP", "0.28" if LOOK == "green" else "0.5")))
 _keep |= bacc
+if "btw" in D.files: _keep |= D["btw"].astype(bool)                     # real high-rises always stay
 _pm = np.repeat(_keep, bn); bp = bp[_pm]; bn = bn[_keep]; bh = bh[_keep]; bacc = bacc[_keep]
 nb = len(bn); st = np.concatenate([[0], np.cumsum(bn)])
 own = np.repeat(np.arange(nb), bn); loc = np.arange(len(bp)) - st[own]
 nxt = st[own] + (loc + 1) % bn[own]
 cxb = np.add.reduceat(bp[:, 0], st[:-1]) / bn; cyb = np.add.reduceat(bp[:, 1], st[:-1]) / bn
 base = surf(cxb, cyb) - 3.0
-top = base + 3.0 + bh * float(os.environ.get("BLR_BH", "0.9"))
+btw_k = D["btw"][_keep].astype(bool) if "btw" in D.files else np.zeros(nb, bool)
+top = base + 3.0 + bh * np.where(btw_k, 1.0, float(os.environ.get("BLR_BH", "0.9")))   # real towers at full height
 T = len(bp)
 BV = np.concatenate([np.c_[bp, base[own]], np.c_[bp, top[own]]])
 walls = np.stack([np.arange(T), nxt, T + nxt, T + np.arange(T)], 1)
@@ -279,8 +281,10 @@ BF = np.concatenate([walls.ravel(), T + np.arange(T)])
 BS = np.concatenate([np.full(T, 4), bn]).astype(np.int32)
 # shades of white and grey (user, 2026-12-19 21:55: "some greys as well, any shades of white (off white, pearl white,
 # milk white...) to show the textures"): each building gets one tone; walls carry window rows, roofs are a little greyer
-BTONES = [("#F7F5F0", 18), ("#F0ECE3", 16), ("#E7E4DD", 12), ("#EEE4CF", 9), ("#E4D8C4", 6), ("#D6D1C7", 11),
-          ("#CBD0D4", 10), ("#BEC2C4", 8), ("#ECDDD4", 4), ("#D9D3C8", 6)]   # milk, off-white, pearl, cream, beige, warm grey, cool grey, mid grey, blush, greige
+BTONES = [("#F8F6F1", 26), ("#F4F1EA", 22), ("#EDEAE4", 15), ("#F2EBDD", 10), ("#ECE4D6", 5), ("#F0E7E1", 4),
+          ("#E0DED9", 10), ("#DADDDF", 8)]   # milk, off-white, pearl, ivory, pale beige, blush white; light warm/cool grey
+# greys stay light and few: they are there to lift the whites (user, 2026-12-19 22:05: "Keep the grey shades subtle,
+# grey should used to highlight the whites")
 _tw = np.array([w for _, w in BTONES], np.float64); _tw /= _tw.sum()
 _tc = np.array([srgb(h) for h, _ in BTONES], np.float32)
 bc = _tc[rng.choice(len(BTONES), nb, p=_tw)] * (0.97 + 0.04 * rng.random((nb, 1))).astype(np.float32)
@@ -311,11 +315,11 @@ def mat_bld():
     band = M("MULTIPLY", M("GREATER_THAN", fz, 0.36), M("LESS_THAN", fz, 0.78))
     bay = M("MULTIPLY", M("GREATER_THAN", fu, 0.2), M("LESS_THAN", fu, 0.8))
     cam = nn.new("ShaderNodeCameraData")
-    near = M("SUBTRACT", 1.0, M("DIVIDE", M("SUBTRACT", cam.outputs["View Distance"], float(os.environ.get("BLR_WIN_NEAR", "500"))), float(os.environ.get("BLR_WIN_FADE", "1500")), clamp=True))
+    near = M("SUBTRACT", 1.0, M("DIVIDE", M("SUBTRACT", cam.outputs["View Distance"], float(os.environ.get("BLR_WIN_NEAR", "900"))), float(os.environ.get("BLR_WIN_FADE", "2400")), clamp=True))
     win = M("MULTIPLY", M("MULTIPLY", M("MULTIPLY", band, bay), wall), near)
     roof = M("SUBTRACT", 1.0, wall)
     nz = nn.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1.6; L(geo.outputs["Position"], nz.inputs["Vector"])
-    grit = M("ADD", 0.74, M("MULTIPLY", nz.outputs["Fac"], 0.16))                     # roof tone ~0.78-0.86 of the wall
+    grit = M("ADD", 0.86, M("MULTIPLY", nz.outputs["Fac"], 0.08))                     # roof tone ~0.88-0.92 of the wall (subtle)
     rf = M("ADD", M("MULTIPLY", roof, M("SUBTRACT", grit, 1.0)), 1.0)                   # 1 on walls, grit on roofs
     toned = nn.new("ShaderNodeMix"); toned.data_type = "RGBA"; toned.blend_type = "MULTIPLY"; toned.inputs["Factor"].default_value = 1.0
     L(at.outputs["Color"], toned.inputs["A"]); cx = nn.new("ShaderNodeCombineXYZ")
@@ -324,7 +328,7 @@ def mat_bld():
     glass = nn.new("ShaderNodeMix"); glass.data_type = "RGBA"; glass.blend_type = "MIX"
     L(win, glass.inputs["Factor"]); L(toned.outputs["Result"], glass.inputs["A"])
     gl = nn.new("ShaderNodeMix"); gl.data_type = "RGBA"; gl.blend_type = "MULTIPLY"; gl.inputs["Factor"].default_value = 1.0
-    L(at.outputs["Color"], gl.inputs["A"]); gl.inputs["B"].default_value = (*srgb("#7F8C99"), 1)      # blue-grey glass
+    L(at.outputs["Color"], gl.inputs["A"]); gl.inputs["B"].default_value = (*srgb("#8C98A4"), 1)      # blue-grey glass
     L(gl.outputs["Result"], glass.inputs["B"])
     L(glass.outputs["Result"], p.inputs["Base Color"])
     rr = M("ADD", 0.78, M("MULTIPLY", win, -0.5)); L(rr, p.inputs["Roughness"])         # glass a little shinier
@@ -333,8 +337,19 @@ def mat_bld():
 
 _bo = mesh_obj("ACV_buildings", BV, BF, mat_bld(), fc, sizes=BS)
 if "bbyr" in D.files:
-    byr_b = D["bbyr"].astype(np.float32)[_keep]; byr_b[bacc] = np.minimum(byr_b[bacc], float(os.environ.get("BLR_ACC_YR", "1900")))
-    for nm, val in (("byr", np.concatenate([byr_b[own], byr_b[own]])), ("bz0", np.concatenate([base[own], base[own]]))):
+    byr_b = np.minimum(D["bbyr"].astype(np.float32)[_keep], 2025.6)    # every footprint stands today, so all are up by 2026
+    if "btyr" in D.files:                                              # real high-rises (OSM): their own year, maybe in two steps
+        btw_b = D["btw"][_keep]; tyr_b = np.where(btw_b, np.minimum(D["btyr"].astype(np.float32)[_keep], 2025.6), byr_b)
+        flo_b = D["bflo"].astype(np.float32)[_keep]
+        if SHOT and "tower_rise" in SHOT:      # this shot: the towers rise inside its own window (3.10: "more towers rise")
+            a_, b_ = SHOT["tower_rise"]; tyr_b = np.where(btw_b, a_ + (b_ - a_) * np.clip((tyr_b - 2008.0) / 17.6, 0, 1), tyr_b)
+    else:
+        btw_b = np.zeros(len(byr_b), bool); tyr_b = byr_b.copy(); flo_b = np.ones(len(byr_b), np.float32)
+    byr_b[bacc] = float(SHOT["acc_year"]) if (SHOT and "acc_year" in SHOT) else np.minimum(byr_b[bacc], float(os.environ.get("BLR_ACC_YR", "1900")))
+    tyr_b[bacc] = byr_b[bacc]; flo_b[bacc] = 1.0
+    print("towers in view", int(btw_b.sum()), "tallest", round(float(bh[btw_b].max()), 1) if btw_b.any() else 0, flush=True)
+    for nm, val in (("byr", np.concatenate([byr_b[own], byr_b[own]])), ("bz0", np.concatenate([base[own], base[own]])),
+                    ("tyr", np.concatenate([tyr_b[own], tyr_b[own]])), ("flo", np.concatenate([flo_b[own], flo_b[own]]))):
         aa = _bo.data.attributes.new(nm, "FLOAT", "POINT"); aa.data.foreach_set("value", val.astype(np.float32))
     ng = bpy.data.node_groups.new("ACV_bld_year", "GeometryNodeTree")
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
@@ -344,7 +359,10 @@ if "bbyr" in D.files:
     ng.links.new(pos.outputs[0], sx.inputs[0])
     g = gn_math(ng, "DIVIDE", gn_math(ng, "SUBTRACT", t_value(ng), named(ng, "byr")), 1.6, clamp=True)   # 0..1 over 1.6 years
     g = gn_math(ng, "MULTIPLY", g, gn_math(ng, "SUBTRACT", 3.0, gn_math(ng, "MULTIPLY", g, 2.0)))        # smoothstep-ish
-    g = gn_math(ng, "MULTIPLY", g, g) if False else g
+    g2 = gn_math(ng, "DIVIDE", gn_math(ng, "SUBTRACT", t_value(ng), named(ng, "tyr")), 1.8, clamp=True)  # a tower: 1.8 years
+    g2 = gn_math(ng, "MULTIPLY", g2, gn_math(ng, "SUBTRACT", 3.0, gn_math(ng, "MULTIPLY", g2, 2.0)))
+    fl_ = named(ng, "flo")                       # share of the height reached at the land year (1 for ordinary buildings)
+    g = gn_math(ng, "ADD", gn_math(ng, "MULTIPLY", g, fl_), gn_math(ng, "MULTIPLY", g2, gn_math(ng, "SUBTRACT", 1.0, fl_)))
     z0 = named(ng, "bz0"); zz = gn_math(ng, "ADD", z0, gn_math(ng, "MULTIPLY", gn_math(ng, "SUBTRACT", sx.outputs[2], z0), gn_math(ng, "MINIMUM", g, 1.0)))
     ng.links.new(sx.outputs[0], cxz.inputs[0]); ng.links.new(sx.outputs[1], cxz.inputs[1]); ng.links.new(zz, cxz.inputs[2])
     ng.links.new(gi.outputs[0], sp.inputs["Geometry"]); ng.links.new(cxz.outputs[0], sp.inputs["Position"]); ng.links.new(sp.outputs[0], go.inputs[0])

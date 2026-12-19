@@ -20,7 +20,7 @@ Units: metres; +x east, +y north; the origin is the pin.
 import bpy, bmesh, math, os, sys, random, time
 import xml.etree.ElementTree as ET
 import numpy as np
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 T0 = time.time()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +30,16 @@ OSM = os.path.join(HERE, "data", "region.osm")
 LAT0, LON0 = 11.76402, 76.99564
 MX = 111320.0 * math.cos(math.radians(LAT0)); MY = 110574.0
 random.seed(7); rng = np.random.default_rng(7)
+CAMS = dict(   # look (m), az (clockwise from north), tilt (below the horizon), distance (m), lens (mm), DOF blur, clear (m of sight line kept free)
+    camA=dict(look=(4.0, 2.0, 2.0), az=30.0, tilt=30.0, dist=98.0, lens=35.0, blur=0.0048, clear=40.0),   # scenes 2-3, S01/S03 heading
+    camB=dict(look=(-2.2, 8.6, 1.8), az=20.0, tilt=15.0, dist=42.0, lens=60.0, blur=0.0030, clear=34.0),  # scene 4, the lit door
+)
+
+
+def cam_pos(look, az, tilt, dist, **_):
+    a, t = math.radians(az), math.radians(tilt)
+    fwd = Vector((math.sin(a) * math.cos(t), math.cos(a) * math.cos(t), -math.sin(t)))
+    return Vector(look) - fwd * dist, fwd
 
 
 def log(*a):
@@ -136,7 +146,11 @@ def emit_only(name, hexs, strength, see_through=False, gradient=True):
     if gradient:
         tc = N.new("ShaderNodeTexCoord"); sx = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["UV"], sx.inputs[0])
         g_ = maprange(N, 0.0, 1.0, 0.55 * strength, strength, sx.outputs["Y"], L)
-        L.new(g_.outputs["Result"], em.inputs["Strength"])
+        wv = N.new("ShaderNodeTexWave"); wv.wave_type = "BANDS"; wv.bands_direction = "X"; wv.wave_profile = "SIN"
+        wv.inputs["Scale"].default_value = 2.2; wv.inputs["Distortion"].default_value = 2.5; wv.inputs["Detail"].default_value = 1.0
+        L.new(tc.outputs["UV"], wv.inputs["Vector"])
+        fold = maprange(N, 0.0, 1.0, 0.62, 1.0, wv.outputs["Fac"], L)
+        L.new(math_(N, L, "MULTIPLY", g_.outputs["Result"], fold.outputs["Result"]), em.inputs["Strength"])
     else:
         em.inputs["Strength"].default_value = strength
     if see_through:
@@ -161,13 +175,13 @@ def tile_mat(name):
     vo = N.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 1.0; L.new(sc.outputs[0], vo.inputs["Vector"])
     sep = N.new("ShaderNodeSeparateColor"); L.new(vo.outputs["Color"], sep.inputs[0])
     rp = N.new("ShaderNodeValToRGB")
-    ramp_set(rp, [(0.0, lin("#8a4a31")), (0.35, lin("#7a3f2b")), (0.62, lin("#96583a")), (0.86, lin("#6a3a2a")), (1.0, lin("#3f2a22"))])
+    ramp_set(rp, [(0.0, lin("#8a4a31")), (0.35, lin("#7a3f2b")), (0.62, lin("#96583a")), (0.86, lin("#7d4634")), (1.0, lin("#6e4232"))])
     L.new(sep.outputs[0], rp.inputs["Fac"])
     at = N.new("ShaderNodeAttribute"); at.attribute_name = "rtint"
     tint = maprange(N, 0.0, 1.0, 0.72, 1.12, at.outputs["Fac"], L)
-    gn = noise(N, L, uv, 0.32, 4.0)
-    grime = maprange(N, 0.40, 0.72, 1.0, 0.45, gn.outputs["Fac"], L)
-    moss = maprange(N, 0.55, 0.75, 0.0, 0.55, gn.outputs["Fac"], L)
+    gn = noise(N, L, uv, 1.4, 4.0)
+    grime = maprange(N, 0.42, 0.75, 1.0, 0.72, gn.outputs["Fac"], L)
+    moss = maprange(N, 0.62, 0.82, 0.0, 0.25, gn.outputs["Fac"], L)
     shade = maprange(N, 0.0, 1.0, 0.62, 1.06, ch.outputs["Fac"], L)
     step = maprange(N, 0.0, 0.18, 0.55, 1.0, co.outputs["Fac"], L)       # the shadow under each course's edge
     f_ = math_(N, L, "MULTIPLY", tint.outputs["Result"], grime.outputs["Result"])
@@ -264,7 +278,7 @@ def field_mat(name):
         return math_(N, L, "MULTIPLY", a_, b_)
     k0, k1, k2, k3, k4 = (is_k(i) for i in range(5))
     soil = N.new("ShaderNodeValToRGB")
-    ramp_set(soil, [(0.0, lin("#3a2c21")), (0.2, lin("#3d3023")), (0.4, lin("#4a4530")), (0.6, lin("#2c2822")), (0.8, lin("#6a593c"))], "CONSTANT")
+    ramp_set(soil, [(0.0, lin("#4a3a2c")), (0.2, lin("#4e3e2e")), (0.4, lin("#5a5538")), (0.6, lin("#3a352c")), (0.8, lin("#7a6848"))], "CONSTANT")
     L.new(math_(N, L, "DIVIDE", k, 5.0), soil.inputs["Fac"])
     rv = maprange(N, 0.0, 1.0, 0.8, 1.12, ar.outputs["Fac"], L)
     c_ = mul_col(N, L, soil.outputs["Color"], rv.outputs["Result"])
@@ -277,7 +291,7 @@ def field_mat(name):
     g2 = math_(N, L, "MULTIPLY", k2, math_(N, L, "MULTIPLY", math_(N, L, "ADD", patch, 0.35, True), tuft))
     g4 = math_(N, L, "MULTIPLY", math_(N, L, "ADD", k0, k4), math_(N, L, "MULTIPLY", patch, 0.25))
     gsum = math_(N, L, "ADD", math_(N, L, "ADD", g1, g2), g4, True)
-    gc = N.new("ShaderNodeValToRGB"); ramp_set(gc, [(0.0, lin("#2f4a1f")), (0.5, lin("#3f5a26")), (1.0, lin("#55602e"))])
+    gc = N.new("ShaderNodeValToRGB"); ramp_set(gc, [(0.0, lin("#385624")), (0.5, lin("#47652b")), (1.0, lin("#5d6a33"))])
     L.new(n2.outputs["Fac"], gc.inputs["Fac"])
     gm = mixc(N); L.new(gsum, gm.inputs[0]); L.new(c_, gm.inputs[6]); L.new(gc.outputs["Color"], gm.inputs[7]); c_ = gm.outputs[2]
     # water: ploughed furrows hold rainwater in the low parts of a plot; waterlogged plots mostly water
@@ -336,15 +350,20 @@ def foliage_material(name, stops, patch=(0.62, 1.18), sheen="#9fb050"):
     cc = TN.new("ShaderNodeCombineColor"); [TL.new(lvm.outputs["Result"], cc.inputs[i]) for i in range(3)]
     TL.new(cc.outputs[0], cav.inputs[7]); TL.new(cav.outputs[2], TB.inputs["Base Color"])
     lb = TN.new("ShaderNodeBump"); lb.inputs["Strength"].default_value = 0.6; lb.inputs["Distance"].default_value = 0.02
-    TL.new(lv_.outputs["Distance"], lb.inputs["Height"]); TL.new(lb.outputs["Normal"], TB.inputs["Normal"])
+    fn_ = TN.new("ShaderNodeTexNoise"); fn_.inputs["Scale"].default_value = 28.0; fn_.inputs["Detail"].default_value = 4
+    TL.new(tco.outputs["Object"], fn_.inputs["Vector"])
+    hm_ = TN.new("ShaderNodeMath"); hm_.operation = "ADD"; TL.new(lv_.outputs["Distance"], hm_.inputs[0])
+    hm2 = TN.new("ShaderNodeMath"); hm2.operation = "MULTIPLY"; hm2.inputs[1].default_value = 0.35; TL.new(fn_.outputs["Fac"], hm2.inputs[0])
+    TL.new(hm2.outputs[0], hm_.inputs[1])
+    TL.new(hm_.outputs[0], lb.inputs["Height"]); TL.new(lb.outputs["Normal"], TB.inputs["Normal"])
     TB.inputs["Roughness"].default_value = 0.55; TB.inputs["Specular IOR Level"].default_value = 0.35   # wet leaves
-    TB.inputs["Sheen Weight"].default_value = 0.25; TB.inputs["Sheen Tint"].default_value = (*lin(sheen), 1)
+    TB.inputs["Sheen Weight"].default_value = 0.10; TB.inputs["Sheen Tint"].default_value = (*lin(sheen), 1)
     return mt
 
 
 M = dict(
     wall=wall_mat("ACV_wall"), tile=tile_mat("ACV_tile"),
-    conc=wet_ground_mat("ACV_roof_concrete", ("#77736b", "#8a857b", "#6a665f"), pud=0.15, pud_scale=0.4, rough=0.5, stones=False),
+    conc=wet_ground_mat("ACV_roof_concrete", ("#6f6b63", "#7d786f", "#66625b"), pud=0.0, rough=0.45, stones=False),
     thatch=fibre_mat("ACV_thatch", ("#4b4232", "#5d5139", "#6b5f44"), 0.035),
     asb=fibre_mat("ACV_asbestos", ("#77796f", "#8a8b84", "#5f625b"), 0.146, rough=0.55, corrugated=True),
     hole=solid("ACV_dark_opening", "#0b0a09", 0.9, 0.1),
@@ -352,7 +371,7 @@ M = dict(
     plinth=wet_ground_mat("ACV_plinth", ("#5f5950", "#6d665b", "#57524a"), rough=0.6, stones=False),
     door=solid("ACV_door_paint", "#3d2c22", 0.5, 0.4),
     blue=solid("ACV_old_blue", "#2c5a97", 0.42, 0.45),              # the old house's pillars, dado and door (photos)
-    redox=solid("ACV_red_oxide_floor", "#6b3026", 0.28, 0.5),       # verandah floor, polished red oxide
+    redox=solid("ACV_red_oxide_floor", "#6a3428", 0.3, 0.5),       # verandah floor, polished red oxide
     iron=solid("ACV_iron", "#262626", 0.45, 0.5, 0.6),
     stone=wet_ground_mat("ACV_granite_wall", ("#4e4c48", "#5d5a55", "#3f3d3a"), rough=0.55, stones=True),
     newwall=solid("ACV_new_paint", "#d4c39e", 0.8, 0.25),          # the new house: fresh pale cream paint
@@ -362,13 +381,13 @@ M = dict(
     brick=solid("ACV_brick", "#6a3424", 0.8, 0.25),
     sand=wet_ground_mat("ACV_sand", ("#6f5f48", "#7c6a50", "#5f5140"), rough=0.7, stones=False),
     hay=fibre_mat("ACV_hay", ("#6b5a3a", "#7d6a45", "#5a4c33"), 0.05),
-    pole=solid("ACV_concrete_pole", "#6f6b64", 0.7, 0.3),
+    pole=solid("ACV_concrete_pole", "#4a4742", 0.7, 0.3),
     steel=solid("ACV_steel", "#7d7f80", 0.3, 0.5, 0.8),
-    pvc=solid("ACV_pvc", "#6e6e68", 0.4, 0.4),
+    pvc=solid("ACV_pvc", "#3b3b37", 0.4, 0.4),
     bund=wet_ground_mat("ACV_bund", ("#2f3a20", "#3b4626", "#46492c"), rough=0.7, grass=("#3c5223", 0.45), stones=False),
     ground=wet_ground_mat("ACV_village_ground", ("#3a3128", "#463b2f", "#33302a"), pud=0.07, pud_scale=0.05, rough=0.66,
                           grass=("#34432a", 0.52)),
-    tar=wet_ground_mat("ACV_tar", ("#272624", "#2f2d2a", "#3a3833"), pud=0.14, pud_scale=0.09, rough=0.2),
+    tar=wet_ground_mat("ACV_tar", ("#2f2e2b", "#383632", "#43413b"), pud=0.14, pud_scale=0.09, rough=0.2),
     dirt=wet_ground_mat("ACV_lane_dirt", ("#4a3c2e", "#56473a", "#3f342a"), pud=0.2, pud_scale=0.11, rough=0.5),
     gravel=wet_ground_mat("ACV_gravel_road", ("#403a33", "#4b443c", "#37322c"), pud=0.16, pud_scale=0.1, rough=0.42),
     mud=wet_ground_mat("ACV_mud_shoulder", ("#2f2820", "#3a3127", "#292520"), pud=0.25, pud_scale=0.15, rough=0.45),
@@ -378,12 +397,43 @@ M = dict(
     palm=foliage_material("ACV_palm", [(0.0, lin("#3a5424")), (0.4, lin("#4f6d2b")), (0.75, lin("#647f35")), (1.0, lin("#74823a"))],
                           patch=(0.85, 1.12), sheen="#b8c060"),
     banana=foliage_material("ACV_banana", [(0.0, lin("#3f6a26")), (0.6, lin("#4f7a2e")), (1.0, lin("#62843a"))], patch=(0.9, 1.1)),
-    warm=emit_only("ACV_room_warm", "#E7AC65", 7.0),
-    cool=emit_only("ACV_room_tube", "#d9ebff", 6.0),
-    tvglow=emit_only("ACV_tv_flicker", "#8fb8ff", 2.2, see_through=True),
-    bulb=emit_only("ACV_bulb", "#ffc47a", 60.0, gradient=False),
-    tube=emit_only("ACV_tube", "#e4f1ff", 30.0, gradient=False),
+    warm=emit_only("ACV_room_warm", "#E7AC65", 2.2),
+    cool=emit_only("ACV_room_tube", "#d9ebff", 1.6),
+    tvglow=emit_only("ACV_tv_flicker", "#8fb8ff", 0.9, see_through=True),
+    bulb=emit_only("ACV_bulb", "#ffc47a", 30.0, gradient=False),
+    tube=emit_only("ACV_tube", "#e4f1ff", 15.0, gradient=False),
+    tvscreen=emit_only("ACV_tv_screen", "#9cc0ff", 2.0, gradient=False),
+    wall_in=wall_mat("ACV_wall_inside"),
+    ceil=solid("ACV_ceiling_wood", "#3b2d24", 0.75, 0.2),
+    tvbody=solid("ACV_tv_body", "#161616", 0.4, 0.4),
+    alm=solid("ACV_almirah", "#55625b", 0.35, 0.5, 0.5),
+    frame=solid("ACV_photo_frame", "#2a2018", 0.5, 0.3),
 )
+
+
+def nightify(m_, sat, val):
+    """night: surfaces darker and nearly colourless (build_plate_v2.py does the same to roofs at night, so only real
+    lights read warm and the night grade's amber never catches a cream wall). ChatGPT's mood frame, 2026-12-19."""
+    import colorsys
+    nt = m_.node_tree; B = nt.nodes.get("Principled BSDF")
+    if B is None: return
+    sock = B.inputs["Base Color"]
+    if sock.is_linked:
+        src = sock.links[0].from_socket; hs = nt.nodes.new("ShaderNodeHueSaturation")
+        hs.inputs["Saturation"].default_value = sat; hs.inputs["Value"].default_value = val
+        nt.links.new(src, hs.inputs["Color"]); nt.links.new(hs.outputs["Color"], sock)
+    else:
+        r, g, b, a = sock.default_value; h, s_, v = colorsys.rgb_to_hsv(r, g, b)
+        sock.default_value = (*colorsys.hsv_to_rgb(h, s_ * sat, v * val), a)
+
+
+for k_, (sat_, val_) in dict(wall=(0.35, 0.30), tile=(0.45, 0.55), conc=(0.5, 0.6), thatch=(0.5, 0.6), asb=(0.5, 0.6),
+                             plinth=(0.6, 0.7), door=(0.7, 0.75), wood=(0.7, 0.75), blue=(0.75, 0.8), redox=(0.7, 0.8),
+                             stone=(0.6, 0.7), newwall=(0.22, 0.36), brick=(0.6, 0.6), sand=(0.6, 0.6), hay=(0.6, 0.6),
+                             tree=(0.62, 0.42), palm=(0.65, 0.48), banana=(0.55, 0.40), field=(0.8, 1.15), bund=(0.75, 0.9),
+                             ground=(0.8, 0.8), tar=(0.8, 0.85), dirt=(0.8, 0.85), gravel=(0.8, 0.85), mud=(0.8, 0.85),
+                             trunk=(0.7, 0.7), nut=(0.6, 0.6), pole=(0.7, 0.75)).items():
+    nightify(M[k_], sat_, val_)
 log("materials", len(M))
 
 
@@ -484,8 +534,8 @@ def hip_roof(mb, cx, cy, rot, w, d, z, pitch, over, mi, cap_mi=None, gable=False
         # gable triangles are wall (set back by the overhang); the roof itself just ends
         if wall_mi is not None:
             Wg = W2 - over
-            g0 = [loc(Wg, -D2 + over, 0), loc(Wg, D2 - over, 0), loc(Wg, 0, rise - over * t_)]
-            g1 = [loc(-Wg, D2 - over, 0), loc(-Wg, -D2 + over, 0), loc(-Wg, 0, rise - over * t_)]
+            g0 = [loc(Wg, -D2 + over, 0), loc(Wg, D2 - over, 0), loc(Wg, 0, rise)]
+            g1 = [loc(-Wg, D2 - over, 0), loc(-Wg, -D2 + over, 0), loc(-Wg, 0, rise)]
             mb.face(g0, wall_mi, [(0, z), (d, z), (d / 2, z + rise)]); mb.face(g1, wall_mi, [(0, z), (d, z), (d / 2, z + rise)])
     else:
         roof_face(mb, [B_, C, r1], mi); roof_face(mb, [D_, A, r0], mi)
@@ -588,7 +638,7 @@ lanes = osm_lanes(OSM)
 for ln in lanes:   # the road past the two houses: "the main road at the village entrance" (The Hindu): old tar, 5 m
     ln["kind"] = "dirt" if ln["cls"] in ("residential", "living_street", "service", "track") else "gravel"
     if ln["cls"] in ("tertiary", "secondary", "primary", "trunk"): ln["kind"] = "tar"
-    if seg_dist(0.0, 3.0, ln["pts"]) < 30.0 and ln["cls"] in ("residential", "unclassified"):
+    if (seg_dist(0.0, 3.0, ln["pts"]) < 6.0 or seg_dist(32.0, 3.0, ln["pts"]) < 4.0) and ln["cls"] in ("residential", "unclassified"):
         ln["kind"] = "tar"; ln["w"] = 5.0
 log("OSM lanes", len(lanes), {k: sum(1 for l_ in lanes if l_["kind"] == k) for k in ("tar", "gravel", "dirt")})
 LP, LW = [], []
@@ -634,11 +684,13 @@ mbR.finish()
 
 # ---------------------------------------------------------------- the two houses (our reading of the layout)
 OLD = (-3.0, 12.6, math.atan2(5.0, 31.0), 14.0, 9.0)        # front (local -y) faces the road, verandah 2.4 m deep
-NEW = (22.0, -9.5, math.radians(-10.0) + math.pi, 12.5, 10.5)   # front faces north to the road, back to the fields
+NEW = (22.5, -7.6, math.radians(-12.0) + math.pi, 12.5, 10.5)   # front faces north to the road, back to the fields
 MAT_LIST = [M["wall"], M["tile"], M["conc"], M["thatch"], M["asb"], M["hole"], M["wood"], M["plinth"], M["door"],
-            M["blue"], M["redox"], M["iron"], M["stone"], M["newwall"], M["tank"], M["brick"], M["sand"], M["pole"], M["steel"], M["pvc"], M["hay"]]
+            M["blue"], M["redox"], M["iron"], M["stone"], M["newwall"], M["tank"], M["brick"], M["sand"], M["pole"], M["steel"], M["pvc"], M["hay"],
+            M["wall_in"], M["ceil"], M["tvbody"], M["alm"], M["frame"]]
 M_IDX = {k: i for i, k in enumerate(["wall", "tile", "conc", "thatch", "asb", "hole", "wood", "plinth", "door", "blue", "redox",
-                                     "iron", "stone", "newwall", "tank", "brick", "sand", "pole", "steel", "pvc", "hay"])}
+                                     "iron", "stone", "newwall", "tank", "brick", "sand", "pole", "steel", "pvc", "hay",
+                                     "wall_in", "ceil", "tvbody", "alm", "frame"])}
 WATTR = {"wcol": ("FLOAT_COLOR", lin4("#d8d2c4")), "dcol": ("FLOAT_COLOR", lin4("#d8d2c4")), "dh": ("FLOAT", 0.0), "rtint": ("FLOAT", 0.5)}
 LIGHTS = []        # (name, type, loc, rot-normal, power, colour, size, group)
 
@@ -648,8 +700,6 @@ def area_light(name, loc, normal, power, colour, sx, sy, group, push=0.25):
     li.energy = power; li.color = colour
     ob = new_obj(name, li, group=group)
     ob.location = Vector(loc) + Vector(normal) * push
-    ob.rotation_euler = (-Vector(normal)).to_track_quat("-Z", "Y").to_euler()
-    ob.rotation_euler = Vector(normal).to_track_quat("-Z", "Z").to_euler() if False else ob.rotation_euler
     # an area light shines along its local -Z: point -Z out of the wall
     ob.rotation_euler = Vector(normal).to_track_quat("-Z", "Y").to_euler()
     return ob
@@ -663,50 +713,117 @@ def point_light(name, loc, power, colour, radius, group):
 
 WARM = (1.0, 0.72, 0.42); TUBE = (0.86, 0.93, 1.0); TVC = (0.62, 0.76, 1.0)
 
-# ---- the old house
+# ---- the old house: real rooms behind real openings, lit by their own bulbs and the TV (2026-12-19 v2)
+def walls_with_holes(mb, bx, by, rot, w, d, z0, h, t, holes, mi_out, mi_in, ext, inn, mi_rev=None):
+    """the four walls of a w x d block, t thick, with real openings. holes: (side, tc, ow, hz0, oh) in opening()'s
+    convention (side 0 front -y, 1 +x, 2 back +y, 3 -x; tc from the wall's middle along its tangent). Outer faces take
+    the `ext` face attributes, inner faces and reveals `inn` / `ext`."""
+    r = R2(rot)
+    Wp = lambda x, y, z: (bx + r(x, y)[0], by + r(x, y)[1], z)
+    sides = [((-w / 2, -d / 2), (1, 0), (0, -1), w), ((w / 2, -d / 2), (0, 1), (1, 0), d),
+             ((w / 2, d / 2), (-1, 0), (0, 1), w), ((-w / 2, d / 2), (0, -1), (-1, 0), d)]
+    for si, (st, tg, nm, L_) in enumerate(sides):
+        hs = [(L_ / 2 + tc - ow / 2, L_ / 2 + tc + ow / 2, hz0, hz0 + oh) for (s_, tc, ow, hz0, oh) in holes if s_ == si]
+        ub = sorted(set([0.0, L_] + [v for hh in hs for v in hh[:2]]))
+        zb = sorted(set([z0, z0 + h] + [v for hh in hs for v in hh[2:]]))
+
+        def P(u, z, inner):
+            k = t if inner else 0.0
+            return Wp(st[0] + tg[0] * u - nm[0] * k, st[1] + tg[1] * u - nm[1] * k, z)
+        for i in range(len(ub) - 1):
+            for j in range(len(zb) - 1):
+                u0, u1, za, zc = ub[i], ub[i + 1], zb[j], zb[j + 1]
+                um, zm = (u0 + u1) / 2, (za + zc) / 2
+                if any(hh[0] <= um <= hh[1] and hh[2] <= zm <= hh[3] for hh in hs): continue
+                mb.cur = ext
+                mb.face([P(u0, za, 0), P(u1, za, 0), P(u1, zc, 0), P(u0, zc, 0)], mi_out, [(u0, za), (u1, za), (u1, zc), (u0, zc)])
+                iu0, iu1 = max(u0, t), min(u1, L_ - t)
+                if iu1 > iu0 + 1e-4:
+                    mb.cur = inn
+                    mb.face([P(iu1, za, 1), P(iu0, za, 1), P(iu0, zc, 1), P(iu1, zc, 1)], mi_in, [(iu1, za), (iu0, za), (iu0, zc), (iu1, zc)])
+        mb.cur = ext
+        for (u0, u1, ha, hb) in hs:
+            for pa, pb in (((u0, ha), (u0, hb)), ((u1, hb), (u1, ha)), ((u0, hb), (u1, hb)), ((u1, ha), (u0, ha))):
+                mb.face([P(pa[0], pa[1], 0), P(pb[0], pb[1], 0), P(pb[0], pb[1], 1), P(pa[0], pa[1], 1)], mi_rev if mi_rev is not None else mi_in,
+                        [(0, pa[1]), (1, pb[1]), (1, pb[1]), (0, pa[1])])
+
+
+def ring(mb, H, side, tc, ow, z0, oh, fw, mi, sill=True):
+    """a frame round an opening on the outer wall face (four strips, the hole stays open)."""
+    cx_, cy_, rot_, w_, d_ = H
+    for tt, ww, zz, hh in ((tc - ow / 2 - fw / 2, fw, z0 - (fw if sill else 0.0), oh + fw * (2 if sill else 1)),
+                           (tc + ow / 2 + fw / 2, fw, z0 - (fw if sill else 0.0), oh + fw * (2 if sill else 1)),
+                           (tc, ow, z0 + oh, fw)) + (((tc, ow, z0 - fw, fw),) if sill else ()):
+        pts, _ = wall_rect(cx_, cy_, rot_, w_, d_, side, tt, ww, zz, hh, 0.012)
+        mb.face(pts, mi)
+
+
 mbO = MB("ACV_old_house", MAT_LIST, WATTR)
-mbOL = MB("ACV_old_house_rooms", [M["warm"]])
-mbTV = MB("ACV_old_house_tv", [M["tvglow"]])
+mbTV = MB("ACV_old_house_tv", [M["tvscreen"]])
 cx, cy, rot, w, d = OLD
 r_ = R2(rot)
 L2W = lambda x, y, z=0.0: (cx + r_(x, y)[0], cy + r_(x, y)[1], z)
-VD = 2.4; PL_ = 0.45; WH = 2.85                                # verandah depth, plinth, wall height
-mbO.cur = dict(wcol=lin4("#dcd6c8"), dcol=lin4("#2c5a97"), dh=PL_ + 0.95, rtint=0.55)
-box(mbO, cx, cy, rot, w, d, 0.0, PL_, M_IDX["plinth"], top=M_IDX["redox"])            # plinth + red oxide verandah floor
-for k_ in range(3):                                                                    # steps at the middle of the front
-    sx_, sy_ = L2W(0.0, -d / 2 - 0.28 * (k_ + 1) + 0.14)
-    box(mbO, sx_, sy_, rot, 1.8, 0.28, 0.0, PL_ - 0.15 * (k_ + 1) + 0.15 if k_ else PL_ - 0.15, M_IDX["plinth"], top=M_IDX["plinth"])
+VD = 2.4; PL_ = 0.45; WH = 2.85; TW = 0.3                                              # verandah depth, plinth, wall height, wall
+EXT = dict(wcol=lin4("#dcd6c8"), dcol=lin4("#2c5a97"), dh=PL_ + 0.95, rtint=0.55)       # white lime, blue dado (Google photos)
+INT = dict(wcol=lin4("#cbd6cc"), dcol=lin4("#6e8c86"), dh=PL_ + 1.0, rtint=0.5)          # inside: pale green lime, teal dado
+mbO.cur = EXT
+box(mbO, cx, cy, rot, w, d, 0.0, PL_, M_IDX["plinth"], top=M_IDX["redox"])            # plinth; red oxide verandah and floors
+for k_ in range(2):                                                                    # two steps at the middle of the front
+    sx_, sy_ = L2W(0.0, -d / 2 - 0.3 * (k_ + 0.5))[:2]
+    box(mbO, sx_, sy_, rot, 1.8, 0.3, 0.0, PL_ - 0.15 * (k_ + 1), M_IDX["plinth"], top=M_IDX["plinth"])
 MB_D = d - VD; mcx, mcy = L2W(0.0, VD / 2)[:2]                                         # main block behind the verandah
-box(mbO, mcx, mcy, rot, w, MB_D, PL_, WH, M_IDX["wall"])
+M2W = lambda x, y, z=0.0: (mcx + r_(x, y)[0], mcy + r_(x, y)[1], z)
 HM = (mcx, mcy, rot, w, MB_D)
+HOLES = [(0, 0.0, 1.0, PL_, 2.05), (0, -3.6, 0.95, PL_ + 0.8, 1.1), (0, 3.6, 0.95, PL_ + 0.8, 1.1),
+         (3, 0.4, 0.95, PL_ + 0.8, 1.1), (1, -0.6, 0.95, PL_ + 0.8, 1.1), (2, -3.0, 0.9, PL_ + 0.8, 1.0)]
+walls_with_holes(mbO, mcx, mcy, rot, w, MB_D, PL_, WH, TW, HOLES, M_IDX["wall"], M_IDX["wall_in"], EXT, INT)
+mbO.cur = EXT
+for hi_, (side_, tc_, ow_, z0_, oh_) in enumerate(HOLES):
+    door_ = hi_ == 0
+    ring(mbO, HM, side_, tc_, ow_, z0_, oh_, 0.09, M_IDX["blue"] if door_ else M_IDX["wood"], sill=not door_)
+    if door_: continue
+    nb = 7
+    for i in range(1, nb):                                                             # iron bars at mid-wall
+        p0, nrm_ = wall_rect(mcx, mcy, rot, w, MB_D, side_, tc_ - ow_ / 2 + ow_ * i / nb, 0.0, z0_, oh_, -TW / 2)
+        beam(mbO, p0[0], p0[3], 0.02, 0.02, M_IDX["iron"], up=tuple(nrm_))
+    for sgn in (-1, 1):                                                                # blue shutters, open against the wall
+        sp, _ = wall_rect(mcx, mcy, rot, w, MB_D, side_, tc_ + sgn * (ow_ * 0.75 + 0.1), ow_ / 2, z0_, oh_, 0.035)
+        mbO.face(sp, M_IDX["blue"])
+bd_, _ = wall_rect(mcx, mcy, rot, w, MB_D, 2, 2.5, 0.9, PL_, 1.95, 0.012)               # the back door, shut
+mbO.face(bd_, M_IDX["door"])
+for hx_, ang_ in ((-0.5, 100.0), (0.5, 80.0)):                                         # the blue door's two leaves, open inward
+    a_ = math.radians(ang_); hy_ = -MB_D / 2 + TW + 0.03
+    X, Y = M2W(hx_ + math.cos(a_) * 0.25, hy_ + math.sin(a_) * 0.25)[:2]
+    box(mbO, X, Y, rot + a_, 0.5, 0.045, PL_, 2.03, M_IDX["blue"], top=M_IDX["blue"])
+for px_ in (-4.5, 4.5):                                                                # partitions, each with a doorway at the back
+    X, Y = M2W(px_, 0.0)[:2]
+    walls_with_holes(mbO, X, Y, rot, 0.2, MB_D - 2 * TW, PL_, WH, 0.1, [(1, 1.2, 0.85, PL_, 2.0), (3, -1.2, 0.85, PL_, 2.0)],
+                     M_IDX["wall_in"], M_IDX["wall_in"], INT, INT)
+mbO.cur = INT
+ix0, ix1, iy0, iy1 = -w / 2 + TW, w / 2 - TW, -MB_D / 2 + TW, MB_D / 2 - TW
+mbO.face([M2W(ix0, iy1, PL_ + WH - 0.002), M2W(ix1, iy1, PL_ + WH - 0.002), M2W(ix1, iy0, PL_ + WH - 0.002), M2W(ix0, iy0, PL_ + WH - 0.002)],
+         M_IDX["ceil"])                                                                # wooden ceiling under the tiles
+# the hall: TV on a stand against the west partition (screen to the east), a steel almirah, a bench, framed photos
+tvx, tvy = -4.4 + 0.36, 0.5
+X, Y = M2W(tvx, tvy)[:2]; box(mbO, X, Y, rot, 0.6, 0.95, PL_, 0.72, M_IDX["wood"], top=M_IDX["wood"])
+X, Y = M2W(tvx - 0.02, tvy)[:2]; box(mbO, X, Y, rot, 0.48, 0.6, PL_ + 0.72, 0.47, M_IDX["tvbody"], top=M_IDX["tvbody"])
+sxf = tvx - 0.02 + 0.245
+mbTV.face([M2W(sxf, tvy + 0.25, PL_ + 0.78), M2W(sxf, tvy - 0.25, PL_ + 0.78), M2W(sxf, tvy - 0.25, PL_ + 1.14), M2W(sxf, tvy + 0.25, PL_ + 1.14)], 0, UV01)
+X, Y = M2W(2.4, MB_D / 2 - TW - 0.27)[:2]; box(mbO, X, Y, rot, 0.95, 0.5, PL_, 1.85, M_IDX["alm"], top=M_IDX["alm"])
+X, Y = M2W(4.4 - 0.42, -0.7)[:2]; box(mbO, X, Y, rot, 0.8, 1.9, PL_, 0.45, M_IDX["wood"], top=M_IDX["wood"])
+for px_ in (-1.5, -0.7, 0.1):
+    yb = MB_D / 2 - TW - 0.012
+    mbO.face([M2W(px_ - 0.2, yb, PL_ + 1.75), M2W(px_ + 0.2, yb, PL_ + 1.75), M2W(px_ + 0.2, yb, PL_ + 2.25), M2W(px_ - 0.2, yb, PL_ + 2.25)], M_IDX["frame"])
+mbO.cur = EXT
+fx_, fy_ = L2W(0.0, VD - d / 2)[:2]
 rise = hip_roof(mbO, mcx, mcy, rot, w, MB_D, PL_ + WH, 27.0, 0.45, M_IDX["tile"], cap_mi=M_IDX["tile"])
-fx_, fy_ = L2W(0.0, VD - d / 2)[:2]                                                     # verandah lean-to from the front wall
-shed_roof(mbO, fx_, fy_, rot, w, PL_ + WH - 0.1, PL_ + 2.0, VD + 0.35, M_IDX["tile"], side_over=0.25)
+shed_roof(mbO, fx_, fy_, rot, w, PL_ + WH - 0.1, PL_ + 2.0, VD + 0.35, M_IDX["tile"], side_over=0.25)   # verandah lean-to
 for px_ in (-5.4, -1.8, 1.8, 5.4):                                                      # turned blue pillars (photos)
     X, Y = L2W(px_, -d / 2 + 0.32)[:2]
     cyl(mbO, X, Y, PL_, PL_ + 0.18, 0.15, 0.15, M_IDX["blue"], 12)
     cyl(mbO, X, Y, PL_ + 0.18, PL_ + 1.95, 0.105, 0.09, M_IDX["blue"], 12)
     cyl(mbO, X, Y, PL_ + 1.95, PL_ + 2.05, 0.15, 0.15, M_IDX["blue"], 12)
 beam(mbO, L2W(-w / 2 - 0.1, -d / 2 + 0.32, PL_ + 2.1), L2W(w / 2 + 0.1, -d / 2 + 0.32, PL_ + 2.1), 0.18, 0.16, M_IDX["wood"])
-# openings: blue door in the middle, a window either side, one window on each side wall, a back door
-door_c, door_n = opening(mbO, mbOL, HM, 0, 0.0, 1.0, PL_, 2.05, lit=True, frame_mi=M_IDX["blue"])
-oc_ = [opening(mbO, mbOL, HM, 0, t_, 0.95, PL_ + 0.8, 1.1, lit=True, frame_mi=M_IDX["wood"], bars_mi=M_IDX["iron"], shutters_mi=M_IDX["blue"])
-       for t_ in (-3.6, 3.6)]
-west_c, west_n = opening(mbO, mbOL, HM, 3, 0.4, 0.95, PL_ + 0.8, 1.1, lit=True, frame_mi=M_IDX["wood"], bars_mi=M_IDX["iron"], shutters_mi=M_IDX["blue"])
-opening(mbO, mbOL, HM, 1, -0.6, 0.95, PL_ + 0.8, 1.1, frame_mi=M_IDX["wood"], bars_mi=M_IDX["iron"], shutters_mi=M_IDX["blue"])
-opening(mbO, mbOL, HM, 2, 2.5, 0.9, PL_, 1.95, frame_mi=M_IDX["wood"])
-opening(mbO, mbOL, HM, 2, -3.0, 0.9, PL_ + 0.8, 1.0, frame_mi=M_IDX["wood"], bars_mi=M_IDX["iron"])
-# the TV's flicker over the warm rooms: front windows, door, west window (see-through layer, light group "tv")
-for (c_, n_), ow_, z0_, oh_ in [((door_c, door_n), 1.0, PL_, 2.05), (oc_[0], 0.95, PL_ + 0.8, 1.1), (oc_[1], 0.95, PL_ + 0.8, 1.1), ((west_c, west_n), 0.95, PL_ + 0.8, 1.1)]:
-    side_ = 0 if abs(n_.dot(Vector(r_(0, -1) + (0,)))) > 0.9 else 3
-    t_ = {0: None}
-    # same rectangle 3 mm further out
-    loc_c = c_ + n_ * 0.003
-    tang = Vector((-n_.y, n_.x, 0.0))
-    pts = [loc_c + tang * (-ow_ / 2) + Vector((0, 0, z0_ - c_.z)), loc_c + tang * (ow_ / 2) + Vector((0, 0, z0_ - c_.z)),
-           loc_c + tang * (ow_ / 2) + Vector((0, 0, z0_ + oh_ - c_.z)), loc_c + tang * (-ow_ / 2) + Vector((0, 0, z0_ + oh_ - c_.z))]
-    if tang.dot(n_.cross(Vector((0, 0, 1)))) > 0: pts = [pts[1], pts[0], pts[3], pts[2]]
-    mbTV.face(pts, 0, UV01)
 # rear courtyard: granite compound wall, a kitchen lean-to with asbestos sheets, a TV antenna on a pole
 for a_, b_ in (((-w / 2 - 0.3, d / 2), (-w / 2 - 0.3, d / 2 + 9)), ((-w / 2 - 0.3, d / 2 + 9), (w / 2 + 0.3, d / 2 + 9)),
                ((w / 2 + 0.3, d / 2 + 9), (w / 2 + 0.3, d / 2))):
@@ -722,19 +839,20 @@ for k_ in range(6):                                                             
     yy = 0.35 * k_ - 0.9
     beam(mbO, L2W(3.0 - 0.6 + 0.05 * k_, d / 2 - 0.5 + yy, PL_ + WH + 4.0), L2W(3.0 + 0.6 - 0.05 * k_, d / 2 - 0.5 + yy, PL_ + WH + 4.0), 0.015, 0.015, M_IDX["iron"])
 beam(mbO, L2W(3.0, d / 2 - 1.4, PL_ + WH + 4.0), L2W(3.0, d / 2 + 0.9, PL_ + WH + 4.0), 0.02, 0.02, M_IDX["iron"])
-oldo = mbO.finish(group="old"); mbOL.finish(group="old"); mbTV.finish(group="tv")
-# lights: the porch bulb on its flex, warm rooms spilling out of the door and windows, the TV's cooler flicker
-bl_ = L2W(0.7, -d / 2 + 1.0, PL_ + 2.35)
-bm_ = MB("ACV_old_bulb", [M["bulb"], M["iron"]]); bmesh.ops.create_uvsphere(bm_.bm, u_segments=10, v_segments=6, radius=0.045,
-                                                                          matrix=__import__("mathutils").Matrix.Translation(bl_))
-beam(bm_, Vector(bl_) + Vector((0, 0, 0.04)), Vector(bl_) + Vector((0, 0, 0.42)), 0.006, 0.006, 1)
+oldo = mbO.finish(group="old"); mbTV.finish(group="tv")
+# lights: the porch bulb on its flex, the hall's bulb, a dim bulb in the west room, the TV (its own light group for post)
+bl_ = L2W(0.7, -d / 2 + 1.25, PL_ + 2.2)
+hb_ = M2W(0.4, 0.3, PL_ + WH - 0.42)
+bm_ = MB("ACV_old_bulbs", [M["bulb"], M["iron"]])
+for p_ in (bl_, hb_):
+    bmesh.ops.create_uvsphere(bm_.bm, u_segments=10, v_segments=6, radius=0.045, matrix=Matrix.Translation(p_))
+    beam(bm_, Vector(p_) + Vector((0, 0, 0.04)), Vector(p_) + Vector((0, 0, 0.4)), 0.006, 0.006, 1)
 bm_.finish(group="old")
-point_light("ACV_L_old_porch", Vector(bl_) - Vector((0, 0, 0.06)), 95.0, WARM, 0.03, "old")
-area_light("ACV_L_old_door", door_c, door_n, 70.0, WARM, 1.0, 2.0, "old", push=0.12)
-for (c_, n_) in oc_ + [(west_c, west_n)]:
-    area_light("ACV_L_old_win", c_, n_, 28.0, WARM, 0.95, 1.1, "old", push=0.12)
-for (c_, n_), sx_, sy_ in [((door_c, door_n), 1.0, 2.0), (oc_[0], 0.95, 1.1), (oc_[1], 0.95, 1.1), ((west_c, west_n), 0.95, 1.1)]:
-    area_light("ACV_L_tv", c_ + Vector((0, 0, -0.1)), n_, 16.0, TVC, sx_, sy_, "tv", push=0.1)
+point_light("ACV_L_old_porch", Vector(bl_) - Vector((0, 0, 0.06)), 450.0, WARM, 0.03, "old")
+point_light("ACV_L_old_hall", Vector(hb_) - Vector((0, 0, 0.06)), 1000.0, WARM, 0.03, "old")
+point_light("ACV_L_old_west", Vector(M2W(-5.75, 0.0, PL_ + WH - 0.45)), 320.0, WARM, 0.03, "old")
+tvn = Vector((r_(1.0, 0.0)[0], r_(1.0, 0.0)[1], 0.0))
+area_light("ACV_L_tv", Vector(M2W(sxf, tvy, PL_ + 0.96)), tvn, 110.0, TVC, 0.5, 0.36, "tv", push=0.04)
 log("old house", len(oldo.data.polygons), "faces")
 
 # ---- the new house (2000: just built, house-warming due; a plain concrete house, its real form unknown)
@@ -766,7 +884,6 @@ for t_ in (-3.0, 2.8): opening(mbN, mbNL, HN, 1, t_, 1.2, 1.5, 1.2, frame_mi=M_I
 for t_ in (-2.8, 3.0): opening(mbN, mbNL, HN, 3, t_, 1.2, 1.5, 1.2, frame_mi=M_IDX["wood"], bars_mi=M_IDX["iron"])
 nb_c, nb_n = opening(mbN, mbNL, HN, 2, 2.6, 1.2, 1.5, 1.2, lit=True, lit_mi=0, frame_mi=M_IDX["wood"], bars_mi=M_IDX["iron"])  # back room: tube light
 opening(mbN, mbNL, HN, 2, -2.4, 0.9, 0.6, 2.0, frame_mi=M_IDX["door"])
-nw_c, nw_n = opening(mbN, mbNL, HN, 3, 3.0 + 0.0, 0.01, 1.5, 0.01)                                    # (unused marker)
 # compound wall with a gate on the road side; sand and bricks left from the building work
 for a_, b_ in (((-w / 2 - 3, -d / 2 - 3.2), (-1.6, -d / 2 - 3.2)), ((1.6, -d / 2 - 3.2), (w / 2 + 3, -d / 2 - 3.2)),
                ((w / 2 + 3, -d / 2 - 3.2), (w / 2 + 3, d / 2 + 4)), ((w / 2 + 3, d / 2 + 4), (-w / 2 - 3, d / 2 + 4)),
@@ -792,7 +909,7 @@ area_light("ACV_L_new_back", nb_c, nb_n, 30.0, TUBE, 1.2, 1.2, "new", push=0.12)
 pb_ = L2W(0.0, -d / 2 - 1.6, 3.05)
 point_light("ACV_L_new_portico", pb_, 55.0, WARM, 0.04, "new")
 bmn = MB("ACV_new_bulb", [M["bulb"]]); bmesh.ops.create_uvsphere(bmn.bm, u_segments=10, v_segments=6, radius=0.045,
-                                                                 matrix=__import__("mathutils").Matrix.Translation(Vector(pb_) + Vector((0, 0, 0.05))))
+                                                                 matrix=Matrix.Translation(Vector(pb_) + Vector((0, 0, 0.05))))
 bmn.finish(group="new")
 log("new house", len(newo.data.polygons), "faces")
 
@@ -823,9 +940,9 @@ for hx_, hy_, hr_ in ((-37.5, -29.0, 1.7), (-34.0, -25.5, 1.4)):
     bms.free()
 mbF.finish(group="village")
 shb = S2W(0.0, 0.3, 1.75)
-point_light("ACV_L_shed", shb, 30.0, WARM, 0.03, "village")
+point_light("ACV_L_shed", shb, 60.0, WARM, 0.03, "village")
 bsh = MB("ACV_shed_bulb", [M["bulb"]]); bmesh.ops.create_uvsphere(bsh.bm, u_segments=8, v_segments=5, radius=0.04,
-                                                                  matrix=__import__("mathutils").Matrix.Translation(Vector(shb) + Vector((0, 0, 0.05))))
+                                                                  matrix=Matrix.Translation(Vector(shb) + Vector((0, 0, 0.05))))
 bsh.finish(group="village")
 
 # ---------------------------------------------------------------- field plots and bunds
@@ -878,6 +995,7 @@ houses = []
 def village_p(x, y):
     if in_field(x, y): return 0.0
     if y < -22 and -140 <= x <= 37: return 0.0
+    if y < 3.0 and -75 <= x <= 45: return 0.12
     d_ = math.hypot((x + 15) / 1.15, (y - 75) / 0.85)
     return float(np.clip(1.1 - d_ / 250.0, 0.0, 0.95))
 
@@ -890,7 +1008,7 @@ def spot_ok(x, y, rr):
     return True
 
 
-KINDS = [("T", 0.30), ("G", 0.14), ("F", 0.26), ("H", 0.12), ("S", 0.18)]
+KINDS = [("T", 0.40), ("G", 0.16), ("F", 0.19), ("H", 0.09), ("S", 0.16)]
 
 
 def pick_kind():
@@ -933,7 +1051,7 @@ for _ in range(2600):                                                           
                        w=w_, d=d_, h=h_, k=k_, rr=rr))
 log("village houses", len(houses))
 
-WALLC = [("#d8d2c4", 0.34), ("#cfc2a4", 0.14), ("#b9c4c9", 0.10), ("#cdb6ae", 0.08), ("#b8c2a6", 0.10), ("#c9c3b3", 0.14), ("#bfae93", 0.10)]
+WALLC = [("#cfc8b8", 0.28), ("#b8ab92", 0.15), ("#a9b4b6", 0.10), ("#bfa79c", 0.07), ("#a8b096", 0.10), ("#9a8a74", 0.16), ("#c4bcae", 0.14)]
 DADOC = ["#3a5f8f", "#4a6b4a", "#6b3a35", "#6b6b66", "#2f5d7a"]
 
 
@@ -953,7 +1071,7 @@ for h in houses:
     plinth = 0.0 if k_ == "H" else random.uniform(0.2, 0.45)
     wc = "#8a7259" if k_ == "H" else ("#7b6a5c" if (k_ == "S" and random.random() < 0.5) else wpick())
     dc = random.choice(DADOC) if (k_ in "TGF" and random.random() < 0.38) else wc
-    mbV.cur = dict(wcol=lin4(wc), dcol=lin4(dc), dh=plinth + random.uniform(0.75, 1.0), rtint=random.random())
+    mbV.cur = dict(wcol=tuple(v * 0.7 for v in lin(wc)) + (1.0,), dcol=tuple(v * 0.7 for v in lin(dc)) + (1.0,), dh=plinth + random.uniform(0.75, 1.0), rtint=random.random())
     if plinth > 0: box(mbV, cx, cy, rot, w, d, 0.0, plinth, M_IDX["plinth"], top=M_IDX["plinth"])
     box(mbV, cx, cy, rot, w, d, plinth, hh, M_IDX["wall"])
     ztop = plinth + hh
@@ -977,7 +1095,7 @@ for h in houses:
             X, Y = cx + r2_(sgn * w, -d / 2 - 1.65)[0], cy + r2_(sgn * w, -d / 2 - 1.65)[1]
             box(mbV, X, Y, rot, 0.12, 0.12, 0.0, ztop - 0.75, M_IDX["wood"])
     HH = (cx, cy, rot, w, d)
-    lit_door = random.random() < 0.12; lit_cool = random.random() < 0.3
+    lit_door = random.random() < 0.03; lit_cool = random.random() < 0.3
     opening(mbV, mbVL, HH, 0, random.uniform(-w / 4, w / 4), 0.85, plinth, min(1.9, hh - 0.3),
             lit=True if lit_door else None, lit_mi=1 if lit_cool else 0, frame_mi=M_IDX["door"])
     nlit += lit_door
@@ -985,7 +1103,7 @@ for h in houses:
         if side_ == 0 and w < 6.5: continue
         if random.random() < (0.85 if side_ == 0 else 0.45):
             Lw = w if side_ in (0, 2) else d
-            lw_ = random.random() < 0.16
+            lw_ = random.random() < 0.035
             opening(mbV, mbVL, HH, side_, random.uniform(-Lw / 3, Lw / 3) + (Lw / 4 if side_ == 0 else 0.0), 0.8, plinth + 0.8, min(1.0, hh - 1.2),
                     lit=True if lw_ else None, lit_mi=1 if (lit_cool and random.random() < 0.7) else 0, frame_mi=M_IDX["wood"],
                     bars_mi=M_IDX["iron"] if k_ in "TGF" else None)
@@ -1007,7 +1125,7 @@ for ln in lanes:
         X, Y = P[i][0] + nx_ * o_, P[i][1] + ny_ * o_
         if not lane_clear(X, Y, 0.3): continue
         box(mbW, X, Y, a_, 0.17, 0.17, 0.0, 8.0, 0)
-        beam(mbW, (X - nx_ * 0.0 + math.cos(a_) * 0.0, Y, 7.6), (X + nx_ * 0.01, Y + ny_ * 0.01, 7.6), 0.06, 0.06, 1)
+        beam(mbW, (X - math.cos(a_) * 0.6, Y - math.sin(a_) * 0.6, 7.6), (X + math.cos(a_) * 0.6, Y + math.sin(a_) * 0.6, 7.6), 0.07, 0.07, 1)
         top = Vector((X, Y, 7.7))
         if prev is not None and (top - prev).length < 60: wires.append((prev, top))
         prev = top
@@ -1096,11 +1214,11 @@ def palm_proto(name, H, lean, nfr, seed):
         a = rr_.uniform(0, 2 * math.pi); c_ = top + Vector((math.cos(a) * 0.3, math.sin(a) * 0.3, -0.45 + rr_.uniform(-0.1, 0.1)))
         tmp = bmesh.new(); bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=0.13)
         me_t = bpy.data.meshes.new("tmp"); tmp.to_mesh(me_t); tmp.free()
-        nv0 = len(bm.verts); bm.from_mesh(me_t); bpy.data.meshes.remove(me_t)
-        bm.verts.ensure_lookup_table()
-        for v in bm.verts[nv0:]: v.co += c_
+        oldv = set(bm.verts); oldf = set(bm.faces); bm.from_mesh(me_t); bpy.data.meshes.remove(me_t)
+        for v in bm.verts:
+            if v not in oldv: v.co += c_
         for f in bm.faces:
-            if all(v.index >= nv0 for v in f.verts) and f.material_index == 0 and len(f.verts) == 3: f.material_index = 2
+            if f not in oldf: f.material_index = 2
     me_ = bpy.data.meshes.new(name)
     for m_ in (M["trunk"], M["palm"], M["nut"]): me_.materials.append(m_)
     bm.to_mesh(me_); bm.free()
@@ -1163,13 +1281,43 @@ def scatter(name, coll, x, y, kind, scale, rotz, relief, group=None):
     return ob
 
 
+def leafy_proto(name, seed, lobes, trunk_h, rr=(0.10, 0.18), branches=3):
+    """a crown of many small leaf clumps on the shell of one or more lobes (cx, cy, cz, rx, ry, rz, n), a core inside
+    each lobe so no gaps show, a trunk and branches below. Smooth shaded; the CH01 foliage material."""
+    rr_ = random.Random(seed); bm = bmesh.new()
+
+    def sph(c, sx, sy, sz, sub, jit):
+        tmp = bmesh.new(); bmesh.ops.create_icosphere(tmp, subdivisions=sub, radius=1.0)
+        for v in tmp.verts:
+            k = rr_.uniform(1 - jit, 1 + jit)
+            v.co = Vector((c[0] + v.co.x * sx * k, c[1] + v.co.y * sy * k, c[2] + v.co.z * sz * k))
+        me_t = bpy.data.meshes.new("tmp"); tmp.to_mesh(me_t); tmp.free(); bm.from_mesh(me_t); bpy.data.meshes.remove(me_t)
+    for (cx_, cy_, cz_, rx, ry, rz, n) in lobes:
+        sph((cx_, cy_, cz_), rx * 0.8, ry * 0.8, rz * 0.8, 3, 0.04)
+        for _ in range(n):
+            dz = rr_.uniform(-0.55, 1.0); a = rr_.uniform(0, 2 * math.pi); sn = math.sqrt(max(0.0, 1 - dz * dz))
+            u = rr_.uniform(0.74, 1.0); r = rr_.uniform(*rr)
+            sph((cx_ + math.cos(a) * sn * rx * u, cy_ + math.sin(a) * sn * ry * u, cz_ + dz * rz * u), r, r, r * 0.85, 2, 0.12)
+    for f in bm.faces: f.material_index = 1; f.smooth = True
+    mbt = MB(name + "_t", [M["trunk"]])
+    cyl(mbt, 0, 0, 0.0, trunk_h + 0.12, 0.055, 0.04, 0, 8)
+    for i in range(branches):
+        a = 2 * math.pi * i / branches + rr_.uniform(-0.4, 0.4)
+        lx, ly, lz, rx, ry, rz, n = lobes[i % len(lobes)]
+        beam(mbt, (0, 0, trunk_h * 0.8), (lx + math.cos(a) * rx * 0.55, ly + math.sin(a) * ry * 0.55, lz - rz * 0.15), 0.035, 0.035, 0)
+    tm = bpy.data.meshes.new("tmp"); mbt.bm.to_mesh(tm); mbt.bm.free(); bm.from_mesh(tm); bpy.data.meshes.remove(tm)
+    me_ = bpy.data.meshes.new(name); me_.materials.append(M["trunk"]); me_.materials.append(M["tree"])
+    bm.to_mesh(me_); bm.free()
+    return me_
+
+
 TP = proto_coll("ACV_tree_protos", [   # names sort alphabetically = instance index
-    ("r0_broad", tree_proto("r0", [(0, 0, 0.55, 0.6)] + lumps(6, 0.5, 0.3, 0.45, 0.35, 0.75), 0.32)),
-    ("r1_round", tree_proto("r1", [(0, 0, 0.6, 0.7)] + lumps(5, 0.35, 0.28, 0.4, 0.5, 0.9), 0.3)),
-    ("r2_flat", tree_proto("r2", [(0, 0, 0.45, 0.62)] + lumps(7, 0.6, 0.28, 0.42, 0.3, 0.55), 0.36, squash=0.6)),
-    ("r3_tall", tree_proto("r3", [(0, 0, 0.9, 0.5), (0, 0, 1.35, 0.35)] + lumps(4, 0.3, 0.22, 0.32, 0.7, 1.4), 0.25, squash=1.2)),
-    ("r4_clump", tree_proto("r4", lumps(9, 0.75, 0.3, 0.48, 0.3, 0.7), 0.3)),
-    ("r5_shrub", tree_proto("r5", [(0, 0, 0.3, 0.65)] + lumps(4, 0.5, 0.25, 0.4, 0.2, 0.4), 0.05, squash=0.55, sub=1)),
+    ("r0_broad", leafy_proto("r0", 11, [(0, 0, 0.70, 0.62, 0.62, 0.36, 70), (0.25, 0.1, 0.86, 0.36, 0.36, 0.24, 26)], 0.30)),
+    ("r1_round", leafy_proto("r1", 12, [(0, 0, 0.70, 0.52, 0.52, 0.48, 78)], 0.22)),
+    ("r2_flat", leafy_proto("r2", 13, [(0, 0, 0.68, 0.70, 0.66, 0.26, 88)], 0.38, branches=4)),
+    ("r3_tall", leafy_proto("r3", 14, [(0, 0, 0.85, 0.34, 0.34, 0.5, 46), (0, 0.05, 1.25, 0.25, 0.25, 0.3, 26)], 0.30)),
+    ("r4_clump", leafy_proto("r4", 15, [(-0.25, 0, 0.65, 0.45, 0.42, 0.38, 52), (0.3, 0.12, 0.74, 0.42, 0.40, 0.36, 46)], 0.28, branches=4)),
+    ("r5_shrub", leafy_proto("r5", 16, [(0, 0, 0.30, 0.5, 0.5, 0.3, 42)], 0.02, rr=(0.09, 0.16), branches=0)),
 ])
 PP = proto_coll("ACV_palm_protos", [("p0", palm_proto("p0", 11.0, 0.06, 20, 1)), ("p1", palm_proto("p1", 14.5, 0.10, 22, 2)),
                                      ("p2", palm_proto("p2", 8.5, 0.03, 18, 3))])
@@ -1186,18 +1334,30 @@ def free_of_houses(x, y, pad):
 
 
 TX, TY, TK, TS = [], [], [], []
-for _ in range(9000):                                                  # village trees: tamarind, neem, mango, banyan
+for _ in range(26000):                                                 # village trees: tamarind, neem, mango, banyan
     x, y = random.uniform(-320, 300), random.uniform(-210, 250)
     if random.random() > village_p(x, y) * 0.9 or not lane_clear(x, y, 2.5) or not free_of_houses(x, y, 2.0): continue
-    if any(math.hypot(x - a, y - b) < 6.5 for a, b in zip(TX, TY)): continue
-    TX.append(x); TY.append(y); TK.append(random.randint(0, 5)); TS.append(random.uniform(4.0, 9.5))
-    if len(TX) > 900: break
+    if any(math.hypot(x - a, y - b) < 5.2 for a, b in zip(TX, TY)): continue
+    k_ = random.choice((0, 0, 1, 1, 2, 3, 4, 4, 5)); TX.append(x); TY.append(y); TK.append(k_)
+    TS.append(random.uniform(2.5, 4.5) if k_ == 5 else random.uniform(4.5, 9.5))
+    if len(TX) > 1700: break
 for (x0, y0, x1, y1) in plots:                                         # a few lone trees on the bunds
     if math.hypot((x0 + x1) / 2, (y0 + y1) / 2) < 420 and random.random() < 0.12:
         x, y = random.choice(((x0, random.uniform(y0, y1)), (random.uniform(x0, x1), y0)))
         if lane_clear(x, y, 3.0): TX.append(x); TY.append(y); TK.append(random.choice((0, 1, 2, 4))); TS.append(random.uniform(5, 10))
 for x, y, s_ in ((-26.0, 21.0, 11.5), (54.0, 13.0, 8.5), (-58.0, -12.0, 9.0)):   # a big tamarind by the old house, a neem at the junction
     TX.append(x); TY.append(y); TK.append(0); TS.append(s_)
+def sight_clear(x, y, r):
+    """False when a plant of radius r would stand in a camera's sight line within `clear` m of its subject."""
+    for c_ in CAMS.values():
+        cp, _ = cam_pos(**c_); lx, ly = c_["look"][:2]
+        L_ = math.hypot(cp.x - lx, cp.y - ly); k = min(1.0, c_["clear"] / max(L_, 1e-6))
+        if seg_dist(x, y, [(lx, ly), (lx + (cp.x - lx) * k, ly + (cp.y - ly) * k)]) < r + 2.5: return False
+    return True
+
+
+keep = [i for i in range(len(TX)) if sight_clear(TX[i], TY[i], TS[i] * 0.65)]
+TX = [TX[i] for i in keep]; TY = [TY[i] for i in keep]; TK = [TK[i] for i in keep]; TS = [TS[i] for i in keep]
 TX, TY = np.array(TX, np.float32), np.array(TY, np.float32)
 scatter("ACV_trees", TP, TX, TY, np.array(TK, np.int32), np.array(TS, np.float32), rng.uniform(0, 6.283, len(TX)).astype(np.float32),
         rng.uniform(-0.3, 0.3, len(TX)).astype(np.float32))
@@ -1226,6 +1386,8 @@ for y in np.arange(-14, -150, -8.5):                                    # along 
     PX.append(39.8 + random.uniform(-0.5, 0.5) - 3.5); PY.append(y + random.uniform(-1, 1))
 for x, y in ((-12.0, 25.0), (2.5, 26.5), (8.0, 21.0), (12.5, -22.0), (31.5, -20.0), (33.0, -2.0), (-14.0, 4.0)):   # by the two houses
     PX.append(x); PY.append(y)
+keep = [i for i in range(len(PX)) if sight_clear(PX[i], PY[i], 3.2)]
+PX = [PX[i] for i in keep]; PY = [PY[i] for i in keep]
 PX, PY = np.array(PX, np.float32), np.array(PY, np.float32)
 scatter("ACV_palms", PP, PX, PY, rng.integers(0, 3, len(PX)).astype(np.int32), rng.uniform(0.82, 1.15, len(PX)).astype(np.float32),
         rng.uniform(0, 6.283, len(PX)).astype(np.float32), rng.uniform(-0.3, 0.3, len(PX)).astype(np.float32))
@@ -1244,6 +1406,8 @@ if BANANA_PLOT:
         for gy in np.arange(y0 + 1.5, y1 - 1, 2.3):
             if math.hypot(gx - bw[0], gy - bw[1]) > 4 and lane_clear(gx, gy, 1.0):
                 BX.append(gx + random.uniform(-0.3, 0.3)); BY.append(gy + random.uniform(-0.3, 0.3))
+keep = [i for i in range(len(BX)) if sight_clear(BX[i], BY[i], 1.2)]
+BX = [BX[i] for i in keep]; BY = [BY[i] for i in keep]
 BX, BY = np.array(BX, np.float32), np.array(BY, np.float32)
 scatter("ACV_bananas", BP, BX, BY, rng.integers(0, 2, len(BX)).astype(np.int32), rng.uniform(0.8, 1.2, len(BX)).astype(np.float32),
         rng.uniform(0, 6.283, len(BX)).astype(np.float32), rng.uniform(-0.3, 0.3, len(BX)).astype(np.float32))
@@ -1256,16 +1420,18 @@ az_s, el_s = 225.0, 38.0
 so.rotation_euler = (math.radians(90 - el_s), 0, math.radians(-((az_s + 180) % 360)))
 so.visible_glossy = False
 world = bpy.data.worlds.new("world"); scn.world = world; world.use_nodes = True
-bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.05, 0.08, 0.14, 1); bg.inputs["Strength"].default_value = 0.06
+bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.05, 0.08, 0.14, 1)
+lp_ = world.node_tree.nodes.new("ShaderNodeLightPath")
+gs_ = math_(world.node_tree.nodes, world.node_tree.links, "MULTIPLY", lp_.outputs["Is Glossy Ray"], 0.30)
+world.node_tree.links.new(math_(world.node_tree.nodes, world.node_tree.links, "ADD", gs_, 0.06), bg.inputs["Strength"])
 world.lightgroup = "sky"
 
 
-def make_cam(name, look, az, tilt, dist, lens, blur=0.0048):
+def make_cam(name, look, az, tilt, dist, lens, blur=0.0048, **_):
     cd = bpy.data.cameras.new(name); cd.lens = lens; cd.sensor_width = 36; cd.sensor_fit = "HORIZONTAL"
     cd.clip_start = 0.1; cd.clip_end = 3000
-    a, t = math.radians(az), math.radians(tilt)
-    fwd = Vector((math.sin(a) * math.cos(t), math.cos(a) * math.cos(t), -math.sin(t)))
-    ob = new_obj(name, cd); ob.location = Vector(look) - fwd * dist
+    loc, fwd = cam_pos(look, az, tilt, dist)
+    ob = new_obj(name, cd); ob.location = loc
     ob.rotation_euler = fwd.to_track_quat("-Z", "Y").to_euler()
     cd.dof.use_dof = True; cd.dof.focus_distance = dist
     cd.dof.aperture_fstop = (lens / 1000.0) / (blur * dist)          # same blur for the framing as the CH01 / CH10 plates
@@ -1273,8 +1439,8 @@ def make_cam(name, look, az, tilt, dist, lens, blur=0.0048):
     return ob
 
 
-camA = make_cam("camA", (6.0, 4.0, 2.0), 30.0, 34.0, 178.0, 35.0)       # scenes 2-3: the farm from over the fields (S01/S03 heading)
-camB = make_cam("camB", (1.0, 6.0, 2.0), 24.0, 17.0, 50.0, 40.0, blur=0.0030)   # scene 4: across the road to the lit door
+camA = make_cam("camA", **CAMS["camA"])
+camB = make_cam("camB", **CAMS["camB"])
 scn.camera = camA
 
 # ---------------------------------------------------------------- render settings, view (as the plates)

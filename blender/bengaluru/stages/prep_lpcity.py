@@ -62,6 +62,79 @@ def ll2m(lat, lon): return (np.asarray(lon) - G["clon"]) * G["mx"], (np.asarray(
 def m2ll(x, y): return np.asarray(y) / G["my"] + G["clat"], np.asarray(x) / G["mx"] + G["clon"]
 
 
+def pip(px, py, ring):
+    """points inside a polygon (ray casting), vectorised"""
+    x1, y1 = ring[:, 0], ring[:, 1]; x2, y2 = np.roll(x1, -1), np.roll(y1, -1)
+    dy = np.where(y2 - y1 == 0, 1e-9, y2 - y1)
+    c = (y1[None] > py[:, None]) != (y2[None] > py[:, None])
+    xi = (x2 - x1)[None] * (py[:, None] - y1[None]) / dy[None] + x1[None]
+    return ((c & (px[:, None] < xi)).sum(1) % 2) == 1
+
+
+# ---- real high-rises (user, 2026-12-19 22:00: "Show some high risers as well"): OpenStreetMap buildings with a floor count
+# or height (terrain/osm_pbf_towers.py, ODbL). A footprint whose centre sits inside a tall OSM outline takes its height; tall
+# outlines with no footprint are added. Years: OSM start_date where tagged; the Public Utility Building 1973 (the city's first
+# high-rise, MG Road); the rest estimated: 20+ floors from 2008 (HAL airport stopped civil flights in May 2008 and height
+# limits eased), 12-19 floors from 2002, lower ones from 1988; never before GHSL says the land was built.
+BTW = np.zeros(nB, bool); BTY = np.zeros(nB, np.float32)
+TW_P = os.path.join(TER, "osm_towers.npz")
+if os.path.exists(TW_P) and os.environ.get("BLR_TOWERS", "1") == "1":
+    _t = np.load(TW_P); trx = _t["ring_xy"].astype(np.float64); trs = _t["ring_start"]
+    lv_, ht_ = _t["levels"], _t["height"]
+    pf_ = np.where((lv_ > 0) & (ht_ > 0), ht_ / np.maximum(lv_, 1), 3.2)          # a height tag that fits its floor count wins
+    tH = np.where((ht_ > 0) & ((lv_ <= 0) | ((pf_ >= 2.6) & (pf_ <= 4.2))), ht_, lv_ * 3.2 + 1.5).astype(np.float32)
+    tlv = np.where(lv_ > 0, lv_, tH / 3.2)
+    _tm = json.loads(str(_t["meta"])); tnm = _tm["names"]; tcons = np.array(_tm["building"]) == "construction"
+    tcnt = (trs[1:] - trs[:-1]).astype(np.int64)
+    tcx = np.add.reduceat(trx[:, 0], trs[:-1]) / tcnt; tcy = np.add.reduceat(trx[:, 1], trs[:-1]) / tcnt
+    tok = (tH >= float(os.environ.get("BLR_TOWER_MIN", "22"))) & (tH <= 190) & (tlv <= 60) & (tcnt >= 3)
+    rT = np.random.default_rng(11); uT = rT.random(len(tH))
+    est = np.where(tlv >= 20, 2008 + 17 * uT ** 0.85, np.where(tlv >= 12, 2002 + 22 * uT, 1988 + 34 * uT))
+    tst = _t["start"]; tyr = np.where((tst >= 1960) & (tst <= 2026), tst, est).astype(np.float32)
+    # still being built in 2026 (OSM building=construction): part-built, rising in the last years
+    tyr = np.where(tcons, 2023.0 + 2.5 * rT.random(len(tH)), tyr).astype(np.float32)
+    tH = np.where(tcons, tH * (0.35 + 0.25 * rT.random(len(tH))), tH).astype(np.float32)
+    # known landmarks: the Public Utility Building, MG Road, 25 floors, 1973 (OSM keeps its tower as an unnamed part)
+    for la_, lo_, y_ in ((12.9743, 77.6099, 1971.2),):     # fully up by 1973
+        kx, ky = ll2m(la_, lo_); tyr[(np.hypot(tcx - kx, tcy - ky) < 80) & (tH >= 60)] = y_
+    tyr = np.maximum(tyr, byr_at(tcx, tcy) + 1.0)
+    o_ = np.argsort(bcx); sx_ = bcx[o_]; hit = np.zeros(len(tH), bool); BHn = BH.astype(np.float32).copy()
+    for k in np.flatnonzero(tok):
+        ring = trx[trs[k]:trs[k + 1]]
+        a0, a1 = np.searchsorted(sx_, [ring[:, 0].min(), ring[:, 0].max()])
+        if a1 <= a0: continue
+        cand = o_[a0:a1]; cy_ = bcy[cand]; cand = cand[(cy_ >= ring[:, 1].min()) & (cy_ <= ring[:, 1].max())]
+        if not len(cand): continue
+        cand = cand[pip(bcx[cand], bcy[cand], ring)]
+        if not len(cand): continue
+        hit[k] = True
+        BHn[cand] = np.where(BTW[cand], np.maximum(BHn[cand], tH[k]), tH[k])
+        BTY[cand] = np.where(BTW[cand], np.minimum(BTY[cand], tyr[k]), tyr[k]); BTW[cand] = True
+    BH = BHn
+    # tall outlines with no footprint: add them (taller first; skip one nested in or holding an added one: building:part)
+    add, cells = [], {}
+    for k in sorted(np.flatnonzero(tok & ~hit), key=lambda k_: -tH[k_]):
+        ring = trx[trs[k]:trs[k + 1]]
+        if len(ring) > 64:
+            ring = cv2.approxPolyDP(ring.astype(np.float32).reshape(-1, 1, 2), 1.0, True)[:, 0, :].astype(np.float64)
+            if len(ring) > 64 or len(ring) < 3: continue
+        key = (int(tcx[k] // 200), int(tcy[k] // 200)); near = [j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in cells.get((key[0] + dx, key[1] + dy), [])]
+        if any(pip(np.array([tcx[k]]), np.array([tcy[k]]), add[j][0])[0] or pip(np.array([add[j][1]]), np.array([add[j][2]]), ring)[0] for j in near):
+            continue
+        cells.setdefault(key, []).append(len(add)); add.append((ring, tcx[k], tcy[k], k))
+    if add:
+        nr = np.array([len(a[0]) for a in add], np.int64)
+        ar = np.array([0.5 * abs(np.dot(a[0][:, 0], np.roll(a[0][:, 1], -1)) - np.dot(a[0][:, 1], np.roll(a[0][:, 0], -1))) for a in add])
+        ks = np.array([a[3] for a in add])
+        rxy = np.concatenate([rxy, np.concatenate([a[0] for a in add]).astype(rxy.dtype)])
+        rs = np.concatenate([rs, rs[-1] + np.cumsum(nr)]).astype(rs.dtype)
+        area = np.concatenate([area, ar.astype(area.dtype)]); bcx = np.concatenate([bcx, tcx[ks].astype(bcx.dtype)])
+        bcy = np.concatenate([bcy, tcy[ks].astype(bcy.dtype)]); BH = np.concatenate([BH, tH[ks]])
+        BTW = np.concatenate([BTW, np.ones(len(add), bool)]); BTY = np.concatenate([BTY, tyr[ks]]); nB = len(area)
+    print("towers: OSM tall outlines", int(tok.sum()), "matched to footprints", int(hit.sum()), "added", len(add),
+          "| footprints now tower", int(BTW.sum()), ">=60 m", int((BTW & (BH >= 60)).sum()), ">=100 m", int((BTW & (BH >= 100)).sum()), flush=True)
+
+
 def hgt_master(x, y):
     lat, lon = m2ll(x, y)
     c = (lon - G["lon0"]) / (G["lon1"] - G["lon0"]) * (G["nx"] - 1); r = (lat - G["lat0"]) / (G["lat1"] - G["lat0"]) * (G["ny"] - 1)
@@ -131,6 +204,12 @@ for name in names:
         acx, acy = ll2m(V["accent"][0], V["accent"][1])
         acc = (np.hypot(bcx[sel] - acx, bcy[sel] - acy) < V["accent"][2]) & (area[sel] > 1500)
     bbyr = byr_at(bcx[sel], bcy[sel]) + rng.random(len(sel)).astype(np.float32) * 1.5
+    btw = BTW[sel]; btyr = np.where(btw, BTY[sel], 0).astype(np.float32)
+    # a tower on land built well before it first stands as a two-floor block, then grows (redevelopment); else it rises once
+    bflo = np.where(btw, np.where(btyr - bbyr > 3, np.minimum(1.0, 7.0 / np.maximum(BH[sel], 7.0)), 0.0), 1.0).astype(np.float32)
+    if "accent" in V and btw.any():                              # the shot's one tower: the nearest real tower to the spot
+        acx, acy = ll2m(V["accent"][0], V["accent"][1]); dd_ = np.where(btw, np.hypot(bcx[sel] - acx, bcy[sel] - acy), 1e9)
+        if dd_.min() < V["accent"][2]: acc = np.zeros(len(sel), bool); acc[int(np.argmin(dd_))] = True
     fcx = (GX[:-1, :-1] + GX[1:, 1:]) / 2; fcy = (GY[:-1, :-1] + GY[1:, 1:]) / 2
     fyr = np.where(cls == 0, byr_at(fcx, fcy), 0).astype(np.float32)
     # ---- trees: WorldCover tree cover at 25 m cells ----
@@ -197,7 +276,7 @@ for name in names:
                 traffic=bool(V.get("traffic")), dawn=bool(V.get("dawn")), at_m=[ax, ay], grid=G, at_h=float(np.ravel(hgt_master(np.array([[ax]]), np.array([[ay]])))[0]))
     arrs = dict(GH=GH.astype(np.float32), cls=cls, flip=flip, CGH=CGH.astype(np.float32),
                 cgx0=np.float32(cgx[0] - ax), cgy0=np.float32(cgy[0] - ay),
-                bpts=bpts.astype(np.float32), bn=kc.astype(np.int32), bh=BH[sel].astype(np.float32), bacc=acc, bbyr=bbyr, fyr=fyr,
+                bpts=bpts.astype(np.float32), bn=kc.astype(np.int32), bh=BH[sel].astype(np.float32), bacc=acc, bbyr=bbyr, btw=btw, btyr=btyr, bflo=bflo, fyr=fyr,
                 trees=trees, lake_pts=pack(lakes), lake_n=lens(lakes), drain_pts=pack(drains), drain_n=lens(drains),
                 lost_pts=pack(lost), lost_n=lens(lost), lost_yr=np.array(lyr, np.float32))
     for k, L in rd.items(): arrs["road_%s_pts" % k] = pack(L); arrs["road_%s_n" % k] = lens(L)
