@@ -83,6 +83,23 @@ if os.environ.get("BLR_GPU") == "1":
     scn.cycles.device = "GPU"
 
 
+def clean_tri(p, tri):
+    """Keep only fill triangles whose centre is inside the ring p, and turn them all face-up (Mac 2026-12-20)."""
+    if not len(tri): return tri
+    cxy = p[tri].mean(1); xa_, ya_ = p[:, 0], p[:, 1]; xb_, yb_ = np.roll(xa_, -1), np.roll(ya_, -1)
+    ins = np.zeros(len(cxy), bool)
+    for i0 in range(0, len(p), 512):
+        A = slice(i0, i0 + 512)
+        cr_ = ((ya_[A][None] > cxy[:, 1:2]) != (yb_[A][None] > cxy[:, 1:2])) & \
+              (cxy[:, 0:1] < (xb_[A] - xa_[A])[None] * (cxy[:, 1:2] - ya_[A][None]) / ((yb_[A] - ya_[A])[None] + 1e-12) + xa_[A][None])
+        ins ^= (cr_.sum(1) % 2).astype(bool)
+    tri = tri[ins]
+    a_, b_, c_ = p[tri[:, 0]], p[tri[:, 1]], p[tri[:, 2]]
+    dn = ((b_[:, 0] - a_[:, 0]) * (c_[:, 1] - a_[:, 1]) - (b_[:, 1] - a_[:, 1]) * (c_[:, 0] - a_[:, 0])) < 0
+    tri[dn] = tri[dn][:, ::-1]
+    return tri
+
+
 def mesh_obj(name, V, F, mat=None, fcol=None, sizes=None):
     me = bpy.data.meshes.new(name); V = np.asarray(V, np.float32).reshape(-1, 3); F = np.asarray(F, np.int32).ravel()
     me.vertices.add(len(V)); me.vertices.foreach_set("co", V.ravel())
@@ -272,14 +289,8 @@ for p in lakes:
     if not len(tri): continue
     # drop triangles that fall outside the outline (a bad fill of a self-touching ring), and turn every triangle face-up
     # (Mac 2026-12-20: overlapping fill triangles and down-facing ones made dark stripes on Madiwala lake in the cards)
-    cxy = p[tri].mean(1); xa_, ya_ = p[:, 0], p[:, 1]; xb_, yb_ = np.roll(xa_, -1), np.roll(ya_, -1)
-    cr_ = ((ya_[None] > cxy[:, 1:2]) != (yb_[None] > cxy[:, 1:2])) & \
-          (cxy[:, 0:1] < (xb_ - xa_)[None] * (cxy[:, 1:2] - ya_[None]) / ((yb_ - ya_)[None] + 1e-12) + xa_[None])
-    tri = tri[(cr_.sum(1) % 2) == 1]
+    tri = clean_tri(p, tri)
     if not len(tri): continue
-    a_, b_, c_ = p[tri[:, 0]], p[tri[:, 1]], p[tri[:, 2]]
-    dn = ((b_[:, 0] - a_[:, 0]) * (c_[:, 1] - a_[:, 1]) - (b_[:, 1] - a_[:, 1]) * (c_[:, 0] - a_[:, 0])) < 0
-    tri[dn] = tri[dn][:, ::-1]
     LV.append(np.c_[p, np.full(len(p), lvl)]); LF.append(tri + vo); vo += len(p)
 if LV:
     LFa = np.concatenate(LF)
@@ -294,7 +305,7 @@ if LK + "_n" in D.files and len(D[LK + "_n"]):
         if len(p_) < 3: continue
         zz = surf(p_[:, 0], p_[:, 1]); lvl = float(np.percentile(zz, 60)) + 1.0
         from mathutils.geometry import tessellate_polygon
-        tri = np.array(tessellate_polygon([[Vector((float(a_), float(b_), 0)) for a_, b_ in p_]]), np.int64).reshape(-1, 3)
+        tri = clean_tri(p_, np.array(tessellate_polygon([[Vector((float(a_), float(b_), 0)) for a_, b_ in p_]]), np.int64).reshape(-1, 3))
         if not len(tri): continue
         LV.append(np.c_[p_, np.full(len(p_), lvl)]); LF.append(tri + vo); LY.append(np.full(len(p_), yv)); vo += len(p_)
         FADE.append((float(yv), float(0.5 * abs(np.dot(p_[:, 0], np.roll(p_[:, 1], 1)) - np.dot(p_[:, 1], np.roll(p_[:, 0], 1))))))
