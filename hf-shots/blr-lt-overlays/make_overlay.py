@@ -50,6 +50,10 @@ OVL = {
         {"t": 14.2, "out": 23.0, "text": "2007 · THE CITY, TRIPLED"}, {"t": 23.6, "text": "SEPTEMBER 2025 · FIVE CORPORATIONS"}]},
     "CH07_S04_floods": {"labels": [], "captions": [{"t": 2.5, "out": 13.0, "text": "THE OLD CHANNELS"}, {"t": 14.5, "text": "SEPTEMBER 2022"}]},
     "CH08_S03_census_line": {"labels": [], "captions": [{"t": 4.0, "text": "1 MARCH 2027 · THE COUNT"}]},
+    "CH06_S03_six_bodies": {"labels": [], "captions": [
+        {"t": 0.6, "out": 5.2, "text": "THE CORPORATIONS"}, {"t": 5.6, "out": 9.5, "text": "LAND"}, {"t": 9.7, "out": 13.7, "text": "WATER"},
+        {"t": 13.9, "out": 17.4, "text": "BUSES"}, {"t": 17.5, "out": 19.5, "text": "METRO"}, {"t": 19.7, "out": 24.0, "text": "POWER"},
+        {"t": 25.0, "text": "SIX BODIES · SAME STREETS"}]},
     # data plinths: numbers as the narration says them (VO script v6)
     "CH04_S03_vehicles_double": {"style": "gpt", "compare": True, "counter": "value", "kick": "REGISTERED VEHICLES", "fmt": "lakh", "sub_year_until": 840,
         "from_track": {"key": "fill", "in": [0.4375, 1.0], "out": [56, 128]}, "subs": [[1, "2015"]],

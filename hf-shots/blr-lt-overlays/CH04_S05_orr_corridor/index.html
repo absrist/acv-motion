@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>CH04_S05_orr_corridor Living Terrain</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+      html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #C7DCE4; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      #plate { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+      .pin .dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 6px; background: #C8613A; box-shadow: 0 0 0 3px rgba(248,247,241,0.85); }
+      .pin .stem { position: absolute; left: -0.75px; top: -78px; width: 1.5px; height: 70px; background: rgba(40,43,41,0.6); }
+      .pin .lab { text-shadow: 0 0 6px rgba(255,255,255,0.9), 0 0 2px rgba(255,255,255,0.9); position: absolute; left: 0; top: -112px; transform: translateX(-50%); white-space: nowrap; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 22px; letter-spacing: 0.34em; margin-right: -0.34em; color: #282B29; }
+      .pin.r .lab { transform: translateX(-100%); margin-left: 10px; }
+      .pin.l .lab { transform: none; margin-left: -10px; }
+      #lines { position: absolute; left: 0; top: 0; }
+      .llab, .qm { position: absolute; left: 0; top: 0; will-change: transform; white-space: nowrap; text-shadow: 0 0 6px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.95); }
+      .llab { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.3em; color: #282B29; margin: -46px 0 0 -40px; }
+      .qm { font-family: "Fraunces", serif; font-weight: 700; font-size: 60px; color: #8E3A22; margin: -62px 0 0 14px; }
+      #cap { position: absolute; left: 360px; top: 790px; width: 1200px; padding: 30px 0 34px; background: radial-gradient(ellipse at 50% 50%, rgba(250,249,245,0.62) 0%, rgba(250,249,245,0.35) 45%, rgba(250,249,245,0) 72%); text-align: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 54px; line-height: 1.18; color: #212423; text-shadow: 0 0 18px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.9); }
+      .capn { position: absolute; left: 360px; top: 880px; width: 1200px; padding: 26px 0 30px; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(250,249,245,0.66) 0%, rgba(250,249,245,0.36) 45%, rgba(250,249,245,0) 72%); text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 40px; letter-spacing: 0.14em; color: #212423; text-shadow: 0 0 16px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.9); }
+      #cnt { position: absolute; right: 150px; top: 150px; text-align: right; text-shadow: 0 0 14px rgba(255,255,255,0.85), 0 0 3px rgba(255,255,255,0.9); }
+      #cnt .kick { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.42em; margin-right: -0.42em; color: #8E3A22; }
+      #cnt .rule { width: 260px; height: 1.5px; background: rgba(40,43,41,0.55); margin: 18px 0 16px auto; }
+      #cnt .yr { font-family: "Fraunces", serif; font-weight: 700; font-size: 112px; line-height: 1; color: #212423; font-variant-numeric: tabular-nums; }
+      #cnt .pc { font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 30px; color: #3C403D; margin-top: 14px; font-variant-numeric: tabular-nums; }
+      #corner { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; opacity: 0;
+        background: radial-gradient(ellipse 1420px 830px at 100% 0%, rgba(30,35,33,0.82) 0%, rgba(30,35,33,0.64) 34%, rgba(30,35,33,0.30) 60%, rgba(30,35,33,0) 82%); }
+      #cnt.g { right: 120px; top: 105px; text-shadow: 0 1px 16px rgba(16,20,18,0.30); }
+      #cnt.g .kick { color: #E0916C; font-weight: 600; }
+      #cnt.g .rule { width: 470px; background: rgba(236,230,218,0.75); margin: 16px 0 18px auto; }
+      #cnt.g .yr { color: #ECE6DA; font-size: 92px; }
+      #cnt.g .chip { display: inline-block; margin-top: 16px; padding: 5px 12px 3px; border-radius: 4px; background: rgba(236,230,218,0.9); color: #2A2E2C; text-shadow: none;
+        font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 26px; letter-spacing: 0.06em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+      #cnt.g #cmp { display: flex; justify-content: flex-end; gap: 18px; margin-top: 34px; opacity: 0; }
+      #cnt.g #cmp .v { font-family: "Fraunces", serif; font-weight: 700; font-size: 46px; line-height: 1; color: rgba(236,230,218,0.92); font-variant-numeric: tabular-nums; }
+      #cnt.g #cmp .chip { font-size: 22px; margin-top: 10px; background: rgba(236,230,218,0.78); }
+      #cnt.g #cmp .bar { width: 3px; background: #C96B4B; border-radius: 1px; }
+      #cnt.g .pc { color: #DCD6CA; font-size: 28px; max-width: 600px; margin: 22px 0 0 auto; line-height: 1.3; opacity: 0; }
+      .pin.g .lab { background: rgba(246,243,236,0.94); color: #2A2E2C; text-shadow: none; padding: 6px 10px 4px 16px; border-radius: 4px; font-size: 22px; letter-spacing: 0.3em; margin-right: 0; box-shadow: 0 1px 6px rgba(20,24,22,0.18); }
+      .pin.g .stem { background: rgba(42,46,44,0.78); }
+      .pin.g .dot { left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 7px; background: #C96B4B; box-shadow: 0 0 0 2.5px #F6F3EC; }
+      .pin.g .ring { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #C96B4B; box-sizing: border-box; opacity: 0; }
+      .grade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 64%, rgba(25,30,34,0.20) 100%); }
+      #grain { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; pointer-events: none; }
+      #grain-tex { position: absolute; left: -256px; top: -256px; width: 2432px; height: 1592px; opacity: 0.07; mix-blend-mode: multiply;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E"); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="35.0000" data-width="1920" data-height="1080">
+      <video id="plate" class="clip" src="assets/media/plate.mp4" muted playsinline data-start="0" data-duration="35.0000" data-track-index="0"></video>
+      <div id="ovl" class="clip" data-start="0" data-duration="35.0000" data-track-index="1" data-layout-allow-overflow>
+      <div class="pin" id="p0"><div class="stem" style="top:-78px;height:70px"></div><div class="dot"></div><div class="lab" style="top:-112px">SILK BOARD</div></div>
+      <div class="pin" id="p1"><div class="stem" style="top:-78px;height:70px"></div><div class="dot"></div><div class="lab" style="top:-112px">K.R. PURAM</div></div>
+      
+      </div>
+      <div class="grade clip" id="vig" data-start="0" data-duration="35.0000" data-track-index="2"></div>
+      <div id="grain" class="clip" data-start="0" data-duration="35.0000" data-track-index="3"><div id="grain-tex"></div></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#p0",{opacity:0},{opacity:1,duration:0.7,ease:"power1.out"},0.800);
+      tl.set("#p0",{x:-999,y:-999,force3D:true},0.000000);
+      tl.fromTo("#p1",{opacity:0},{opacity:1,duration:0.7,ease:"power1.out"},1.150);
+      tl.set("#p1",{x:811.8,y:444.9,force3D:true},0.000000);
+      tl.set("#p1",{x:811.7,y:444.9,force3D:true},0.520833);
+      tl.set("#p1",{x:811.6,y:444.9,force3D:true},1.187500);
+      tl.set("#p1",{x:811.5,y:444.9,force3D:true},1.645833);
+      tl.set("#p1",{x:811.4,y:444.9,force3D:true},2.020833);
+      tl.set("#p1",{x:811.3,y:444.9,force3D:true},2.354167);
+      tl.set("#p1",{x:811.2,y:444.9,force3D:true},2.562500);
+      tl.set("#p1",{x:811.1,y:444.9,force3D:true},2.812500);
+      tl.set("#p1",{x:811.0,y:444.9,force3D:true},3.062500);
+      tl.set("#p1",{x:810.9,y:444.9,force3D:true},3.312500);
+      tl.set("#p1",{x:810.8,y:444.9,force3D:true},3.479167);
+      tl.set("#p1",{x:810.7,y:444.9,force3D:true},3.687500);
+      tl.set("#p1",{x:810.6,y:444.9,force3D:true},3.854167);
+      tl.set("#p1",{x:810.5,y:444.9,force3D:true},4.020833);
+      tl.set("#p1",{x:810.5,y:445.0,force3D:true},4.145833);
+      tl.set("#p1",{x:810.4,y:445.0,force3D:true},4.229167);
+      tl.set("#p1",{x:810.3,y:445.0,force3D:true},4.395833);
+      tl.set("#p1",{x:810.2,y:445.0,force3D:true},4.520833);
+      tl.set("#p1",{x:810.1,y:445.0,force3D:true},4.687500);
+      tl.set("#p1",{x:810.0,y:445.0,force3D:true},4.812500);
+      tl.set("#p1",{x:809.9,y:445.0,force3D:true},4.979167);
+      tl.set("#p1",{x:809.8,y:445.0,force3D:true},5.104167);
+      tl.set("#p1",{x:809.7,y:445.0,force3D:true},5.270833);
+      tl.set("#p1",{x:809.6,y:445.0,force3D:true},5.395833);
+      tl.set("#p1",{x:809.5,y:445.0,force3D:true},5.520833);
+      tl.set("#p1",{x:809.4,y:445.0,force3D:true},5.645833);
+      tl.set("#p1",{x:809.3,y:445.0,force3D:true},5.770833);
+      tl.set("#p1",{x:809.2,y:445.0,force3D:true},5.895833);
+      tl.set("#p1",{x:809.1,y:445.0,force3D:true},6.020833);
+      tl.set("#p1",{x:809.0,y:445.0,force3D:true},6.145833);
+      tl.set("#p1",{x:808.9,y:445.0,force3D:true},6.270833);
+      tl.set("#p1",{x:808.8,y:445.0,force3D:true},6.395833);
+      tl.set("#p1",{x:808.7,y:445.0,force3D:true},6.520833);
+      tl.set("#p1",{x:808.6,y:445.0,force3D:true},6.604167);
+      tl.set("#p1",{x:808.5,y:445.0,force3D:true},6.729167);
+      tl.set("#p1",{x:808.4,y:445.0,force3D:true},6.854167);
+      tl.set("#p1",{x:808.3,y:445.0,force3D:true},6.937500);
+      tl.set("#p1",{x:808.2,y:445.0,force3D:true},7.062500);
+      tl.set("#p1",{x:808.1,y:445.0,force3D:true},7.145833);
+      tl.set("#p1",{x:808.0,y:445.0,force3D:true},7.270833);
+      tl.set("#p1",{x:807.9,y:445.0,force3D:true},7.395833);
+      tl.set("#p1",{x:807.8,y:445.0,force3D:true},7.479167);
+      tl.set("#p1",{x:807.8,y:445.1,force3D:true},7.520833);
+      tl.set("#p1",{x:807.7,y:445.1,force3D:true},7.604167);
+      tl.set("#p1",{x:807.6,y:445.1,force3D:true},7.687500);
+      tl.set("#p1",{x:807.5,y:445.1,force3D:true},7.770833);
+      tl.set("#p1",{x:807.4,y:445.1,force3D:true},7.895833);
+      tl.set("#p1",{x:807.3,y:445.1,force3D:true},7.979167);
+      tl.set("#p1",{x:807.2,y:445.1,force3D:true},8.062500);
+      tl.set("#p1",{x:807.1,y:445.1,force3D:true},8.187500);
+      tl.set("#p1",{x:807.0,y:445.1,force3D:true},8.270833);
+      tl.set("#p1",{x:806.9,y:445.1,force3D:true},8.354167);
+      tl.set("#p1",{x:806.8,y:445.1,force3D:true},8.479167);
+      tl.set("#p1",{x:806.7,y:445.1,force3D:true},8.562500);
+      tl.set("#p1",{x:806.6,y:445.1,force3D:true},8.645833);
+      tl.set("#p1",{x:806.5,y:445.1,force3D:true},8.729167);
+      tl.set("#p1",{x:806.4,y:445.1,force3D:true},8.854167);
+      tl.set("#p1",{x:806.3,y:445.1,force3D:true},8.937500);
+      tl.set("#p1",{x:806.2,y:445.1,force3D:true},9.020833);
+      tl.set("#p1",{x:806.1,y:445.1,force3D:true},9.104167);
+      tl.set("#p1",{x:806.0,y:445.1,force3D:true},9.187500);
+      tl.set("#p1",{x:805.9,y:445.1,force3D:true},9.270833);
+      tl.set("#p1",{x:805.8,y:445.1,force3D:true},9.354167);
+      tl.set("#p1",{x:805.7,y:445.1,force3D:true},9.479167);
+      tl.set("#p1",{x:805.6,y:445.1,force3D:true},9.520833);
+      tl.set("#p1",{x:805.5,y:445.1,force3D:true},9.604167);
+      tl.set("#p1",{x:805.4,y:445.1,force3D:true},9.729167);
+      tl.set("#p1",{x:805.3,y:445.1,force3D:true},9.812500);
+      tl.set("#p1",{x:805.2,y:445.1,force3D:true},9.895833);
+      tl.set("#p1",{x:805.1,y:445.1,force3D:true},9.979167);
+      tl.set("#p1",{x:805.0,y:445.1,force3D:true},10.062500);
+      tl.set("#p1",{x:804.9,y:445.1,force3D:true},10.145833);
+      tl.set("#p1",{x:804.8,y:445.1,force3D:true},10.229167);
+      tl.set("#p1",{x:804.7,y:445.1,force3D:true},10.312500);
+      tl.set("#p1",{x:804.6,y:445.2,force3D:true},10.395833);
+      tl.set("#p1",{x:804.5,y:445.2,force3D:true},10.437500);
+      tl.set("#p1",{x:804.4,y:445.2,force3D:true},10.562500);
+      tl.set("#p1",{x:804.3,y:445.2,force3D:true},10.645833);
+      tl.set("#p1",{x:804.2,y:445.2,force3D:true},10.687500);
+      tl.set("#p1",{x:804.1,y:445.2,force3D:true},10.770833);
+      tl.set("#p1",{x:804.0,y:445.2,force3D:true},10.854167);
+      tl.set("#p1",{x:803.9,y:445.2,force3D:true},10.937500);
+      tl.set("#p1",{x:803.8,y:445.2,force3D:true},11.020833);
+      tl.set("#p1",{x:803.7,y:445.2,force3D:true},11.104167);
+      tl.set("#p1",{x:803.6,y:445.2,force3D:true},11.187500);
+      tl.set("#p1",{x:803.5,y:445.2,force3D:true},11.229167);
+      tl.set("#p1",{x:803.4,y:445.2,force3D:true},11.354167);
+      tl.set("#p1",{x:803.3,y:445.2,force3D:true},11.395833);
+      tl.set("#p1",{x:803.2,y:445.2,force3D:true},11.479167);
+      tl.set("#p1",{x:803.1,y:445.2,force3D:true},11.562500);
+      tl.set("#p1",{x:803.0,y:445.2,force3D:true},11.645833);
+      tl.set("#p1",{x:802.9,y:445.2,force3D:true},11.729167);
+      tl.set("#p1",{x:802.8,y:445.2,force3D:true},11.812500);
+      tl.set("#p1",{x:802.7,y:445.2,force3D:true},11.854167);
+      tl.set("#p1",{x:802.6,y:445.2,force3D:true},11.937500);
+      tl.set("#p1",{x:802.5,y:445.2,force3D:true},12.020833);
+      tl.set("#p1",{x:802.4,y:445.2,force3D:true},12.104167);
+      tl.set("#p1",{x:802.3,y:445.2,force3D:true},12.145833);
+      tl.set("#p1",{x:802.2,y:445.2,force3D:true},12.229167);
+      tl.set("#p1",{x:802.1,y:445.2,force3D:true},12.312500);
+      tl.set("#p1",{x:802.0,y:445.2,force3D:true},12.395833);
+      tl.set("#p1",{x:801.9,y:445.2,force3D:true},12.479167);
+      tl.set("#p1",{x:801.8,y:445.2,force3D:true},12.520833);
+      tl.set("#p1",{x:801.7,y:445.3,force3D:true},12.604167);
+      tl.set("#p1",{x:801.6,y:445.3,force3D:true},12.687500);
+      tl.set("#p1",{x:801.5,y:445.3,force3D:true},12.729167);
+      tl.set("#p1",{x:801.4,y:445.3,force3D:true},12.812500);
+      tl.set("#p1",{x:801.3,y:445.3,force3D:true},12.895833);
+      tl.set("#p1",{x:801.2,y:445.3,force3D:true},12.979167);
+      tl.set("#p1",{x:801.1,y:445.3,force3D:true},13.020833);
+      tl.set("#p1",{x:801.0,y:445.3,force3D:true},13.104167);
+      tl.set("#p1",{x:800.9,y:445.3,force3D:true},13.187500);
+      tl.set("#p1",{x:800.8,y:445.3,force3D:true},13.270833);
+      tl.set("#p1",{x:800.7,y:445.3,force3D:true},13.312500);
+      tl.set("#p1",{x:800.6,y:445.3,force3D:true},13.395833);
+      tl.set("#p1",{x:800.5,y:445.3,force3D:true},13.437500);
+      tl.set("#p1",{x:800.4,y:445.3,force3D:true},13.520833);
+      tl.set("#p1",{x:800.3,y:445.3,force3D:true},13.604167);
+      tl.set("#p1",{x:800.2,y:445.3,force3D:true},13.645833);
+      tl.set("#p1",{x:800.1,y:445.3,force3D:true},13.729167);
+      tl.set("#p1",{x:800.0,y:445.3,force3D:true},13.812500);
+      tl.set("#p1",{x:799.9,y:445.3,force3D:true},13.895833);
+      tl.set("#p1",{x:799.8,y:445.3,force3D:true},13.937500);
+      tl.set("#p1",{x:799.7,y:445.3,force3D:true},14.020833);
+      tl.set("#p1",{x:799.6,y:445.3,force3D:true},14.062500);
+      tl.set("#p1",{x:799.5,y:445.3,force3D:true},14.145833);
+      tl.set("#p1",{x:799.4,y:445.3,force3D:true},14.229167);
+      tl.set("#p1",{x:799.3,y:445.3,force3D:true},14.312500);
+      tl.set("#p1",{x:799.2,y:445.4,force3D:true},14.354167);
+      tl.set("#p1",{x:799.1,y:445.4,force3D:true},14.437500);
+      tl.set("#p1",{x:799.0,y:445.4,force3D:true},14.479167);
+      tl.set("#p1",{x:798.9,y:445.4,force3D:true},14.562500);
+      tl.set("#p1",{x:798.8,y:445.4,force3D:true},14.645833);
+      tl.set("#p1",{x:798.7,y:445.4,force3D:true},14.687500);
+      tl.set("#p1",{x:798.6,y:445.4,force3D:true},14.770833);
+      tl.set("#p1",{x:798.5,y:445.4,force3D:true},14.812500);
+      tl.set("#p1",{x:798.4,y:445.4,force3D:true},14.895833);
+      tl.set("#p1",{x:798.3,y:445.4,force3D:true},14.979167);
+      tl.set("#p1",{x:798.2,y:445.4,force3D:true},15.020833);
+      tl.set("#p1",{x:798.1,y:445.4,force3D:true},15.104167);
+      tl.set("#p1",{x:798.0,y:445.4,force3D:true},15.145833);
+      tl.set("#p1",{x:797.9,y:445.4,force3D:true},15.229167);
+      tl.set("#p1",{x:797.8,y:445.4,force3D:true},15.312500);
+      tl.set("#p1",{x:797.7,y:445.4,force3D:true},15.354167);
+      tl.set("#p1",{x:797.6,y:445.4,force3D:true},15.437500);
+      tl.set("#p1",{x:797.5,y:445.4,force3D:true},15.479167);
+      tl.set("#p1",{x:797.4,y:445.4,force3D:true},15.562500);
+      tl.set("#p1",{x:797.3,y:445.4,force3D:true},15.645833);
+      tl.set("#p1",{x:797.2,y:445.4,force3D:true},15.687500);
+      tl.set("#p1",{x:797.1,y:445.4,force3D:true},15.770833);
+      tl.set("#p1",{x:797.0,y:445.4,force3D:true},15.812500);
+      tl.set("#p1",{x:796.9,y:445.4,force3D:true},15.895833);
+      tl.set("#p1",{x:796.8,y:445.4,force3D:true},15.979167);
+      tl.set("#p1",{x:796.7,y:445.4,force3D:true},16.020833);
+      tl.set("#p1",{x:796.6,y:445.4,force3D:true},16.104167);
+      tl.set("#p1",{x:796.5,y:445.4,force3D:true},16.145833);
+      tl.set("#p1",{x:796.4,y:445.4,force3D:true},16.229167);
+      tl.set("#p1",{x:796.3,y:445.4,force3D:true},16.312500);
+      tl.set("#p1",{x:796.2,y:445.5,force3D:true},16.354167);
+      tl.set("#p1",{x:796.1,y:445.5,force3D:true},16.395833);
+      tl.set("#p1",{x:796.0,y:445.5,force3D:true},16.479167);
+      tl.set("#p1",{x:795.9,y:445.5,force3D:true},16.562500);
+      tl.set("#p1",{x:795.8,y:445.5,force3D:true},16.604167);
+      tl.set("#p1",{x:795.7,y:445.5,force3D:true},16.687500);
+      tl.set("#p1",{x:795.6,y:445.5,force3D:true},16.729167);
+      tl.set("#p1",{x:795.5,y:445.5,force3D:true},16.812500);
+      tl.set("#p1",{x:795.4,y:445.5,force3D:true},16.895833);
+      tl.set("#p1",{x:795.3,y:445.5,force3D:true},16.937500);
+      tl.set("#p1",{x:795.2,y:445.5,force3D:true},16.979167);
+      tl.set("#p1",{x:795.1,y:445.5,force3D:true},17.062500);
+      tl.set("#p1",{x:795.0,y:445.5,force3D:true},17.145833);
+      tl.set("#p1",{x:794.9,y:445.5,force3D:true},17.187500);
+      tl.set("#p1",{x:794.8,y:445.5,force3D:true},17.270833);
+      tl.set("#p1",{x:794.7,y:445.5,force3D:true},17.312500);
+      tl.set("#p1",{x:794.6,y:445.5,force3D:true},17.395833);
+      tl.set("#p1",{x:794.5,y:445.5,force3D:true},17.437500);
+      tl.set("#p1",{x:794.4,y:445.5,force3D:true},17.520833);
+      tl.set("#p1",{x:794.3,y:445.5,force3D:true},17.604167);
+      tl.set("#p1",{x:794.2,y:445.5,force3D:true},17.645833);
+      tl.set("#p1",{x:794.1,y:445.5,force3D:true},17.687500);
+      tl.set("#p1",{x:794.0,y:445.5,force3D:true},17.770833);
+      tl.set("#p1",{x:793.9,y:445.5,force3D:true},17.854167);
+      tl.set("#p1",{x:793.8,y:445.6,force3D:true},17.895833);
+      tl.set("#p1",{x:793.7,y:445.6,force3D:true},17.979167);
+      tl.set("#p1",{x:793.6,y:445.6,force3D:true},18.020833);
+      tl.set("#p1",{x:793.5,y:445.6,force3D:true},18.104167);
+      tl.set("#p1",{x:793.4,y:445.6,force3D:true},18.145833);
+      tl.set("#p1",{x:793.3,y:445.6,force3D:true},18.229167);
+      tl.set("#p1",{x:793.2,y:445.6,force3D:true},18.270833);
+      tl.set("#p1",{x:793.1,y:445.6,force3D:true},18.354167);
+      tl.set("#p1",{x:793.0,y:445.6,force3D:true},18.395833);
+      tl.set("#p1",{x:792.9,y:445.6,force3D:true},18.479167);
+      tl.set("#p1",{x:792.8,y:445.6,force3D:true},18.562500);
+      tl.set("#p1",{x:792.7,y:445.6,force3D:true},18.604167);
+      tl.set("#p1",{x:792.6,y:445.6,force3D:true},18.687500);
+      tl.set("#p1",{x:792.5,y:445.6,force3D:true},18.729167);
+      tl.set("#p1",{x:792.4,y:445.6,force3D:true},18.812500);
+      tl.set("#p1",{x:792.3,y:445.6,force3D:true},18.854167);
+      tl.set("#p1",{x:792.2,y:445.6,force3D:true},18.937500);
+      tl.set("#p1",{x:792.1,y:445.6,force3D:true},18.979167);
+      tl.set("#p1",{x:792.0,y:445.6,force3D:true},19.062500);
+      tl.set("#p1",{x:791.9,y:445.6,force3D:true},19.104167);
+      tl.set("#p1",{x:791.8,y:445.6,force3D:true},19.187500);
+      tl.set("#p1",{x:791.7,y:445.6,force3D:true},19.270833);
+      tl.set("#p1",{x:791.6,y:445.6,force3D:true},19.312500);
+      tl.set("#p1",{x:791.5,y:445.6,force3D:true},19.354167);
+      tl.set("#p1",{x:791.4,y:445.6,force3D:true},19.437500);
+      tl.set("#p1",{x:791.3,y:445.6,force3D:true},19.520833);
+      tl.set("#p1",{x:791.2,y:445.6,force3D:true},19.562500);
+      tl.set("#p1",{x:791.1,y:445.6,force3D:true},19.645833);
+      tl.set("#p1",{x:791.0,y:445.6,force3D:true},19.687500);
+      tl.set("#p1",{x:791.0,y:445.7,force3D:true},19.729167);
+      tl.set("#p1",{x:790.9,y:445.7,force3D:true},19.770833);
+      tl.set("#p1",{x:790.8,y:445.7,force3D:true},19.812500);
+      tl.set("#p1",{x:790.7,y:445.7,force3D:true},19.895833);
+      tl.set("#p1",{x:790.6,y:445.7,force3D:true},19.937500);
+      tl.set("#p1",{x:790.5,y:445.7,force3D:true},20.020833);
+      tl.set("#p1",{x:790.4,y:445.7,force3D:true},20.104167);
+      tl.set("#p1",{x:790.3,y:445.7,force3D:true},20.145833);
+      tl.set("#p1",{x:790.2,y:445.7,force3D:true},20.187500);
+      tl.set("#p1",{x:790.1,y:445.7,force3D:true},20.270833);
+      tl.set("#p1",{x:790.0,y:445.7,force3D:true},20.354167);
+      tl.set("#p1",{x:789.9,y:445.7,force3D:true},20.395833);
+      tl.set("#p1",{x:789.8,y:445.7,force3D:true},20.479167);
+      tl.set("#p1",{x:789.7,y:445.7,force3D:true},20.520833);
+      tl.set("#p1",{x:789.6,y:445.7,force3D:true},20.604167);
+      tl.set("#p1",{x:789.5,y:445.7,force3D:true},20.645833);
+      tl.set("#p1",{x:789.4,y:445.7,force3D:true},20.729167);
+      tl.set("#p1",{x:789.3,y:445.7,force3D:true},20.812500);
+      tl.set("#p1",{x:789.2,y:445.7,force3D:true},20.854167);
+      tl.set("#p1",{x:789.1,y:445.7,force3D:true},20.937500);
+      tl.set("#p1",{x:789.0,y:445.7,force3D:true},20.979167);
+      tl.set("#p1",{x:788.9,y:445.7,force3D:true},21.062500);
+      tl.set("#p1",{x:788.8,y:445.7,force3D:true},21.104167);
+      tl.set("#p1",{x:788.7,y:445.7,force3D:true},21.187500);
+      tl.set("#p1",{x:788.6,y:445.8,force3D:true},21.229167);
+      tl.set("#p1",{x:788.5,y:445.8,force3D:true},21.312500);
+      tl.set("#p1",{x:788.4,y:445.8,force3D:true},21.395833);
+      tl.set("#p1",{x:788.3,y:445.8,force3D:true},21.437500);
+      tl.set("#p1",{x:788.2,y:445.8,force3D:true},21.520833);
+      tl.set("#p1",{x:788.1,y:445.8,force3D:true},21.562500);
+      tl.set("#p1",{x:788.0,y:445.8,force3D:true},21.645833);
+      tl.set("#p1",{x:787.9,y:445.8,force3D:true},21.729167);
+      tl.set("#p1",{x:787.8,y:445.8,force3D:true},21.770833);
+      tl.set("#p1",{x:787.7,y:445.8,force3D:true},21.854167);
+      tl.set("#p1",{x:787.6,y:445.8,force3D:true},21.895833);
+      tl.set("#p1",{x:787.5,y:445.8,force3D:true},21.979167);
+      tl.set("#p1",{x:787.4,y:445.8,force3D:true},22.020833);
+      tl.set("#p1",{x:787.3,y:445.8,force3D:true},22.104167);
+      tl.set("#p1",{x:787.2,y:445.8,force3D:true},22.187500);
+      tl.set("#p1",{x:787.1,y:445.8,force3D:true},22.229167);
+      tl.set("#p1",{x:787.0,y:445.8,force3D:true},22.312500);
+      tl.set("#p1",{x:786.9,y:445.8,force3D:true},22.354167);
+      tl.set("#p1",{x:786.8,y:445.8,force3D:true},22.437500);
+      tl.set("#p1",{x:786.7,y:445.8,force3D:true},22.520833);
+      tl.set("#p1",{x:786.6,y:445.8,force3D:true},22.562500);
+      tl.set("#p1",{x:786.5,y:445.8,force3D:true},22.645833);
+      tl.set("#p1",{x:786.4,y:445.8,force3D:true},22.729167);
+      tl.set("#p1",{x:786.3,y:445.8,force3D:true},22.770833);
+      tl.set("#p1",{x:786.2,y:445.8,force3D:true},22.854167);
+      tl.set("#p1",{x:786.1,y:445.8,force3D:true},22.895833);
+      tl.set("#p1",{x:786.1,y:445.9,force3D:true},22.937500);
+      tl.set("#p1",{x:786.0,y:445.9,force3D:true},22.979167);
+      tl.set("#p1",{x:785.9,y:445.9,force3D:true},23.062500);
+      tl.set("#p1",{x:785.8,y:445.9,force3D:true},23.104167);
+      tl.set("#p1",{x:785.7,y:445.9,force3D:true},23.187500);
+      tl.set("#p1",{x:785.6,y:445.9,force3D:true},23.229167);
+      tl.set("#p1",{x:785.5,y:445.9,force3D:true},23.312500);
+      tl.set("#p1",{x:785.4,y:445.9,force3D:true},23.395833);
+      tl.set("#p1",{x:785.3,y:445.9,force3D:true},23.479167);
+      tl.set("#p1",{x:785.2,y:445.9,force3D:true},23.520833);
+      tl.set("#p1",{x:785.1,y:445.9,force3D:true},23.604167);
+      tl.set("#p1",{x:785.0,y:445.9,force3D:true},23.645833);
+      tl.set("#p1",{x:784.9,y:445.9,force3D:true},23.729167);
+      tl.set("#p1",{x:784.8,y:445.9,force3D:true},23.812500);
+      tl.set("#p1",{x:784.7,y:445.9,force3D:true},23.895833);
+      tl.set("#p1",{x:784.6,y:445.9,force3D:true},23.937500);
+      tl.set("#p1",{x:784.5,y:445.9,force3D:true},24.020833);
+      tl.set("#p1",{x:784.4,y:445.9,force3D:true},24.104167);
+      tl.set("#p1",{x:784.3,y:445.9,force3D:true},24.187500);
+      tl.set("#p1",{x:784.2,y:445.9,force3D:true},24.229167);
+      tl.set("#p1",{x:784.1,y:445.9,force3D:true},24.312500);
+      tl.set("#p1",{x:784.0,y:445.9,force3D:true},24.354167);
+      tl.set("#p1",{x:783.9,y:445.9,force3D:true},24.437500);
+      tl.set("#p1",{x:783.8,y:445.9,force3D:true},24.520833);
+      tl.set("#p1",{x:783.7,y:445.9,force3D:true},24.604167);
+      tl.set("#p1",{x:783.6,y:445.9,force3D:true},24.645833);
+      tl.set("#p1",{x:783.5,y:445.9,force3D:true},24.729167);
+      tl.set("#p1",{x:783.4,y:445.9,force3D:true},24.812500);
+      tl.set("#p1",{x:783.4,y:446.0,force3D:true},24.854167);
+      tl.set("#p1",{x:783.3,y:446.0,force3D:true},24.895833);
+      tl.set("#p1",{x:783.2,y:446.0,force3D:true},24.979167);
+      tl.set("#p1",{x:783.1,y:446.0,force3D:true},25.020833);
+      tl.set("#p1",{x:783.0,y:446.0,force3D:true},25.104167);
+      tl.set("#p1",{x:782.9,y:446.0,force3D:true},25.187500);
+      tl.set("#p1",{x:782.8,y:446.0,force3D:true},25.270833);
+      tl.set("#p1",{x:782.7,y:446.0,force3D:true},25.354167);
+      tl.set("#p1",{x:782.6,y:446.0,force3D:true},25.395833);
+      tl.set("#p1",{x:782.5,y:446.0,force3D:true},25.479167);
+      tl.set("#p1",{x:782.4,y:446.0,force3D:true},25.562500);
+      tl.set("#p1",{x:782.3,y:446.0,force3D:true},25.645833);
+      tl.set("#p1",{x:782.2,y:446.0,force3D:true},25.729167);
+      tl.set("#p1",{x:782.1,y:446.0,force3D:true},25.812500);
+      tl.set("#p1",{x:782.0,y:446.0,force3D:true},25.854167);
+      tl.set("#p1",{x:781.9,y:446.0,force3D:true},25.937500);
+      tl.set("#p1",{x:781.8,y:446.0,force3D:true},26.020833);
+      tl.set("#p1",{x:781.7,y:446.0,force3D:true},26.104167);
+      tl.set("#p1",{x:781.6,y:446.0,force3D:true},26.187500);
+      tl.set("#p1",{x:781.5,y:446.0,force3D:true},26.270833);
+      tl.set("#p1",{x:781.4,y:446.0,force3D:true},26.354167);
+      tl.set("#p1",{x:781.3,y:446.0,force3D:true},26.437500);
+      tl.set("#p1",{x:781.2,y:446.0,force3D:true},26.520833);
+      tl.set("#p1",{x:781.2,y:446.1,force3D:true},26.562500);
+      tl.set("#p1",{x:781.1,y:446.1,force3D:true},26.604167);
+      tl.set("#p1",{x:781.0,y:446.1,force3D:true},26.687500);
+      tl.set("#p1",{x:780.9,y:446.1,force3D:true},26.770833);
+      tl.set("#p1",{x:780.8,y:446.1,force3D:true},26.854167);
+      tl.set("#p1",{x:780.7,y:446.1,force3D:true},26.937500);
+      tl.set("#p1",{x:780.6,y:446.1,force3D:true},27.020833);
+      tl.set("#p1",{x:780.5,y:446.1,force3D:true},27.104167);
+      tl.set("#p1",{x:780.4,y:446.1,force3D:true},27.187500);
+      tl.set("#p1",{x:780.3,y:446.1,force3D:true},27.270833);
+      tl.set("#p1",{x:780.2,y:446.1,force3D:true},27.354167);
+      tl.set("#p1",{x:780.1,y:446.1,force3D:true},27.437500);
+      tl.set("#p1",{x:780.0,y:446.1,force3D:true},27.520833);
+      tl.set("#p1",{x:779.9,y:446.1,force3D:true},27.645833);
+      tl.set("#p1",{x:779.8,y:446.1,force3D:true},27.729167);
+      tl.set("#p1",{x:779.7,y:446.1,force3D:true},27.812500);
+      tl.set("#p1",{x:779.6,y:446.1,force3D:true},27.895833);
+      tl.set("#p1",{x:779.5,y:446.1,force3D:true},27.979167);
+      tl.set("#p1",{x:779.4,y:446.1,force3D:true},28.104167);
+      tl.set("#p1",{x:779.3,y:446.1,force3D:true},28.187500);
+      tl.set("#p1",{x:779.2,y:446.1,force3D:true},28.270833);
+      tl.set("#p1",{x:779.1,y:446.1,force3D:true},28.354167);
+      tl.set("#p1",{x:779.0,y:446.1,force3D:true},28.479167);
+      tl.set("#p1",{x:778.9,y:446.1,force3D:true},28.562500);
+      tl.set("#p1",{x:778.8,y:446.1,force3D:true},28.687500);
+      tl.set("#p1",{x:778.7,y:446.1,force3D:true},28.770833);
+      tl.set("#p1",{x:778.6,y:446.1,force3D:true},28.854167);
+      tl.set("#p1",{x:778.5,y:446.2,force3D:true},28.979167);
+      tl.set("#p1",{x:778.4,y:446.2,force3D:true},29.062500);
+      tl.set("#p1",{x:778.3,y:446.2,force3D:true},29.187500);
+      tl.set("#p1",{x:778.2,y:446.2,force3D:true},29.270833);
+      tl.set("#p1",{x:778.1,y:446.2,force3D:true},29.395833);
+      tl.set("#p1",{x:778.0,y:446.2,force3D:true},29.520833);
+      tl.set("#p1",{x:777.9,y:446.2,force3D:true},29.645833);
+      tl.set("#p1",{x:777.8,y:446.2,force3D:true},29.729167);
+      tl.set("#p1",{x:777.7,y:446.2,force3D:true},29.854167);
+      tl.set("#p1",{x:777.6,y:446.2,force3D:true},29.979167);
+      tl.set("#p1",{x:777.5,y:446.2,force3D:true},30.104167);
+      tl.set("#p1",{x:777.4,y:446.2,force3D:true},30.229167);
+      tl.set("#p1",{x:777.3,y:446.2,force3D:true},30.354167);
+      tl.set("#p1",{x:777.2,y:446.2,force3D:true},30.479167);
+      tl.set("#p1",{x:777.1,y:446.2,force3D:true},30.604167);
+      tl.set("#p1",{x:777.0,y:446.2,force3D:true},30.729167);
+      tl.set("#p1",{x:776.9,y:446.2,force3D:true},30.895833);
+      tl.set("#p1",{x:776.8,y:446.2,force3D:true},31.020833);
+      tl.set("#p1",{x:776.7,y:446.2,force3D:true},31.187500);
+      tl.set("#p1",{x:776.6,y:446.2,force3D:true},31.312500);
+      tl.set("#p1",{x:776.5,y:446.2,force3D:true},31.479167);
+      tl.set("#p1",{x:776.4,y:446.2,force3D:true},31.645833);
+      tl.set("#p1",{x:776.3,y:446.2,force3D:true},31.854167);
+      tl.set("#p1",{x:776.2,y:446.2,force3D:true},32.020833);
+      tl.set("#p1",{x:776.2,y:446.3,force3D:true},32.145833);
+      tl.set("#p1",{x:776.1,y:446.3,force3D:true},32.187500);
+      tl.set("#p1",{x:776.0,y:446.3,force3D:true},32.395833);
+      tl.set("#p1",{x:775.9,y:446.3,force3D:true},32.645833);
+      tl.set("#p1",{x:775.8,y:446.3,force3D:true},32.895833);
+      tl.set("#p1",{x:775.7,y:446.3,force3D:true},33.187500);
+      tl.set("#p1",{x:775.6,y:446.3,force3D:true},33.479167);
+      tl.set("#p1",{x:775.5,y:446.3,force3D:true},33.895833);
+      for (let i = 0; i * 0.0833 < 35.0000; i++) tl.set("#grain-tex", { x: ((i * 73) % 256) - 128, y: ((i * 151) % 256) - 128 }, i * 0.0833);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

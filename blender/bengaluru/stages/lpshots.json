@@ -1274,5 +1274,152 @@
     "lens": 30
    }
   ]
+ },
+ "CH06_S03_six_bodies": {
+  "view": "city_wide",
+  "slot": "6.3",
+  "frames": 840,
+  "water_lift": 0.35,
+  "_note": "One city, six bodies: six real layers on the same streets (OSM): corporations (five outlines, 2025), land planning (the city edge), water (pipelines), buses (major + primary roads), metro (open lines), power (power lines). Metro checked on Google Maps transit 2026-12-20; pipelines and power lines are not shown on Google Maps, OSM only. One colour per body: corporations terracotta, land edge near-black, water blue, buses navy, metro purple, power amber.",
+  "lines": [
+   {
+    "src": "gba_corporations.json",
+    "colour": "#C8613A",
+    "width": 90,
+    "lift": 12,
+    "emit": 0.4,
+    "draw": [
+     1,
+     60
+    ]
+   },
+   {
+    "src": "gba_outer.json",
+    "colour": "#2B2A28",
+    "width": 200,
+    "lift": 6,
+    "emit": 0.3,
+    "draw": [
+     130,
+     230
+    ]
+   },
+   {
+    "src": "water_pipelines.json",
+    "colour": "#2F8FD0",
+    "width": 130,
+    "lift": 8,
+    "emit": 0.5,
+    "draw": [
+     230,
+     330
+    ]
+   },
+   {
+    "src": "npz:road_major",
+    "colour": "#34507A",
+    "width": 70,
+    "lift": 4.5,
+    "emit": 0.35,
+    "draw": [
+     330,
+     420
+    ]
+   },
+   {
+    "src": "npz:road_primary",
+    "colour": "#34507A",
+    "width": 45,
+    "lift": 4.4,
+    "emit": 0.3,
+    "draw": [
+     340,
+     430
+    ]
+   },
+   {
+    "src": "metro_purple.json",
+    "colour": "#8B3F98",
+    "width": 120,
+    "lift": 10,
+    "emit": 0.45,
+    "draw": [
+     420,
+     470
+    ]
+   },
+   {
+    "src": "metro_green_all.json",
+    "colour": "#8B3F98",
+    "width": 120,
+    "lift": 10,
+    "emit": 0.45,
+    "draw": [
+     420,
+     470
+    ]
+   },
+   {
+    "src": "metro_yellow.json",
+    "colour": "#8B3F98",
+    "width": 120,
+    "lift": 10,
+    "emit": 0.45,
+    "draw": [
+     425,
+     470
+    ]
+   },
+   {
+    "src": "metro_pink_open.json",
+    "colour": "#8B3F98",
+    "width": 120,
+    "lift": 10,
+    "emit": 0.45,
+    "draw": [
+     425,
+     470
+    ]
+   },
+   {
+    "src": "power_lines.json",
+    "colour": "#E3A12F",
+    "width": 60,
+    "lift": 7,
+    "emit": 0.45,
+    "draw": [
+     470,
+     560
+    ]
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.83,
+     77.6,
+     23000
+    ],
+    "at": [
+     12.955,
+     77.61
+    ],
+    "lens": 22
+   },
+   {
+    "f": 840,
+    "cam": [
+     12.85,
+     77.605,
+     20000
+    ],
+    "at": [
+     12.96,
+     77.612
+    ],
+    "lens": 22
+   }
+  ]
  }
 }

@@ -1074,19 +1074,29 @@ if SHOT:
         VV, FF, SS = [], [], []; vo = 0; wdt = float(LY.get("width", 30.0)); lift = float(LY.get("lift", 3.4))
         PL_ = [np.asarray(ln, float) if "_local" in src else np.array([ll_local(a_, b_) for a_, b_ in ln], float) for ln in (src["_local"] if "_local" in src else src["lines"])]
         PL_ = [q_ for q_ in PL_ if len(q_) >= 2]
-        if LY.get("dash") or LY.get("join", True):      # join pieces that meet end to end (OSM splits lines into short ways)
-            ch_ = True
-            while ch_:
-                ch_ = False
-                for i_ in range(len(PL_)):
-                    for j_ in range(i_ + 1, len(PL_)):
-                        A_, B_ = PL_[i_], PL_[j_]
-                        for ea, eb, mk in ((-1, 0, lambda: np.vstack([A_, B_[1:]])), (-1, -1, lambda: np.vstack([A_, B_[::-1][1:]])),
-                                           (0, -1, lambda: np.vstack([B_, A_[1:]])), (0, 0, lambda: np.vstack([B_[::-1], A_[1:]]))):
-                            if np.hypot(*(A_[ea] - B_[eb])) < 8.0:
-                                PL_[i_] = mk(); PL_.pop(j_); ch_ = True; break
-                        if ch_: break
-                    if ch_: break
+        if LY.get("dash") or LY.get("join", True):      # join pieces that share an end point (OSM splits lines into short ways); linear time
+            from collections import defaultdict
+            key_ = lambda q: (round(float(q[0]) / 3.0), round(float(q[1]) / 3.0))
+            ends_ = defaultdict(list)
+            for i_, q_ in enumerate(PL_):
+                ends_[key_(q_[0])].append(i_); ends_[key_(q_[-1])].append(i_)
+            used_ = [False] * len(PL_); out_ = []
+            def nxt_(k_, me_):
+                c_ = [o_ for o_ in ends_[k_] if o_ != me_ and not used_[o_]]
+                return c_[0] if len(ends_[k_]) == 2 and len(c_) == 1 else None
+            for i_ in range(len(PL_)):
+                if used_[i_]: continue
+                used_[i_] = True; cur_ = PL_[i_]
+                for _side in (0, 1):
+                    while True:
+                        k_ = key_(cur_[-1]); o_ = nxt_(k_, -1)
+                        if o_ is None: break
+                        used_[o_] = True; q_ = PL_[o_]
+                        q_ = q_ if key_(q_[0]) == k_ else q_[::-1]
+                        cur_ = np.vstack([cur_, q_[1:]])
+                    cur_ = cur_[::-1]
+                out_.append(cur_)
+            PL_ = out_
         for p in PL_:
             if len(p) < 2: continue
             seg = np.linalg.norm(np.diff(p, axis=0), axis=1); L = np.concatenate([[0], np.cumsum(seg)])
