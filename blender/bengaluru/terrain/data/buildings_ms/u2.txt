@@ -1,4 +1,0 @@
-123303301 https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=India/quadkey=123303301/part-00061-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz
-123303303 https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=India/quadkey=123303303/part-00147-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz
-123303310 https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=India/quadkey=123303310/part-00160-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz
-123303312 https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=India/quadkey=123303312/part-00014-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz

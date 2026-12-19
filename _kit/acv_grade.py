@@ -137,7 +137,41 @@ def rich_day(a):
     return np.clip(out, 0, 1)
 
 
-LOOKS = {"gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
+# CH10 land v2 night (2026-12-19; user on first cut v1: "Needs a bit of moonlight light to show the night vision a bit
+# better, clear"). Target = ChatGPT's night frame (GPT_05: forest L p5/50/95 = 5/11/24 of 255, teal-green, crowns lit,
+# gaps black) but a little brighter. AgX squeezes a dim render into a narrow band (forest 34/40/50), so this curve opens
+# that band ~2.6x (local contrast back), pulls the red out of the darks (teal-green night), keeps warm lights amber
+# with a soft bloom, a cold sheen on water and a light vignette. Measured on K02 f228 (tune C light).
+_N2_X = np.array([0, .10, .125, .135, .157, .18, .196, .224, .30, .45, .70, 1.0])
+_N2_Y = np.array([0, .004, .018, .032, .086, .14, .19, .27, .42, .62, .85, 1.0])
+_N2_LUT = np.convolve(np.pad(np.interp(_RC_GRID, _N2_X, _N2_Y), 60, mode="edge"), _k, "valid")
+
+
+def night_v2(a, gain=1.0, chroma=1.7):
+    lum = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    warm = smooth(0.02, 0.10, a[..., 0] - a[..., 2])
+    light = smooth(0.30, 0.62, lum) * warm
+    Ln = np.interp(lum, _RC_GRID, _N2_LUT) * gain
+    out = a * (Ln / np.maximum(lum, 1e-4))[..., None]
+    m = out.mean(-1, keepdims=True); out = m + (out - m) * chroma               # night colour stays readable
+    dark = (1 - smooth(0.08, 0.45, Ln))[..., None]
+    out = out * (1 - dark * (1 - np.array([0.58, 1.0, 0.97], np.float32)))      # teal-green darks (red out)
+    amber = np.array([1.0, 0.56, 0.16], np.float32)
+    lit = np.clip(lum[..., None] * amber * 1.45 + np.array([0.10, 0.05, 0.0]) * light[..., None], 0, 1.2)
+    out = out * (1 - light[..., None]) + lit * light[..., None]
+    h = (np.clip(lum - 0.32, 0, None) * warm)
+    b1 = gaussian_filter(h, 3.0); b2 = gaussian_filter(h, 14.0)
+    out += (b1 * 0.7 + b2 * 0.55)[..., None] * amber          # b2 was 1.3: Talavadi read as one blob (K02 v2d, 2026-12-19)
+    water = smooth(0.015, 0.07, a[..., 2] - np.maximum(a[..., 0], a[..., 1])) * (1 - light)
+    out += water[..., None] * np.array([0.0, 0.03, 0.06], np.float32)
+    H, W = lum.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
+    out *= (1 - 0.22 * smooth(0.55, 1.45, r))[..., None]
+    return np.clip(out, 0, 1)
+
+
+LOOKS = {"night_v2": night_v2, "gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
          "rich_day": rich_day, "none": lambda a: a}
 
 

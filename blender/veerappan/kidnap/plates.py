@@ -127,9 +127,20 @@ PLATES = {
     # ---- EAST stage (2026-12-19 overnight) ----
     # S11 (20 s): 16 Oct, Govindaraj walks out at 5 pm and is in Erode by 7.30 pm. Golden light; the camera travels
     # east-south-east with the line, from the forest's southern edge past Sathyamangalam and Gobichettipalayam to Erode.
-    "K06_erode_dusk": dict(light="golden", frames=480, fstop=0.5, keys=[
-        (1, (11.520, 77.200), 5.4, 108.0, 52.0, 33),
-        (480, (11.350, 77.690), 4.6, 115.0, 56.0, 33)]),
+    # S11 (2 x 10 s, 2026-12-19 v2): one 60 km move had to fly so high that the forest and the towns were specks (user:
+    # "the cities aren't seen clearly... no dense forest, no thickness"). Now two closer shots and a dissolve, the way the
+    # plan's "golden, then dusk, then city lights" reads: (a) 5 pm at the forest's edge above Bannari, looking south over
+    # Bannari, the Bhavanisagar dam and the Bhavani valley to Sathyamangalam, the sun from the right (side light), the
+    # camera drifting east, the way he went; (b) 7.30 pm, Erode from the west (the way he came in), no moon yet.
+    "K06_forest_edge_golden": dict(light="golden", frames=240, fstop=1.0, keys=[
+        # v2i: from above the Dimbam ghat, looking south-east down the forest edge to Sathyamangalam (top centre), the
+        # 5 pm sun over the right shoulder (130 deg from the view), so the crowns we see are sunlit; south-facing (v2h)
+        # showed only the shade side of the hills
+        (1, (11.575, 77.170), 1.50, 128.0, 30.0, 30),
+        (240, (11.562, 77.188), 1.40, 126.0, 31.0, 30)]),
+    "K06_erode_night": dict(light="night", frames=240, fstop=0.5, keys=[
+        (1, (11.3306, 77.7277), 1.50, 75.0, 40.0, 32),
+        (240, (11.3350, 77.7220), 1.30, 80.0, 41.0, 32)]),
     # S13 (30 s): 14 Nov, the release night, three versions. A wide hold from Dimbam and Bannari in the west to Anthiyur
     # and the Kaveri side in the east (where the release ended up), a very slow push.
     "K07_release_night": dict(light="night", frames=720, fstop=0.5, keys=[
@@ -138,8 +149,10 @@ PLATES = {
     # S14 (20 s): 15-16 Nov, the Kaveri side: a morning push north along the Erode-Mettur road, from Bhavani past
     # Singampettai and Boothapadi into the Muzhiyanur zone (the hamlet is on no map).
     "K08_kaveri_side": dict(light="day", frames=480, fstop=0.5, keys=[
-        (1, (11.480, 77.700), 4.2, 12.0, 52.0, 35),
-        (480, (11.636, 77.736), 4.4, 14.0, 52.0, 44)]),
+        # 2026-12-19: 21 km -> about 6.5 km, from Singampettai and Boothapadi up the road to the Muzhiyanur zone by
+        # Nerunjipettai, the Kaveri on the right; at this distance palms, plots and roofs are 3-15 px (GPT_06's density)
+        (1, (11.598, 77.733), 1.30, 10.0, 54.0, 35),
+        (480, (11.652, 77.752), 1.15, 14.0, 56.0, 35)]),
     # TEST (2026-12-19, user: "Can you generate one frame from blender to get that night look as shown in the image"):
     # ChatGPT's night frame: a closer, lower view, the village near the bottom, the walk heading away into the forest
     "KT_gpt_night": dict(light="night", frames=1, fstop=0.6, keys=[
@@ -148,6 +161,28 @@ PLATES = {
 
 # sun (azimuth from north, elevation) per light; night = a dim cool sky from the south-west (no moon that night)
 SUNS = {"golden": (264.0, 17.5), "day": (298.0, 34.0), "overcast": (150.0, 60.0), "night": (210.0, 50.0)}
+
+# ---- land v2 (2026-12-19, CH10 redo brief v2): the look of each plate and its real sun or moon ----
+# (azimuth from north, elevation) computed for the date and hour (sun: NOAA; moon: Meeus, topocentric):
+#   16 Oct 2000 5 pm IST: sun az 257.5, el 13.9 (sets ~6 pm); moon rises ~8.45 pm, so none in S11
+#   14 Nov 2000: moon (90 % lit, 3 days after full) rises ~8.30 pm at az 68; 10 pm az 70.8 el 20.9; midnight el 48
+#   15 Nov 2000 8 am IST: sun az 116, el 23
+#   30 Jul and 27-28 Sep 2000: the moon is below the horizon all night (new moon): moonless, no moon shadows;
+#   the "fill" there is a broad soft sky light, not a moon
+# moonless (no moon those nights): a soft cool 'starlight' key, not a moon; broken = a monsoon day with sun between
+# drifting clouds (cloud shadows on the land), so the hills read like CH01's day (user on v1: 'proper light')
+LOOKS_V2 = {
+    "K01_descent_night": ("moonless", (225.0, 38.0)),
+    "K02_walk_night": ("moonless", (225.0, 38.0)),
+    "K03_drift_day": ("broken", (300.0, 40.0)),
+    "K04_home_day": ("day", (298.0, 34.0)),
+    "K05_home_night": ("moonless", (225.0, 38.0)),
+    "K06_forest_edge_golden": ("golden", (257.5, 13.9)),   # 16 Oct 2000, 5 pm
+    "K06_erode_night": ("moonless", (225.0, 38.0)),        # 16 Oct, 7.30 pm: moonrise ~8.45 pm
+    "K07_release_night": ("moonlit", (70.8, 20.9)),
+    "K08_kaveri_side": ("morning", (116.0, 23.0)),
+    "KT_gpt_night": ("moonless", (225.0, 38.0)),
+}
 
 
 def _ease(t):
@@ -174,10 +209,40 @@ def view_dir(az, tilt):
     return np.array([math.sin(a) * math.cos(t), math.cos(a) * math.cos(t), -math.sin(t)])
 
 
+# camera v2 (2026-12-19): the look point's height no longer follows the ground under it frame by frame (every hill
+# under the aim made the camera bob: K03 jerk up to 23 m a frame). It is the average ground height in a 2.5 km
+# disc round each key's look point, eased between keys like everything else, so the move is smooth.
+# VEER_CAM=1 gives the old camera (only to re-track the v1 frames).
+CAM_V = int(os.environ.get("VEER_CAM", "2"))
+_LOOK_H = {}
+
+
+def _disc_h(lat_lon, height_at, r_m=2500.0):
+    x0, y0 = model_xy(*lat_lon)
+    rs = np.array([0.0] + [r_m * 0.5] * 6 + [r_m] * 12) * S
+    th = np.array([0.0] + list(np.linspace(0, 2 * np.pi, 6, endpoint=False)) + list(np.linspace(0, 2 * np.pi, 12, endpoint=False)))
+    return float(np.mean([float(height_at(x0 + r * math.cos(t), y0 + r * math.sin(t))) for r, t in zip(rs, th)]))
+
+
+def look_h(name, f, height_at):
+    ks = PLATES[name]["keys"]
+    if name not in _LOOK_H:
+        _LOOK_H[name] = [_disc_h(k[1], height_at) for k in ks]
+    hs = _LOOK_H[name]
+    if f <= ks[0][0] or len(ks) == 1:
+        return hs[0]
+    for i in range(len(ks) - 1):
+        if ks[i][0] <= f <= ks[i + 1][0]:
+            u = _ease((f - ks[i][0]) / max(1, ks[i + 1][0] - ks[i][0]))
+            return hs[i] + (hs[i + 1] - hs[i]) * u
+    return hs[-1]
+
+
 def camera(name, f, height_at):
     """camera position, look point (3D) and lens at frame f; height_at(x, y) gives the terrain height."""
     lx, ly, dist, az, tilt, lens = cam_params(name, f)
-    look = np.array([lx, ly, float(height_at(lx, ly))])
+    lz = look_h(name, f, height_at) if CAM_V >= 2 else float(height_at(lx, ly))
+    look = np.array([lx, ly, lz])
     return look - view_dir(az, tilt) * dist, look, lens, az, tilt
 
 
