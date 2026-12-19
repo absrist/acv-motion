@@ -63,6 +63,8 @@ PAL = dict(land="#DCD4C0", land2="#D3CBB6", green="#BCD3AA", forest="#93B585", f
 if os.environ.get("BLR_PAL") == "white":     # user 2026-12-19: white terrain (shadows read), green vegetation, brownish patches, water blue
     PAL.update(land="#F2F0EA", land2="#ECE9E1", green="#BFD9A4", forest="#6FA552", forest2="#5E9A47", built="#F7F6F2",
                water="#4FA3D9", river="#4FA3D9", road_major="#B9B3A7", road="#CEC9BF", accent="#1F7FCF", brown="#D3BC98")
+    if SHOT:   # REGION shots cut against the v4 city plates: use the city's white-look greens and browns (PC review 2026-12-20 01:50)
+        PAL.update(green="#D0E1BD", forest="#8BB46D", forest2="#83AD66", brown="#D6C1A0")
 
 # ---- data ----
 z = np.load(os.path.join(IN, "height.npz")); g = json.loads(str(z["grid"]))
@@ -287,7 +289,7 @@ if KRS is not None:
     lvn = nt_.nodes.new("ShaderNodeValue"); lvn.outputs[0].default_value = FRL * ZE / 1000; LEVEL_NODES.append(lvn)
     sub = nt_.nodes.new("ShaderNodeMath"); sub.operation = "SUBTRACT"; nt_.links.new(sep.outputs["Z"], sub.inputs[0]); nt_.links.new(lvn.outputs[0], sub.inputs[1])
     ab = nt_.nodes.new("ShaderNodeMath"); ab.operation = "ABSOLUTE"; nt_.links.new(sub.outputs[0], ab.inputs[0])
-    band = nt_.nodes.new("ShaderNodeMath"); band.operation = "LESS_THAN"; band.inputs[1].default_value = 0.0045   # ~1.5 m (x ZE) above/below the water
+    band = nt_.nodes.new("ShaderNodeMath"); band.operation = "LESS_THAN"; band.inputs[1].default_value = 0.0015   # ~0.5 m (x ZE) above/below the water: a thin line
     nt_.links.new(ab.outputs[0], band.inputs[0])
     edn = nt_.nodes.new("ShaderNodeValue"); edn.outputs[0].default_value = 0.0; EDGE_NODES.append(edn)
     mul = nt_.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; nt_.links.new(band.outputs[0], mul.inputs[0]); nt_.links.new(edn.outputs[0], mul.inputs[1])
@@ -295,7 +297,7 @@ if KRS is not None:
     nt_.links.new(mul.outputs[0], mc.inputs["Factor"]); nt_.links.new(pb.inputs["Base Color"].links[0].from_socket, mc.inputs[6])
     mc.inputs[7].default_value = (*srgb("#C8613A"), 1); nt_.links.new(mc.outputs[2], pb.inputs["Base Color"])
     pb.inputs["Emission Color"].default_value = (*srgb("#C8613A"), 1); em = nt_.nodes.new("ShaderNodeMath"); em.operation = "MULTIPLY"
-    em.inputs[1].default_value = 0.8; nt_.links.new(mul.outputs[0], em.inputs[0]); nt_.links.new(em.outputs[0], pb.inputs["Emission Strength"])
+    em.inputs[1].default_value = 0.0; nt_.links.new(mul.outputs[0], em.inputs[0]); nt_.links.new(em.outputs[0], pb.inputs["Emission Strength"])
     KOBJ["bed"] = mesh_obj("ACV_krs_bed", BV, QF, bm_, bcol, nverts=4)
     # water: flat sheet over the full reservoir cells, moved up and down (the bed hides it where it is higher)
     wkeep = IN_.reshape(ny_, nx_); wk = wkeep[:-1, :-1] | wkeep[:-1, 1:] | wkeep[1:, 1:] | wkeep[1:, :-1]
@@ -408,13 +410,13 @@ else:
 pipe = [p["xy"] for p in vec["pipeline"]]
 if SHOT and ("pipe" in DRAW or SHOT.get("pipe_static")):
     TERRA = "#C8613A"                         # terracotta: the one thing the shot is about
-    ribbon("ACV_pipe_draw", pipe, 320, TERRA, 34, step_m=150.0, rough=0.55, emit=0.25, ref=PIPE_REF, draw="pipe" if "pipe" in DRAW else None)
+    ribbon("ACV_pipe_draw", pipe, 320, TERRA, 34, step_m=150.0, rough=0.75, emit=0.0, ref=PIPE_REF, draw="pipe" if "pipe" in DRAW else None)
     if "pipe5" in DRAW:                       # Stage V (Oct 2024): drawn as a second line beside the main corridor (not a surveyed route)
         main_ = [np.asarray(p["xy"]).reshape(-1, 2) for p in vec["pipeline"] if p["name"] == "Cauvery Water Pipeline"]
         off = []
         for q in main_:
             tg = np.gradient(q, axis=0); tg /= np.linalg.norm(tg, axis=1, keepdims=True) + 1e-9; off.append(q + np.stack([-tg[:, 1], tg[:, 0]], 1) * 650)
-        ribbon("ACV_pipe5_draw", off, 260, TERRA, 34, step_m=150.0, rough=0.55, emit=0.35, ref=PIPE_REF, draw="pipe5")
+        ribbon("ACV_pipe5_draw", off, 260, TERRA, 34, step_m=150.0, rough=0.75, emit=0.0, ref=PIPE_REF, draw="pipe5")
 if os.environ.get("BLR_PIPE", "1") == "1":
     ribbon("ACV_pipeline", pipe, 280, PAL["accent"], 30, rough=0.6, emit=0.15)
 
