@@ -126,9 +126,111 @@ def fields_mat():
     return m
 
 
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "_kit"))
+import acv_library as LIB
+SURF = "03 Textures/Megascans surfaces (Fab, Standard License)"
+
+
+def scan_maps(N, folder, stem, vec):
+    """one Megascans surface (Library, Fab Standard License): colour sRGB, normal + roughness non-colour (red channel)"""
+    base = os.path.join(LIB.path(SURF + "/" + folder), stem + "_4K_")
+    out = {}
+    for k_, cs in (("BaseColor", "sRGB"), ("Normal", "Non-Color"), ("Roughness", "Non-Color")):
+        t_ = N.new("ShaderNodeTexImage"); t_.image = bpy.data.images.load(base + k_ + ".jpg", check_existing=True)
+        t_.image.colorspace_settings.name = cs; t_.interpolation = "Cubic"
+        N.id_data.links.new(vec, t_.inputs["Vector"]); out[k_] = t_.outputs["Color"]
+    return out
+
+
+def mud_mat(name, rep=(2.0, 3.3), macro=0.025, damp=0.06, damp_amt=0.75, sat=0.12, clod=2.2, bunds=True, ruts=None):
+    """farm mud (user, 2026-12-20 00:20, circling the fields: "Can you make these more muddy texture"). Close up: Fab's Dry
+    Mud Ground and Dry Riverbed scans at real size, blended by a 25 m noise so neither repeats. From the camera (20-60 m)
+    the scans are too fine to read, so the mud gets shape of its own: clods (voronoi lumps ~45 cm) on bigger heaves (2 m),
+    hollows darker than the crusts, low earthen bunds between plots, darker glossy damp patches (flattened, they catch
+    the lamps) and, on the shoulders, two tyre ruts. Two-tone greys."""
+    m, N, L, B = mat(name)
+    tc = N.new("ShaderNodeTexCoord"); obj = tc.outputs["Object"]
+    mA = N.new("ShaderNodeMapping"); mA.inputs["Scale"].default_value = (1 / rep[0], 1 / rep[0], 1); L.new(obj, mA.inputs["Vector"])
+    mB = N.new("ShaderNodeMapping"); mB.inputs["Scale"].default_value = (1 / rep[1], 1 / rep[1], 1)
+    mB.inputs["Rotation"].default_value[2] = math.radians(37); L.new(obj, mB.inputs["Vector"])
+    A = scan_maps(N, "Dry Mud Ground", "Dry_Mud_Ground_ti0lebsew", mA.outputs[0])
+    Bm = scan_maps(N, "Dry Riverbed", "Dry_Riverbed_xdyneag", mB.outputs[0])
+    blend = maprange(N, L, 0.42, 0.58, 0.0, 1.0, noise(N, L, obj, macro, 3.0).outputs["Fac"])
+
+    def mix(a, b, f, kind="RGBA", mode="MIX"):
+        x_ = N.new("ShaderNodeMix"); x_.data_type = kind
+        if kind == "RGBA": x_.blend_type = mode
+        if isinstance(f, float): x_.inputs[0].default_value = f
+        else: L.new(f, x_.inputs[0])
+        if kind == "RGBA":
+            for s_, v_ in ((6, a), (7, b)):
+                if isinstance(v_, tuple): x_.inputs[s_].default_value = v_
+                else: L.new(v_, x_.inputs[s_])
+            return x_.outputs[2]
+        for s_, v_ in ((2, a), (3, b)):
+            if isinstance(v_, float): x_.inputs[s_].default_value = v_
+            else: L.new(v_, x_.inputs[s_])
+        return x_.outputs[0]
+
+    def op(o, a, b=None, c=None):
+        n_ = N.new("ShaderNodeMath"); n_.operation = o
+        for k_, v_ in enumerate((a, b, c)):
+            if v_ is None: continue
+            if isinstance(v_, float): n_.inputs[k_].default_value = v_
+            else: L.new(v_, n_.inputs[k_])
+        return n_.outputs[0]
+
+    # ---- height: clods on heaves (+ bunds, - ruts), flattened where damp
+    vc_ = N.new("ShaderNodeTexVoronoi"); vc_.inputs["Scale"].default_value = clod; vc_.inputs["Randomness"].default_value = 1.0
+    wv = N.new("ShaderNodeVectorMath"); wv.operation = "ADD"; L.new(obj, wv.inputs[0])
+    L.new(noise(N, L, obj, 1.3, 2.0).outputs["Color"], wv.inputs[1]); L.new(wv.outputs[0], vc_.inputs["Vector"])
+    clods = maprange(N, L, 0.0, 0.75, 1.0, 0.0, vc_.outputs["Distance"])
+    heave = noise(N, L, obj, 0.45, 4.0, 0.55).outputs["Fac"]
+    H = op("MULTIPLY_ADD", clods, 0.55, op("MULTIPLY", heave, 0.6))
+    if bunds:
+        vb = N.new("ShaderNodeTexVoronoi"); vb.feature = "DISTANCE_TO_EDGE"; vb.inputs["Scale"].default_value = 0.022
+        vb.inputs["Randomness"].default_value = 0.85; L.new(obj, vb.inputs["Vector"])
+        ridge = maprange(N, L, 0.0, 0.016, 1.0, 0.0, vb.outputs["Distance"])
+        H = op("MULTIPLY_ADD", ridge, 0.9, H)
+    if ruts:                                            # (y centre, half width): tyre ruts along the shoulders
+        sp = N.new("ShaderNodeSeparateXYZ"); L.new(obj, sp.inputs[0])
+        ay = op("ABSOLUTE", sp.outputs["Y"]); rm = None
+        for yc, hw in ruts:
+            d_ = op("ABSOLUTE", op("SUBTRACT", ay, float(yc)))
+            one = maprange(N, L, hw * 0.5, hw, 1.0, 0.0, d_)
+            rm = one if rm is None else op("MAXIMUM", rm, one)
+        rm = op("MULTIPLY", rm, maprange(N, L, 0.35, 0.6, 0.4, 1.0, noise(N, L, obj, 0.4, 2.0).outputs["Fac"]))
+        H = op("MULTIPLY_ADD", rm, -0.7, H)
+    dmask = maprange(N, L, 0.47, 0.6, 0.0, 1.0, noise(N, L, obj, damp, 4.0, 0.6).outputs["Fac"])
+    if ruts: dmask = op("MAXIMUM", dmask, op("MULTIPLY", rm, 0.85))
+    Hf = op("MULTIPLY", H, op("MULTIPLY_ADD", dmask, -0.7, 1.0))
+    # ---- colour: scans, greys, crusts light / hollows dark, plots, damp darker
+    col = mix(A["BaseColor"], Bm["BaseColor"], blend)
+    hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = sat; L.new(col, hs.inputs["Color"])
+    vo = N.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 0.022; vo.inputs["Randomness"].default_value = 0.85
+    L.new(obj, vo.inputs["Vector"])
+    plot = ramp(N, L, vo.outputs["Color"], [(0.0, "#7c7c7c"), (1.0, "#b2b2b2")])
+    cav = ramp(N, L, Hf, [(0.05, "#7a7a7a"), (0.55, "#d6d6d6"), (1.0, "#ffffff")])
+    c1 = mix(hs.outputs[0], plot, 1.0, mode="MULTIPLY"); c2 = mix(c1, cav, 1.0, mode="MULTIPLY")
+    c3 = mix(c2, (*lin("#585858"), 1), dmask, mode="MULTIPLY")
+    L.new(c3, B.inputs["Base Color"])
+    # ---- normal: scan normals + the mud's own bump
+    nm = N.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.4
+    L.new(mix(A["Normal"], Bm["Normal"], blend), nm.inputs["Color"])
+    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.9; bp.inputs["Distance"].default_value = 0.12
+    L.new(Hf, bp.inputs["Height"]); L.new(nm.outputs[0], bp.inputs["Normal"]); L.new(bp.outputs["Normal"], B.inputs["Normal"])
+    # ---- roughness: the scans' own, a pinch of gloss, damp patches and ruts much glossier
+    sr = N.new("ShaderNodeSeparateColor"); L.new(mix(A["Roughness"], Bm["Roughness"], blend), sr.inputs[0])
+    L.new(op("MULTIPLY", sr.outputs[0], op("MULTIPLY_ADD", dmask, -damp_amt, 0.9)), B.inputs["Roughness"])
+    B.inputs["Specular IOR Level"].default_value = 0.45
+    return m
+
+
+RW = 3.5; SH = 1.9                                           # half road width, shoulder width (m)
 M = dict(road=road_mat(),
-         shoulder=soil_mat("ACV_road_shoulder", [(0.3, "#565853"), (0.5, "#60625d"), (0.7, "#6a6c67")], 0.8, 0.9),
-         fields=fields_mat(),
+         shoulder=mud_mat("ACV_road_shoulder_mud", rep=(1.6, 2.7), macro=0.08, damp=0.2, damp_amt=0.6, clod=3.5, bunds=False,
+                          ruts=((RW + 0.45, 0.22), (RW + 1.45, 0.22))),
+         fields=mud_mat("ACV_fields_mud"),
          wall=solid("ACV_school_wall", "#c9c8c2", 0.75), roof=solid("ACV_school_roof", "#8d8f8a", 0.6),
          hole=solid("ACV_dark_opening", "#151817", 0.9, spec=0.1),
          house=solid("ACV_far_house", "#bdbcb6", 0.8), tile=solid("ACV_far_tile", "#7d7f7a", 0.7),
@@ -146,7 +248,6 @@ def plane(name, x0, x1, y0, y1, z, m_, nx=1, ny=1):
     return new_obj(name, me)
 
 
-RW = 3.5; SH = 1.9                                           # half road width, shoulder width (m)
 plane("ACV_fields", -1500, 2500, -1500, 1500, -0.06, M["fields"])
 plane("ACV_road", -400, 900, -RW, RW, 0.0, M["road"], 64, 1)
 for s_ in (1, -1):
@@ -243,7 +344,8 @@ for side in (1, -1):                                        # tamarind / neem av
         if random.random() > 0.12:
             y = side * (RW + SH + random.uniform(1.2, 3.4)); s_ = random.uniform(8.5, 13.0)
             k_ = random.choice((0, 0, 2, 2, 4, 1, 3))
-            if sight_ok(x, y, s_): TX.append(x); TY.append(y); TK.append(k_); TS.append(s_)
+            if sight_ok(x, y, s_) and abs(x - LORRY[0]) > 10.0:          # no crown over the lorry (its low leaf cards read as stickers)
+                TX.append(x); TY.append(y); TK.append(k_); TS.append(s_)
         x += random.uniform(10.0, 16.0)
 for _ in range(1400):                                       # lone field trees, thinning with distance from the road
     x, y = random.uniform(-300, 900), random.uniform(-700, 700)
@@ -325,9 +427,9 @@ for (hx, hy, sx, sy, sz) in ((1500, 900, 700, 300, 110), (1900, -300, 900, 380, 
 log("set")
 
 # ---------------------------------------------------------------- night light: faint teal skylight, the van's beams, haze
-sun_d = bpy.data.lights.new("ACV_key", "SUN"); sun_d.energy = 0.9; sun_d.color = (0.80, 0.93, 0.92)
-sun_d.angle = math.radians(40)
-so = new_obj("ACV_key", sun_d); so.rotation_euler = (math.radians(35), 0, math.radians(150)); so.visible_glossy = False
+sun_d = bpy.data.lights.new("ACV_key", "SUN"); sun_d.energy = 1.25; sun_d.color = (0.80, 0.93, 0.92)
+sun_d.angle = math.radians(12)          # crisper, so clods and ruts show
+so = new_obj("ACV_key", sun_d); so.rotation_euler = (math.radians(67), 0, math.radians(150))   # grazing (23 deg high): the mud reads; so.visible_glossy = False
 world = bpy.data.worlds.new("world"); scn.world = world; world.use_nodes = True
 bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.040, 0.070, 0.064, 1); bg.inputs["Strength"].default_value = 0.18
 # haze along the beams (dry night dust), forward scattering so the cones read from behind the van

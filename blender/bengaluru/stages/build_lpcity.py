@@ -693,7 +693,8 @@ if SHOT and SHOT.get("junction"):
     #      stop lines, zebras, signal poles and street lights, at the vehicles' scale; trees standing on these roads go ----
     if JD.get("dress", True):
         LWd = TS.LANE_W * JD.get("scale", 1.9); k_ = JD.get("scale", 1.9) / 1.9; a_s = 1.9 * k_
-        DV, DF, DC, EV, EF = [], [], [], [], []
+        DV, DF, DC, EV, EF, EA = [], [], [], [], [], []      # EA: (signal phase, lamp colour) per lamp vertex
+        HEAD = srgb("#1E1F20")
         ASP = srgb(JD.get("asphalt", "#8E8983")); PNT = srgb("#F6F3EC"); BLK = np.array(srgb("#2C2F31")); LGT = np.array(srgb("#F2F0EA"))
         MED = srgb("#DAD6CD"); POLE = srgb("#CFCBC3"); DARK = srgb("#3A3D3F")
         from mathutils.geometry import tessellate_polygon as _tess
@@ -728,8 +729,9 @@ if SHOT and SHOT.get("junction"):
             while o + wbar <= o1 + 1e-6:
                 strip(P[i0:i1 + 1], nn[i0:i1 + 1], o, o + wbar, col, dz); o += wbar + gapw
 
-        def box(x, y, z0, du, dv, h, ux, uy, col, emis=False):
+        def box(x, y, z0, du, dv, h, ux, uy, col, emis=None):
             V_, F_ = (EV, EF) if emis else (DV, DF)
+            if emis: EA.extend([emis] * 8)
             b0 = len(V_); vx, vy = -uy, ux
             for zz in (z0, z0 + h):
                 for su_, sv_ in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
@@ -747,15 +749,26 @@ if SHOT and SHOT.get("junction"):
             for (x_, y_), z_ in zip(XY, Z): DV.append((x_, y_, z_))
             for t3 in ARWT[kind]: DF.append((b0 + t3[0], b0 + t3[1], b0 + t3[2])); DC.append(PNT)
 
-        def signal(P, nn, tg, s, sd, oo, span):
+        def signal(P, nn, tg, s, sd, oo, span, ph):
+            """a Bengaluru signal at the stop line (Google Maps: 'Silk Board Signal'): black-and-white based pole, a
+            cantilever over the inbound lanes, three heads (red / amber / green, facing the queue, the same three as dots
+            on top so they read from above); lamps follow the traffic model's phase for this road"""
+            kk = k_ * 1.6                      # stylised size: reads from the drone height
             c, n_, t_ = at(P, nn, tg, s, sd); b_ = c + n_ * oo; z0 = float(zdeck(b_[0], b_[1])) + 0.18; ux, uy = t_
-            box(b_[0], b_[1], z0, 0.32 * k_, 0.32 * k_, 6.2 * k_, ux, uy, DARK)
-            ac = b_ - n_ * (span / 2 + 0.5 * k_)
-            box(ac[0], ac[1], z0 + 5.8 * k_, 0.22 * k_, span + 1.0 * k_, 0.22 * k_, ux, uy, DARK)
-            for hd in (b_ - n_ * (0.45 * span + 0.8 * k_), b_ - n_ * (span + 0.6 * k_)):
-                box(hd[0], hd[1], z0 + 4.5 * k_, 0.55 * k_, 0.55 * k_, 1.3 * k_, ux, uy, DARK)
-                lp = hd - t_ * 0.3 * k_
-                box(lp[0], lp[1], z0 + 5.25 * k_, 0.18 * k_, 0.36 * k_, 0.36 * k_, ux, uy, None, emis=True)
+            box(b_[0], b_[1], z0, 0.45 * kk, 0.45 * kk, 7.4 * kk, ux, uy, DARK)
+            for zb2, cb in ((0.0, BLK.tolist()), (0.6, LGT.tolist()), (1.2, BLK.tolist()), (1.8, LGT.tolist())):
+                box(b_[0], b_[1], z0 + zb2 * kk, 0.56 * kk, 0.56 * kk, 0.6 * kk, ux, uy, cb)
+            ac = b_ - n_ * (span / 2 + 0.6 * kk)
+            box(ac[0], ac[1], z0 + 7.0 * kk, 0.3 * kk, span + 1.2 * kk, 0.3 * kk, ux, uy, DARK)
+            for hd, hz in ((b_ - n_ * (0.42 * span + 0.9 * kk), z0 + 4.8 * kk), (b_ - n_ * (span + 0.4 * kk), z0 + 4.8 * kk),
+                           (b_ - t_ * 0.55 * kk, z0 + 2.5 * kk)):
+                box(hd[0], hd[1], hz, 0.8 * kk, 0.8 * kk, 2.1 * kk, ux, uy, HEAD)
+                lp = hd - t_ * 0.45 * kk
+                for li, lz in ((0, 1.45), (1, 0.8), (2, 0.15)):
+                    box(lp[0], lp[1], hz + lz * kk, 0.12 * kk, 0.56 * kk, 0.56 * kk, ux, uy, None, emis=(ph, li))
+                for li, so in ((0, -0.26), (1, 0.0), (2, 0.26)):
+                    tp = hd + n_ * so * kk
+                    box(tp[0], tp[1], hz + 2.1 * kk, 0.3 * kk, 0.3 * kk, 0.06 * kk, ux, uy, None, emis=(ph, li))
 
         def lamp(P, nn, tg, s, sd, oo, side):
             c, n_, t_ = at(P, nn, tg, s, sd); b_ = c + n_ * oo; z0 = float(zdeck(b_[0], b_[1])) + 0.18; ux, uy = t_
@@ -763,7 +776,7 @@ if SHOT and SHOT.get("junction"):
             ac = b_ - n_ * side * 1.3 * k_; box(ac[0], ac[1], z0 + 8.8 * k_, 0.16 * k_, 2.6 * k_, 0.16 * k_, ux, uy, POLE)
             hc = b_ - n_ * side * 2.5 * k_; box(hc[0], hc[1], z0 + 8.6 * k_, 0.5 * k_, 1.0 * k_, 0.25 * k_, ux, uy, LGT.tolist())
 
-        for a_ in arms_:
+        for ai_, a_ in enumerate(arms_):
             P = a_["path"]; n = TS.LANES[a_["cls"]]; nn, tg = normals(P); s = TS._cum(P); se = s[-1]
             two = a_["kind"] == "two-way"; inb = a_["kind"] in ("in", "two-way")
             w0, w1 = (-n * LWd, n * LWd) if two else (-n * LWd / 2, n * LWd / 2)
@@ -789,7 +802,7 @@ if SHOT and SHOT.get("junction"):
                     oc = ia0 + (j + 0.5) * (ia1 - ia0) / n
                     kind_ = "straight" if n == 1 else ("left" if j == n - 1 else ("right" if (j == 0 and n >= 3) else "straight"))
                     arrow(P, nn, tg, s, se - 36 * k_, oc, kind_)
-                signal(P, nn, tg, s, se - 19 * k_, ia1 + 2.0 * k_, ia1 - ia0)
+                signal(P, nn, tg, s, se - 19 * k_, ia1 + 2.0 * k_, ia1 - ia0, ai_ % 2)
             bars(P, nn, s, se - 17 * k_, se - 10 * k_, w0 + 0.8 * k_, w1 - 0.8 * k_, PNT, 0.07, wbar=1.0 * k_, gapw=1.0 * k_, across=True)
             for sl in np.arange(se - 40 * k_, max(0.0, se - 700.0), -42.0 * k_):           # street lights near the junction
                 for side, oo in ((1, w1 + 2.2 * k_), (-1, w0 - 2.2 * k_)):
@@ -829,9 +842,35 @@ if SHOT and SHOT.get("junction"):
                  mat_flat("ACV_junction_roads", attr=("col", "GEOMETRY"), rough=0.85), np.array([np.asarray(c_, np.float32) for c_ in DC]), sizes_)
         try: _jr.data.shade_flat()
         except Exception: pass
-        if EF:
-            mesh_obj("ACV_junction_lamps", np.array(EV, np.float32), np.array(EF, np.int32).ravel(),
-                     mat_flat("ACV_signal_lamp", "#E8412F", rough=0.4, emit=8.0), None, np.full(len(EF), 4, np.int32))
+        if EF:      # signal lamps: the phase cycle of traffic_sim (7 s a phase, arms alternate; amber for the last 1.5 s)
+            sm = bpy.data.materials.new("ACV_signal_lamp"); sm.use_nodes = True; snt = sm.node_tree; sp_ = snt.nodes["Principled BSDF"]
+            sp_.inputs["Base Color"].default_value = (0.015, 0.015, 0.015, 1); sp_.inputs["Roughness"].default_value = 0.35
+            def SA(nm):
+                a = snt.nodes.new("ShaderNodeAttribute"); a.attribute_name = nm; a.attribute_type = "GEOMETRY"; return a.outputs["Fac"]
+            def SM(op, a, b=None): return gn_math(snt, op, a, b)
+            sph, slc = SA("ph"), SA("lc")
+            stv = snt.nodes.new("ShaderNodeValue"); stv.name = "sigT"
+            for f_ in range(1, NFj + 1):
+                stv.outputs[0].default_value = f_ / 24.0; stv.outputs[0].keyframe_insert("default_value", frame=f_)
+            CY = 7.0; tt = stv.outputs[0]
+            mine = SM("SUBTRACT", 1.0, SM("MINIMUM", SM("ABSOLUTE", SM("SUBTRACT", SM("FLOOR", SM("MODULO", SM("DIVIDE", tt, CY), 2.0)), sph)), 1.0))
+            tm_ = SM("MODULO", tt, CY)
+            g_on = SM("MULTIPLY", mine, SM("LESS_THAN", tm_, CY - 1.5)); a_on = SM("MULTIPLY", mine, SM("GREATER_THAN", tm_, CY - 1.5))
+            r_on = SM("SUBTRACT", 1.0, mine)
+            def sel(k): return SM("SUBTRACT", 1.0, SM("MINIMUM", SM("ABSOLUTE", SM("SUBTRACT", slc, float(k))), 1.0))
+            on = SM("ADD", SM("ADD", SM("MULTIPLY", sel(0), r_on), SM("MULTIPLY", sel(1), a_on)), SM("MULTIPLY", sel(2), g_on))
+            snt.links.new(SM("ADD", SM("MULTIPLY", on, 40.0), 0.05), sp_.inputs["Emission Strength"])
+            cc = None
+            for k, hx in enumerate(("#FF3B2F", "#FFB020", "#2FE36A")):
+                if cc is None:
+                    cn = snt.nodes.new("ShaderNodeRGB"); cn.outputs[0].default_value = (*srgb(hx), 1); cc = cn.outputs[0]; continue
+                mx = snt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; snt.links.new(sel(k), mx.inputs["Factor"])
+                snt.links.new(cc, mx.inputs["A"]); mx.inputs["B"].default_value = (*srgb(hx), 1); cc = mx.outputs["Result"]
+            snt.links.new(cc, sp_.inputs["Emission Color"])
+            lo_ = mesh_obj("ACV_junction_lamps", np.array(EV, np.float32), np.array(EF, np.int32).ravel(), sm, None, np.full(len(EF), 4, np.int32))
+            ea_ = np.array(EA, np.float32)
+            for nm_, col_i in (("ph", 0), ("lc", 1)):
+                aa = lo_.data.attributes.new(nm_, "FLOAT", "POINT"); aa.data.foreach_set("value", ea_[:, col_i].copy())
         # trees standing on these roads (or inside the junction) go
         from mathutils.kdtree import KDTree
         kds = []
