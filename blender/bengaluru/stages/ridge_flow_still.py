@@ -25,13 +25,16 @@ ov = json.load(open(OVJ))
 # ---- grade: darker, a little desaturated, cool shadows, warm-neutral highlights, soft vignette ----
 lum = im @ np.array([0.114, 0.587, 0.299], np.float32)
 im = lum[..., None] + (im - lum[..., None]) * 0.72                  # -28% saturation
-im = np.clip(im, 0, 1) ** 1.18 * 0.86                                # darker mids
+im = np.clip(im, 0, 1) ** 1.10 * 0.97                                # darker mids
 sh = np.clip(1 - lum * 2.2, 0, 1)[..., None]
 im = im * (1 - 0.10 * sh) + np.array([0.11, 0.07, 0.04], np.float32) * 0.10 * sh   # BGR: cool shadows
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H * 0.52) / (H / 2)) ** 2)
 im *= (1 - 0.42 * np.clip((r - 0.55) / 0.85, 0, 1) ** 1.6)[..., None]
-plate = np.clip(im, 0, 1)
+im = np.clip(im, 0, 1)
+blur = cv2.GaussianBlur(im, (0, 0), 18 * k)
+im = np.clip(im + (im - blur) * 0.35, 0, 1)                         # a little clarity: hills and fields read
+plate = im
 cv2.imwrite(os.path.splitext(OUT)[0] + "_plate.png", (plate * 255).astype(np.uint8))
 
 
@@ -50,24 +53,26 @@ def hexbgr(h):
     h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) / 255.0 for i in (4, 2, 0))
 
 
-BLUE, CYAN, AMBER, GREY = hexbgr("#39BDF2"), hexbgr("#9FE6F2"), hexbgr("#FFC857"), hexbgr("#C9CCC6")
+BLUE, CYAN, AMBER, GREY = hexbgr("#39BDF2"), hexbgr("#7FDCEE"), hexbgr("#FFC857"), hexbgr("#C9CCC6")
 glow = np.zeros((H, W, 4), np.float32); core = np.zeros((H, W, 4), np.float32)
 # roads: thin, quiet
 draw(core, [r_["pts"] for r_ in ov.get("roads", []) if r_["kind"] != "outline"], GREY, 0.9, 0.28)
 draw(core, [r_["pts"] for r_ in ov.get("roads", []) if r_["kind"] == "outline"], GREY, 0.9, 0.18)
 # other rivers (Shimsha, Arkavati, Kanva): faint blue
 side = [r_["pts"] for r_ in ov["rivers"] if r_["name"] not in ("Kaveri", "Kabini")]
-draw(core, side, BLUE, 1.1, 0.40); draw(glow, side, BLUE, 3.0, 0.25)
+draw(core, side, BLUE, 1.0, 0.35); draw(glow, side, BLUE, 2.5, 0.12)
 kav = [r_["pts"] for r_ in ov["rivers"] if r_["name"] == "Kaveri"]
-draw(glow, kav, BLUE, 9.0, 1.0); draw(core, kav, BLUE, 2.4, 1.0)
+draw(glow, kav, BLUE, 7.0, 0.9); draw(core, kav, BLUE, 2.2, 1.0)
 draw(core, kav, hexbgr("#D8F4FF"), 0.9, 0.9)                           # hot centre
-draw(glow, ov["route"], CYAN, 6.0, 0.6); draw(core, ov["route"], CYAN, 1.6, 0.95)
+draw(glow, ov["route"], CYAN, 4.5, 0.45); draw(core, ov["route"], CYAN, 1.6, 0.9)
 
-g = glow.copy()
-for s_ in (2.0, 6.0, 16.0):
-    g += cv2.GaussianBlur(glow, (0, 0), s_ * k) * (1.2 if s_ < 10 else 0.9)
+edge = np.clip((H - 1 - yy) / (0.09 * H), 0, 1)[..., None]   # lines fade into the bottom edge (river data ends below frame)
+glow *= edge; core *= edge
+g = np.zeros_like(glow)
+for s_, w_ in ((1.5, 0.30), (5.0, 0.35), (14.0, 0.30)):
+    g += cv2.GaussianBlur(glow, (0, 0), s_ * k) * w_
 out = plate.copy()
-out = 1 - (1 - out) * (1 - np.clip(g[..., :3] * g[..., 3:4] * 0.55, 0, 1))      # screen the glow
+out = 1 - (1 - out) * (1 - np.clip(g[..., :3] * g[..., 3:4] * 0.85, 0, 1))      # screen the glow
 out = out * (1 - core[..., 3:4]) + core[..., :3] * core[..., 3:4]
 lines_rgba = np.clip(np.dstack([np.clip(g[..., :3] * g[..., 3:4] * 0.55 + core[..., :3] * core[..., 3:4], 0, 1),
                                 np.clip(g[..., 3] * 0.45 + core[..., 3], 0, 1)]), 0, 1)
@@ -92,9 +97,11 @@ def label(xy, text, sub=None, dx=14, dy=-34, size=17, spacing=0):
     x, y = xy; tx, ty = x + dx * k, y + dy * k
     d.line([x, y, tx, ty + (size + 4) * k * 0.5], fill=(232, 229, 220, 150), width=max(1, int(1.0 * k)))
     f = F(size); kwargs = {}
-    d.text((tx + 6 * k, ty), text, font=f, fill=(232, 229, 220, 245))
+    left = dx < 0                       # text sits on the far side of the leader, never under it
+    anc = "ra" if left else "la"; tx2 = tx - 6 * k if left else tx + 6 * k
+    d.text((tx2, ty), text, font=f, fill=(232, 229, 220, 245), anchor=anc)
     if sub:
-        d.text((tx + 6 * k, ty + (size + 5) * k), sub, font=F(size * 0.66), fill=(232, 229, 220, 175))
+        d.text((tx2, ty + (size + 5) * k), sub, font=F(size * 0.66), fill=(232, 229, 220, 175), anchor=anc)
 
 
 if LABELS:
@@ -111,10 +118,11 @@ if LABELS:
     # Kaveri name on the river, where it runs east-west in the lower left
     kp = [pts(p) for p in kav]
     if kp:
-        allp = np.concatenate(kp); sel = allp[(allp[:, 1] > H * 0.55) & (allp[:, 0] < W * 0.45)]
+        allp = np.concatenate(kp)
+        sel = allp[(allp[:, 1] > H * 0.55) & (allp[:, 1] < H * 0.85) & (allp[:, 0] > W * 0.55) & (allp[:, 0] < W * 0.75)]
         if len(sel):
-            x, y = sel[len(sel) // 2]
-            d.text((x - 40 * k, y + 14 * k), "Kaveri", font=F(19), fill=(160, 222, 250, 240))
+            x, y = sel[np.argmin(sel[:, 1])]
+            d.text((x, y - 18 * k), "K A V E R I", font=F(18), fill=(160, 222, 250, 240), anchor="md")
 lab.save(os.path.splitext(OUT)[0] + "_labels.png")
 lab_np = np.asarray(lab).astype(np.float32) / 255.0
 lab_bgr = lab_np[..., [2, 1, 0]]; a = lab_np[..., 3:4]

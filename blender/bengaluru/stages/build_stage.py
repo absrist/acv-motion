@@ -87,7 +87,7 @@ VIEWS = {
     # check view for the city: 12 km out over Tataguni's north, the pipe running into the buildings
     "arrive_close": dict(cam=(12.80, 77.50, 1500), at=(12.93, 77.57, 900), lens=35, fstop=0.0, light="overcast"),
     # Ridge & Flow wide still (kaveri_sat stage): from behind the Kaveri, south-west of Shivanasamudra, up the climb
-    "sat_wide": dict(cam=(11.72, 77.16, 19000), at=(12.62, 77.46, 700), lens=30, fstop=0.0, light="overcast"),
+    "sat_wide": dict(cam=(11.80, 77.10, 31000), at=(12.52, 77.40, 700), lens=26, fstop=0.0, light="overcast"),
     "top": dict(cam=(12.70, 77.4751, 300000), at=(12.6999, 77.4751, 0), lens=50, fstop=0.0, light="overcast"),
     "low": dict(cam=(12.36, 77.17, 2300), at=(12.70, 77.44, 760), lens=32, fstop=0.0, light="overcast"),
 }
