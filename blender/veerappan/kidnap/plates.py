@@ -132,12 +132,14 @@ PLATES = {
     # plan's "golden, then dusk, then city lights" reads: (a) 5 pm at the forest's edge above Bannari, looking south over
     # Bannari, the Bhavanisagar dam and the Bhavani valley to Sathyamangalam, the sun from the right (side light), the
     # camera drifting east, the way he went; (b) 7.30 pm, Erode from the west (the way he came in), no moon yet.
-    "K06_forest_edge_golden": dict(light="golden", frames=240, fstop=2.0, keys=[   # f 2: Sathyamangalam at 18 km read as a smear at f 1
-        # v2i: from above the Dimbam ghat, looking south-east down the forest edge to Sathyamangalam (top centre), the
-        # 5 pm sun over the right shoulder (130 deg from the view), so the crowns we see are sunlit; south-facing (v2h)
-        # showed only the shade side of the hills
-        (1, (11.575, 77.170), 1.50, 128.0, 30.0, 30),
-        (240, (11.562, 77.188), 1.40, 126.0, 31.0, 30)]),
+    "K06_forest_edge_golden": dict(light="golden", frames=240, fstop=2.0, focus_ll=(11.533, 77.240), keys=[
+        # v2o (2026-12-19): from above the forest 7-8 km north of Sathyamangalam, looking due south: the dense forest fills
+        # the bottom third, its edge crosses the middle, the town sits centred in the upper third (12-13.5 km, 300 px
+        # wide), a slow push (under 2 px a frame). The 5 pm sun (az 257.5) comes from the right: side light, long
+        # shadows. The v2i path (from above the Dimbam ghat, looking south-east) put the town on the top edge, 16-18 km
+        # off, where it read as a salmon smear ("cities aren't seen clearly"). Focus between the forest and the town.
+        (1, (11.566, 77.240), 1.30, 180.0, 22.0, 38),
+        (240, (11.556, 77.240), 1.18, 180.0, 23.0, 38)]),
     "K06_erode_night": dict(light="night", frames=240, fstop=1.0, keys=[
         (1, (11.3306, 77.7277), 1.50, 75.0, 40.0, 32),
         (240, (11.3350, 77.7220), 1.30, 80.0, 41.0, 32)]),

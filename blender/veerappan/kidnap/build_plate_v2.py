@@ -134,9 +134,12 @@ focus = bpy.data.objects.new("ACV_focus", None); col.objects.link(focus)
 tc_ = camo.constraints.new("TRACK_TO"); tc_.target = look_e; tc_.track_axis = "TRACK_NEGATIVE_Z"; tc_.up_axis = "UP_Y"
 cam.dof.use_dof = True; cam.dof.aperture_fstop = P["fstop"] * FMUL; cam.dof.focus_object = focus
 CAMS = {}
+FOC_ = None
+if P.get("focus_ll"):   # a fixed focus point (S11a: between the forest and the town), else the look point
+    fx_, fy_ = PL.model_xy(*P["focus_ll"]); FOC_ = (fx_, fy_, float(height_at(fx_, fy_)))
 for f in range(1, NF + 1):
     pos, lk, lens, az_, tilt_ = PL.camera(PLATE, f, height_at); CAMS[f] = (np.array(pos), np.array(lk), lens)
-    camo.location = Vector(pos); look_e.location = Vector(lk); focus.location = Vector(lk); cam.lens = lens
+    camo.location = Vector(pos); look_e.location = Vector(lk); focus.location = Vector(FOC_ or lk); cam.lens = lens
     if NF > 1:
         camo.keyframe_insert("location", frame=f); look_e.keyframe_insert("location", frame=f)
         focus.keyframe_insert("location", frame=f); cam.keyframe_insert("lens", frame=f)
@@ -348,7 +351,12 @@ tgo_ = tg2_.outputs[2]
 if NIGHT:   # at night a town reads through its lights: a pale town floor under the blue key, with warm spill on it, made
             # lilac patches round every village (K02 v2g, 2026-12-19)
     tgd_ = N.new("ShaderNodeMix"); tgd_.data_type = "RGBA"; tgd_.blend_type = "MULTIPLY"; tgd_.inputs[0].default_value = 1.0
-    tgd_.inputs[7].default_value = (0.3, 0.3, 0.3, 1.0); L.new(tgo_, tgd_.inputs[6]); tgo_ = tgd_.outputs[2]
+    tgd_.inputs[7].default_value = (0.3, 0.3, 0.3, 1.0) if K_MED / 1.34 < 1.8 else (0.15, 0.15, 0.15, 1.0)
+    L.new(tgo_, tgd_.inputs[6]); tgo_ = tgd_.outputs[2]
+elif LOOK == "golden":   # under a 3,500 K sun a khaki floor read salmon-pink round the roofs (Sathyamangalam, K06a v2n):
+                         # a darker, calmer floor, so the town reads as roofs and trees, not one peach patch
+    tgh_ = N.new("ShaderNodeHueSaturation"); tgh_.inputs["Saturation"].default_value = 0.65; tgh_.inputs["Value"].default_value = 0.80
+    L.new(tgo_, tgh_.inputs["Color"]); tgo_ = tgh_.outputs["Color"]
 town = mixc(N); L.new(land.outputs[2], town.inputs[6]); L.new(tgo_, town.inputs[7]); L.new(bsoft.outputs["Result"], town.inputs[0])
 geo = N.new("ShaderNodeNewGeometry"); sxyz = N.new("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Normal"], sxyz.inputs[0])
 slp = maprange(N, 0.72, 0.86, 0.55, 0.0, sxyz.outputs["Z"], L)
@@ -360,7 +368,10 @@ wcol = mixc(N, a=lin("#24504f"), b=lin("#0f2f3a")); L.new(wdeep.outputs["Result"
 # the deep middle; water stays the colour of the palette
 sbn_ = N.new("ShaderNodeTexNoise"); sbn_.inputs["Scale"].default_value = 45; sbn_.inputs["Detail"].default_value = 4
 L.new(tc.outputs["Object"], sbn_.inputs["Vector"])
-sbm_ = maprange(N, 0.60, 0.65, 0.0, 1.0 if EAST_ else 0.4, sbn_.outputs["Fac"], L)   # west plates: monsoon rivers, little sand
+# no sand or soil in the rivers at all (user, 2026-12-19: "You don't have to show these dotted mud/soil in river, just
+# showing the river is fine"): the bars read as pale dots on the water. VEER_RIVER_SAND=1 brings them back for a test.
+RIVER_SAND = float(os.environ.get("VEER_RIVER_SAND", "0"))
+sbm_ = maprange(N, 0.60, 0.65, 0.0, (1.0 if EAST_ else 0.4) * RIVER_SAND, sbn_.outputs["Fac"], L)
 # a band along the banks only: water mask 0.15-0.35 rising, 0.60-0.85 falling. The first version (0.60-0.85 alone) was 1 on
 # all dry land, so sand blobs lay all over the fields and towns (the pale peach patches, K06b and K08 v2m, 2026-12-19)
 marg_lo = maprange(N, 0.15, 0.35, 0.0, 1.0, wat, L)
@@ -677,7 +688,10 @@ hvc = HN.new("ShaderNodeCombineColor"); [HL.new(hv.outputs["Result"], hvc.inputs
 hmul = HN.new("ShaderNodeMix"); hmul.data_type = "RGBA"; hmul.blend_type = "MULTIPLY"; hmul.inputs[0].default_value = 1.0
 HL.new(rr_.outputs["Color"], hmul.inputs[6]); HL.new(hvc.outputs[0], hmul.inputs[7]); hcol_ = hmul.outputs[2]
 if NIGHT:   # at night roofs are dark and nearly colourless, only the lights are warm: terracotta roofs graded into an orange carpet (Erode, K06b v2j)
-    hs_ = HN.new("ShaderNodeHueSaturation"); hs_.inputs["Saturation"].default_value = 0.05; hs_.inputs["Value"].default_value = 0.22   # 0.45 read as a frosty lilac city (K06b v2k)
+    hs_ = HN.new("ShaderNodeHueSaturation"); hs_.inputs["Saturation"].default_value = 0.05
+    # 0.45 read as a frosty lilac city (K06b v2k); far plates darker still: from 75 km grey roofs under the blue moon
+    # averaged into a lilac disc brighter than the fields, and the lamps drowned in it (Gobichettipalayam, K07 v2n)
+    hs_.inputs["Value"].default_value = 0.22 if K_MED / 1.34 < 1.8 else 0.10
     HL.new(hcol_, hs_.inputs["Color"]); hcol_ = hs_.outputs["Color"]
 HL.new(hcol_, HB.inputs["Base Color"])
 HB.inputs["Roughness"].default_value = 0.8; HB.inputs["Specular IOR Level"].default_value = 0.3
@@ -952,7 +966,8 @@ if NIGHT:
             lamp_pts.append(q[keep])
     # far plates: a lamp is under a pixel there, so it needs more than LG to read as a point (K07 v2k: brightest 0.5 % of
     # pixels at 82 vs 159 in the approved CH01 S05 night, the towns were faint lilac discs); near plates (LG < 1.8) unchanged
-    nl1 = pool_set("ACV_streetlamps", np.concatenate(lamp_pts) * S, 5.0 * RK, 0.25 * LG * max(1.0, LG / 1.8) ** 1.5, 3.0) if lamp_pts else 0   # pinpoints, not pools (gain 0.45 -> 0.18)
+    # (x LG^1.5 still left them at 0.2-0.3 on screen, under the grade's light threshold, K07 v2n: now about 10x at LG 3.7)
+    nl1 = pool_set("ACV_streetlamps", np.concatenate(lamp_pts) * S, 5.0 * RK, 0.25 * LG * max(1.0, LG / 1.8) ** 3.2, 3.0) if lamp_pts else 0   # pinpoints, not pools (gain 0.45 -> 0.18)
     # a soft warm glow over each town centre (ChatGPT: town-centre glow 0.15-0.3), Erode clearly the brightest
     tg = [(x_, y_, r_ * 1.25, 0.28 if c_ == 0 else 0.20) for x_, y_, r_, c_ in zip(PLX, PLY, PLR, PLC) if c_ <= 1]
     nl2 = 0
