@@ -24,7 +24,7 @@ lat = np.linspace(g["lat1"], g["lat0"], th, dtype=np.float64)          # row 0 =
 mxv = (lon + 180) / 360
 myv = (1 - np.log(np.tan(np.radians(lat)) + 1 / np.cos(np.radians(lat))) / math.pi) / 2
 acc = np.zeros((th, tw, 3), np.float32); wsum = np.zeros((th, tw), np.float32)
-for js in sorted(glob.glob(os.path.join(GM, PREFIX + "*.json"))):
+for js in sorted(j for pre in PREFIX.split(",") for j in glob.glob(os.path.join(GM, pre + "*.json"))):
     m = json.load(open(js)); im = cv2.imread(js[:-5] + ".png").astype(np.float32)
     H, W = im.shape[:2]; s = 256 * 2 ** m["zoom"] * m["dsf"]
     cx = (m["lon"] + 180) / 360
@@ -34,6 +34,7 @@ for js in sorted(glob.glob(os.path.join(GM, PREFIX + "*.json"))):
     smp = cv2.remap(im, PX, PY, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
     # feather: weight grows from 0 at the capture's edge to 1 over 300 px
     w = np.clip(np.minimum.reduce([PX, W - 1 - PX, PY, H - 1 - PY]) / 300.0, 0, 1)
+    w = w * 16.0 ** (m["zoom"] - 10)          # sharper (higher zoom) captures win where they overlap
     acc += smp * w[..., None]; wsum += w
     print("capture", os.path.basename(js), "covers", round(float((w > 0).mean()) * 100), "%")
 out = acc / np.maximum(wsum, 1e-6)[..., None]

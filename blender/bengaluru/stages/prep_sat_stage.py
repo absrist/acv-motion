@@ -20,7 +20,7 @@ STAGE = sys.argv[1]; lat0, lat1, lon0, lon1 = (float(v) for v in sys.argv[2:6])
 STEP = float(sys.argv[6]) if len(sys.argv) > 6 else 45.0
 SRC = sys.argv[7] if len(sys.argv) > 7 else "kaveri"
 OUT = os.path.join(HERE, STAGE, "inputs"); os.makedirs(OUT, exist_ok=True)
-Z = 13
+Z = int(os.environ.get("BLR_TZ", "13"))
 
 
 def tile_xy(lat, lon):
@@ -35,10 +35,10 @@ tx0, tx1, ty0, ty1 = int(x0), int(x1), int(y0), int(y1)
 got = 0
 for tx in range(tx0, tx1 + 1):
     for ty in range(ty0, ty1 + 1):
-        f = os.path.join(TT, f"13_{tx}_{ty}.png")
+        f = os.path.join(TT, f"{Z}_{tx}_{ty}.png")
         if os.path.exists(f):
             continue
-        url = f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/{tx}/{ty}.png"
+        url = f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{Z}/{tx}/{ty}.png"
         req = urllib.request.Request(url, headers={"User-Agent": "acv-map-research/1.0"})
         for attempt in range(3):
             try:
@@ -52,7 +52,7 @@ NT = 256
 mos = np.zeros(((ty1 - ty0 + 1) * NT, (tx1 - tx0 + 1) * NT), np.float32)
 for tx in range(tx0, tx1 + 1):
     for ty in range(ty0, ty1 + 1):
-        im = cv2.imread(os.path.join(TT, f"13_{tx}_{ty}.png"), cv2.IMREAD_COLOR)[:, :, ::-1].astype(np.float32)
+        im = cv2.imread(os.path.join(TT, f"{Z}_{tx}_{ty}.png"), cv2.IMREAD_COLOR)[:, :, ::-1].astype(np.float32)
         mos[(ty - ty0) * NT:(ty - ty0 + 1) * NT, (tx - tx0) * NT:(tx - tx0 + 1) * NT] = im[..., 0] * 256 + im[..., 1] + im[..., 2] / 256 - 32768
 
 clat, clon = (lat0 + lat1) / 2, (lon0 + lon1) / 2

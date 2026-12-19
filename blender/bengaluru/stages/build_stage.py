@@ -87,7 +87,7 @@ VIEWS = {
     # check view for the city: 12 km out over Tataguni's north, the pipe running into the buildings
     "arrive_close": dict(cam=(12.80, 77.50, 1500), at=(12.93, 77.57, 900), lens=35, fstop=0.0, light="overcast"),
     # Ridge & Flow wide still (kaveri_sat stage): from behind the Kaveri, south-west of Shivanasamudra, up the climb
-    "sat_wide": dict(cam=(12.03, 77.30, 18500), at=(12.58, 77.40, 700), lens=30, fstop=0.0, light="overcast"),
+    "sat_wide": dict(cam=(11.72, 77.16, 19000), at=(12.62, 77.46, 700), lens=30, fstop=0.0, light="overcast"),
     "top": dict(cam=(12.70, 77.4751, 300000), at=(12.6999, 77.4751, 0), lens=50, fstop=0.0, light="overcast"),
     "low": dict(cam=(12.36, 77.17, 2300), at=(12.70, 77.44, 760), lens=32, fstop=0.0, light="overcast"),
 }
@@ -425,6 +425,14 @@ def overlay_now():
     for r in vec["rivers"]:
         p, z = drape(r["xy"], 300 if VIEW != "move" else 1200)
         o["rivers"].append({"name": r.get("name", ""), "pts": [screen(Vector((q[0], q[1], zz + 10 * ZE * S))) for q, zz in zip(p, z)]})
+    if SAT:    # main roads for thin grey overlay lines (Ridge & Flow)
+        o["roads"] = []
+        for k, v in vec["roads"].items():
+            for r in v:
+                xy = r["xy"] if isinstance(r, dict) else r
+                p, z = drape(xy, 400)
+                o["roads"].append({"kind": k, "name": r.get("name", "") if isinstance(r, dict) else "",
+                                   "pts": [screen(Vector((q[0], q[1], zz + 10 * ZE * S))) for q, zz in zip(p, z)]})
     return o
 
 

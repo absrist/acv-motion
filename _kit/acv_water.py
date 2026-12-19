@@ -14,6 +14,7 @@ They brighten or darken the river by a little sky reflection (zero on average, s
 the shaded banks stay calm (nothing within ~6 m of the shore, full strength from ~40 m).
 
   python -I acv_water.py <frames_dir> <water_dir> <out.mp4|out_dir> [--kind day] [--hold 240 --seconds 6]
+         [--deliver]   (the plate for the edit: graded, no grain, x264 crf 12; without it a review clip with grain)
          [--frames 240,241] [--first 1 --last N] [--strength 1.0] [--compare <png>]
 As a module (acv_alive.py --water <water_dir>): Wt = Water(water_dir); a = Wt.apply(a, frame_no)  (a: float RGB 0-1)
 """
@@ -212,11 +213,11 @@ class Water:
 _W = {}
 
 
-def _winit(src, water, kind, strength, grade, hold):
+def _winit(src, water, kind, strength, grade, hold, grain=True):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import acv_grade as G
     cv2.setNumThreads(1)
-    _W.update(G=G, src=src, grade=grade, Wt=Water(water, kind=kind, strength=strength))
+    _W.update(G=G, src=src, grade=grade, grain=grain, Wt=Water(water, kind=kind, strength=strength))
     _W["base"] = G._load(os.path.join(src, "f_%04d.png" % hold)) if hold else None
 
 
@@ -224,7 +225,8 @@ def _wlook(x, i):
     G = _W["G"]
     if _W["grade"] != "none":
         x = getattr(G, _W["grade"])(x)
-    x = G.grain(np.clip(x, 0, 1).astype(np.float32), 1.0, np.random.default_rng(1000 + i))
+    if _W.get("grain", True):
+        x = G.grain(np.clip(x, 0, 1).astype(np.float32), 1.0, np.random.default_rng(1000 + i))
     return (np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
@@ -248,8 +250,9 @@ if __name__ == "__main__":
     ap.add_argument("--grade", default="day_glow", help="acv_grade look for review renders, or 'none'")
     ap.add_argument("--compare", default="", help="also write a before/after PNG of the first frame here")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--deliver", action="store_true", help="the plate for the edit: no grain (it goes on in the overlay comp), x264 crf 12 like acv_grade.encode")
     A = ap.parse_args()
-    init = (A.src, A.water, A.kind, A.strength, A.grade, A.hold)
+    init = (A.src, A.water, A.kind, A.strength, A.grade, A.hold, not A.deliver)
     if A.hold:
         n = int(round(A.seconds * 24)); jobs = [(k, A.hold, (A.hold - 1) / 24.0 + k / 24.0, False) for k in range(n)]
     else:
@@ -264,7 +267,8 @@ if __name__ == "__main__":
         if A.out.lower().endswith(".mp4"):
             import subprocess
             first = next(it); H, W = first[1].shape[:2]
-            enc = [G._ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "24", "-i", "-",
+            enc = G._enc_cmd(A.out, 24, 12, W, H) if A.deliver else [
+                   G._ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "24", "-i", "-",
                    "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "h264_nvenc", "-preset", "p5",
                    "-cq", "17", "-b:v", "0", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", A.out]
             pr = subprocess.Popen(enc, stdin=subprocess.PIPE)
