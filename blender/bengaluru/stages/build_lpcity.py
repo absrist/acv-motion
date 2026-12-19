@@ -274,7 +274,8 @@ for p in lakes:
     LV.append(np.c_[p, np.full(len(p), lvl)]); LF.append(tri + vo); vo += len(p)
 if LV:
     LFa = np.concatenate(LF)
-    mesh_obj("ACV_lakes", np.concatenate(LV), LFa, mat_flat("ACV_lakes", P["lake"], rough=0.25, spec=0.6))
+    mesh_obj("ACV_lakes", np.concatenate(LV), LFa, mat_flat("ACV_lakes", P["lake"], rough=0.25, spec=0.6,
+             emit=float(os.environ.get("BLR_WATER_LIFT", "0"))))   # >0 lifts tower shadows on water (cards, 2026-12-20)
 # lost lakes (1984-2021 satellite record): flat blue that sinks under the land in its year (only shown before it)
 LK = "w73" if SAT else "lost"; FADE = []     # (year, area) of each piece that goes, for the overlay's counter
 if LK + "_n" in D.files and len(D[LK + "_n"]):
@@ -657,6 +658,22 @@ if TRAFFIC:
         ng.links.new(an.outputs["Attribute"], cxn.inputs["Z"]); nn.remove(rvn)
         print("traffic", len(q), flush=True)
 
+# ---- real flyovers in a still view (BLR_FLYOVERS=<file in lpcity/data>, e.g. the Silk Board chapter cards; 2026-12-20).
+#      Shots with a junction build them in the junction block instead (with moving deck traffic). ----
+if os.environ.get("BLR_FLYOVERS") and not (SHOT and SHOT.get("junction")):
+    import sys as _sys
+    if HERE not in _sys.path: _sys.path.insert(0, HERE)
+    import flyover_kit as FK
+    _fo, FR, FCLR = FK.build(os.path.join(HERE, "lpcity", "data", os.environ["BLR_FLYOVERS"]), M, surf, 1.9, mesh_obj, mat_flat, srgb, 1)
+    FK.clear_trees(bpy, bmesh, FCLR)
+    if TRAFFIC and len(FR["x"]):          # deck traffic, same blocks as the street traffic
+        o = instancer("ACV_flyover_traffic", np.c_[FR["x"], FR["y"], FR["z"] - 0.08], np.ones(len(FR["x"])), car_t,
+                      {"ang": FR["ang"], "rk": rng.random(len(FR["x"]))}, gate="rk")
+        ng = o.modifiers["inst"].node_group; nn = ng.nodes
+        rvn = [x for x in nn if x.bl_idname == "FunctionNodeRandomValue"][0]; cxn = [x for x in nn if x.bl_idname == "ShaderNodeCombineXYZ"][0]
+        an = nn.new("GeometryNodeInputNamedAttribute"); an.data_type = "FLOAT"; an.inputs["Name"].default_value = "ang"
+        ng.links.new(an.outputs["Attribute"], cxn.inputs["Z"]); nn.remove(rvn)
+
 # ---- junction traffic (shot option "junction", traffic_sim.py): vehicles queue on every real approach road ----
 JUNC = None
 if SHOT and SHOT.get("junction"):
@@ -694,23 +711,7 @@ if SHOT and SHOT.get("junction"):
                                  srgb, NFj, lane_w=TS.LANE_W, vt_p=TS.VT_P)
         xs = np.concatenate([xs, FR["x"]]); ys = np.concatenate([ys, FR["y"]]); zs = np.concatenate([zs, FR["z"]])
         for kk_ in ("frame", "ang", "kind", "vid"): JUNC[kk_] = np.concatenate([JUNC[kk_], FR[kk_]])
-        from mathutils.kdtree import KDTree
-        cx_ = np.concatenate([c[0] for c in FCLR]); cy_ = np.concatenate([c[1] for c in FCLR])
-        chw = np.concatenate([np.full(len(c[0]), c[2]) for c in FCLR])
-        kdf = KDTree(len(cx_))
-        for i_ in range(len(cx_)): kdf.insert((float(cx_[i_]), float(cy_[i_]), 0.0), i_)
-        kdf.balance(); nk_ = 0
-        for to in [o_ for o_ in bpy.data.objects if o_.name.startswith("ACV_trees") and o_.type == "MESH"]:
-            co = np.empty(len(to.data.vertices) * 3, np.float32); to.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
-            kill = np.zeros(len(co), bool)
-            for vi in range(len(co)):
-                _, ii_, dd_ = kdf.find((float(co[vi, 0]), float(co[vi, 1]), 0.0))
-                if ii_ is not None and dd_ < chw[ii_]: kill[vi] = True
-            if kill.any():
-                bm_ = bmesh.new(); bm_.from_mesh(to.data); bm_.verts.ensure_lookup_table()
-                bmesh.ops.delete(bm_, geom=[bm_.verts[i] for i in np.nonzero(kill)[0]], context="VERTS"); bm_.to_mesh(to.data); bm_.free()
-            nk_ += int(kill.sum())
-        print("flyovers: trees removed", nk_, flush=True)
+        FK.clear_trees(bpy, bmesh, FCLR)
 
     # ---- the junction's roads dressed like ChatGPT's 4.3 look frame (2026-12-19): darker asphalt decks on the real roads
     #      (above the city's road ribbons), black-and-white kerbs, raised medians, footpaths, lane lines, turn arrows,

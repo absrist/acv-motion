@@ -186,3 +186,26 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
     clear = [(d["X"], d["Y"], d["W"] / 2 + 5.0 * k) for d in ways]
     print("flyovers:", len(ways), "decks,", len(piers), "piers,", len(F), "faces, deck vehicles", vid - 50_000_000, flush=True)
     return o, rec, clear
+
+
+def clear_trees(bpy, bmesh, clear):
+    """remove tree instances standing under the decks (clear = [(X, Y, half width), ...])"""
+    from mathutils.kdtree import KDTree
+    cx = np.concatenate([c[0] for c in clear]); cy = np.concatenate([c[1] for c in clear])
+    hw = np.concatenate([np.full(len(c[0]), c[2]) for c in clear])
+    kd = KDTree(len(cx))
+    for i in range(len(cx)): kd.insert((float(cx[i]), float(cy[i]), 0.0), i)
+    kd.balance(); nk = 0
+    for to in [o for o in bpy.data.objects if o.name.startswith("ACV_trees") and o.type == "MESH"]:
+        co = np.empty(len(to.data.vertices) * 3, np.float32); to.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+        near = (co[:, 0] > cx.min() - 60) & (co[:, 0] < cx.max() + 60) & (co[:, 1] > cy.min() - 60) & (co[:, 1] < cy.max() + 60)
+        kill = np.zeros(len(co), bool)
+        for vi in np.nonzero(near)[0]:
+            _, ii, dd = kd.find((float(co[vi, 0]), float(co[vi, 1]), 0.0))
+            if ii is not None and dd < hw[ii]: kill[vi] = True
+        if kill.any():
+            bm = bmesh.new(); bm.from_mesh(to.data); bm.verts.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(kill)[0]], context="VERTS"); bm.to_mesh(to.data); bm.free()
+        nk += int(kill.sum())
+    print("flyovers: trees removed", nk, flush=True)
+    return nk

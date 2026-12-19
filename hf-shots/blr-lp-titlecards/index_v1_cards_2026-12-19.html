@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>Bengaluru: Living Terrain chapter cards v2 (all chapters)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+      html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #C7DCE4; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      .card { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+      .plate { position: absolute; left: -48px; top: -27px; width: 2016px; height: 1134px; }
+      .tblock { position: absolute; left: 0; top: 118px; width: 1920px; text-align: center; }
+      .kick { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 26px; letter-spacing: 0.42em; margin-right: -0.42em; color: #8E3A22; }
+      .rule { width: 420px; height: 1.5px; background: rgba(40,43,41,0.55); margin: 22px auto 22px; transform-origin: 50% 50%; }
+      .title { font-family: "Fraunces", serif; font-weight: 700; font-size: 104px; line-height: 1; color: #212423; letter-spacing: 0.005em; }
+      .sub { font-family: "IBM Plex Sans", sans-serif; font-weight: 400; font-size: 26px; color: #3C403D; margin-top: 22px; letter-spacing: 0.01em; }
+      .pin { position: absolute; width: 0; height: 0; }
+      .pin .dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 6px; background: #C58A4B; box-shadow: 0 0 0 3px rgba(248,247,241,0.85); }
+      .pin .stem { position: absolute; left: -0.75px; top: -78px; width: 1.5px; height: 70px; background: rgba(40,43,41,0.6); transform-origin: 50% 100%; }
+      .pin .lab { text-shadow: 0 0 6px rgba(255,255,255,0.9), 0 0 2px rgba(255,255,255,0.9); position: absolute; left: 0; top: -112px; transform: translateX(-50%); white-space: nowrap; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 22px; letter-spacing: 0.34em; margin-right: -0.34em; color: #282B29; }
+      .grade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+        background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 64%, rgba(25,30,34,0.20) 100%); }
+      #grain { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; pointer-events: none; }
+      #grain-tex { position: absolute; left: -256px; top: -256px; width: 2432px; height: 1592px; opacity: 0.07; mix-blend-mode: multiply;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E"); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="40" data-width="1920" data-height="1080">
+      <div id="c0" class="card clip" data-start="0" data-duration="5" data-track-index="1">
+        <img id="pl0" class="plate" src="assets/media/v2/ch01_garden.jpg" />
+        <div class="pin" id="p0_0" style="left:826.5px;top:683.9px;"><div class="stem"></div><div class="dot"></div><div class="lab">LALBAGH</div></div><div class="pin" id="p0_1" style="left:974.5px;top:534.1px;"><div class="stem"></div><div class="dot"></div><div class="lab">CUBBON PARK</div></div>
+        <div class="tblock"><div class="kick" id="k0">CHAPTER ONE</div><div class="rule" id="r0"></div><div class="title" id="h0">The Garden</div><div class="sub" id="s0">A city of lakes, on a ridge with no river</div></div>
+        <div class="grade"></div>
+      </div>
+      <div id="c1" class="card clip" data-start="5" data-duration="5" data-track-index="1">
+        <img id="pl1" class="plate" src="assets/media/v2/ch02_magnet.jpg" />
+        
+        <div class="tblock"><div class="kick" id="k1">CHAPTER TWO</div><div class="rule" id="r1"></div><div class="title" id="h1">The Magnet</div><div class="sub" id="s1">How a garden town pulled the world in</div></div>
+        <div class="grade"></div>
+      </div>
+      <div id="c2" class="card clip" data-start="10" data-duration="5" data-track-index="1">
+        <img id="pl2" class="plate" src="assets/media/v2/ch03_build.jpg" />
+        <div class="pin" id="p2_0" style="left:855.6px;top:686.1px;"><div class="stem"></div><div class="dot"></div><div class="lab">BELLANDUR LAKE</div></div>
+        <div class="tblock"><div class="kick" id="k2">CHAPTER THREE</div><div class="rule" id="r2"></div><div class="title" id="h2">The Build</div><div class="sub" id="s2">Building over the water</div></div>
+        <div class="grade"></div>
+      </div>
+      <div id="c3" class="card clip" data-start="15" data-duration="5" data-track-index="1">
+        <img id="pl3" class="plate" src="assets/media/v2/ch04_stopped.jpg" />
+        <div class="pin" id="p3_0" style="left:899.3px;top:641.1px;"><div class="stem"></div><div class="dot"></div><div class="lab">SILK BOARD</div></div>
+        <div class="tblock"><div class="kick" id="k3">CHAPTER FOUR</div><div class="rule" id="r3"></div><div class="title" id="h3">Stopped</div><div class="sub" id="s3">When the roads ran out of room</div></div>
+        <div class="grade"></div>
+      </div>
+      <div id="c4" class="card clip" data-start="20" data-duration="5" data-track-index="1">
+        <img id="pl4" class="plate" src="assets/media/v2/ch05_pause.jpg" />
+        <div class="pin" id="p4_0" style="left:899.3px;top:641.4px;"><div class="stem"></div><div class="dot"></div><div class="lab">SILK BOARD</div></div>
+        <div class="tblock"><div class="kick" id="k4">CHAPTER FIVE</div><div class="rule" id="r4"></div><div class="title" id="h4">The Pause</div><div class="sub" id="s4">The year the city went quiet</div></div>
+        <div class="grade"></div>
+      </div>
+      <div id="c5" class="card clip" data-start="25" data-duration="5" data-track-index="1">
+        <img id="pl5" class="plate" src="assets/media/v2/ch06_runs.jpg" />
+        
+        <div class="tblock"><div class="kick" id="k5">CHAPTER SIX</div><div class="rule" id="r5"></div><div class="title" id="h5">Who Runs the City</div><div class="sub" id="s5">Who decides, and who pays</div></div>
+        <div class="grade"></div>
+      </div>
+      <div id="c6" class="card clip" data-start="30" data-duration="5" data-track-index="1">
+        <img id="pl6" class="plate" src="assets/media/v2/ch07_thirst.jpg" />
+        <div class="pin" id="p6_0" style="left:915.7px;top:602.9px;"><div class="stem"></div><div class="dot"></div><div class="lab">BENGALURU</div></div>
+        <div class="tblock"><div class="kick" id="k6">CHAPTER SEVEN</div><div class="rule" id="r6"></div><div class="title" id="h6">The Thirst</div><div class="sub" id="s6">The river is far away, and far below the city</div></div>
+        <div class="grade"></div>
+      </div>
+      <div id="c7" class="card clip" data-start="35" data-duration="5" data-track-index="1">
+        <img id="pl7" class="plate" src="assets/media/v2/ch08_epilogue.jpg" />
+        <div class="pin" id="p7_0" style="left:917.5px;top:666.2px;"><div class="stem"></div><div class="dot"></div><div class="lab">ULSOOR LAKE</div></div>
+        <div class="tblock"><div class="kick" id="k7">CHAPTER EIGHT</div><div class="rule" id="r7"></div><div class="title" id="h7">Epilogue</div><div class="sub" id="s7">What the city does next</div></div>
+        <div class="grade"></div>
+      </div>
+      <div id="grain" class="clip" data-start="0" data-duration="40" data-track-index="2"><div id="grain-tex"></div></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#pl0", { scale: 1.0, x: 0, y: 0 }, { scale: 1.045, x: -16, y: -8, duration: 5, ease: "none" }, 0);
+      tl.fromTo("#k0", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 0.3);
+      tl.fromTo("#r0", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 0.5);
+      tl.fromTo("#h0", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, ease: "power2.out" }, 0.8);
+      tl.fromTo("#s0", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, 1.4);
+      tl.fromTo("#p0_0", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 1.8);
+      tl.fromTo("#p0_1", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 2.05);
+      tl.fromTo("#pl1", { scale: 1.0, x: 0, y: 0 }, { scale: 1.045, x: 16, y: -8, duration: 5, ease: "none" }, 5);
+      tl.fromTo("#k1", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 5.3);
+      tl.fromTo("#r1", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 5.5);
+      tl.fromTo("#h1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, ease: "power2.out" }, 5.8);
+      tl.fromTo("#s1", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, 6.4);
+      tl.fromTo("#pl2", { scale: 1.0, x: 0, y: 0 }, { scale: 1.045, x: -16, y: -8, duration: 5, ease: "none" }, 10);
+      tl.fromTo("#k2", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 10.3);
+      tl.fromTo("#r2", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 10.5);
+      tl.fromTo("#h2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, ease: "power2.out" }, 10.8);
+      tl.fromTo("#s2", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, 11.4);
+      tl.fromTo("#p2_0", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 11.8);
+      tl.fromTo("#pl3", { scale: 1.0, x: 0, y: 0 }, { scale: 1.045, x: 16, y: -8, duration: 5, ease: "none" }, 15);
+      tl.fromTo("#k3", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 15.3);
+      tl.fromTo("#r3", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 15.5);
+      tl.fromTo("#h3", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, ease: "power2.out" }, 15.8);
+      tl.fromTo("#s3", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, 16.4);
+      tl.fromTo("#p3_0", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 16.8);
+      tl.fromTo("#pl4", { scale: 1.0, x: 0, y: 0 }, { scale: 1.045, x: -16, y: -8, duration: 5, ease: "none" }, 20);
+      tl.fromTo("#k4", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 20.3);
+      tl.fromTo("#r4", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 20.5);
+      tl.fromTo("#h4", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, ease: "power2.out" }, 20.8);
+      tl.fromTo("#s4", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, 21.4);
+      tl.fromTo("#p4_0", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 21.8);
+      tl.fromTo("#pl5", { scale: 1.0, x: 0, y: 0 }, { scale: 1.045, x: 16, y: -8, duration: 5, ease: "none" }, 25);
+      tl.fromTo("#k5", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 25.3);
+      tl.fromTo("#r5", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 25.5);
+      tl.fromTo("#h5", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, ease: "power2.out" }, 25.8);
+      tl.fromTo("#s5", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, 26.4);
+      tl.fromTo("#pl6", { scale: 1.0, x: 0, y: 0 }, { scale: 1.045, x: -16, y: -8, duration: 5, ease: "none" }, 30);
+      tl.fromTo("#k6", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 30.3);
+      tl.fromTo("#r6", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 30.5);
+      tl.fromTo("#h6", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, ease: "power2.out" }, 30.8);
+      tl.fromTo("#s6", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, 31.4);
+      tl.fromTo("#p6_0", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 31.8);
+      tl.fromTo("#pl7", { scale: 1.0, x: 0, y: 0 }, { scale: 1.045, x: 16, y: -8, duration: 5, ease: "none" }, 35);
+      tl.fromTo("#k7", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 35.3);
+      tl.fromTo("#r7", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 35.5);
+      tl.fromTo("#h7", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, ease: "power2.out" }, 35.8);
+      tl.fromTo("#s7", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, 36.4);
+      tl.fromTo("#p7_0", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 36.8);
+      tl.fromTo("#grain-tex", { x: 0, y: 0 }, { x: 0, y: 0, duration: 40, ease: "none",
+        modifiers: { x: () => (Math.floor(tl.time() * 24) * 37 % 256) + "px", y: () => (Math.floor(tl.time() * 24) * 91 % 256) + "px" } }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
