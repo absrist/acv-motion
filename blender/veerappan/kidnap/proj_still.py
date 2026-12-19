@@ -3,6 +3,7 @@
 User, 2026-12-19: "For wider shots like showing the ariel view, you can use the picture and show motion graphics on it
 (But first check if it looks good). Find better ideas to avoid spending huge time".
 
+  (GPU by default since 2026-12-19 17:05; VEER_CPU=1 for the CPU)
   still: blender -b plates_v2/<P>.blend -t 14 --python proj_still.py -- still <out_dir> [samples] [max_px] [from] [to] [tag] [over]
       (from/to/tag: one still for part of the move, written as proj_<tag>.exr; a long move gets two, a and b, each
       sharper on its own half; over = projector pixels per shot pixel, 1.4 by default)
@@ -34,8 +35,21 @@ def log(*a):
 
 
 def cpu_setup(samples, adaptive=True, denoise=True):
+    """GPU (OptiX on the PC, Metal on the Mac) unless VEER_CPU=1 (user, 2026-12-19 17:05: "Instead of CPU, use GPU for blender")"""
     c = scn.cycles
-    c.device = "CPU"; c.samples = samples; c.use_adaptive_sampling = adaptive; c.adaptive_threshold = 0.02
+    c.samples = samples; c.use_adaptive_sampling = adaptive; c.adaptive_threshold = 0.02
+    if os.environ.get("VEER_CPU") == "1":
+        c.device = "CPU"
+    else:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        kind = "METAL" if sys.platform == "darwin" else "OPTIX"
+        prefs.compute_device_type = kind; prefs.get_devices()
+        for dv in prefs.devices:
+            dv.use = dv.type == kind
+        c.device = "GPU"
+        if hasattr(c, "denoising_use_gpu"):
+            c.denoising_use_gpu = True
+        log("device", kind, [dv.name for dv in prefs.devices if dv.use])
     c.use_denoising = denoise
     if denoise:
         c.denoiser = "OPENIMAGEDENOISE"

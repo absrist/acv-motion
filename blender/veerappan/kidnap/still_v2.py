@@ -45,7 +45,17 @@ for ob in bpy.data.objects:
     if "glow" in kv and ob.name.startswith("ACV_townglow_") and ob.name.endswith("_disc"): ob["acv_gain"] = float(kv["glow"])
 if "fstop" in kv: bpy.data.objects["ACV_cam"].data.dof.aperture_fstop = float(kv["fstop"])
 if "samples" in kv: scn.cycles.samples = int(kv["samples"])
-if "pct" in kv: scn.render.resolution_percentage = int(kv["pct"])
+if "pct" in kv:
+    scn.render.resolution_percentage = int(kv["pct"])
+    if tree:                                   # pixel-sized blurs (the valley mist) grow with the frame, so a 4K master looks like the 1080p plate
+        for n in tree.nodes:
+            if n.bl_idname == "CompositorNodeBlur":
+                try:
+                    sx, sy = n.inputs["Size"].default_value[:]; k = int(kv["pct"]) / 100
+                    n.inputs["Size"].default_value = (sx * k, sy * k); print("blur", n.name, (sx, sy), "->", (sx * k, sy * k), flush=True)
+                except Exception as e_:
+                    print("blur scale failed", repr(e_), flush=True)
+scn.cycles.use_denoising = True; scn.cycles.denoiser = "OPENIMAGEDENOISE"
 if os.environ.get("VEER_CPU") != "1":
     prefs = bpy.context.preferences.addons["cycles"].preferences
     kind_ = "METAL" if sys.platform == "darwin" else "OPTIX"
