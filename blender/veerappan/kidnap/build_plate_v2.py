@@ -361,9 +361,14 @@ wcol = mixc(N, a=lin("#24504f"), b=lin("#0f2f3a")); L.new(wdeep.outputs["Result"
 sbn_ = N.new("ShaderNodeTexNoise"); sbn_.inputs["Scale"].default_value = 45; sbn_.inputs["Detail"].default_value = 4
 L.new(tc.outputs["Object"], sbn_.inputs["Vector"])
 sbm_ = maprange(N, 0.60, 0.65, 0.0, 1.0 if EAST_ else 0.4, sbn_.outputs["Fac"], L)   # west plates: monsoon rivers, little sand
+# a band along the banks only: water mask 0.15-0.35 rising, 0.60-0.85 falling. The first version (0.60-0.85 alone) was 1 on
+# all dry land, so sand blobs lay all over the fields and towns (the pale peach patches, K06b and K08 v2m, 2026-12-19)
+marg_lo = maprange(N, 0.15, 0.35, 0.0, 1.0, wat, L)
 marg_ = maprange(N, 0.60, 0.85, 1.0, 0.0, wat, L)
+margb_ = N.new("ShaderNodeMath"); margb_.operation = "MULTIPLY"; margb_.use_clamp = True
+L.new(marg_lo.outputs["Result"], margb_.inputs[0]); L.new(marg_.outputs["Result"], margb_.inputs[1])
 sand_ = N.new("ShaderNodeMath"); sand_.operation = "MULTIPLY"; sand_.use_clamp = True
-L.new(sbm_.outputs["Result"], sand_.inputs[0]); L.new(marg_.outputs["Result"], sand_.inputs[1])
+L.new(sbm_.outputs["Result"], sand_.inputs[0]); L.new(margb_.outputs[0], sand_.inputs[1])
 nsd_ = N.new("ShaderNodeMath"); nsd_.operation = "SUBTRACT"; nsd_.use_clamp = True; nsd_.inputs[0].default_value = 1.0
 L.new(sand_.outputs[0], nsd_.inputs[1])
 wsf_n = N.new("ShaderNodeMath"); wsf_n.operation = "MULTIPLY"; L.new(wsoft.outputs["Result"], wsf_n.inputs[0]); L.new(nsd_.outputs[0], wsf_n.inputs[1])
