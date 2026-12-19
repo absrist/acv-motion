@@ -277,10 +277,61 @@ BV = np.concatenate([np.c_[bp, base[own]], np.c_[bp, top[own]]])
 walls = np.stack([np.arange(T), nxt, T + nxt, T + np.arange(T)], 1)
 BF = np.concatenate([walls.ravel(), T + np.arange(T)])
 BS = np.concatenate([np.full(T, 4), bn]).astype(np.int32)
-bc = np.array(srgb(P["bld"]), np.float32) * (0.95 + 0.06 * rng.random((nb, 1)))
+# shades of white and grey (user, 2026-12-19 21:55: "some greys as well, any shades of white (off white, pearl white,
+# milk white...) to show the textures"): each building gets one tone; walls carry window rows, roofs are a little greyer
+BTONES = [("#F7F5F0", 18), ("#F0ECE3", 16), ("#E7E4DD", 12), ("#EEE4CF", 9), ("#E4D8C4", 6), ("#D6D1C7", 11),
+          ("#CBD0D4", 10), ("#BEC2C4", 8), ("#ECDDD4", 4), ("#D9D3C8", 6)]   # milk, off-white, pearl, cream, beige, warm grey, cool grey, mid grey, blush, greige
+_tw = np.array([w for _, w in BTONES], np.float64); _tw /= _tw.sum()
+_tc = np.array([srgb(h) for h, _ in BTONES], np.float32)
+bc = _tc[rng.choice(len(BTONES), nb, p=_tw)] * (0.97 + 0.04 * rng.random((nb, 1))).astype(np.float32)
 bc[bacc] = srgb(ACCENT)
 fc = np.concatenate([bc[own], bc])
-_bo = mesh_obj("ACV_buildings", BV, BF, mat_flat("ACV_bld", attr=("col", "GEOMETRY"), rough=0.75), fc, sizes=BS)
+
+
+def mat_bld():
+    """building surface: face tone; window rows on walls (fade out with distance, so wide views stay clean);
+    roofs a touch greyer with a fine gravel noise"""
+    m = bpy.data.materials.new("ACV_bld"); m.use_nodes = True; nt = m.node_tree; nn = nt.nodes; L = nt.links.new
+    p = nn["Principled BSDF"]; p.inputs["Roughness"].default_value = 0.78
+    if "Specular IOR Level" in p.inputs: p.inputs["Specular IOR Level"].default_value = 0.3
+    at = nn.new("ShaderNodeAttribute"); at.attribute_name = "col"; at.attribute_type = "GEOMETRY"
+    geo = nn.new("ShaderNodeNewGeometry"); sx = nn.new("ShaderNodeSeparateXYZ"); L(geo.outputs["Position"], sx.inputs[0])
+    sn = nn.new("ShaderNodeSeparateXYZ"); L(geo.outputs["Normal"], sn.inputs[0])
+    def M(op, a, b=None, clamp=False):
+        q = nn.new("ShaderNodeMath"); q.operation = op; q.use_clamp = clamp
+        for i, x in enumerate((a, b)):
+            if x is None: continue
+            if isinstance(x, (int, float)): q.inputs[i].default_value = x
+            else: L(x, q.inputs[i])
+        return q.outputs[0]
+    wall = M("LESS_THAN", M("ABSOLUTE", sn.outputs["Z"]), 0.5)
+    # position along the wall: u = -x*ny + y*nx (exact for flat walls), floors every 3.2 m, bays every 2.7 m
+    u = M("ADD", M("MULTIPLY", sx.outputs["X"], M("MULTIPLY", sn.outputs["Y"], -1.0)), M("MULTIPLY", sx.outputs["Y"], sn.outputs["X"]))
+    fz = M("FRACT", M("DIVIDE", sx.outputs["Z"], 3.2)); fu = M("FRACT", M("DIVIDE", u, 2.7))
+    band = M("MULTIPLY", M("GREATER_THAN", fz, 0.36), M("LESS_THAN", fz, 0.78))
+    bay = M("MULTIPLY", M("GREATER_THAN", fu, 0.2), M("LESS_THAN", fu, 0.8))
+    cam = nn.new("ShaderNodeCameraData")
+    near = M("SUBTRACT", 1.0, M("DIVIDE", M("SUBTRACT", cam.outputs["View Distance"], float(os.environ.get("BLR_WIN_NEAR", "500"))), float(os.environ.get("BLR_WIN_FADE", "1500")), clamp=True))
+    win = M("MULTIPLY", M("MULTIPLY", M("MULTIPLY", band, bay), wall), near)
+    roof = M("SUBTRACT", 1.0, wall)
+    nz = nn.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1.6; L(geo.outputs["Position"], nz.inputs["Vector"])
+    grit = M("ADD", 0.74, M("MULTIPLY", nz.outputs["Fac"], 0.16))                     # roof tone ~0.78-0.86 of the wall
+    rf = M("ADD", M("MULTIPLY", roof, M("SUBTRACT", grit, 1.0)), 1.0)                   # 1 on walls, grit on roofs
+    toned = nn.new("ShaderNodeMix"); toned.data_type = "RGBA"; toned.blend_type = "MULTIPLY"; toned.inputs["Factor"].default_value = 1.0
+    L(at.outputs["Color"], toned.inputs["A"]); cx = nn.new("ShaderNodeCombineXYZ")
+    for k in ("X", "Y", "Z"): L(rf, cx.inputs[k])
+    L(cx.outputs[0], toned.inputs["B"])
+    glass = nn.new("ShaderNodeMix"); glass.data_type = "RGBA"; glass.blend_type = "MIX"
+    L(win, glass.inputs["Factor"]); L(toned.outputs["Result"], glass.inputs["A"])
+    gl = nn.new("ShaderNodeMix"); gl.data_type = "RGBA"; gl.blend_type = "MULTIPLY"; gl.inputs["Factor"].default_value = 1.0
+    L(at.outputs["Color"], gl.inputs["A"]); gl.inputs["B"].default_value = (*srgb("#7F8C99"), 1)      # blue-grey glass
+    L(gl.outputs["Result"], glass.inputs["B"])
+    L(glass.outputs["Result"], p.inputs["Base Color"])
+    rr = M("ADD", 0.78, M("MULTIPLY", win, -0.5)); L(rr, p.inputs["Roughness"])         # glass a little shinier
+    return m
+
+
+_bo = mesh_obj("ACV_buildings", BV, BF, mat_bld(), fc, sizes=BS)
 if "bbyr" in D.files:
     byr_b = D["bbyr"].astype(np.float32)[_keep]; byr_b[bacc] = np.minimum(byr_b[bacc], float(os.environ.get("BLR_ACC_YR", "1900")))
     for nm, val in (("byr", np.concatenate([byr_b[own], byr_b[own]])), ("bz0", np.concatenate([base[own], base[own]]))):
@@ -410,7 +461,7 @@ bg = nt.nodes.new("ShaderNodeBackground"); nt.links.new(sk.outputs["Color"], bg.
 bg.inputs["Strength"].default_value = float(os.environ.get("BLR_SKY", "0.16" if DAWN else "0.11"))
 lp = nt.nodes.new("ShaderNodeLightPath"); fill = nt.nodes.new("ShaderNodeBackground")
 fill.inputs["Color"].default_value = (*srgb("#E6E2E6" if DAWN else "#CFE0EC"), 1)
-fill.inputs["Strength"].default_value = float(os.environ.get("BLR_FILL", "0.55" if DAWN else "0.32"))
+fill.inputs["Strength"].default_value = float(os.environ.get("BLR_FILL", "0.55" if DAWN else "0.26"))
 mix = nt.nodes.new("ShaderNodeMixShader"); nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
 nt.links.new(fill.outputs[0], mix.inputs[1]); nt.links.new(bg.outputs[0], mix.inputs[2])
 outn = nt.nodes.new("ShaderNodeOutputWorld"); nt.links.new(mix.outputs[0], outn.inputs["Surface"])
@@ -491,7 +542,7 @@ if SHOT:
             v = world_to_camera_view(scn, camo, P3)
             trk["labels"][n].append([round(v.x * 1920, 2), round((1 - v.y) * 1080, 2), int(v.z > 0)])
         trk["year"].append(round(TNODES[0].outputs[0].default_value, 3) if TNODES else YEAR0)
-    FD = os.path.join(HERE, "lpcity", "frames", SHOT_ID); os.makedirs(FD, exist_ok=True)
+    FD = os.path.join(HERE, "lpcity", "frames", SHOT_ID + os.environ.get("BLR_FSUFFIX", "")); os.makedirs(FD, exist_ok=True)
     json.dump(trk, open(os.path.join(FD, "_track.json"), "w"))
     print("built in", round(time.time() - T0), "s; shot", SHOT_ID, NF, "frames", flush=True)
     if os.environ.get("BLR_SAVE") == "1":

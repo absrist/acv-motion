@@ -1,0 +1,283 @@
+{
+ "_about": "Living Terrain data objects on white plinths (2026-12-19), built by build_plinth.py. Numbers are the narration's (VO script v6). frames at 24 fps. Overlay text: make_overlay.py OVL.",
+ "CH03_S05_lakes_207_93": {
+  "slot": "3.5",
+  "frames": 840,
+  "seed": 5,
+  "elements": [
+   {
+    "type": "plinth",
+    "size": [
+     15.6,
+     6.8,
+     0.6
+    ]
+   },
+   {
+    "type": "tiles",
+    "grid": [
+     23,
+     9
+    ],
+    "count": 207,
+    "lose": 114,
+    "lose_frames": [
+     150,
+     300
+    ],
+    "mark_share": 0.9,
+    "mark_frames": [
+     470,
+     600
+    ],
+    "tile": 0.5,
+    "gap": 0.14
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "pos": [
+     0,
+     -18.5,
+     15.5
+    ],
+    "at": [
+     0,
+     0.5,
+     0.6
+    ],
+    "lens": 35
+   },
+   {
+    "f": 840,
+    "pos": [
+     0,
+     -16.6,
+     13.6
+    ],
+    "at": [
+     0,
+     0.5,
+     0.6
+    ],
+    "lens": 35
+   }
+  ]
+ },
+ "CH02_S06_population_18x": {
+  "slot": "2.6",
+  "frames": 480,
+  "seed": 3,
+  "elements": [
+   {
+    "type": "plinth",
+    "at": [
+     -3.2,
+     0
+    ],
+    "size": [
+     3.6,
+     3.6,
+     0.6
+    ],
+    "label": "1951"
+   },
+   {
+    "type": "plinth",
+    "at": [
+     3.2,
+     0
+    ],
+    "size": [
+     3.6,
+     3.6,
+     0.6
+    ],
+    "label": "today"
+   },
+   {
+    "type": "stack",
+    "at": [
+     -3.2,
+     0
+    ],
+    "count": 1,
+    "grid": [
+     3,
+     3
+    ],
+    "frames": [
+     40,
+     40
+    ],
+    "label": "one"
+   },
+   {
+    "type": "stack",
+    "at": [
+     3.2,
+     0
+    ],
+    "count": 18,
+    "grid": [
+     3,
+     3
+    ],
+    "frames": [
+     150,
+     330
+    ],
+    "value": true,
+    "label": "eighteen"
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "pos": [
+     0,
+     -13.0,
+     7.4
+    ],
+    "at": [
+     0,
+     0.2,
+     1.0
+    ],
+    "lens": 35
+   },
+   {
+    "f": 480,
+    "pos": [
+     0.5,
+     -11.8,
+     6.6
+    ],
+    "at": [
+     0.3,
+     0.2,
+     1.0
+    ],
+    "lens": 35
+   }
+  ]
+ },
+ "CH08_S02_two_answers": {
+  "slot": "8.2",
+  "frames": 720,
+  "seed": 2,
+  "elements": [
+   {
+    "type": "plinth",
+    "at": [
+     -3.4,
+     0
+    ],
+    "size": [
+     5.0,
+     4.2,
+     0.6
+    ]
+   },
+   {
+    "type": "plinth",
+    "at": [
+     3.4,
+     0
+    ],
+    "size": [
+     5.0,
+     4.2,
+     0.6
+    ]
+   },
+   {
+    "type": "reservoir",
+    "name": "a",
+    "at": [
+     -3.4,
+     0
+    ],
+    "size": [
+     4.0,
+     3.2,
+     0.9
+    ],
+    "level": [
+     [
+      1,
+      0.85
+     ],
+     [
+      130,
+      0.85
+     ],
+     [
+      370,
+      0.0
+     ]
+    ],
+    "label": "90 days"
+   },
+   {
+    "type": "reservoir",
+    "name": "b",
+    "at": [
+     3.4,
+     0
+    ],
+    "size": [
+     4.0,
+     3.2,
+     0.9
+    ],
+    "level": [
+     [
+      1,
+      0.85
+     ],
+     [
+      130,
+      0.85
+     ],
+     [
+      690,
+      0.0
+     ]
+    ],
+    "label": "7 months"
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "pos": [
+     0,
+     -11.8,
+     12.8
+    ],
+    "at": [
+     0,
+     0.6,
+     0.8
+    ],
+    "lens": 35
+   },
+   {
+    "f": 720,
+    "pos": [
+     0,
+     -10.8,
+     11.6
+    ],
+    "at": [
+     0,
+     0.6,
+     0.8
+    ],
+    "lens": 35
+   }
+  ]
+ }
+}
