@@ -480,8 +480,8 @@ def photo_mat(name, set_, tile, coords="UV", base="#ECEAE3", lum=(0.08, 0.70), g
 
 M = dict(
     wall=wall_mat("ACV_wall"),
-    tile=photo_mat("ACV_tile", "ACV_tile_mangalore_wet", (2.4, 2.4, 1.0), base="#ECEAE3", lum=(0.06, 0.62), gain=(0.42, 1.04),
-                   rough=(0.30, 0.78), bump=(0.8, 0.04)),     # wet Mangalore tiles, ~0.22 m channels, ~0.44 m courses
+    tile=photo_mat("ACV_tile", "ACV_tile_mangalore_wet", (3.2, 3.2, 1.0), base="#F2F0E9", lum=(0.04, 0.58), gain=(0.60, 1.10),
+                   rough=(0.30, 0.78), bump=(0.45, 0.05)),    # wet Mangalore tiles, ~0.29 m channels, ~0.58 m courses (reads at 20-40 m)
     conc=wet_ground_mat("ACV_roof_concrete", ("#cfcdc6", "#d8d7d1", "#c2c0b9"), pud=0.0, rough=0.3, stones=False),
     thatch=fibre_mat("ACV_thatch", ("#8f8e88", "#9f9d97", "#adaba5"), 0.035),
     asb=fibre_mat("ACV_asbestos", ("#c6c6c1", "#d3d3ce", "#b6b7b2"), 0.146, rough=0.35, corrugated=True),

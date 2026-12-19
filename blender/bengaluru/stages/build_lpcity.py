@@ -275,7 +275,7 @@ for p in lakes:
 if LV:
     LFa = np.concatenate(LF)
     mesh_obj("ACV_lakes", np.concatenate(LV), LFa, mat_flat("ACV_lakes", P["lake"], rough=0.25, spec=0.6,
-             emit=float(os.environ.get("BLR_WATER_LIFT", "0"))))   # >0 lifts tower shadows on water (cards, 2026-12-20)
+             emit=float(os.environ.get("BLR_WATER_LIFT", (SHOT or {}).get("water_lift", "0")))))   # >0 lifts tower shadows on water (cards, 2026-12-20)
 # lost lakes (1984-2021 satellite record): flat blue that sinks under the land in its year (only shown before it)
 LK = "w73" if SAT else "lost"; FADE = []     # (year, area) of each piece that goes, for the overlay's counter
 if LK + "_n" in D.files and len(D[LK + "_n"]):
@@ -1062,6 +1062,70 @@ if SHOT:
         for nd in nodes:
             for f, v in keys:
                 nd.outputs[0].default_value = v; nd.outputs[0].keyframe_insert("default_value", frame=f)
+    # ---- line layers that draw on (shot option "lines", 2026-12-20): metro lines, boundaries, channels, the census line.
+    #      Each layer: {"src": file in lpcity/data with {"lines": [[[lat, lon], ...], ...]}, "colour", "width" m, "lift" m,
+    #      "emit", "draw": [f0, f1] (every line grows from its start to its end over these frames), "hide": [f0, f1] (sinks away),
+    #      "dash": metres (gaps, for unfinished lines)} ----
+    for li_, LY in enumerate(SHOT.get("lines", [])):
+        if LY["src"].startswith("npz:"):          # a line set already in this view's data (local metres), e.g. "npz:drain"
+            src = {"lines": [[(0, 0)]], "_local": [p_ for p_ in unpack(LY["src"][4:])]}
+        else:
+            src = json.load(open(os.path.join(HERE, "lpcity", "data", LY["src"]), encoding="utf-8"))
+        VV, FF, SS = [], [], []; vo = 0; wdt = float(LY.get("width", 30.0)); lift = float(LY.get("lift", 3.4))
+        for ln in (src["_local"] if "_local" in src else src["lines"]):
+            p = np.asarray(ln, float) if "_local" in src else np.array([ll_local(a_, b_) for a_, b_ in ln], float)
+            if len(p) < 2: continue
+            seg = np.linalg.norm(np.diff(p, axis=0), axis=1); L = np.concatenate([[0], np.cumsum(seg)])
+            if L[-1] < 5: continue
+            t = np.linspace(0, L[-1], max(2, int(L[-1] / 12.0) + 1))
+            q = np.stack([np.interp(t, L, p[:, 0]), np.interp(t, L, p[:, 1])], 1)
+            tg = np.gradient(q, axis=0); tg /= np.linalg.norm(tg, axis=1, keepdims=True) + 1e-9
+            nr = np.stack([-tg[:, 1], tg[:, 0]], 1) * wdt / 2
+            hh = np.maximum.reduce([surf(q[:, 0] + nr[:, 0], q[:, 1] + nr[:, 1]), surf(q[:, 0] - nr[:, 0], q[:, 1] - nr[:, 1]), surf(q[:, 0], q[:, 1])]) + lift
+            kq = len(q); i = np.arange(kq - 1)
+            if LY.get("dash"):
+                i = i[(t[:-1] % (2 * LY["dash"])) < LY["dash"]]
+            VV.append(np.concatenate([np.c_[q + nr, hh], np.c_[q - nr, hh]]))
+            FF.append(np.stack([vo + i, vo + i + 1, vo + kq + i + 1, vo + kq + i], 1)); SS.append(t[i] / L[-1]); vo += 2 * kq
+        if not VV: continue
+        FFa = np.concatenate(FF)
+        lo_ = mesh_obj("ACV_lines_%02d" % li_, np.concatenate(VV), FFa, mat_flat("ACV_lines_%02d" % li_, LY.get("colour", "#C8613A"), rough=0.6,
+                       emit=float(LY.get("emit", 0.3))), sizes=np.full(len(FFa), 4, np.int32))
+        aa = lo_.data.attributes.new("s", "FLOAT", "FACE"); aa.data.foreach_set("value", np.concatenate(SS).astype(np.float32))
+        if "draw" in LY:
+            ng = bpy.data.node_groups.new("ACV_lines_%02d_draw" % li_, "GeometryNodeTree")
+            ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+            ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+            gi = ng.nodes.new("NodeGroupInput"); go = ng.nodes.new("NodeGroupOutput")
+            vn = ng.nodes.new("ShaderNodeValue"); f0_, f1_ = LY["draw"]
+            vn.outputs[0].default_value = -0.01; vn.outputs[0].keyframe_insert("default_value", frame=f0_)
+            vn.outputs[0].default_value = 1.01; vn.outputs[0].keyframe_insert("default_value", frame=f1_)
+            cmp = ng.nodes.new("FunctionNodeCompare"); cmp.data_type = "FLOAT"; cmp.operation = "GREATER_THAN"
+            ng.links.new(named(ng, "s"), cmp.inputs[0]); ng.links.new(vn.outputs[0], cmp.inputs[1])
+            dg = ng.nodes.new("GeometryNodeDeleteGeometry"); dg.domain = "FACE"
+            ng.links.new(gi.outputs[0], dg.inputs["Geometry"]); ng.links.new(cmp.outputs["Result"], dg.inputs["Selection"])
+            ng.links.new(dg.outputs[0], go.inputs[0])
+            lo_.modifiers.new("draw", "NODES").node_group = ng
+            act = ng.animation_data.action if ng.animation_data else None
+            for fc in (getattr(act, "fcurves", None) or []):
+                for kp in fc.keyframe_points: kp.interpolation = "BEZIER"; kp.handle_left_type = kp.handle_right_type = "AUTO_CLAMPED"
+        if "hide" in LY:
+            h0, h1 = LY["hide"]
+            lo_.location.z = 0.0; lo_.keyframe_insert("location", index=2, frame=h0)
+            lo_.location.z = -60.0; lo_.keyframe_insert("location", index=2, frame=h1)
+        print("lines layer", li_, LY["src"], len(FFa), "faces", flush=True)
+    # ---- water pools that spread over the streets (shot option "pools", 7.4 floods): [[lat, lon, radius m, f0, f1], ...] ----
+    PLV, PLF = [], []
+    for pi_, (pla, plo, prad, pf0, pf1) in enumerate(SHOT.get("pools", [])):
+        px_, py_ = ll_local(pla, plo); n_ = 28
+        ang_ = np.linspace(0, 2 * np.pi, n_, endpoint=False); rj = prad * (0.8 + 0.35 * np.random.default_rng(pi_).random(n_))
+        zz_ = float(surf(np.array([px_]), np.array([py_]))[0]) + 2.75
+        V_ = np.c_[np.r_[0, np.cos(ang_) * rj], np.r_[0, np.sin(ang_) * rj], np.full(n_ + 1, 0.0)]
+        F_ = np.array([[0, 1 + i, 1 + (i + 1) % n_] for i in range(n_)])
+        po_ = mesh_obj("ACV_pool_%02d" % pi_, V_, F_.ravel(), bpy.data.materials.get("ACV_floodwater") or mat_flat("ACV_floodwater", "#9CC3D8", rough=0.2, spec=0.7, emit=0.35))
+        po_.location = (px_, py_, zz_)
+        for fr_, sc_ in ((pf0, 0.01), (pf1, 1.0)):
+            po_.scale = (sc_, sc_, 1.0); po_.keyframe_insert("scale", frame=fr_)
     # label tracks for the HyperFrames overlay: screen position of each label on every frame
     trk = {"shot": SHOT_ID, "view": VIEW, "frames": NF, "fps": 24, "res": [1920, 1080], "labels": {}}
     pts3 = {n: Vector((x, y, float(surf(np.array([x]), np.array([y]))[0]) + 4)) for n, (x, y) in M["labels"].items()}

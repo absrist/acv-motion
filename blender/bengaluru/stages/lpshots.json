@@ -965,5 +965,302 @@
    }
   ],
   "_note": "User 2026-12-19: vehicles reaching the traffic signal and growing in number from all sides. Silk Board, real OSM arms (traffic_sim.py), checked against Google Maps; queues grow with 56 lakh (2015) -> 1 crore 28 lakh (2026), timed to script v6 4.3."
+ },
+ "CH06_S02_boundaries": {
+  "view": "city_wide",
+  "slot": "6.2",
+  "frames": 1080,
+  "_note": "1949 old city + cantonment (pins), 1976 BDA (overlay text only: no boundary data), 2007 BBMP limit draws, Sept 2025 five corporations",
+  "pins": {
+   "Old city": [
+    12.9655,
+    77.577
+   ],
+   "Cantonment": [
+    12.984,
+    77.605
+   ]
+  },
+  "lines": [
+   {
+    "src": "bbmp_2007.json",
+    "colour": "#ECE6DA",
+    "width": 170,
+    "lift": 6,
+    "emit": 0.5,
+    "draw": [
+     340,
+     470
+    ],
+    "hide": [
+     560,
+     600
+    ]
+   },
+   {
+    "src": "gba_corporations.json",
+    "colour": "#C8613A",
+    "width": 150,
+    "lift": 7,
+    "emit": 0.4,
+    "draw": [
+     560,
+     760
+    ]
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.69,
+     77.575,
+     13000
+    ],
+    "at": [
+     12.985,
+     77.61
+    ],
+    "lens": 30
+   },
+   {
+    "f": 1080,
+    "cam": [
+     12.73,
+     77.585,
+     11500
+    ],
+    "at": [
+     12.985,
+     77.61
+    ],
+    "lens": 30
+   }
+  ],
+  "water_lift": 0.35
+ },
+ "CH08_S03_census_line": {
+  "view": "city_wide",
+  "slot": "8.3",
+  "frames": 648,
+  "_note": "the city to be counted on 1 March 2027: a terracotta line runs around Greater Bengaluru (outer edge of the five corporations)",
+  "lines": [
+   {
+    "src": "gba_outer.json",
+    "colour": "#C8613A",
+    "width": 190,
+    "lift": 7,
+    "emit": 0.5,
+    "draw": [
+     48,
+     400
+    ]
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.7,
+     77.64,
+     13000
+    ],
+    "at": [
+     12.985,
+     77.61
+    ],
+    "lens": 30
+   },
+   {
+    "f": 648,
+    "cam": [
+     12.71,
+     77.6,
+     12300
+    ],
+    "at": [
+     12.985,
+     77.61
+    ],
+    "lens": 30
+   }
+  ],
+  "water_lift": 0.35
+ },
+ "CH07_S04_floods": {
+  "view": "city_floods",
+  "slot": "7.4",
+  "frames": 720,
+  "_note": "rain runs down the old channels (OSM drains), then spills onto the streets where the Sept 2022 floods hit: Yemalur, Bellandur ORR, Sarjapur Road / Rainbow Drive, Panathur, Mahadevapura (approximate spots from news reports)",
+  "lines": [
+   {
+    "src": "npz:drain",
+    "colour": "#4FA3D9",
+    "width": 24,
+    "lift": 3.0,
+    "emit": 0.6,
+    "draw": [
+     48,
+     300
+    ]
+   }
+  ],
+  "pools": [
+   [
+    12.953,
+    77.683,
+    260,
+    330,
+    520
+   ],
+   [
+    12.927,
+    77.68,
+    300,
+    360,
+    560
+   ],
+   [
+    12.911,
+    77.685,
+    240,
+    390,
+    590
+   ],
+   [
+    12.9385,
+    77.705,
+    220,
+    420,
+    610
+   ],
+   [
+    12.9925,
+    77.6945,
+    230,
+    450,
+    640
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.85,
+     77.63,
+     3600
+    ],
+    "at": [
+     12.935,
+     77.69
+    ]
+   },
+   {
+    "f": 720,
+    "cam": [
+     12.88,
+     77.655,
+     2300
+    ],
+    "at": [
+     12.937,
+     77.69
+    ]
+   }
+  ],
+  "water_lift": 0.35
+ },
+ "CH04_S08_metro_lines": {
+  "view": "city_wide",
+  "slot": "4.8",
+  "frames": 720,
+  "water_lift": 0.35,
+  "_note": "Namma Metro on the real map (OSM track): Purple, Green, Yellow, then Pink draw in their own colours; Blue (Phase 2A/2B, still being built) dashed at the end. Narration: a little over 100 km open by late 2026.",
+  "lines": [
+   {
+    "src": "metro_purple.json",
+    "colour": "#8B3F98",
+    "width": 120,
+    "lift": 9,
+    "emit": 0.45,
+    "draw": [
+     48,
+     210
+    ]
+   },
+   {
+    "src": "metro_green_all.json",
+    "colour": "#3FA142",
+    "width": 120,
+    "lift": 9,
+    "emit": 0.45,
+    "draw": [
+     170,
+     330
+    ]
+   },
+   {
+    "src": "metro_yellow.json",
+    "colour": "#F2C12E",
+    "width": 120,
+    "lift": 9,
+    "emit": 0.45,
+    "draw": [
+     300,
+     420
+    ]
+   },
+   {
+    "src": "metro_pink.json",
+    "colour": "#FF49A7",
+    "width": 120,
+    "lift": 9,
+    "emit": 0.45,
+    "draw": [
+     400,
+     520
+    ]
+   },
+   {
+    "src": "metro_blue_all.json",
+    "colour": "#2E6FB5",
+    "width": 96.0,
+    "lift": 9,
+    "emit": 0.35,
+    "draw": [
+     540,
+     680
+    ],
+    "dash": 260
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.7,
+     77.6,
+     14000
+    ],
+    "at": [
+     12.985,
+     77.62
+    ],
+    "lens": 30
+   },
+   {
+    "f": 720,
+    "cam": [
+     12.72,
+     77.61,
+     12500
+    ],
+    "at": [
+     12.99,
+     77.62
+    ],
+    "lens": 30
+   }
+  ]
  }
 }

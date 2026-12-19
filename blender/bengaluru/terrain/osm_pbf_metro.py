@@ -14,7 +14,7 @@ WANT = {("railway", "subway"), ("railway", "light_rail"), ("railway", "construct
         ("man_made", "reservoir_covered"), ("man_made", "water_tower"), ("man_made", "storage_tank"),
         ("waterway", "canal"), ("waterway", "dam"), ("waterway", "weir"), ("waterway", "river"),
         ("landuse", "reservoir"), ("water", "reservoir"), ("natural", "water")}
-EXTRA = ("name", "colour", "construction", "layer", "bridge", "tunnel", "service", "usage")
+EXTRA = ("name", "colour", "construction", "layer", "bridge", "tunnel", "service", "usage", "voltage", "operator")
 
 
 def kv_match(tags):
@@ -22,6 +22,8 @@ def kv_match(tags):
     r = tags.get("railway")
     if r in ("subway", "light_rail"): return "railway=" + r
     if r == "construction" and tags.get("construction") in ("subway", "light_rail"): return "railway=construction"
+    if tags.get("power") in ("line", "minor_line", "cable"): return "power=" + tags["power"]
+    if tags.get("power") == "substation": return "power=substation"
     return None
 
 
@@ -53,7 +55,7 @@ def main(pbf, out):
             elif fn == 17: gran = v
             elif fn == 19: lato = v
             elif fn == 20: lono = v
-        want_any = any(s in strings for s in ("railway",))
+        want_any = any(s in strings for s in ("railway", "power"))
         for g in groups:
             for fn, w, v in fields(g):
                 if fn == 2:

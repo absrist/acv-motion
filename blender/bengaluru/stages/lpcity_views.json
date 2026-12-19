@@ -334,5 +334,39 @@
    "Madiwala Lake"
   ],
   "_note": "4.3 / 4.4 traffic on the real junction (2026-12-19): vehicles queue on every real approach road"
+ },
+ "city_wide": {
+  "look": "white",
+  "at": [
+   12.975,
+   77.61,
+   0
+  ],
+  "cam": [
+   12.8,
+   77.58,
+   26000
+  ],
+  "lens": 32,
+  "box_km": 48,
+  "labels": [],
+  "_note": "whole Greater Bengaluru for line shots 4.8, 6.2, 6.3, 8.3 (2026-12-20)"
+ },
+ "city_floods": {
+  "look": "white",
+  "at": [
+   12.93,
+   77.68,
+   0
+  ],
+  "cam": [
+   12.86,
+   77.64,
+   4200
+  ],
+  "lens": 32,
+  "box_km": 20,
+  "labels": [],
+  "_note": "7.4: east Bengaluru, Bellandur / Varthur / ORR, where the September 2022 floods hit (2026-12-20)"
  }
 }
