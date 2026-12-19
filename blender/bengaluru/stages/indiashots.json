@@ -1,0 +1,163 @@
+{
+ "CH05_S03_workers_leave": {
+  "frames": 720,
+  "rail": true,
+  "rail_start": 60,
+  "rail_speed_kmpf": 6.0,
+  "rail_w": 6.0,
+  "ze": 10,
+  "sun_az": 150,
+  "sun_el": 40,
+  "rivers": "major",
+  "river_rank": 5,
+  "river_w": 3.0,
+  "pin_r": 16,
+  "note": "5.3 (21:22): lines leave Bengaluru by rail north and east; counter '>4 lakh workers left Karnataka by end of June 2020' = PC overlay",
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     10.9,
+     77.2,
+     520
+    ],
+    "at": [
+     13.3,
+     77.9
+    ],
+    "lens": 30
+   },
+   {
+    "f": 300,
+    "cam": [
+     8.2,
+     79.6,
+     1500
+    ],
+    "at": [
+     17.6,
+     81.6
+    ],
+    "lens": 30
+   },
+   {
+    "f": 720,
+    "cam": [
+     3.6,
+     81.6,
+     2700
+    ],
+    "at": [
+     21.0,
+     82.2
+    ],
+    "lens": 30
+   }
+  ],
+  "line_scale": [
+   [
+    1,
+    1.0
+   ],
+   [
+    300,
+    1.7
+   ],
+   [
+    720,
+    2.6
+   ]
+  ]
+ },
+ "CH01_S02_rivers_push": {
+  "frames": 480,
+  "rail": false,
+  "ze": 10,
+  "sun_az": 150,
+  "sun_el": 40,
+  "rivers": "major",
+  "river_rank": 6,
+  "river_w": 3.0,
+  "river_draw": true,
+  "draw": {
+   "rivers": [
+    [
+     1,
+     0
+    ],
+    [
+     24,
+     0
+    ],
+    [
+     216,
+     1.0
+    ]
+   ]
+  },
+  "pin_r": 9,
+  "pins": {
+   "Kaveri (nearest point)": [
+    12.2892,
+    77.4228
+   ]
+  },
+  "note": "1.2 (1:47): India's big rivers flow; Bengaluru sits on the dry Deccan ridge, the Kaveri ~80 km away (measure line = PC overlay)",
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     4.0,
+     81.0,
+     2600
+    ],
+    "at": [
+     20.5,
+     81.5
+    ],
+    "lens": 30
+   },
+   {
+    "f": 240,
+    "cam": [
+     7.5,
+     78.6,
+     1100
+    ],
+    "at": [
+     15.0,
+     78.4
+    ],
+    "lens": 30
+   },
+   {
+    "f": 480,
+    "cam": [
+     11.35,
+     77.45,
+     260
+    ],
+    "at": [
+     12.85,
+     77.55
+    ],
+    "lens": 30
+   }
+  ],
+  "line_scale": [
+   [
+    1,
+    2.8
+   ],
+   [
+    240,
+    1.5
+   ],
+   [
+    480,
+    0.55
+   ]
+  ],
+  "kaveri_km": 77.7
+ }
+}

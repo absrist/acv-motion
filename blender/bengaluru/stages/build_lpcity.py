@@ -637,6 +637,21 @@ tree_t = template_obj("ACV_tree_template", tv_, tf_, tm, ts_)
 TR = D["trees"].astype(np.float64)
 if len(TR):
     TR = TR[(TR[:, 0] > bx0) & (TR[:, 0] < bx1) & (TR[:, 1] > by0) & (TR[:, 1] < by1)]
+    if LK + "_n" in D.files and len(D[LK + "_n"]):     # no trees standing in the lost / 1973 lakes (Mac 2026-12-20: crowns poked through the water)
+        keep_ = np.ones(len(TR), bool)
+        for p_ in unpack(LK):
+            if len(p_) < 3: continue
+            bb_ = (TR[:, 0] > p_[:, 0].min()) & (TR[:, 0] < p_[:, 0].max()) & (TR[:, 1] > p_[:, 1].min()) & (TR[:, 1] < p_[:, 1].max())
+            ii_ = np.where(bb_ & keep_)[0]
+            if not len(ii_): continue
+            q_ = TR[ii_, :2]; xa_, ya_ = p_[:, 0], p_[:, 1]; xb_, yb_ = np.roll(xa_, -1), np.roll(ya_, -1); ins_ = np.zeros(len(q_), bool)
+            for i0 in range(0, len(xa_), 512):
+                A = slice(i0, i0 + 512)
+                cr_ = ((ya_[A][None] > q_[:, 1:2]) != (yb_[A][None] > q_[:, 1:2])) & \
+                      (q_[:, 0:1] < (xb_[A] - xa_[A])[None] * (q_[:, 1:2] - ya_[A][None]) / ((yb_[A] - ya_[A])[None] + 1e-12) + xa_[A][None])
+                ins_ ^= (cr_.sum(1) % 2).astype(bool)
+            keep_[ii_[ins_]] = False
+        print("trees in lost lakes removed", int((~keep_).sum()), flush=True); TR = TR[keep_]
     tz = surf(TR[:, 0], TR[:, 1]) - 1.0
     cpal = np.array([srgb(h) for h in P["crown"]], np.float32)
     tcol = cpal[rng.integers(0, len(cpal), len(TR))] * (0.9 + 0.2 * rng.random((len(TR), 1)))
