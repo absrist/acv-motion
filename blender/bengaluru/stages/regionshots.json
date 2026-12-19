@@ -265,16 +265,16 @@
    ],
    "spacing_m": 120,
    "crown_m": 55,
-   "river_clear_m": 260
+   "river_clear_m": 130
   },
   "haze_keys": [
    [
     1,
-    0.03
+    0.16
    ],
    [
     200,
-    0.02
+    0.04
    ],
    [
     330,

@@ -422,8 +422,8 @@ if KRS is not None:            # no river line drawn over the reservoir's water
         return out
     kav = _cut(kav)
 DRAW = (SHOT or {}).get("draw", {})
-ribbon("ACV_kaveri", kav, 420, PAL["river"], 12, rough=0.4, ref=KAV_REF if "kaveri" in DRAW else None, draw="kaveri" if "kaveri" in DRAW else None)
-ribbon("ACV_rivers", oth, 170, PAL["river"], 10, rough=0.4)
+ribbon("ACV_kaveri", kav, 420, PAL["river"], 60 if (SHOT and SHOT.get("forest")) else 12, rough=0.4, ref=KAV_REF if "kaveri" in DRAW else None, draw="kaveri" if "kaveri" in DRAW else None)
+ribbon("ACV_rivers", oth, 170, PAL["river"], 45 if (SHOT and SHOT.get("forest")) else 10, rough=0.4)
 RW = os.path.join(TER, "blr_roads_wide.json")
 if os.path.exists(RW):
     RD = json.load(open(RW))["roads"]
