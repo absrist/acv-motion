@@ -210,7 +210,62 @@ def rich_golden(a):
     return golden_balance(np.clip(rich_day(a), 0, 1))
 
 
-LOOKS = {"rich_golden": rich_golden, "night_v2": night_v2, "night_v3": night_v3, "gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
+# ---------------- glow + colour finish (2026-12-19; user: "we can add some glow, color in color grading/correction for
+# night light (city lights) and day looks??"). All post, no re-render. Test sheets: 03 Storyboard/Frames/CH10 grade tests.
+def _blur3(x, s):
+    return np.stack([gaussian_filter(x[..., c], s) for c in range(3)], -1)
+
+
+def night_glow(a, halo=1.0, hal=1.0, breath=None):
+    """night_v3, then: towns light the haze round them (two wide amber halos, soft-capped so a big city glows but never
+    washes out: S11b v1 at full strength turned Erode into one amber cloud), and a thin red-orange halation fringe on the
+    brightest cores (film). breath = an optional (H, W) multiplier for the light (town lights that breathe, acv_alive)."""
+    out = night_v3(a)
+    lum = out @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    warm = smooth(0.03, 0.15, out[..., 0] - out[..., 2])
+    h = np.clip(lum - 0.30, 0, None) * warm
+    if breath is not None:
+        h = h * breath
+    amber = np.array([1.0, 0.56, 0.16], np.float32)
+    g = (gaussian_filter(h, 22) * 4.0 + gaussian_filter(h, 60) * 6.0) * halo
+    g = 0.16 * (1 - np.exp(-g / 0.16))
+    out = 1 - (1 - out) * (1 - np.clip(g[..., None] * amber, 0, 1))
+    core = np.clip(lum - 0.55, 0, None) * warm
+    if breath is not None:
+        core = core * breath
+    fr = np.clip(gaussian_filter(core, 4.0) * 3.0 - core, 0, None)
+    out = out + fr[..., None] * np.array([1.0, 0.28, 0.06], np.float32) * 1.4 * hal
+    return np.clip(out, 0, 1)
+
+
+def day_glow(a, bloom=1.0, tone=1.0, base=None):
+    """rich_day (or base), then a soft highlight bloom (diffusion: lit fields and roofs glow a little, screen mix so the
+    blacks stay black) and a light split tone: teal-green shadows (forest #102D27 side), warm sun on the lit tops."""
+    out = (base or rich_day)(a)
+    W_ = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    lum = out @ W_
+    hl = out * smooth(0.42, 0.85, lum)[..., None]
+    b = _blur3(hl, 14) * 0.30 + _blur3(hl, 48) * 0.22
+    out = 1 - (1 - out) * (1 - b * np.array([1.0, 0.95, 0.84], np.float32) * bloom)
+    lum = out @ W_
+    sh = (1 - smooth(0.04, 0.38, lum))[..., None] * tone; hi = smooth(0.40, 0.90, lum)[..., None] * tone
+    out = out * (1 + sh * (np.array([0.88, 1.02, 1.03], np.float32) - 1))
+    out = out * (1 + hi * (np.array([1.06, 1.00, 0.88], np.float32) - 1))
+    return np.clip(out, 0, 1)
+
+
+def grain(out, amt=1.0, rng=None):
+    """light luma grain, strongest in the mid-tones (~3 % rms at amt 1: well under the 15-18 % cap)"""
+    rng = rng or np.random.default_rng()
+    lum = out @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    n = gaussian_filter(rng.normal(0, 1, lum.shape).astype(np.float32), 0.6) * 0.032 * amt
+    n *= 0.35 + 0.65 * smooth(0.02, 0.35, lum) * (1 - smooth(0.6, 1.0, lum))
+    return np.clip(out + n[..., None], 0, 1)
+
+
+
+LOOKS = {"night_glow": night_glow, "day_glow": day_glow, "golden_glow": lambda a: day_glow(a, base=rich_golden),
+         "rich_golden": rich_golden, "night_v2": night_v2, "night_v3": night_v3, "gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
          "rich_day": rich_day, "none": lambda a: a}
 
 

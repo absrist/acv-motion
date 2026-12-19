@@ -367,7 +367,7 @@ wdeep = maprange(N, 0.6, 1.0, 0.0, 1.0, wat, L)
 # a bit darker rather than bright... as the shadows of the trees fall on the shore, make the inner river a bit lighter").
 # Before: a light teal "shallow" edge (#24504f) round a dark middle (#0f2f3a), half glossy, read as a pale halo round
 # every river. VEER_SHORE / VEER_RIVER_MID / VEER_BANK_SHADE override for a test.
-SHORE_C = os.environ.get("VEER_SHORE", "#0b2126"); MID_C = os.environ.get("VEER_RIVER_MID", "#173e54")
+SHORE_C = os.environ.get("VEER_SHORE", "#0b2126"); MID_C = os.environ.get("VEER_RIVER_MID", "#14394e")   # between #173e54 (flat, bright) and #123449 (too close to before), K08 v2r-v2t
 wcol = mixc(N, a=lin(SHORE_C), b=lin(MID_C)); L.new(wdeep.outputs["Result"], wcol.inputs[0])
 # sandbanks and rock shelves in the river margins (the Kaveri in November: bars, sand and granite; GPT_06), never in
 # the deep middle; water stays the colour of the palette

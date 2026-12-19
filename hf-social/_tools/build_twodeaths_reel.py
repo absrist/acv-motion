@@ -24,6 +24,7 @@ import build_gta_reel as gta
 import build_lego_reel as lg
 import captions_apple2
 import cta_glass
+import finish_layer
 
 REEL = pathlib.Path(r"S:\ACViO\Reels\Two Deaths - 13 Days Apart")
 T2V = pathlib.Path(r"D:\Comfy-Desktop\ComfyUI-Shared\output\twodeaths\t2v")
@@ -52,6 +53,12 @@ SHOTS = {"dacha": "S01_tashkent_dacha_night", "storm": "S03_montblanc_storm_nigh
 FOOT = {k: ltx(v) for k, v in SHOTS.items()}
 FOOT = {k: (v if v else FOOT["dacha"]) for k, v in FOOT.items()}   # a clip not rendered yet stands in as the first one
 FOOT["map"] = FTG / "TD_S16_montblanc_map_v1.mp4"
+# Gemini clips (2026-12-19, Gemini first): replace the weak or repeated ComfyUI shots when they are on disk
+GEM = {"highway": "TD_G1_ambassador_crash_v1.mp4",     # LTX truck had turning wheels; parked crashed Ambassador instead
+       "hall": "TD_G2_tashkent_hall_v1.mp4",           # d07 Tashkent Declaration (was the frost window again)
+       "dossier": "TD_G3_delhi_file_v1.mp4"}           # d19 A THEORY (was the files desk, used 3 times)
+for k, f in GEM.items():
+    FOOT[k] = FTG / f if (FTG / f).exists() else FOOT.get(k, FOOT["frost" if k == "hall" else "files"])
 PHOTO = {"shastri": IMG / "REF_shastri_stamp_1966_GODL.jpg",
          "funeral": IMG / "REF_shastri_cremation_1966-01-12_GODL.jpg",
          "bhabha": IMG / "REF_bhabha_1960s_PD.jpg",
@@ -68,7 +75,7 @@ SCENES = [
     S(id="d05", kind="hero", start=13.52, dur=4.6, media="reactor", kick="INDIA'S NUCLEAR PROGRAMME",
       big="18 months", big_top=560, big_size=170, t_big=3.2, pill="to build a bomb", pill_top=800, t_pill=3.9),
     S(id="d06", kind="dates", start=18.12, dur=5.5, media="alps", t_a=0.1, t_b=0.85, t_line=0.85),
-    S(id="d07", kind="pair", start=23.62, dur=3.7, media="frost", ms=2.0, title="HOURS EARLIER \u00b7 TASHKENT",
+    S(id="d07", kind="pair", start=23.62, dur=3.7, media="hall", ms=0.5, title="HOURS EARLIER \u00b7 TASHKENT",
       boxes=[("TASHKENT DECLARATION", "Peace agreement with Pakistan", 1.6)]),
     S(id="d08", kind="pair", start=27.32, dur=2.5, media="files", title="THE OFFICIAL CAUSE",
       boxes=[("CAUSE OF DEATH", "Heart attack", 1.1)]),
@@ -91,7 +98,7 @@ SCENES = [
       boxes=[("FOUND", "A position error", 1.1), ("AND", "A misunderstood message from air traffic control", 2.2)]),
     S(id="d17", kind="hero", start=73.02, dur=4.7, media="map"),
     S(id="d18", kind="hero", start=77.72, dur=1.95, media="alps", ms=3.0, big="Planned?", big_top=600, big_size=150, t_big=0.8),
-    S(id="d19", kind="pair", start=79.67, dur=8.35, media="files", ms=1.0, title="A THEORY", red_title=True,
+    S(id="d19", kind="pair", start=79.67, dur=8.35, media="dossier", ms=0.0, title="A THEORY", red_title=True,
       boxes=[("THE CLAIM", "The CIA was behind both", 1.0), ("RESTS ON", "A book whose claims haven't been independently verified", 3.0)]),
     S(id="d20", kind="pair", start=88.02, dur=3.85, media="files", ms=4.0, title="WHAT WE HAVE",
       boxes=[("ON RECORD", "Limited", 0.3), ("CLAIMED", "Much further", 1.2)], grow=(1, 1.9), shrink=(0, 1.9)),
@@ -265,6 +272,8 @@ def build(cta=None):
     if cta:
         cta_glass.inject_ready(nk.PROJ, kind=cta, start=round(CTA_AT, 2))
         print("CTA", cta, "at", round(CTA_AT, 2))
+    # finish layer (user, 2026-12-19): grain, drifting fog, light leaks on the story's turns, corner ticks
+    finish_layer.apply(nk.PROJ, SCENES, leak_cuts=[9.17, 38.92, 60.22, 77.72], quiet=["d17", "d22"])
 
 
 if __name__ == "__main__":

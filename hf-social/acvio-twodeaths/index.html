@@ -8,8 +8,18 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #070707; }
       #main { position: relative; width: 100%; height: 100%; overflow: hidden; background: #070707; }
-      #grain { position: absolute; inset: -64px; background: url("assets/grain.png"); opacity: 0.05; mix-blend-mode: overlay; z-index: 50; pointer-events: none; }
+      #grain { position: absolute; inset: -64px; background: url("assets/grain.png"); opacity: 0.11; mix-blend-mode: overlay; z-index: 50; pointer-events: none; }
       #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 62% at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%); z-index: 49; pointer-events: none; }
+
+      #fxfog { position: absolute; left: 0; top: 260px; width: 2700px; height: 1800px; opacity: 0.13; mix-blend-mode: screen; z-index: 40; pointer-events: none; }
+      #fxfog img { width: 100%; height: 100%; object-fit: cover; }
+      #fxleak { position: absolute; left: -560px; top: 0; width: 2200px; opacity: 0; mix-blend-mode: screen; z-index: 41; pointer-events: none; }
+      #fxframe { position: absolute; inset: 0; z-index: 41; pointer-events: none; opacity: 0.42; }
+      #fxframe i { position: absolute; width: 44px; height: 44px; border: 0 solid rgba(255,255,255,0.9); }
+      #fxframe .a { left: 64px; top: 236px; border-top-width: 2px; border-left-width: 2px; }
+      #fxframe .b { right: 64px; top: 236px; border-top-width: 2px; border-right-width: 2px; }
+      #fxframe .c { left: 64px; top: 1300px; border-bottom-width: 2px; border-left-width: 2px; }
+      #fxframe .d { right: 64px; top: 1300px; border-bottom-width: 2px; border-right-width: 2px; }
     </style>
   </head>
   <body>
@@ -46,6 +56,9 @@
       <!-- Sound: narration (Chatterbox clone, reference B) + temp ACE-Step score -->
       <audio id="mix" class="clip" src="assets/media/mix.wav" data-start="0" data-duration="103.9" data-track-index="3" data-volume="1"></audio>
 
+      <div id="fxfog"><img src="assets/fx/fog.jpg" alt="" /></div>
+      <img id="fxleak" src="assets/fx/leak.jpg" alt="" />
+      <div id="fxframe"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
       <div id="vignette"></div>
       <div id="grain"></div>
     </div>
@@ -62,6 +75,22 @@
         if (i < SC.length - 1) tl.fromTo("#" + id, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power1.in", immediateRender: false }, st + du - 0.2);
       });
       tl.to({}, { duration: 0.01 }, 103.88000000000001);
+      tl.fromTo("#fxfog", { x: 0 }, { x: -1620, duration: 103.9, ease: "none" }, 0);
+      tl.to("#fxfog", { opacity: 0.04, duration: 0.4 }, 72.820);
+      tl.to("#fxframe", { opacity: 0, duration: 0.4 }, 72.820);
+      tl.to("#fxfog", { opacity: 0.13, duration: 0.4 }, 77.520);
+      tl.to("#fxframe", { opacity: 0.42, duration: 0.4 }, 77.520);
+      tl.to("#fxfog", { opacity: 0.04, duration: 0.4 }, 96.500);
+      tl.to("#fxframe", { opacity: 0, duration: 0.4 }, 96.500);
+      tl.fromTo("#fxleak", { opacity: 0, x: -260, y: 880 }, { opacity: 0.6, x: 0, duration: 0.18, ease: "power1.out", immediateRender: false }, 9.050);
+      tl.to("#fxleak", { opacity: 0, x: 220, duration: 0.3, ease: "power1.in" }, 9.230);
+      tl.fromTo("#fxleak", { opacity: 0, x: -260, y: 980 }, { opacity: 0.6, x: 0, duration: 0.18, ease: "power1.out", immediateRender: false }, 38.800);
+      tl.to("#fxleak", { opacity: 0, x: 220, duration: 0.3, ease: "power1.in" }, 38.980);
+      tl.fromTo("#fxleak", { opacity: 0, x: -260, y: 820 }, { opacity: 0.6, x: 0, duration: 0.18, ease: "power1.out", immediateRender: false }, 60.100);
+      tl.to("#fxleak", { opacity: 0, x: 220, duration: 0.3, ease: "power1.in" }, 60.280);
+      tl.fromTo("#fxleak", { opacity: 0, x: -260, y: 940 }, { opacity: 0.6, x: 0, duration: 0.18, ease: "power1.out", immediateRender: false }, 77.600);
+      tl.to("#fxleak", { opacity: 0, x: 220, duration: 0.3, ease: "power1.in" }, 77.780);
+      tl.set("#fxleak", { opacity: 0 }, 0);
       window.__timelines["main"] = tl;
     </script>
   </body>
