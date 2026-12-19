@@ -46,5 +46,7 @@ for f in range(FA, FB + 1):
     if os.path.exists(p) and os.path.getsize(p) > 1000: continue
     scn.frame_set(f); r.filepath = p; t0 = time.time()
     bpy.ops.render.render(write_still=True)
+    mm = os.path.join(OUT, "mist", "m_mist.png")          # Blender 5.3 writes the same name on every single-frame render
+    if os.path.exists(mm): os.replace(mm, os.path.join(OUT, "mist", "m_%04d.png" % f))
     print("FRAME", f, CAM, "in", round(time.time() - t0, 1), "s", flush=True)
 print("SEQ DONE", OUT, flush=True)

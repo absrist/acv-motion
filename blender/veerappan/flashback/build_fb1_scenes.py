@@ -178,7 +178,7 @@ def set_common():
         except Exception: pass
     sc = bpy.context.scene
     # ground: leaf litter scan at real size
-    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0)); g = bpy.context.object; g.name = "ACV_ground"
+    bpy.ops.mesh.primitive_plane_add(size=120, location=(0, 0, 0)); g = bpy.context.object; g.name = "ACV_ground"   # no edge in a low camera
     ms.apply_surface(g, "Dry Fallen Leaves")
     for ms_ in g.data.materials: desat(ms_, 0.4, 0.45)
     # world: dusk sky, a little cool so the lantern reads warm
@@ -196,11 +196,11 @@ def set_common():
     bark = photo_mat("ACV_bark", pbr_paths("ACV_bark_tamarind", VIL), (1.0, 1.0, 2.0), coords="BOX", rough=(0.55, 0.9), bump=(0.8, 0.01), coat=(0.1, 0.2))
     crown = flat("ACV_crown", srgb("#4a4e44"), rough=0.6, coat=(0.08, 0.3))
     rng = random.Random(11)
-    for i in range(80):
-        a = rng.uniform(0, 2 * math.pi); d = rng.uniform(4.0, 18.0)
+    for i in range(130):
+        a = rng.uniform(0, 2 * math.pi); d = rng.uniform(4.0, 20.0)
         x, y = math.cos(a) * d, math.sin(a) * d + 3.0
         if y < 1.5 and abs(x) < 6.0: continue          # keep the camera side open
-        h = rng.uniform(5.5, 10.0); r = rng.uniform(0.11, 0.26)
+        h = rng.uniform(7.5, 12.0); r = rng.uniform(0.06, 0.16)
         M = Matrix.Translation((x, y, h / 2 - 0.1)) @ Euler((rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06), rng.uniform(0, 6))).to_matrix().to_4x4()
         t = prism_obj(f"ACV_trunk_{i:02d}", M, h, r, [bark, bark], n=8, jit=0.06, taper=0.55, cap_mi=0); bevel(t, 0.01)
         bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
@@ -223,7 +223,7 @@ def set_common():
     try: ms.scatter("Dry Grass", 260, area=(-11, 1.8, 11, 16), seed=3, lod=1)
     except Exception as e: log("grass skipped", e)
     # haze: depth into the dusk
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 8, 3.75)); hz = bpy.context.object; hz.name = "ACV_haze"; hz.scale = (40, 34, 8.5)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 8, 3.75)); hz = bpy.context.object; hz.name = "ACV_haze"; hz.scale = (110, 100, 8.5)
     hm = bpy.data.materials.new("ACV_haze"); hm.use_nodes = True; nt = hm.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"])
     pv = nt.nodes.new("ShaderNodeVolumePrincipled"); pv.inputs["Density"].default_value = 0.016; pv.inputs["Anisotropy"].default_value = 0.5
     nt.links.new(pv.outputs[0], nt.nodes["Material Output"].inputs["Volume"]); hz.data.materials.append(hm)
@@ -403,9 +403,12 @@ def build_sandal():
         for f in bm.faces:
             for lp in f.loops: lp[uvl].uv = (math.atan2(lp.vert.co.y, lp.vert.co.x) * 0.45, lp.vert.co.z * 0.45)
         o = new_obj(f"ACV_sack_{i}", bm, [jute], smooth=True)
-        o.scale = (0.27 * s, 0.24 * s, 0.31 * s); o.location = (x, y, 0.31 * s); o.rotation_euler = (rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06), rng.uniform(0, 6))
+        o.scale = (0.27 * s, 0.24 * s, 0.37 * s); o.location = (x, y, 0.37 * s); o.rotation_euler = (rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06), rng.uniform(0, 6))
     lantern((0.35, -1.30, HF - 0.62), hang=0.25)
-    cam = ms.camera((-3.0, -6.6, 3.3), (0.35, 0.25, 0.75), lens=31, fstop=4.5)
+    try: ms.add_model("Forest Rock", (-3.0, -2.1), rot_z=110, scale=0.75)      # foreground rock, left (ChatGPT S06 look frame)
+    except Exception as e: log("model skipped", e)
+    # low and close like the look frame: the shelter fills the picture, forest all round
+    cam = ms.camera((-1.2, -6.4, 1.7), (0.15, 0.3, 1.05), lens=28, fstop=5.6)
     return cam
 
 
