@@ -270,7 +270,16 @@ for p in lakes:
     from mathutils.geometry import tessellate_polygon
     tri = np.array(tessellate_polygon([[Vector((float(a_), float(b_), 0)) for a_, b_ in p]]), np.int64).reshape(-1, 3)
     if not len(tri): continue
-    # drop triangles that fall outside the outline (a bad fill of a self-touching ring)
+    # drop triangles that fall outside the outline (a bad fill of a self-touching ring), and turn every triangle face-up
+    # (Mac 2026-12-20: overlapping fill triangles and down-facing ones made dark stripes on Madiwala lake in the cards)
+    cxy = p[tri].mean(1); xa_, ya_ = p[:, 0], p[:, 1]; xb_, yb_ = np.roll(xa_, -1), np.roll(ya_, -1)
+    cr_ = ((ya_[None] > cxy[:, 1:2]) != (yb_[None] > cxy[:, 1:2])) & \
+          (cxy[:, 0:1] < (xb_ - xa_)[None] * (cxy[:, 1:2] - ya_[None]) / ((yb_ - ya_)[None] + 1e-12) + xa_[None])
+    tri = tri[(cr_.sum(1) % 2) == 1]
+    if not len(tri): continue
+    a_, b_, c_ = p[tri[:, 0]], p[tri[:, 1]], p[tri[:, 2]]
+    dn = ((b_[:, 0] - a_[:, 0]) * (c_[:, 1] - a_[:, 1]) - (b_[:, 1] - a_[:, 1]) * (c_[:, 0] - a_[:, 0])) < 0
+    tri[dn] = tri[dn][:, ::-1]
     LV.append(np.c_[p, np.full(len(p), lvl)]); LF.append(tri + vo); vo += len(p)
 if LV:
     LFa = np.concatenate(LF)
