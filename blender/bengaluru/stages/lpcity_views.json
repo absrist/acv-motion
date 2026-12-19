@@ -1,0 +1,133 @@
+{
+ "_about": "Bengaluru 'Living Terrain' city views (2026-12-19). look: white = white city/terrain, green trees, brownish patches; green = green land, trees, brownish roads (map backgrounds). cam/at = [lat, lon, metres above ground]. box_km = detail area around 'at'. Used by prep_lpcity.py and build_lpcity.py.",
+ "ch01_garden": {
+  "look": "green",
+  "at": [
+   12.962,
+   77.59,
+   0
+  ],
+  "cam": [
+   12.912,
+   77.582,
+   900
+  ],
+  "lens": 30,
+  "box_km": 16,
+  "labels": [
+   "Lalbagh",
+   "Cubbon Park"
+  ]
+ },
+ "ch02_magnet": {
+  "look": "white",
+  "at": [
+   12.975,
+   77.598,
+   0
+  ],
+  "cam": [
+   12.905,
+   77.56,
+   1300
+  ],
+  "lens": 30,
+  "box_km": 20,
+  "labels": []
+ },
+ "ch03_build": {
+  "look": "white",
+  "at": [
+   12.937,
+   77.668,
+   0
+  ],
+  "cam": [
+   12.9,
+   77.646,
+   900
+  ],
+  "lens": 30,
+  "box_km": 16,
+  "labels": [
+   "Bellandur Lake"
+  ]
+ },
+ "ch04_stopped": {
+  "look": "white",
+  "at": [
+   12.921,
+   77.626,
+   0
+  ],
+  "cam": [
+   12.889,
+   77.611,
+   650
+  ],
+  "lens": 30,
+  "box_km": 12,
+  "labels": [
+   "Silk Board"
+  ],
+  "traffic": true
+ },
+ "ch05_pause": {
+  "look": "white",
+  "at": [
+   12.921,
+   77.626,
+   0
+  ],
+  "cam": [
+   12.889,
+   77.611,
+   650
+  ],
+  "lens": 30,
+  "box_km": 12,
+  "labels": [
+   "Silk Board"
+  ]
+ },
+ "ch06_runs": {
+  "look": "white",
+  "at": [
+   12.9796,
+   77.5907,
+   0
+  ],
+  "cam": [
+   12.9655,
+   77.5835,
+   420
+  ],
+  "lens": 30,
+  "box_km": 12,
+  "labels": [],
+  "accent": [
+   12.97965,
+   77.59085,
+   140
+  ]
+ },
+ "ch08_epilogue": {
+  "look": "white",
+  "at": [
+   12.983,
+   77.624,
+   0
+  ],
+  "cam": [
+   12.976,
+   77.596,
+   520
+  ],
+  "lens": 30,
+  "box_km": 12,
+  "labels": [
+   "Ulsoor Lake"
+  ],
+  "dawn": true
+ }
+}

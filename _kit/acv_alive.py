@@ -31,9 +31,13 @@ S = 1 / 5000.0                                       # model units per metre (pl
 PICK = [1, 2, 5, 9, 10, 13, 17, 18, 33, 35, 36, 37, 39, 41, 45, 46, 49, 51, 52, 53, 54, 61, 62, 64, 65, 66, 67, 69, 70, 71,
         72, 74, 81, 82, 85, 86, 87, 92, 93, 96, 97, 98, 99, 100]
 LW = np.array([0.2126, 0.7152, 0.0722], np.float32)
+# body: fills the cloud (alpha -> 1-(1-alpha)^body), shade: thin parts this bright, thick parts white (the pack's clouds are
+# pure white, all their shape is in the alpha). Day/golden made denser 2026-12-19 20:25 (user: "add more density to the
+# cloud, so that the cloud looks clear with its subtle shadow. Do not overdo it. Some clouds, dont overcrowd the visuals"):
+# was op 0.30-0.60 / 0.25-0.50, no body, no shade, shadow blur 9. Night unchanged.
 LOOK = {"night": dict(tint=(0.30, 0.35, 0.42), op=(0.10, 0.26), size=(0.05, 0.11), shadow=0.0),
-        "day": dict(tint=(0.86, 0.88, 0.90), op=(0.30, 0.60), size=(0.05, 0.12), shadow=0.22),
-        "golden": dict(tint=(0.95, 0.86, 0.72), op=(0.25, 0.50), size=(0.05, 0.11), shadow=0.25)}
+        "day": dict(tint=(0.90, 0.91, 0.93), op=(0.50, 0.78), size=(0.05, 0.12), shadow=0.22, sblur=7, body=2.0, shade=0.84),
+        "golden": dict(tint=(0.95, 0.86, 0.72), op=(0.42, 0.68), size=(0.05, 0.11), shadow=0.25, sblur=7, body=2.0, shade=0.84)}
 
 
 def grade(kind, a, breath):
@@ -162,8 +166,9 @@ def frame(i):
             r = warp(tex(c["no"])[..., 3], uv, W, H)
             if r:
                 x0, y0, m = r; reg = sh[y0:y0 + m.shape[0], x0:x0 + m.shape[1]]
+                m = 1 - (1 - m) ** L.get("body", 1.0)          # the shadow has the same filled shape as its cloud
                 np.maximum(reg, m * c["op"], out=reg)
-        out *= (1 - L["shadow"] * gaussian_filter(sh, 9))[..., None]
+        out *= (1 - L["shadow"] * gaussian_filter(sh, L.get("sblur", 9)))[..., None]
     drawn = []
     for c in J["clouds"]:
         uv, z = project(cam, sn, W, H, quad(c, dx, dy))
@@ -176,9 +181,15 @@ def frame(i):
             continue
         x0, y0, m = r
         far = (zm - min(zs)) / max(1e-6, max(zs) - min(zs))
-        al = cv2.GaussianBlur(m[..., 3], (0, 0), 1.6)[..., None] * c["op"] * (1 - 0.35 * far)
+        a0 = m[..., 3]
+        body = 1 - (1 - a0) ** L.get("body", 1.0)              # denser body, edges stay soft
+        al = cv2.GaussianBlur(body, (0, 0), 1.6)[..., None] * c["op"] * (1 - 0.35 * far)
+        col = m[..., :3] * np.array(L["tint"], np.float32)
+        if L.get("shade", 1.0) < 1.0:                          # thick parts white, thin wisps a little grey: reads as a cloud, not a smear
+            th = G.smooth(0.15, 0.85, cv2.GaussianBlur(a0, (0, 0), 3.0))
+            col = col * (L["shade"] + (1 - L["shade"]) * th)[..., None]
         sub = out[y0:y0 + m.shape[0], x0:x0 + m.shape[1]]
-        out[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] = sub * (1 - al) + m[..., :3] * np.array(L["tint"], np.float32) * al
+        out[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] = sub * (1 - al) + col * al
     out = G.grain(out, 1.0, np.random.default_rng(1000 + i))
     b = (np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)
     if J.get("png"):
@@ -190,11 +201,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("src"); ap.add_argument("cams"); ap.add_argument("out"); ap.add_argument("kind", choices=list(LOOK))
     ap.add_argument("--frames", default=""); ap.add_argument("--first", type=int, default=1); ap.add_argument("--last", type=int, default=0)
-    ap.add_argument("--clouds", type=int, default=12); ap.add_argument("--seed", type=int, default=3)
+    ap.add_argument("--clouds", type=int, default=None, help="default: 10 by day/golden (denser clouds, not crowded), 12 at night")
+    ap.add_argument("--seed", type=int, default=3)
     ap.add_argument("--wind", type=float, default=10.0); ap.add_argument("--sun", default="300,40")
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--png", default="")
     ap.add_argument("--water", default=""); ap.add_argument("--water-strength", type=float, default=0.9)
     A = ap.parse_args()
+    if A.clouds is None:
+        A.clouds = 12 if A.kind == "night" else 10
     C = json.load(open(A.cams))
     clouds, wind, zg, sunv = plan(C, A.kind, A.clouds, A.seed, A.wind, [float(v) for v in A.sun.split(",")])
     W, H = C["res"]

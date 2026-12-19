@@ -38,6 +38,9 @@ PAL = dict(land="#DCD4C0", land2="#D3CBB6", green="#BCD3AA", forest="#93B585", f
            built="#E9E6DE", water="#8FC9E0", river="#7FC0DC", road_major="#A3A6A2", road="#C4C5BF",
            block=("#F3F0E9", "#E9E5DC", "#DDD8CC", "#F7F5F0"), accent="#C58A4B",
            sky_top="#7FB3DC", sky_hor="#E9E2D2", haze="#E3EBEF", haze_glow="#D3DFE6")
+if os.environ.get("BLR_PAL") == "white":     # user 2026-12-19: white terrain (shadows read), green vegetation, brownish patches, water blue
+    PAL.update(land="#F2F0EA", land2="#ECE9E1", green="#BFD9A4", forest="#6FA552", forest2="#5E9A47", built="#F7F6F2",
+               water="#4FA3D9", river="#4FA3D9", road_major="#B9B3A7", road="#CEC9BF", accent="#1F7FCF", brown="#D3BC98")
 
 # ---- data ----
 z = np.load(os.path.join(IN, "height.npz")); g = json.loads(str(z["grid"]))
@@ -155,8 +158,12 @@ n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); n /= np.linalg.n
 steep = np.clip((1 - np.abs(n[:, 2])) / 0.35, 0, 1)
 pal = np.array([srgb(PAL["land"]), srgb(PAL["green"]), srgb(PAL["forest"]), srgb(PAL["built"])], np.float32)
 col = pal[cl]
+if "brown" in PAL:                            # brownish patches on open land (low-frequency pattern)
+    nz = np.sin(cen[:, 0] / 2300.0) * np.sin(cen[:, 1] / 1900.0 + 1.3) + 0.5 * np.sin((cen[:, 0] + cen[:, 1]) / 900.0)
+    col[(cl == 0) & (nz > 0.45)] = np.array(srgb(PAL["brown"]), np.float32)
 hillg = np.array(srgb(PAL["forest2"]), np.float32)
-col = col * (1 - 0.65 * steep[:, None]) + hillg * 0.65 * steep[:, None]
+HG = 0.2 if "brown" in PAL else 0.65
+col = col * (1 - HG * steep[:, None]) + hillg * HG * steep[:, None]
 col *= (0.965 + 0.07 * rng.random(len(F)))[:, None]
 col = np.concatenate([col, np.ones((len(F), 1), np.float32)], 1)
 terr = mesh_obj("ACV_terrain", V, F, mat_flat("ACV_terrain", attr=True, rough=0.9), col)
