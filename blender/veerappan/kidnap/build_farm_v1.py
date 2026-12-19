@@ -441,8 +441,47 @@ def leaf_mat(name, img, stops):
     return m
 
 
+
+VIL = r"S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Village set (ChatGPT generated, ours)"
+
+
+def vil_img(set_, kind, noncolor=False):
+    im = bpy.data.images.load(os.path.join(VIL, set_, f"{set_}_{kind}.png"), check_existing=True)
+    if noncolor: im.colorspace_settings.name = "Non-Color"
+    return im
+
+
+def photo_mat(name, set_, tile, coords="UV", base="#ECEAE3", lum=(0.08, 0.70), gain=(0.45, 1.0), rough=(0.3, 0.8),
+              bump=(0.6, 0.03), off=(0.0, 0.0, 0.0)):
+    """2026-12-20 (user: "Finish Gajanur"): a photo texture set from ChatGPT's image tool (Library "Village set",
+    maps by motion/_kit/acv_photo_pbr.py). tile = real size of one image in the coordinates used (UV metres, or object
+    units with coords="BOX"). Two-tone: the photo's light and shade only, laid over one shade of white or grey (base)."""
+    m, N, L, B = mat(name)
+    tc = N.new("ShaderNodeTexCoord")
+    vm = N.new("ShaderNodeVectorMath"); vm.operation = "MULTIPLY_ADD"
+    vm.inputs[1].default_value = tuple(1.0 / t_ for t_ in tile); vm.inputs[2].default_value = off
+    L.new(tc.outputs["UV" if coords == "UV" else "Object"], vm.inputs[0])
+
+    def tex(kind, nc):
+        t_ = N.new("ShaderNodeTexImage"); t_.image = vil_img(set_, kind, nc); t_.interpolation = "Cubic"
+        if coords == "BOX": t_.projection = "BOX"; t_.projection_blend = 0.3
+        L.new(vm.outputs[0], t_.inputs["Vector"]); return t_
+    tb, th, tr = tex("BaseColor", False), tex("Height", True), tex("Roughness", True)
+    bw_ = N.new("ShaderNodeRGBToBW"); L.new(tb.outputs["Color"], bw_.inputs[0])
+    g_ = maprange(N, lum[0], lum[1], gain[0], gain[1], bw_.outputs[0], L)
+    cc = mixc(N, b=lin(base), mode="MULTIPLY"); cc.inputs[0].default_value = 1.0; L.new(gray(N, L, g_.outputs["Result"]), cc.inputs[6])
+    L.new(cc.outputs[2], B.inputs["Base Color"])
+    r_ = maprange(N, 0.0, 1.0, rough[0], rough[1], tr.outputs["Color"], L); L.new(r_.outputs["Result"], B.inputs["Roughness"])
+    B.inputs["Specular IOR Level"].default_value = 0.5
+    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = bump[0]; bp.inputs["Distance"].default_value = bump[1]
+    L.new(th.outputs["Color"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], B.inputs["Normal"])
+    return m
+
+
 M = dict(
-    wall=wall_mat("ACV_wall"), tile=tile_mat("ACV_tile"),
+    wall=wall_mat("ACV_wall"),
+    tile=photo_mat("ACV_tile", "ACV_tile_mangalore_wet", (2.4, 2.4, 1.0), base="#ECEAE3", lum=(0.06, 0.62), gain=(0.42, 1.04),
+                   rough=(0.30, 0.78), bump=(0.8, 0.04)),     # wet Mangalore tiles, ~0.22 m channels, ~0.44 m courses
     conc=wet_ground_mat("ACV_roof_concrete", ("#cfcdc6", "#d8d7d1", "#c2c0b9"), pud=0.0, rough=0.3, stones=False),
     thatch=fibre_mat("ACV_thatch", ("#8f8e88", "#9f9d97", "#adaba5"), 0.035),
     asb=fibre_mat("ACV_asbestos", ("#c6c6c1", "#d3d3ce", "#b6b7b2"), 0.146, rough=0.35, corrugated=True),
@@ -455,7 +494,8 @@ M = dict(
     iron=solid("ACV_iron", "#3a3c3b", 0.45, 0.5, 0.6),
     stone=wet_ground_mat("ACV_granite_wall", ("#8e8f8a", "#9d9e99", "#80817c"), rough=0.5, stones=True),
     newwall=solid("ACV_new_paint", "#e5e3dc", 0.8, 0.25),          # the new house (ChatGPT's bungalow white)
-    trunk=bark_mat("ACV_trunk", "#8f918c"),
+    trunk=photo_mat("ACV_trunk", "ACV_bark_tamarind", (1 / 12.0, 1 / 12.0, 1 / 6.0), coords="BOX", base="#a3a5a0",
+                    lum=(0.08, 0.55), gain=(0.50, 1.08), rough=(0.55, 0.92), bump=(0.9, 0.004)),   # protos ~1 unit tall: 1 m ~ 1/12
     nut=solid("ACV_coconut", "#6f726d", 0.5, 0.4),
     tank=solid("ACV_black_tank", "#2b2d2c", 0.35, 0.5),
     brick=solid("ACV_brick", "#9c9b96", 0.8, 0.25),
@@ -468,9 +508,11 @@ M = dict(
     ground=wet_ground_mat("ACV_village_ground", ("#5f615d", "#6a6c68", "#585a56"), pud=0.07, pud_scale=0.05, rough=0.45,
                           grass=("#686c66", 0.52)),
     tar=wet_ground_mat("ACV_tar", ("#595d59", "#626762", "#6b706b"), pud=0.14, pud_scale=0.09, rough=0.16),
-    dirt=wet_ground_mat("ACV_lane_dirt", ("#656763", "#6f716d", "#5d5f5b"), pud=0.2, pud_scale=0.11, rough=0.38),
+    dirt=photo_mat("ACV_lane_dirt", "ACV_mud_lane_wet", (4.0, 4.0, 1.0), base="#7a7c78", lum=(0.06, 0.45), gain=(0.55, 1.10),
+                   rough=(0.03, 0.80), bump=(0.7, 0.05), off=(-0.09, 0.0, 0.0)),   # ruts along the lane (UV v), puddles glossy
     gravel=wet_ground_mat("ACV_gravel_road", ("#6c6d69", "#767773", "#636460"), pud=0.16, pud_scale=0.1, rough=0.33),
-    mud=wet_ground_mat("ACV_mud_shoulder", ("#525450", "#5b5d59", "#4b4d49"), pud=0.25, pud_scale=0.15, rough=0.38),
+    mud=photo_mat("ACV_mud_shoulder", "ACV_mud_lane_wet", (4.0, 4.0, 1.0), base="#62645f", lum=(0.06, 0.45), gain=(0.55, 1.10),
+                  rough=(0.03, 0.80), bump=(0.7, 0.05), off=(0.37, 0.0, 0.0)),
     field=field_mat("ACV_fields"),
     tree=foliage_material("ACV_tree_rich", [(0.0, lin("#6f736e")), (0.5, lin("#858984")), (1.0, lin("#9a9e98"))], sheen="#b4b6b0"),
     leaf_tam=leaf_mat("ACV_leaf_tamarind", fol_img("GPT_ASSET_tamarind_sprigs_3x3_v1.png"),
@@ -808,8 +850,10 @@ def ribbon(mb, pts, width, z, mi):
     T /= (np.linalg.norm(T, axis=1, keepdims=True) + 1e-9)
     Nn = np.stack([-T[:, 1], T[:, 0]], 1)
     A = P + Nn * width / 2; Bv = P - Nn * width / 2
+    S_ = np.concatenate([[0.0], np.cumsum(np.linalg.norm(P[1:] - P[:-1], axis=1))])     # UV in metres: u across, v along
     for i in range(n - 1):
-        mb.face([(Bv[i][0], Bv[i][1], z), (Bv[i + 1][0], Bv[i + 1][1], z), (A[i + 1][0], A[i + 1][1], z), (A[i][0], A[i][1], z)], mi)
+        mb.face([(Bv[i][0], Bv[i][1], z), (Bv[i + 1][0], Bv[i + 1][1], z), (A[i + 1][0], A[i + 1][1], z), (A[i][0], A[i][1], z)], mi,
+                [(0.0, S_[i]), (0.0, S_[i + 1]), (width, S_[i + 1]), (width, S_[i])])
 
 
 KI = {"tar": 0, "gravel": 1, "dirt": 2}
