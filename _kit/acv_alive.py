@@ -5,7 +5,7 @@ check if it looks good)". ChatGPT's layer plan the same day: thin clouds that dr
 "Don't animate every layer simultaneously. The camera should be almost imperceptible."
 
   python -I acv_alive.py <frames_dir> <cams.json> <out.mp4|out_dir> <night|day|golden> [--frames 1,420,840]
-         [--first 1] [--last N] [--clouds 12] [--seed 3] [--wind 1800] [--workers 4] [--png <dir>]
+         [--first 1] [--last N] [--clouds 12] [--seed 3] [--wind 10 (m/s)] [--workers 4] [--png <dir>]
 
 Bottom to top: the frames (kidnap/proj_still.py shot, or any plate with a cams.json from its `cams` mode) -> grade
 with glow (acv_grade night_glow / day_glow / golden) -> thin clouds pinned to the land: each a flat quad 0.6-1.6 km
@@ -25,6 +25,10 @@ from scipy.ndimage import gaussian_filter
 PACK = os.environ.get("ACV_OVERLAYS") or (r"E:/Overlays" if os.name == "nt" else os.path.expanduser("~/Documents/ACV-CLAUDE-Tools/overlays"))
 CLOUDS = os.path.join(PACK, "Resource Boy - Cloud Textures")
 S = 1 / 5000.0                                       # model units per metre (plates.py: 1 unit = 5 km)
+# the pack's clouds are side views shot from the ground; flat-based cumulus look like cut-outs from above, so only the
+# broken, wispy ones are used (picked from the contact sheet 2026-12-19)
+PICK = [1, 2, 5, 9, 10, 13, 17, 18, 33, 35, 36, 37, 39, 41, 45, 46, 49, 51, 52, 53, 54, 61, 62, 64, 65, 66, 67, 69, 70, 71,
+        72, 74, 81, 82, 85, 86, 87, 92, 93, 96, 97, 98, 99, 100]
 LW = np.array([0.2126, 0.7152, 0.0722], np.float32)
 LOOK = {"night": dict(tint=(0.30, 0.35, 0.42), op=(0.10, 0.26), size=(0.05, 0.11), shadow=0.0),
         "day": dict(tint=(0.86, 0.88, 0.90), op=(0.30, 0.60), size=(0.05, 0.12), shadow=0.22),
@@ -69,7 +73,7 @@ def tex(no, maxw=900):
     return _TEX[no]
 
 
-def plan(C, kind, n, seed, wind_m, sun_fallback):
+def plan(C, kind, n, seed, wind_ms, sun_fallback):
     """cloud quads over the land the shot sees (first, middle and last frame), fewer over the middle of the frame"""
     rng = np.random.default_rng(seed)
     W, H = C["res"]; sn = C["sensor"]; fr = C["frames"]
@@ -78,7 +82,8 @@ def plan(C, kind, n, seed, wind_m, sun_fallback):
                     for px, py in ((0, 0), (W, 0), (0, H), (W, H), (W / 2, H / 2))])
     x0, y0 = pts[:, :2].min(0); x1, y1 = pts[:, :2].max(0); span = max(x1 - x0, y1 - y0)
     L = LOOK[kind]
-    files = sorted(int(os.path.basename(f)[:-4]) for f in glob.glob(os.path.join(CLOUDS, "*.png")) if os.path.basename(f)[:-4].isdigit())
+    have = {int(os.path.basename(f)[:-4]) for f in glob.glob(os.path.join(CLOUDS, "*.png")) if os.path.basename(f)[:-4].isdigit()}
+    files = [n for n in PICK if n in have] or sorted(have)
     mid = fr[len(fr) // 2]; out = []; tries = 0
     while len(out) < n and tries < 5000:
         tries += 1
@@ -95,7 +100,7 @@ def plan(C, kind, n, seed, wind_m, sun_fallback):
         out.append(dict(no=no, x=x, y=y, z=z, w=w, h=w * t.shape[0] / t.shape[1], rot=rng.uniform(0, np.pi),
                         op=rng.uniform(*L["op"]) * (0.45 + 0.55 * G.smooth(0.2, 0.6, r))))
     ang = np.radians(rng.uniform(60, 75) if kind != "night" else rng.uniform(220, 240))      # monsoon to ENE; Nov wind to SW
-    wind = np.array([np.sin(ang), np.cos(ang)]) * wind_m * S / max(1, len(fr) - 1)
+    wind = np.array([np.sin(ang), np.cos(ang)]) * wind_ms / 24.0 * S          # real speed: metres a second -> per frame
     if C.get("sun") and C["sun"][2] > 0.05:
         sx, sy, sz = C["sun"]; sunv = np.array([sx, sy]) / sz          # horizontal offset per unit of height, towards the sun
     else:
@@ -179,7 +184,7 @@ if __name__ == "__main__":
     ap.add_argument("src"); ap.add_argument("cams"); ap.add_argument("out"); ap.add_argument("kind", choices=list(LOOK))
     ap.add_argument("--frames", default=""); ap.add_argument("--first", type=int, default=1); ap.add_argument("--last", type=int, default=0)
     ap.add_argument("--clouds", type=int, default=12); ap.add_argument("--seed", type=int, default=3)
-    ap.add_argument("--wind", type=float, default=1800.0); ap.add_argument("--sun", default="300,40")
+    ap.add_argument("--wind", type=float, default=10.0); ap.add_argument("--sun", default="300,40")
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--png", default="")
     A = ap.parse_args()
     C = json.load(open(A.cams))
