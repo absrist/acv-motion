@@ -6,7 +6,7 @@ One HyperFrames project per shot: the Blender plate (lpcity/out or from_mac/<sho
 Usage: python -I make_overlay.py <shot> [<shot> ...]   then render each project (see render line printed).
 Spec per shot: OVL below (labels to show, counter on/off, extra kicker text).
 """
-import json, os, shutil, sys
+import time, json, os, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ST = os.path.normpath(os.path.join(HERE, "..", "..", "blender", "bengaluru", "stages"))
@@ -309,7 +309,13 @@ def render(shot, p):
     """render the overlay project and copy it into the film folder (skips shots already there)"""
     import subprocess
     dst = os.path.join(FILMOUT, shot + "_LT_%s.mp4" % OUTV)
-    if os.path.exists(dst): print("already in the film folder:", dst); return
+    if os.path.exists(dst):
+        pp_ = plate_path(shot)[0]
+        if not (pp_ and os.path.getmtime(pp_) > os.path.getmtime(dst) + 60): print("already in the film folder:", dst); return
+        # a newer plate (re-render, e.g. the 2026-12-20 lake fix): keep the old film shot in _Old versions, then remake
+        od_ = os.path.join(FILMOUT, "_Old versions"); os.makedirs(od_, exist_ok=True)
+        shutil.move(dst, os.path.join(od_, shot + "_LT_%s_before_%s.mp4" % (OUTV, time.strftime("%Y%m%d_%H%M", time.localtime(os.path.getmtime(dst))))))
+        print("older film shot moved to _Old versions:", shot, flush=True)
     env = dict(os.environ, HYPERFRAMES_TELEMETRY_DISABLED="1")
     cli = os.path.join(os.path.expanduser("~"), ".claude", "skills", "hyperframes", "scripts", "plugin-cli.mjs")
     out = os.path.join("renders", shot + "_LT_%s.mp4" % OUTV)
