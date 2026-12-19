@@ -984,8 +984,8 @@
   "lines": [
    {
     "src": "bbmp_2007.json",
-    "colour": "#ECE6DA",
-    "width": 170,
+    "colour": "#4A4844",
+    "width": 190,
     "lift": 6,
     "emit": 0.5,
     "draw": [
@@ -1000,7 +1000,7 @@
    {
     "src": "gba_corporations.json",
     "colour": "#C8613A",
-    "width": 150,
+    "width": 170,
     "lift": 7,
     "emit": 0.4,
     "draw": [
@@ -1013,28 +1013,28 @@
    {
     "f": 1,
     "cam": [
-     12.69,
-     77.575,
-     13000
+     12.815,
+     77.6,
+     25000
     ],
     "at": [
-     12.985,
+     12.945,
      77.61
     ],
-    "lens": 30
+    "lens": 18
    },
    {
     "f": 1080,
     "cam": [
-     12.73,
-     77.585,
-     11500
+     12.825,
+     77.605,
+     23500
     ],
     "at": [
-     12.985,
-     77.61
+     12.945,
+     77.612
     ],
-    "lens": 30
+    "lens": 18
    }
   ],
   "water_lift": 0.35
@@ -1048,7 +1048,7 @@
    {
     "src": "gba_outer.json",
     "colour": "#C8613A",
-    "width": 190,
+    "width": 210,
     "lift": 7,
     "emit": 0.5,
     "draw": [
@@ -1061,28 +1061,28 @@
    {
     "f": 1,
     "cam": [
-     12.7,
-     77.64,
-     13000
+     12.81,
+     77.625,
+     25500
     ],
     "at": [
-     12.985,
+     12.945,
      77.61
     ],
-    "lens": 30
+    "lens": 18
    },
    {
     "f": 648,
     "cam": [
-     12.71,
+     12.815,
      77.6,
-     12300
+     24800
     ],
     "at": [
-     12.985,
+     12.945,
      77.61
     ],
-    "lens": 30
+    "lens": 18
    }
   ],
   "water_lift": 0.35
@@ -1091,7 +1091,7 @@
   "view": "city_floods",
   "slot": "7.4",
   "frames": 720,
-  "_note": "rain runs down the old channels (OSM drains), then spills onto the streets where the Sept 2022 floods hit: Yemalur, Bellandur ORR, Sarjapur Road / Rainbow Drive, Panathur, Mahadevapura (approximate spots from news reports)",
+  "_note": "rain runs down the old channels (OSM drains), then spills onto the streets where the Sept 2022 floods hit: Yemalur, Bellandur ORR, Sarjapur Road / Rainbow Drive, Panathur, Mahadevapura (approximate spots from news reports) Spots checked on Google Maps 2026-12-20 (01 Research/Images/CH07_S04_ref_google_map_z13_flood_spots_v1.png).",
   "lines": [
    {
     "src": "npz:drain",
@@ -1109,35 +1109,35 @@
    [
     12.953,
     77.683,
-    260,
+    560,
     330,
     520
    ],
    [
     12.927,
     77.68,
-    300,
+    560,
     360,
     560
    ],
    [
     12.911,
     77.685,
-    240,
+    560,
     390,
     590
    ],
    [
-    12.9385,
-    77.705,
-    220,
+    12.9372,
+    77.7105,
+    560,
     420,
     610
    ],
    [
     12.9925,
     77.6945,
-    230,
+    560,
     450,
     640
    ]
@@ -1175,12 +1175,12 @@
   "slot": "4.8",
   "frames": 720,
   "water_lift": 0.35,
-  "_note": "Namma Metro on the real map (OSM track): Purple, Green, Yellow, then Pink draw in their own colours; Blue (Phase 2A/2B, still being built) dashed at the end. Narration: a little over 100 km open by late 2026.",
+  "_note": "Namma Metro on the real map (OSM track): Purple, Green, Yellow, then Pink draw in their own colours; Blue (Phase 2A/2B, still being built) dashed at the end. Narration: a little over 100 km open by late 2026. Checked against Google Maps transit 2026-12-20: OSM track matches; Pink open only Kalena Agrahara to ~Dairy Circle, Blue not open (both dashed).",
   "lines": [
    {
     "src": "metro_purple.json",
     "colour": "#8B3F98",
-    "width": 120,
+    "width": 170,
     "lift": 9,
     "emit": 0.45,
     "draw": [
@@ -1191,7 +1191,7 @@
    {
     "src": "metro_green_all.json",
     "colour": "#3FA142",
-    "width": 120,
+    "width": 170,
     "lift": 9,
     "emit": 0.45,
     "draw": [
@@ -1202,7 +1202,7 @@
    {
     "src": "metro_yellow.json",
     "colour": "#F2C12E",
-    "width": 120,
+    "width": 170,
     "lift": 9,
     "emit": 0.45,
     "draw": [
@@ -1211,20 +1211,32 @@
     ]
    },
    {
-    "src": "metro_pink.json",
+    "src": "metro_pink_open.json",
     "colour": "#FF49A7",
-    "width": 120,
+    "width": 170,
     "lift": 9,
     "emit": 0.45,
     "draw": [
      400,
-     520
+     470
     ]
    },
    {
-    "src": "metro_blue_all.json",
+    "src": "metro_pink_uc_one.json",
+    "colour": "#FF49A7",
+    "width": 140,
+    "lift": 9,
+    "emit": 0.35,
+    "draw": [
+     540,
+     680
+    ],
+    "dash": 260
+   },
+   {
+    "src": "metro_blue_one.json",
     "colour": "#2E6FB5",
-    "width": 96.0,
+    "width": 140,
     "lift": 9,
     "emit": 0.35,
     "draw": [
@@ -1238,26 +1250,26 @@
    {
     "f": 1,
     "cam": [
-     12.7,
-     77.6,
-     14000
+     12.87,
+     77.605,
+     16500
     ],
     "at": [
-     12.985,
-     77.62
+     12.968,
+     77.615
     ],
     "lens": 30
    },
    {
     "f": 720,
     "cam": [
-     12.72,
-     77.61,
-     12500
+     12.878,
+     77.612,
+     15000
     ],
     "at": [
-     12.99,
-     77.62
+     12.97,
+     77.618
     ],
     "lens": 30
    }

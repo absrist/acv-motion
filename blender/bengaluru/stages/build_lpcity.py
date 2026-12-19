@@ -1072,8 +1072,22 @@ if SHOT:
         else:
             src = json.load(open(os.path.join(HERE, "lpcity", "data", LY["src"]), encoding="utf-8"))
         VV, FF, SS = [], [], []; vo = 0; wdt = float(LY.get("width", 30.0)); lift = float(LY.get("lift", 3.4))
-        for ln in (src["_local"] if "_local" in src else src["lines"]):
-            p = np.asarray(ln, float) if "_local" in src else np.array([ll_local(a_, b_) for a_, b_ in ln], float)
+        PL_ = [np.asarray(ln, float) if "_local" in src else np.array([ll_local(a_, b_) for a_, b_ in ln], float) for ln in (src["_local"] if "_local" in src else src["lines"])]
+        PL_ = [q_ for q_ in PL_ if len(q_) >= 2]
+        if LY.get("dash") or LY.get("join", True):      # join pieces that meet end to end (OSM splits lines into short ways)
+            ch_ = True
+            while ch_:
+                ch_ = False
+                for i_ in range(len(PL_)):
+                    for j_ in range(i_ + 1, len(PL_)):
+                        A_, B_ = PL_[i_], PL_[j_]
+                        for ea, eb, mk in ((-1, 0, lambda: np.vstack([A_, B_[1:]])), (-1, -1, lambda: np.vstack([A_, B_[::-1][1:]])),
+                                           (0, -1, lambda: np.vstack([B_, A_[1:]])), (0, 0, lambda: np.vstack([B_[::-1], A_[1:]]))):
+                            if np.hypot(*(A_[ea] - B_[eb])) < 8.0:
+                                PL_[i_] = mk(); PL_.pop(j_); ch_ = True; break
+                        if ch_: break
+                    if ch_: break
+        for p in PL_:
             if len(p) < 2: continue
             seg = np.linalg.norm(np.diff(p, axis=0), axis=1); L = np.concatenate([[0], np.cumsum(seg)])
             if L[-1] < 5: continue
@@ -1119,10 +1133,10 @@ if SHOT:
     for pi_, (pla, plo, prad, pf0, pf1) in enumerate(SHOT.get("pools", [])):
         px_, py_ = ll_local(pla, plo); n_ = 28
         ang_ = np.linspace(0, 2 * np.pi, n_, endpoint=False); rj = prad * (0.8 + 0.35 * np.random.default_rng(pi_).random(n_))
-        zz_ = float(surf(np.array([px_]), np.array([py_]))[0]) + 2.75
+        zz_ = float(surf(np.array([px_]), np.array([py_]))[0]) + 4.0
         V_ = np.c_[np.r_[0, np.cos(ang_) * rj], np.r_[0, np.sin(ang_) * rj], np.full(n_ + 1, 0.0)]
         F_ = np.array([[0, 1 + i, 1 + (i + 1) % n_] for i in range(n_)])
-        po_ = mesh_obj("ACV_pool_%02d" % pi_, V_, F_.ravel(), bpy.data.materials.get("ACV_floodwater") or mat_flat("ACV_floodwater", "#9CC3D8", rough=0.2, spec=0.7, emit=0.35))
+        po_ = mesh_obj("ACV_pool_%02d" % pi_, V_, F_.ravel(), bpy.data.materials.get("ACV_floodwater") or mat_flat("ACV_floodwater", "#7EC0EA", rough=0.15, spec=0.8, emit=0.55))
         po_.location = (px_, py_, zz_)
         for fr_, sc_ in ((pf0, 0.01), (pf1, 1.0)):
             po_.scale = (sc_, sc_, 1.0); po_.keyframe_insert("scale", frame=fr_)

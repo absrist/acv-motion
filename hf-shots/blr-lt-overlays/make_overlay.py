@@ -41,6 +41,15 @@ OVL = {
     "CH05_S02_lockdown": {"labels": ["Bellandur Lake"]},
     "CH05_S05_traffic_returns": {"labels": ["Bellandur Lake"]},
     "CH08_S05_lake_push": {"labels": ["Ulsoor Lake"]},
+    # city line shots (2026-12-20, on the real map; lines from OSM, checked against Google Maps)
+    "CH04_S08_metro_lines": {"labels": [], "captions": [
+        {"t": 2.2, "out": 8.6, "text": "PURPLE"}, {"t": 7.4, "out": 12.6, "text": "GREEN"}, {"t": 12.6, "out": 16.8, "text": "YELLOW"},
+        {"t": 16.8, "out": 21.4, "text": "PINK"}, {"t": 22.6, "text": "OVER 100 KM OPEN · 2026"}]},
+    "CH06_S02_boundaries": {"labels": ["Old city", "Cantonment"], "stagger": 0.8, "captions": [
+        {"t": 1.5, "out": 7.5, "text": "1949 · ONE CORPORATION"}, {"t": 8.5, "out": 13.6, "text": "1976 · A PLANNING BODY"},
+        {"t": 14.2, "out": 23.0, "text": "2007 · THE CITY, TRIPLED"}, {"t": 23.6, "text": "SEPTEMBER 2025 · FIVE CORPORATIONS"}]},
+    "CH07_S04_floods": {"labels": [], "captions": [{"t": 2.5, "out": 13.0, "text": "THE OLD CHANNELS"}, {"t": 14.5, "text": "SEPTEMBER 2022"}]},
+    "CH08_S03_census_line": {"labels": [], "captions": [{"t": 4.0, "text": "1 MARCH 2027 · THE COUNT"}]},
     # data plinths: numbers as the narration says them (VO script v6)
     "CH04_S03_vehicles_double": {"style": "gpt", "compare": True, "counter": "value", "kick": "REGISTERED VEHICLES", "fmt": "lakh", "sub_year_until": 840,
         "from_track": {"key": "fill", "in": [0.4375, 1.0], "out": [56, 128]}, "subs": [[1, "2015"]],
@@ -143,6 +152,12 @@ def build(shot):
     if "caption" in O:
         pins.append('<div id="cap">%s</div>' % O["caption"]["text"])
         js.append('tl.fromTo("#cap",{opacity:0,y:12},{opacity:1,y:0,duration:1.1,ease:"power2.out"},%.3f);' % O["caption"]["t"])
+    # timed captions (2026-12-20): [{"t": in, "out": out or None, "text": ...}], one at a time, same place and look as "caption"
+    for ci_, C in enumerate(O.get("captions", [])):
+        pins.append('<div class="capn" id="cap%d">%s</div>' % (ci_, C["text"]))
+        js.append('tl.fromTo("#cap%d",{opacity:0,y:12},{opacity:1,y:0,duration:0.9,ease:"power2.out"},%.3f);' % (ci_, C["t"]))
+        if C.get("out"):
+            js.append('tl.to("#cap%d",{opacity:0,y:-8,duration:0.6,ease:"power2.in"},%.3f);' % (ci_, C["out"]))
     def fmtv(O_, v):
         if O_["fmt"] == "lakh":
             c_, l_ = divmod(int(round(v)), 100)
@@ -233,6 +248,7 @@ TEMPLATE = """<!doctype html>
       .llab { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.3em; color: #282B29; margin: -46px 0 0 -40px; }
       .qm { font-family: "Fraunces", serif; font-weight: 700; font-size: 60px; color: #8E3A22; margin: -62px 0 0 14px; }
       #cap { position: absolute; left: 360px; top: 790px; width: 1200px; padding: 30px 0 34px; background: radial-gradient(ellipse at 50% 50%, rgba(250,249,245,0.62) 0%, rgba(250,249,245,0.35) 45%, rgba(250,249,245,0) 72%); text-align: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 54px; line-height: 1.18; color: #212423; text-shadow: 0 0 18px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.9); }
+      .capn { position: absolute; left: 360px; top: 880px; width: 1200px; padding: 26px 0 30px; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(250,249,245,0.66) 0%, rgba(250,249,245,0.36) 45%, rgba(250,249,245,0) 72%); text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 40px; letter-spacing: 0.14em; color: #212423; text-shadow: 0 0 16px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.9); }
       #cnt { position: absolute; right: 150px; top: 150px; text-align: right; text-shadow: 0 0 14px rgba(255,255,255,0.85), 0 0 3px rgba(255,255,255,0.9); }
       #cnt .kick { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.42em; margin-right: -0.42em; color: #8E3A22; }
       #cnt .rule { width: 260px; height: 1.5px; background: rgba(40,43,41,0.55); margin: 18px 0 16px auto; }
