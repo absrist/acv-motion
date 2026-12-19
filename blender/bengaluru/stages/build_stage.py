@@ -91,7 +91,7 @@ VIEWS = {
 # Harohalli, to Tataguni with the city ahead. Keys: (second, camera lat, lon, m above sea, target lat, lon, m).
 MOVE = [(0.0, 12.235, 77.135, 4200, 12.50, 77.30, 700),
         (6.0, 12.315, 77.165, 3300, 12.60, 77.40, 760),
-        (12.0, 12.47, 77.27, 2700, 12.78, 77.50, 850),
+        (12.0, 12.47, 77.27, 2700, 12.74, 77.535, 850),
         (18.0, 12.65, 77.42, 2050, 12.90, 77.56, 900),
         (24.0, 12.80, 77.50, 1500, 12.93, 77.57, 900)]
 VIEWS["move"] = dict(cam=MOVE[0][1:4], at=MOVE[0][4:7], lens=32, fstop=0.0, light="overcast")
