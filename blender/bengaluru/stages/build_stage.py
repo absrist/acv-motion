@@ -26,8 +26,10 @@ IN = os.path.join(HERE, STAGE, "inputs")
 
 PIPE_R = float(os.environ.get("BLR_PIPE_R", "22"))   # pipe drawn ~45 m wide so it reads from 20-40 km away
 BEACON_R = float(os.environ.get("BLR_BEACON_R", "70"))
+SAT = os.environ.get("BLR_TEX") == "sat"        # ground = Google satellite mosaic (gmap_mosaic.py), Ridge & Flow look
+PLATE = os.environ.get("BLR_PLATE") == "1"      # no pipe, river tubes or beacons: those are drawn on top as overlays
 S = 1 / 5000.0          # model scale: 1 m real = 0.2 mm
-ZE = 1.8                # relief exaggeration (1.8 keeps the southern hills believable, notes 2026-12-19)
+ZE = float(os.environ.get("BLR_ZE", "1.8"))                # relief exaggeration (1.8 keeps the southern hills believable, notes 2026-12-19)
 BASE_M = 250.0          # heights from 250 m, so the Kaveri gorge below the falls (~260 m) keeps its depth
 
 d = np.load(os.path.join(IN, "height.npz")); g = json.loads(str(d["grid"]))
@@ -84,6 +86,8 @@ VIEWS = {
     "arrive_day": dict(cam=(12.70, 77.47, 2600), at=(12.93, 77.565, 880), lens=35, fstop=0.0, light="overcast"),
     # check view for the city: 12 km out over Tataguni's north, the pipe running into the buildings
     "arrive_close": dict(cam=(12.80, 77.50, 1500), at=(12.93, 77.57, 900), lens=35, fstop=0.0, light="overcast"),
+    # Ridge & Flow wide still (kaveri_sat stage): from behind the Kaveri, south-west of Shivanasamudra, up the climb
+    "sat_wide": dict(cam=(12.03, 77.30, 18500), at=(12.58, 77.40, 700), lens=30, fstop=0.0, light="overcast"),
     "top": dict(cam=(12.70, 77.4751, 300000), at=(12.6999, 77.4751, 0), lens=50, fstop=0.0, light="overcast"),
     "low": dict(cam=(12.36, 77.17, 2300), at=(12.70, 77.44, 760), lens=32, fstop=0.0, light="overcast"),
 }
@@ -187,7 +191,7 @@ m = bpy.data.materials.new("ACV_land"); m.use_nodes = True
 nt = m.node_tree; N = nt.nodes; L = nt.links
 bsdf = N["Principled BSDF"]
 att = N.new("ShaderNodeAttribute"); att.attribute_name = "uvw"
-tcol = N.new("ShaderNodeTexImage"); tcol.image = bpy.data.images.load(os.path.join(IN, "land_col.jpg")); tcol.interpolation = "Cubic"
+tcol = N.new("ShaderNodeTexImage"); tcol.image = bpy.data.images.load(os.path.join(IN, "land_sat.jpg" if SAT else "land_col.jpg")); tcol.interpolation = "Cubic"
 tmask = N.new("ShaderNodeTexImage"); tmask.image = bpy.data.images.load(os.path.join(IN, "land_mask.png"))
 tmask.image.colorspace_settings.name = "Non-Color"; tmask.interpolation = "Cubic"
 for t in (tcol, tmask):
@@ -196,10 +200,10 @@ sep = N.new("ShaderNodeSeparateColor"); L.new(tmask.outputs["Color"], sep.inputs
 # steep slopes: bare slate rock
 geo = N.new("ShaderNodeNewGeometry"); sxyz = N.new("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Normal"], sxyz.inputs[0])
 slope = N.new("ShaderNodeMapRange"); slope.inputs["From Min"].default_value = 0.62; slope.inputs["From Max"].default_value = 0.86
-slope.inputs["To Min"].default_value = 0.55; slope.inputs["To Max"].default_value = 0.0
+slope.inputs["To Min"].default_value = 0.0 if SAT else 0.55; slope.inputs["To Max"].default_value = 0.0
 L.new(sxyz.outputs["Z"], slope.inputs["Value"])
 rock = N.new("ShaderNodeMix"); rock.data_type = "RGBA"; rock.inputs[7].default_value = (*srgb("#3A3C38"), 1)
-hsv = N.new("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = 1.3; hsv.inputs["Value"].default_value = 1.08
+hsv = N.new("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = 1.0 if SAT else 1.3; hsv.inputs["Value"].default_value = 1.0 if SAT else 1.08
 L.new(tcol.outputs["Color"], hsv.inputs["Color"]); L.new(hsv.outputs["Color"], rock.inputs[6]); L.new(slope.outputs["Result"], rock.inputs[0])
 # water: deep reservoir teal, glossy
 wmr = N.new("ShaderNodeMapRange"); wmr.inputs["From Min"].default_value = 0.35; wmr.inputs["From Max"].default_value = 0.65
@@ -217,7 +221,7 @@ L.new(tc.outputs["Object"], dots.inputs["Vector"])
 dmr = N.new("ShaderNodeMapRange"); dmr.inputs["From Min"].default_value = 0.10; dmr.inputs["From Max"].default_value = 0.0
 L.new(dots.outputs["Distance"], dmr.inputs["Value"])
 glow = N.new("ShaderNodeMath"); glow.operation = "MULTIPLY"; L.new(dmr.outputs["Result"], glow.inputs[0]); L.new(sep.outputs[1], glow.inputs[1])
-city = N.new("ShaderNodeValue"); city.label = "CityGlow"; city.outputs[0].default_value = {"overcast": 7.0, "dusk": 70.0}.get(V["light"], 2.5)
+city = N.new("ShaderNodeValue"); city.label = "CityGlow"; city.outputs[0].default_value = 0.0 if SAT else {"overcast": 7.0, "dusk": 70.0}.get(V["light"], 2.5)
 glow2 = N.new("ShaderNodeMath"); glow2.operation = "MULTIPLY"; L.new(glow.outputs[0], glow2.inputs[0]); L.new(city.outputs[0], glow2.inputs[1])
 bsdf.inputs["Emission Color"].default_value = (*AMBER, 1)
 L.new(glow2.outputs[0], bsdf.inputs["Emission Strength"])
@@ -238,7 +242,8 @@ ma = bpy.data.materials.new("ACV_apron"); ma.use_nodes = True; an = ma.node_tree
 ab = an["Principled BSDF"]; ab.inputs["Roughness"].default_value = 0.85
 atc = an.new("ShaderNodeTexCoord"); anz = an.new("ShaderNodeTexNoise"); anz.inputs["Scale"].default_value = 60; anz.inputs["Detail"].default_value = 8
 al.new(atc.outputs["Object"], anz.inputs["Vector"])
-ar = an.new("ShaderNodeValToRGB"); ar.color_ramp.elements[0].color = (*srgb("#34453A"), 1); ar.color_ramp.elements[1].color = (*srgb("#5A6450"), 1)
+ar = an.new("ShaderNodeValToRGB"); A0, A1 = ("#4E4A3A", "#7A6A55") if SAT else ("#34453A", "#5A6450")
+ar.color_ramp.elements[0].color = (*srgb(A0), 1); ar.color_ramp.elements[1].color = (*srgb(A1), 1)
 ar.color_ramp.elements[0].position = 0.35; ar.color_ramp.elements[1].position = 0.65
 al.new(anz.outputs["Fac"], ar.inputs["Fac"]); al.new(ar.outputs["Color"], ab.inputs["Base Color"])
 apron_ob.data.materials.append(ma)
@@ -280,10 +285,11 @@ def curve_obj(name, lines, radius_m, material, lift_m, step_m=60.0):
 
 
 m_river = flat_mat("ACV_river", srgb("#1E5A5C"), 0.08)
-curve_obj("ACV_rivers", [r["xy"] for r in vec["rivers"]], 55, m_river, -6)
+if not PLATE:
+    curve_obj("ACV_rivers", [r["xy"] for r in vec["rivers"]], 55, m_river, -6)
 m_pipe = flat_mat("ACV_pipeline", TEAL, 0.4, emit=TEAL, strength=14.0)
 pipe_lines = [p["xy"] for p in vec["pipeline"]] + [c["xy"] for c in vec["canals"] if c["kind"] == "waterway=canal"]
-_, npipe = curve_obj("ACV_pipeline", pipe_lines, PIPE_R, m_pipe, 30, step_m=45)
+_, npipe = curve_obj("ACV_pipeline", pipe_lines, PIPE_R, m_pipe, 30, step_m=45) if not PLATE else (None, 0)
 print("pipeline segments", npipe, flush=True)
 
 # ---------------- the city: Microsoft footprints as prisms (inputs/buildings.npz, prep_stage_buildings.py) ----------------
@@ -326,7 +332,7 @@ m_beacon = flat_mat("ACV_beacon", LIME, 0.3, emit=TEAL, strength=25.0)
 bcn = bpy.data.meshes.new("beacon"); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=1.0)
 bm.to_mesh(bcn); bm.free(); bcn.materials.append(m_beacon)
 for s in vec["places"]:
-    if s["kind"] != "station" or s["name"] in ("Shiva Balancing Reservoir", "Netkal Balancing Reservoir"):
+    if PLATE or s["kind"] != "station" or s["name"] in ("Shiva Balancing Reservoir", "Netkal Balancing Reservoir"):
         continue
     o = new_obj("ACV_beacon_" + s["name"], bcn); x, y = model_xy(s["lat"], s["lon"])
     o.location = (x, y, float(height_at(x, y)) + 50 * ZE * S); o.scale = (BEACON_R * S,) * 3
@@ -415,6 +421,10 @@ def overlay_now():
     for xy in pipe_lines:
         p, z = drape(xy, 400 if VIEW != "move" else 1200)
         o["route"].append([screen(Vector((q[0], q[1], zz + 40 * ZE * S))) for q, zz in zip(p, z)])
+    o["rivers"] = []
+    for r in vec["rivers"]:
+        p, z = drape(r["xy"], 300 if VIEW != "move" else 1200)
+        o["rivers"].append({"name": r.get("name", ""), "pts": [screen(Vector((q[0], q[1], zz + 10 * ZE * S))) for q, zz in zip(p, z)]})
     return o
 
 

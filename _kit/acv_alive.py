@@ -6,6 +6,7 @@ check if it looks good)". ChatGPT's layer plan the same day: thin clouds that dr
 
   python -I acv_alive.py <frames_dir> <cams.json> <out.mp4|out_dir> <night|day|golden> [--frames 1,420,840]
          [--first 1] [--last N] [--clouds 12] [--seed 3] [--wind 10 (m/s)] [--workers 4] [--png <dir>]
+         [--water <water_dir> [--water-strength 0.9]]   (moving river, acv_water.py, from kidnap/water_pass.py)
 
 Bottom to top: the frames (kidnap/proj_still.py shot, or any plate with a cams.json from its `cams` mode) -> grade
 with glow (acv_grade night_glow / day_glow / golden) -> thin clouds pinned to the land: each a flat quad 0.6-1.6 km
@@ -130,6 +131,10 @@ JOB = {}
 
 def _init(job):
     JOB.update(job)
+    if job.get("water"):                                  # moving river on top of the grade (acv_water.py, 2026-12-19)
+        import acv_water
+        JOB["W"] = acv_water.Water(job["water"], kind=job["kind"] if job["kind"] in acv_water.SKY else "day",
+                                   strength=job.get("water_strength", 0.9))
     if job.get("phase_small") is not None:
         W, H = job["C"]["res"]
         JOB["phase"] = cv2.resize(job["phase_small"], (W, H)).astype(np.float32)
@@ -144,6 +149,8 @@ def frame(i):
         lum = out @ LW
         lm = G.smooth(0.25, 0.6, lum) * G.smooth(0.03, 0.15, out[..., 0] - out[..., 2])
         out = np.clip(out * (1 + (breath - 1) * lm)[..., None], 0, 1)
+    if J.get("W") is not None:
+        out = J["W"].apply(out, i)
     dx, dy = J["wind"] * (i - 1)
     if L["shadow"] > 0:                                   # cloud shadows on the ground, cast away from the sun
         sh = np.zeros((H, W), np.float32)
@@ -186,6 +193,7 @@ if __name__ == "__main__":
     ap.add_argument("--clouds", type=int, default=12); ap.add_argument("--seed", type=int, default=3)
     ap.add_argument("--wind", type=float, default=10.0); ap.add_argument("--sun", default="300,40")
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--png", default="")
+    ap.add_argument("--water", default=""); ap.add_argument("--water-strength", type=float, default=0.9)
     A = ap.parse_args()
     C = json.load(open(A.cams))
     clouds, wind, zg, sunv = plan(C, A.kind, A.clouds, A.seed, A.wind, [float(v) for v in A.sun.split(",")])
@@ -193,7 +201,8 @@ if __name__ == "__main__":
     rng = np.random.default_rng(A.seed)
     ps = gaussian_filter(rng.normal(0, 1, (H // 8, W // 8)), 6)
     ps = ((ps - ps.min()) / (np.ptp(ps) + 1e-6) * 2 * np.pi).astype(np.float32)
-    job = dict(C=C, kind=A.kind, src=A.src, clouds=clouds, wind=wind, zg=zg, sunv=sunv, phase_small=ps, png=A.png)
+    job = dict(C=C, kind=A.kind, src=A.src, clouds=clouds, wind=wind, zg=zg, sunv=sunv, phase_small=ps, png=A.png,
+               water=A.water, water_strength=A.water_strength)
     print("clouds", len(clouds), "wind/frame %.2f m" % (np.hypot(*wind) / S), "sun offset/height", np.round(sunv, 2))
     if A.frames:                                          # stills to check: PNG only
         os.makedirs(A.out, exist_ok=True); job["png"] = A.out; _init(job)
