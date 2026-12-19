@@ -393,6 +393,25 @@ KAV_REF = np.array([ll2xy(la, lo) for la, lo in [(12.47, 76.36), (12.43, 76.56),
                     (12.18, 77.03), (12.30, 77.17), (12.26, 77.45), (12.12, 77.78), (11.80, 77.80)]])
 PIPE_REF = np.array([ll2xy(la, lo) for la, lo in [(12.2705, 77.1665), (12.3385, 77.1603), (12.40826, 77.20161), (12.6725, 77.4574),
                      (12.84629, 77.51671), (12.9757, 77.572)]])
+if vec.get("kaveri_ref"):      # kaveri_west: the river chained from Talakaveri (OSM, gaps bridged on the valley floor)
+    KAV_REF = np.array(vec["kaveri_ref"])
+if KRS is not None:            # no river line drawn over the reservoir's water
+    def _cut(lines):
+        out = []
+        for q in lines:
+            q = np.asarray(q, float).reshape(-1, 2)
+            cj = ((q[:, 0] - KRS["x0"]) / KS).astype(int); ci = ((q[:, 1] - KRS["y0"]) / KS).astype(int)
+            ok = (cj >= 0) & (cj < KRS["nx"]) & (ci >= 0) & (ci < KRS["ny"])
+            wet = np.zeros(len(q), bool); wet[ok] = IN_.reshape(KRS["ny"], KRS["nx"])[ci[ok], cj[ok]]
+            run = []
+            for pnt, w_ in zip(q, wet):
+                if w_:
+                    if len(run) > 1: out.append(np.array(run))
+                    run = []
+                else: run.append(pnt)
+            if len(run) > 1: out.append(np.array(run))
+        return out
+    kav = _cut(kav)
 DRAW = (SHOT or {}).get("draw", {})
 ribbon("ACV_kaveri", kav, 420, PAL["river"], 12, rough=0.4, ref=KAV_REF if "kaveri" in DRAW else None, draw="kaveri" if "kaveri" in DRAW else None)
 ribbon("ACV_rivers", oth, 170, PAL["river"], 10, rough=0.4)
@@ -447,9 +466,18 @@ if len(bi):
     print("blocks", nb, flush=True)
 
 # ---- apron: land far past the data, so the horizon never shows an edge (it fades into the haze) ----
-ap_h = float(np.percentile(dem, 30)) * ZE / 1000 - 0.02
-apv = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]], np.float32) * 20000
-mesh_obj("ACV_apron", np.c_[apv, np.full(4, ap_h)], np.array([[0, 1, 2, 3]]), mat_flat("ACV_apron", PAL["land"], rough=0.9), nverts=4)
+if SHOT:   # shot mode: the apron is a frame around the data only (on kaveri_west a full plane at the 30th percentile
+          # covered the coast and the Mysuru plain); its height = the data's edge heights, so the seam stays low
+    edge_h = np.concatenate([dem[0], dem[-1], dem[:, 0], dem[:, -1]])
+    ap_h = float(np.percentile(edge_h, 20)) * ZE / 1000 - 0.03
+    hw, hh, R_ = g["w"] / 2000 - 0.05, g["h"] / 2000 - 0.05, 20000.0
+    apv = np.array([[-R_, -R_], [R_, -R_], [R_, R_], [-R_, R_], [-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]], np.float32)
+    mesh_obj("ACV_apron", np.c_[apv, np.full(8, ap_h)], np.array([[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]),
+             mat_flat("ACV_apron", PAL["land"], rough=0.9), nverts=4)
+else:
+    ap_h = float(np.percentile(dem, 30)) * ZE / 1000 - 0.02
+    apv = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]], np.float32) * 20000
+    mesh_obj("ACV_apron", np.c_[apv, np.full(4, ap_h)], np.array([[0, 1, 2, 3]]), mat_flat("ACV_apron", PAL["land"], rough=0.9), nverts=4)
 
 # ---- light, sky, haze ----
 sun_d = bpy.data.lights.new("sun", "SUN"); sun_d.energy = float(os.environ.get("BLR_SUN", "3.4")); sun_d.angle = math.radians(5)

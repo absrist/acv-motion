@@ -1,5 +1,5 @@
 {
- "_about": "REGION shots (Mac, 2026-12-20) for build_region.py on stage kaveri_wide. cam = [lat, lon, metres above ground], at = [lat, lon(, m)], lens mm; keys are smoothed (Bezier, auto-clamped). krs.storage = [[frame, live storage as a fraction of full]] (dead storage 74.38 ft = 0); krs.edge = waterline glow 0..1. draw = [[frame, 0..1]] for kaveri / pipe / pipe5 (Stage V, drawn beside the main corridor). stations = [[frame, 0..1]] glow of each pump house. Durations from narration v6. step = terrain facet size (m) for the shot; sun_az = sun direction (deg from north). KRS cameras look east from over the west arm: the stage ends at 76.35 E, just past the reservoir. haze = haze density for the shot.",
+ "_about": "REGION shots (Mac, 2026-12-20) for build_region.py on stage kaveri_wide. cam = [lat, lon, metres above ground], at = [lat, lon(, m)], lens mm; keys are smoothed (Bezier, auto-clamped). krs.storage = [[frame, live storage as a fraction of full]] (dead storage 74.38 ft = 0); krs.edge = waterline glow 0..1. draw = [[frame, 0..1]] for kaveri / pipe / pipe5 (Stage V, drawn beside the main corridor). stations = [[frame, 0..1]] glow of each pump house. Durations from narration v6. step = terrain facet size (m) for the shot; sun_az = sun direction (deg from north). KRS cameras look east from over the west arm: the stage ends at 76.35 E, just past the reservoir. haze = haze density for the shot. stage = which stage to build on (default kaveri_wide; kaveri_west reaches Talakaveri).",
  "CH00_S06_krs_gauge": {
   "slot": "0.6",
   "frames": 336,
@@ -62,7 +62,8 @@
   "haze": 0.004
  },
  "CH07_S02_kaveri_pipe_climb": {
-  "slot": "7.2",
+  "slot": "7.2 (opens at Talakaveri, Kodagu; stage kaveri_west)",
+  "stage": "kaveri_west",
   "frames": 1104,
   "krs": {
    "storage": [
@@ -79,24 +80,24 @@
      0.0
     ],
     [
-     40,
+     30,
      0.0
     ],
     [
-     250,
-     0.11
-    ],
-    [
      330,
-     0.11
+     0.481
     ],
     [
-     520,
-     0.48
+     400,
+     0.481
+    ],
+    [
+     540,
+     0.74
     ],
     [
      1104,
-     0.48
+     0.74
     ]
    ],
    "pipe": [
@@ -192,26 +193,26 @@
    {
     "f": 1,
     "cam": [
-     12.22,
-     76.3,
-     17000
+     12.5,
+     75.78,
+     9000
     ],
     "at": [
-     12.44,
-     76.56
+     12.39,
+     75.5
     ],
     "lens": 30
    },
    {
     "f": 330,
     "cam": [
-     12.14,
-     76.5,
-     19000
+     12.2,
+     76.05,
+     24000
     ],
     "at": [
-     12.38,
-     76.8
+     12.45,
+     76.42
     ],
     "lens": 30
    },
@@ -219,12 +220,12 @@
     "f": 560,
     "cam": [
      12.02,
-     76.95,
-     24000
+     76.8,
+     26000
     ],
     "at": [
-     12.38,
-     77.17
+     12.36,
+     77.12
     ],
     "lens": 30
    },
@@ -609,5 +610,200 @@
   ],
   "step": 300,
   "sun_az": 150
+ },
+ "CH07_S02_kaveri_pipe_climb_krsstart": {
+  "slot": "7.2",
+  "frames": 1104,
+  "krs": {
+   "storage": [
+    [
+     1,
+     0.88
+    ]
+   ]
+  },
+  "draw": {
+   "kaveri": [
+    [
+     1,
+     0.0
+    ],
+    [
+     40,
+     0.0
+    ],
+    [
+     250,
+     0.11
+    ],
+    [
+     330,
+     0.11
+    ],
+    [
+     520,
+     0.48
+    ],
+    [
+     1104,
+     0.48
+    ]
+   ],
+   "pipe": [
+    [
+     1,
+     0.0
+    ],
+    [
+     540,
+     0.0
+    ],
+    [
+     640,
+     0.18
+    ],
+    [
+     830,
+     0.62
+    ],
+    [
+     910,
+     0.84
+    ],
+    [
+     1000,
+     1.0
+    ],
+    [
+     1104,
+     1.0
+    ]
+   ]
+  },
+  "stations": {
+   "TK Halli": [
+    [
+     1,
+     0
+    ],
+    [
+     630,
+     0
+    ],
+    [
+     650,
+     1
+    ]
+   ],
+   "Harohalli": [
+    [
+     1,
+     0
+    ],
+    [
+     820,
+     0
+    ],
+    [
+     840,
+     1
+    ]
+   ],
+   "Tataguni": [
+    [
+     1,
+     0
+    ],
+    [
+     900,
+     0
+    ],
+    [
+     920,
+     1
+    ]
+   ]
+  },
+  "pins": {
+   "KRS": [
+    12.4242,
+    76.5725
+   ],
+   "Mysuru": [
+    12.3052,
+    76.6552
+   ],
+   "Mandya": [
+    12.5218,
+    76.8951
+   ]
+  },
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.22,
+     76.3,
+     17000
+    ],
+    "at": [
+     12.44,
+     76.56
+    ],
+    "lens": 30
+   },
+   {
+    "f": 330,
+    "cam": [
+     12.14,
+     76.5,
+     19000
+    ],
+    "at": [
+     12.38,
+     76.8
+    ],
+    "lens": 30
+   },
+   {
+    "f": 560,
+    "cam": [
+     12.02,
+     76.95,
+     24000
+    ],
+    "at": [
+     12.38,
+     77.17
+    ],
+    "lens": 30
+   },
+   {
+    "f": 900,
+    "cam": [
+     12.16,
+     77.08,
+     30000
+    ],
+    "at": [
+     12.66,
+     77.4
+    ],
+    "lens": 30
+   },
+   {
+    "f": 1104,
+    "cam": [
+     12.02,
+     76.98,
+     52000
+    ],
+    "at": [
+     12.62,
+     77.38
+    ],
+    "lens": 30
+   }
+  ]
  }
 }

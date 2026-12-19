@@ -12,8 +12,9 @@ GRADE="eq=contrast=1.12:saturation=1.30:gamma=0.97,curves=all='0/0 0.25/0.22 0.7
 V="${RG_VER:-v1}"; export BLR_FSUFFIX="_$V"
 for SHOT in "$@"; do
   NF=$(python3 -c "import json;print(json.load(open('regionshots.json'))['$SHOT']['frames'])" 2>/dev/null || python -c "import json;print(json.load(open('regionshots.json'))['$SHOT']['frames'])")
-  echo "$(date '+%F %T') START $SHOT ($NF frames, $V)" >> "$LOG"; t0=$(date +%s)
-  BLR_SHOT="$SHOT" BLR_ENGINE=EEVEE BLR_EXP="${BLR_EXP:--0.55}" "$BL" -b --factory-startup --python build_region.py -- kaveri_wide region/out/_unused.png "${BLR_SAMPLES:-24}" 100 >> "$LOG" 2>&1
+  STG=$(python3 -c "import json;print(json.load(open('regionshots.json'))['$SHOT'].get('stage','kaveri_wide'))" 2>/dev/null || python -c "import json;print(json.load(open('regionshots.json'))['$SHOT'].get('stage','kaveri_wide'))")
+  echo "$(date '+%F %T') START $SHOT ($NF frames, $V, stage $STG)" >> "$LOG"; t0=$(date +%s)
+  BLR_SHOT="$SHOT" BLR_ENGINE=EEVEE BLR_EXP="${BLR_EXP:--0.55}" "$BL" -b --factory-startup --python build_region.py -- "$STG" region/out/_unused.png "${BLR_SAMPLES:-24}" 100 >> "$LOG" 2>&1
   D=region/frames/${SHOT}_$V
   n=$(ls $D/f_*.png 2>/dev/null | wc -l | tr -d ' '); z=$(find $D -name 'f_*.png' -size 0 2>/dev/null | wc -l | tr -d ' ')
   echo "$(date '+%F %T') RENDERED $SHOT: $n frames ($z empty) in $(( $(date +%s) - t0 )) s" >> "$LOG"
