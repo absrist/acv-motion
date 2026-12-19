@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>Bengaluru: Living Terrain chapter cards (samples)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+      html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #C7DCE4; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      .card { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+      .plate { position: absolute; left: -48px; top: -27px; width: 2016px; height: 1134px; }
+      .tblock { position: absolute; left: 0; width: 1920px; text-align: center; }
+      .kick { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 26px; letter-spacing: 0.42em; margin-right: -0.42em; color: #8E3A22; }
+      .rule { width: 420px; height: 1.5px; background: rgba(40,43,41,0.55); margin: 22px auto 22px; transform-origin: 50% 50%; }
+      .title { font-family: "Fraunces", serif; font-weight: 700; font-size: 104px; line-height: 1; color: #282B29; letter-spacing: 0.005em; }
+      .sub { font-family: "IBM Plex Sans", sans-serif; font-weight: 400; font-size: 26px; color: #3C403D; margin-top: 22px; letter-spacing: 0.01em; }
+      .pin { position: absolute; width: 0; height: 0; }
+      .pin .dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 6px; background: #C58A4B; box-shadow: 0 0 0 3px rgba(248,247,241,0.85); }
+      .pin .stem { position: absolute; left: -0.75px; top: -78px; width: 1.5px; height: 70px; background: rgba(40,43,41,0.6); transform-origin: 50% 100%; }
+      .pin .lab { position: absolute; left: 0; top: -112px; transform: translateX(-50%); white-space: nowrap; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 22px; letter-spacing: 0.34em; margin-right: -0.34em; color: #282B29; }
+      .grade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+        background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 62%, rgba(30,36,40,0.16) 100%); }
+      #grain { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; pointer-events: none; }
+      #grain-tex { position: absolute; left: -256px; top: -256px; width: 2432px; height: 1592px; opacity: 0.07; mix-blend-mode: multiply;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E"); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1920" data-height="1080">
+      <!-- A: Chapter 7, Thirst: the pipeline climbing from the Kaveri valley to Bengaluru -->
+      <div id="cardA" class="card clip" data-start="0" data-duration="5" data-track-index="1">
+        <img id="plateA" class="plate" src="assets/media/thirst.png" />
+        <div class="pin" id="pinA" style="left: 915.7px; top: 602.9px;"><div class="stem"></div><div class="dot"></div><div class="lab">BENGALURU</div></div>
+        <div class="tblock" id="tA" style="top: 118px;">
+          <div class="kick" id="kA">CHAPTER SEVEN</div>
+          <div class="rule" id="rA"></div>
+          <div class="title" id="hA">Thirst</div>
+          <div class="sub" id="sA">The river is far away, and far below the city</div>
+        </div>
+        <div class="grade"></div>
+      </div>
+      <!-- B: Chapter 2, Magnet: the city spreading over the plateau -->
+      <div id="cardB" class="card clip" data-start="5" data-duration="5" data-track-index="1">
+        <img id="plateB" class="plate" src="assets/media/city.png" />
+        <div class="tblock" id="tB" style="top: 118px;">
+          <div class="kick" id="kB">CHAPTER TWO</div>
+          <div class="rule" id="rB"></div>
+          <div class="title" id="hB">Magnet</div>
+          <div class="sub" id="sB">How a garden town became a city of millions</div>
+        </div>
+        <div class="grade"></div>
+      </div>
+      <div id="grain" class="clip" data-start="0" data-duration="10" data-track-index="2"><div id="grain-tex"></div></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // slow aerial push on the plate (parallax: plate drifts, text holds)
+      tl.fromTo("#plateA", { scale: 1.0, x: 0, y: 0 }, { scale: 1.045, x: -18, y: -8, duration: 5, ease: "none" }, 0);
+      tl.fromTo("#plateB", { scale: 1.0, x: 0, y: 0 }, { scale: 1.045, x: 14, y: -8, duration: 5, ease: "none" }, 5);
+      for (const [k, t0] of [["A", 0], ["B", 5]]) {
+        tl.fromTo("#k" + k, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, t0 + 0.3);
+        tl.fromTo("#r" + k, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, t0 + 0.5);
+        tl.fromTo("#h" + k, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, ease: "power2.out" }, t0 + 0.8);
+        tl.fromTo("#s" + k, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, t0 + 1.4);
+      }
+      tl.fromTo("#pinA", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 1.8);
+      tl.fromTo("#grain-tex", { x: 0, y: 0 }, { x: 0, y: 0, duration: 10, ease: "none",
+        modifiers: { x: () => (Math.floor(tl.time() * 24) * 37 % 256) + "px", y: () => (Math.floor(tl.time() * 24) * 91 % 256) + "px" } }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
