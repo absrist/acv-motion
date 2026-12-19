@@ -45,6 +45,8 @@ if os.path.exists(GH_P):
     _g = np.load(GH_P); GBYR, GLAT, GLON = _g["byr"], _g["lats"], _g["lons"]
 else:
     GBYR = None
+L73_P = os.path.join(TER, "lakes1973.npz")     # satellite water 22 Jan 1973 (Landsat 1 MSS) vs 8 Feb 2007 (Landsat 5 TM): terrain/lakes_1973_2007.py
+L73 = np.load(L73_P) if os.path.exists(L73_P) else None
 print("loaded", round(time.time() - T0), "s", "GHSL" if GBYR is not None else "no GHSL", flush=True)
 
 
@@ -268,6 +270,34 @@ for name in names:
             xy = np.stack(ll2m(lat_, lon_), 1); lost.append(xy)
             yb = float(byr_at(np.array([xy[:, 0].mean()]), np.array([xy[:, 1].mean()]))[0])
             lyr.append(max(1985.0 + rng.random() * 8, yb))
+    # satellite water, same season 1973 and 2007 (for shots with "water": "sat"): 1973 water that is not water in 2007
+    # (whole lost water bodies and the lost edges of the ones that stayed) gets the year it went; 2007 water that was
+    # 1973 water stays. The year: when GHSL says the spot was built (inside the right span), else spread over the span.
+    w73, w73y, w07 = [], [], []
+    if L73 is not None:
+        sw = slice(max(r0_, 0), r1_), slice(max(c0_, 0), c1_)
+        lab73 = L73["lab"][sw]; W73 = lab73 > 0; W07 = L73["w07"][sw] > 0
+        k8 = np.ones((3, 3), np.uint8)
+        A = (W73 & ~(cv2.dilate(W07.astype(np.uint8), k8) > 0)).astype(np.float32)
+        S = (W07 & (cv2.dilate(W73.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0)).astype(np.float32)
+        def polys(Mk, minc):
+            Mk = (cv2.GaussianBlur(Mk, (0, 0), 0.8) > 0.5).astype(np.uint8)
+            out_ = []
+            for cn in cv2.findContours(Mk, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
+                if cv2.contourArea(cn) < minc: continue
+                ap = cv2.approxPolyDP(cn, 0.45, True)[:, 0, :].astype(np.float64)
+                if len(ap) < 4: continue
+                lat_ = G["lat0"] + (ap[:, 1] + max(r0_, 0)) / (G["ny"] - 1) * (G["lat1"] - G["lat0"])
+                lon_ = G["lon0"] + (ap[:, 0] + max(c0_, 0)) / (G["nx"] - 1) * (G["lon1"] - G["lon0"])
+                out_.append((np.stack(ll2m(lat_, lon_), 1), ap))
+            return out_
+        for xy, ap in polys(A, 3):
+            cx_, cy_ = int(np.clip(ap[:, 0].mean(), 0, lab73.shape[1] - 1)), int(np.clip(ap[:, 1].mean(), 0, lab73.shape[0] - 1))
+            li = int(lab73[cy_, cx_]); kd = int(L73["kind"][li - 1]) if li > 0 else 0
+            lo_, hi_ = (1974.0, 1984.0) if kd == 2 else ((1985.0, 2006.0) if kd == 1 else (1976.0, 2006.0))
+            yb = float(byr_at(np.array([xy[:, 0].mean()]), np.array([xy[:, 1].mean()]))[0])
+            w73.append(xy); w73y.append(yb if lo_ <= yb <= hi_ else lo_ + rng.random() * (hi_ - lo_))
+        w07 = [xy for xy, _ in polys(S, 4)]
     pack = lambda L: (np.concatenate(L).astype(np.float32) - np.array([ax, ay], np.float32)) if L else np.zeros((0, 2), np.float32)
     lens = lambda L: np.array([len(a) for a in L], np.int32)
     labels = {n: [float(v) - o for v, o in zip(ll2m(*LABELS[n]), (ax, ay))] for n in V.get("labels", [])}
@@ -278,9 +308,11 @@ for name in names:
                 cgx0=np.float32(cgx[0] - ax), cgy0=np.float32(cgy[0] - ay),
                 bpts=bpts.astype(np.float32), bn=kc.astype(np.int32), bh=BH[sel].astype(np.float32), bacc=acc, bbyr=bbyr, btw=btw, btyr=btyr, bflo=bflo, fyr=fyr,
                 trees=trees, lake_pts=pack(lakes), lake_n=lens(lakes), drain_pts=pack(drains), drain_n=lens(drains),
-                lost_pts=pack(lost), lost_n=lens(lost), lost_yr=np.array(lyr, np.float32))
+                lost_pts=pack(lost), lost_n=lens(lost), lost_yr=np.array(lyr, np.float32),
+                w73_pts=pack(w73), w73_n=lens(w73), w73_yr=np.array(w73y, np.float32), w07_pts=pack(w07), w07_n=lens(w07))
     for k, L in rd.items(): arrs["road_%s_pts" % k] = pack(L); arrs["road_%s_n" % k] = lens(L)
-    np.savez_compressed(os.path.join(OUT, name + ".npz"), meta=json.dumps(meta), **arrs)
-    print(name, "buildings", len(sel), "trees", len(trees), "lakes", len(lakes), "lost", len(lost), "drains", len(drains),
+    np.savez_compressed(os.path.join(OUT, name + ".tmp.npz"), meta=json.dumps(meta), **arrs)
+    os.replace(os.path.join(OUT, name + ".tmp.npz"), os.path.join(OUT, name + ".npz"))   # a lane may be reading the old one
+    print(name, "buildings", len(sel), "trees", len(trees), "lakes", len(lakes), "lost", len(lost), "w73", len(w73), "w07", len(w07), "drains", len(drains),
           {k: len(v) for k, v in rd.items()}, "cls%", [round(float((cls == i).mean()) * 100) for i in range(5)],
           round(time.time() - t1), "s", flush=True)

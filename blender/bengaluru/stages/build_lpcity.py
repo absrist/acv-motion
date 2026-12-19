@@ -27,6 +27,7 @@ DAWN = M["dawn"]
 SHOT_ID = os.environ.get("BLR_SHOT", "")
 SHOT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lpshots.json")))[SHOT_ID] if SHOT_ID else None
 if SHOT and "traffic" in SHOT: TRAFFIC = True
+SAT = bool(SHOT and SHOT.get("water") == "sat" and "w73_n" in D.files)   # 1973 / 2007 satellite water instead of OSM + GSW
 rng = np.random.default_rng(5)
 
 
@@ -133,6 +134,7 @@ OLDGREEN = {"white": "#BFD9A4", "green": "#9CCB67"}
 
 # ---- fine terrain (regular 100 m grid, random diagonals = low-poly facets) ----
 GH = (D["GH"] - M["at_h"]) * ZE; cls = D["cls"]; flip = D["flip"].astype(bool)
+if SAT: cls = np.where(cls == 4, 2, cls)
 ny, nx = GH.shape; bx0, by0, bx1, by1 = M["box"]; ST = M["step"]
 gx = np.linspace(bx0, bx1, nx); gy = np.linspace(by0, by1, ny)
 
@@ -214,7 +216,7 @@ def ribbon(name, lines, width, hexc, lift, step=22.0, rough=0.8, emit=0.0):
 
 
 # ---- water: lakes (flat), drains (the connections between lakes) ----
-lakes = unpack("lake"); LV, LF, LN = [], [], []; vo = 0
+lakes = unpack("w07" if SAT else "lake"); LV, LF, LN = [], [], []; vo = 0
 for p in lakes:
     if np.allclose(p[0], p[-1]): p = p[:-1]
     if len(p) < 3: continue
@@ -228,9 +230,10 @@ if LV:
     LFa = np.concatenate(LF)
     mesh_obj("ACV_lakes", np.concatenate(LV), LFa, mat_flat("ACV_lakes", P["lake"], rough=0.25, spec=0.6))
 # lost lakes (1984-2021 satellite record): flat blue that sinks under the land in its year (only shown before it)
-if "lost_n" in D.files and len(D["lost_n"]):
+LK = "w73" if SAT else "lost"; FADE = []     # (year, area) of each piece that goes, for the overlay's counter
+if LK + "_n" in D.files and len(D[LK + "_n"]):
     LV, LF, LY = [], [], []; vo = 0
-    for p_, yv in zip(unpack("lost"), D["lost_yr"]):
+    for p_, yv in zip(unpack(LK), D[LK + "_yr"]):
         if np.allclose(p_[0], p_[-1]): p_ = p_[:-1]
         if len(p_) < 3: continue
         zz = surf(p_[:, 0], p_[:, 1]); lvl = float(np.percentile(zz, 60)) + 1.0
@@ -238,6 +241,7 @@ if "lost_n" in D.files and len(D["lost_n"]):
         tri = np.array(tessellate_polygon([[Vector((float(a_), float(b_), 0)) for a_, b_ in p_]]), np.int64).reshape(-1, 3)
         if not len(tri): continue
         LV.append(np.c_[p_, np.full(len(p_), lvl)]); LF.append(tri + vo); LY.append(np.full(len(p_), yv)); vo += len(p_)
+        FADE.append((float(yv), float(0.5 * abs(np.dot(p_[:, 0], np.roll(p_[:, 1], 1)) - np.dot(p_[:, 1], np.roll(p_[:, 0], 1))))))
     if LV:
         lo_ = mesh_obj("ACV_lost_lakes", np.concatenate(LV), np.concatenate(LF), mat_flat("ACV_lost_lakes", P["lake"], rough=0.25, spec=0.6))
         aa = lo_.data.attributes.new("lyr", "FLOAT", "POINT"); aa.data.foreach_set("value", np.concatenate(LY).astype(np.float32))
@@ -251,6 +255,26 @@ if "lost_n" in D.files and len(D["lost_n"]):
         ng.links.new(sp.outputs[0], go.inputs[0]); lo_.modifiers.new("year", "NODES").node_group = ng
         print("lost lakes", len(LV), flush=True)
 ribbon("ACV_drains", unpack("drain"), 9.0, P["drain"], 1.4, rough=0.3)
+RINGS = []
+if SHOT and SHOT.get("rings"):
+    RG = SHOT["rings"]; ra, rb = RG.get("frames", [600, 720]); rng_r = np.random.default_rng(11)
+    cand = []
+    for p_ in unpack("w07" if SAT else "lake"):
+        if np.allclose(p_[0], p_[-1]): p_ = p_[:-1]
+        ar = 0.5 * abs(np.dot(p_[:, 0], np.roll(p_[:, 1], 1)) - np.dot(p_[:, 1], np.roll(p_[:, 0], 1)))
+        if len(p_) >= 3 and ar >= RG.get("min_area", 20000): cand.append(p_)
+    pick = [p_ for p_ in cand if rng_r.random() < RG.get("share", 0.95)]
+    order = rng_r.permutation(len(pick))
+    for k, j in enumerate(order):
+        p_ = pick[j]; ctr = p_.mean(0); dv = p_ - ctr; nv = np.linalg.norm(dv, axis=1, keepdims=True) + 1e-9
+        ring = np.vstack([p_ + dv / nv * RG.get("offset", 12.0), (p_ + dv / nv * RG.get("offset", 12.0))[:1]])
+        ob = ribbon("ACV_ring_%03d" % k, [ring], RG.get("width", 30.0), P.get("accent", "#C8613A"), 2.6, rough=0.6)
+        if ob is None: continue
+        fs = ra + (rb - ra) * k / max(1, len(order) - 1)
+        ob.location.z = -40.0; ob.keyframe_insert("location", index=2, frame=max(1, int(fs) - 1))
+        ob.location.z = 0.0; ob.keyframe_insert("location", index=2, frame=int(fs) + 8)
+        RINGS.append(ob)
+    print("rings", len(RINGS), "of", len(cand), flush=True)
 # ---- roads (real OSM routes) ----
 W = dict(major=36, primary=26, secondary=18, tertiary=12, minor=7)
 for k in ("minor", "tertiary", "secondary", "primary", "major"):
@@ -465,6 +489,68 @@ if TRAFFIC:
         ng.links.new(an.outputs["Attribute"], cxn.inputs["Z"]); nn.remove(rvn)
         print("traffic", len(q), flush=True)
 
+# ---- junction traffic (shot option "junction", traffic_sim.py): vehicles queue on every real approach road ----
+JUNC = None
+if SHOT and SHOT.get("junction"):
+    import sys as _sys
+    if HERE not in _sys.path: _sys.path.insert(0, HERE)
+    import traffic_sim as TS
+    JD = SHOT["junction"]
+    jx, jy = (((JD["at"][1] - M["grid"]["clon"]) * M["grid"]["mx"] - M["at_m"][0], (JD["at"][0] - M["grid"]["clat"]) * M["grid"]["my"] - M["at_m"][1])
+              if "at" in JD else (0.0, 0.0))
+    roads_ = {c: [p - [jx, jy] for p in unpack("road_" + c)] for c in ("major", "primary", "secondary", "tertiary")}
+    arms_ = TS.trace_arms(roads_, r0=JD.get("r0", 70.0), arm_len=JD.get("arm_len", 1100.0))
+    free_ = TS.free_roads(roads_, arms_) if JD.get("free", True) else []
+    NFj = int(SHOT["frames"])
+    JUNC = TS.simulate(arms_, NFj, fill=JD.get("fill", [[1, 0.2], [100, 0.2], [330, 1.0]]), out_rate=JD.get("out_rate", [[1, 0.5], [330, 1.1]]),
+                       seed=JD.get("seed", 3), free=free_, free_rate=JD.get("free_rate", [[1, 0.22]]), scale=JD.get("scale", 1.9))
+    JUNC["fill"] = [TS.keyed(JD.get("fill", [[1, 0.2], [100, 0.2], [330, 1.0]]), f) for f in range(1, NFj + 1)]
+    xs = JUNC["x"] + jx; ys = JUNC["y"] + jy
+    nx_, ny_ = -np.sin(JUNC["ang"]), np.cos(JUNC["ang"])
+    zs = np.maximum.reduce([surf(xs, ys), surf(xs + nx_ * 7, ys + ny_ * 7), surf(xs - nx_ * 7, ys - ny_ * 7)]) + 2.45
+    tmat = mat_flat("ACV_vehicles", TRAFFIC_COL, rough=0.5, emit=0.2)
+
+    def boxes_geo(bx):
+        V, F = [], []
+        for (cx_, cy_, cz_, sx_, sy_, sz_) in bx:
+            o_ = len(V)
+            for (u, v, w) in ((-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1), (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)):
+                V.append((cx_ + u * sx_ / 2, cy_ + v * sy_ / 2, cz_ + w * sz_ / 2))
+            F += [[o_ + 0, o_ + 3, o_ + 2, o_ + 1], [o_ + 4, o_ + 5, o_ + 6, o_ + 7], [o_ + 0, o_ + 1, o_ + 5, o_ + 4],
+                  [o_ + 1, o_ + 2, o_ + 6, o_ + 5], [o_ + 2, o_ + 3, o_ + 7, o_ + 6], [o_ + 3, o_ + 0, o_ + 4, o_ + 7]]
+        return np.array(V, float), np.array(F).ravel(), np.full(len(F), 4)
+    KINDS = [[(0, 0, 0.45, 2.2, 0.7, 0.9), (-0.2, 0, 1.25, 0.6, 0.6, 0.7)],                       # two-wheeler with rider
+             [(0, 0, 0.5, 3.0, 1.5, 1.0), (-0.2, 0, 1.4, 2.2, 1.45, 0.8)],                          # auto-rickshaw
+             [(0, 0, 0.5, 4.8, 2.0, 0.75), (-0.25, 0, 1.12, 2.6, 1.8, 0.62)],                       # car
+             [(0, 0, 1.6, 11.5, 2.6, 3.0)]]                                                         # bus / truck
+    for kd in range(4):
+        m_ = JUNC["kind"] == kd
+        if not m_.any(): continue
+        V_, F_, S_ = boxes_geo([tuple(np.array(q) * JD.get("scale", 1.9)) for q in KINDS[kd]]); tpl = template_obj("ACV_vehicle_kind_%d" % kd, V_, F_, tmat, S_)
+        me = bpy.data.meshes.new("ACV_junction_%d" % kd); me.vertices.add(int(m_.sum()))
+        me.vertices.foreach_set("co", np.c_[xs[m_], ys[m_], zs[m_]].astype(np.float32).ravel())
+        for an, av in (("fr", JUNC["frame"][m_].astype(np.float32)), ("ang", JUNC["ang"][m_])):
+            aa = me.attributes.new(an, "FLOAT", "POINT"); aa.data.foreach_set("value", av.astype(np.float32))
+        o = bpy.data.objects.new("ACV_junction_%d" % kd, me); scn.collection.objects.link(o)
+        ng = bpy.data.node_groups.new("ACV_junction_%d_gn" % kd, "GeometryNodeTree")
+        ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+        ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+        n_ = ng.nodes; L_ = ng.links
+        gi = n_.new("NodeGroupInput"); go = n_.new("NodeGroupOutput")
+        stn = n_.new("GeometryNodeInputSceneTime")
+        cmp = n_.new("FunctionNodeCompare"); cmp.data_type = "FLOAT"; cmp.operation = "NOT_EQUAL"; cmp.inputs["Epsilon"].default_value = 0.5
+        L_.new(named(ng, "fr"), cmp.inputs[0]); L_.new(stn.outputs["Frame"], cmp.inputs[1])
+        dg = n_.new("GeometryNodeDeleteGeometry"); dg.domain = "POINT"
+        L_.new(gi.outputs[0], dg.inputs["Geometry"]); L_.new(cmp.outputs["Result"], dg.inputs["Selection"])
+        ip = n_.new("GeometryNodeInstanceOnPoints"); oi = n_.new("GeometryNodeObjectInfo"); oi.inputs["Object"].default_value = tpl
+        cx = n_.new("ShaderNodeCombineXYZ"); er = n_.new("FunctionNodeEulerToRotation")
+        L_.new(named(ng, "ang"), cx.inputs["Z"]); L_.new(cx.outputs[0], er.inputs[0])
+        L_.new(dg.outputs["Geometry"], ip.inputs["Points"]); L_.new(oi.outputs["Geometry"], ip.inputs["Instance"]); L_.new(er.outputs[0], ip.inputs["Rotation"])
+        L_.new(ip.outputs[0], go.inputs[0])
+        o.modifiers.new("inst", "NODES").node_group = ng
+    print("junction: arms", len(arms_), "free roads", len(free_), "records", len(JUNC["frame"]), "vehicles f1/mid/end",
+          int(JUNC["counts"][0]), int(JUNC["counts"][NFj // 2]), int(JUNC["counts"][-1]), flush=True)
+
 # ---- light, sky, haze ----
 el = math.radians(float(os.environ.get("BLR_SUN_EL", "19" if DAWN else "28")))
 az = math.radians(float(os.environ.get("BLR_SUN_AZ", "88" if DAWN else "118")))
@@ -560,6 +646,12 @@ if SHOT:
             v = world_to_camera_view(scn, camo, P3)
             trk["labels"][n].append([round(v.x * 1920, 2), round((1 - v.y) * 1080, 2), int(v.z > 0)])
         trk["year"].append(round(TNODES[0].outputs[0].default_value, 3) if TNODES else YEAR0)
+    if JUNC is not None:
+        trk["fill"] = [round(float(v), 4) for v in JUNC["fill"]]; trk["veh_counts"] = [int(v) for v in JUNC["counts"]]
+    if FADE:
+        fy_ = np.array([q[0] for q in FADE]); fa_ = np.array([q[1] for q in FADE])
+        trk["lost_frac"] = [round(float((fa_ * np.clip((y_ - fy_) / 1.5, 0, 1)).sum() / fa_.sum()), 4) for y_ in trk["year"]]
+        trk["lost_pieces"] = len(FADE)
     FD = os.path.join(HERE, "lpcity", "frames", SHOT_ID + os.environ.get("BLR_FSUFFIX", "")); os.makedirs(FD, exist_ok=True)
     json.dump(trk, open(os.path.join(FD, "_track.json"), "w"))
     print("built in", round(time.time() - T0), "s; shot", SHOT_ID, NF, "frames", flush=True)

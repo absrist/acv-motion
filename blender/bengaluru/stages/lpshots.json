@@ -746,5 +746,222 @@
     ]
    }
   ]
+ },
+ "CH03_S05_lakes_207_93": {
+  "view": "city_lakes",
+  "slot": "3.5",
+  "frames": 840,
+  "water": "sat",
+  "year": [
+   [
+    1,
+    1973.0
+   ],
+   [
+    150,
+    1973.0
+   ],
+   [
+    300,
+    2007.0
+   ],
+   [
+    840,
+    2007.0
+   ]
+  ],
+  "rings": {
+   "frames": [
+    470,
+    600
+   ],
+   "share": 0.95,
+   "width": 44.0,
+   "offset": 16.0,
+   "min_area": 15000
+  },
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.84,
+     77.615,
+     20000
+    ],
+    "at": [
+     12.985,
+     77.615,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 300,
+    "cam": [
+     12.846,
+     77.627,
+     18800
+    ],
+    "at": [
+     12.982,
+     77.627,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 560,
+    "cam": [
+     12.862,
+     77.656,
+     9200
+    ],
+    "at": [
+     12.95,
+     77.672,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 840,
+    "cam": [
+     12.874,
+     77.671,
+     5200
+    ],
+    "at": [
+     12.936,
+     77.69,
+     0
+    ],
+    "lens": 32
+   }
+  ],
+  "_note": "User 2026-12-19: show the water bodies fading on the actual Bengaluru map. Real water from two satellite pictures (22 Jan 1973, 8 Feb 2007); counter = the study's 207 -> 93, in step with the water that goes."
+ },
+ "CH04_S03_vehicles_double": {
+  "view": "silk_board",
+  "slot": "4.3",
+  "frames": 840,
+  "year": [
+   [
+    1,
+    2015.0
+   ],
+   [
+    96,
+    2015.0
+   ],
+   [
+    250,
+    2026.0
+   ],
+   [
+    840,
+    2026.0
+   ]
+  ],
+  "junction": {
+   "r0": 70,
+   "arm_len": 1500,
+   "fill": [
+    [
+     1,
+     0.4375
+    ],
+    [
+     96,
+     0.4375
+    ],
+    [
+     250,
+     1.0
+    ],
+    [
+     840,
+     1.0
+    ]
+   ],
+   "out_rate": [
+    [
+     1,
+     0.5
+    ],
+    [
+     250,
+     1.1
+    ]
+   ],
+   "free_rate": [
+    [
+     1,
+     0.18
+    ],
+    [
+     250,
+     0.32
+    ]
+   ]
+  },
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.9125,
+     77.621,
+     330
+    ],
+    "at": [
+     12.9172,
+     77.6229,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 96,
+    "cam": [
+     12.9121,
+     77.6208,
+     370
+    ],
+    "at": [
+     12.9172,
+     77.623,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 330,
+    "cam": [
+     12.9085,
+     77.6192,
+     650
+    ],
+    "at": [
+     12.9172,
+     77.6234,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 840,
+    "cam": [
+     12.9045,
+     77.6172,
+     950
+    ],
+    "at": [
+     12.9172,
+     77.624,
+     0
+    ],
+    "lens": 32
+   }
+  ],
+  "_note": "User 2026-12-19: vehicles reaching the traffic signal and growing in number from all sides. Silk Board, real OSM arms (traffic_sim.py), checked against Google Maps; queues grow with 56 lakh (2015) -> 1 crore 28 lakh (2026), timed to script v6 4.3."
  }
 }

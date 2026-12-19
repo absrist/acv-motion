@@ -42,8 +42,12 @@ OVL = {
     "CH05_S05_traffic_returns": {"labels": ["Bellandur Lake"]},
     "CH08_S05_lake_push": {"labels": ["Ulsoor Lake"]},
     # data plinths: numbers as the narration says them (VO script v6)
-    "CH03_S05_lakes_207_93": {"counter": "value", "kick": "WATER BODIES", "fmt": "{v}",
-                              "subs": [[1, "1973"], [300, "thirty-odd years later"], [470, "105 walked: building or dumping in almost every one"]]},
+    "CH04_S03_vehicles_double": {"counter": "value", "kick": "REGISTERED VEHICLES", "fmt": "lakh", "sub_year_until": 840,
+        "from_track": {"key": "fill", "in": [0.4375, 1.0], "out": [56, 128]}, "subs": [[1, "2015"]],
+        "labels": ["Silk Board"], "labels_from": 1.0, "stagger": 0.6, "yr_px": 92},
+    "CH03_S05_lakes_207_93": {"counter": "value", "kick": "WATER BODIES", "fmt": "{v}", "from_frac": [207, 93], "sub_year_until": 300,
+                              "subs": [[1, "1973"], [322, "thirty-odd years later"], [470, "A later survey of 105 lakes: building or dumping in almost all"]],
+                              "labels": ["Bellandur Lake", "Varthur Lake", "Madiwala Lake"], "labels_from": 21.0, "stagger": 0.6},
     "CH02_S06_population_18x": {"labels": ["1951", "today"], "counter": "value", "kick": "PEOPLE", "fmt": "{v}x", "show_from": 150,
                                 "text": {"1951": "1951 · UNDER 8 LAKH", "today": "TODAY · ABOUT 1.5 CRORE"}},
     "CH08_S02_two_answers": {"labels": ["90 days", "7 months"], "stagger": 1.2,
@@ -96,7 +100,7 @@ def build(shot):
         L = stem[lab]
         pins.append('<div class="pin%s" id="%s"><div class="stem" style="top:-%dpx;height:%dpx"></div><div class="dot"></div><div class="lab" style="top:-%dpx">%s</div></div>'
                     % (side, pid, L + 8, L, L + 42, O.get("text", {}).get(lab, lab.upper())))
-        t_in = 0.8 + i * O.get("stagger", 0.35)
+        t_in = O.get("labels_from", 0.8) + i * O.get("stagger", 0.35)
         js.append('tl.fromTo("#%s",{opacity:0},{opacity:1,duration:0.7,ease:"power1.out"},%.3f);' % (pid, t_in))
         last = None
         for f, (x, y, vis) in enumerate(tr, start=1):
@@ -132,19 +136,35 @@ def build(shot):
     if "caption" in O:
         pins.append('<div id="cap">%s</div>' % O["caption"]["text"])
         js.append('tl.fromTo("#cap",{opacity:0,y:12},{opacity:1,y:0,duration:1.1,ease:"power2.out"},%.3f);' % O["caption"]["t"])
+    def fmtv(O_, v):
+        if O_["fmt"] == "lakh":
+            c_, l_ = divmod(int(round(v)), 100)
+            return ("%d crore %d lakh" % (c_, l_)) if c_ and l_ else ("%d crore" % c_ if c_ else "%d lakh" % l_)
+        return O_["fmt"].format(v=int(v))
     cnt = ""
     mode = O.get("counter")
     if mode == "value":     # a number from the plinth track (tiles left, blocks so far), plus optional lines that change
         vals = T.get("value") or [0] * NF; f0 = O.get("show_from", 1)
+        if "from_frac" in O and T.get("lost_frac"):      # a count in step with the water that goes on the map (3.5)
+            a_, b_ = O["from_frac"]; vals = [a_ - (a_ - b_) * q for q in T["lost_frac"]]
+        if "from_track" in O and T.get(O["from_track"]["key"]):   # a count in step with something on the map (4.3: the queues)
+            ft = O["from_track"]; (i0, i1), (o0, o1) = ft["in"], ft["out"]
+            vals = [o0 + (o1 - o0) * min(1.0, max(0.0, (q - i0) / (i1 - i0))) for q in T[ft["key"]]]
         sub0 = O.get("subs", [[1, ""]])[0][1]
-        cnt = ('<div id="cnt"><div class="kick">%s</div><div class="rule"></div><div class="yr" id="yr">%s</div><div class="pc" id="sb">%s</div></div>'
-               % (O.get("kick", ""), O["fmt"].format(v=int(vals[f0 - 1])), sub0))
+        cnt = ('<div id="cnt"><div class="kick">%s</div><div class="rule"></div><div class="yr" id="yr"%s>%s</div><div class="pc" id="sb">%s</div></div>'
+               % (O.get("kick", ""), (' style="font-size:%dpx"' % O["yr_px"]) if O.get("yr_px") else "", fmtv(O, vals[f0 - 1]), sub0))
         js.append('tl.fromTo("#cnt",{opacity:0,y:10},{opacity:1,y:0,duration:0.9,ease:"power2.out"},%.3f);' % max(0.4, (f0 - 1) / FPS - 0.3))
-        lv = int(vals[f0 - 1])
+        lv = int(round(vals[f0 - 1])) if O["fmt"] == "lakh" else int(vals[f0 - 1])
         for f, v in enumerate(vals, start=1):
             if f < f0: continue
-            if int(v) != lv:
-                js.append('tl.set("#yr",{textContent:"%s"},%.6f);' % (O["fmt"].format(v=int(v)), max(0.0, (f - 1.5) / FPS))); lv = int(v)
+            if (int(round(v)) if O["fmt"] == "lakh" else int(v)) != lv:
+                js.append('tl.set("#yr",{textContent:"%s"},%.6f);' % (fmtv(O, v), max(0.0, (f - 1.5) / FPS))); lv = int(round(v)) if O["fmt"] == "lakh" else int(v)
+        if O.get("sub_year_until"):                       # the line under the number runs with the year until then
+            ly_ = None
+            for f, yv in enumerate(T.get("year") or [], start=1):
+                if f > O["sub_year_until"]: break
+                if int(yv + 1e-6) != ly_:
+                    ly_ = int(yv + 1e-6); js.append('tl.set("#sb",{textContent:"%d"},%.6f);' % (ly_, max(0.0, (f - 1.5) / FPS)))
         for f, txt in O.get("subs", [])[1:]:
             js.append('tl.to("#sb",{opacity:0,duration:0.3},%.3f);tl.set("#sb",{textContent:"%s"},%.3f);tl.to("#sb",{opacity:1,duration:0.5},%.3f);'
                       % ((f - 1) / FPS - 0.3, txt, (f - 1) / FPS, (f - 1) / FPS + 0.02))
@@ -250,4 +270,4 @@ if __name__ == "__main__":
         p = build(s)
         if p and "--render" in sys.argv: render(s, p)
         elif p:
-            print('  render: cd "%s"; node C:\\Users\\ACV\\.claude\\skills\\hyperframes\\scripts\\plugin-cli.mjs render -o renders\\%s_LT_v1.mp4 --fps 24 --crf 14 --browser-gpu --workers 1' % (p, s))
+            print(('  render: cd "%s"; node C:\\Users\\ACV\\.claude\\skills\\hyperframes\\scripts\\plugin-cli.mjs render -o renders\\%s_LT_' + OUTV + '.mp4 --fps 24 --crf 14 --browser-gpu --workers 1') % (p, s))

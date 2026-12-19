@@ -12,8 +12,12 @@ against Google Maps' map, satellite and terrain views. The houses and trees roun
 (the village was smaller in 2000). Nothing claims the exact plot: the label says only DODDA GAJANUR.
 The old house is modelled on today's Google photos: one storey, half-round clay tiles on a hipped roof, a front verandah
 on turned blue pillars, white walls with a blue dado, a blue door.
-Look = "Veerappan land v2", moonless night (plates.LOOKS_V2 / build_plate_v2.py): a blue key from the south-west, a dark
-blue sky, warm doors and windows. Everything is wet after rain; the rain itself is drawn in post.
+Look = two-tone night (user, 2026-12-19 22:24: "two tones like Lemmino... whites, shades of white, a pinch of grey, teal
+orange for lights, neon red for showing movements of people... use the shadows, keep the physics"; palette from ChatGPT,
+22:26): every surface white or grey (walls #F2F0E9, roofs #D8D7D1, trunks #A8AAA5, plants #858984, road #626762), colour
+only from lights (warm orange bulbs, teal tube street light and moonlight, an orange sodium lamp at the junction); real
+shadows. Trees are leaf cards from ChatGPT's transparent sprig sheets (Library, 03 Textures/Foliage cards). Everything is
+wet after rain; the rain itself, halos and haze are drawn in post (grade_two_tone). Red movement marks: post only.
 Light groups for post: sky, old (the old house: bulb, rooms), tv (the TV's flicker), new (new house), village, street.
 Units: metres; +x east, +y north; the origin is the pin.
 """
@@ -31,7 +35,7 @@ LAT0, LON0 = 11.76402, 76.99564
 MX = 111320.0 * math.cos(math.radians(LAT0)); MY = 110574.0
 random.seed(7); rng = np.random.default_rng(7)
 CAMS = dict(   # look (m), az (clockwise from north), tilt (below the horizon), distance (m), lens (mm), DOF blur, clear (m of sight line kept free)
-    camA=dict(look=(4.0, 2.0, 2.0), az=30.0, tilt=30.0, dist=98.0, lens=35.0, blur=0.0048, clear=40.0),   # scenes 2-3, S01/S03 heading
+    camA=dict(look=(5.0, 3.0, 2.0), az=34.0, tilt=22.0, dist=76.0, lens=35.0, blur=0.0040, clear=40.0),   # scenes 2-3, S01/S03 heading
     camB=dict(look=(-2.2, 8.6, 1.8), az=20.0, tilt=15.0, dist=42.0, lens=60.0, blur=0.0030, clear=34.0),  # scene 4, the lit door
 )
 
@@ -175,19 +179,19 @@ def tile_mat(name):
     vo = N.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 1.0; L.new(sc.outputs[0], vo.inputs["Vector"])
     sep = N.new("ShaderNodeSeparateColor"); L.new(vo.outputs["Color"], sep.inputs[0])
     rp = N.new("ShaderNodeValToRGB")
-    ramp_set(rp, [(0.0, lin("#8a4a31")), (0.35, lin("#7a3f2b")), (0.62, lin("#96583a")), (0.86, lin("#7d4634")), (1.0, lin("#6e4232"))])
+    ramp_set(rp, [(0.0, lin("#e9e7e0")), (0.35, lin("#dcdad3")), (0.62, lin("#f2f0e9")), (0.86, lin("#e2e0d9")), (1.0, lin("#d4d2cb"))])
     L.new(sep.outputs[0], rp.inputs["Fac"])
     at = N.new("ShaderNodeAttribute"); at.attribute_name = "rtint"
     tint = maprange(N, 0.0, 1.0, 0.72, 1.12, at.outputs["Fac"], L)
     gn = noise(N, L, uv, 1.4, 4.0)
     grime = maprange(N, 0.42, 0.75, 1.0, 0.72, gn.outputs["Fac"], L)
-    moss = maprange(N, 0.62, 0.82, 0.0, 0.25, gn.outputs["Fac"], L)
+    moss = maprange(N, 0.62, 0.82, 0.0, 0.18, gn.outputs["Fac"], L)
     shade = maprange(N, 0.0, 1.0, 0.62, 1.06, ch.outputs["Fac"], L)
     step = maprange(N, 0.0, 0.18, 0.55, 1.0, co.outputs["Fac"], L)       # the shadow under each course's edge
     f_ = math_(N, L, "MULTIPLY", tint.outputs["Result"], grime.outputs["Result"])
     f_ = math_(N, L, "MULTIPLY", f_, shade.outputs["Result"]); f_ = math_(N, L, "MULTIPLY", f_, step.outputs["Result"])
     c_ = mul_col(N, L, rp.outputs["Color"], f_)
-    mm = mixc(N, b=lin("#33361f")); L.new(moss.outputs["Result"], mm.inputs[0]); L.new(c_, mm.inputs[6])
+    mm = mixc(N, b=lin("#9a9c96")); L.new(moss.outputs["Result"], mm.inputs[0]); L.new(c_, mm.inputs[6])
     L.new(mm.outputs[2], B.inputs["Base Color"])
     B.inputs["Roughness"].default_value = 0.34; B.inputs["Specular IOR Level"].default_value = 0.5
     h_ = math_(N, L, "ADD", math_(N, L, "MULTIPLY", ch.outputs["Fac"], 0.7), math_(N, L, "MULTIPLY", co.outputs["Fac"], 0.3))
@@ -207,15 +211,19 @@ def wall_mat(name):
     ah = N.new("ShaderNodeAttribute"); ah.attribute_name = "dh"
     lt = math_(N, L, "LESS_THAN", sx.outputs["Y"], ah.outputs["Fac"])
     c1 = mixc(N); L.new(lt, c1.inputs[0]); L.new(aw.outputs["Color"], c1.inputs[6]); L.new(ad.outputs["Color"], c1.inputs[7])
+    bw_ = N.new("ShaderNodeRGBToBW"); L.new(c1.outputs[2], bw_.inputs[0])          # two-tone: paint -> shade of white
+    gl_ = maprange(N, 0.0, 0.75, 0.40, 1.0, bw_.outputs[0], L)
+    wt_ = mixc(N, b=lin("#F2F0E9"), mode="MULTIPLY"); wt_.inputs[0].default_value = 1.0
+    L.new(gray(N, L, gl_.outputs["Result"]), wt_.inputs[6])
     n1 = noise(N, L, uv, 1.6, 4.0)
     wash = maprange(N, 0.3, 0.72, 0.84, 1.05, n1.outputs["Fac"], L)
     st = N.new("ShaderNodeVectorMath"); st.operation = "MULTIPLY"; st.inputs[1].default_value = (7.0, 0.5, 1.0); L.new(uv, st.inputs[0])
     n2 = noise(N, L, st.outputs[0], 1.0, 3.0)
-    streak = maprange(N, 0.5, 0.75, 1.0, 0.72, n2.outputs["Fac"], L)
-    foot = maprange(N, 0.0, 0.55, 0.42, 1.0, sx.outputs["Y"], L)
+    streak = maprange(N, 0.5, 0.75, 1.0, 0.82, n2.outputs["Fac"], L)
+    foot = maprange(N, 0.0, 0.55, 0.58, 1.0, sx.outputs["Y"], L)
     f_ = math_(N, L, "MULTIPLY", wash.outputs["Result"], streak.outputs["Result"])
     f_ = math_(N, L, "MULTIPLY", f_, foot.outputs["Result"])
-    L.new(mul_col(N, L, c1.outputs[2], f_), B.inputs["Base Color"])
+    L.new(mul_col(N, L, wt_.outputs[2], f_), B.inputs["Base Color"])
     B.inputs["Roughness"].default_value = 0.88; B.inputs["Specular IOR Level"].default_value = 0.22
     bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.25; bp.inputs["Distance"].default_value = 0.01
     n3 = noise(N, L, uv, 14.0, 4.0); L.new(n3.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], B.inputs["Normal"])
@@ -239,7 +247,7 @@ def wet_ground_mat(name, cols, pud=0.0, pud_scale=0.06, rough=0.62, grass=None, 
     if pud > 0:
         pn = noise(N, L, w_, pud_scale, 3.0, 0.5)
         wt = maprange(N, 0.5 - pud * 0.5 - 0.02, 0.5 - pud * 0.5 + 0.02, 1.0, 0.0, pn.outputs["Fac"], L).outputs["Result"]
-        pm = mixc(N, b=lin("#0b0e12")); L.new(wt, pm.inputs[0]); L.new(c_, pm.inputs[6]); c_ = pm.outputs[2]
+        pm = mixc(N, b=lin("#2a2e2c")); L.new(wt, pm.inputs[0]); L.new(c_, pm.inputs[6]); c_ = pm.outputs[2]
         r_ = maprange(N, 0.0, 1.0, rough, 0.02, wt, L); L.new(r_.outputs["Result"], B.inputs["Roughness"])
         s_ = maprange(N, 0.0, 1.0, 0.35, 0.5, wt, L); L.new(s_.outputs["Result"], B.inputs["Specular IOR Level"])
     else:
@@ -278,20 +286,20 @@ def field_mat(name):
         return math_(N, L, "MULTIPLY", a_, b_)
     k0, k1, k2, k3, k4 = (is_k(i) for i in range(5))
     soil = N.new("ShaderNodeValToRGB")
-    ramp_set(soil, [(0.0, lin("#4a3a2c")), (0.2, lin("#4e3e2e")), (0.4, lin("#5a5538")), (0.6, lin("#3a352c")), (0.8, lin("#7a6848"))], "CONSTANT")
+    ramp_set(soil, [(0.0, lin("#4f514d")), (0.2, lin("#555753")), (0.4, lin("#5d5f5a")), (0.6, lin("#494b47")), (0.8, lin("#676964"))], "CONSTANT")
     L.new(math_(N, L, "DIVIDE", k, 5.0), soil.inputs["Fac"])
     rv = maprange(N, 0.0, 1.0, 0.8, 1.12, ar.outputs["Fac"], L)
     c_ = mul_col(N, L, soil.outputs["Color"], rv.outputs["Result"])
     n1 = noise(N, L, w_, 0.15, 4.0); n2 = noise(N, L, w_, 2.0, 3.0)
     # green: crop rows (kind 1) and weedy patches (kind 2, some in 0 and 4)
-    rows = maprange(N, 0.55, 0.75, 0.0, 1.0, wv.outputs["Fac"], L).outputs["Result"]
+    rows = maprange(N, 0.5, 0.62, 0.0, 1.0, wv.outputs["Fac"], L).outputs["Result"]
     patch = maprange(N, 0.40, 0.62, 0.0, 1.0, n1.outputs["Fac"], L).outputs["Result"]
     tuft = maprange(N, 0.45, 0.7, 0.3, 1.0, n2.outputs["Fac"], L).outputs["Result"]
     g1 = math_(N, L, "MULTIPLY", k1, math_(N, L, "MULTIPLY", rows, tuft))
     g2 = math_(N, L, "MULTIPLY", k2, math_(N, L, "MULTIPLY", math_(N, L, "ADD", patch, 0.35, True), tuft))
     g4 = math_(N, L, "MULTIPLY", math_(N, L, "ADD", k0, k4), math_(N, L, "MULTIPLY", patch, 0.25))
     gsum = math_(N, L, "ADD", math_(N, L, "ADD", g1, g2), g4, True)
-    gc = N.new("ShaderNodeValToRGB"); ramp_set(gc, [(0.0, lin("#385624")), (0.5, lin("#47652b")), (1.0, lin("#5d6a33"))])
+    gc = N.new("ShaderNodeValToRGB"); ramp_set(gc, [(0.0, lin("#8e928c")), (0.5, lin("#9a9e98")), (1.0, lin("#a7aba5"))])
     L.new(n2.outputs["Fac"], gc.inputs["Fac"])
     gm = mixc(N); L.new(gsum, gm.inputs[0]); L.new(c_, gm.inputs[6]); L.new(gc.outputs["Color"], gm.inputs[7]); c_ = gm.outputs[2]
     # water: ploughed furrows hold rainwater in the low parts of a plot; waterlogged plots mostly water
@@ -300,7 +308,7 @@ def field_mat(name):
     w0 = math_(N, L, "MULTIPLY", k0, math_(N, L, "MULTIPLY", tr, low))
     w3 = math_(N, L, "MULTIPLY", k3, maprange(N, 0.35, 0.62, 1.0, 0.15, n1.outputs["Fac"], L).outputs["Result"])
     wsum = math_(N, L, "ADD", w0, w3, True)
-    wm = mixc(N, b=lin("#0a0d11")); L.new(wsum, wm.inputs[0]); L.new(c_, wm.inputs[6])
+    wm = mixc(N, b=lin("#2a2e2c")); L.new(wsum, wm.inputs[0]); L.new(c_, wm.inputs[6])
     L.new(wm.outputs[2], B.inputs["Base Color"])
     r_ = maprange(N, 0.0, 1.0, 0.72, 0.03, wsum, L); L.new(r_.outputs["Result"], B.inputs["Roughness"])
     s_ = maprange(N, 0.0, 1.0, 0.3, 0.5, wsum, L); L.new(s_.outputs["Result"], B.inputs["Specular IOR Level"])
@@ -361,53 +369,135 @@ def foliage_material(name, stops, patch=(0.62, 1.18), sheen="#9fb050"):
     return mt
 
 
+def bark_mat(name, hexs):
+    """grey bark: tone patches and vertical fissures (object space, so every tree's bark scales with it)."""
+    m, N, L, B = mat(name)
+    tc = N.new("ShaderNodeTexCoord"); vm = N.new("ShaderNodeVectorMath"); vm.operation = "MULTIPLY"
+    vm.inputs[1].default_value = (60.0, 60.0, 9.0); L.new(tc.outputs["Object"], vm.inputs[0])
+    n1 = noise(N, L, vm.outputs[0], 1.0, 6.0, 0.6); n2 = noise(N, L, tc.outputs["Object"], 8.0, 3.0)
+    tone = maprange(N, 0.3, 0.7, 0.72, 1.05, n2.outputs["Fac"], L)
+    fis = maprange(N, 0.35, 0.55, 0.55, 1.0, n1.outputs["Fac"], L)
+    f_ = math_(N, L, "MULTIPLY", tone.outputs["Result"], fis.outputs["Result"])
+    cc = mixc(N, b=lin(hexs), mode="MULTIPLY"); cc.inputs[0].default_value = 1.0; L.new(gray(N, L, f_), cc.inputs[6])
+    L.new(cc.outputs[2], B.inputs["Base Color"])
+    B.inputs["Roughness"].default_value = 0.7; B.inputs["Specular IOR Level"].default_value = 0.3
+    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.8; bp.inputs["Distance"].default_value = 0.004
+    L.new(n1.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], B.inputs["Normal"])
+    return m
+
+
+def palmbark_mat(name, hexs):
+    """coconut trunk: grey, ringed with leaf scars every ~7 cm, darker (wetter) near the ground."""
+    m, N, L, B = mat(name)
+    tc = N.new("ShaderNodeTexCoord")
+    wv = N.new("ShaderNodeTexWave"); wv.wave_type = "BANDS"; wv.bands_direction = "Z"
+    wv.inputs["Scale"].default_value = 4.5; wv.inputs["Distortion"].default_value = 1.2; wv.inputs["Detail"].default_value = 2.0
+    L.new(tc.outputs["Object"], wv.inputs["Vector"])
+    n2 = noise(N, L, tc.outputs["Object"], 3.0, 3.0)
+    ring = maprange(N, 0.0, 1.0, 0.78, 1.04, wv.outputs["Fac"], L)
+    tone = maprange(N, 0.3, 0.7, 0.85, 1.06, n2.outputs["Fac"], L)
+    sx = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], sx.inputs[0])
+    foot = maprange(N, 0.0, 2.5, 0.72, 1.0, sx.outputs["Z"], L)
+    f_ = math_(N, L, "MULTIPLY", math_(N, L, "MULTIPLY", ring.outputs["Result"], tone.outputs["Result"]), foot.outputs["Result"])
+    cc = mixc(N, b=lin(hexs), mode="MULTIPLY"); cc.inputs[0].default_value = 1.0; L.new(gray(N, L, f_), cc.inputs[6])
+    L.new(cc.outputs[2], B.inputs["Base Color"])
+    B.inputs["Roughness"].default_value = 0.6; B.inputs["Specular IOR Level"].default_value = 0.3
+    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.6; bp.inputs["Distance"].default_value = 0.006
+    L.new(wv.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], B.inputs["Normal"])
+    return m
+
+
+FOL = r"S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Foliage cards (ChatGPT, ours)"
+
+
+def fol_img(name):
+    p_ = os.path.join(FOL, name)
+    return p_ if os.path.exists(p_) else os.path.join(FOL, "GPT_ASSET_tamarind_sprigs_3x3_v1.png")
+
+
+def leaf_mat(name, img, stops):
+    """leaf cards: a ChatGPT sprig sheet (transparent PNG, 3x3 cells) cut out by its alpha; tone per tree (Object Info
+    Random) and per card (face attribute cv); a little light through the leaves; wet (low roughness)."""
+    m, N, L, B = mat(name)
+    tx = N.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(img, check_existing=True); tx.interpolation = "Cubic"
+    tx.image.alpha_mode = "STRAIGHT"
+    tc = N.new("ShaderNodeTexCoord"); L.new(tc.outputs["UV"], tx.inputs["Vector"])
+    oi = N.new("ShaderNodeObjectInfo"); tone = N.new("ShaderNodeValToRGB"); ramp_set(tone, stops)
+    L.new(oi.outputs["Random"], tone.inputs["Fac"])
+    av = N.new("ShaderNodeAttribute"); av.attribute_name = "cv"
+    bw_ = N.new("ShaderNodeRGBToBW"); L.new(tx.outputs["Color"], bw_.inputs[0])
+    lf = maprange(N, 0.45, 0.85, 0.8, 1.1, bw_.outputs[0], L)
+    cf = maprange(N, 0.0, 1.0, 0.84, 1.12, av.outputs["Fac"], L)
+    col_ = mul_col(N, L, tone.outputs["Color"], math_(N, L, "MULTIPLY", lf.outputs["Result"], cf.outputs["Result"]))
+    L.new(col_, B.inputs["Base Color"])
+    B.inputs["Roughness"].default_value = 0.45; B.inputs["Specular IOR Level"].default_value = 0.4
+    al = maprange(N, 0.3, 0.6, 0.0, 1.0, tx.outputs["Alpha"], L)
+    tl = N.new("ShaderNodeBsdfTranslucent"); L.new(col_, tl.inputs["Color"])
+    ms = N.new("ShaderNodeMixShader"); ms.inputs[0].default_value = 0.2
+    L.new(B.outputs[0], ms.inputs[1]); L.new(tl.outputs[0], ms.inputs[2])
+    tr = N.new("ShaderNodeBsdfTransparent"); ma = N.new("ShaderNodeMixShader")
+    L.new(al.outputs["Result"], ma.inputs[0]); L.new(tr.outputs[0], ma.inputs[1]); L.new(ms.outputs[0], ma.inputs[2])
+    L.new(ma.outputs[0], N["Material Output"].inputs["Surface"])
+    return m
+
+
 M = dict(
     wall=wall_mat("ACV_wall"), tile=tile_mat("ACV_tile"),
-    conc=wet_ground_mat("ACV_roof_concrete", ("#6f6b63", "#7d786f", "#66625b"), pud=0.0, rough=0.45, stones=False),
-    thatch=fibre_mat("ACV_thatch", ("#4b4232", "#5d5139", "#6b5f44"), 0.035),
-    asb=fibre_mat("ACV_asbestos", ("#77796f", "#8a8b84", "#5f625b"), 0.146, rough=0.55, corrugated=True),
-    hole=solid("ACV_dark_opening", "#0b0a09", 0.9, 0.1),
-    wood=solid("ACV_wood_paint", "#2e3f37", 0.55, 0.4),
-    plinth=wet_ground_mat("ACV_plinth", ("#5f5950", "#6d665b", "#57524a"), rough=0.6, stones=False),
-    door=solid("ACV_door_paint", "#3d2c22", 0.5, 0.4),
-    blue=solid("ACV_old_blue", "#2c5a97", 0.42, 0.45),              # the old house's pillars, dado and door (photos)
-    redox=solid("ACV_red_oxide_floor", "#6a3428", 0.3, 0.5),       # verandah floor, polished red oxide
-    iron=solid("ACV_iron", "#262626", 0.45, 0.5, 0.6),
-    stone=wet_ground_mat("ACV_granite_wall", ("#4e4c48", "#5d5a55", "#3f3d3a"), rough=0.55, stones=True),
-    newwall=solid("ACV_new_paint", "#d4c39e", 0.8, 0.25),          # the new house: fresh pale cream paint
-    trunk=solid("ACV_trunk", "#4b443b", 0.85, 0.25),
-    nut=solid("ACV_coconut", "#4f5a2a", 0.5, 0.4),
-    tank=solid("ACV_black_tank", "#121212", 0.35, 0.5),
-    brick=solid("ACV_brick", "#6a3424", 0.8, 0.25),
-    sand=wet_ground_mat("ACV_sand", ("#6f5f48", "#7c6a50", "#5f5140"), rough=0.7, stones=False),
-    hay=fibre_mat("ACV_hay", ("#6b5a3a", "#7d6a45", "#5a4c33"), 0.05),
-    pole=solid("ACV_concrete_pole", "#4a4742", 0.7, 0.3),
-    steel=solid("ACV_steel", "#7d7f80", 0.3, 0.5, 0.8),
-    pvc=solid("ACV_pvc", "#3b3b37", 0.4, 0.4),
-    bund=wet_ground_mat("ACV_bund", ("#2f3a20", "#3b4626", "#46492c"), rough=0.7, grass=("#3c5223", 0.45), stones=False),
-    ground=wet_ground_mat("ACV_village_ground", ("#3a3128", "#463b2f", "#33302a"), pud=0.07, pud_scale=0.05, rough=0.66,
-                          grass=("#34432a", 0.52)),
-    tar=wet_ground_mat("ACV_tar", ("#2f2e2b", "#383632", "#43413b"), pud=0.14, pud_scale=0.09, rough=0.2),
-    dirt=wet_ground_mat("ACV_lane_dirt", ("#4a3c2e", "#56473a", "#3f342a"), pud=0.2, pud_scale=0.11, rough=0.5),
-    gravel=wet_ground_mat("ACV_gravel_road", ("#403a33", "#4b443c", "#37322c"), pud=0.16, pud_scale=0.1, rough=0.42),
-    mud=wet_ground_mat("ACV_mud_shoulder", ("#2f2820", "#3a3127", "#292520"), pud=0.25, pud_scale=0.15, rough=0.45),
+    conc=wet_ground_mat("ACV_roof_concrete", ("#cfcdc6", "#d8d7d1", "#c2c0b9"), pud=0.0, rough=0.3, stones=False),
+    thatch=fibre_mat("ACV_thatch", ("#8f8e88", "#9f9d97", "#adaba5"), 0.035),
+    asb=fibre_mat("ACV_asbestos", ("#c6c6c1", "#d3d3ce", "#b6b7b2"), 0.146, rough=0.35, corrugated=True),
+    hole=solid("ACV_dark_opening", "#151817", 0.9, 0.1),
+    wood=solid("ACV_wood_paint", "#8d8f8a", 0.55, 0.4),
+    plinth=wet_ground_mat("ACV_plinth", ("#b4b3ad", "#c1c0ba", "#a8a7a1"), rough=0.45, stones=False),
+    door=solid("ACV_door_paint", "#7a7c77", 0.5, 0.4),
+    blue=solid("ACV_old_blue", "#a8aaa5", 0.42, 0.45),              # the old house's blue pillars and door: mid grey (two-tone)
+    redox=solid("ACV_red_oxide_floor", "#7b7c78", 0.25, 0.5),      # verandah floor, polished (grey in two-tone)
+    iron=solid("ACV_iron", "#3a3c3b", 0.45, 0.5, 0.6),
+    stone=wet_ground_mat("ACV_granite_wall", ("#8e8f8a", "#9d9e99", "#80817c"), rough=0.5, stones=True),
+    newwall=solid("ACV_new_paint", "#e5e3dc", 0.8, 0.25),          # the new house (ChatGPT's bungalow white)
+    trunk=bark_mat("ACV_trunk", "#8f918c"),
+    nut=solid("ACV_coconut", "#6f726d", 0.5, 0.4),
+    tank=solid("ACV_black_tank", "#2b2d2c", 0.35, 0.5),
+    brick=solid("ACV_brick", "#9c9b96", 0.8, 0.25),
+    sand=wet_ground_mat("ACV_sand", ("#b3b1aa", "#c0beb7", "#a7a59e"), rough=0.6, stones=False),
+    hay=fibre_mat("ACV_hay", ("#a3a19a", "#b2b0a9", "#94928b"), 0.05),
+    pole=solid("ACV_concrete_pole", "#c4c3bd", 0.6, 0.3),
+    steel=solid("ACV_steel", "#b0b2b2", 0.3, 0.5, 0.8),
+    pvc=solid("ACV_pvc", "#8f918c", 0.4, 0.4),
+    bund=wet_ground_mat("ACV_bund", ("#6e726d", "#787c77", "#82867f"), rough=0.55, grass=("#7c807a", 0.45), stones=False),
+    ground=wet_ground_mat("ACV_village_ground", ("#5f615d", "#6a6c68", "#585a56"), pud=0.07, pud_scale=0.05, rough=0.45,
+                          grass=("#686c66", 0.52)),
+    tar=wet_ground_mat("ACV_tar", ("#595d59", "#626762", "#6b706b"), pud=0.14, pud_scale=0.09, rough=0.16),
+    dirt=wet_ground_mat("ACV_lane_dirt", ("#656763", "#6f716d", "#5d5f5b"), pud=0.2, pud_scale=0.11, rough=0.38),
+    gravel=wet_ground_mat("ACV_gravel_road", ("#6c6d69", "#767773", "#636460"), pud=0.16, pud_scale=0.1, rough=0.33),
+    mud=wet_ground_mat("ACV_mud_shoulder", ("#525450", "#5b5d59", "#4b4d49"), pud=0.25, pud_scale=0.15, rough=0.38),
     field=field_mat("ACV_fields"),
-    tree=foliage_material("ACV_tree_rich", [(0.00, lin("#10361c")), (0.22, lin("#18491f")), (0.44, lin("#235c22")),
-                                            (0.64, lin("#336f28")), (0.82, lin("#4a7e2b")), (0.94, lin("#5a7a2e")), (1.00, lin("#64712f"))]),
-    palm=foliage_material("ACV_palm", [(0.0, lin("#3a5424")), (0.4, lin("#4f6d2b")), (0.75, lin("#647f35")), (1.0, lin("#74823a"))],
-                          patch=(0.85, 1.12), sheen="#b8c060"),
-    banana=foliage_material("ACV_banana", [(0.0, lin("#3f6a26")), (0.6, lin("#4f7a2e")), (1.0, lin("#62843a"))], patch=(0.9, 1.1)),
-    warm=emit_only("ACV_room_warm", "#E7AC65", 2.2),
-    cool=emit_only("ACV_room_tube", "#d9ebff", 1.6),
-    tvglow=emit_only("ACV_tv_flicker", "#8fb8ff", 0.9, see_through=True),
-    bulb=emit_only("ACV_bulb", "#ffc47a", 30.0, gradient=False),
-    tube=emit_only("ACV_tube", "#e4f1ff", 15.0, gradient=False),
-    tvscreen=emit_only("ACV_tv_screen", "#9cc0ff", 2.0, gradient=False),
+    tree=foliage_material("ACV_tree_rich", [(0.0, lin("#6f736e")), (0.5, lin("#858984")), (1.0, lin("#9a9e98"))], sheen="#b4b6b0"),
+    leaf_tam=leaf_mat("ACV_leaf_tamarind", fol_img("GPT_ASSET_tamarind_sprigs_3x3_v1.png"),
+                      [(0.0, lin("#6f736e")), (0.5, lin("#858984")), (1.0, lin("#9a9e98"))]),
+    leaf_neem=leaf_mat("ACV_leaf_neem", fol_img("GPT_ASSET_neem_sprigs_3x3_v1.png"),
+                       [(0.0, lin("#7a7e78")), (0.5, lin("#8f938d")), (1.0, lin("#a3a7a1"))]),
+    palmbark=palmbark_mat("ACV_palm_trunk", "#999b96"),
+    frond=leaf_mat("ACV_coconut_frond", fol_img("GPT_ASSET_coconut_frond_v1.png"),
+                   [(0.0, lin("#666a65")), (0.5, lin("#747873")), (1.0, lin("#858984"))]),
+    banleaf=leaf_mat("ACV_banana_leaf", fol_img("GPT_ASSET_banana_leaf_v1.png"),
+                     [(0.0, lin("#8a8e88")), (0.6, lin("#979b95")), (1.0, lin("#a5a9a3"))]),
+    palm=foliage_material("ACV_palm", [(0.0, lin("#7c807a")), (0.5, lin("#8c908a")), (1.0, lin("#a0a49e"))],
+                          patch=(0.88, 1.1), sheen="#b4b6b0"),
+    banana=foliage_material("ACV_banana", [(0.0, lin("#8a8e88")), (0.6, lin("#979b95")), (1.0, lin("#a5a9a3"))], patch=(0.9, 1.1),
+                            sheen="#b4b6b0"),
+    warm=emit_only("ACV_room_warm", "#F4A340", 2.2),
+    cool=emit_only("ACV_room_tube", "#97dccf", 1.6),
+    tvglow=emit_only("ACV_tv_flicker", "#a2e6e2", 0.9, see_through=True),
+    bulb=emit_only("ACV_bulb", "#ffb257", 30.0, gradient=False),
+    sodium=emit_only("ACV_sodium", "#ffa548", 16.0, gradient=False),
+    tube=emit_only("ACV_tube", "#9ff2e4", 15.0, gradient=False),
+    tvscreen=emit_only("ACV_tv_screen", "#aaeaf0", 2.0, gradient=False),
     wall_in=wall_mat("ACV_wall_inside"),
-    ceil=solid("ACV_ceiling_wood", "#3b2d24", 0.75, 0.2),
-    tvbody=solid("ACV_tv_body", "#161616", 0.4, 0.4),
-    alm=solid("ACV_almirah", "#55625b", 0.35, 0.5, 0.5),
-    frame=solid("ACV_photo_frame", "#2a2018", 0.5, 0.3),
+    ceil=solid("ACV_ceiling_wood", "#8a8b87", 0.75, 0.2),
+    tvbody=solid("ACV_tv_body", "#222423", 0.4, 0.4),
+    alm=solid("ACV_almirah", "#9a9c97", 0.35, 0.5, 0.5),
+    frame=solid("ACV_photo_frame", "#4f514e", 0.5, 0.3),
 )
 
 
@@ -427,13 +517,13 @@ def nightify(m_, sat, val):
         sock.default_value = (*colorsys.hsv_to_rgb(h, s_ * sat, v * val), a)
 
 
-for k_, (sat_, val_) in dict(wall=(0.35, 0.30), tile=(0.45, 0.55), conc=(0.5, 0.6), thatch=(0.5, 0.6), asb=(0.5, 0.6),
+for k_, (sat_, val_) in dict(wall=(0.35, 0.30), tile=(0.45, 0.55), conc=(0.45, 0.45), thatch=(0.5, 0.6), asb=(0.5, 0.6),
                              plinth=(0.6, 0.7), door=(0.7, 0.75), wood=(0.7, 0.75), blue=(0.75, 0.8), redox=(0.7, 0.8),
-                             stone=(0.6, 0.7), newwall=(0.22, 0.36), brick=(0.6, 0.6), sand=(0.6, 0.6), hay=(0.6, 0.6),
+                             stone=(0.6, 0.7), newwall=(0.22, 0.28), brick=(0.6, 0.6), sand=(0.6, 0.6), hay=(0.6, 0.6),
                              tree=(0.62, 0.42), palm=(0.65, 0.48), banana=(0.55, 0.40), field=(0.8, 1.15), bund=(0.75, 0.9),
                              ground=(0.8, 0.8), tar=(0.8, 0.85), dirt=(0.8, 0.85), gravel=(0.8, 0.85), mud=(0.8, 0.85),
                              trunk=(0.7, 0.7), nut=(0.6, 0.6), pole=(0.7, 0.75)).items():
-    nightify(M[k_], sat_, val_)
+    pass                       # two-tone (2026-12-19 22:40): colours are set directly, nightify retired
 log("materials", len(M))
 
 
@@ -711,7 +801,7 @@ def point_light(name, loc, power, colour, radius, group):
     return ob
 
 
-WARM = (1.0, 0.72, 0.42); TUBE = (0.86, 0.93, 1.0); TVC = (0.62, 0.76, 1.0)
+WARM = (1.0, 0.52, 0.16); TUBE = (0.42, 1.0, 0.90); TVC = (0.50, 0.92, 1.0); SODIUM = (1.0, 0.56, 0.20)   # two-tone
 
 # ---- the old house: real rooms behind real openings, lit by their own bulbs and the TV (2026-12-19 v2)
 def walls_with_holes(mb, bx, by, rot, w, d, z0, h, t, holes, mi_out, mi_in, ext, inn, mi_rev=None):
@@ -848,11 +938,11 @@ for p_ in (bl_, hb_):
     bmesh.ops.create_uvsphere(bm_.bm, u_segments=10, v_segments=6, radius=0.045, matrix=Matrix.Translation(p_))
     beam(bm_, Vector(p_) + Vector((0, 0, 0.04)), Vector(p_) + Vector((0, 0, 0.4)), 0.006, 0.006, 1)
 bm_.finish(group="old")
-point_light("ACV_L_old_porch", Vector(bl_) - Vector((0, 0, 0.06)), 450.0, WARM, 0.03, "old")
-point_light("ACV_L_old_hall", Vector(hb_) - Vector((0, 0, 0.06)), 1000.0, WARM, 0.03, "old")
-point_light("ACV_L_old_west", Vector(M2W(-5.75, 0.0, PL_ + WH - 0.45)), 320.0, WARM, 0.03, "old")
+point_light("ACV_L_old_porch", Vector(bl_) - Vector((0, 0, 0.06)), 160.0, WARM, 0.03, "old")
+point_light("ACV_L_old_hall", Vector(hb_) - Vector((0, 0, 0.06)), 700.0, WARM, 0.03, "old")
+point_light("ACV_L_old_west", Vector(M2W(-5.75, 0.0, PL_ + WH - 0.45)), 120.0, WARM, 0.03, "old")
 tvn = Vector((r_(1.0, 0.0)[0], r_(1.0, 0.0)[1], 0.0))
-area_light("ACV_L_tv", Vector(M2W(sxf, tvy, PL_ + 0.96)), tvn, 110.0, TVC, 0.5, 0.36, "tv", push=0.04)
+area_light("ACV_L_tv", Vector(M2W(sxf, tvy, PL_ + 0.96)), tvn, 45.0, TVC, 0.5, 0.36, "tv", push=0.04)
 log("old house", len(oldo.data.polygons), "faces")
 
 # ---- the new house (2000: just built, house-warming due; a plain concrete house, its real form unknown)
@@ -1071,7 +1161,7 @@ for h in houses:
     plinth = 0.0 if k_ == "H" else random.uniform(0.2, 0.45)
     wc = "#8a7259" if k_ == "H" else ("#7b6a5c" if (k_ == "S" and random.random() < 0.5) else wpick())
     dc = random.choice(DADOC) if (k_ in "TGF" and random.random() < 0.38) else wc
-    mbV.cur = dict(wcol=tuple(v * 0.7 for v in lin(wc)) + (1.0,), dcol=tuple(v * 0.7 for v in lin(dc)) + (1.0,), dh=plinth + random.uniform(0.75, 1.0), rtint=random.random())
+    mbV.cur = dict(wcol=tuple(v * 0.6 for v in lin(wc)) + (1.0,), dcol=tuple(v * 0.6 for v in lin(dc)) + (1.0,), dh=plinth + random.uniform(0.75, 1.0), rtint=random.random())
     if plinth > 0: box(mbV, cx, cy, rot, w, d, 0.0, plinth, M_IDX["plinth"], top=M_IDX["plinth"])
     box(mbV, cx, cy, rot, w, d, plinth, hh, M_IDX["wall"])
     ztop = plinth + hh
@@ -1112,7 +1202,7 @@ mbV.finish(group="village"); mbVL.finish(group="village")
 log("village built, lit openings", nlit)
 
 # ---------------------------------------------------------------- poles, wires, the street lamp at the junction
-mbW = MB("ACV_poles", [M["pole"], M["iron"], M["tube"]])
+mbW = MB("ACV_poles", [M["pole"], M["iron"], M["tube"], M["sodium"]])
 wires = []
 for ln in lanes:
     if seg_dist(0, 0, ln["pts"]) > 260: continue
@@ -1132,9 +1222,14 @@ for ln in lanes:
 jx, jy = 45.0, 4.0                                                                 # the junction lamp (the only one)
 box(mbW, jx, jy, 0.3, 0.17, 0.17, 0.0, 7.5, 0)
 beam(mbW, (jx, jy, 6.6), (jx - 1.1, jy - 0.4, 6.75), 0.05, 0.05, 1)
-beam(mbW, (jx - 0.75, jy - 0.27, 6.68), (jx - 1.35, jy - 0.49, 6.68), 0.035, 0.035, 2)
+beam(mbW, (jx - 0.75, jy - 0.27, 6.68), (jx - 1.35, jy - 0.49, 6.68), 0.07, 0.05, 3)
+sx_, sy_ = 7.5, 7.4                                                                # our reading: a tube lamp by the old house
+box(mbW, sx_, sy_, 0.17, 0.17, 0.17, 0.0, 7.2, 0)
+beam(mbW, (sx_, sy_, 6.3), (sx_, sy_ - 1.15, 6.45), 0.05, 0.05, 1)
+beam(mbW, (sx_ - 0.3, sy_ - 1.05, 6.38), (sx_ + 0.3, sy_ - 1.05, 6.38), 0.035, 0.035, 2)
 mbW.finish(group="street")
-area_light("ACV_L_street", Vector((jx - 1.05, jy - 0.38, 6.6)), Vector((0, 0, -1)), 70.0, TUBE, 0.6, 0.12, "street", push=0.02)
+area_light("ACV_L_street", Vector((jx - 1.05, jy - 0.38, 6.6)), Vector((0, 0, -1)), 260.0, SODIUM, 0.3, 0.2, "street", push=0.02)
+area_light("ACV_L_street_tube", Vector((sx_, sy_ - 1.05, 6.32)), Vector((0, 0, -1)), 220.0, TUBE, 0.6, 0.12, "street", push=0.02)
 cu = bpy.data.curves.new("ACV_wires", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 0.008; cu.bevel_resolution = 0
 for a_, b_ in wires:
     for dz in (0.0, -0.35):
@@ -1177,8 +1272,26 @@ def tree_proto(name, parts, trunk_h, squash=0.9, sub=2):
     return me_
 
 
+def ribbon(bm, uvl, cvl, pts, side, Lf, w_over_len, cu, v0, v1, droop0, droop1, mi, cvv, cols=(-1.0, -0.55, 0.0, 0.55, 1.0)):
+    """one leaf as a ribbon: the texture's full width across (cu = where its midrib sits, 0-1), its length along the bent
+    midrib (v0 at the stalk, v1 at the tip); both halves droop from the midrib by droop0 at the stalk to droop1 at the tip."""
+    W = Lf * w_over_len; n = len(pts) - 1; rows = []
+    for k, (pc, dv) in enumerate(pts):
+        up = dv.cross(side).normalized(); phi = math.radians(droop0 + (droop1 - droop0) * k / n); row = []
+        for t in cols:
+            d = W * (cu if t < 0 else 1.0 - cu) * abs(t); ph = phi * (0.6 + 0.4 * abs(t))
+            co = pc + side * (math.copysign(d, t) * math.cos(ph)) - up * (d * math.sin(ph))
+            row.append((bm.verts.new(co), (cu + t * (cu if t < 0 else 1.0 - cu), v0 + (v1 - v0) * k / n)))
+        rows.append(row)
+    for k in range(n):
+        for c in range(len(cols) - 1):
+            q = (rows[k][c], rows[k][c + 1], rows[k + 1][c + 1], rows[k + 1][c])
+            f = bm.faces.new([v for v, _ in q]); f.material_index = mi; f[cvl] = cvv
+            for lp, (_, uv) in zip(f.loops, q): lp[uvl].uv = uv
+
+
 def palm_proto(name, H, lean, nfr, seed):
-    rr_ = random.Random(seed); bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap")
+    rr_ = random.Random(seed); bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); cvl = bm.faces.layers.float.new("cv")
     ring = []; n = 8
     for k in range(15):                                       # trunk: tapered, leaning, a slight curve
         t = k / 14; z = t * H; ox = lean * H * t ** 1.6; r = 0.21 - 0.07 * t
@@ -1187,29 +1300,18 @@ def palm_proto(name, H, lean, nfr, seed):
         for i in range(n):
             f = bm.faces.new((ring[k][i], ring[k][(i + 1) % n], ring[k + 1][(i + 1) % n], ring[k + 1][i])); f.material_index = 0
     top = Vector((lean * H, 0, H))
-    for i in range(nfr):                                      # fronds: a bent rachis with leaflets hanging both sides
-        az = 2 * math.pi * i / nfr + rr_.uniform(-0.2, 0.2)
-        el = math.radians(rr_.uniform(-35, 40)); Lf = rr_.uniform(4.0, 5.2)
+    for i in range(nfr + 3):                                  # fronds (the last 3 old ones hang down) as textured ribbons
+        hang = i >= nfr
+        az = 2 * math.pi * i / nfr + rr_.uniform(-0.2, 0.2) if not hang else rr_.uniform(0, 2 * math.pi)
+        el = math.radians(rr_.uniform(-35, 40) if not hang else rr_.uniform(-80, -62)); Lf = rr_.uniform(4.0, 5.2) * (0.85 if hang else 1.0)
         d0 = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
         side = Vector((-math.sin(az), math.cos(az), 0))
         p = top.copy(); dvec = d0.copy(); steps = 14; pts = []
-        for s in range(steps + 1):
+        for s_ in range(steps + 1):
             pts.append((p.copy(), dvec.copy()))
-            dvec = (dvec + Vector((0, 0, -0.07 - 0.02 * s / steps))).normalized(); p = p + dvec * (Lf / steps)
-        for s in range(2, steps):
-            pc, dv = pts[s]; u = s / steps; ll = 0.95 * math.sin(math.pi * min(1.0, u * 1.1)) + 0.15
-            for sg in (-1, 1):
-                for half in (0.0, 0.5):
-                    base = pc + dv * (Lf / steps * half)
-                    tipd = (side * sg * 0.75 + dv * 0.35 + Vector((0, 0, -0.55))).normalized()
-                    tip = base + tipd * ll
-                    wv = dv * 0.045
-                    f = bm.faces.new((bm.verts.new(base - wv), bm.verts.new(base + wv), bm.verts.new(tip)))
-                    f.material_index = 1
-        for s in range(steps):                                 # the rachis itself
-            (a_, _), (b_, _) = pts[s], pts[s + 1]
-            f = bm.faces.new((bm.verts.new(a_ + side * 0.03), bm.verts.new(a_ - side * 0.03), bm.verts.new(b_ - side * 0.02), bm.verts.new(b_ + side * 0.02)))
-            f.material_index = 1
+            dvec = (dvec + Vector((0, 0, -0.07 - 0.02 * s_ / steps))).normalized(); p = p + dvec * (Lf / steps)
+        ribbon(bm, uvl, cvl, pts, side, Lf, 0.511, 0.487, 0.010, 0.989, 38 if not hang else 62, 58 if not hang else 75, 1,
+               rr_.uniform(0.35, 1.0) if not hang else rr_.uniform(0.0, 0.15))
     for k in range(rr_.randint(5, 9)):                         # coconuts
         a = rr_.uniform(0, 2 * math.pi); c_ = top + Vector((math.cos(a) * 0.3, math.sin(a) * 0.3, -0.45 + rr_.uniform(-0.1, 0.1)))
         tmp = bmesh.new(); bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=0.13)
@@ -1220,30 +1322,32 @@ def palm_proto(name, H, lean, nfr, seed):
         for f in bm.faces:
             if f not in oldf: f.material_index = 2
     me_ = bpy.data.meshes.new(name)
-    for m_ in (M["trunk"], M["palm"], M["nut"]): me_.materials.append(m_)
+    for m_ in (M["palmbark"], M["frond"], M["nut"]): me_.materials.append(m_)
     bm.to_mesh(me_); bm.free()
     return me_
 
 
 def banana_proto(name, seed):
-    rr_ = random.Random(seed); bm = bmesh.new()
+    """banana plant: a smooth pseudostem and 9 torn leaves as textured ribbons (ChatGPT leaf: midrib u 0.490, stalk v 0.009,
+    tip v 0.9915, width 0.509 x length), plus 2 dead leaves hanging down the stem."""
+    rr_ = random.Random(seed); bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); cvl = bm.faces.layers.float.new("cv")
     st = 2.2
     ring0 = [bm.verts.new((0.12 * math.cos(2 * math.pi * i / 7), 0.12 * math.sin(2 * math.pi * i / 7), 0)) for i in range(7)]
     ring1 = [bm.verts.new((0.08 * math.cos(2 * math.pi * i / 7), 0.08 * math.sin(2 * math.pi * i / 7), st)) for i in range(7)]
     for i in range(7):
         f = bm.faces.new((ring0[i], ring0[(i + 1) % 7], ring1[(i + 1) % 7], ring1[i])); f.material_index = 0
-    for i in range(9):
-        az = 2 * math.pi * i / 9 + rr_.uniform(-0.3, 0.3); el = math.radians(rr_.uniform(10, 60)); Lf = rr_.uniform(1.6, 2.3)
+    for i in range(11):
+        dead = i >= 9
+        az = 2 * math.pi * i / 9 + rr_.uniform(-0.3, 0.3) if not dead else rr_.uniform(0, 2 * math.pi)
+        el = math.radians(rr_.uniform(10, 60) if not dead else rr_.uniform(-82, -70)); Lf = rr_.uniform(1.6, 2.3) * (0.8 if dead else 1.0)
         d0 = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))); side = Vector((-math.sin(az), math.cos(az), 0))
-        p = Vector((0, 0, st)); dv = d0.copy(); prev = None
-        for s in range(9):
-            u = s / 8; wdt = 0.28 * math.sin(math.pi * min(1.0, 0.15 + u)) + 0.02
-            a_ = bm.verts.new(p - side * wdt); b_ = bm.verts.new(p + side * wdt)
-            if prev is not None:
-                f = bm.faces.new((prev[0], prev[1], b_, a_)); f.material_index = 1
-            prev = (a_, b_); dv = (dv + Vector((0, 0, -0.12))).normalized(); p = p + dv * (Lf / 8)
+        p = Vector((0, 0, st - (0.25 if dead else 0.0))); dv = d0.copy(); pts = []
+        for s_ in range(9):
+            pts.append((p.copy(), dv.copy())); dv = (dv + Vector((0, 0, -0.12 if not dead else -0.02))).normalized(); p = p + dv * (Lf / 8)
+        ribbon(bm, uvl, cvl, pts, side, Lf, 0.509, 0.490, 0.009, 0.9915, 12 if not dead else 40, 30 if not dead else 55, 1,
+               rr_.uniform(0.3, 1.0) if not dead else rr_.uniform(0.0, 0.12))
     me_ = bpy.data.meshes.new(name)
-    for m_ in (M["trunk"], M["banana"]): me_.materials.append(m_)
+    for m_ in (M["banana"], M["banleaf"]): me_.materials.append(m_)
     bm.to_mesh(me_); bm.free()
     return me_
 
@@ -1311,14 +1415,86 @@ def leafy_proto(name, seed, lobes, trunk_h, rr=(0.10, 0.18), branches=3):
     return me_
 
 
-TP = proto_coll("ACV_tree_protos", [   # names sort alphabetically = instance index
+def limb(bm, p0, p1, r0, r1, n=6):
+    p0 = Vector(p0); p1 = Vector(p1); d = p1 - p0
+    if d.length < 1e-6: return
+    z = d.normalized(); x = z.orthogonal().normalized(); y = z.cross(x)
+    ra = [bm.verts.new(p0 + (x * math.cos(2 * math.pi * i / n) + y * math.sin(2 * math.pi * i / n)) * r0) for i in range(n)]
+    rb = [bm.verts.new(p1 + (x * math.cos(2 * math.pi * i / n) + y * math.sin(2 * math.pi * i / n)) * r1) for i in range(n)]
+    for i in range(n):
+        f = bm.faces.new((ra[i], ra[(i + 1) % n], rb[(i + 1) % n], rb[i])); f.material_index = 0; f.smooth = True
+
+
+def card_proto(name, seed, lobes, trunk_h, leaf_m, branches=4, cards=34, csize=(0.034, 0.056), clump_r=(0.08, 0.15), core=0.25):
+    """a tree of leaf cards (ChatGPT sprig sheets): trunk, main limbs and twigs you can see in the gaps; leaf clumps on the
+    shell of each lobe (cx, cy, cz, rx, ry, rz, n clumps), cards facing up and out, a sparse core inside. Proto units:
+    the scatter scales by the tree's height in metres, so a card is about 0.3-0.9 m across."""
+    rr_ = random.Random(seed); bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap")
+    top = Vector((0, 0, trunk_h))
+    limb(bm, (0, 0, 0), (0, 0, trunk_h + 0.05), 0.044, 0.03, 8)
+    clumps = []
+    for (cx_, cy_, cz_, rx, ry, rz, n) in lobes:
+        lc = Vector((cx_, cy_, cz_))
+        for _ in range(n):
+            dz = rr_.uniform(-0.5, 1.0); a = rr_.uniform(0, 2 * math.pi); sn = math.sqrt(max(0.0, 1 - dz * dz)); u = rr_.uniform(0.72, 1.0)
+            clumps.append((Vector((cx_ + math.cos(a) * sn * rx * u, cy_ + math.sin(a) * sn * ry * u, cz_ + dz * rz * u)), rr_.uniform(*clump_r), lc))
+    mains = []
+    for i in range(branches):
+        a = 2 * math.pi * i / branches + rr_.uniform(-0.4, 0.4)
+        lx, ly, lz, rx, ry, rz, n = lobes[i % len(lobes)]
+        end = Vector((lx + math.cos(a) * rx * 0.6, ly + math.sin(a) * ry * 0.6, lz + rz * rr_.uniform(-0.2, 0.25)))
+        mid = top.lerp(end, 0.5) + Vector((rr_.uniform(-0.05, 0.05), rr_.uniform(-0.05, 0.05), 0.04))
+        limb(bm, top, mid, 0.027, 0.019); limb(bm, mid, end, 0.019, 0.009); mains.append((top, mid, end))
+    if mains:
+        for (c, r, lc) in clumps[::2]:
+            t0_, m_, e_ = min(mains, key=lambda mm: (mm[2] - c).length)
+            s_ = m_.lerp(e_, rr_.uniform(0.0, 0.9))
+            limb(bm, s_, c.lerp(lc, 0.2), 0.011, 0.004, 4)
+    n0 = len(bm.faces); cv = []
+
+    def card(p, nrm, s):
+        t1 = nrm.orthogonal().normalized(); ang = rr_.uniform(0, 2 * math.pi)
+        t1 = (t1 * math.cos(ang) + nrm.cross(t1) * math.sin(ang)).normalized(); t2 = nrm.cross(t1)
+        f = bm.faces.new([bm.verts.new(p + (t1 * a_ + t2 * b_) * s) for a_, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        f.material_index = 1
+        cell = rr_.randrange(9); u0 = (cell % 3) / 3.0; v0 = (cell // 3) / 3.0; e = 1 / 3.0
+        uvs = [(u0, v0), (u0 + e, v0), (u0 + e, v0 + e), (u0, v0 + e)]
+        if rr_.random() < 0.5: uvs = [uvs[1], uvs[0], uvs[3], uvs[2]]
+        for l_, uv in zip(f.loops, uvs): l_[uvl].uv = uv
+        cv.append(rr_.random())
+    for (c, r, lc) in clumps:
+        out_ = c - lc; out_ = out_.normalized() if out_.length > 1e-6 else Vector((0, 0, 1))
+        for k in range(cards):
+            p = c + Vector((rr_.gauss(0, r * 0.5), rr_.gauss(0, r * 0.5), rr_.gauss(0, r * 0.35)))
+            nrm = (out_ * 0.55 + Vector((0, 0, 0.65)) + Vector((rr_.uniform(-0.5, 0.5), rr_.uniform(-0.5, 0.5), rr_.uniform(-0.3, 0.3)))).normalized()
+            card(p, nrm, rr_.uniform(*csize))
+    for (cx_, cy_, cz_, rx, ry, rz, n) in lobes:                     # sparse core
+        for k in range(int(n * cards * core)):
+            dz = rr_.uniform(-0.6, 0.9); a = rr_.uniform(0, 2 * math.pi); sn = math.sqrt(max(0.0, 1 - dz * dz)); u = rr_.uniform(0.3, 0.75)
+            p = Vector((cx_ + math.cos(a) * sn * rx * u, cy_ + math.sin(a) * sn * ry * u, cz_ + dz * rz * u))
+            card(p, Vector((rr_.uniform(-0.4, 0.4), rr_.uniform(-0.4, 0.4), 1.0)).normalized(), rr_.uniform(*csize))
+    me_ = bpy.data.meshes.new(name); me_.materials.append(M["trunk"]); me_.materials.append(leaf_m)
+    bm.to_mesh(me_); bm.free()
+    a_ = me_.attributes.new("cv", "FLOAT", "FACE"); a_.data.foreach_set("value", np.asarray([0.5] * n0 + cv, np.float32))
+    return me_
+
+
+TP = proto_coll("ACV_tree_protos", [   # names sort alphabetically = instance index (leaf cards, two-tone 2026-12-19)
+    ("r0_broad", card_proto("r0", 11, [(0, 0, 0.70, 0.62, 0.62, 0.36, 70), (0.25, 0.1, 0.86, 0.36, 0.36, 0.24, 26)], 0.30, M["leaf_tam"])),
+    ("r1_round", card_proto("r1", 12, [(0, 0, 0.70, 0.52, 0.52, 0.48, 78)], 0.22, M["leaf_neem"])),
+    ("r2_flat", card_proto("r2", 13, [(0, 0, 0.68, 0.70, 0.66, 0.26, 88)], 0.38, M["leaf_tam"], branches=5)),
+    ("r3_tall", card_proto("r3", 14, [(0, 0, 0.85, 0.34, 0.34, 0.5, 46), (0, 0.05, 1.25, 0.25, 0.25, 0.3, 26)], 0.30, M["leaf_neem"])),
+    ("r4_clump", card_proto("r4", 15, [(-0.25, 0, 0.65, 0.45, 0.42, 0.38, 52), (0.3, 0.12, 0.74, 0.42, 0.40, 0.36, 46)], 0.28, M["leaf_tam"], branches=5)),
+    ("r5_shrub", card_proto("r5", 16, [(0, 0, 0.30, 0.5, 0.5, 0.3, 42)], 0.04, M["leaf_neem"], branches=3, clump_r=(0.07, 0.13))),
+])
+TP_OLD = proto_coll("ACV_tree_protos_old_blobs", [   # the leafy blob crowns, kept for reference (not instanced)
     ("r0_broad", leafy_proto("r0", 11, [(0, 0, 0.70, 0.62, 0.62, 0.36, 70), (0.25, 0.1, 0.86, 0.36, 0.36, 0.24, 26)], 0.30)),
     ("r1_round", leafy_proto("r1", 12, [(0, 0, 0.70, 0.52, 0.52, 0.48, 78)], 0.22)),
     ("r2_flat", leafy_proto("r2", 13, [(0, 0, 0.68, 0.70, 0.66, 0.26, 88)], 0.38, branches=4)),
     ("r3_tall", leafy_proto("r3", 14, [(0, 0, 0.85, 0.34, 0.34, 0.5, 46), (0, 0.05, 1.25, 0.25, 0.25, 0.3, 26)], 0.30)),
     ("r4_clump", leafy_proto("r4", 15, [(-0.25, 0, 0.65, 0.45, 0.42, 0.38, 52), (0.3, 0.12, 0.74, 0.42, 0.40, 0.36, 46)], 0.28, branches=4)),
     ("r5_shrub", leafy_proto("r5", 16, [(0, 0, 0.30, 0.5, 0.5, 0.3, 42)], 0.02, rr=(0.09, 0.16), branches=0)),
-])
+]) if os.environ.get("VEER_KEEP_BLOBS") == "1" else None
 PP = proto_coll("ACV_palm_protos", [("p0", palm_proto("p0", 11.0, 0.06, 20, 1)), ("p1", palm_proto("p1", 14.5, 0.10, 22, 2)),
                                      ("p2", palm_proto("p2", 8.5, 0.03, 18, 3))])
 BP = proto_coll("ACV_banana_protos", [("b0", banana_proto("b0", 4)), ("b1", banana_proto("b1", 5))])
@@ -1414,13 +1590,13 @@ scatter("ACV_bananas", BP, BX, BY, rng.integers(0, 2, len(BX)).astype(np.int32),
 log("bananas", len(BX))
 
 # ---------------------------------------------------------------- night light (plates.LOOKS_V2 "moonless"), cameras
-sun_d = bpy.data.lights.new("ACV_key", "SUN"); sun_d.energy = 1.5; sun_d.color = (0.80, 0.88, 1.0); sun_d.angle = math.radians(14)
+sun_d = bpy.data.lights.new("ACV_key", "SUN"); sun_d.energy = 1.0; sun_d.color = (0.84, 0.93, 0.92); sun_d.angle = math.radians(14)   # a bit of moon, teal
 so = new_obj("ACV_key", sun_d, group="sky")
 az_s, el_s = 225.0, 38.0
 so.rotation_euler = (math.radians(90 - el_s), 0, math.radians(-((az_s + 180) % 360)))
 so.visible_glossy = False
 world = bpy.data.worlds.new("world"); scn.world = world; world.use_nodes = True
-bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.05, 0.08, 0.14, 1)
+bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.040, 0.070, 0.064, 1)
 lp_ = world.node_tree.nodes.new("ShaderNodeLightPath")
 gs_ = math_(world.node_tree.nodes, world.node_tree.links, "MULTIPLY", lp_.outputs["Is Glossy Ray"], 0.30)
 world.node_tree.links.new(math_(world.node_tree.nodes, world.node_tree.links, "ADD", gs_, 0.06), bg.inputs["Strength"])
@@ -1448,7 +1624,7 @@ scn.render.engine = "CYCLES"
 c = scn.cycles
 c.samples = 64; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.02
 c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"
-c.max_bounces = 8; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transparent_max_bounces = 8; c.transmission_bounces = 2; c.volume_bounces = 0
+c.max_bounces = 8; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transparent_max_bounces = 32; c.transmission_bounces = 2; c.volume_bounces = 0
 c.caustics_reflective = False; c.caustics_refractive = False
 c.device = "CPU"
 scn.render.resolution_x, scn.render.resolution_y = 1920, 1080
@@ -1462,12 +1638,11 @@ def curve(c_, pts):
     for p_ in pts[1:-1]: c_.points.new(*p_)
 
 
-curve(cm.curves[1], [(0, 0.0), (0.25, 0.215), (0.75, 0.76), (1, 1)])      # CH01 rich: teal-green darks, warm highlights
-curve(cm.curves[2], [(0, 0.012), (0.25, 0.26), (0.75, 0.755), (1, 1)])
-curve(cm.curves[3], [(0, 0.01), (0.25, 0.235), (0.75, 0.70), (1, 0.95)])
-cm.update()
+vs_.use_curve_mapping = False                                            # two-tone: neutral view, toning in grade_two_tone
 scn.render.image_settings.file_format = "PNG"; scn.render.image_settings.color_depth = "16"
 scn.render.use_persistent_data = True
+vl.use_pass_mist = True
+world.mist_settings.start = 15.0; world.mist_settings.depth = 450.0; world.mist_settings.falloff = "LINEAR"
 os.makedirs(os.path.dirname(OUTB), exist_ok=True)
 bpy.context.view_layer.update()
 bpy.ops.wm.save_as_mainfile(filepath=OUTB, compress=True)

@@ -2,9 +2,10 @@
 
   blender -b farm/farm_v1.blend --python render_farm.py -- <out.png> <camA|camB> [W H samples]
 
+Writes <out.png> and <out>_mist####.png (16-bit distance pass for the rain haze in post; 0 = 15 m, 1 = 465 m).
 Env: VEER_GPU=1 (OptiX / Metal; default CPU while the GPU renders the plates), VEER_EXPO (view exposure),
-VEER_EXR=1 (also a multilayer EXR next to the PNG with every light group as its own pass, for post: the TV's
-flicker, breathing lamps).
+VEER_MIST=0 (no mist pass), VEER_TVOFF=1 (TV light and screen off: render once with and once without, and the
+difference is the TV's light for its flicker in post).
 """
 import bpy, os, sys, time
 
@@ -25,28 +26,30 @@ else:
     scn.cycles.device = "CPU"
 if os.environ.get("VEER_EXPO"):
     scn.view_settings.exposure = float(os.environ["VEER_EXPO"])
+if os.environ.get("VEER_MOON"):                                     # test the moonlight strength (W/m2 of the sun lamp)
+    bpy.data.lights["ACV_key"].energy = float(os.environ["VEER_MOON"])
+if os.environ.get("VEER_TVOFF") == "1":
+    for ob in bpy.data.objects:
+        if ob.type == "LIGHT" and ob.name.startswith("ACV_L_tv"): ob.data.energy = 0.0
+    m = bpy.data.materials.get("ACV_tv_screen")
+    if m:
+        for n in m.node_tree.nodes:
+            if n.type == "EMISSION": n.inputs["Strength"].default_value = 0.0
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-if os.environ.get("VEER_EXR") == "1":
-    vl = scn.view_layers[0]
-    tree = bpy.data.node_groups.new("ACV_exr_out", "CompositorNodeTree")
+if os.environ.get("VEER_MIST", "1") == "1":
+    vl = scn.view_layers[0]; vl.use_pass_mist = True
+    tree = bpy.data.node_groups.new("ACV_farm_out", "CompositorNodeTree")
     tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     T = tree.nodes; TL = tree.links
     rl = T.new("CompositorNodeRLayers"); go = T.new("NodeGroupOutput")
     TL.new(rl.outputs["Image"], go.inputs[0])
     fo = T.new("CompositorNodeOutputFile")
-    fo.format.file_format = "OPEN_EXR_MULTILAYER"; fo.format.color_depth = "16"
-    try:
-        fo.directory = os.path.dirname(OUT); fo.file_name = os.path.splitext(os.path.basename(OUT))[0] + "_layers"
-    except AttributeError:
-        fo.base_path = os.path.join(os.path.dirname(OUT), os.path.splitext(os.path.basename(OUT))[0] + "_layers")
-    names = ["Image"] + ["Combined_" + g.name for g in vl.lightgroups]
-    for nm in names:
-        if nm not in rl.outputs: continue
-        try:
-            fo.file_output_items.new("RGBA", nm)
-        except AttributeError:
-            fo.layer_slots.new(nm)
-        TL.new(rl.outputs[nm], fo.inputs[nm] if nm in fo.inputs else fo.inputs[-1])
+    fo.directory = os.path.dirname(OUT); fo.file_name = os.path.splitext(os.path.basename(OUT))[0] + "_"
+    try: fo.format.media_type = "IMAGE"                               # Blender 5: the node starts as multilayer EXR
+    except (AttributeError, TypeError): pass
+    fo.format.file_format = "PNG"; fo.format.color_mode = "BW"; fo.format.color_depth = "16"
+    it = fo.file_output_items.new("FLOAT", "mist"); it.save_as_render = False
+    TL.new(rl.outputs["Mist"], fo.inputs["mist"])
     scn.compositing_node_group = tree; r.use_compositing = True
 r.filepath = OUT; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"
 t0 = time.time()

@@ -291,5 +291,48 @@
   "labels": [
    "Ulsoor Lake"
   ]
+ },
+ "city_lakes": {
+  "look": "white",
+  "at": [
+   12.95,
+   77.625,
+   0
+  ],
+  "cam": [
+   12.86,
+   77.62,
+   15000
+  ],
+  "lens": 32,
+  "box_km": 40,
+  "labels": [
+   "Bellandur Lake",
+   "Varthur Lake",
+   "Hebbal Lake",
+   "Ulsoor Lake",
+   "Madiwala Lake"
+  ],
+  "_note": "3.5 lakes on the real map (2026-12-19): whole city from above; satellite water 1973 -> 2007 (shot option water: sat)"
+ },
+ "silk_board": {
+  "look": "white",
+  "at": [
+   12.9172,
+   77.6229,
+   0
+  ],
+  "cam": [
+   12.9085,
+   77.6185,
+   420
+  ],
+  "lens": 32,
+  "box_km": 6,
+  "labels": [
+   "Silk Board",
+   "Madiwala Lake"
+  ],
+  "_note": "4.3 / 4.4 traffic on the real junction (2026-12-19): vehicles queue on every real approach road"
  }
 }
