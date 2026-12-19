@@ -967,7 +967,9 @@ if NIGHT:
     # far plates: a lamp is under a pixel there, so it needs more than LG to read as a point (K07 v2k: brightest 0.5 % of
     # pixels at 82 vs 159 in the approved CH01 S05 night, the towns were faint lilac discs); near plates (LG < 1.8) unchanged
     # (x LG^1.5 still left them at 0.2-0.3 on screen, under the grade's light threshold, K07 v2n: now about 10x at LG 3.7)
-    nl1 = pool_set("ACV_streetlamps", np.concatenate(lamp_pts) * S, 5.0 * RK, 0.25 * LG * max(1.0, LG / 1.8) ** 3.2, 3.0) if lamp_pts else 0   # pinpoints, not pools (gain 0.45 -> 0.18)
+    # plus a per-plate lamp_gain: S13 (K07, 75 km up) x3, its towns were still a faint speckle of 30-60 px each at x LG^3.2
+    # (K07 v2o: raw lamp pixels 0.3-0.6, under the grade's bloom); every other plate 1
+    nl1 = pool_set("ACV_streetlamps", np.concatenate(lamp_pts) * S, 5.0 * RK, 0.25 * LG * max(1.0, LG / 1.8) ** 3.2 * float(P.get("lamp_gain", 1.0)), 3.0) if lamp_pts else 0   # pinpoints, not pools (gain 0.45 -> 0.18)
     # a soft warm glow over each town centre (ChatGPT: town-centre glow 0.15-0.3), Erode clearly the brightest
     tg = [(x_, y_, r_ * 1.25, 0.28 if c_ == 0 else 0.20) for x_, y_, r_, c_ in zip(PLX, PLY, PLR, PLC) if c_ <= 1]
     nl2 = 0
@@ -992,7 +994,8 @@ world.mist_settings.start = NEAR * 0.95; world.mist_settings.depth = max(0.5, FA
 world.mist_settings.falloff = "LINEAR"
 # colours are scene-linear: the forest sits at ~0.03-0.05, so a "light grey" haze must be ~0.2, not 0.6 (0.6 at 12 %
 # tripled the valleys into white streaks on the K03 test, 2026-12-19). Valley mist only where it is real (morning, night).
-HAZE = {"day": ((0.20, 0.24, 0.29), 0.05, 0.0, (0, 0, 0)), "golden": ((0.30, 0.24, 0.18), 0.10, 0.0, (0, 0, 0)),
+# golden haze a calmer warm grey: (0.30, 0.24, 0.18) tinted everything past 10 km salmon (Sathyamangalam, K06a v2o)
+HAZE = {"day": ((0.20, 0.24, 0.29), 0.05, 0.0, (0, 0, 0)), "golden": ((0.28, 0.25, 0.21), 0.10, 0.0, (0, 0, 0)),
         "morning": ((0.30, 0.29, 0.26), 0.06, 0.06, (0.26, 0.27, 0.26)),
         "broken": ((0.22, 0.25, 0.28), 0.05, 0.0, (0, 0, 0)),
         "overcast": ((0.20, 0.23, 0.22), 0.20, 0.30, (0.20, 0.24, 0.21)),

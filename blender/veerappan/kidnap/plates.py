@@ -132,20 +132,21 @@ PLATES = {
     # plan's "golden, then dusk, then city lights" reads: (a) 5 pm at the forest's edge above Bannari, looking south over
     # Bannari, the Bhavanisagar dam and the Bhavani valley to Sathyamangalam, the sun from the right (side light), the
     # camera drifting east, the way he went; (b) 7.30 pm, Erode from the west (the way he came in), no moon yet.
-    "K06_forest_edge_golden": dict(light="golden", frames=240, fstop=2.0, focus_ll=(11.533, 77.240), keys=[
-        # v2o (2026-12-19): from above the forest 7-8 km north of Sathyamangalam, looking due south: the dense forest fills
-        # the bottom third, its edge crosses the middle, the town sits centred in the upper third (12-13.5 km, 300 px
-        # wide), a slow push (under 2 px a frame). The 5 pm sun (az 257.5) comes from the right: side light, long
-        # shadows. The v2i path (from above the Dimbam ghat, looking south-east) put the town on the top edge, 16-18 km
-        # off, where it read as a salmon smear ("cities aren't seen clearly"). Focus between the forest and the town.
-        (1, (11.566, 77.240), 1.30, 180.0, 22.0, 38),
-        (240, (11.556, 77.240), 1.18, 180.0, 23.0, 38)]),
+    "K06_forest_edge_golden": dict(light="golden", frames=240, fstop=2.5, focus_ll=(11.512, 77.245), keys=[
+        # v2p (2026-12-19): from the plains 6 km south of Sathyamangalam, 2 km up, looking due north: the town fills the
+        # middle (about 700 px wide, 5.4-6.1 km away), the Bhavani through it, and the dense forest rises behind it in
+        # the top third; the 5 pm sun (az 257.5) comes from the left and a little behind. Slow push, under 1 px a frame.
+        # Earlier: from above the Dimbam ghat looking south-east (v2i: the town a salmon smear on the top edge, 16-18 km)
+        # and from above the forest north of the town looking south (v2o: a big near hill with thin crowns, a black
+        # shadow, the town still a pink patch at 12-13 km). Focus on the far side of the town.
+        (1, (11.517, 77.245), 1.55, 0.0, 15.0, 40),
+        (240, (11.519, 77.245), 1.46, 0.0, 15.5, 40)]),
     "K06_erode_night": dict(light="night", frames=240, fstop=1.0, keys=[
         (1, (11.3306, 77.7277), 1.50, 75.0, 40.0, 32),
         (240, (11.3350, 77.7220), 1.30, 80.0, 41.0, 32)]),
     # S13 (30 s): 14 Nov, the release night, three versions. A wide hold from Dimbam and Bannari in the west to Anthiyur
     # and the Kaveri side in the east (where the release ended up), a very slow push.
-    "K07_release_night": dict(light="night", frames=720, fstop=0.5, keys=[
+    "K07_release_night": dict(lamp_gain=3.0, light="night", frames=720, fstop=0.5, keys=[
         (1, (11.490, 77.440), 14.2, -1.0, 72.0, 32),
         (720, (11.494, 77.440), 14.0, -1.0, 72.0, 32)]),
     # S14 (20 s): 15-16 Nov, the Kaveri side: a morning push north along the Erode-Mettur road, from Bhavani past
