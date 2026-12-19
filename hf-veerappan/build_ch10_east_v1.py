@@ -201,8 +201,8 @@ def S14(proj):
                  R.tside_label("ypl", P("Boothapadi"), "Boothapadi", side="left", start=9.6),
                  R.tside_label("yml", P("Muzhiyanur_zone"), "Muzhiyanur", side="right", start=16.0, gap=70)],
               top=[R.card("qc1", *CARD_TR, "15 Nov &middot; the Kaveri side", ["a house on the Erode&ndash;Mettur road"], fn=10, start=1.6, out=7.6),
-                   R.card("qc2", *CARD_TR, "A local leader's house", ["at Muzhiyanur, Boothapadi panchayat"], fn=10, start=9.8, out=15.0),
-                   R.card("qc3", *CARD_TR, "16 Nov &middot; the press, then home", ["by helicopter from the", "Singampettai school ground"], fn=10, start=15.6),
+                   R.card("qc2", 1180, 560, "A local leader's house", ["at Muzhiyanur, Boothapadi panchayat"], fn=10, start=9.8, out=15.0),
+                   R.card("qc3", 1180, 560, "16 Nov &middot; the press, then home", ["by helicopter from the", "Singampettai school ground"], fn=10, start=15.6),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("15 November 2000", "FREE")
 
