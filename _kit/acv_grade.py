@@ -191,11 +191,12 @@ def night_v3(a, gain=1.0, chroma=1.7):
     return night_v2(a, gain, chroma)
 
 
-def golden_balance(g, k=0.36, kb=0.18):
+def golden_balance(g, k=0.20, kb=0.10):
     """5 pm plates: turn salmon-pink toward golden orange. Under the low sun (1.0 / 0.72 / 0.48) with blue skylight in
     the shade, terracotta and cream roofs came out salmon (hue 17; ChatGPT's golden town idea is hue 38): Sathyamangalam
     read as a pink patch (S11a, K06a v2p, 2026-12-19). Only warm, saturated, lit pixels (red > green >= blue) move:
-    green is raised and blue lowered by a share of red - green. Forest and grass (green above red) are untouched."""
+    green is raised and blue lowered by a share of red - green. Forest and grass (green above red) are untouched.
+    k 0.20 lands the roofs near hue 31, a terracotta and cream mix; 0.36 (hue 39) turned every roof yellow."""
     r, gg, b = g[..., 0], g[..., 1], g[..., 2]
     mx = g.max(-1); mn = g.min(-1); sat = (mx - mn) / np.maximum(mx, 1e-4)
     w = ((r > gg) & (gg >= b)) * smooth(0.10, 0.28, sat) * smooth(0.10, 0.30, mx)
