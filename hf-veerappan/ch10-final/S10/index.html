@@ -154,14 +154,16 @@ video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-f
 .dateback { background: radial-gradient(ellipse at 13% 14%, rgba(5,9,8,.50) 0%, rgba(5,9,8,.22) 40%, rgba(0,0,0,0) 66%); }
 .neon { font-family: "Courier Prime"; font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: .06em; text-transform: uppercase;
         left: 70px; top: 52px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-text-stroke: 0;
-        background: linear-gradient(180deg, #FFEACB 0%, #FFCF8C 48%, #FFAD4C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
-        filter: drop-shadow(0 1px 1px rgba(0,0,0,.70)) drop-shadow(0 0 2px rgba(255,168,64,.95)) drop-shadow(0 0 7px rgba(255,138,26,.82)) drop-shadow(0 0 18px rgba(236,112,12,.46)); }
+        background: none; color: #FFD49A; -webkit-text-stroke: 1.3px #FFA238; filter: url(#acvGlowDate); }
 /* golden glow (user, 20 Dec 15:48, with ChatGPT's night-drive frame: "I dont like the red neon thing anymore. Lets use the
    second one attached. the golden glow. For the fonts(only dates and day) and the route. Make it glossy so that it has the
    soft subtle glow to it"; 15:56, with the same frame: "it has a bit of golden orange. The fonts should have the same, inner
    white and golden orange glow. So goes for the route"): a white-hot core, a touch warmer at the bottom (gloss), in a
    golden-orange glow (hue ~37 deg, as sampled from that frame); 16:00 "Less white and more golden orange": the core now a
-   warm gold (#FFEACB at the top to #FFAD4C at the bottom), the glow a deeper golden orange */
+   warm gold (#FFEACB at the top to #FFAD4C at the bottom), the glow a deeper golden orange; 16:10 "When you make the outer
+   glow, add some grain. The fonts have that gradient. Make them look more neon. So that those sharper font outline gets
+   that glow": no gradient, a warm gold letter with a crisp golden-orange outline that lights a tight glow, and an outer
+   glow with moving grain in it (SVG filters GLOW_DEFS below; acv_cards.build adds them and moves the grain) */
 .tag .edge { inset: 0; border: 1.5px solid rgba(242,240,233,.42); background: rgba(17,25,23,.88); filter: none; border-radius: 4px;
              box-shadow: 0 3px 12px rgba(0,0,0,.38); }
 .tag .t { color: #F2F0E9; }
@@ -169,8 +171,7 @@ video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-f
 .tag.days { left: auto; right: 72px; top: 62px; }
 .tag.days .edge { display: none; }
 .tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; padding: 0;
-               background: linear-gradient(180deg, #FFEACB 0%, #FFCF8C 48%, #FFAD4C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
-               filter: drop-shadow(0 1px 1px rgba(0,0,0,.70)) drop-shadow(0 0 2px rgba(255,168,64,.95)) drop-shadow(0 0 6px rgba(255,138,26,.80)) drop-shadow(0 0 14px rgba(236,112,12,.44)); }
+               background: none; color: #FFD49A; -webkit-text-stroke: 1.0px #FFA238; filter: url(#acvGlowDay); }
 .grain { opacity: .10; }
 .ecard { position: absolute; background: rgba(17,25,23,.90); border: 1.5px solid rgba(242,240,233,.42); border-radius: 4px;
          padding: 15px 22px 13px; box-shadow: 0 4px 18px rgba(0,0,0,.42); will-change: transform, opacity; }
@@ -185,8 +186,9 @@ video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-f
                  line-height: 30px; text-align: center; border: 1.5px solid currentColor; border-radius: 4px; margin-right: 12px; position: relative; top: -2px; }
 .ecard .vl.grey { color: #858984; }
 .rline path { stroke: #FFD69A; stroke-width: 2.0; }
-.rline { filter: drop-shadow(0 0 1.5px rgba(255,172,72,1)) drop-shadow(0 0 5px rgba(255,138,28,.85)) drop-shadow(0 0 14px rgba(236,112,12,.46)); }
+.rline { filter: url(#acvGlowLine); }
 .rglow path { stroke: #FF982E; }
+.rglow { filter: url(#acvGrain); }
 .rline.grey path { stroke: #A8AAA5; stroke-width: 2.0; stroke-dasharray: 8 8; }
 .rline.grey { filter: drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(168,170,165,.35)); }
 .vr { color: #F2F0E9; }
@@ -204,7 +206,7 @@ video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-f
   <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="n"/>
     <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.55" result="m"/>
     <feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
-</svg>
+</svg><svg width="0" height="0" style="position:absolute"><filter id="acvGlowDate" x="-12%" y="-110%" width="124%" height="320%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.0" result="t0"/><feComposite in="t0" in2="t0" operator="arithmetic" k2="1.0" result="t"/><feFlood flood-color="#FFB347"/><feComposite in2="t" operator="in" result="tg"/><feGaussianBlur in="SourceAlpha" stdDeviation="3.6" result="m"/><feGaussianBlur in="SourceAlpha" stdDeviation="9.5" result="w"/><feComposite in="m" in2="w" operator="arithmetic" k2="1.35" k3="1.0" result="mw"/><feTurbulence id="acvGlowDateN" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/><feComposite in="mw" in2="na" operator="arithmetic" k1="0.75" k2="0.42" result="mg"/><feFlood flood-color="#FF8A1E"/><feComposite in2="mg" operator="in" result="og"/><feOffset in="SourceAlpha" dy="1" result="so"/><feGaussianBlur in="so" stdDeviation="1" result="sb"/><feFlood flood-color="#000" flood-opacity=".55"/><feComposite in2="sb" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="og"/><feMergeNode in="tg"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="acvGlowDay" x="-12%" y="-150%" width="124%" height="400%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.8" result="t0"/><feComposite in="t0" in2="t0" operator="arithmetic" k2="1.0" result="t"/><feFlood flood-color="#FFB347"/><feComposite in2="t" operator="in" result="tg"/><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="m"/><feGaussianBlur in="SourceAlpha" stdDeviation="7.0" result="w"/><feComposite in="m" in2="w" operator="arithmetic" k2="1.35" k3="1.0" result="mw"/><feTurbulence id="acvGlowDayN" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/><feComposite in="mw" in2="na" operator="arithmetic" k1="0.75" k2="0.42" result="mg"/><feFlood flood-color="#FF8A1E"/><feComposite in2="mg" operator="in" result="og"/><feOffset in="SourceAlpha" dy="1" result="so"/><feGaussianBlur in="so" stdDeviation="1" result="sb"/><feFlood flood-color="#000" flood-opacity=".55"/><feComposite in2="sb" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="og"/><feMergeNode in="tg"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="acvGlowLine" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.0" result="t0"/><feComposite in="t0" in2="t0" operator="arithmetic" k2="2.2" result="t"/><feFlood flood-color="#FFB347"/><feComposite in2="t" operator="in" result="tg"/><feGaussianBlur in="SourceAlpha" stdDeviation="2.8" result="m"/><feGaussianBlur in="SourceAlpha" stdDeviation="7.5" result="w"/><feComposite in="m" in2="w" operator="arithmetic" k2="4.0" k3="3.2" result="mw"/><feTurbulence id="acvGlowLineN" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/><feComposite in="mw" in2="na" operator="arithmetic" k1="0.75" k2="0.42" result="mg"/><feFlood flood-color="#FF8A1E"/><feComposite in2="mg" operator="in" result="og"/><feMerge><feMergeNode in="og"/><feMergeNode in="tg"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="acvGrain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence id="acvGrainN" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/><feComposite in="SourceGraphic" in2="na" operator="arithmetic" k1="0.75" k2="0.42"/></filter></svg>
 <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="25.0000" data-layout-allow-overlap>
 <video class="bg clip" id="s0v" src="assets/media/CH10_S10_v2.mp4" muted playsinline data-start="0.0000" data-duration="25.0000" data-track-index="0"></video>
 <div id="s0" class="scene clip" data-start="0.0000" data-duration="25.0000" data-track-index="1">
@@ -297,6 +299,7 @@ video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-f
   tl.fromTo("#s0v1r1", {opacity: 0, x: -6, height: 0, marginTop: 0}, {opacity: 1, x: 0, height: 38, marginTop: 9, duration: 0.35, ease: "power2.out"}, 19.4000);
   window.__acvDraw && window.__acvDraw(0);
   for (let f = 0; f < 600; f += 2) { const r = rnd(); tl.set("#s0g", {backgroundPosition: Math.floor(rnd()*512)+"px "+Math.floor(rnd()*512)+"px"}, 0.0000 + f/24); }
+  for (let f = 0; f < 600; f += 2) tl.set("#acvGlowDateN,#acvGlowDayN,#acvGlowLineN,#acvGrainN", {attr: {seed: 1 + Math.floor(rnd()*9973)}}, f/24);
   tl.set({}, {}, 25.0000);
   window.__timelines["main"] = tl;
 </script>

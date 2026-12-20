@@ -24,7 +24,7 @@ Built in (both found on Veerappan CH01, 2026-12-18): each frame's position is se
 the rounded frame time made cards stutter), and each card is its own GPU layer (will-change + force3D), so it moves
 in sub-pixel steps with the map. Measured shake after both: 0.01-0.05 px.
 """
-import json, os, shutil
+import json, re, os, shutil
 
 KIT = os.path.dirname(os.path.abspath(__file__))
 LOOK = os.path.join(KIT, "look-v1")
@@ -70,7 +70,7 @@ def _pin_html(pid, p, tr, n):
             f'<span class="t">{p["text"]}</span></div>{sub}</div></div>')
 
 
-def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fps=24, edge=70, extra_css="", dust=False):
+def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fps=24, edge=70, extra_css="", dust=False, extra_defs=None):
     """Write <out_dir>/index.html (+ kit assets). date = (big date text, small line) for scenes with date=True.
     A scene may also carry "under", "over" and "top": lists of layers drawn under its cards, over them, and over
     the date block too (its dark backing would dim anything under it), each a function
@@ -81,6 +81,11 @@ def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fp
     _copy_kit(out_dir)
     css = open(os.path.join(LOOK, "look_v1.css"), encoding="utf-8").read() + extra_css
     svgdefs = open(os.path.join(LOOK, "look_v1_defs.svg"), encoding="utf-8").read()
+    if extra_defs is None and "url(#acvG" in css:   # the grainy glow filters theme "final" uses (acv_routes.GLOW_DEFS)
+        import acv_routes
+        extra_defs = acv_routes.GLOW_DEFS
+    extra_defs = extra_defs or ""
+    svgdefs += extra_defs
     html_scenes, js, videos = [], [], []
     t0 = 0.0
     for si, sc in enumerate(scenes):
@@ -136,6 +141,10 @@ def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fp
                       f'tl.set("#{sid}g", {{backgroundPosition: Math.floor(rnd()*512)+"px "+Math.floor(rnd()*512)+"px"}}, {t0:.4f} + f/{fps}); }}')
         t0 += dur
     total = t0
+    seeds = re.findall(r'<feTurbulence id="([\w-]+)"', extra_defs)
+    if seeds:   # the glow's grain moves every 2 frames like the film grain (seeded, so every render is the same)
+        sel = ",".join("#" + i for i in seeds)
+        js.append(f'for (let f = 0; f < {int(round(total * fps))}; f += 2) tl.set("{sel}", {{attr: {{seed: 1 + Math.floor(rnd()*9973)}}}}, f/{fps});')
     if not dust:   # cinematic finish: a slightly softer vignette (the grain stays at 12 %)
         css += ".vig { background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.48) 100%); }\n"
     if cards_only:

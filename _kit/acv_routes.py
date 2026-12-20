@@ -768,14 +768,16 @@ FINAL_EXTRA = """
 .dateback { background: radial-gradient(ellipse at 13% 14%, rgba(5,9,8,.50) 0%, rgba(5,9,8,.22) 40%, rgba(0,0,0,0) 66%); }
 .neon { font-family: "Courier Prime"; font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: .06em; text-transform: uppercase;
         left: 70px; top: 52px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-text-stroke: 0;
-        background: linear-gradient(180deg, #FFEACB 0%, #FFCF8C 48%, #FFAD4C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
-        filter: drop-shadow(0 1px 1px rgba(0,0,0,.70)) drop-shadow(0 0 2px rgba(255,168,64,.95)) drop-shadow(0 0 7px rgba(255,138,26,.82)) drop-shadow(0 0 18px rgba(236,112,12,.46)); }
+        background: none; color: #FFD49A; -webkit-text-stroke: 1.3px #FFA238; filter: url(#acvGlowDate); }
 /* golden glow (user, 20 Dec 15:48, with ChatGPT's night-drive frame: "I dont like the red neon thing anymore. Lets use the
    second one attached. the golden glow. For the fonts(only dates and day) and the route. Make it glossy so that it has the
    soft subtle glow to it"; 15:56, with the same frame: "it has a bit of golden orange. The fonts should have the same, inner
    white and golden orange glow. So goes for the route"): a white-hot core, a touch warmer at the bottom (gloss), in a
    golden-orange glow (hue ~37 deg, as sampled from that frame); 16:00 "Less white and more golden orange": the core now a
-   warm gold (#FFEACB at the top to #FFAD4C at the bottom), the glow a deeper golden orange */
+   warm gold (#FFEACB at the top to #FFAD4C at the bottom), the glow a deeper golden orange; 16:10 "When you make the outer
+   glow, add some grain. The fonts have that gradient. Make them look more neon. So that those sharper font outline gets
+   that glow": no gradient, a warm gold letter with a crisp golden-orange outline that lights a tight glow, and an outer
+   glow with moving grain in it (SVG filters GLOW_DEFS below; acv_cards.build adds them and moves the grain) */
 .tag .edge { inset: 0; border: 1.5px solid rgba(242,240,233,.42); background: rgba(17,25,23,.88); filter: none; border-radius: 4px;
              box-shadow: 0 3px 12px rgba(0,0,0,.38); }
 .tag .t { color: #F2F0E9; }
@@ -783,8 +785,7 @@ FINAL_EXTRA = """
 .tag.days { left: auto; right: 72px; top: 62px; }
 .tag.days .edge { display: none; }
 .tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; padding: 0;
-               background: linear-gradient(180deg, #FFEACB 0%, #FFCF8C 48%, #FFAD4C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
-               filter: drop-shadow(0 1px 1px rgba(0,0,0,.70)) drop-shadow(0 0 2px rgba(255,168,64,.95)) drop-shadow(0 0 6px rgba(255,138,26,.80)) drop-shadow(0 0 14px rgba(236,112,12,.44)); }
+               background: none; color: #FFD49A; -webkit-text-stroke: 1.0px #FFA238; filter: url(#acvGlowDay); }
 .grain { opacity: .10; }
 .ecard { position: absolute; background: rgba(17,25,23,.90); border: 1.5px solid rgba(242,240,233,.42); border-radius: 4px;
          padding: 15px 22px 13px; box-shadow: 0 4px 18px rgba(0,0,0,.42); will-change: transform, opacity; }
@@ -799,13 +800,50 @@ FINAL_EXTRA = """
                  line-height: 30px; text-align: center; border: 1.5px solid currentColor; border-radius: 4px; margin-right: 12px; position: relative; top: -2px; }
 .ecard .vl.grey { color: #858984; }
 .rline path { stroke: #FFD69A; stroke-width: 2.0; }
-.rline { filter: drop-shadow(0 0 1.5px rgba(255,172,72,1)) drop-shadow(0 0 5px rgba(255,138,28,.85)) drop-shadow(0 0 14px rgba(236,112,12,.46)); }
+.rline { filter: url(#acvGlowLine); }
 .rglow path { stroke: #FF982E; }
+.rglow { filter: url(#acvGrain); }
 .rline.grey path { stroke: #A8AAA5; stroke-width: 2.0; stroke-dasharray: 8 8; }
 .rline.grey { filter: drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(168,170,165,.35)); }
 .vr { color: #F2F0E9; }
 """
 THEMES["final"] = ((255, 150, 44), (57, 127, 120), FINAL_EXTRA)   # gold routes (20 Dec 15:48); place beacons stay red
+
+
+def _glow_filter(fid, tight, kt, mid, wide, km, kw, region, inner="#FFB347", outer="#FF8A1E", shadow=True):
+    """A neon glow with grain in its outer part (user, 20 Dec 16:10): the shape's own edge lights a tight glow (no grain);
+    a wider golden-orange glow round it carries fine grain that moves every 2 frames (acv_cards.build changes the
+    feTurbulence seed). kt, km, kw: gains for thin shapes (a 2 px route needs more than 50 px letters)."""
+    sh = ('<feOffset in="SourceAlpha" dy="1" result="so"/><feGaussianBlur in="so" stdDeviation="1" result="sb"/>'
+          '<feFlood flood-color="#000" flood-opacity=".55"/><feComposite in2="sb" operator="in" result="sh"/>') if shadow else ""
+    shn = '<feMergeNode in="sh"/>' if shadow else ""
+    return (f'<filter id="{fid}" {region} color-interpolation-filters="sRGB">'
+            f'<feGaussianBlur in="SourceAlpha" stdDeviation="{tight}" result="t0"/>'
+            f'<feComposite in="t0" in2="t0" operator="arithmetic" k2="{kt}" result="t"/>'
+            f'<feFlood flood-color="{inner}"/><feComposite in2="t" operator="in" result="tg"/>'
+            f'<feGaussianBlur in="SourceAlpha" stdDeviation="{mid}" result="m"/>'
+            f'<feGaussianBlur in="SourceAlpha" stdDeviation="{wide}" result="w"/>'
+            f'<feComposite in="m" in2="w" operator="arithmetic" k2="{km}" k3="{kw}" result="mw"/>'
+            f'<feTurbulence id="{fid}N" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/>'
+            f'<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/>'
+            f'<feComposite in="mw" in2="na" operator="arithmetic" k1="0.75" k2="0.42" result="mg"/>'
+            f'<feFlood flood-color="{outer}"/><feComposite in2="mg" operator="in" result="og"/>'
+            f'{sh}<feMerge>{shn}<feMergeNode in="og"/><feMergeNode in="tg"/>'
+            f'<feMergeNode in="SourceGraphic"/></feMerge></filter>')
+
+
+_TXT = 'x="-12%" y="-110%" width="124%" height="320%"'
+_ALL = 'x="0" y="0" width="100%" height="100%"'
+GLOW_DEFS = ('<svg width="0" height="0" style="position:absolute">'
+             + _glow_filter("acvGlowDate", 1.0, 1.0, 3.6, 9.5, 1.35, 1.0, _TXT)
+             + _glow_filter("acvGlowDay", 0.8, 1.0, 2.6, 7.0, 1.35, 1.0, 'x="-12%" y="-150%" width="124%" height="400%"')
+             + _glow_filter("acvGlowLine", 1.0, 2.2, 2.8, 7.5, 4.0, 3.2, _ALL, shadow=False)
+             + '<filter id="acvGrain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+               '<feTurbulence id="acvGrainN" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/>'
+               '<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/>'
+               '<feComposite in="SourceGraphic" in2="na" operator="arithmetic" k1="0.75" k2="0.42"/></filter>'
+             + '</svg>')
+
 
 
 def _anchor(x, y, anchor):
