@@ -4,7 +4,7 @@ What changed from the v1 comps (build_ch10_gpt_v1.py / build_ch10_east_v1.py / b
 user's notes on first cut v1 (CH10 redo brief v2, sections 1, 4, 5.4) and the rules made since:
   - plates: the v2 renders (land v2 formula, dense thick forest), each through kidnap/../_kit/acv_alive.py first
     (glow grade, clouds pinned to the land with their shadows, breathing town lights, light grain):
-    Graded v2/<plate>_alive_v3.mp4. Stills (S10, S12): the 4K v2 stills, glow-graded. No clouds anywhere (user, 20 Dec 15:40).
+    Graded v2/<plate>_alive_v3.mp4. Stills (S10, S12): the 4K v2 stills, glow-graded. No clouds anywhere (user, 20 Dec 15:16).
   - cards: kit theme "final" (acv_routes.FINAL_EXTRA): the date with NO box, DAY n / 108 top-right with no box,
     ONE box per event card (title + a smaller date / place line), versions one line each in one box, OUR READING in
     an orange outline, map titles in a box card, people's routes neon red with a hot core and a soft halo (20 Dec
@@ -246,7 +246,7 @@ def S10(proj):
     gx, gy = P["farm"][:2]; tx, ty = P["Talavadi"][:2]; bx, by = P["Bannari"][:2]
     sc = dict(shot="CH10_S10", ver="v2", date=True, pins=[],
               under=[R.track_runtime(), R.tzone("z", zone, start=1.2, dur=1.2, out=(10.0, 0.35))]
-              + []                                                 # no clouds (user, 20 Dec 15:40: "Just remove the clouds overall. Lets keep it simple")
+              + []                                                 # no clouds (user, 20 Dec 15:16: "Just remove the clouds overall. Lets keep it simple")
               + [R.route("ra", [tuple(p[:2]) for p in A if p[2]], start=13.0, dur=2.4, fade=0.3, letter="A", letter_at=0.42,
                          out=(19.0, 0.4), party=(0, 1, 0)),
                  R.route("rb", [tuple(p[:2]) for p in B if p[2]], start=19.2, dur=2.4, fade=0.3, letter="B", letter_at=0.47,
@@ -317,7 +317,7 @@ def S12(proj):
     import build_ch10_gpt_v1 as V1
     sc = dict(shot="CH10_S12", ver="v2", date=False, pins=[],
               under=[R.track_runtime(), R.tzone("z", zone, start=0.4, dur=1.0, hatch=18, angle=-45, out=(15.6, 0.35))]
-              + []                                                 # no clouds (user, 20 Dec 15:40)
+              + []                                                 # no clouds (user, 20 Dec 15:16)
               + [R.route("rg", [tuple(p[:2]) for p in gov], start=7.0, dur=2.0, fade=0.0, out=(11.0, 0.0)),
                  R.route("rr", [tuple(p[:2]) for p in rel], start=11.4, dur=1.4, fade=0.0, out=(15.6, 0.0))]
               + ([V1.outline("os", south, start=15.8, dur=1.6)] if south else []),

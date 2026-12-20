@@ -769,7 +769,7 @@ FINAL_EXTRA = """
         left: 70px; top: 52px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-text-stroke: 0;
         color: #FFE9E5; -webkit-text-stroke: 1.9px #E8110C; filter: none;
         text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(255,24,16,.95), 0 0 10px rgba(235,12,8,.75), 0 0 24px rgba(210,0,0,.42); }
-/* Stranger Things red (user, 20 Dec 15:20: "They look pink, make it stranger things kinda red and add that inner white glow
+/* Stranger Things red (user, 20 Dec 15:12: "They look pink, make it stranger things kinda red and add that inner white glow
    effect, not too much though"): a deep red rim and glow round a faint white-hot core */
 .tag .edge { inset: 0; border: 1.5px solid rgba(242,240,233,.42); background: rgba(17,25,23,.88); filter: none; border-radius: 4px;
              box-shadow: 0 3px 12px rgba(0,0,0,.38); }

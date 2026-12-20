@@ -122,7 +122,7 @@ def plan(C, kind, n, seed, wind_ms, sun_fallback):
         sunv = np.array([np.sin(saz), np.cos(saz)]) / np.tan(sel)
     return out, wind, zg, sunv
 
-# ---------------- hill clouds (user, 2026-12-20 15:30: "Add some thicker clouds as well. Make them look more realistic
+# ---------------- hill clouds (user, 2026-12-20 15:14: "Add some thicker clouds as well. Make them look more realistic
 # and more clouds near the hills or mountains. so it looks real") ----------------
 # Monsoon cloud sits on the ridges of the Ghats: each hill cloud is a small cluster of 3 thick puffs, 150-450 m above the
 # real ground (the plate's own height grid, same 1.6x relief), placed on the higher ground the shot sees. It casts its
