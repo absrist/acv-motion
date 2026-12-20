@@ -224,7 +224,7 @@ def track(out_dir):
     for lo, la in route:
         x, y = xy(la, lo)
         if prev is None or math.hypot(x - prev[0], y - prev[1]) >= 0.25: pts.append(Vector((x, y, ground(x, y) + 0.02))); prev = (x, y)
-    pins = {k: Vector((*xy(v[0], v[1]), 0)) for k, v in TOWNS.items() if v[5]}
+    pins = {k: Vector((*xy(v[0], v[1]), 0)) for k, v in TOWNS.items()}          # every town (the overlay picks)
     for k, p in pins.items(): p.z = ground(p.x, p.y) + 0.05
     def scr(p3, cp):
         v = world_to_camera_view(scn, camo, p3); d = p3 - cp

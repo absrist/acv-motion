@@ -226,7 +226,8 @@ fwd = Vector((math.sin(YAW) * math.cos(PITCH), math.cos(YAW) * math.cos(PITCH), 
 cam.rotation_euler = fwd.to_track_quat("-Z", "Y").to_euler()
 scn.frame_start, scn.frame_end = 1, 240
 cam.location = P0; cam.keyframe_insert("location", frame=1)
-cam.location = P0 + fwd * 0.13; cam.keyframe_insert("location", frame=240)
+CAS_PT = Vector((CX + 0.02, CY, TOP + 0.006))                 # dolly straight down the line to the cassette: it keeps its
+cam.location = P0 + (CAS_PT - P0) * 0.25; cam.keyframe_insert("location", frame=240)   # place in frame and grows (v1 slid down)
 
 # ---------------- render ----------------
 scn.render.engine = "CYCLES"; scn.cycles.samples = 160; scn.cycles.use_denoising = True
