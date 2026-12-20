@@ -393,14 +393,21 @@ SHOTS = {"S01": S01, "S03": S03, "S04": S04, "S06": S06, "S07": S07, "S10": S10,
 
 if __name__ == "__main__":
     want = sys.argv[1:] or list(SHOTS)
+    # CH10_PASS (user, 20 Dec 16:17: "lets keep the overlays separate. We can comp that in premiere pro. Just get the
+    # blender comps"): comp = all in one (as before); plate = the Blender plate with the grade, vignette and grain only;
+    # overlay = date, counter, routes, labels and cards on a transparent page (render it as MOV, ProRes 4444).
+    PASS = os.environ.get("CH10_PASS", "comp")
     for name in want:
-        proj = os.path.join(OUT, name)
+        proj = os.path.join(OUT, name if PASS == "comp" else f"{name}-{PASS}")
         tracks = os.path.join(proj, "tracks"); os.makedirs(tracks, exist_ok=True)
         os.makedirs(os.path.join(proj, "assets", "media"), exist_ok=True)
         ok, n, scenes, date, css = SHOTS[name](proj)
         for sc in scenes:
             json.dump({"frames": n, "pos": {}}, open(os.path.join(tracks, sc["shot"] + "_track.json"), "w"))
-        path, total = acv_cards.build(scenes, tracks, proj, date=date, fps=FPS,
+        if PASS == "plate":
+            for sc in scenes:
+                sc["under"], sc["over"], sc["top"], sc["pins"], sc["date"] = [], [], [], [], False
+        path, total = acv_cards.build(scenes, tracks, proj, date=date, fps=FPS, cards_only=(PASS == "overlay"),
                                       title=f"Veerappan {scenes[0]['shot']} final v2 (build_ch10_final_v2.py)",
                                       extra_css=R.CSS + R.theme_css("final") + css)
         print(name, "built", round(total, 2), "s", "" if ok else "(plate video not ready yet)")
