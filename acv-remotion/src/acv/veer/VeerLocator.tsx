@@ -11,8 +11,8 @@ import MAP from "./south_india.json";
 
 const FPS = 24;
 export const VEER_LOC_FRAMES = 360;
-type P = [number, number];
-const PL = MAP.places as unknown as Record<string, P>;
+export type P = [number, number];
+export const PL = MAP.places as unknown as Record<string, P>;
 
 // ---------- fonts (same files as the HyperFrames kit) ----------
 export const useFonts = () => {
@@ -30,8 +30,8 @@ export const useFonts = () => {
 };
 
 // ---------- camera ----------
-type Cam = { f: number; c: P; s: number };
-const camAt = (keys: Cam[], f: number) => {
+export type Cam = { f: number; c: P; s: number };
+export const camAt = (keys: Cam[], f: number) => {
   if (f <= keys[0].f) return keys[0];
   for (let i = 0; i < keys.length - 1; i++) {
     const a = keys[i], b = keys[i + 1];
@@ -42,7 +42,7 @@ const camAt = (keys: Cam[], f: number) => {
   }
   return keys[keys.length - 1];
 };
-const toScreen = (cam: Cam, p: P): P => [(p[0] - cam.c[0]) * cam.s + 960, (p[1] - cam.c[1]) * cam.s + 540];
+export const toScreen = (cam: Cam, p: P): P => [(p[0] - cam.c[0]) * cam.s + 960, (p[1] - cam.c[1]) * cam.s + 540];
 
 // ---------- lines: sampled polylines, drawn up to a progress, in screen space (constant width) ----------
 export const catmull = (pts: P[], n = 18): P[] => {
@@ -57,7 +57,7 @@ export const catmull = (pts: P[], n = 18): P[] => {
   out.push(pts[pts.length - 1]);
   return out;
 };
-const arc = (a: P, b: P, bend = 0.22, off = 0, n = 80): P[] => {
+export const arc = (a: P, b: P, bend = 0.22, off = 0, n = 80): P[] => {
   const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
   const L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
   const cx = mx + nx * L * bend, cy = my + ny * L * bend;
@@ -67,7 +67,7 @@ const arc = (a: P, b: P, bend = 0.22, off = 0, n = 80): P[] => {
     return [x + nx * off * Math.sin(Math.PI * t), y + ny * off * Math.sin(Math.PI * t)] as P;
   });
 };
-const partial = (pts: P[], prog: number): P[] => {
+export const partial = (pts: P[], prog: number): P[] => {
   if (prog <= 0) return [];
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
   const total = seg.reduce((s, v) => s + v, 0);
@@ -81,7 +81,7 @@ const partial = (pts: P[], prog: number): P[] => {
   }
   return out;
 };
-const dPath = (pts: P[]) => (pts.length < 2 ? "" : "M" + pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L"));
+export const dPath = (pts: P[]) => (pts.length < 2 ? "" : "M" + pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L"));
 
 const LitLine: React.FC<{ pts: P[]; cam: Cam; prog: number; dashed?: boolean; head?: boolean }> = ({ pts, cam, prog, dashed, head = true }) => {
   const sp = partial(pts.map((p) => toScreen(cam, p)), prog);
