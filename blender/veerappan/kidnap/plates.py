@@ -124,6 +124,11 @@ PLATES = {
     # S10 (still): the same view at night, for the dissolve from the night Nagappa walked out to the 5 pm fact
     "K05_home_night": dict(light="night", frames=1, fstop=0.4, keys=[
         (1, (11.6656, 77.0727), 7.5, 35.0, 55.0, 32)]),
+    # S08 (4K still, Mac 2026-12-20, the PC's ask): "forest survey" background, straight down (84 deg), north up,
+    # about 11 km across: the NH 948 forest road north of Hasanur near the left edge, Hasanur just below the frame,
+    # Gedesal just above it; dense forest elsewhere. Overcast, no clouds.
+    "K09_s08_topdown": dict(light="overcast", frames=1, fstop=0.4, keys=[
+        (1, (11.685, 77.160), 2.05, 0.0, 84.0, 33)]),
     # ---- EAST stage (2026-12-19 overnight) ----
     # S11 (20 s): 16 Oct, Govindaraj walks out at 5 pm and is in Erode by 7.30 pm. Golden light; the camera travels
     # east-south-east with the line, from the forest's southern edge past Sathyamangalam and Gobichettipalayam to Erode.
@@ -186,6 +191,7 @@ LOOKS_V2 = {
     "K07_release_night": ("moonlit", (70.8, 20.9)),
     "K08_kaveri_side": ("morning", (116.0, 23.0)),
     "KT_gpt_night": ("moonless", (225.0, 38.0)),
+    "K09_s08_topdown": ("overcast", (300.0, 40.0)),
 }
 
 
