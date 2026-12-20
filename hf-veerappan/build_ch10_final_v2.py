@@ -342,7 +342,7 @@ def S13(proj):
     rt = lambda k: cut(tk["routes"][k], f0, f1)
     P = lambda k: cut(tk["pins"][k], f0, f1)
     rc = thin(trim(rt("relC")), 6)
-    zc = zone_centre(rt("muzh_zone"), 0) or P("Muzhiyanur_zone")[0]
+    zc = zone_centre(rt("muzh_zone"), 0) or P("Muzhiyanur_zone")[0]     # its label goes 74 px below: clear of the DAY counter
     sc = dict(shot="CH10_S13", ver="v2", date=True, pins=[],
               under=[R.track_runtime(),
                      R.troute("ra", thin(rt("relA"), 2), step_m=120.0, start=4.0, dur=3.4, fade=0.6, letter="A", out=(25.0, 0.75)),
@@ -353,7 +353,7 @@ def S13(proj):
                     R.tside_label("al", P("Anthiyur"), "Anthiyur", side="right", start=7.6, out=(25.0, 0.0)),
                     R.tbeacon("bb", P("Bannari"), start=14.8),
                     R.tside_label("bl", P("Bannari"), "Bannari", side="right", start=15.2, out=(25.0, 0.0)),
-                    R.side_label("ml", zc[0] - 30, zc[1], "Muzhiyanur &middot; the next night", side="left", start=26.0)],
+                    R.side_label("ml", zc[0] - 20, max(zc[1], 0) + 74, "Muzhiyanur &middot; the next night", side="left", start=26.0)],
               top=[R.vcard("v1", 110, 806, [("A", "Anthiyur &middot; 9 pm", None, False),
                                            ("B", "Bannari &middot; midnight", None, False),
                                            ("C", "Dimbam &rarr; Erode &rarr; Coimbatore &middot; unconfirmed", None, True)],
@@ -370,7 +370,7 @@ def S14(proj):
     tk = track(pl)
     rt = lambda k: cut(tk["routes"][k], f0, f1)
     P = lambda k: cut(tk["pins"][k], f0, f1)
-    zr = rt("muzh_zone")
+    zr = rt("muzh_zone")                                       # Boothapadi's label sits right of its pin: it stays in frame
     zlab = [zone_centre(zr, k) or [-9999, -9999, 0] for k in range(len(zr))]
     sc = dict(shot="CH10_S14", ver="v2", date=True, pins=[],
               under=[R.track_runtime(),
@@ -379,7 +379,7 @@ def S14(proj):
               over=[R.tbeacon("sb", P("Singampettai"), start=0.8, until=5.4),
                     R.tside_label("sl", P("Singampettai"), "Singampettai", side="right", start=1.0, out=5.2),
                     R.tbeacon("pb", P("Boothapadi"), start=1.6, until=4.9),
-                    R.tside_label("pl", P("Boothapadi"), "Boothapadi", side="left", start=1.8, out=4.8),
+                    R.tside_label("pl", P("Boothapadi"), "Boothapadi", side="right", start=1.8, out=4.4),
                     tlabel("ml", zlab, "Muzhiyanur", start=16.2)],
               top=[R.ecard("e1", *CARD, "The Kaveri side", "The Erode&ndash;Mettur road", start=5.8, out=10.6),
                    R.ecard("e2", *CARD, "A local leader's house", "Muzhiyanur &middot; on no map", start=11.0, out=15.6),
