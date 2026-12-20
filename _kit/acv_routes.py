@@ -768,13 +768,14 @@ FINAL_EXTRA = """
 .dateback { background: radial-gradient(ellipse at 13% 14%, rgba(5,9,8,.50) 0%, rgba(5,9,8,.22) 40%, rgba(0,0,0,0) 66%); }
 .neon { font-family: "Courier Prime"; font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: .06em; text-transform: uppercase;
         left: 70px; top: 52px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-text-stroke: 0;
-        background: linear-gradient(180deg, #FFFFFF 0%, #FFF7EA 48%, #FFE6C0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
-        filter: drop-shadow(0 1px 1px rgba(0,0,0,.70)) drop-shadow(0 0 2px rgba(255,200,120,.95)) drop-shadow(0 0 7px rgba(255,158,46,.80)) drop-shadow(0 0 18px rgba(240,128,24,.42)); }
+        background: linear-gradient(180deg, #FFEACB 0%, #FFCF8C 48%, #FFAD4C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
+        filter: drop-shadow(0 1px 1px rgba(0,0,0,.70)) drop-shadow(0 0 2px rgba(255,168,64,.95)) drop-shadow(0 0 7px rgba(255,138,26,.82)) drop-shadow(0 0 18px rgba(236,112,12,.46)); }
 /* golden glow (user, 20 Dec 15:48, with ChatGPT's night-drive frame: "I dont like the red neon thing anymore. Lets use the
    second one attached. the golden glow. For the fonts(only dates and day) and the route. Make it glossy so that it has the
    soft subtle glow to it"; 15:56, with the same frame: "it has a bit of golden orange. The fonts should have the same, inner
    white and golden orange glow. So goes for the route"): a white-hot core, a touch warmer at the bottom (gloss), in a
-   golden-orange glow (hue ~37 deg, as sampled from that frame) */
+   golden-orange glow (hue ~37 deg, as sampled from that frame); 16:00 "Less white and more golden orange": the core now a
+   warm gold (#FFEACB at the top to #FFAD4C at the bottom), the glow a deeper golden orange */
 .tag .edge { inset: 0; border: 1.5px solid rgba(242,240,233,.42); background: rgba(17,25,23,.88); filter: none; border-radius: 4px;
              box-shadow: 0 3px 12px rgba(0,0,0,.38); }
 .tag .t { color: #F2F0E9; }
@@ -782,8 +783,8 @@ FINAL_EXTRA = """
 .tag.days { left: auto; right: 72px; top: 62px; }
 .tag.days .edge { display: none; }
 .tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; padding: 0;
-               background: linear-gradient(180deg, #FFFFFF 0%, #FFF7EA 48%, #FFE6C0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
-               filter: drop-shadow(0 1px 1px rgba(0,0,0,.70)) drop-shadow(0 0 2px rgba(255,200,120,.95)) drop-shadow(0 0 6px rgba(255,158,46,.78)) drop-shadow(0 0 14px rgba(240,128,24,.40)); }
+               background: linear-gradient(180deg, #FFEACB 0%, #FFCF8C 48%, #FFAD4C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
+               filter: drop-shadow(0 1px 1px rgba(0,0,0,.70)) drop-shadow(0 0 2px rgba(255,168,64,.95)) drop-shadow(0 0 6px rgba(255,138,26,.80)) drop-shadow(0 0 14px rgba(236,112,12,.44)); }
 .grain { opacity: .10; }
 .ecard { position: absolute; background: rgba(17,25,23,.90); border: 1.5px solid rgba(242,240,233,.42); border-radius: 4px;
          padding: 15px 22px 13px; box-shadow: 0 4px 18px rgba(0,0,0,.42); will-change: transform, opacity; }
@@ -797,14 +798,14 @@ FINAL_EXTRA = """
 .ecard .vl .lt { display: inline-block; font-family: "Courier Prime"; font-weight: 700; font-size: 22px; width: 30px; height: 30px;
                  line-height: 30px; text-align: center; border: 1.5px solid currentColor; border-radius: 4px; margin-right: 12px; position: relative; top: -2px; }
 .ecard .vl.grey { color: #858984; }
-.rline path { stroke: #FFF6E6; stroke-width: 2.0; }
-.rline { filter: drop-shadow(0 0 1.5px rgba(255,206,130,1)) drop-shadow(0 0 5px rgba(255,160,52,.80)) drop-shadow(0 0 14px rgba(240,130,26,.42)); }
-.rglow path { stroke: #FFA640; }
+.rline path { stroke: #FFD69A; stroke-width: 2.0; }
+.rline { filter: drop-shadow(0 0 1.5px rgba(255,172,72,1)) drop-shadow(0 0 5px rgba(255,138,28,.85)) drop-shadow(0 0 14px rgba(236,112,12,.46)); }
+.rglow path { stroke: #FF982E; }
 .rline.grey path { stroke: #A8AAA5; stroke-width: 2.0; stroke-dasharray: 8 8; }
 .rline.grey { filter: drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(168,170,165,.35)); }
 .vr { color: #F2F0E9; }
 """
-THEMES["final"] = ((255, 166, 64), (57, 127, 120), FINAL_EXTRA)   # gold routes (20 Dec 15:48); place beacons stay red
+THEMES["final"] = ((255, 150, 44), (57, 127, 120), FINAL_EXTRA)   # gold routes (20 Dec 15:48); place beacons stay red
 
 
 def _anchor(x, y, anchor):

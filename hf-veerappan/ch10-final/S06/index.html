@@ -136,37 +136,40 @@ video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-f
 .cloudl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
 
 /* theme: final */
-.neon { color: rgba(255,48,56,.34); -webkit-text-stroke: 1.6px rgb(255,48,56); filter: drop-shadow(0 0 3px rgba(255,48,56,.8)) drop-shadow(0 0 11px rgba(255,48,56,.5)) drop-shadow(0 0 26px rgba(255,48,56,.26)); }
-.mk::before { background: rgb(255,120,125); box-shadow: 0 0 4px 2px rgb(255,48,56), 0 0 18px 6px rgba(255,48,56,.85), 0 0 50px 16px rgba(255,48,56,.35); }
-.mk::after { border-color: rgb(255,48,56); box-shadow: 0 0 10px rgba(255,48,56,.9), 0 0 26px rgba(255,48,56,.5), inset 0 0 10px rgba(255,48,56,.6); }
+.neon { color: rgba(255,166,64,.34); -webkit-text-stroke: 1.6px rgb(255,166,64); filter: drop-shadow(0 0 3px rgba(255,166,64,.8)) drop-shadow(0 0 11px rgba(255,166,64,.5)) drop-shadow(0 0 26px rgba(255,166,64,.26)); }
+.mk::before { background: rgb(255,197,130); box-shadow: 0 0 4px 2px rgb(255,166,64), 0 0 18px 6px rgba(255,166,64,.85), 0 0 50px 16px rgba(255,166,64,.35); }
+.mk::after { border-color: rgb(255,166,64); box-shadow: 0 0 10px rgba(255,166,64,.9), 0 0 26px rgba(255,166,64,.5), inset 0 0 10px rgba(255,166,64,.6); }
 .zone .zsoft { fill: rgba(57,127,120,.035); }
 .zone .hl { stroke: rgb(57,127,120); }
 .zone .zedge { stroke: rgb(57,127,120); filter: drop-shadow(0 0 4px rgba(57,127,120,.8)); }
-.rt circle { fill: rgb(255,120,125); }
-.rt { filter: drop-shadow(0 0 2px rgba(255,48,56,.95)) drop-shadow(0 0 7px rgba(255,48,56,.55)); }
-.rl circle { stroke: rgb(255,48,56); filter: drop-shadow(0 0 5px rgba(255,48,56,.7)); }
-.rline path { stroke: rgb(255,120,125); }
-.rline { filter: drop-shadow(0 0 2px rgba(255,48,56,.95)) drop-shadow(0 0 6px rgba(255,48,56,.5)); }
-.rglow path { stroke: rgb(255,48,56); }
-.rparty .g { fill: rgb(255,120,125); }
-.vr, .fn { color: rgb(255,120,125); }
+.rt circle { fill: rgb(255,197,130); }
+.rt { filter: drop-shadow(0 0 2px rgba(255,166,64,.95)) drop-shadow(0 0 7px rgba(255,166,64,.55)); }
+.rl circle { stroke: rgb(255,166,64); filter: drop-shadow(0 0 5px rgba(255,166,64,.7)); }
+.rline path { stroke: rgb(255,197,130); }
+.rline { filter: drop-shadow(0 0 2px rgba(255,166,64,.95)) drop-shadow(0 0 6px rgba(255,166,64,.5)); }
+.rglow path { stroke: rgb(255,166,64); }
+.rparty .g { fill: rgb(255,197,130); }
+.vr, .fn { color: rgb(255,197,130); }
 
 .dateback { background: radial-gradient(ellipse at 13% 14%, rgba(5,9,8,.50) 0%, rgba(5,9,8,.22) 40%, rgba(0,0,0,0) 66%); }
 .neon { font-family: "Courier Prime"; font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: .06em; text-transform: uppercase;
         left: 70px; top: 52px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-text-stroke: 0;
-        color: #FFE9E5; -webkit-text-stroke: 1.9px #E8110C; filter: none;
-        text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(255,24,16,.95), 0 0 10px rgba(235,12,8,.75), 0 0 24px rgba(210,0,0,.42); }
-/* Stranger Things red (user, 20 Dec 15:12: "They look pink, make it stranger things kinda red and add that inner white glow
-   effect, not too much though"): a deep red rim and glow round a faint white-hot core */
+        background: linear-gradient(180deg, #FFFFFF 0%, #FFF7EA 48%, #FFE6C0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
+        filter: drop-shadow(0 1px 1px rgba(0,0,0,.70)) drop-shadow(0 0 2px rgba(255,200,120,.95)) drop-shadow(0 0 7px rgba(255,158,46,.80)) drop-shadow(0 0 18px rgba(240,128,24,.42)); }
+/* golden glow (user, 20 Dec 15:48, with ChatGPT's night-drive frame: "I dont like the red neon thing anymore. Lets use the
+   second one attached. the golden glow. For the fonts(only dates and day) and the route. Make it glossy so that it has the
+   soft subtle glow to it"; 15:56, with the same frame: "it has a bit of golden orange. The fonts should have the same, inner
+   white and golden orange glow. So goes for the route"): a white-hot core, a touch warmer at the bottom (gloss), in a
+   golden-orange glow (hue ~37 deg, as sampled from that frame) */
 .tag .edge { inset: 0; border: 1.5px solid rgba(242,240,233,.42); background: rgba(17,25,23,.88); filter: none; border-radius: 4px;
              box-shadow: 0 3px 12px rgba(0,0,0,.38); }
 .tag .t { color: #F2F0E9; }
 .tag.small .t { font-family: "Special Elite"; font-size: 25px; padding: 7px 13px 5px; letter-spacing: .02em; }
 .tag.days { left: auto; right: 72px; top: 62px; }
 .tag.days .edge { display: none; }
-.tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; color: #FFE9E5; padding: 0;
-               -webkit-text-stroke: 1.3px #E8110C;
-               text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(255,24,16,.95), 0 0 8px rgba(235,12,8,.70), 0 0 18px rgba(210,0,0,.38); }
+.tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; padding: 0;
+               background: linear-gradient(180deg, #FFFFFF 0%, #FFF7EA 48%, #FFE6C0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
+               filter: drop-shadow(0 1px 1px rgba(0,0,0,.70)) drop-shadow(0 0 2px rgba(255,200,120,.95)) drop-shadow(0 0 6px rgba(255,158,46,.78)) drop-shadow(0 0 14px rgba(240,128,24,.40)); }
 .grain { opacity: .10; }
 .ecard { position: absolute; background: rgba(17,25,23,.90); border: 1.5px solid rgba(242,240,233,.42); border-radius: 4px;
          padding: 15px 22px 13px; box-shadow: 0 4px 18px rgba(0,0,0,.42); will-change: transform, opacity; }
@@ -180,9 +183,9 @@ video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-f
 .ecard .vl .lt { display: inline-block; font-family: "Courier Prime"; font-weight: 700; font-size: 22px; width: 30px; height: 30px;
                  line-height: 30px; text-align: center; border: 1.5px solid currentColor; border-radius: 4px; margin-right: 12px; position: relative; top: -2px; }
 .ecard .vl.grey { color: #858984; }
-.rline path { stroke: #FFE6E3; stroke-width: 2.0; }
-.rline { filter: drop-shadow(0 0 1.5px rgb(255,48,56)) drop-shadow(0 0 5px rgba(255,48,56,.85)) drop-shadow(0 0 13px rgba(255,48,56,.42)); }
-.rglow path { stroke: #FF3038; }
+.rline path { stroke: #FFF6E6; stroke-width: 2.0; }
+.rline { filter: drop-shadow(0 0 1.5px rgba(255,206,130,1)) drop-shadow(0 0 5px rgba(255,160,52,.80)) drop-shadow(0 0 14px rgba(240,130,26,.42)); }
+.rglow path { stroke: #FFA640; }
 .rline.grey path { stroke: #A8AAA5; stroke-width: 2.0; stroke-dasharray: 8 8; }
 .rline.grey { filter: drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(168,170,165,.35)); }
 .vr { color: #F2F0E9; }
