@@ -1,5 +1,5 @@
 """Flashback 1: grade the CH01 rich day forest renders (FB1-S02..S04) into the film's one look (two-tone, the ambulance
-road colours), so they sit next to the new FB1 3D stills. Look `twotone` in motion/_kit/acv_grade.py (2026-12-20).
+road colours), so they sit next to the new FB1 3D stills, with the same light grain as the pushes (acv_push.py). Look `twotone` in motion/_kit/acv_grade.py (2026-12-20).
 
   python -I fb1_twotone_grade.py
 """
@@ -17,5 +17,5 @@ if __name__ == "__main__":
         o = f"{B}/Flashback 1 v2/{out}"
         if os.path.exists(o):
             print("have", out, flush=True); continue
-        t = time.time(); r = G.encode(f"{B}/{src}/frames", o, "twotone", workers=10)
+        t = time.time(); r = G.encode(f"{B}/{src}/frames", o, "twotone_grain", workers=8)
         print(out, r[1], "frames", round(time.time() - t), "s", flush=True)

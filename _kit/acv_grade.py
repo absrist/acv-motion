@@ -288,7 +288,7 @@ def twotone(a, sat=0.10, lift=1.0, gamma=1.20):
 
 LOOKS = {"night_glow": night_glow, "day_glow": day_glow, "golden_glow": lambda a: day_glow(a, base=rich_golden),
          "rich_golden": rich_golden, "night_v2": night_v2, "night_v3": night_v3, "gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
-         "rich_day": rich_day, "twotone": twotone, "none": lambda a: a}
+         "rich_day": rich_day, "twotone": twotone, "twotone_grain": lambda a: grain(twotone(a)), "none": lambda a: a}
 
 
 # ---------------- whole plates: grade every frame and encode straight to a video (no graded PNGs on disk) ----------------
