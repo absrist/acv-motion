@@ -86,7 +86,7 @@ def scene():
                     R.tbeacon("cb", P["Chamarajanagar"], start=1.0, until=2.9),
                     R.tside_label("cl", P["Chamarajanagar"], "Chamarajanagar", side="left", start=1.2, out=2.6),
                     R.tbeacon("mb", P["Maddur"], start=4.0, until=6.5),
-                    R.tside_label("ml", P["Maddur"], "Maddur", side="left", start=4.2, out=6.2),
+                    R.tside_label("ml", P["Maddur"], "Maddur", side="right", start=4.2, out=6.2),
                     R.tbeacon("bb", P["Bengaluru"], start=7.4),
                     R.tside_label("bl", P["Bengaluru"], "Bengaluru", side="right", start=7.6)],
               top=[R.ecard("e1", *CARD, "Parvathamma drives to Bengaluru", "About 200 km &middot; the likely road",
