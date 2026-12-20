@@ -31,13 +31,14 @@ def frame(src, P, z, size=(1920, 1080), ss=2):
     return cv2.resize(big, size, interpolation=cv2.INTER_AREA)
 
 
-def push(still, out_mp4, to=(0.5, 0.5), zoom=1.08, seconds=16, fps=24, grain=1.0, crf=12, seed=0):
-    src = load(still); n = int(round(seconds * fps))
+def push(still, out_mp4, to=(0.5, 0.5), zoom=1.08, seconds=16, fps=24, grain=1.0, crf=12, seed=0, fx=None):
+    """fx(i, t) -> the 4K picture at time t (e.g. acv_stillwater.StillWater(...).frame for moving water); default the still"""
+    src = load(still) if isinstance(still, str) else still; n = int(round(seconds * fps))
     os.makedirs(os.path.dirname(os.path.abspath(out_mp4)), exist_ok=True)
     p = subprocess.Popen(G._enc_cmd(out_mp4, fps, crf), stdin=subprocess.PIPE)
     for i in range(n):
         z = zoom ** (i / max(1, n - 1))
-        f = np.clip(frame(src, to, z), 0, 1)
+        f = np.clip(frame(fx(i, i / fps) if fx else src, to, z), 0, 1)
         if grain:
             f = G.grain(f, grain, np.random.default_rng(seed * 100000 + i))
         p.stdin.write((f * 255 + 0.5).astype(np.uint8).tobytes())

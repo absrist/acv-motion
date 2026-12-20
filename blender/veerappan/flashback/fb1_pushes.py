@@ -6,7 +6,11 @@ list's 14 s + 1 s of handle at each end. Kit: motion/_kit/acv_push.py. Runs one 
 import os, sys, time
 from multiprocessing import Pool
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "_kit"))
-import acv_push
+import acv_push, acv_stillwater
+
+# moving water (user, 20:40 "Add the moving water"): water passes from fb1_water_pass.py, lens from each scene's camera;
+# these shots are written as _push_v2 (v1 = the plain push, kept)
+WATER = {"S01": ("dam", 40.0), "S06a": ("waterhole", 50.0)}
 
 D = "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/Flashback 1 v2/"
 #        id      still                                              out                                       push toward (u, v)   zoom
@@ -20,7 +24,11 @@ SHOTS = [("S01", "FB1_S01_mettur_dam_1934_4k_twotone_v1.png",        "FB1_S01_me
 
 def run(job):
     i, (sid, still, out, to, zoom) = job
-    t = time.time(); acv_push.push(D + still, D + out, to, zoom, seconds=16, seed=i + 1)
+    src, fx = D + still, None
+    if sid in WATER:
+        src = acv_push.load(D + still); W = acv_stillwater.StillWater(D + "_water_passes/" + sid, WATER[sid][0], src, WATER[sid][1])
+        fx, out = W.frame, out.replace("_push_v1", "_push_v2")
+    t = time.time(); acv_push.push(src, D + out, to, zoom, seconds=16, seed=i + 1, fx=fx)
     return f"{sid} {out} {round(time.time() - t)} s"
 
 
