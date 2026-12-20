@@ -747,3 +747,101 @@ def tcloud(cid, motion, img, shadow, w, h, sw, sh, shadow_off=(70, 110), drift=(
 CSS += """
 .cloudl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
 """
+
+
+# ---------------- FINAL card system (Veerappan CH10 final comps, 2026-12-20) ----------------
+# Brief 5.4 (CH10 redo brief v2) + the film's one palette (user, 20 Dec 00:05: whites/greys, teal #397F78, orange
+# #F4A340, neon red #FF3038 only for people's movements) + the user's notes on first cut v1 (19 Dec: "no box around
+# dates", one box per card with the date and place inside it in a smaller font, fewer words) + 20 Dec 12:10 ("For all
+# the maps titles, use a box card, so that the name is visible clearly... routes... need some glow, like a neon glow").
+#   date line: orange typewriter caps, NO box, top-left;  DAY n / 108: no box, top-right
+#   map titles (labels, side labels, place names): one solid box card, tiny rounded corners
+#   event card: ecard(), ONE box, the title, then a smaller date / place line; ecard(kind="reading") = OUR READING
+#   versions: one line each inside one box (vcard), A and B white, C grey; source numbers in orange
+#   people's routes: neon red, a hot pale core + a soft red halo; grey dashed routes for what no record backs
+# Use: extra_css = R.CSS + R.theme_css("final"); cards with R.ecard / R.vcard.
+FINAL_EXTRA = """
+.dateback { background: radial-gradient(ellipse at 13% 14%, rgba(5,9,8,.50) 0%, rgba(5,9,8,.22) 40%, rgba(0,0,0,0) 66%); }
+.neon { font-family: "Special Elite"; font-weight: 400; font-size: 50px; line-height: 1; letter-spacing: .07em; text-transform: uppercase;
+        left: 72px; top: 56px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-text-stroke: 0;
+        color: #F4A340; filter: none; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 16px rgba(0,0,0,.55), 0 0 9px rgba(244,163,64,.30); }
+.tag .edge { inset: 0; border: 1.5px solid rgba(242,240,233,.42); background: rgba(17,25,23,.88); filter: none; border-radius: 4px;
+             box-shadow: 0 3px 12px rgba(0,0,0,.38); }
+.tag .t { color: #F2F0E9; }
+.tag.small .t { font-family: "Special Elite"; font-size: 25px; padding: 7px 13px 5px; letter-spacing: .02em; }
+.tag.days { left: auto; right: 72px; top: 62px; }
+.tag.days .edge { display: none; }
+.tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .12em; color: #F4A340; padding: 0;
+               text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 14px rgba(0,0,0,.6); }
+.grain { opacity: .10; }
+.ecard { position: absolute; background: rgba(17,25,23,.90); border: 1.5px solid rgba(242,240,233,.42); border-radius: 4px;
+         padding: 15px 22px 13px; box-shadow: 0 4px 18px rgba(0,0,0,.42); will-change: transform, opacity; }
+.ecard .et { font-family: "Special Elite"; font-size: 36px; line-height: 1.15; color: #F2F0E9; letter-spacing: .01em; white-space: nowrap; }
+.ecard .es { font-family: "Courier Prime"; font-weight: 700; font-size: 22px; letter-spacing: .09em; text-transform: uppercase;
+             color: #A8AAA5; margin-top: 9px; white-space: nowrap; }
+.ecard .fn { top: -14px; color: #F4A340; font-size: 18px; }
+.ecard .ek { font-family: "Courier Prime"; font-weight: 700; font-size: 20px; letter-spacing: .18em; color: #F4A340; margin-bottom: 8px; }
+.ecard.reading { border: 2px solid #F4A340; box-shadow: 0 0 12px rgba(244,163,64,.22), 0 4px 18px rgba(0,0,0,.42); }
+.ecard .vl { font-family: "Special Elite"; font-size: 26px; line-height: 38px; color: #F2F0E9; white-space: nowrap; margin-top: 9px; }
+.ecard .vl .lt { display: inline-block; font-family: "Courier Prime"; font-weight: 700; font-size: 22px; width: 30px; height: 30px;
+                 line-height: 30px; text-align: center; border: 1.5px solid currentColor; border-radius: 4px; margin-right: 12px; position: relative; top: -2px; }
+.ecard .vl.grey { color: #858984; }
+.rline path { stroke: #FFE6E3; stroke-width: 2.0; }
+.rline { filter: drop-shadow(0 0 1.5px rgb(255,48,56)) drop-shadow(0 0 5px rgba(255,48,56,.85)) drop-shadow(0 0 13px rgba(255,48,56,.42)); }
+.rglow path { stroke: #FF3038; }
+.rline.grey path { stroke: #A8AAA5; stroke-width: 2.0; stroke-dasharray: 8 8; }
+.rline.grey { filter: drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(168,170,165,.35)); }
+.vr { color: #F2F0E9; }
+"""
+THEMES["final"] = ((255, 48, 56), (57, 127, 120), FINAL_EXTRA)
+
+
+def _anchor(x, y, anchor):
+    return f"right:{1920 - x}px;top:{y}px" if anchor == "right" else f"left:{x}px;top:{y}px"
+
+
+def _card_in(gid, start, t0, parts=()):
+    """Brief 5.4 motion: the box rises 10 px and fades in, then the title, then the date line (fades with a small
+    settle; no typewriter effect)."""
+    js = [f'tl.fromTo("#{gid}", {{opacity: 0, y: 10}}, {{opacity: 1, y: 0, duration: 0.45, ease: "power2.out"}}, {t0 + start:.4f});']
+    for sel, dt, dur in parts:
+        js.append(f'tl.fromTo("#{gid} {sel}", {{opacity: 0, x: -6}}, {{opacity: 1, x: 0, duration: {dur}, ease: "power2.out"}}, {t0 + start + dt:.4f});')
+    return js
+
+
+def ecard(cid, x, y, title, sub="", fn=None, start=2.9, out=None, kind="", anchor="right"):
+    """FINAL event card: ONE box, the title (36 px) and a smaller date / place line (22 px caps), an optional source
+    number in orange. kind="reading": the OUR READING card (orange outline, the kicker on top, title = our reading).
+    anchor="right": x is the box's right edge (cards sit top-right, clear of the date)."""
+    def lay(sid, t0, fps):
+        gid = f"{sid}{cid}"
+        fnh = f'<span class="fn">{fn}</span>' if fn else ""
+        kick = '<div class="ek">OUR READING</div>' if kind == "reading" else ""
+        subh = f'<div class="es">{sub}</div>' if sub else ""
+        html = (f'<div class="ecard{" reading" if kind == "reading" else ""}" id="{gid}" style="{_anchor(x, y, anchor)};opacity:0">'
+                f'{kick}<div class="et">{title}{fnh}</div>{subh}</div>')
+        parts = [(".et", 0.15, 0.35)] + ([(".es", 0.40, 0.30)] if sub else [])
+        return html, _card_in(gid, start, t0, parts) + _out(f"#{gid}", out, t0)
+    return lay
+
+
+def vcard(cid, x, y, lines, start=2.9, out=None, anchor="right", head=None, step=0.2, at=None):
+    """FINAL versions card: one box, one line per version (brief 5.4: they appear one by one, 200 ms apart, and leave
+    together). lines = [(letter, text, fn, grey)], grey=True for a version no record backs (C). at = [seconds after
+    start for each line] when each version should come in with its route. head: an optional small kicker."""
+    def lay(sid, t0, fps):
+        gid = f"{sid}{cid}"
+        rows = ""
+        for i, (lt, text, fn, grey) in enumerate(lines):
+            fnh = f'<span class="fn">{fn}</span>' if fn else ""
+            rows += f'<div class="vl{" grey" if grey else ""}" id="{gid}r{i}" style="opacity:0;height:0;margin-top:0;overflow:hidden"><span class="lt">{lt}</span>{text}{fnh}</div>'
+        kh = f'<div class="ek">{head}</div>' if head else ""
+        html = f'<div class="ecard" id="{gid}" style="{_anchor(x, y, anchor)};opacity:0">{kh}{rows}</div>'
+        js = [f'tl.fromTo("#{gid}", {{opacity: 0, y: 10}}, {{opacity: 1, y: 0, duration: 0.45, ease: "power2.out"}}, {t0 + start:.4f});']
+        for i in range(len(lines)):
+            dt = at[i] if at else 0.2 + i * step
+            mt = 0 if (i == 0 and not head) else 9      # the box grows by one line as each version comes in
+            js.append(f'tl.fromTo("#{gid}r{i}", {{opacity: 0, x: -6, height: 0, marginTop: 0}}, {{opacity: 1, x: 0, height: 38, marginTop: {mt}, '
+                      f'duration: 0.35, ease: "power2.out"}}, {t0 + start + dt:.4f});')
+        return html, js + _out(f"#{gid}", out, t0)
+    return lay

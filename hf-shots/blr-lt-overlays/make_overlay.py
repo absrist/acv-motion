@@ -6,7 +6,7 @@ One HyperFrames project per shot: the Blender plate (lpcity/out or from_mac/<sho
 Usage: python -I make_overlay.py <shot> [<shot> ...]   then render each project (see render line printed).
 Spec per shot: OVL below (labels to show, counter on/off, extra kicker text).
 """
-import time, json, os, shutil, sys
+import time, json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ST = os.path.normpath(os.path.join(HERE, "..", "..", "blender", "bengaluru", "stages"))
@@ -334,6 +334,10 @@ def render(shot, p):
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if r.returncode == 0 and os.path.exists(os.path.join(p, out)):
         os.makedirs(FILMOUT, exist_ok=True); shutil.copy2(os.path.join(p, out), dst); print("rendered", dst, flush=True)
+        od_ = os.path.join(FILMOUT, "_Old versions"); os.makedirs(od_, exist_ok=True)   # keep only the newest version in the film folder (user, 2026-12-20)
+        for f_ in os.listdir(FILMOUT):
+            m_ = re.match(re.escape(shot) + r"_LT_v(\d+)\.mp4$", f_)
+            if m_ and f_ != os.path.basename(dst) and not os.path.exists(os.path.join(od_, f_)): shutil.move(os.path.join(FILMOUT, f_), os.path.join(od_, f_)); print("  older version moved to _Old versions:", f_, flush=True)
     else:
         print("RENDER FAILED", shot, flush=True)
 
