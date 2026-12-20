@@ -7,7 +7,8 @@ but not the photorealistic, we need a bit of glossy look as well so that we get 
 
 Look: low-poly shapes (hewn billets 6-8 sides, 12-sided tusks, 8-sided poles) with tiny bevels, real photo textures,
 a little gloss (coat) everywhere so a big soft dusk key and the lantern leave soft highlights. Rendered neutral; the
-flashback colour comes after, from motion/_kit/acv_flashback_grade.py (warm archive look, lantern = the one amber).
+flashback colour came after, from motion/_kit/acv_flashback_grade.py (warm archive look). Since 2026-12-20 19:00 the colours
+are the ambulance road's instead (FB1_LOOK=twotone, the default; _kit/acv_recolour.py); FB1_LOOK=archive builds the old way.
 Real references: 01 Research/Images/Flashback 1 refs (sandalwood, tusks)/ (billets are axe-hewn, pale cream to golden;
 Asian tusks 1-1.4 m, creamy with grey-brown weathering, hollow root). Facts: 1990, the STF seized 65 tonnes of
 sandalwood from his hideout at Marthahalli (research v2 timeline).
@@ -515,16 +516,22 @@ def build_tusks():
 
 
 # ---------------------------------------------------------------- run
-cam = build_sandal() if SCENE == "sandal" else build_tusks()
-RES = tuple(int(v) for v in os.environ.get("FB1_RES", "1920x1080").split("x"))   # finals at 3840x2160: room for a slow push in post
-ms.setup_cycles(SAMPLES, RES, look="Medium High Contrast")
-sc = bpy.context.scene
-sc.cycles.max_bounces = 6; sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False
-sc.view_settings.exposure = 0.0
-if OUT:
-    os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OUT)); log("SAVED", OUT)
-if RENDER:
-    if os.environ.get("VEER_GPU", "1") != "1": sc.cycles.device = "CPU"
-    sc.render.filepath = RENDER; sc.render.image_settings.file_format = "PNG"
-    import time; t0 = time.time(); bpy.ops.render.render(write_still=True); log("RENDERED", RENDER, "%.1f s" % (time.time() - t0))
+if __name__ == "__main__":      # importable: build_fb1_checkpost.py etc. reuse the helpers
+    cam = build_sandal() if SCENE == "sandal" else build_tusks()
+    if os.environ.get("FB1_LOOK", "twotone") == "twotone":
+        # 2026-12-20 19:00: only the colours change, to the ambulance road's (Frame Rules); glow and gloss only on the subject
+        import acv_recolour as RC
+        SUBJ = {"sandal": ["ACV_sandal"], "tusks": ["ACV_ivory"]}[SCENE]
+        log("recolour", RC.recolour(subjects=SUBJ, warm=["ACV_lantern"], warm_emit=["ACV_lantern", "ACV_flame"]))
+    RES = tuple(int(v) for v in os.environ.get("FB1_RES", "1920x1080").split("x"))   # finals at 3840x2160: room for a slow push in post
+    ms.setup_cycles(SAMPLES, RES, look="Medium High Contrast")
+    sc = bpy.context.scene
+    sc.cycles.max_bounces = 6; sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False
+    sc.view_settings.exposure = 0.0
+    if OUT:
+        os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OUT)); log("SAVED", OUT)
+    if RENDER:
+        if os.environ.get("VEER_GPU", "1") != "1": sc.cycles.device = "CPU"
+        sc.render.filepath = RENDER; sc.render.image_settings.file_format = "PNG"
+        import time; t0 = time.time(); bpy.ops.render.render(write_still=True); log("RENDERED", RENDER, "%.1f s" % (time.time() - t0))

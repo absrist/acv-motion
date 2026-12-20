@@ -1,0 +1,95 @@
+"""Recolour a finished Blender scene into the film's ambulance road colours, changing ONLY the colours.
+
+User, 2026-12-20 (Veerappan): "make the sandalwood logs color and everything else like how we did with Ambulance road
+scene" / "That goes for every scene. even the cassette, only glow, glossy look on the main characters than on supporting
+elements" / "Keep the light, physics, elements, detailing, textures, and so on. Only the colors."  (Frame Rules 2026-12-20 19:00)
+
+What it does (call it after the scene is built, before saving or rendering):
+- every material keeps its textures, bumps and roughness maps; its colour goes through a Hue/Saturation node that pulls it
+  into the whites and greys (saturation `sat`, 0.08 by default; the subject keeps a touch more, `subject_sat`);
+- glow and gloss only on the subject: materials named in `subjects` keep (or get) a clear coat; every other material loses
+  its coat and gets a little rougher, so it stays matte and a step darker (`support_dim`);
+- lights keep their strength and size; only their colour changes: lights named in `warm` become the subject's own warm lamp
+  (sodium orange 1.0, 0.56, 0.20 unless given), every other light goes to the ambulance road's moon teal (0.80, 0.93, 0.92);
+  emission shaders follow the light they belong to (warm if their material is in `warm_emit`, else teal-white);
+- the world keeps its strength and its brightness; its colour goes to the ambulance road's teal-green (0.57, 1.0, 0.91 ratio).
+
+Usage:
+    import acv_recolour as RC
+    RC.recolour(subjects=["ACV_sandal_side", "ACV_sandal_end"], warm=["ACV_lantern_light"], warm_emit=["ACV_lantern_flame"])
+Names match by prefix, so "ACV_sandal" catches ACV_sandal_side and ACV_sandal_end.
+"""
+import bpy
+
+SODIUM = (1.0, 0.56, 0.20)        # 90s orange sodium (Frame Rules 2026-12-19 23:58)
+CYAN = (0.42, 1.0, 0.90)          # 90s teal-cyan tube
+MOON = (0.80, 0.93, 0.92)         # the ambulance road's key
+WORLD = (0.57, 1.0, 0.91)         # the ambulance road's world colour, as a ratio (0.040, 0.070, 0.064)
+
+
+def _hit(name, prefixes):
+    return any(name.startswith(p) for p in prefixes or [])
+
+
+def _lum(c):
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def _principled(m):
+    return [n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"] if m.use_nodes and m.node_tree else []
+
+
+def _desat_input(m, sock, sat, val):
+    N, L = m.node_tree.nodes, m.node_tree.links
+    if sock.links:
+        src = sock.links[0].from_socket
+        if src.node.type == "HUE_SAT" and src.node.label == "ACV_recolour":
+            src.node.inputs["Saturation"].default_value = sat; src.node.inputs["Value"].default_value = val; return
+        hs = N.new("ShaderNodeHueSaturation"); hs.label = "ACV_recolour"
+        hs.inputs["Saturation"].default_value = sat; hs.inputs["Value"].default_value = val
+        L.new(src, hs.inputs["Color"]); L.new(hs.outputs["Color"], sock)
+    else:
+        c = sock.default_value; y = _lum(c)
+        sock.default_value = (y + (c[0] - y) * sat, y + (c[1] - y) * sat, y + (c[2] - y) * sat, c[3])
+        if val != 1.0:
+            sock.default_value = tuple(min(1.0, x * val) for x in sock.default_value[:3]) + (sock.default_value[3],)
+
+
+def recolour(subjects=(), warm=(), warm_colour=SODIUM, warm_emit=(), sat=0.08, subject_sat=0.16, subject_coat=0.3,
+             support_dim=0.8, keep=()):
+    """see the module notes; `keep` = material/light name prefixes left untouched (e.g. water that already has its colour)"""
+    done = {"materials": 0, "subjects": 0, "lights": 0}
+    for m in bpy.data.materials:
+        if not m.use_nodes or not m.node_tree or _hit(m.name, keep):
+            continue
+        is_sub = _hit(m.name, subjects)
+        for B in _principled(m):
+            _desat_input(m, B.inputs["Base Color"], subject_sat if is_sub else sat, 1.0 if is_sub else support_dim)
+            if is_sub:
+                B.inputs["Coat Weight"].default_value = max(B.inputs["Coat Weight"].default_value, subject_coat)
+                B.inputs["Coat Roughness"].default_value = min(B.inputs["Coat Roughness"].default_value, 0.12)
+            else:
+                B.inputs["Coat Weight"].default_value = 0.0
+                if not B.inputs["Roughness"].links:
+                    B.inputs["Roughness"].default_value = max(B.inputs["Roughness"].default_value, 0.6)
+        for n in m.node_tree.nodes:
+            if n.type == "EMISSION":
+                col = warm_colour if _hit(m.name, warm_emit) else MOON
+                if not n.inputs["Color"].links:
+                    n.inputs["Color"].default_value = (*col, 1)
+            elif n.type == "PRINCIPLED_VOLUME":
+                c = n.inputs["Color"].default_value; y = _lum(c)
+                n.inputs["Color"].default_value = (y * 0.92, y, y * 0.98, 1)        # haze: neutral, a hair teal
+        done["materials"] += 1; done["subjects"] += is_sub
+    for li in bpy.data.lights:
+        if _hit(li.name, keep):
+            continue
+        li.color = warm_colour if _hit(li.name, warm) else MOON
+        done["lights"] += 1
+    w = bpy.context.scene.world
+    if w and w.use_nodes:
+        for n in w.node_tree.nodes:
+            if n.type == "BACKGROUND" and not n.inputs["Color"].links:
+                y = _lum(n.inputs["Color"].default_value); k = y / _lum(WORLD)
+                n.inputs["Color"].default_value = (WORLD[0] * k, WORLD[1] * k, WORLD[2] * k, 1)
+    return done

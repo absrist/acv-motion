@@ -1,0 +1,259 @@
+"""Veerappan flashback 1, FB1-S01: Mettur dam, 1934, at dusk (Blender 5.3, PC, 2026-12-20).
+
+  blender -b --factory-startup --python build_fb1_dam.py -- <out.blend> [still.png] [samples]
+
+Real place, checked on photos and Google Maps (01 Research/Images/Flashback 1 refs (Mettur dam)/): a long, straight
+masonry gravity dam across the Kaveri, a road on the crest between two parapets, a vertical upstream face and a sloping
+downstream face, a row of sluices near the river, low hills at both ends. Built 1925-1934. Behind it the new Stanley
+Reservoir: villages went under; at low water a temple and an old church still show. Here: the tops of a drowned village
+(tiled ridges, a temple tower, dead trees) just above the water.
+Look: Frame Rules 2026-12-20 19:00 (ambulance road colours; warm only from the dam's own crest lamps; blue hour;
+gloss on the subject, the dam). Scale is real; the dam's length is shortened (real ~1.7 km; ~840 m here).
+"""
+import bpy, bmesh, math, os, random, sys
+import numpy as np
+from mathutils import Vector, Matrix
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fb1_common as C
+FB, AV, ms, RC = C.FB, C.AV, C.ms, C.RC
+
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+OUTB = os.path.abspath(argv[0]) if argv else os.path.join(C.HERE, "fb1_dam_v1.blend")
+STILL = argv[1] if len(argv) > 1 else None
+SAMPLES = int(argv[2]) if len(argv) > 2 else 96
+rng = np.random.default_rng(1934); random.seed(1934)
+log = lambda *a: print("[dam]", *a, flush=True)
+
+C.reset()
+FLASH = r"S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Flashback set (ChatGPT generated, ours)"
+tmp = bpy.data.materials.new("tmp")
+
+
+def scan_mat(name, metres):
+    pl = C.plane("ACV_tmp_" + name, 0, 1, 0, 1, -50, tmp); m_ = ms.apply_surface(pl, name, metres=metres)
+    bpy.data.objects.remove(pl); return m_
+
+
+def darken(m_, g):
+    N, L = m_.node_tree.nodes, m_.node_tree.links; B = next(n for n in N if n.type == "BSDF_PRINCIPLED")
+    if not B.inputs["Base Color"].links: return m_
+    src = B.inputs["Base Color"].links[0].from_socket
+    mm = N.new("ShaderNodeMix"); mm.data_type = "RGBA"; mm.blend_type = "MULTIPLY"; mm.inputs[0].default_value = 1.0
+    mm.inputs[7].default_value = (g, g, g, 1); L.new(src, mm.inputs[6]); L.new(mm.outputs[2], B.inputs["Base Color"])
+    return m_
+
+
+mas_paths = FB.pbr_paths("ACV_dam_masonry", FLASH)
+if mas_paths:
+    masonry = FB.photo_mat("ACV_dam_masonry", mas_paths, (4.0, 4.0, 1), rough=(0.55, 0.9), bump=(0.9, 0.03), coat=(0.0, 0.3))
+    log("masonry: ChatGPT set")
+    _N, _L = masonry.node_tree.nodes, masonry.node_tree.links; _B = next(n for n in _N if n.type == "BSDF_PRINCIPLED")
+    _src = _B.inputs["Base Color"].links[0].from_socket          # water streaks and weathering, big enough to read at 300 m
+    _tc = _N.new("ShaderNodeTexCoord"); _mp = _N.new("ShaderNodeMapping"); _mp.inputs["Scale"].default_value = (0.22, 0.012, 0.012)
+    _nz = _N.new("ShaderNodeTexNoise"); _nz.inputs["Scale"].default_value = 1.0; _nz.inputs["Detail"].default_value = 6.0
+    _cr = _N.new("ShaderNodeValToRGB"); _cr.color_ramp.elements[0].position = 0.3; _cr.color_ramp.elements[1].position = 0.7
+    _cr.color_ramp.elements[0].color = (0.42, 0.42, 0.42, 1); _cr.color_ramp.elements[1].color = (0.85, 0.85, 0.85, 1)
+    _mm = _N.new("ShaderNodeMix"); _mm.data_type = "RGBA"; _mm.blend_type = "MULTIPLY"; _mm.inputs[0].default_value = 1.0
+    _L.new(_tc.outputs["Object"], _mp.inputs["Vector"]); _L.new(_mp.outputs[0], _nz.inputs["Vector"]); _L.new(_nz.outputs["Fac"], _cr.inputs[0])
+    _L.new(_src, _mm.inputs[6]); _L.new(_cr.outputs[0], _mm.inputs[7]); _L.new(_mm.outputs[2], _B.inputs["Base Color"])
+else:
+    masonry = darken(scan_mat("Worn Concrete", (1.0, 1.0)), 0.85); masonry.name = "ACV_dam_masonry"; log("masonry: Worn Concrete stand-in")
+caps = darken(scan_mat("Worn Painted Plaster Wall", (1.0, 1.0)), 0.9); caps.name = "ACV_dam_caps"
+road = scan_mat("Asphalt Road (coarse)", (1.0, 1.0))
+ground_m = scan_mat("Dry Riverbed", (1.0, 1.0))
+tile = darken(FB.photo_mat("ACV_drowned_tile", FB.pbr_paths("ACV_tile_mangalore_wet", FB.VIL), (1.2, 1.2, 1), rough=(0.3, 0.7), bump=(0.7, 0.01), coat=(0.0, 0.3)), 0.9)
+temple_m = darken(scan_mat("Brick Wall Worn", (1.0, 1.0)), 0.45); temple_m.name = "ACV_drowned_temple"
+dead_m = C.solid("ACV_drowned_deadwood", "#626762", 0.8)
+iron = C.solid("ACV_lamp_iron", "#303532", 0.5)
+lamp_glass = C.emit("ACV_crest_lamp_glass", "#ffb56b", 12.0)
+dark = C.solid("ACV_sluice_dark", "#0b0e0d", 0.9, spec=0.1)
+
+
+def water_mat(name, base, rough, wave_scale, wave_str):
+    m_ = bpy.data.materials.new(name); m_.use_nodes = True; N, L = m_.node_tree.nodes, m_.node_tree.links
+    B = N["Principled BSDF"]; B.inputs["Base Color"].default_value = (*base, 1); B.inputs["Roughness"].default_value = rough
+    B.inputs["IOR"].default_value = 1.333
+    tc = N.new("ShaderNodeTexCoord"); mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.0, 3.5, 1.0)
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = wave_scale; nz.inputs["Detail"].default_value = 6.0
+    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = wave_str; bp.inputs["Distance"].default_value = 0.02
+    L.new(tc.outputs["Object"], mp.inputs["Vector"]); L.new(mp.outputs[0], nz.inputs["Vector"]); L.new(nz.outputs["Fac"], bp.inputs["Height"])
+    L.new(bp.outputs["Normal"], B.inputs["Normal"]); return m_
+
+
+lake_m = water_mat("ACV_water_lake", FB.srgb("#0d1615"), 0.05, 0.35, 0.18)
+river_m = water_mat("ACV_water_river", FB.srgb("#141c1a"), 0.12, 0.9, 0.35)
+spray_m = bpy.data.materials.new("ACV_spray_jet"); spray_m.use_nodes = True
+_N, _L = spray_m.node_tree.nodes, spray_m.node_tree.links; _B = _N["Principled BSDF"]
+_tc = _N.new("ShaderNodeTexCoord"); _mp = _N.new("ShaderNodeMapping"); _mp.inputs["Scale"].default_value = (6.0, 0.6, 1.0)
+_nz = _N.new("ShaderNodeTexNoise"); _nz.inputs["Scale"].default_value = 3.0; _nz.inputs["Detail"].default_value = 10.0
+_cr = _N.new("ShaderNodeValToRGB"); _cr.color_ramp.elements[0].color = (*FB.srgb("#858984"), 1); _cr.color_ramp.elements[1].color = (*FB.srgb("#F2F0E9"), 1)
+_cr.color_ramp.elements[0].position = 0.35; _cr.color_ramp.elements[1].position = 0.65
+_L.new(_tc.outputs["UV"], _mp.inputs["Vector"]); _L.new(_mp.outputs[0], _nz.inputs["Vector"]); _L.new(_nz.outputs["Fac"], _cr.inputs[0])
+_L.new(_cr.outputs[0], _B.inputs["Base Color"]); _B.inputs["Roughness"].default_value = 0.45
+_B.inputs["Subsurface Weight"].default_value = 0.3
+
+# ---------------------------------------------------------------- the dam: section in (y, z), extruded along x
+H = 58.0; XA, XB = -440.0, 440.0; WL = 54.0
+SEC = [(0.0, -4.0), (0.0, H), (-7.0, H), (-7.0, H - 5.0), (-47.0, -4.0)]
+bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap")
+xs_ = np.linspace(XA, XB, 89)
+rings = [[bm.verts.new((x, y, z)) for (y, z) in SEC] for x in xs_]
+acc = [0.0]
+for a, b in zip(SEC, SEC[1:] + SEC[:1]):
+    acc.append(acc[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+for i in range(len(xs_) - 1):
+    for k in range(len(SEC)):
+        k2 = (k + 1) % len(SEC)
+        f = bm.faces.new((rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]))
+        for lp, (u, v) in zip(f.loops, ((xs_[i], acc[k]), (xs_[i], acc[k + 1]), (xs_[i + 1], acc[k + 1]), (xs_[i + 1], acc[k]))):
+            lp[uvl].uv = (u, v)
+bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+dam = FB.new_obj("ACV_dam_body", bm, [masonry]); FB.bevel(dam, 0.04)
+# crest road and parapets (caps every 12 m)
+rd = C.plane("ACV_dam_crest_road", XA, XB, -6.4, -0.6, H + 0.03, road, nx=88, ny=1); C.uv_metres(rd)
+for yp in (-0.3, -6.7):
+    p_ = C.box(f"ACV_dam_parapet_{yp:+.1f}", ((XA + XB) / 2, yp, H + 0.55), (XB - XA, 0.55, 1.1), masonry, 0.03); C.uv_metres(p_)
+    bmc = bmesh.new()
+    for x in np.arange(XA + 6, XB, 12.0):
+        r = bmesh.ops.create_cube(bmc, size=1.0)["verts"]
+        bmesh.ops.scale(bmc, vec=(0.85, 0.75, 1.35), verts=r); bmesh.ops.translate(bmc, vec=(x, yp, H + 0.68), verts=r)
+    pc = FB.new_obj(f"ACV_dam_caps_{yp:+.1f}", bmc, [caps]); FB.bevel(pc, 0.03); C.uv_metres(pc)
+log("dam")
+
+# ---------------------------------------------------------------- crest lamps: the warm light is the dam's own
+lamp_x = np.arange(XA + 30, XB - 20, 44.0)
+for i, x in enumerate(lamp_x):
+    y0 = -6.7
+    C.cyl(f"ACV_lamp_post_{i:02d}", (x, y0, H + 1.1), (x, y0, H + 5.6), 0.07, iron, seg=10)
+    C.cyl(f"ACV_lamp_arm_{i:02d}", (x, y0, H + 5.5), (x, y0 + 0.75, H + 5.5), 0.035, iron, seg=8)
+    C.box(f"ACV_crest_lamp_{i:02d}_head", (x, y0 + 0.75, H + 5.25), (0.42, 0.42, 0.56), lamp_glass, 0.01)
+    C.box(f"ACV_crest_lamp_{i:02d}_cap", (x, y0 + 0.75, H + 5.5), (0.44, 0.44, 0.08), iron, 0.01)
+    li = bpy.data.lights.new(f"ACV_crest_lamp_{i:02d}", "POINT"); li.energy = 220; li.color = RC.SODIUM; li.shadow_soft_size = 0.08
+    lo = bpy.data.objects.new(f"ACV_crest_lamp_{i:02d}", li); C.col().objects.link(lo); lo.location = (x, y0 + 0.75, H + 5.0)
+log("lamps", len(lamp_x))
+
+# ---------------------------------------------------------------- sluices running: 8 outlets on the downstream face, jets falling to the river
+face_y = lambda z: -7.0 + (z - (H - 5.0)) * 40.0 / (H - 1.0)
+SLX = np.arange(-56.0, 57.0, 16.0); ZS = 17.0
+for i, x in enumerate(SLX):
+    y_ = face_y(ZS)
+    C.box(f"ACV_sluice_{i}_mouth", (x, y_ - 0.4, ZS + 2.2), (4.2, 1.6, 4.6), dark, 0.0)
+    C.box(f"ACV_sluice_{i}_hood", (x, y_ - 1.2, ZS + 4.9), (5.4, 2.6, 0.8), masonry, 0.03)
+    bmj = bmesh.new(); uvj = bmj.loops.layers.uv.new("UVMap"); prev = None; v, g = 9.5, 9.81
+    tmax = math.sqrt(2 * (ZS - 0.4) / g); T = np.linspace(0, tmax, 18)
+    for t in T:
+        y = y_ - 1.2 - v * t; z = ZS + 0.3 - 0.5 * g * t * t; w = 2.0 + 1.6 * t / tmax
+        row = (bmj.verts.new((x - w, y, z)), bmj.verts.new((x + w, y, z)))
+        if prev:
+            f = bmj.faces.new((prev[0], prev[1], row[1], row[0]))
+            for lp in f.loops: lp[uvj].uv = ((lp.vert.co.x - x) / 4.0, -lp.vert.co.y / 6.0 + lp.vert.co.z / 6.0)
+        prev = row
+    bmesh.ops.solidify(bmj, geom=list(bmj.faces), thickness=0.6)
+    FB.new_obj(f"ACV_spray_jet_{i}", bmj, [spray_m], smooth=True)
+foam_m = bpy.data.materials.new("ACV_spray_foam"); foam_m.use_nodes = True; fN, fL = foam_m.node_tree.nodes, foam_m.node_tree.links
+fB = fN["Principled BSDF"]; fB.inputs["Base Color"].default_value = (*FB.srgb("#A8AAA5"), 1); fB.inputs["Roughness"].default_value = 0.6
+ftc = fN.new("ShaderNodeTexCoord"); fmp = fN.new("ShaderNodeMapping"); fmp.inputs["Scale"].default_value = (0.25, 0.08, 1.0)
+fnz = fN.new("ShaderNodeTexNoise"); fnz.inputs["Scale"].default_value = 2.5; fnz.inputs["Detail"].default_value = 8.0
+fgr = fN.new("ShaderNodeSeparateXYZ"); fmath = fN.new("ShaderNodeMapRange"); fmath.inputs["From Min"].default_value = -46; fmath.inputs["From Max"].default_value = -120
+fmath.inputs["To Min"].default_value = 0.0; fmath.inputs["To Max"].default_value = 0.8
+fsub = fN.new("ShaderNodeMath"); fsub.operation = "SUBTRACT"; fcr = fN.new("ShaderNodeMath"); fcr.operation = "MULTIPLY"; fcr.inputs[1].default_value = 4.0; fcr.use_clamp = True
+ftr = fN.new("ShaderNodeBsdfTransparent"); fmx = fN.new("ShaderNodeMixShader")
+fL.new(ftc.outputs["Object"], fmp.inputs["Vector"]); fL.new(fmp.outputs[0], fnz.inputs["Vector"]); fL.new(ftc.outputs["Object"], fgr.inputs[0])
+fL.new(fgr.outputs["Y"], fmath.inputs["Value"]); fL.new(fnz.outputs["Fac"], fsub.inputs[0]); fL.new(fmath.outputs[0], fsub.inputs[1])
+fL.new(fsub.outputs[0], fcr.inputs[0]); fL.new(fcr.outputs[0], fmx.inputs[0]); fL.new(ftr.outputs[0], fmx.inputs[1]); fL.new(fB.outputs[0], fmx.inputs[2])
+fL.new(fmx.outputs[0], fN["Material Output"].inputs["Surface"])
+C.plane("ACV_spray_foam", -95, 95, -130, -46, 0.75, foam_m, nx=8, ny=4)
+log("sluices")
+
+# ---------------------------------------------------------------- land: a gorge for the dam, a basin for the lake, a river below
+
+
+def Hf(X, Y):
+    nz = (np.sin(X * 0.009 + 0.7) * np.cos(Y * 0.011) + 0.6 * np.sin(X * 0.021 - Y * 0.015) + 0.35 * np.sin(X * 0.047 + Y * 0.039)) / 2.0
+    side = np.clip((np.abs(X) - 330) / 160, 0, 1) ** 1.2 * 150
+    isl = 44 * np.exp(-((X - 330) ** 2 + (Y - 760) ** 2) / 160 ** 2) + 36 * np.exp(-((X + 220) ** 2 + (Y - 1350) ** 2) / 190 ** 2)
+    up = 30 + isl + np.clip((Y - 1500) / 700, 0, 1) * 160
+    mid = 25 * np.sin(Y / 180.0)
+    hw = 40 + 30 * np.exp(np.minimum(Y, 0) / 120)
+    chan = np.clip((np.abs(X - mid) - hw) / 30, 0, 1)
+    down = -1.5 + chan * 8.5
+    base = np.where(Y > 0, up, down)
+    h = np.maximum(base, side)
+    rough = np.clip(np.maximum(side / 40, np.where(Y > 0, isl / 20 + np.clip((Y - 1500) / 300, 0, 1), chan)), 0, 1)
+    return h + nz * 22 * rough
+
+
+ground, FIELD = C.terrain("ACV_land", -2200, 2200, -1600, 3400, (250, 280), Hf, ground_m)
+C.plane("ACV_water_lake", -2200, 2200, 0.2, 3400, WL, lake_m)
+C.plane("ACV_water_river", -2200, 2200, -1600, -40.0, 0.6, river_m)
+log("land, water")
+
+# ---------------------------------------------------------------- the drowned village: ridges, a temple tower, dead trees just above the water
+VX, VY = 10.0, 120.0
+k = 0
+LANES = [((-150, 60), (130, 110)), ((-110, 175), (120, 250))]          # the drowned village's two lanes
+for _ in range(46):
+    (ax, ay), (bx, by) = random.choice(LANES); t_ = random.random(); sd = random.choice((-1, 1)) * random.uniform(7, 11)
+    dx, dy = bx - ax, by - ay; ln = math.hypot(dx, dy); x = ax + dx * t_ - dy / ln * sd; y = ay + dy * t_ + dx / ln * sd
+    if abs(x) > 300: continue
+    yaw = math.atan2(dy, dx) + random.uniform(-0.06, 0.06)
+    L_, W_ = random.uniform(6, 10), random.uniform(4.5, 6.0); rise = random.uniform(1.4, 1.9); top = WL + random.uniform(1.2, 2.8)
+    M = Matrix.Translation((x, y, top)) @ Matrix.Rotation(yaw, 4, "Z")
+    b2 = bmesh.new(); uv2 = b2.loops.layers.uv.new("UVMap")
+    P = [(-L_ / 2, 0, 0), (L_ / 2, 0, 0), (L_ / 2, -W_ / 2, -rise), (-L_ / 2, -W_ / 2, -rise), (L_ / 2, W_ / 2, -rise), (-L_ / 2, W_ / 2, -rise)]
+    V = [b2.verts.new(M @ Vector(p)) for p in P]
+    for quad in ((V[0], V[1], V[2], V[3]), (V[1], V[0], V[5], V[4])):
+        f = b2.faces.new(quad)
+        for lp, uvv in zip(f.loops, ((0, 0), (L_, 0), (L_, W_ * 0.6), (0, W_ * 0.6))): lp[uv2].uv = uvv
+    bmesh.ops.solidify(b2, geom=list(b2.faces), thickness=0.08)
+    FB.bevel(FB.new_obj(f"ACV_drowned_roof_{k:02d}", b2, [tile]), 0.01)
+    for s_ in (-1, 1):                                        # the gable tops of the walls, just above the water
+        b3 = bmesh.new(); gz_ = top - rise - 0.02
+        vv = [b3.verts.new(M @ Vector(q)) for q in ((s_ * L_ / 2 * 0.96, -W_ / 2 * 0.9, -rise - 1.2), (s_ * L_ / 2 * 0.96, W_ / 2 * 0.9, -rise - 1.2),
+                                                       (s_ * L_ / 2 * 0.96, W_ / 2 * 0.9, -rise * 0.1), (s_ * L_ / 2 * 0.96, 0, -0.05), (s_ * L_ / 2 * 0.96, -W_ / 2 * 0.9, -rise * 0.1))]
+        b3.faces.new(vv); bmesh.ops.solidify(b3, geom=list(b3.faces), thickness=0.25)
+        g3 = FB.new_obj(f"ACV_drowned_gable_{k:02d}_{s_:+d}", b3, [caps]); C.uv_metres(g3)
+    k += 1
+TX0, TY0 = VX + 25, VY + 35                                   # temple tower (vimana): stepped tiers, a finial
+z = WL - 5.0; w = 11.0
+for tier in range(8):
+    h_ = 2.4 if tier < 5 else 1.7
+    t_ = C.box(f"ACV_drowned_temple_tier_{tier}", (TX0, TY0, z + h_ / 2), (w, w, h_), temple_m, 0.05); C.uv_metres(t_)
+    C.box(f"ACV_drowned_temple_ledge_{tier}", (TX0, TY0, z + h_ + 0.12), (w + 0.6, w + 0.6, 0.24), temple_m, 0.03)
+    z += h_ + 0.24; w *= 0.8
+C.cyl("ACV_drowned_temple_dome", (TX0, TY0, z), (TX0, TY0, z + 2.0), w * 0.75, temple_m, seg=16, r2=w * 0.2)
+C.cyl("ACV_drowned_temple_finial", (TX0, TY0, z + 2.0), (TX0, TY0, z + 3.4), 0.25, temple_m, seg=10, r2=0.05)
+for i in range(14):                                           # dead trees standing in the water
+    x, y = VX + random.uniform(-180, 200), VY + random.uniform(-120, 220)
+    if abs(x) > 300: continue
+    hgt = random.uniform(3, 8); base = Vector((x, y, WL - 2)); top = base + Vector((random.uniform(-1, 1), random.uniform(-1, 1), hgt))
+    C.cyl(f"ACV_drowned_tree_{i}", base, top, 0.25, dead_m, seg=7, r2=0.06)
+    for j in range(random.randint(2, 4)):
+        s = base.lerp(top, random.uniform(0.45, 0.85)); a = random.uniform(0, 6.28)
+        e = s + Vector((math.cos(a) * random.uniform(1.5, 3.2), math.sin(a) * random.uniform(1.5, 3.2), random.uniform(1.0, 2.6)))
+        C.cyl(f"ACV_drowned_tree_{i}_br{j}", s, e, 0.1, dead_m, seg=6, r2=0.03)
+log("drowned village", k)
+
+# ---------------------------------------------------------------- trees on the hills and the river banks (none in the lake)
+TP = C.tree_protos()
+CAM = dict(loc=(-250.0, -210.0, 140.0), look=(30.0, 130.0, 40.0), lens=40.0)
+pts = rng.uniform((-2200, -1600), (2200, 3400), (90000, 2)); hz = C.ground_z(FIELD, pts[:, 0], pts[:, 1])
+TX, TY, TZ, TK, TS = [], [], [], [], []
+for (x, y), z in zip(pts, hz):
+    if y > 0 and z < WL + 1.5: continue
+    if y <= 0 and z < 3.5: continue
+    if -60 < y < 8 and abs(x) < 450: continue
+    if math.hypot(x - CAM["loc"][0], y - CAM["loc"][1]) < 60: continue
+    if random.random() > min(1.0, 0.35 + max(0, z - (WL if y > 0 else 4)) / 40): continue
+    TX.append(x); TY.append(y); TZ.append(z - 0.3); TK.append(random.choice((0, 1, 2, 3, 3, 4))); TS.append(random.uniform(8.0, 15.0))
+C.scatter("ACV_trees", TP, np.array(TX, np.float32), np.array(TY, np.float32), np.array(TK, np.int32), np.array(TS, np.float32),
+          rng.uniform(0, 6.283, len(TX)).astype(np.float32), z=np.array(TZ, np.float32))
+log("trees", len(TX))
+
+# ---------------------------------------------------------------- light (blue hour), colours, camera
+C.light("dusk", key_energy=3.2, key_rot=(74, 0, 40), world_strength=1.15, haze=((0, 800, 90), (4400, 3600, 180), 0.0006))
+log("recolour", RC.recolour(subjects=["ACV_dam", "ACV_crest_lamp"], warm=["ACV_crest_lamp"], warm_emit=["ACV_crest_lamp"],
+                            keep=["ACV_key", "ACV_beam_haze", "ACV_water", "ACV_spray"]))
+C.camera("camA", CAM["loc"], CAM["look"], CAM["lens"], focus=(0.0, 0.0, 50.0), fstop=11.0, push=6.0)
+C.finish(OUTB, STILL, SAMPLES, exposure=1.0, log=log)
