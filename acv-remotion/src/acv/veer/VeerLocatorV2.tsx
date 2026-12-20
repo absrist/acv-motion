@@ -123,7 +123,7 @@ export const Card: React.FC<{ at: P; f: number; t0: number; title: string; sub: 
 
 // ---------- journeys in the approved neon golden-orange ----------
 type Kind = "road" | "plane" | "heli";
-const Journey: React.FC<{ pts: P[]; cam: Cam; prog: number; kind: Kind; fade?: number }> = ({ pts, cam, prog, kind, fade = 1 }) => {
+export const Journey: React.FC<{ pts: P[]; cam: Cam; prog: number; kind: Kind; fade?: number }> = ({ pts, cam, prog, kind, fade = 1 }) => {
   const fr = useCurrentFrame();
   const sp = partial(pts.map((p) => toScreen(cam, p)), prog);
   if (sp.length < 2) return null;
