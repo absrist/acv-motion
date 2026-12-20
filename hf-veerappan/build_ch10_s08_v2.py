@@ -117,17 +117,17 @@ def straight(lid, start, dur=0.55):
         g = f"{sid}{lid}"
         L = math.hypot(B[0] - A[0], B[1] - A[1]); ux, uy = (B[0] - A[0]) / L, (B[1] - A[1]) / L; nx, ny = -uy, ux
         ticks = []
-        for k in range(9):
+        for k in range(8):                                   # no end tick at the camp: the red pin marks that end
             px, py = A[0] + ux * L * k / 8, A[1] + uy * L * k / 8
             h = 16 if k in (0, 8) else 7
             ticks.append(f'<path class="tk" d="M {px - nx * h:.1f} {py - ny * h:.1f} L {px + nx * h:.1f} {py + ny * h:.1f}" style="opacity:0"/>')
         html = (f'<svg class="svgfull" viewBox="0 0 1920 1080" id="{g}" style="opacity:0">'
                 f'<g stroke="#F2F0E9" stroke-linecap="round" style="filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(242,240,233,.30))">'
-                f'<path id="{g}l" d="M {A[0]:.1f} {A[1]:.1f} L {B[0]:.1f} {B[1]:.1f}" stroke-width="2.6" stroke-dasharray="{L:.0f} {L:.0f}" stroke-dashoffset="{L:.0f}"/>'
+                f'<path id="{g}l" d="M {A[0]:.1f} {A[1]:.1f} L {B[0] - ux * 9:.1f} {B[1] - uy * 9:.1f}" stroke-width="2.6" stroke-dasharray="{L:.0f} {L:.0f}" stroke-dashoffset="{L:.0f}"/>'
                 f'<g stroke-width="2.2">{"".join(ticks)}</g></g></svg>')
         js = [f'tl.set("#{g}", {{opacity: 1}}, {t0 + start:.4f});',
               f'tl.to("#{g}l", {{attr: {{"stroke-dashoffset": 0}}, duration: {dur}, ease: "power3.out"}}, {t0 + start:.4f});',
-              f'tl.to("#{g} .tk", {{opacity: 1, duration: 0.12, stagger: {dur / 9:.3f}, ease: "none"}}, {t0 + start + 0.05:.4f});']
+              f'tl.to("#{g} .tk", {{opacity: 1, duration: 0.12, stagger: {dur / 8:.3f}, ease: "none"}}, {t0 + start + 0.05:.4f});']
         return html, js
     return lay
 
@@ -164,8 +164,9 @@ def build():
               under=[R.track_runtime(),
                      pushed("pg", [road_line("rd", road, 0.4),
                                    R.route("rz", zz, start=ZS, dur=ZD, fade=0.0, glow_px=16.0),
-                                   camp_ring("cp", B[0], B[1], 5.0),
-                                   straight("st", 7.0)])],
+                                   straight("st", 7.0),
+                                   R.beacon("cp", B[0], B[1], start=5.0, until=10.0)])],   # the camp: our red pulsing pin
+                                   # (user, 20 Dec 18:50: "red dot pulsing for pins. Use that. Same theme everywhere")
               over=[pushed("pc", [pcard("lr", rx + 118, ry, "The road", 1.0),
                                   pcard("lc", B[0], B[1] + 66, "The camp", 5.4),
                                   pcard("lk", mid[0], ZB + 58, "8 km from the road", 8.4)])],
