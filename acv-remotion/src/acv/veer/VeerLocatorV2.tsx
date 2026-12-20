@@ -15,19 +15,19 @@ import MAP from "./south_india.json";
 import { glowDefs } from "./veerFinal";
 import { useFonts, camAt, toScreen, arc, partial, dPath, PL, type P, type Cam } from "./VeerLocator";
 
-const FPS = 24;
-const EXT = { x0: -820, y0: -700, x1: 1640, y1: 650 }; // the terrain image's extent in map px (public/veer/south_india_terrain_v2.json)
+export const FPS = 24;
+export const EXT = { x0: -820, y0: -700, x1: 1640, y1: 650 }; // the terrain image's extent in map px (public/veer/south_india_terrain_v2.json)
 const N = 360; // 15 s
-const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-const ramp = (f: number, a: number, b: number) => interpolate(f, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
+export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+export const ramp = (f: number, a: number, b: number) => interpolate(f, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
 
-const NEON: React.CSSProperties = {
+export const NEON: React.CSSProperties = {
   position: "absolute", fontFamily: "Courier Prime", fontWeight: 700, lineHeight: 1, textTransform: "uppercase",
   color: "#FFD49A", WebkitTextStroke: "1.3px #FFA238", whiteSpace: "nowrap",
 };
 
 // ---------- the map layers (terrain image + vectors), one camera ----------
-const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number }> = ({ cam, c0, f, zoneOp }) => {
+export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number }> = ({ cam, c0, f, zoneOp }) => {
   // parallax: the far terrain moves a few px less than the vectors (2-4 px over a whole move)
   const par: P = [Math.max(-4, Math.min(4, (cam.c[0] - c0[0]) * cam.s * 0.006)), Math.max(-4, Math.min(4, (cam.c[1] - c0[1]) * cam.s * 0.006))];
   const tIn = ramp(f, 0, 24);
@@ -68,7 +68,7 @@ const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number }> = ({ c
 };
 
 // ---------- a town for context: a small soft dot and a quiet name ----------
-const Town: React.FC<{ at: P; name: string; op: number; dy?: number }> = ({ at, name, op, dy = -12 }) => (
+export const Town: React.FC<{ at: P; name: string; op: number; dy?: number }> = ({ at, name, op, dy = -12 }) => (
   <div style={{ position: "absolute", left: at[0], top: at[1], opacity: op }}>
     <div style={{ position: "absolute", left: -3, top: -3, width: 6, height: 6, borderRadius: 3, background: "#D8D7D1", boxShadow: "0 0 6px rgba(216,215,209,.6)" }} />
     <div style={{ position: "absolute", left: 10, top: dy - 11, fontFamily: "Courier Prime", fontWeight: 700, fontSize: 19, color: "rgba(216,215,209,.72)",
@@ -77,7 +77,7 @@ const Town: React.FC<{ at: P; name: string; op: number; dy?: number }> = ({ at, 
 );
 
 // ---------- the red place beacon (as the calendar's) ----------
-const Beacon: React.FC<{ at: P; f: number; t0: number }> = ({ at, f, t0 }) => {
+export const Beacon: React.FC<{ at: P; f: number; t0: number }> = ({ at, f, t0 }) => {
   if (f < t0) return null;
   const a = clamp01((f - t0) / 8);
   const per = 2.8 * FPS;
@@ -98,7 +98,7 @@ const Beacon: React.FC<{ at: P; f: number; t0: number }> = ({ at, f, t0 }) => {
 };
 
 // ---------- one-box card with an L leader from the place ----------
-const Card: React.FC<{ at: P; f: number; t0: number; title: string; sub: string; dx: number; dy: number }> = ({ at, f, t0, title, sub, dx, dy }) => {
+export const Card: React.FC<{ at: P; f: number; t0: number; title: string; sub: string; dx: number; dy: number }> = ({ at, f, t0, title, sub, dx, dy }) => {
   const a = clamp01((f - t0) / 8);
   if (a <= 0) return null;
   const [px, py] = at;
@@ -161,7 +161,7 @@ const Journey: React.FC<{ pts: P[]; cam: Cam; prog: number; kind: Kind; fade?: n
 };
 
 // ---------- frame: background, vignette, date and day (no box), moving grain ----------
-const Shell: React.FC<{ f: number; dates: { f: number; text: string; day?: string }[]; children: React.ReactNode }> = ({ f, dates, children }) => {
+export const Shell: React.FC<{ f: number; dates: { f: number; text: string; day?: string }[]; children: React.ReactNode }> = ({ f, dates, children }) => {
   const fadeIn = clamp01(f / 12);
   return (
     <AbsoluteFill style={{ background: "#071C1A", overflow: "hidden" }}>
