@@ -35,44 +35,39 @@ CSS = """
 """
 
 
-def zigzag(seed=7, n=46):
-    """an irregular walk from A to B, 3 times as long as the straight line (24 km against 8): sharp turns of uneven size,
-    a few stretches that double back, softened only a little (one Chaikin pass), kept clear of the farm clearing."""
+def zigzag(seed=5, halves=16):
+    """the walk from A to B as a simple, uneven sine (user, 20 Dec: "Make the curves simple, not complicated. Maybe just
+    simple uneven sine waves"): smooth half-waves of slightly different widths and heights, alternating sides,
+    3 times as long as the straight line (24 km against 8), the swings below the line kept clear of the farm clearing."""
     rnd = random.Random(seed)
     L0 = math.hypot(B[0] - A[0], B[1] - A[1]); dx, dy = (B[0] - A[0]) / L0, (B[1] - A[1]) / L0; nx, ny = -dy, dx
-    inc, ss, side = [], [0.0], 1
-    for i in range(1, n):
-        inc.append(rnd.uniform(0.6, 1.5) * (1.0 if rnd.random() > 0.14 else -0.7))     # now and then it doubles back
-        if rnd.random() > 0.2:
-            side = -side                                                              # mostly a turn, sometimes it drifts on
-        ss.append(side * rnd.uniform(0.3, 1.0) * (0.72 if side < 0 else 1.0))       # swings below the line a little smaller
-    cum, ts = 0.0, [0.0]
-    for v in inc:
-        cum += v; ts.append(cum)
-    ts = [min(max(t / cum * 0.965, 0.0), 0.985) for t in ts]                           # spread over the whole way
-    ts += [0.995, 1.0]; ss += [0.12 * side, 0.0]
+    ws = [rnd.uniform(0.6, 1.4) for _ in range(halves)]
+    ws = [w / sum(ws) for w in ws]
+    hs = [rnd.uniform(0.62, 1.25) for _ in range(halves)]
+    hs[0] *= 0.7; hs[-1] *= 0.7                                   # a gentle start at the road and arrival at the camp
 
     def build(amp):
-        pts = []
-        for t, s_ in zip(ts, ss):
-            x, y = A[0] + dx * L0 * t + nx * s_ * amp, A[1] + dy * L0 * t + ny * s_ * amp
-            if x < 860:
-                y = min(y, 560.0)                                                     # clear of the clearing
-            pts.append((x, y))
-        q = [pts[0]]
-        for a_, b_ in zip(pts[:-1], pts[1:]):
-            q += [(a_[0] * .8 + b_[0] * .2, a_[1] * .8 + b_[1] * .2), (a_[0] * .2 + b_[0] * .8, a_[1] * .2 + b_[1] * .8)]
-        return q + [pts[-1]]
+        pts, t0 = [], 0.0
+        for i, (w, h) in enumerate(zip(ws, hs)):
+            side = 1 if i % 2 == 0 else -1
+            hh = h * amp
+            if side < 0 and A[0] + dx * L0 * (t0 + w / 2) < 900:
+                hh = min(hh, 100.0 * h)                               # clear of the clearing (y about 560 and lower)
+            for k in range(0 if i == 0 else 1, 25):
+                u = k / 24; t = t0 + w * u; off = side * hh * math.sin(math.pi * u)
+                pts.append((A[0] + dx * L0 * t + nx * off, A[1] + dy * L0 * t + ny * off))
+            t0 += w
+        return pts
 
-    L = lambda p: sum(math.hypot(b_[0] - a_[0], b_[1] - a_[1]) for a_, b_ in zip(p[:-1], p[1:]))
+    L = lambda q: sum(math.hypot(b_[0] - a_[0], b_[1] - a_[1]) for a_, b_ in zip(q[:-1], q[1:]))
     lo, hi = 10.0, 400.0
     for _ in range(40):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if L(build(mid)) < 3 * L0 else (lo, mid)
-    p = build((lo + hi) / 2)
-    ys = [q[1] for q in p]
-    print(f"zigzag {L(p):.0f} px for {L0:.0f} px straight ({L(p) / L0:.2f}x), amplitude {(lo + hi) / 2:.0f} px, y {min(ys):.0f}-{max(ys):.0f}")
-    return p
+    q = build((lo + hi) / 2)
+    ys = [v[1] for v in q]
+    print(f"walk {L(q):.0f} px for {L0:.0f} px straight ({L(q) / L0:.2f}x), amplitude {(lo + hi) / 2:.0f} px, y {min(ys):.0f}-{max(ys):.0f}")
+    return q
 
 
 def pushed(gid, layers):
