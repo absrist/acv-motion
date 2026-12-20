@@ -2,6 +2,8 @@
 
   python -I build_ch01_blender.py            -> ch01-blender/index.html        (footage + look + cards)
   python -I build_ch01_blender.py --cards    -> ch01-blender-cards/index.html  (cards only, transparent, for Premiere)
+  python -I build_ch01_blender.py --final    -> ch01-final-cards/index.html    (cards only, transparent, in the FINAL card
+        system of 20 Dec: neon golden-orange date and days line with no box, one-box cards, red beacons; CH10 redo brief v2)
 Only this film's card list lives here; the builder, look, fonts and textures come from the shared kit
 (motion/_kit/acv_cards.py + _kit/look-v1, since 2026-12-18). Tracks: motion/blender/veerappan/tracks/*_track.json.
 Videos expected in ch01-blender/assets/media/<shot>_<ver>.mp4 (S02 and S05 are v2 since 2026-12-18).
@@ -13,11 +15,12 @@ MOTION = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(MOTION, "_kit"))
 import acv_cards  # noqa: E402
 
-CARDS = "--cards" in sys.argv
+FINAL = "--final" in sys.argv     # 2026-12-20: the final card system (theme "final"), cards only
+CARDS = "--cards" in sys.argv or FINAL
 GPT = "--gpt" in sys.argv          # 2026-12-19: ChatGPT's look (colour pass, white-hot pins, boxed date, day clouds)
 RICH = "--rich" in sys.argv        # 2026-12-19: + the rich day scene (dense varied canopy, deep blue water) for S02-S04,
 GPT = GPT or RICH                  #   graded with a contrast curve, not the gpt_day colour pass (user: "use 'ours now' brightness")
-PROJ = os.path.join(HERE, "ch01-blender-rich" if RICH else (("ch01-blender-gpt-cards" if CARDS else "ch01-blender-gpt") if GPT else ("ch01-blender-cards" if CARDS else "ch01-blender")))
+PROJ = os.path.join(HERE, "ch01-final-cards") if FINAL else os.path.join(HERE, "ch01-blender-rich" if RICH else (("ch01-blender-gpt-cards" if CARDS else "ch01-blender-gpt") if GPT else ("ch01-blender-cards" if CARDS else "ch01-blender")))
 # rich renders: folder under 05 Videos/Blender per shot (S05 stays the clay night plate: the night look is a colour change only)
 RICH_SRC = {"CH01_S02_forest_push": "CH01_S02_forest_push_rich_v1", "CH01_S03_zoom_gopinatham": "CH01_S03_zoom_gopinatham_rich_v1",
             "CH01_S04_gorge_golden": "CH01_S04_gorge_rich_v1"}
@@ -97,8 +100,12 @@ def main():
         extra = R.CSS + R.theme_css("gpt")
         TITLE = TITLE.replace("Look V1 kit", "Look V1 kit in ChatGPT's look (--rich: rich day scene, 2026-12-19)" if RICH
                               else "Look V1 kit in ChatGPT's look (--gpt, 2026-12-19)")
+    if FINAL:
+        import acv_routes as R
+        extra = R.CSS + R.theme_css("final")
+        TITLE = TITLE.replace("Look V1 kit", "Look V1 kit, cards only, in the final card system (--final, 2026-12-20)")
     path, total = acv_cards.build(SCENES, TRK, PROJ, cards_only=CARDS, title=TITLE,
-                                  date=("18 January 1952", "19,267 days left"), extra_css=extra)
+                                  date=("18 January 1952", "19,267 DAYS LEFT" if FINAL else "19,267 days left"), extra_css=extra)
     print("wrote", path, "duration", round(total, 2), "s")
 
 

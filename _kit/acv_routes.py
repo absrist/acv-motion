@@ -800,6 +800,10 @@ FINAL_EXTRA = """
 .ecard .vl .lt { display: inline-block; font-family: "Courier Prime"; font-weight: 700; font-size: 22px; width: 30px; height: 30px;
                  line-height: 30px; text-align: center; border: 1.5px solid currentColor; border-radius: 4px; margin-right: 12px; position: relative; top: -2px; }
 .ecard .vl.grey { color: #858984; }
+/* place markers stay red in the final system (user, 20 Dec: gold is for dates, the day line and routes only) */
+.mk::before { background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff3ec 20%, #ff9a80 40%, #ff3a26 64%, #d8160c 100%);
+  box-shadow: 0 0 0 1px rgba(70,0,0,.30), 0 0 5px 2px rgba(255,50,32,.95), 0 0 14px 5px rgba(255,36,20,.48), 0 0 32px 10px rgba(255,30,18,.16); }
+.mk::after { border: 2px solid rgba(255,58,38,.85); border-color: rgba(255,58,38,.85); box-shadow: 0 0 8px rgba(255,40,24,.6), inset 0 0 6px rgba(255,40,24,.35); }
 .rline path { stroke: #FFD69A; stroke-width: 2.0; }
 .rline { filter: url(#acvGlowLine); }
 .rglow path { stroke: #FF982E; }
