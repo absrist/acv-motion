@@ -76,11 +76,15 @@ def share(y):
 
 
 def plate_path(shot):
-    for d in ("out", "from_mac"):
-        v = PVER if shot in PLN else VER
-        p = os.path.join(ST, "lpcity", d, shot + "_plate_%s.mp4" % v); t = os.path.join(ST, "lpcity", d, shot + "_track_%s.json" % v)
-        if os.path.exists(p) and os.path.exists(t): return p, t      # the track is copied after the plate is complete
-    return None, None
+    # newest complete plate of the allowed versions (LT_VERS, e.g. "v5,v4": the Mac's glow re-renders win over v4), PC or Mac
+    vs = [PVER] if shot in PLN else [v.strip() for v in os.environ.get("LT_VERS", "v5,%s" % VER).split(",") if v.strip()]
+    best = None
+    for v in vs:
+        for d in ("out", "from_mac"):
+            p = os.path.join(ST, "lpcity", d, shot + "_plate_%s.mp4" % v); t = os.path.join(ST, "lpcity", d, shot + "_track_%s.json" % v)
+            if os.path.exists(p) and os.path.exists(t):      # the track is copied after the plate is complete
+                if best is None or vs.index(v) < vs.index(best[2]) or (v == best[2] and os.path.getmtime(p) > os.path.getmtime(best[0])): best = (p, t, v)
+    return (best[0], best[1]) if best else (None, None)
 
 
 def build(shot):

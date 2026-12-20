@@ -1,0 +1,1481 @@
+{
+ "_about": "Living Terrain moving shots (2026-12-19). Render: BLR_SHOT=<id> BLR_ENGINE=EEVEE blender -b --factory-startup --python build_lpcity.py -- <view> x.png 24 100. cam keys: f = frame, cam = [lat, lon, metres above ground], at = [lat, lon] look-at. year = [[frame, year]] (buildings rise in their GHSL build year, old green land and old trees go). traffic = [[frame, 0..1]]. pins = extra points tracked for the overlay (_track.json). dur = seconds at 24 fps. slot = where it plays (narration v6 scene).",
+ "CH00_S02_1973_city": {
+  "view": "city_core",
+  "slot": "0.2",
+  "frames": 288,
+  "year": [
+   [
+    1,
+    1973
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.795,
+     77.54,
+     3500
+    ],
+    "at": [
+     12.972,
+     77.594
+    ]
+   },
+   {
+    "f": 288,
+    "cam": [
+     12.835,
+     77.555,
+     2600
+    ],
+    "at": [
+     12.972,
+     77.594
+    ]
+   }
+  ]
+ },
+ "CH00_S03_city_fills": {
+  "view": "city_core",
+  "slot": "0.3",
+  "frames": 432,
+  "year": [
+   [
+    1,
+    1973
+   ],
+   [
+    24,
+    1973
+   ],
+   [
+    380,
+    2022
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.835,
+     77.555,
+     2600
+    ],
+    "at": [
+     12.972,
+     77.594
+    ]
+   },
+   {
+    "f": 432,
+    "cam": [
+     12.852,
+     77.561,
+     2250
+    ],
+    "at": [
+     12.972,
+     77.594
+    ]
+   }
+  ]
+ },
+ "CH00_S07_lake_pullback": {
+  "view": "lake_ulsoor",
+  "slot": "0.7",
+  "frames": 240,
+  "year": [
+   [
+    1,
+    2026
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.98,
+     77.6175,
+     150
+    ],
+    "at": [
+     12.983,
+     77.62
+    ]
+   },
+   {
+    "f": 240,
+    "cam": [
+     12.972,
+     77.604,
+     560
+    ],
+    "at": [
+     12.983,
+     77.62
+    ]
+   }
+  ]
+ },
+ "CH01_S09_1973_pullback": {
+  "view": "city_se",
+  "slot": "1.9",
+  "frames": 480,
+  "year": [
+   [
+    1,
+    1973
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.935,
+     77.648,
+     650
+    ],
+    "at": [
+     12.965,
+     77.6
+    ]
+   },
+   {
+    "f": 480,
+    "cam": [
+     12.88,
+     77.705,
+     1500
+    ],
+    "at": [
+     12.965,
+     77.6
+    ]
+   }
+  ]
+ },
+ "CH02_S02_institutions": {
+  "view": "city_core",
+  "slot": "2.2",
+  "frames": 960,
+  "year": [
+   [
+    1,
+    1975
+   ]
+  ],
+  "pins": {
+   "IISc": [
+    13.0219,
+    77.5671
+   ],
+   "HAL": [
+    12.9496,
+    77.6686
+   ],
+   "BEL": [
+    13.0435,
+    77.544
+   ],
+   "ISRO": [
+    13.0359,
+    77.5874
+   ]
+  },
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.9,
+     77.56,
+     1900
+    ],
+    "at": [
+     12.99,
+     77.6
+    ]
+   },
+   {
+    "f": 960,
+    "cam": [
+     12.915,
+     77.585,
+     1700
+    ],
+    "at": [
+     12.995,
+     77.605
+    ]
+   }
+  ]
+ },
+ "CH02_S07_outward": {
+  "view": "city_core",
+  "slot": "2.7",
+  "frames": 600,
+  "year": [
+   [
+    1,
+    1990
+   ],
+   [
+    560,
+    2026
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.93,
+     77.585,
+     700
+    ],
+    "at": [
+     12.972,
+     77.594
+    ]
+   },
+   {
+    "f": 600,
+    "cam": [
+     12.8,
+     77.54,
+     4300
+    ],
+    "at": [
+     12.972,
+     77.594
+    ]
+   }
+  ]
+ },
+ "CH03_S03_city_fills_se": {
+  "view": "city_se",
+  "slot": "3.3",
+  "frames": 840,
+  "year": [
+   [
+    1,
+    1973
+   ],
+   [
+    48,
+    1973
+   ],
+   [
+    240,
+    1999
+   ],
+   [
+    400,
+    2005
+   ],
+   [
+    600,
+    2022
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.868,
+     77.718,
+     1750
+    ],
+    "at": [
+     12.965,
+     77.6
+    ]
+   },
+   {
+    "f": 840,
+    "cam": [
+     12.885,
+     77.698,
+     1350
+    ],
+    "at": [
+     12.965,
+     77.6
+    ]
+   }
+  ]
+ },
+ "CH03_S06_edge_north": {
+  "view": "edge_north",
+  "slot": "3.6",
+  "frames": 312,
+  "year": [
+   [
+    1,
+    1975
+   ],
+   [
+    280,
+    2020
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     13.03,
+     77.566,
+     1250
+    ],
+    "at": [
+     13.095,
+     77.595
+    ]
+   },
+   {
+    "f": 312,
+    "cam": [
+     13.04,
+     77.573,
+     1050
+    ],
+    "at": [
+     13.095,
+     77.595
+    ]
+   }
+  ]
+ },
+ "CH03_S06_edge_east": {
+  "view": "edge_east",
+  "slot": "3.6",
+  "frames": 312,
+  "year": [
+   [
+    1,
+    1975
+   ],
+   [
+    280,
+    2020
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.92,
+     77.694,
+     1150
+    ],
+    "at": [
+     12.97,
+     77.745
+    ]
+   },
+   {
+    "f": 312,
+    "cam": [
+     12.929,
+     77.703,
+     950
+    ],
+    "at": [
+     12.97,
+     77.745
+    ]
+   }
+  ]
+ },
+ "CH03_S06_edge_west": {
+  "view": "edge_west",
+  "slot": "3.6",
+  "frames": 312,
+  "year": [
+   [
+    1,
+    1975
+   ],
+   [
+    280,
+    2020
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.876,
+     77.54,
+     1150
+    ],
+    "at": [
+     12.91,
+     77.485
+    ]
+   },
+   {
+    "f": 312,
+    "cam": [
+     12.882,
+     77.532,
+     950
+    ],
+    "at": [
+     12.91,
+     77.485
+    ]
+   }
+  ]
+ },
+ "CH03_S10_east_towers": {
+  "view": "east_towers",
+  "slot": "3.10",
+  "frames": 720,
+  "acc_year": 2020.0,
+  "year": [
+   [
+    1,
+    2019.8
+   ],
+   [
+    12,
+    2019.8
+   ],
+   [
+    60,
+    2020.6
+   ],
+   [
+    470,
+    2020.6
+   ],
+   [
+    700,
+    2026
+   ]
+  ],
+  "pins": {
+   "tower": [
+    12.98204,
+    77.74098
+   ],
+   "water_src": [
+    12.98171,
+    77.73541
+   ],
+   "water_end": [
+    12.98196,
+    77.74059
+   ],
+   "road_src": [
+    12.97451,
+    77.74021
+   ],
+   "road_end": [
+    12.98169,
+    77.74093
+   ],
+   "drain_src": [
+    12.97951,
+    77.74971
+   ],
+   "drain_end": [
+    12.98189,
+    77.74127
+   ]
+  },
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.97901,
+     77.73821,
+     170
+    ],
+    "at": [
+     12.98204,
+     77.74098
+    ]
+   },
+   {
+    "f": 300,
+    "cam": [
+     12.97861,
+     77.73751,
+     230
+    ],
+    "at": [
+     12.98204,
+     77.74098
+    ]
+   },
+   {
+    "f": 470,
+    "cam": [
+     12.97831,
+     77.73701,
+     260
+    ],
+    "at": [
+     12.98204,
+     77.74098
+    ]
+   },
+   {
+    "f": 720,
+    "cam": [
+     12.9598,
+     77.7222,
+     760
+    ],
+    "at": [
+     12.9915,
+     77.7445
+    ]
+   }
+  ],
+  "tower_rise": [
+   2020.9,
+   2025.6
+  ]
+ },
+ "CH04_S02_orr": {
+  "view": "orr_east",
+  "slot": "4.2",
+  "frames": 576,
+  "traffic": [
+   [
+    1,
+    1
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.884,
+     77.618,
+     1500
+    ],
+    "at": [
+     12.94,
+     77.69
+    ]
+   },
+   {
+    "f": 576,
+    "cam": [
+     12.905,
+     77.648,
+     700
+    ],
+    "at": [
+     12.942,
+     77.692
+    ]
+   }
+  ]
+ },
+ "CH04_S05_orr_corridor": {
+  "view": "orr_east",
+  "slot": "4.5",
+  "frames": 840,
+  "traffic": [
+   [
+    1,
+    1
+   ]
+  ],
+  "pins": {
+   "Silk Board": [
+    12.9172,
+    77.6229
+   ],
+   "K.R. Puram": [
+    13.001,
+    77.688
+   ]
+  },
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.86,
+     77.64,
+     2700
+    ],
+    "at": [
+     12.96,
+     77.685
+    ]
+   },
+   {
+    "f": 840,
+    "cam": [
+     12.872,
+     77.648,
+     2200
+    ],
+    "at": [
+     12.962,
+     77.688
+    ]
+   }
+  ]
+ },
+ "CH05_S02_lockdown": {
+  "view": "orr_east",
+  "slot": "5.2",
+  "frames": 720,
+  "traffic": [
+   [
+    1,
+    1
+   ],
+   [
+    96,
+    1
+   ],
+   [
+    330,
+    0
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.905,
+     77.648,
+     700
+    ],
+    "at": [
+     12.942,
+     77.692
+    ]
+   },
+   {
+    "f": 720,
+    "cam": [
+     12.912,
+     77.66,
+     600
+    ],
+    "at": [
+     12.945,
+     77.698
+    ]
+   }
+  ]
+ },
+ "CH05_S05_traffic_returns": {
+  "view": "orr_east",
+  "slot": "5.5",
+  "frames": 216,
+  "traffic": [
+   [
+    1,
+    0
+   ],
+   [
+    190,
+    1
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.912,
+     77.66,
+     600
+    ],
+    "at": [
+     12.945,
+     77.698
+    ]
+   },
+   {
+    "f": 216,
+    "cam": [
+     12.909,
+     77.655,
+     680
+    ],
+    "at": [
+     12.944,
+     77.696
+    ]
+   }
+  ]
+ },
+ "CH08_S05_lake_push": {
+  "view": "lake_ulsoor",
+  "slot": "8.5",
+  "frames": 216,
+  "year": [
+   [
+    1,
+    2026
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.972,
+     77.604,
+     560
+    ],
+    "at": [
+     12.983,
+     77.62
+    ]
+   },
+   {
+    "f": 216,
+    "cam": [
+     12.978,
+     77.6125,
+     260
+    ],
+    "at": [
+     12.983,
+     77.62
+    ]
+   }
+  ]
+ },
+ "CH03_S05_lakes_207_93": {
+  "view": "city_lakes",
+  "slot": "3.5",
+  "frames": 840,
+  "water": "sat",
+  "year": [
+   [
+    1,
+    1973.0
+   ],
+   [
+    150,
+    1973.0
+   ],
+   [
+    300,
+    2007.0
+   ],
+   [
+    840,
+    2007.0
+   ]
+  ],
+  "rings": {
+   "frames": [
+    470,
+    600
+   ],
+   "share": 0.95,
+   "width": 44.0,
+   "offset": 16.0,
+   "min_area": 15000
+  },
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.84,
+     77.615,
+     20000
+    ],
+    "at": [
+     12.985,
+     77.615,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 300,
+    "cam": [
+     12.846,
+     77.627,
+     18800
+    ],
+    "at": [
+     12.982,
+     77.627,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 560,
+    "cam": [
+     12.862,
+     77.656,
+     9200
+    ],
+    "at": [
+     12.95,
+     77.672,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 840,
+    "cam": [
+     12.874,
+     77.671,
+     5200
+    ],
+    "at": [
+     12.936,
+     77.69,
+     0
+    ],
+    "lens": 32
+   }
+  ],
+  "_note": "User 2026-12-19: show the water bodies fading on the actual Bengaluru map. Real water from two satellite pictures (22 Jan 1973, 8 Feb 2007); counter = the study's 207 -> 93, in step with the water that goes."
+ },
+ "CH04_S03_vehicles_double": {
+  "view": "silk_board",
+  "slot": "4.3",
+  "frames": 840,
+  "year": [
+   [
+    1,
+    2015.0
+   ],
+   [
+    96,
+    2015.0
+   ],
+   [
+    250,
+    2026.0
+   ],
+   [
+    840,
+    2026.0
+   ]
+  ],
+  "junction": {
+   "r0": 70,
+   "arm_len": 1500,
+   "fill": [
+    [
+     1,
+     0.4375
+    ],
+    [
+     96,
+     0.4375
+    ],
+    [
+     250,
+     1.0
+    ],
+    [
+     840,
+     1.0
+    ]
+   ],
+   "out_rate": [
+    [
+     1,
+     0.5
+    ],
+    [
+     250,
+     1.1
+    ]
+   ],
+   "free_rate": [
+    [
+     1,
+     0.18
+    ],
+    [
+     250,
+     0.32
+    ]
+   ],
+   "kit": "gpt3d",
+   "flyovers": "silkboard_flyovers.json"
+  },
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.9156,
+     77.6223,
+     160
+    ],
+    "at": [
+     12.9172,
+     77.6229,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 96,
+    "cam": [
+     12.915,
+     77.6219,
+     230
+    ],
+    "at": [
+     12.9172,
+     77.623,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 330,
+    "cam": [
+     12.9085,
+     77.6192,
+     650
+    ],
+    "at": [
+     12.9172,
+     77.6234,
+     0
+    ],
+    "lens": 32
+   },
+   {
+    "f": 840,
+    "cam": [
+     12.9045,
+     77.6172,
+     950
+    ],
+    "at": [
+     12.9172,
+     77.624,
+     0
+    ],
+    "lens": 32
+   }
+  ],
+  "_note": "User 2026-12-19: vehicles reaching the traffic signal and growing in number from all sides. Silk Board, real OSM arms (traffic_sim.py), checked against Google Maps; queues grow with 56 lakh (2015) -> 1 crore 28 lakh (2026), timed to script v6 4.3."
+ },
+ "CH06_S02_boundaries": {
+  "view": "city_wide",
+  "slot": "6.2",
+  "frames": 1080,
+  "_note": "1949 old city + cantonment (pins), 1976 BDA (overlay text only: no boundary data), 2007 BBMP limit draws, Sept 2025 five corporations",
+  "pins": {
+   "Old city": [
+    12.9655,
+    77.577
+   ],
+   "Cantonment": [
+    12.984,
+    77.605
+   ]
+  },
+  "lines": [
+   {
+    "src": "bbmp_2007.json",
+    "colour": "#4A4844",
+    "width": 190,
+    "lift": 6,
+    "emit": 0.5,
+    "draw": [
+     340,
+     470
+    ],
+    "hide": [
+     560,
+     600
+    ]
+   },
+   {
+    "src": "gba_corporations.json",
+    "colour": "#C8613A",
+    "width": 170,
+    "lift": 7,
+    "emit": 0.4,
+    "draw": [
+     560,
+     760
+    ]
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.815,
+     77.6,
+     25000
+    ],
+    "at": [
+     12.945,
+     77.61
+    ],
+    "lens": 18
+   },
+   {
+    "f": 1080,
+    "cam": [
+     12.825,
+     77.605,
+     23500
+    ],
+    "at": [
+     12.945,
+     77.612
+    ],
+    "lens": 18
+   }
+  ],
+  "water_lift": 0.35
+ },
+ "CH08_S03_census_line": {
+  "view": "city_wide",
+  "slot": "8.3",
+  "frames": 648,
+  "_note": "the city to be counted on 1 March 2027: a terracotta line runs around Greater Bengaluru (outer edge of the five corporations)",
+  "lines": [
+   {
+    "src": "gba_outer.json",
+    "colour": "#C8613A",
+    "width": 210,
+    "lift": 7,
+    "emit": 0.5,
+    "draw": [
+     48,
+     400
+    ]
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.81,
+     77.625,
+     25500
+    ],
+    "at": [
+     12.945,
+     77.61
+    ],
+    "lens": 18
+   },
+   {
+    "f": 648,
+    "cam": [
+     12.815,
+     77.6,
+     24800
+    ],
+    "at": [
+     12.945,
+     77.61
+    ],
+    "lens": 18
+   }
+  ],
+  "water_lift": 0.35
+ },
+ "CH07_S04_floods": {
+  "view": "city_floods",
+  "slot": "7.4",
+  "frames": 720,
+  "_note": "rain runs down the old channels (OSM drains), then spills onto the streets where the Sept 2022 floods hit: Yemalur, Bellandur ORR, Sarjapur Road / Rainbow Drive, Panathur, Mahadevapura (approximate spots from news reports) Spots checked on Google Maps 2026-12-20 (01 Research/Images/CH07_S04_ref_google_map_z13_flood_spots_v1.png).",
+  "lines": [
+   {
+    "src": "npz:drain",
+    "colour": "#4FA3D9",
+    "width": 24,
+    "lift": 3.0,
+    "emit": 0.6,
+    "draw": [
+     48,
+     300
+    ]
+   }
+  ],
+  "pools": [
+   [
+    12.953,
+    77.683,
+    560,
+    330,
+    520
+   ],
+   [
+    12.927,
+    77.68,
+    560,
+    360,
+    560
+   ],
+   [
+    12.911,
+    77.685,
+    560,
+    390,
+    590
+   ],
+   [
+    12.9372,
+    77.7105,
+    560,
+    420,
+    610
+   ],
+   [
+    12.9925,
+    77.6945,
+    560,
+    450,
+    640
+   ]
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.85,
+     77.63,
+     3600
+    ],
+    "at": [
+     12.935,
+     77.69
+    ]
+   },
+   {
+    "f": 720,
+    "cam": [
+     12.88,
+     77.655,
+     2300
+    ],
+    "at": [
+     12.937,
+     77.69
+    ]
+   }
+  ],
+  "water_lift": 0.35
+ },
+ "CH04_S08_metro_lines": {
+  "view": "city_wide",
+  "slot": "4.8",
+  "frames": 720,
+  "water_lift": 0.35,
+  "_note": "Namma Metro on the real map (OSM track): Purple, Green, Yellow, then Pink draw in their own colours; Blue (Phase 2A/2B, still being built) dashed at the end. Narration: a little over 100 km open by late 2026. Checked against Google Maps transit 2026-12-20: OSM track matches; Pink open only Kalena Agrahara to ~Dairy Circle, Blue not open (both dashed).",
+  "lines": [
+   {
+    "src": "metro_purple.json",
+    "colour": "#8B3F98",
+    "width": 170,
+    "lift": 9,
+    "emit": 0.45,
+    "draw": [
+     48,
+     210
+    ]
+   },
+   {
+    "src": "metro_green_all.json",
+    "colour": "#3FA142",
+    "width": 170,
+    "lift": 9,
+    "emit": 0.45,
+    "draw": [
+     170,
+     330
+    ]
+   },
+   {
+    "src": "metro_yellow.json",
+    "colour": "#F2C12E",
+    "width": 170,
+    "lift": 9,
+    "emit": 0.45,
+    "draw": [
+     300,
+     420
+    ]
+   },
+   {
+    "src": "metro_pink_open.json",
+    "colour": "#FF49A7",
+    "width": 170,
+    "lift": 9,
+    "emit": 0.45,
+    "draw": [
+     400,
+     470
+    ]
+   },
+   {
+    "src": "metro_pink_uc_one.json",
+    "colour": "#FF49A7",
+    "width": 140,
+    "lift": 9,
+    "emit": 0.35,
+    "draw": [
+     540,
+     680
+    ],
+    "dash": 260
+   },
+   {
+    "src": "metro_blue_one.json",
+    "colour": "#2E6FB5",
+    "width": 140,
+    "lift": 9,
+    "emit": 0.35,
+    "draw": [
+     540,
+     680
+    ],
+    "dash": 260
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.87,
+     77.605,
+     16500
+    ],
+    "at": [
+     12.968,
+     77.615
+    ],
+    "lens": 30
+   },
+   {
+    "f": 720,
+    "cam": [
+     12.878,
+     77.612,
+     15000
+    ],
+    "at": [
+     12.97,
+     77.618
+    ],
+    "lens": 30
+   }
+  ]
+ },
+ "CH06_S03_six_bodies": {
+  "view": "city_wide",
+  "slot": "6.3",
+  "frames": 840,
+  "water_lift": 0.35,
+  "_note": "One city, six bodies: six real layers on the same streets (OSM): corporations (five outlines, 2025), land planning (the city edge), water (pipelines), buses (major + primary roads), metro (open lines), power (power lines). Metro checked on Google Maps transit 2026-12-20; pipelines and power lines are not shown on Google Maps, OSM only. One colour per body: corporations terracotta, land edge near-black, water blue, buses navy, metro purple, power amber.",
+  "lines": [
+   {
+    "src": "gba_corporations.json",
+    "colour": "#C8613A",
+    "width": 90,
+    "lift": 12,
+    "emit": 0.4,
+    "draw": [
+     1,
+     60
+    ]
+   },
+   {
+    "src": "gba_outer.json",
+    "colour": "#2B2A28",
+    "width": 200,
+    "lift": 6,
+    "emit": 0.3,
+    "draw": [
+     130,
+     230
+    ]
+   },
+   {
+    "src": "water_pipelines.json",
+    "colour": "#2F8FD0",
+    "width": 130,
+    "lift": 8,
+    "emit": 0.5,
+    "draw": [
+     230,
+     330
+    ]
+   },
+   {
+    "src": "npz:road_major",
+    "colour": "#34507A",
+    "width": 70,
+    "lift": 4.5,
+    "emit": 0.35,
+    "draw": [
+     330,
+     420
+    ]
+   },
+   {
+    "src": "npz:road_primary",
+    "colour": "#34507A",
+    "width": 45,
+    "lift": 4.4,
+    "emit": 0.3,
+    "draw": [
+     340,
+     430
+    ]
+   },
+   {
+    "src": "metro_purple.json",
+    "colour": "#8B3F98",
+    "width": 120,
+    "lift": 10,
+    "emit": 0.45,
+    "draw": [
+     420,
+     470
+    ]
+   },
+   {
+    "src": "metro_green_all.json",
+    "colour": "#8B3F98",
+    "width": 120,
+    "lift": 10,
+    "emit": 0.45,
+    "draw": [
+     420,
+     470
+    ]
+   },
+   {
+    "src": "metro_yellow.json",
+    "colour": "#8B3F98",
+    "width": 120,
+    "lift": 10,
+    "emit": 0.45,
+    "draw": [
+     425,
+     470
+    ]
+   },
+   {
+    "src": "metro_pink_open.json",
+    "colour": "#8B3F98",
+    "width": 120,
+    "lift": 10,
+    "emit": 0.45,
+    "draw": [
+     425,
+     470
+    ]
+   },
+   {
+    "src": "power_lines.json",
+    "colour": "#E3A12F",
+    "width": 60,
+    "lift": 7,
+    "emit": 0.45,
+    "draw": [
+     470,
+     560
+    ]
+   }
+  ],
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.83,
+     77.6,
+     23000
+    ],
+    "at": [
+     12.955,
+     77.61
+    ],
+    "lens": 22
+   },
+   {
+    "f": 840,
+    "cam": [
+     12.85,
+     77.605,
+     20000
+    ],
+    "at": [
+     12.96,
+     77.612
+    ],
+    "lens": 22
+   }
+  ]
+ },
+ "CH01_S04_three_valleys": {
+  "view": "city_lakes",
+  "slot": "1.4",
+  "frames": 600,
+  "year": [
+   [
+    1,
+    1973
+   ]
+  ],
+  "cascade": {
+   "src": [
+    "lake",
+    "lost"
+   ],
+   "f0": 48,
+   "f1": 470,
+   "min_area_m2": 20000,
+   "width": 135,
+   "fill_frames": 10,
+   "stagger": 36,
+   "max_area_m2": 4500000.0,
+   "divide_draw": [
+    470,
+    530
+   ]
+  },
+  "_note": "1.4 (2:50): three valleys, the real tank chain (OSM lakes + lost lakes) lighting up downhill in blue on the real ground heights (cascade_kit.py; Mac 2026-12-20)",
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.93,
+     77.627,
+     33000
+    ],
+    "at": [
+     12.99,
+     77.627
+    ]
+   },
+   {
+    "f": 600,
+    "cam": [
+     12.935,
+     77.627,
+     30000
+    ],
+    "at": [
+     12.99,
+     77.627
+    ]
+   }
+  ],
+  "calm_land": 0.5
+ }
+}

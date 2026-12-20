@@ -14,15 +14,20 @@
       .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
       .pin .dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 6px; background: #C8613A; box-shadow: 0 0 0 3px rgba(248,247,241,0.85); }
       .pin .stem { position: absolute; left: -0.75px; top: -78px; width: 1.5px; height: 70px; background: rgba(40,43,41,0.6); }
-      .pin .lab { text-shadow: 0 0 6px rgba(255,255,255,0.9), 0 0 2px rgba(255,255,255,0.9); position: absolute; left: 0; top: -112px; transform: translateX(-50%); white-space: nowrap; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 22px; letter-spacing: 0.34em; margin-right: -0.34em; color: #282B29; }
+      /* every map name sits in a box card (user, 2026-12-20: "For all the maps titles, use a box card, so that the name is visible clearly") */
+      .pin .lab { position: absolute; left: 0; top: -112px; transform: translateX(-50%); white-space: nowrap; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 22px; letter-spacing: 0.3em; color: #2A2E2C;
+        background: rgba(246,243,236,0.96); padding: 7px 10px 5px 17px; border-radius: 4px; box-shadow: 0 1px 2px rgba(20,24,22,0.25), 0 3px 12px rgba(20,24,22,0.18); border-left: 3px solid #C8613A; }
       .pin.r .lab { transform: translateX(-100%); margin-left: 10px; }
       .pin.l .lab { transform: none; margin-left: -10px; }
       #lines { position: absolute; left: 0; top: 0; }
       .llab, .qm { position: absolute; left: 0; top: 0; will-change: transform; white-space: nowrap; text-shadow: 0 0 6px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.95); }
-      .llab { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.3em; color: #282B29; margin: -46px 0 0 -40px; }
+      .llab { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.3em; color: #2A2E2C; margin: -50px 0 0 -40px; text-shadow: none;
+        background: rgba(246,243,236,0.96); padding: 7px 10px 5px 17px; border-radius: 4px; box-shadow: 0 1px 2px rgba(20,24,22,0.25), 0 3px 12px rgba(20,24,22,0.18); }
       .qm { font-family: "Fraunces", serif; font-weight: 700; font-size: 60px; color: #8E3A22; margin: -62px 0 0 14px; }
-      #cap { position: absolute; left: 360px; top: 790px; width: 1200px; padding: 30px 0 34px; background: radial-gradient(ellipse at 50% 50%, rgba(250,249,245,0.62) 0%, rgba(250,249,245,0.35) 45%, rgba(250,249,245,0) 72%); text-align: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 54px; line-height: 1.18; color: #212423; text-shadow: 0 0 18px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.9); }
-      .capn { position: absolute; left: 360px; top: 880px; width: 1200px; padding: 26px 0 30px; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(250,249,245,0.66) 0%, rgba(250,249,245,0.36) 45%, rgba(250,249,245,0) 72%); text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 40px; letter-spacing: 0.14em; color: #212423; text-shadow: 0 0 16px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.9); }
+      #cap { position: absolute; left: 360px; top: 790px; width: 1200px; padding: 30px 0 34px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 54px; line-height: 1.18; color: #212423; }
+      .capn { position: absolute; left: 360px; top: 880px; width: 1200px; padding: 26px 0 30px; opacity: 0; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 40px; letter-spacing: 0.14em; color: #212423; }
+      #cap .card, .capn .card { display: inline-block; background: rgba(246,243,236,0.96); padding: 16px 34px 14px; border-radius: 5px; box-shadow: 0 1px 3px rgba(20,24,22,0.25), 0 6px 22px rgba(20,24,22,0.20); }
+      .capn .card { padding: 14px 30px 12px 34px; }
       #cnt { position: absolute; right: 150px; top: 150px; text-align: right; text-shadow: 0 0 14px rgba(255,255,255,0.85), 0 0 3px rgba(255,255,255,0.9); }
       #cnt .kick { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.42em; margin-right: -0.42em; color: #8E3A22; }
       #cnt .rule { width: 260px; height: 1.5px; background: rgba(40,43,41,0.55); margin: 18px 0 16px auto; }
@@ -41,7 +46,7 @@
       #cnt.g #cmp .chip { font-size: 22px; margin-top: 10px; background: rgba(236,230,218,0.78); }
       #cnt.g #cmp .bar { width: 3px; background: #C96B4B; border-radius: 1px; }
       #cnt.g .pc { color: #DCD6CA; font-size: 28px; max-width: 600px; margin: 22px 0 0 auto; line-height: 1.3; opacity: 0; }
-      .pin.g .lab { background: rgba(246,243,236,0.94); color: #2A2E2C; text-shadow: none; padding: 6px 10px 4px 16px; border-radius: 4px; font-size: 22px; letter-spacing: 0.3em; margin-right: 0; box-shadow: 0 1px 6px rgba(20,24,22,0.18); }
+      .pin.g .lab { border-left: none; padding: 7px 10px 5px 16px; }
       .pin.g .stem { background: rgba(42,46,44,0.78); }
       .pin.g .dot { left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 7px; background: #C96B4B; box-shadow: 0 0 0 2.5px #F6F3EC; }
       .pin.g .ring { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #C96B4B; box-sizing: border-box; opacity: 0; }

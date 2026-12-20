@@ -228,7 +228,7 @@ if __name__ == "__main__":
         os.makedirs(A.png, exist_ok=True)
     ff = G._ffmpeg()
     enc = [ff, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "24", "-i", "-",
-           "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "17",
+           "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "h264_nvenc", "-preset", "p5", "-cq", os.environ.get("ACV_ALIVE_CQ", "17"),
            "-b:v", "0", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", A.out]
     p = subprocess.Popen(enc, stdin=subprocess.PIPE)
     import multiprocessing as mp
