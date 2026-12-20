@@ -264,9 +264,31 @@ def grain(out, amt=1.0, rng=None):
 
 
 
+# Two-tone (2026-12-20, Veerappan Frame Rules 19:00: "one look for every 3D scene", the ambulance road colours).
+# For renders made before the rule (CH01 rich day forest, reused in flashback 1): brightness goes onto the ambulance
+# road ramp (dark teal-green #071C1A/#111917 -> greys #303532 #626762 #858984 #A8AAA5 -> whites #D8D7D1 #F2F0E9),
+# a hint of the original colour stays (sat), a light vignette. Warm lamps don't exist in these day frames.
+_TT_HEX = [(0.00, "#071C1A"), (0.10, "#111917"), (0.24, "#303532"), (0.40, "#626762"), (0.55, "#858984"),
+           (0.70, "#A8AAA5"), (0.86, "#D8D7D1"), (1.00, "#F2F0E9")]
+_TT_X = np.array([x for x, _ in _TT_HEX])
+_TT_C = np.array([[int(h[i:i + 2], 16) / 255.0 for i in (1, 3, 5)] for _, h in _TT_HEX])
+
+
+def twotone(a, sat=0.10, lift=1.0, gamma=1.20):
+    a = rich_contrast(a)
+    L = a[..., 0] * .2126 + a[..., 1] * .7152 + a[..., 2] * .0722
+    t = np.clip(L * lift, 0, 1) ** gamma
+    out = np.stack([np.interp(t, _TT_X, _TT_C[:, c]) for c in range(3)], -1)
+    out = out + sat * (a - L[..., None])
+    H, W = out.shape[:2]
+    xx, y2 = np.meshgrid(np.linspace(-1, 1, W), np.linspace(-1, 1, H))
+    out = out * (1 - 0.16 * smooth(0.6, 1.5, np.sqrt(xx ** 2 + y2 ** 2)))[..., None]
+    return np.clip(out, 0, 1)
+
+
 LOOKS = {"night_glow": night_glow, "day_glow": day_glow, "golden_glow": lambda a: day_glow(a, base=rich_golden),
          "rich_golden": rich_golden, "night_v2": night_v2, "night_v3": night_v3, "gpt_night": gpt_night, "gpt_day": gpt_day, "gpt_overcast": gpt_overcast, "rich_contrast": rich_contrast,
-         "rich_day": rich_day, "none": lambda a: a}
+         "rich_day": rich_day, "twotone": twotone, "none": lambda a: a}
 
 
 # ---------------- whole plates: grade every frame and encode straight to a video (no graded PNGs on disk) ----------------
