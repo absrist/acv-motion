@@ -754,32 +754,34 @@ CSS += """
 # #F4A340, neon red #FF3038 only for people's movements) + the user's notes on first cut v1 (19 Dec: "no box around
 # dates", one box per card with the date and place inside it in a smaller font, fewer words) + 20 Dec 12:10 ("For all
 # the maps titles, use a box card, so that the name is visible clearly... routes... need some glow, like a neon glow").
-#   THREE colours only (user, 20 Dec 15:10): neon red (the date, the DAY counter, people's routes and dots: "the same
-#   color as that neon ish red map thing"), whites and greys (text, boxes), teal (zones, OUR READING). No orange.
-#   date line: the old font (Courier Prime Bold caps, 50 px) in neon red, NO box, top-left; DAY n / 108 the same, top-right
+#   THREE colours (user, 20 Dec 15:10), the first changed to GOLD at 15:48 ("I dont like the red neon thing anymore... the
+#   golden glow"): glossy gold with a soft glow (the date, the DAY counter, people's routes and their dots), whites and
+#   greys (text, boxes), teal (zones, OUR READING). Place beacons keep their small red dot (18 Dec). No orange.
+#   date line: the old font (Courier Prime Bold caps, 50 px) in glossy gold, NO box, top-left; DAY n / 108 the same, top-right
 #   no source numbers on screen (user, 20 Dec 15:10: "Instead we will give clean source description")
 #   map titles (labels, side labels, place names): one solid box card, tiny rounded corners
 #   event card: ecard(), ONE box, the title, then a smaller date / place line; ecard(kind="reading") = OUR READING
 #   versions: one line each inside one box (vcard), A and B white, C grey; source numbers in orange
-#   people's routes: neon red, a hot pale core + a soft red halo; grey dashed routes for what no record backs
+#   people's routes: gold, a pale core + a soft amber halo; grey dashed routes for what no record backs
 # Use: extra_css = R.CSS + R.theme_css("final"); cards with R.ecard / R.vcard.
 FINAL_EXTRA = """
 .dateback { background: radial-gradient(ellipse at 13% 14%, rgba(5,9,8,.50) 0%, rgba(5,9,8,.22) 40%, rgba(0,0,0,0) 66%); }
 .neon { font-family: "Courier Prime"; font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: .06em; text-transform: uppercase;
         left: 70px; top: 52px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-text-stroke: 0;
-        color: #FFE9E5; -webkit-text-stroke: 1.9px #E8110C; filter: none;
-        text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(255,24,16,.95), 0 0 10px rgba(235,12,8,.75), 0 0 24px rgba(210,0,0,.42); }
-/* Stranger Things red (user, 20 Dec 15:12: "They look pink, make it stranger things kinda red and add that inner white glow
-   effect, not too much though"): a deep red rim and glow round a faint white-hot core */
+        background: linear-gradient(180deg, #FFF4DC 0%, #FCE0AA 42%, #F1C27E 70%, #DFA55C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
+        filter: drop-shadow(0 1px 1px rgba(0,0,0,.75)) drop-shadow(0 0 3px rgba(255,196,112,.55)) drop-shadow(0 0 12px rgba(244,166,72,.30)); }
+/* golden glow (user, 20 Dec 15:48, with ChatGPT's night-drive frame: "I dont like the red neon thing anymore. Lets use the
+   second one attached. the golden glow. For the fonts(only dates and day) and the route. Make it glossy so that it has the
+   soft subtle glow to it"): pale gold, lighter at the top (gloss), a soft amber glow */
 .tag .edge { inset: 0; border: 1.5px solid rgba(242,240,233,.42); background: rgba(17,25,23,.88); filter: none; border-radius: 4px;
              box-shadow: 0 3px 12px rgba(0,0,0,.38); }
 .tag .t { color: #F2F0E9; }
 .tag.small .t { font-family: "Special Elite"; font-size: 25px; padding: 7px 13px 5px; letter-spacing: .02em; }
 .tag.days { left: auto; right: 72px; top: 62px; }
 .tag.days .edge { display: none; }
-.tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; color: #FFE9E5; padding: 0;
-               -webkit-text-stroke: 1.3px #E8110C;
-               text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(255,24,16,.95), 0 0 8px rgba(235,12,8,.70), 0 0 18px rgba(210,0,0,.38); }
+.tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; padding: 0;
+               background: linear-gradient(180deg, #FFF4DC 0%, #FCE0AA 42%, #F1C27E 70%, #DFA55C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
+               filter: drop-shadow(0 1px 1px rgba(0,0,0,.75)) drop-shadow(0 0 3px rgba(255,196,112,.50)) drop-shadow(0 0 10px rgba(244,166,72,.26)); }
 .grain { opacity: .10; }
 .ecard { position: absolute; background: rgba(17,25,23,.90); border: 1.5px solid rgba(242,240,233,.42); border-radius: 4px;
          padding: 15px 22px 13px; box-shadow: 0 4px 18px rgba(0,0,0,.42); will-change: transform, opacity; }
@@ -793,14 +795,14 @@ FINAL_EXTRA = """
 .ecard .vl .lt { display: inline-block; font-family: "Courier Prime"; font-weight: 700; font-size: 22px; width: 30px; height: 30px;
                  line-height: 30px; text-align: center; border: 1.5px solid currentColor; border-radius: 4px; margin-right: 12px; position: relative; top: -2px; }
 .ecard .vl.grey { color: #858984; }
-.rline path { stroke: #FFE6E3; stroke-width: 2.0; }
-.rline { filter: drop-shadow(0 0 1.5px rgb(255,48,56)) drop-shadow(0 0 5px rgba(255,48,56,.85)) drop-shadow(0 0 13px rgba(255,48,56,.42)); }
-.rglow path { stroke: #FF3038; }
+.rline path { stroke: #FFE6B8; stroke-width: 2.0; }
+.rline { filter: drop-shadow(0 0 1.5px rgba(255,200,118,.95)) drop-shadow(0 0 5px rgba(246,170,72,.60)) drop-shadow(0 0 14px rgba(236,148,52,.28)); }
+.rglow path { stroke: #F2B25E; }
 .rline.grey path { stroke: #A8AAA5; stroke-width: 2.0; stroke-dasharray: 8 8; }
 .rline.grey { filter: drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(168,170,165,.35)); }
 .vr { color: #F2F0E9; }
 """
-THEMES["final"] = ((255, 48, 56), (57, 127, 120), FINAL_EXTRA)
+THEMES["final"] = ((246, 184, 96), (57, 127, 120), FINAL_EXTRA)   # gold routes (20 Dec 15:48); place beacons stay red
 
 
 def _anchor(x, y, anchor):
