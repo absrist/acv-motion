@@ -777,7 +777,8 @@ FINAL_EXTRA = """
    warm gold (#FFEACB at the top to #FFAD4C at the bottom), the glow a deeper golden orange; 16:10 "When you make the outer
    glow, add some grain. The fonts have that gradient. Make them look more neon. So that those sharper font outline gets
    that glow": no gradient, a warm gold letter with a crisp golden-orange outline that lights a tight glow, and an outer
-   glow with moving grain in it (SVG filters GLOW_DEFS below; acv_cards.build adds them and moves the grain) */
+   glow with moving grain in it (SVG filters GLOW_DEFS below; acv_cards.build adds them and moves the grain); 16:15 "Reduce
+   the feather of the glow, a bit less in size": the glows about 30 % tighter */
 .tag .edge { inset: 0; border: 1.5px solid rgba(242,240,233,.42); background: rgba(17,25,23,.88); filter: none; border-radius: 4px;
              box-shadow: 0 3px 12px rgba(0,0,0,.38); }
 .tag .t { color: #F2F0E9; }
@@ -835,9 +836,9 @@ def _glow_filter(fid, tight, kt, mid, wide, km, kw, region, inner="#FFB347", out
 _TXT = 'x="-12%" y="-110%" width="124%" height="320%"'
 _ALL = 'x="0" y="0" width="100%" height="100%"'
 GLOW_DEFS = ('<svg width="0" height="0" style="position:absolute">'
-             + _glow_filter("acvGlowDate", 1.0, 1.0, 3.6, 9.5, 1.35, 1.0, _TXT)
-             + _glow_filter("acvGlowDay", 0.8, 1.0, 2.6, 7.0, 1.35, 1.0, 'x="-12%" y="-150%" width="124%" height="400%"')
-             + _glow_filter("acvGlowLine", 1.0, 2.2, 2.8, 7.5, 4.0, 3.2, _ALL, shadow=False)
+             + _glow_filter("acvGlowDate", 0.9, 1.0, 2.5, 6.5, 1.35, 1.0, _TXT)
+             + _glow_filter("acvGlowDay", 0.7, 1.0, 1.8, 4.8, 1.35, 1.0, 'x="-12%" y="-150%" width="124%" height="400%"')
+             + _glow_filter("acvGlowLine", 0.9, 2.2, 2.1, 5.2, 4.0, 3.2, _ALL, shadow=False)
              + '<filter id="acvGrain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
                '<feTurbulence id="acvGrainN" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/>'
                '<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/>'
