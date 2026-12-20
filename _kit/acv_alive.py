@@ -68,14 +68,21 @@ def ground_hit(cam, sensor, W, H, px, py, zg):
 _TEX = {}
 
 
-def tex(no, maxw=900):
-    if no not in _TEX:
+def tex(no, maxw=900, pad=False):
+    key = (no, pad)
+    if key not in _TEX:
         im = Image.open(os.path.join(CLOUDS, f"{no:02d}.png")).convert("RGBA")
         im = im.crop(im.getchannel("A").getbbox())
         if im.width > maxw:
             im = im.resize((maxw, max(2, int(im.height * maxw / im.width))), Image.LANCZOS)
-        _TEX[no] = np.asarray(im).astype(np.float32) / 255.0
-    return _TEX[no]
+        if pad:                                            # a transparent border (PADF of the size each side) for the haze
+            pw, ph = int(im.width * PADF), int(im.height * PADF)
+            big = Image.new("RGBA", (im.width + 2 * pw, im.height + 2 * ph), (0, 0, 0, 0)); big.paste(im, (pw, ph)); im = big
+        _TEX[key] = np.asarray(im).astype(np.float32) / 255.0
+    return _TEX[key]
+
+
+PADF = 0.22
 
 
 def plan(C, kind, n, seed, wind_ms, sun_fallback):
@@ -104,6 +111,8 @@ def plan(C, kind, n, seed, wind_ms, sun_fallback):
         no = int(rng.choice(files)); t = tex(no); w = span * rng.uniform(*L["size"])
         out.append(dict(no=no, x=x, y=y, z=z, w=w, h=w * t.shape[0] / t.shape[1], rot=rng.uniform(0, np.pi),
                         op=rng.uniform(*L["op"]) * (0.45 + 0.55 * G.smooth(0.2, 0.6, r))))
+    if HILL.get("n"):
+        out += hill_clouds(C, kind, HILL["n"], rng, files, (x0, y0, x1, y1), span, mid)
     ang = np.radians(rng.uniform(60, 75) if kind != "night" else rng.uniform(220, 240))      # monsoon to ENE; Nov wind to SW
     wind = np.array([np.sin(ang), np.cos(ang)]) * wind_ms / 24.0 * S          # real speed: metres a second -> per frame
     if C.get("sun") and C["sun"][2] > 0.05:
@@ -112,6 +121,74 @@ def plan(C, kind, n, seed, wind_ms, sun_fallback):
         saz, sel = np.radians(sun_fallback[0]), np.radians(sun_fallback[1])
         sunv = np.array([np.sin(saz), np.cos(saz)]) / np.tan(sel)
     return out, wind, zg, sunv
+
+# ---------------- hill clouds (user, 2026-12-20 15:30: "Add some thicker clouds as well. Make them look more realistic
+# and more clouds near the hills or mountains. so it looks real") ----------------
+# Monsoon cloud sits on the ridges of the Ghats: each hill cloud is a small cluster of 3 thick puffs, 150-450 m above the
+# real ground (the plate's own height grid, same 1.6x relief), placed on the higher ground the shot sees. It casts its
+# shadow on the slope right under it, and each puff is lit on its sun side and greyer on the other, so it reads as a
+# body of cloud, not a flat cut-out. --land <kidnap/data or data_east> turns them on.
+HILL = {}
+BANK = np.radians(68.0)                                  # monsoon wind to the ENE (as the drift)
+HLOOK = {"night": dict(op=(0.20, 0.38), size=(0.035, 0.07), tint=(0.36, 0.41, 0.48)),
+         "day": dict(op=(0.78, 0.95), size=(0.045, 0.090), tint=(0.95, 0.955, 0.965)),
+         "golden": dict(op=(0.74, 0.92), size=(0.040, 0.080), tint=(1.0, 0.90, 0.76))}
+
+
+def load_land(data_dir, ze=1.6):
+    d = np.load(os.path.join(data_dir, "region_grid.npz")); H0 = d["height"].astype(np.float32); HMIN = float(H0.min())
+    g = json.load(open(os.path.join(data_dir, "region_vectors.json"), encoding="utf-8"))["grid"]
+    ny, nx = H0.shape
+
+    def height_at(x, y):
+        gx = np.clip((np.asarray(x) / S + g["w"] / 2) / g["step"], 0, nx - 1.001)
+        gy = np.clip((np.asarray(y) / S + g["h"] / 2) / g["step"], 0, ny - 1.001)
+        x0 = np.floor(gx).astype(int); y0 = np.floor(gy).astype(int); fx = gx - x0; fy = gy - y0
+        h = (H0[y0, x0] * (1 - fx) * (1 - fy) + H0[y0, x0 + 1] * fx * (1 - fy) + H0[y0 + 1, x0] * (1 - fx) * fy
+             + H0[y0 + 1, x0 + 1] * fx * fy)
+        return (h - HMIN) * ze * S
+    return height_at
+
+
+def hill_clouds(C, kind, n, rng, files, box, span, mid):
+    W, H = C["res"]; sn = C["sensor"]; hat = HILL["height_at"]; ze = HILL.get("ze", 1.6); L = HLOOK[kind]
+    x0, y0, x1, y1 = box
+    cx = rng.uniform(x0 - 0.05 * span, x1 + 0.05 * span, 6000); cy = rng.uniform(y0 - 0.05 * span, y1 + 0.05 * span, 6000)
+    hz = hat(cx, cy)
+    uv, zc = project(mid, sn, W, H, np.c_[cx, cy, hz])
+    on = (zc > 0) & (uv[:, 0] > -0.15 * W) & (uv[:, 0] < 1.15 * W) & (uv[:, 1] > -0.1 * H) & (uv[:, 1] < 1.1 * H)
+    if on.sum() < 20:
+        return []
+    cx, cy, hz, uv = cx[on], cy[on], hz[on], uv[on]
+    cut = np.quantile(hz, 0.62)                           # the higher ground in view: ridges, hill tops, the Ghat wall
+    hi = np.where(hz >= cut)[0]
+    w8 = (hz[hi] - cut) + 1e-4; w8 = w8 / w8.sum()
+    out = []; tries = 0
+    while len(out) < 5 * n and tries < 600:
+        tries += 1
+        k = hi[rng.choice(len(hi), p=w8)]
+        u, v = uv[k]
+        r = np.hypot((u - W / 2) / (W / 2), (v - H / 2) / (H / 2))
+        if r < 0.26 and rng.random() < 0.75:               # keep the story's centre mostly clear (zones, routes, pins)
+            continue
+        if any(np.hypot(c["x"] - cx[k], c["y"] - cy[k]) < 0.05 * span for c in out):
+            continue                                       # spread the clusters out along the ridges
+        base = rng.uniform(150, 450) * ze * S
+        w = span * rng.uniform(*L["size"]); op = rng.uniform(*L["op"])
+        bank = BANK + rng.normal(0, 0.35)                  # a bank of cloud lies along the wind (cloud streets)
+        ax, ay = np.sin(bank), np.cos(bank)
+        npf = int(rng.integers(4, 7))
+        for j in range(npf):                               # one bank: a main puff and smaller ones strung along it
+            no = int(rng.choice(files)); t = tex(no, pad=True)
+            f = 1.0 if j == 0 else rng.uniform(0.45, 0.85)
+            step = (j - (npf - 1) / 2) * 0.36 * w
+            x = cx[k] + ax * step + rng.normal(0, 0.10 * w); y = cy[k] + ay * step + rng.normal(0, 0.10 * w)
+            ground = float(hat(x, y))
+            ww = w * f * (1 + 2 * PADF)
+            out.append(dict(no=no, x=x, y=y, z=max(ground, hz[k]) + base * (1.0 if j == 0 else rng.uniform(0.8, 1.0)),
+                            w=ww, h=ww * t.shape[0] / t.shape[1], rot=bank + np.pi / 2 + rng.normal(0, 0.3),
+                            op=op * (1.0 if j == 0 else rng.uniform(0.8, 0.95)), hill=True, zg=ground))
+    return out
 
 
 def quad(c, dx, dy, zz=None):
@@ -156,18 +233,26 @@ def frame(i):
     if J.get("W") is not None:
         out = J["W"].apply(out, i)
     dx, dy = J["wind"] * (i - 1)
+    J["sun2d"] = None
+    if any(c.get("hill") for c in J["clouds"]) and C.get("sun"):
+        p0 = ground_hit(cam, sn, W, H, W / 2, H / 2, J["zg"]); sv = np.array(C["sun"], np.float64)
+        uvs, zz = project(cam, sn, W, H, np.array([p0, p0 + sv * 0.05]))
+        dv = uvs[1] - uvs[0]; nd = np.hypot(*dv)
+        if (zz > 0).all() and nd > 1e-6:
+            J["sun2d"] = (dv / nd).astype(np.float64)
     if L["shadow"] > 0:                                   # cloud shadows on the ground, cast away from the sun
         sh = np.zeros((H, W), np.float32)
         for c in J["clouds"]:
-            off = -J["sunv"] * (c["z"] - J["zg"])
-            uv, z = project(cam, sn, W, H, quad(c, dx + off[0], dy + off[1], J["zg"]))
+            zg_c = c.get("zg", J["zg"])                      # hill clouds: the ground right under them
+            off = -J["sunv"] * (c["z"] - zg_c)
+            uv, z = project(cam, sn, W, H, quad(c, dx + off[0], dy + off[1], zg_c))
             if (z <= 0).any():
                 continue
-            r = warp(tex(c["no"])[..., 3], uv, W, H)
+            r = warp(tex(c["no"], pad=c.get("hill", False))[..., 3], uv, W, H)
             if r:
                 x0, y0, m = r; reg = sh[y0:y0 + m.shape[0], x0:x0 + m.shape[1]]
                 m = 1 - (1 - m) ** L.get("body", 1.0)          # the shadow has the same filled shape as its cloud
-                np.maximum(reg, m * c["op"], out=reg)
+                np.maximum(reg, m * c["op"] * (1.25 if c.get("hill") else 1.0), out=reg)
         out *= (1 - L["shadow"] * gaussian_filter(sh, L.get("sblur", 9)))[..., None]
     drawn = []
     for c in J["clouds"]:
@@ -176,15 +261,35 @@ def frame(i):
             drawn.append((z.mean(), c, uv))
     zs = [d[0] for d in drawn] or [1.0]
     for zm, c, uv in sorted(drawn, key=lambda d: -d[0]):     # far first
-        r = warp(tex(c["no"]), uv, W, H)
+        r = warp(tex(c["no"], pad=c.get("hill", False)), uv, W, H)
         if not r:
             continue
         x0, y0, m = r
         far = (zm - min(zs)) / max(1e-6, max(zs) - min(zs))
         a0 = m[..., 3]
-        body = 1 - (1 - a0) ** L.get("body", 1.0)              # denser body, edges stay soft
-        al = cv2.GaussianBlur(body, (0, 0), 1.6)[..., None] * c["op"] * (1 - 0.35 * far)
-        col = m[..., :3] * np.array(L["tint"], np.float32)
+        hillc = c.get("hill", False)
+        body = 1 - (1 - a0) ** (2.6 if hillc else L.get("body", 1.0))   # denser body, edges stay soft (hill clouds thicker)
+        al = cv2.GaussianBlur(body, (0, 0), 2.6 if hillc else 1.6)[..., None] * c["op"] * (1 - 0.35 * far)
+        if hillc:                                              # moist haze round the cloud: it sits in the air, not on top of the picture
+            hz_ = cv2.GaussianBlur(body, (0, 0), max(4.0, 0.07 * m.shape[1]))[..., None] * 0.30 * c["op"]
+            sub = out[y0:y0 + m.shape[0], x0:x0 + m.shape[1]]
+            hcol = np.array(HLOOK[kind]["tint"], np.float32) * 0.92
+            out[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] = sub * (1 - hz_) + hcol * hz_
+        if hillc:                                              # hill clouds: an even white body (no dark texture fringe), lit below
+            col = np.ones_like(m[..., :3]) * np.array(HLOOK[kind]["tint"], np.float32)
+        else:
+            col = m[..., :3] * np.array(L["tint"], np.float32)
+        if hillc and J.get("sun2d") is not None:               # lit on the sun side, greyer away from it: volume
+            ab = cv2.GaussianBlur(body, (0, 0), 2.5)
+            k_ = float(np.clip(0.05 * m.shape[1], 3, 16)); sx_, sy_ = J["sun2d"]
+            a_s = cv2.warpAffine(ab, np.float32([[1, 0, -sx_ * k_], [0, 1, -sy_ * k_]]), (ab.shape[1], ab.shape[0]),
+                                 borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+            sh_ = np.clip(1.0 + 0.7 * (ab - a_s), 0.80, 1.06)
+            core = G.smooth(0.4, 0.95, ab)                     # the thick middle a touch greyer underneath
+            sh_ = sh_ * (1 - 0.06 * core)
+            yy = np.linspace(0, 1, m.shape[0], dtype=np.float32)[:, None]   # the lower part a soft grey: its shaded underside
+            sh_ = sh_ * (1 - 0.14 * G.smooth(0.45, 1.0, yy) * G.smooth(0.2, 0.7, ab))
+            col = np.clip(col * sh_[..., None] * np.array([1.0, 1.0, 1.035], np.float32), 0, 1)
         if L.get("shade", 1.0) < 1.0:                          # thick parts white, thin wisps a little grey: reads as a cloud, not a smear
             th = G.smooth(0.15, 0.85, cv2.GaussianBlur(a0, (0, 0), 3.0))
             col = col * (L["shade"] + (1 - L["shade"]) * th)[..., None]
@@ -206,7 +311,13 @@ if __name__ == "__main__":
     ap.add_argument("--wind", type=float, default=10.0); ap.add_argument("--sun", default="300,40")
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--png", default="")
     ap.add_argument("--water", default=""); ap.add_argument("--water-strength", type=float, default=0.9)
+    ap.add_argument("--land", default="", help="kidnap/data or data_east: turns on hill clouds on the ridges")
+    ap.add_argument("--hill", type=int, default=None, help="hill cloud clusters (3 puffs each); default 12 by day, 10 golden, 8 at night")
+    ap.add_argument("--ze", type=float, default=1.6)
     A = ap.parse_args()
+    if A.land:
+        HILL.update(height_at=load_land(A.land, A.ze), ze=A.ze,
+                    n=A.hill if A.hill is not None else {"day": 16, "golden": 13, "night": 10}[A.kind])
     if A.clouds is None:
         A.clouds = 12 if A.kind == "night" else 10
     C = json.load(open(A.cams))

@@ -754,7 +754,10 @@ CSS += """
 # #F4A340, neon red #FF3038 only for people's movements) + the user's notes on first cut v1 (19 Dec: "no box around
 # dates", one box per card with the date and place inside it in a smaller font, fewer words) + 20 Dec 12:10 ("For all
 # the maps titles, use a box card, so that the name is visible clearly... routes... need some glow, like a neon glow").
-#   date line: orange typewriter caps, NO box, top-left;  DAY n / 108: no box, top-right
+#   THREE colours only (user, 20 Dec 15:10): neon red (the date, the DAY counter, people's routes and dots: "the same
+#   color as that neon ish red map thing"), whites and greys (text, boxes), teal (zones, OUR READING). No orange.
+#   date line: the old font (Courier Prime Bold caps, 50 px) in neon red, NO box, top-left; DAY n / 108 the same, top-right
+#   no source numbers on screen (user, 20 Dec 15:10: "Instead we will give clean source description")
 #   map titles (labels, side labels, place names): one solid box card, tiny rounded corners
 #   event card: ecard(), ONE box, the title, then a smaller date / place line; ecard(kind="reading") = OUR READING
 #   versions: one line each inside one box (vcard), A and B white, C grey; source numbers in orange
@@ -762,26 +765,30 @@ CSS += """
 # Use: extra_css = R.CSS + R.theme_css("final"); cards with R.ecard / R.vcard.
 FINAL_EXTRA = """
 .dateback { background: radial-gradient(ellipse at 13% 14%, rgba(5,9,8,.50) 0%, rgba(5,9,8,.22) 40%, rgba(0,0,0,0) 66%); }
-.neon { font-family: "Special Elite"; font-weight: 400; font-size: 50px; line-height: 1; letter-spacing: .07em; text-transform: uppercase;
-        left: 72px; top: 56px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-text-stroke: 0;
-        color: #F4A340; filter: none; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 16px rgba(0,0,0,.55), 0 0 9px rgba(244,163,64,.30); }
+.neon { font-family: "Courier Prime"; font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: .06em; text-transform: uppercase;
+        left: 70px; top: 52px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-text-stroke: 0;
+        color: #FFE9E5; -webkit-text-stroke: 1.9px #E8110C; filter: none;
+        text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(255,24,16,.95), 0 0 10px rgba(235,12,8,.75), 0 0 24px rgba(210,0,0,.42); }
+/* Stranger Things red (user, 20 Dec 15:20: "They look pink, make it stranger things kinda red and add that inner white glow
+   effect, not too much though"): a deep red rim and glow round a faint white-hot core */
 .tag .edge { inset: 0; border: 1.5px solid rgba(242,240,233,.42); background: rgba(17,25,23,.88); filter: none; border-radius: 4px;
              box-shadow: 0 3px 12px rgba(0,0,0,.38); }
 .tag .t { color: #F2F0E9; }
 .tag.small .t { font-family: "Special Elite"; font-size: 25px; padding: 7px 13px 5px; letter-spacing: .02em; }
 .tag.days { left: auto; right: 72px; top: 62px; }
 .tag.days .edge { display: none; }
-.tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .12em; color: #F4A340; padding: 0;
-               text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 14px rgba(0,0,0,.6); }
+.tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; color: #FFE9E5; padding: 0;
+               -webkit-text-stroke: 1.3px #E8110C;
+               text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(255,24,16,.95), 0 0 8px rgba(235,12,8,.70), 0 0 18px rgba(210,0,0,.38); }
 .grain { opacity: .10; }
 .ecard { position: absolute; background: rgba(17,25,23,.90); border: 1.5px solid rgba(242,240,233,.42); border-radius: 4px;
          padding: 15px 22px 13px; box-shadow: 0 4px 18px rgba(0,0,0,.42); will-change: transform, opacity; }
 .ecard .et { font-family: "Special Elite"; font-size: 36px; line-height: 1.15; color: #F2F0E9; letter-spacing: .01em; white-space: nowrap; }
 .ecard .es { font-family: "Courier Prime"; font-weight: 700; font-size: 22px; letter-spacing: .09em; text-transform: uppercase;
              color: #A8AAA5; margin-top: 9px; white-space: nowrap; }
-.ecard .fn { top: -14px; color: #F4A340; font-size: 18px; }
-.ecard .ek { font-family: "Courier Prime"; font-weight: 700; font-size: 20px; letter-spacing: .18em; color: #F4A340; margin-bottom: 8px; }
-.ecard.reading { border: 2px solid #F4A340; box-shadow: 0 0 12px rgba(244,163,64,.22), 0 4px 18px rgba(0,0,0,.42); }
+.fn, .ecard .fn { display: none; }   /* no source numbers on screen (user, 20 Dec 15:10): sources go in the description */
+.ecard .ek { font-family: "Courier Prime"; font-weight: 700; font-size: 20px; letter-spacing: .18em; color: #6FC9BB; margin-bottom: 8px; }
+.ecard.reading { border: 2px solid #6FC9BB; box-shadow: 0 0 12px rgba(111,201,187,.22), 0 4px 18px rgba(0,0,0,.42); }
 .ecard .vl { font-family: "Special Elite"; font-size: 26px; line-height: 38px; color: #F2F0E9; white-space: nowrap; margin-top: 9px; }
 .ecard .vl .lt { display: inline-block; font-family: "Courier Prime"; font-weight: 700; font-size: 22px; width: 30px; height: 30px;
                  line-height: 30px; text-align: center; border: 1.5px solid currentColor; border-radius: 4px; margin-right: 12px; position: relative; top: -2px; }

@@ -4,7 +4,7 @@ What changed from the v1 comps (build_ch10_gpt_v1.py / build_ch10_east_v1.py / b
 user's notes on first cut v1 (CH10 redo brief v2, sections 1, 4, 5.4) and the rules made since:
   - plates: the v2 renders (land v2 formula, dense thick forest), each through kidnap/../_kit/acv_alive.py first
     (glow grade, clouds pinned to the land with their shadows, breathing town lights, light grain):
-    Graded v2/<plate>_alive_v2.mp4. Stills (S10, S12): the 4K v2 stills, glow-graded, HyperFrames clouds by day.
+    Graded v2/<plate>_alive_v3.mp4. Stills (S10, S12): the 4K v2 stills, glow-graded. No clouds anywhere (user, 20 Dec 15:40).
   - cards: kit theme "final" (acv_routes.FINAL_EXTRA): the date with NO box, DAY n / 108 top-right with no box,
     ONE box per event card (title + a smaller date / place line), versions one line each in one box, OUR READING in
     an orange outline, map titles in a box card, people's routes neon red with a hot core and a soft halo (20 Dec
@@ -119,7 +119,7 @@ def tlabel(lid, trk, text, start=1.0, out=None):
     return lay
 
 
-def clouds(proj, spots, n, tag):
+def clouds(proj, spots, n, tag, start=0.0):
     """HyperFrames clouds over a still (S10 golden, S12 day): spots = (cloud no, x, y, width, opacity)."""
     media = os.path.join(proj, "assets", "media"); os.makedirs(media, exist_ok=True)
     lays = []
@@ -128,7 +128,7 @@ def clouds(proj, spots, n, tag):
         cf, sf = f"cloud_{tag}{i}.png", f"cloud_{tag}{i}_shadow.png"
         cl.save(os.path.join(media, cf)); sh.save(os.path.join(media, sf))
         lays.append(R.tcloud(f"c{tag}{i}", [(x, y, 1.0)] * n, f"assets/media/{cf}", f"assets/media/{sf}", cl.width, cl.height,
-                             sh.width, sh.height, drift=(3.0, -0.6), fade=1.6))
+                             sh.width, sh.height, drift=(3.0, -0.6), fade=1.6, start=start))
     return lays
 
 
@@ -143,7 +143,7 @@ def zone_centre(ring_trk, k):
 def S01(proj):
     """30 Jul 2000, night: from the whole forest down to the Talavadi plateau, to Gajanur (K01, 20 s)."""
     pl, f0, f1 = "K01_descent_night", 1, 480
-    ok = plate_cut(proj, "CH10_S01", os.path.join(GRADED, f"{pl}_alive_v2.mp4"), f0, f1)
+    ok = plate_cut(proj, "CH10_S01", os.path.join(GRADED, f"{pl}_alive_v3.mp4"), f0, f1)
     tk = track(pl)
     zone = [cut(r, f0, f1) for r in tk["zone"]]
     farm = cut(tk["pins"]["farm"], f0, f1)
@@ -152,7 +152,7 @@ def S01(proj):
               over=[tlabel("zl", cut(tk["pins"]["zone_label"], f0, f1), "Thalamalai&ndash;Bannari forests", start=2.2, out=8.6),
                     R.tbeacon("fb", farm, start=11.2),
                     R.tside_label("fl", farm, "Gajanur", side="left", start=11.8)],
-              top=[R.ecard("e1", *CARD, "Rajkumar is taken", "Night &middot; his farmhouse", fn=1, start=13.2),
+              top=[R.ecard("e1", *CARD, "Rajkumar is taken", "Night &middot; his farmhouse", start=13.2),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("30 July 2000", "DAY 1 / 108"), NIGHT_ZONE
 
@@ -160,7 +160,7 @@ def S01(proj):
 def S03(proj):
     """The first night: on foot south into the forest, about 10 km in about 4 hours; we lose them (K02 1-456, 19 s)."""
     pl, f0, f1 = "K02_walk_night", 1, 456
-    ok = plate_cut(proj, "CH10_S03", os.path.join(GRADED, f"{pl}_alive_v2.mp4"), f0, f1)
+    ok = plate_cut(proj, "CH10_S03", os.path.join(GRADED, f"{pl}_alive_v3.mp4"), f0, f1)
     tk = track(pl)
     zone = [cut(r, f0, f1) for r in tk["zone"]]
     farm = cut(tk["pins"]["farm"], f0, f1)
@@ -179,7 +179,7 @@ def S03(proj):
 def S04(proj):
     """Both STF chiefs at Dimbam, 55 km away, on a tip; planted? no record says (K02 504-840, 14 s)."""
     pl, f0, f1 = "K02_walk_night", 504, 840
-    ok = plate_cut(proj, "CH10_S04", os.path.join(GRADED, f"{pl}_alive_v2.mp4"), f0, f1)
+    ok = plate_cut(proj, "CH10_S04", os.path.join(GRADED, f"{pl}_alive_v3.mp4"), f0, f1)
     tk = track(pl)
     zone = [cut(r, f0, f1) for r in tk["zone"]]
     walk = cut(tk["routes"]["walk"], f0, f1)
@@ -189,7 +189,7 @@ def S04(proj):
                      R.troute("w", walk, reveal=[(0.0, 1.0), (1.0, 1.0)], fade=0.0, fade_end=0.3)],
               over=[R.tbeacon("db", dim, start=7.6),       # Dimbam is well inside the frame from 7.4 s
                     R.tside_label("dl", dim, "Dimbam", side="right", start=8.0)],
-              top=[R.ecard("e1", *CARD, "Both STF chiefs at Dimbam", "55 km away &middot; on a tip", fn=3, start=8.4, out=11.0),
+              top=[R.ecard("e1", *CARD, "Both STF chiefs at Dimbam", "55 km away &middot; on a tip", start=8.4, out=11.0),
                    R.ecard("e2", *CARD, "Was the tip planted?", "No record says", start=11.2),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("30 July 2000", "DAY 1 / 108"), NIGHT_ZONE
@@ -198,13 +198,13 @@ def S04(proj):
 def S06(proj):
     """Held: an area, never a pin; the camps moved 50 to 80 times, accounts differ (K03 1-480, 20 s, overcast day)."""
     pl, f0, f1 = "K03_drift_day", 1, 480
-    ok = plate_cut(proj, "CH10_S06", os.path.join(GRADED, f"{pl}_alive_v2.mp4"), f0, f1)
+    ok = plate_cut(proj, "CH10_S06", os.path.join(GRADED, f"{pl}_alive_v3.mp4"), f0, f1)
     tk = track(pl)
     zone = [cut(r, f0, f1) for r in tk["zone"]]
     sc = dict(shot="CH10_S06", ver="v2", date=True, pins=[],
               under=[R.track_runtime(), R.tzone("z", zone, start=1.0, dur=1.4, hatch=18, angle=-45)],
               over=[tlabel("zl", cut(tk["pins"]["zone_label"], f0, f1), "Thalamalai&ndash;Bannari forests", start=2.0, out=8.8)],
-              top=[R.ecard("e1", *CARD, "The camps moved 50 to 80 times", "Accounts differ", fn=4, start=9.6),
+              top=[R.ecard("e1", *CARD, "The camps moved 50 to 80 times", "Accounts differ", start=9.6),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("2 August 2000", "DAY 4 / 108"), DAY_CSS
 
@@ -212,7 +212,7 @@ def S06(proj):
 def S07(proj):
     """2 Aug, 6.30 am: Gopal walks in from Talavadi, mission 1 of 6; a fine dotted line (K03 481-840, 15 s)."""
     pl, f0, f1 = "K03_drift_day", 481, 840
-    ok = plate_cut(proj, "CH10_S07", os.path.join(GRADED, f"{pl}_alive_v2.mp4"), f0, f1)
+    ok = plate_cut(proj, "CH10_S07", os.path.join(GRADED, f"{pl}_alive_v3.mp4"), f0, f1)
     tk = track(pl)
     zone = [cut(r, f0, f1) for r in tk["zone"]]
     tv = cut(tk["pins"]["Talavadi"], f0, f1)
@@ -221,7 +221,7 @@ def S07(proj):
                      R.troute("g", cut(tk["routes"]["gopal"], f0, f1), style="dots", step=1, r=2.3, start=3.0, dur=8.0,
                               fade=0.0, fade_end=0.4)],
               over=[R.tbeacon("tb", tv, start=0.8), R.tside_label("tl", tv, "Talavadi", side="right", start=1.3, out=6.0)],
-              top=[R.ecard("e1", *CARD, "Gopal's first mission", "6.30 am &middot; from Talavadi", fn=5, start=6.6),
+              top=[R.ecard("e1", *CARD, "Gopal's first mission", "6.30 am &middot; from Talavadi", start=6.6),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("2 August 2000", "DAY 4 / 108"), DAY_CSS
 
@@ -246,7 +246,7 @@ def S10(proj):
     gx, gy = P["farm"][:2]; tx, ty = P["Talavadi"][:2]; bx, by = P["Bannari"][:2]
     sc = dict(shot="CH10_S10", ver="v2", date=True, pins=[],
               under=[R.track_runtime(), R.tzone("z", zone, start=1.2, dur=1.2, out=(10.0, 0.35))]
-              + clouds(proj, [(9, 1500, 150, 300, 0.40), (1, 160, 720, 280, 0.38), (14, 1000, 80, 260, 0.36)], n, "g")
+              + []                                                 # no clouds (user, 20 Dec 15:40: "Just remove the clouds overall. Lets keep it simple")
               + [R.route("ra", [tuple(p[:2]) for p in A if p[2]], start=13.0, dur=2.4, fade=0.3, letter="A", letter_at=0.42,
                          out=(19.0, 0.4), party=(0, 1, 0)),
                  R.route("rb", [tuple(p[:2]) for p in B if p[2]], start=19.2, dur=2.4, fade=0.3, letter="B", letter_at=0.47,
@@ -256,9 +256,9 @@ def S10(proj):
                     R.label("zl", *P["zone_label"][:2], "Thalamalai&ndash;Bannari forests", start=2.2, out=9.6),
                     R.side_label("tv", tx + 4, ty, "Talavadi", side="right", start=15.4, out=19.0),
                     R.side_label("bn", bx + 4, by, "Bannari", side="right", start=21.6)],
-              top=[R.ecard("e0", *CARD, "Nagappa gets out", "Night of 27 Sep", fn=1, start=4.0, out=9.8),
-                   R.vcard("v1", *CARD, [("A", "His account: about 15 hours on foot", 1, False),
-                                         ("B", "The DGP: more than 10 hours on foot", 2, False)],
+              top=[R.ecard("e0", *CARD, "Nagappa gets out", "Night of 27 Sep", start=4.0, out=9.8),
+                   R.vcard("v1", *CARD, [("A", "His account: about 15 hours on foot", None, False),
+                                         ("B", "The DGP: more than 10 hours on foot", None, False)],
                            start=13.4, at=[0.0, 6.0]),
                    R.track_kick()])
     return True, n, [sc], ("28 September 2000", "DAY 61 / 108"), DAY_CSS
@@ -267,14 +267,14 @@ def S10(proj):
 def S11a(proj):
     """16 Oct 2000, 5 pm: Govindaraj is freed; Sathyamangalam with the dense forest behind it (K06 golden, 10 s)."""
     pl, f0, f1 = "K06_forest_edge_golden", 1, 240
-    ok = plate_cut(proj, "CH10_S11a", os.path.join(GRADED, f"{pl}_alive_v2.mp4"), f0, f1)
+    ok = plate_cut(proj, "CH10_S11a", os.path.join(GRADED, f"{pl}_alive_v3.mp4"), f0, f1)
     tk = track(pl)
     sat = cut(tk["pins"]["Sathyamangalam"], f0, f1)
     gov = trim(cut(tk["routes"]["gov"], f0, f1))
     sc = dict(shot="CH10_S11a", ver="v2", date=True, pins=[],
               under=[R.track_runtime(), R.troute("rg", thin(gov, 2), step_m=120.0, start=3.0, dur=6.5, fade=0.15)],
               over=[tlabel("sl", sat, "Sathyamangalam", start=1.6)],
-              top=[R.ecard("e1", *CARD, "Govindaraj is freed", "For his health &middot; about 5 pm", fn=6, start=4.2),
+              top=[R.ecard("e1", *CARD, "Govindaraj is freed", "For his health &middot; about 5 pm", start=4.2),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("16 October 2000", "DAY 79 / 108"), ""
 
@@ -282,15 +282,15 @@ def S11a(proj):
 def S11b(proj):
     """16 Oct 2000, 7.30 pm: Erode; who came out with him, A and B, then OUR READING (K06 night, 10 s)."""
     pl, f0, f1 = "K06_erode_night", 1, 240
-    ok = plate_cut(proj, "CH10_S11b", os.path.join(GRADED, f"{pl}_alive_v2.mp4"), f0, f1)
+    ok = plate_cut(proj, "CH10_S11b", os.path.join(GRADED, f"{pl}_alive_v3.mp4"), f0, f1)
     tk = track(pl)
     er = cut(tk["pins"]["Erode"], f0, f1)
     gov = trim(cut(tk["routes"]["gov"], f0, f1))
     sc = dict(shot="CH10_S11b", ver="v2", date=True, pins=[],
               under=[R.track_runtime(), R.troute("rg", thin(gov, 2), step_m=120.0, start=0.2, dur=2.6, fade=0.2)],
               over=[R.tbeacon("eb", er, start=2.4), R.tside_label("el", er, "Erode, 7.30 pm", side="right", start=2.8)],
-              top=[R.vcard("v1", *CARD, [("A", "He came out with Gopal", 7, False),
-                                         ("B", "With all four emissaries", 6, False)], start=3.4, at=[0.0, 1.4], out=7.0),
+              top=[R.vcard("v1", *CARD, [("A", "He came out with Gopal", None, False),
+                                         ("B", "With all four emissaries", None, False)], start=3.4, at=[0.0, 1.4], out=7.0),
                    R.ecard("e2", *CARD, "Version B: his own account", "He was there", kind="reading", start=7.2),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("16 October 2000", "DAY 79 / 108"), NIGHT_ZONE
@@ -317,7 +317,7 @@ def S12(proj):
     import build_ch10_gpt_v1 as V1
     sc = dict(shot="CH10_S12", ver="v2", date=False, pins=[],
               under=[R.track_runtime(), R.tzone("z", zone, start=0.4, dur=1.0, hatch=18, angle=-45, out=(15.6, 0.35))]
-              + clouds(proj, [(9, 1500, 140, 300, 0.42), (1, 150, 700, 280, 0.40), (14, 980, 70, 260, 0.38)], n, "s")
+              + []                                                 # no clouds (user, 20 Dec 15:40)
               + [R.route("rg", [tuple(p[:2]) for p in gov], start=7.0, dur=2.0, fade=0.0, out=(11.0, 0.0)),
                  R.route("rr", [tuple(p[:2]) for p in rel], start=11.4, dur=1.4, fade=0.0, out=(15.6, 0.0))]
               + ([V1.outline("os", south, start=15.8, dur=1.6)] if south else []),
@@ -325,9 +325,9 @@ def S12(proj):
                     R.side_label("tl", P["Talavadi"][0] + 4, P["Talavadi"][1], "Talavadi", side="right", start=2.0, out=6.4),
                     R.beacon("bb", *P["Bannari"][:2], start=2.6),
                     R.side_label("bl", P["Bannari"][0] + 4, P["Bannari"][1], "Bannari", side="right", start=3.0, out=15.6)],
-              top=[R.ecard("c1", *CARD, "Nagappa walks out", "27&ndash;28 Sep &middot; one long day", fn=1, start=2.4, out=6.4),
-                   R.ecard("c2", *CARD, "Govindaraj freed", "16 Oct &middot; Erode by 7.30 pm", fn=2, start=7.4, out=11.0),
-                   R.ecard("c3", *CARD, "The release, version B", "14 Nov &middot; 5 km to the road", fn=3, start=11.8, out=15.6),
+              top=[R.ecard("c1", *CARD, "Nagappa walks out", "27&ndash;28 Sep &middot; one long day", start=2.4, out=6.4),
+                   R.ecard("c2", *CARD, "Govindaraj freed", "16 Oct &middot; Erode by 7.30 pm", start=7.4, out=11.0),
+                   R.ecard("c3", *CARD, "The release, version B", "14 Nov &middot; 5 km to the road", start=11.8, out=15.6),
                    R.ecard("c4", *CARD, "The camps drifted south", "Near the roads", kind="reading", start=16.6),
                    R.track_kick()])
     return True, n, [sc], None, DAY_CSS
@@ -337,7 +337,7 @@ def S13(proj):
     """14 Nov 2000, day 108: three versions of one night (K07, 30 s; brief 4.1). 0-4 s date and moonlit land; 4-11 s
     A draws; 11-18 s B; 18-25 s C in grey (unconfirmed); 25-30 s all three stay and the Muzhiyanur zone comes in."""
     pl, f0, f1 = "K07_release_night", 1, 720
-    ok = plate_cut(proj, "CH10_S13", os.path.join(GRADED, f"{pl}_alive_v2.mp4"), f0, f1)
+    ok = plate_cut(proj, "CH10_S13", os.path.join(GRADED, f"{pl}_alive_v3.mp4"), f0, f1)
     tk = track(pl)
     rt = lambda k: cut(tk["routes"][k], f0, f1)
     P = lambda k: cut(tk["pins"][k], f0, f1)
@@ -354,9 +354,9 @@ def S13(proj):
                     R.tbeacon("bb", P("Bannari"), start=14.8),
                     R.tside_label("bl", P("Bannari"), "Bannari", side="right", start=15.2, out=(25.0, 0.0)),
                     R.side_label("ml", zc[0] - 30, zc[1], "Muzhiyanur &middot; the next night", side="left", start=26.0)],
-              top=[R.vcard("v1", 110, 806, [("A", "Anthiyur &middot; 9 pm", 8, False),
-                                           ("B", "Bannari &middot; midnight", 8, False),
-                                           ("C", "Dimbam &rarr; Erode &rarr; Coimbatore &middot; unconfirmed", 9, True)],
+              top=[R.vcard("v1", 110, 806, [("A", "Anthiyur &middot; 9 pm", None, False),
+                                           ("B", "Bannari &middot; midnight", None, False),
+                                           ("C", "Dimbam &rarr; Erode &rarr; Coimbatore &middot; unconfirmed", None, True)],
                            start=4.0, at=[0.4, 7.4, 14.4], anchor="left"),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("14 November 2000", "DAY 108 / 108"), NIGHT_ZONE
@@ -381,9 +381,9 @@ def S14(proj):
                     R.tbeacon("pb", P("Boothapadi"), start=1.6, until=4.9),
                     R.tside_label("pl", P("Boothapadi"), "Boothapadi", side="left", start=1.8, out=4.8),
                     tlabel("ml", zlab, "Muzhiyanur", start=16.2)],
-              top=[R.ecard("e1", *CARD, "The Kaveri side", "The Erode&ndash;Mettur road", fn=10, start=5.8, out=10.6),
-                   R.ecard("e2", *CARD, "A local leader's house", "Muzhiyanur &middot; on no map", fn=10, start=11.0, out=15.6),
-                   R.ecard("e3", *CARD, "Home by helicopter", "16 Nov &middot; from Singampettai", fn=10, start=16.6),
+              top=[R.ecard("e1", *CARD, "The Kaveri side", "The Erode&ndash;Mettur road", start=5.8, out=10.6),
+                   R.ecard("e2", *CARD, "A local leader's house", "Muzhiyanur &middot; on no map", start=11.0, out=15.6),
+                   R.ecard("e3", *CARD, "Home by helicopter", "16 Nov &middot; from Singampettai", start=16.6),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("15 November 2000", "FREE"), DAY_CSS
 
