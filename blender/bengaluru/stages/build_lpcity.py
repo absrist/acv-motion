@@ -222,6 +222,8 @@ t2 = np.where(flip[..., None], np.stack([a, c, d], -1), np.stack([b, c, d], -1))
 F = np.concatenate([t1.reshape(-1, 3), t2.reshape(-1, 3)])
 cl2 = np.concatenate([cls.ravel(), cls.ravel()])
 pal = np.array([srgb(P[k]) for k in ("land", "trees", "green", "brown", "water")], np.float32)
+if SHOT and SHOT.get("calm_land"):                   # land classes closer together (1.4 three valleys: the channels must read first; PC 2026-12-20)
+    pal[:4] = pal[0] + (pal[:4] - pal[0]) * (1.0 - float(SHOT["calm_land"]))
 col = pal[cl2] * (0.97 + 0.05 * rng.random(len(F)))[:, None]
 _tm = mat_flat("ACV_terrain", attr=("col", "GEOMETRY"), rough=0.9)
 _to = mesh_obj("ACV_terrain", V, F, _tm, col)
@@ -1174,6 +1176,7 @@ if SHOT:
         lo_ = mesh_obj("ACV_lines_%02d" % li_, np.concatenate(VV), FFa, mat_flat("ACV_lines_%02d" % li_, LY.get("colour", "#C8613A"), rough=0.6,
                        emit=float(LY.get("emit", 0.3))), sizes=np.full(len(FFa), 4, np.int32))
         aa = lo_.data.attributes.new("s", "FLOAT", "FACE"); aa.data.foreach_set("value", np.concatenate(SS).astype(np.float32))
+        if LY.get("glow") is False: lo_.active_material["no_glow"] = 1      # a line layer that is not a route (opt out of the neon glow)
         if "draw" in LY:
             ng = bpy.data.node_groups.new("ACV_lines_%02d_draw" % li_, "GeometryNodeTree")
             ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
@@ -1245,6 +1248,18 @@ if SHOT:
     fr = os.environ.get("BLR_FRAMES", "")                     # "a-b" to render part (two machines can share a shot)
     if fr:
         a_, b_ = [int(v) for v in fr.split("-")]; scn.frame_start, scn.frame_end = a_, b_
+    # ---- neon glow on route lines (user, 2026-12-20: "metro lines, or any routes ... need some glow, like a neon glow"; motion/_kit/acv_glow.py) ----
+    try:
+        import sys as _sg, re as _rg
+        _kd = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "_kit"))
+        if _kd not in _sg.path: _sg.path.insert(0, _kd)
+        import acv_glow as _AG
+        for _m in bpy.data.materials:
+            if _m.users and not _m.get("no_glow") and _rg.match(r"ACV_(lines_\d\d|ring_\d\d\d)$", _m.name) and _m.use_nodes and "Principled BSDF" in _m.node_tree.nodes:
+                _AG.mark(_m, tuple(_m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value)[:3])
+        _AG.setup(scn)
+    except Exception as _e:
+        print("glow hook failed:", repr(_e), flush=True)
     if os.environ.get("BLR_STILLS"):                          # only these frames, e.g. "1,120,240" (look checks)
         for f in [int(v) for v in os.environ["BLR_STILLS"].split(",")]:
             scn.frame_set(f); scn.render.filepath = os.path.join(FD, "still_%04d.png" % f); bpy.ops.render.render(write_still=True)

@@ -703,6 +703,18 @@ if SHOT:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "region", SHOT_ID + "_shot.blend"), compress=True)
     scn.render.image_settings.color_depth = "8"
     scn.render.filepath = os.path.join(FD, "f_"); scn.render.use_overwrite = False; scn.render.use_placeholder = True
+    # ---- neon glow on route lines (user, 2026-12-20: "metro lines, or any routes ... need some glow, like a neon glow"; motion/_kit/acv_glow.py) ----
+    try:
+        import sys as _sg, re as _rg
+        _kd = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "_kit"))
+        if _kd not in _sg.path: _sg.path.insert(0, _kd)
+        import acv_glow as _AG
+        for _m in bpy.data.materials:
+            if _m.users and _rg.match(r"ACV_pipe(5_draw|_draw|line)$", _m.name) and _m.use_nodes and "Principled BSDF" in _m.node_tree.nodes:
+                _AG.mark(_m, tuple(_m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value)[:3])
+        _AG.setup(scn)
+    except Exception as _e:
+        print("glow hook failed:", repr(_e), flush=True)
     if os.environ.get("BLR_STILLS"):
         for f in [int(v) for v in os.environ["BLR_STILLS"].split(",")]:
             scn.frame_set(f); scn.render.filepath = os.path.join(FD, "still_%04d.png" % f); bpy.ops.render.render(write_still=True)

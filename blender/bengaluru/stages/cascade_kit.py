@@ -114,6 +114,54 @@ def build(G):
         for (i, j) in [tuple(c) for c in np.argwhere(lab == k)[:1]] + chain_cells(k):
             if amark[i, j] >= 0: hit = akeys[int(amark[i, j])]; break
         val.append(hit or valley(k))
+    # ---- basins of every cell (PC 2026-12-20: show the divides between the three valleys) and flow accumulation ----
+    VK = {"NE": 0, "SE": 1, "SW": 2}; bas = np.full((ny, nx), -1, np.int8); acc = np.ones((ny, nx), np.float64)
+    order = np.argsort(F, axis=None)
+    for c_ in order:                                   # low to high: a cell's downhill neighbour is always labelled first
+        i, j = divmod(int(c_), nx)
+        if amark[i, j] >= 0: bas[i, j] = VK.get(akeys[int(amark[i, j])], -1); continue
+        a, b = down[i, j]
+        if a < 0:
+            dx, dy = bx0 + j * ST - cx0, by0 + i * ST - cy0
+            bas[i, j] = -1 if dx >= 0 else (VK["SW"] if dy < 6000 else -1)
+        else: bas[i, j] = bas[a, b]
+    for c_ in order[::-1]:                             # high to low: pass the count downhill
+        i, j = divmod(int(c_), nx); a, b = down[i, j]
+        if a >= 0: acc[a, b] += acc[i, j]
+    # divide edges between two different valley basins, chained into lines through grid corners, then smoothed
+    from collections import defaultdict
+    adj = defaultdict(list)
+    hz_ = (bas[:, :-1] != bas[:, 1:]) & (bas[:, :-1] >= 0) & (bas[:, 1:] >= 0)
+    for i, j in np.argwhere(hz_): u, v = (2 * i - 1, 2 * j + 1), (2 * i + 1, 2 * j + 1); adj[u].append(v); adj[v].append(u)
+    vt_ = (bas[:-1, :] != bas[1:, :]) & (bas[:-1, :] >= 0) & (bas[1:, :] >= 0)
+    for i, j in np.argwhere(vt_): u, v = (2 * i + 1, 2 * j - 1), (2 * i + 1, 2 * j + 1); adj[u].append(v); adj[v].append(u)
+    seen_e, chains = set(), []
+    def walk(u, v):
+        ch = [u, v]; seen_e.add(frozenset((u, v)))
+        while len(adj[v]) == 2:
+            w = adj[v][0] if adj[v][1] == ch[-2] else adj[v][1]
+            if frozenset((v, w)) in seen_e: break
+            seen_e.add(frozenset((v, w))); ch.append(w); v = w
+        return ch
+    for u in list(adj):
+        if len(adj[u]) != 2:
+            for v in adj[u]:
+                if frozenset((u, v)) not in seen_e: chains.append(walk(u, v))
+    for u in list(adj):
+        for v in adj[u]:
+            if frozenset((u, v)) not in seen_e: chains.append(walk(u, v))
+    DIV = []
+    for ch in chains:
+        q = np.array([(bx0 + c_[1] * ST / 2, by0 + c_[0] * ST / 2) for c_ in ch], np.float64)
+        if len(q) > 3:                                 # take out the 100 m grid steps: resample every 100 m, average over ~1.6 km
+            sg_ = np.linalg.norm(np.diff(q, axis=0), axis=1); L_ = np.concatenate([[0], np.cumsum(sg_)])
+            t_ = np.linspace(0, L_[-1], max(2, int(L_[-1] / 100) + 1)); q = np.stack([np.interp(t_, L_, q[:, 0]), np.interp(t_, L_, q[:, 1])], 1)
+            w_ = int(C.get("divide_smooth", 8))
+            if len(q) > 2 * w_ + 2:
+                pad = np.vstack([np.repeat(q[:1], w_, 0), q, np.repeat(q[-1:], w_, 0)]); ker = np.hanning(2 * w_ + 3)[1:-1]; ker /= ker.sum()
+                q = np.stack([np.convolve(pad[:, 0], ker, "valid"), np.convolve(pad[:, 1], ker, "valid")], 1)
+        if len(q) > 1 and np.linalg.norm(np.diff(q, axis=0), axis=1).sum() > float(C.get("divide_min_m", 1500)): DIV.append(q)
+    print("cascade: divides", len(DIV), "lines,", round(sum(float(np.linalg.norm(np.diff(q, axis=0), axis=1).sum()) for q in DIV) / 1000, 1), "km", flush=True)
     import os as _os
     if _os.environ.get("BLR_CASCADE_DEBUG"):
         def toll(x, y): return round(12.95 + y / 110574.0, 4), round(77.625 + x / (111320.0 * math.cos(math.radians(12.95))), 4)
@@ -219,6 +267,50 @@ def build(G):
     nt.links.new(mxs.outputs[0], out.inputs["Surface"])
     try: lm.surface_render_method = "DITHERED"
     except Exception: pass
+    # ---- the divides: thin dashed dark lines that draw on when the network is full (PC 2026-12-20) ----
+    if DIV and C.get("divides", True):
+        d0, d1 = C.get("divide_draw", [470, 530]); dw = float(C.get("divide_width", 85.0)); dash = float(C.get("divide_dash", 900.0)); gap = float(C.get("divide_gap", 520.0))
+        DV_, DF_, DA_ = [], [], []; vo = 0
+        for q in DIV:
+            sg = np.linalg.norm(np.diff(q, axis=0), axis=1); L = np.concatenate([[0], np.cumsum(sg)])
+            t = np.linspace(0, L[-1], max(2, int(L[-1] / 40) + 1)); qq = np.stack([np.interp(t, L, q[:, 0]), np.interp(t, L, q[:, 1])], 1)
+            tg = np.gradient(qq, axis=0); tg /= np.linalg.norm(tg, axis=1, keepdims=True) + 1e-9; nr = np.stack([-tg[:, 1], tg[:, 0]], 1) * dw / 2
+            z = np.maximum.reduce([surf(qq[:, 0] + nr[:, 0], qq[:, 1] + nr[:, 1]), surf(qq[:, 0] - nr[:, 0], qq[:, 1] - nr[:, 1]), surf(qq[:, 0], qq[:, 1])]) + 4.0
+            kk = len(qq); DV_.append(np.concatenate([np.c_[qq + nr, z], np.c_[qq - nr, z]]))
+            fr_ = d0 + (d1 - d0) * t / max(1.0, L[-1]); DA_.append(np.concatenate([fr_, fr_]))
+            ii = np.arange(kk - 1); ii = ii[(t[:-1] % (dash + gap)) < dash]
+            DF_.append(np.stack([vo + ii, vo + ii + 1, vo + kk + ii + 1, vo + kk + ii], 1)); vo += 2 * kk
+        dm = mat_flat("ACV_cascade_divides", C.get("divide_colour", "#4A4844"), rough=0.8, spec=0.2)
+        FD_ = np.concatenate(DF_)
+        do_ = mesh_obj("ACV_cascade_divides", np.concatenate(DV_), FD_, dm, sizes=np.full(len(FD_), 4, np.int32))
+        at = do_.data.attributes.new("lt", "FLOAT", "POINT"); at.data.foreach_set("value", np.concatenate(DA_).astype(np.float32))
+        nt = dm.node_tree; pb = nt.nodes["Principled BSDF"]; out = nt.nodes["Material Output"]; T = clock(nt)
+        na = nt.nodes.new("ShaderNodeAttribute"); na.attribute_name = "lt"; na.attribute_type = "GEOMETRY"
+        lt_ = nt.nodes.new("ShaderNodeMath"); lt_.operation = "LESS_THAN"; nt.links.new(T.outputs[0], lt_.inputs[0]); nt.links.new(na.outputs["Fac"], lt_.inputs[1])
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mxs = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(lt_.outputs[0], mxs.inputs[0]); nt.links.new(pb.outputs[0], mxs.inputs[1]); nt.links.new(tr.outputs[0], mxs.inputs[2])
+        nt.links.new(mxs.outputs[0], out.inputs["Surface"])
+        try: dm.surface_render_method = "DITHERED"
+        except Exception: pass
+    # ---- each valley's label point on its main channel: the drawn channel cell with the most ground draining through it
+    #      that is well inside the frame at the end of the shot ----
+    MAINPT = {}
+    try:
+        from bpy_extras.object_utils import world_to_camera_view
+        from mathutils import Vector as _V
+        cam_ = G["camo"]; scn.frame_set(int(G["NF"]))
+        for key, vi in VK.items():
+            best = None
+            for k in range(len(tanks)):
+                if val[k] != key or fill_f[k] > 1e5: continue
+                for (i, j) in pcells[k][1:-1]:
+                    x_, y_ = bx0 + j * ST, by0 + i * ST; z_ = float(surf(np.array([x_]), np.array([y_]))[0])
+                    v_ = world_to_camera_view(scn, cam_, _V((x_, y_, z_)))
+                    if v_.z > 0 and 0.16 < v_.x < 0.84 and 0.18 < v_.y < 0.82 and (best is None or acc[i, j] > best[0]): best = (acc[i, j], x_, y_)
+            if best: MAINPT[key] = (best[1], best[2], best[0] * ST * ST / 1e6)
+        scn.frame_set(1)
+    except Exception as e_:
+        print("cascade: main channel points failed", repr(e_), flush=True)
     # ---- hide the view's own water layers (the cascade replaces them) ----
     for nm in C.get("hide", ["ACV_lakes", "ACV_lost_lakes", "ACV_islands", "ACV_drains"]):
         o = bpy.data.objects.get(nm)
@@ -241,6 +333,9 @@ def build(G):
                           "path": LL(paths[k]) if paths[k] is not None else []} for k, p in enumerate(tanks)]}
         _js.dump(dbg, open(_os.path.join(G["HERE"], "lpcity", "cascade_debug.json"), "w"))
     G["CASCADE_TRACK"] = trk
+    for key, nm in V_NAMES.items():
+        if key in MAINPT and nm in trk["valleys"]:
+            trk["valleys"][nm]["xy"] = [round(MAINPT[key][0], 1), round(MAINPT[key][1], 1)]; trk["valleys"][nm]["label_on"] = "main channel (%.0f km2 drain here)" % MAINPT[key][2]
     for nm, (la_, lo_) in C.get("valley_labels", {}).items():   # label points at real places in each valley (in frame)
         if nm in trk["valleys"]: trk["valleys"][nm]["xy"] = [round(v_, 1) for v_ in G["ll_local"](la_, lo_)]; trk["valleys"][nm]["label_at"] = [la_, lo_]
     G["CASCADE_PINS"] = {nm: tuple(v_["xy"]) for nm, v_ in trk["valleys"].items()}
