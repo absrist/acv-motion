@@ -23,13 +23,14 @@ SCENE = argv[0]
 OUT = argv[1] if len(argv) > 1 else None
 RENDER = argv[2] if len(argv) > 2 else None
 SAMPLES = int(argv[3]) if len(argv) > 3 else 96
-KIT = r"C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/_kit"
+KIT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "_kit"))   # PC or Mac
+ACV = r"S:/ACViO" if os.name == "nt" else os.path.expanduser("~/ACViO")    # the ACViO root on this machine
 sys.path.insert(0, KIT)
 import acv_megascans as ms
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PBR = os.path.normpath(os.path.join(HERE, "..", "gpt_kit", "fb1_v1", "pbr"))
-VIL = r"S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Village set (ChatGPT generated, ours)"
+VIL = ACV + r"/Assets/_Channel Assets/Library/03 Textures/Village set (ChatGPT generated, ours)"
 R = random.Random(7)
 
 

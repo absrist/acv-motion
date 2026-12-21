@@ -26,7 +26,7 @@ rng = np.random.default_rng(1966); random.seed(1966)
 log = lambda *a: print("[elephants]", *a, flush=True)
 
 C.reset()
-FLASH = r"S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Flashback set (ChatGPT generated, ours)"
+FLASH = FB.ACV + r"/Assets/_Channel Assets/Library/03 Textures/Flashback set (ChatGPT generated, ours)"
 tmp = bpy.data.materials.new("tmp")
 
 
@@ -39,7 +39,7 @@ skin_paths = FB.pbr_paths("ACV_elephant_skin", FLASH)
 skin_bull = FB.photo_mat("ACV_eleskin_bull", skin_paths, (1.0, 1.0, 1), rough=(0.5, 0.85), bump=(1.0, 0.012), coat=(0.0, 0.3))
 skin_herd = FB.photo_mat("ACV_eleskin_herd", skin_paths, (1.0, 1.0, 1), rough=(0.6, 0.92), bump=(1.0, 0.012), coat=(0.0, 0.3))
 ivory = FB.photo_mat("ACV_ivory_tusk", FB.pbr_paths("ACV_ivory"), (0.3, 0.3, 1), rough=(0.25, 0.5), bump=(0.4, 0.003), coat=(0.3, 0.1))
-nail = C.solid("ACV_ele_nail", "#A8AAA5", 0.5)
+nail = C.solid("ACV_ele_nail", "#6E716C", 0.55)
 eye_m = C.solid("ACV_ele_eye", "#0b0e0d", 0.25)
 mud_m = scan_mat("Dry Mud Ground", (1.0, 1.0))
 lane = FB.photo_mat("ACV_bank_mud_wet", FB.pbr_paths("ACV_mud_lane_wet", FB.VIL), (3.0, 3.0, 1), rough=(0.35, 0.8), bump=(0.6, 0.01), coat=(0.0, 0.3))
@@ -178,26 +178,30 @@ if _B.inputs["Roughness"].links:
 wat = bpy.data.materials.new("ACV_water_hole"); wat.use_nodes = True; _B = wat.node_tree.nodes["Principled BSDF"]
 _B.inputs["Base Color"].default_value = (*FB.srgb("#101816"), 1); _B.inputs["Roughness"].default_value = 0.04; _B.inputs["IOR"].default_value = 1.333
 _N, _L = wat.node_tree.nodes, wat.node_tree.links
-_nz = _N.new("ShaderNodeTexNoise"); _nz.inputs["Scale"].default_value = 1.6; _bp = _N.new("ShaderNodeBump"); _bp.inputs["Strength"].default_value = 0.05
+_nz = _N.new("ShaderNodeTexNoise"); _nz.noise_dimensions = "4D"; _nz.inputs["Scale"].default_value = 1.6;
+_nz.inputs["W"].default_value = 0.0; _nz.inputs["W"].keyframe_insert("default_value", frame=1); _nz.inputs["W"].default_value = 1.2; _nz.inputs["W"].keyframe_insert("default_value", frame=384)
+_nz.inputs["W"].default_value = 0.0; _bp = _N.new("ShaderNodeBump"); _bp.inputs["Strength"].default_value = 0.05
 _L.new(_nz.outputs["Fac"], _bp.inputs["Height"]); _L.new(_bp.outputs["Normal"], _B.inputs["Normal"])
 C.plane("ACV_water_hole", PC_.x - PR[0] * 1.2, PC_.x + PR[0] * 1.2, PC_.y - PR[1] * 1.2, PC_.y + PR[1] * 1.2, -0.06, wat)
 log("land, waterhole")
 
 # ---------------------------------------------------------------- the herd on the far bank: the tusker drinks, the cow and calf beside him
-bull = elephant("ACV_ele_bull", skin_bull, tusks=True, trunk_curl=0.2, seed=1)
-bx, by = 3.5, PC_.y + PR[1] * 0.98 + 1.4
-place(bull, (bx, by), math.radians(-128), gz(bx, by) - 0.04)
-cow = elephant("ACV_ele_cow", skin_herd, sx=0.88, sz=0.82, seed=2)
-cx, cy = -6.5, PC_.y + PR[1] * 1.05 + 2.6
-place(cow, (cx, cy), math.radians(-160), gz(cx, cy) - 0.04)
-calf = elephant("ACV_ele_calf", skin_herd, sx=0.40, sz=0.38, head_k=1.12, seed=3)
-kx, ky = -2.6, PC_.y + PR[1] * 0.98 + 1.0
-place(calf, (kx, ky), math.radians(-150), gz(kx, ky) - 0.02)
+import fb1_elephant_rig as ER                                    # v2 (Mac, 2026-12-21): smooth bodies from the GPT model sheet, rigged and moving
+FRAMES = int(os.environ.get("FB1_FRAMES", "384"))
+bx, by = 3.5, PC_.y + PR[1] * 0.98 + 1.6
+_, bull_rig = ER.elephant("ACV_ele_bull", skin_bull, tusks=True, ivory=ivory, nail=nail, eye=eye_m, frames=FRAMES, seed=1, drink=True)
+ER.place(bull_rig, (bx, by), math.radians(-118), gz(bx, by) - 0.03)
+cx, cy = -6.5, PC_.y + PR[1] * 1.05 + 2.8
+_, cow_rig = ER.elephant("ACV_ele_cow", skin_herd, scale=0.86, nail=nail, eye=eye_m, frames=FRAMES, seed=2, trunk_amp=1.3)
+ER.place(cow_rig, (cx, cy), math.radians(-160), gz(cx, cy) - 0.03)
+kx, ky = -2.4, PC_.y + PR[1] * 0.98 + 1.2
+_, calf_rig = ER.elephant("ACV_ele_calf", skin_herd, scale=0.40, head_k=1.15, nail=nail, eye=eye_m, frames=FRAMES, seed=3, trunk_amp=1.6, tail_amp=1.5, ear_amp=1.3)
+ER.place(calf_rig, (kx, ky), math.radians(-145), gz(kx, ky) - 0.02)
 log("elephants")
 
 # ---------------------------------------------------------------- forest: dense, and leaves close to the lens to look through
 TP = C.tree_protos()
-CAM = dict(loc=(-2.0, 3.0, 1.8), look=(-1.5, 35.0, 1.7), lens=50.0)
+CAM = dict(loc=(-1.2, 6.0, 1.7), look=(-1.0, 35.0, 1.9), lens=58.0)
 pts = rng.uniform((-300, -120), (300, 420), (70000, 2)); hz = C.ground_z(FIELD, pts[:, 0], pts[:, 1])
 TX, TY, TZ, TK, TS = [], [], [], [], []
 view = Vector((CAM["look"][0] - CAM["loc"][0], CAM["look"][1] - CAM["loc"][1], 0))
@@ -227,7 +231,7 @@ for (nm, x, y, s_) in (("Forest Boulder", 9.5, 37.0, 1.0), ("Forest Rock", -12.0
 log("grass, rocks")
 
 # ---------------------------------------------------------------- leaves close to the lens (ChatGPT's sprig cut-outs), out of focus at the frame edges
-FOL = r"S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Foliage cards (ChatGPT, ours)"
+FOL = FB.ACV + r"/Assets/_Channel Assets/Library/03 Textures/Foliage cards (ChatGPT, ours)"
 leaf_m = bpy.data.materials.new("ACV_leafcard"); leaf_m.use_nodes = True; lN, lL = leaf_m.node_tree.nodes, leaf_m.node_tree.links
 lB = lN["Principled BSDF"]; lt = lN.new("ShaderNodeTexImage"); lt.image = bpy.data.images.load(os.path.join(FOL, "GPT_ASSET_neem_sprigs_3x3_v1.png"))
 lL.new(lt.outputs["Color"], lB.inputs["Base Color"]); lL.new(lt.outputs["Alpha"], lB.inputs["Alpha"]); lB.inputs["Roughness"].default_value = 0.6
@@ -253,5 +257,14 @@ for i in range(16):                                              # dry grass on 
 # ---------------------------------------------------------------- light (blue hour), colours, camera
 C.light("dusk", key_energy=3.0, key_rot=(60, 0, -60), world_strength=3.0, haze=((0, 150, 20), (700, 600, 40), 0.0018))
 log("recolour", RC.recolour(subjects=["ACV_eleskin_bull", "ACV_ivory"], warm=[], warm_emit=[], subject_coat=0.12, keep=["ACV_key", "ACV_beam_haze", "ACV_water"]))
-C.camera("camA", CAM["loc"], CAM["look"], CAM["lens"], focus=(bx, by, 1.8), fstop=3.5, push=0.8)
+cam = C.camera("camA", CAM["loc"], CAM["look"], CAM["lens"], focus=(bx, by, 1.8), fstop=2.8, push=0.0, frames=FRAMES)
+cam.animation_data_clear()
+fwd = (Vector(CAM["look"]) - Vector(CAM["loc"])).normalized(); right = fwd.cross(Vector((0, 0, 1))).normalized()
+HERD = Vector((-1.2, 35.5, 1.6))
+for f_, k in ((1, 0.0), (FRAMES, 1.0)):                          # slider shot: 1.8 m to the right and 0.8 m in, always on the herd
+    cam.location = Vector(CAM["loc"]) + right * (1.8 * k) + fwd * (0.8 * k) + Vector((0, 0, 0.15 * k))
+    cam.rotation_euler = (HERD - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.keyframe_insert("location", frame=f_); cam.keyframe_insert("rotation_euler", frame=f_)
+cam.data.dof.focus_object = None
+bpy.context.scene.frame_set(1)
 C.finish(OUTB, STILL, SAMPLES, exposure=1.1, log=log)

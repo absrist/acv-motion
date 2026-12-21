@@ -174,7 +174,21 @@ def camera(name, loc, look, lens, focus=None, fstop=5.6, push=1.2, frames=96):
     return cam
 
 
+def fix_paths(log=print):
+    """images appended from PC scenes carry S:/ACViO paths: point them at this machine's ACViO copy (Mac: ~/ACViO)"""
+    if os.name == "nt": return 0
+    root, n = os.path.expanduser("~/ACViO"), 0
+    for im in bpy.data.images:
+        fp = im.filepath.replace("\\", "/")
+        if fp[:9].lower() in ("s:/acvio/", "//s/acvio"[:9]) or fp.lower().startswith("s:/acvio"):
+            new = root + fp[8:]
+            if os.path.exists(new): im.filepath = new; im.reload(); n += 1
+            else: log("missing on this machine:", new)
+    return n
+
+
 def finish(outb, still=None, samples=96, exposure=1.0, log=print):
+    log("image paths fixed", fix_paths(log))
     sc = bpy.context.scene; sc.render.engine = "CYCLES"; c = sc.cycles
     c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.02; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"
     c.max_bounces = 8; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transparent_max_bounces = 32; c.volume_bounces = 0
@@ -186,8 +200,9 @@ def finish(outb, still=None, samples=96, exposure=1.0, log=print):
     os.makedirs(os.path.dirname(os.path.abspath(outb)), exist_ok=True)
     bpy.context.view_layer.update(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(outb), compress=True); log("SAVED", outb)
     if still:
-        cp = bpy.context.preferences.addons["cycles"].preferences; cp.compute_device_type = "OPTIX"; cp.get_devices()
-        for d in cp.devices: d.use = d.type == "OPTIX"
+        gdev = "METAL" if sys.platform == "darwin" else "OPTIX"                  # Mac or PC
+        cp = bpy.context.preferences.addons["cycles"].preferences; cp.compute_device_type = gdev; cp.get_devices()
+        for d in cp.devices: d.use = d.type == gdev
         c.device = "GPU" if os.environ.get("VEER_GPU", "1") == "1" else "CPU"
         sc.render.filepath = still; sc.render.image_settings.color_depth = "8"
         import time; t0 = time.time(); bpy.ops.render.render(write_still=True); log("RENDERED", still, "%.1f s" % (time.time() - t0))

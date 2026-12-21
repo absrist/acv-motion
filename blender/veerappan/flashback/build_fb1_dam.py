@@ -26,7 +26,7 @@ rng = np.random.default_rng(1934); random.seed(1934)
 log = lambda *a: print("[dam]", *a, flush=True)
 
 C.reset()
-FLASH = r"S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Flashback set (ChatGPT generated, ours)"
+FLASH = FB.ACV + r"/Assets/_Channel Assets/Library/03 Textures/Flashback set (ChatGPT generated, ours)"
 tmp = bpy.data.materials.new("tmp")
 
 
