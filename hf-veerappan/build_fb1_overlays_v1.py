@@ -146,9 +146,24 @@ def ov_S06():
     return N16, [sc], ""
 
 
+
+def ov_S01_move():
+    """S01 on the Mac's camera-move dam (FB1_S01_dam_anim_v2.mp4, 21 Dec): same cards and times as v1, the two points
+    now follow the moving camera (tracks/FB1_S01_dam_anim_v2_track.json from flashback/track_fb1_s01_dam_v2.py)."""
+    dam, n = blender_track("FB1_S01_dam_anim_v2", "dam")
+    temple, _ = blender_track("FB1_S01_dam_anim_v2", "temple")
+    sc = dict(shot="FB1_S01", date=False, pins=[],
+              under=[R.track_runtime(), dates("dt", [("1934", 0, None)]),
+                     R.tbeacon("bd", dam, start=1.6, until=8.4, out=8.2)],
+              over=[R.tside_label("ld", dam, "Mettur Dam", side="left", start=2.0, out=8.2),
+                    R.tside_label("lv", temple, "Villages under the lake", side="right", start=9.0, out=14.4, gap=14)],
+              top=[R.track_kick()])
+    return n, [sc], ""
+
 OVERLAYS = {"S01": ("FB1_S01_mettur_dam_1934_overlay_v1", ov_S01), "S03": ("FB1_S03_zoom_gopinatham_overlay_v1", ov_S03),
             "S05": ("FB1_S05_gopinatham_dusk_overlay_v1", ov_S05), "S07": ("FB1_S07_tusks_overlay_v1", ov_S07),
-            "S06": ("FB1_S06_sandalwood_hideout_overlay_v1", ov_S06)}
+            "S06": ("FB1_S06_sandalwood_hideout_overlay_v1", ov_S06),
+            "S01move": ("FB1_S01_dam_anim_v2_overlay_v1", ov_S01_move)}
 
 if __name__ == "__main__":
     for key in sys.argv[1:] or list(OVERLAYS):
