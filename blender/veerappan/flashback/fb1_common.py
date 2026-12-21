@@ -174,6 +174,51 @@ def camera(name, loc, look, lens, focus=None, fstop=5.6, push=1.2, frames=96):
     return cam
 
 
+# subtle gloss on every FB1 scene built from here on (user, 2026-12-21); FB1_GLOSS=0 gives the old matte supports
+_rc_plain = RC.recolour
+def _rc_gloss(*a, **k):
+    k.setdefault("gloss", float(os.environ.get("FB1_GLOSS", "0.12")))
+    return _rc_plain(*a, **k)
+RC.recolour = _rc_gloss
+
+
+def camera_move(name, loc0, loc1, look0, look1, lens, focus=None, fstop=4.0, frames=384, mid=None):
+    """a motivated camera move (user, 2026-12-21: subtle pans, cinematic push, aerial looks): the camera eases from loc0 to
+    loc1 (optionally through `mid` at the half-way frame) while it stays aimed at a target that eases from look0 to look1;
+    focus is locked on `focus` (a point, kept still) for a soft, subtle depth blur. Bezier keys = gentle ease in and out."""
+    sc = bpy.context.scene
+    cd = bpy.data.cameras.new(name); cd.lens = lens; cd.sensor_width = 36; cd.clip_start = 0.1; cd.clip_end = 6000
+    cam = bpy.data.objects.new(name, cd); col().objects.link(cam)
+    tgt = bpy.data.objects.new(name + "_target", None); col().objects.link(tgt)
+    keys = [(1, loc0, look0)] + ([(frames // 2, mid, [(a + b) / 2 for a, b in zip(look0, look1)])] if mid else []) + [(frames, loc1, look1)]
+    for f, lo, lk in keys:
+        cam.location = lo; cam.keyframe_insert("location", frame=f)
+        tgt.location = lk; tgt.keyframe_insert("location", frame=f)
+    tc = cam.constraints.new("TRACK_TO"); tc.target = tgt; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
+    if focus is not None:
+        fo = bpy.data.objects.new(name + "_focus", None); col().objects.link(fo); fo.location = focus
+        cd.dof.use_dof = True; cd.dof.focus_object = fo; cd.dof.aperture_fstop = fstop
+    sc.camera = cam; sc.frame_start, sc.frame_end = 1, frames; sc.render.fps = 24; sc.frame_set(1)
+    return cam
+
+
+def animate_noise(rates, frames=384):
+    """moving water/spray for real camera moves: every Noise texture in materials whose name starts with a key of `rates`
+    goes 4D and its W runs 0 -> rate over the shot (keys every 48 frames, so the speed stays even between the ends)"""
+    n_ = 0
+    for m in bpy.data.materials:
+        rate = next((r for k, r in rates.items() if m.name.startswith(k)), None)
+        if rate is None or not m.use_nodes: continue
+        for nd in m.node_tree.nodes:
+            if nd.type != "TEX_NOISE": continue
+            nd.noise_dimensions = "4D"
+            for f in list(range(1, frames, 48)) + [frames]:
+                nd.inputs["W"].default_value = rate * (f - 1) / (frames - 1); nd.inputs["W"].keyframe_insert("default_value", frame=f)
+            nd.inputs["W"].default_value = 0.0; n_ += 1
+    bpy.context.scene.frame_set(1)
+    return n_
+
+
 def fix_paths(log=print):
     """images appended from PC scenes carry S:/ACViO paths: point them at this machine's ACViO copy (Mac: ~/ACViO)"""
     if os.name == "nt": return 0

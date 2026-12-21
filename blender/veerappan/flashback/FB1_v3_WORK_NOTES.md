@@ -1,0 +1,56 @@
+# Flashback 1, v3 work notes (Mac, started 21 Dec 2026)
+
+Live handover file: if Claude stops (usage limit), a new chat on either machine reads this first and carries on.
+Folder: `ACV-CLAUDE-Tools/motion/blender/veerappan/flashback/` (synced by the motion repo; .blend over 50 MB and frames are not).
+Film folder (Mac): `~/ACViO/Veerappan - The Man The Forest Hid/` (PC: `S:\ACViO\...`).
+
+## The user's notes being done (21 Dec 2026)
+1. Elephants: right shape, a little motion (tail wiggle, trunk). DONE as a build; rendering.
+2. Sandalwood hut: bigger logs, not empty, grey/white hut, logs and main subjects lit in our colours. DONE as a build; render queued.
+3. Camera motion on FB1 shots (subtle pans, cinematic push, aerial looks) + very subtle depth blur. BUILT + TESTED for dam, village, tusks, checkpost; renders queued.
+4. Subtle glossy look: surfaces shine a little where light hits them (user, 21 Dec ~16:50). DONE in all six scenes (coat 0.12, rough 0.32 on supports; subject +0.12).
+5. Whole-film storyboard from ChatGPT. DONE: `03 Storyboard/GPT References/11 Whole-film storyboard v1/` (14 sheets, README, `_Overview_whole_film_v1.jpg`).
+
+## Look rules (keep)
+- Whites/greys (#F2F0E9 to #303532) under a dark teal-green night with mist; warm light only from the subject's own lamp/fire.
+- Glow and gloss ONLY on the main subject; supporting elements matte and darker. Gloss is subtle: coat 0.1-0.25, roughness 0.3-0.5 on the subject, wet sheen on ground near water.
+- Grain light (<= 15-18%), no sharp edges (small bevels).
+
+## Shots and status
+| Shot | Builder | .blend | Output | Status |
+|---|---|---|---|---|
+| S06a elephants at the waterhole | build_fb1_elephants.py (+ fb1_elephant_rig.py) | fb1_elephants_v2.blend | Flashback 1 v2/FB1_S06a_elephants_anim_v2_frames | rendering on Mac GPU (task started ~15:00, ~32 s/frame, 384 frames) |
+| S06 sandalwood hut | build_fb1_hideout_v3.py | fb1_hideout_v3.blend | Flashback 1 v2/FB1_S06_hideout_v3_frames | queued: starts when the elephant Blender (pid 2940) exits |
+| dam | build_fb1_dam.py | fb1_dam_v2.blend (1920) | Flashback 1 v2/FB1_S01_dam_anim_v2_frames | move tested OK (drone slide along crest to drowned temple; water/spray move); render queued after hut |
+| village | build_fb1_village.py | fb1_village_v2.blend (1920) | Flashback 1 v2/FB1_S05_village_anim_v2_frames | move tested OK (crane up over hillside leaves, ease in to lit doorways) |
+| tusks | build_fb1_scenes.py tusks | fb1_tusks_v3.blend (1920) | Flashback 1 v2/FB1_S07_tusks_anim_v3_frames | move tested OK (low slide along the row to the lantern tusk, f/2.8) |
+| checkpost | build_fb1_checkpost.py | fb1_checkpost_v2.blend (1920) | Flashback 1 v2/FB1_S08_checkpost_anim_v2_frames | move tested OK (dolly in, drift right past the lorry tail to the barrier + hut); builder now Metal on Mac |
+
+Render command (Mac, GPU, skips frames already on disk, so a stopped render resumes):
+`/Applications/Blender.app/Contents/MacOS/Blender -b <scene>.blend --python render_frames_mac.py -- "<frames dir>/f_" 1 384 48 100`
+Only ONE Blender on the Mac GPU at a time (two ran out of GPU memory). Test stills on the CPU: `VEER_GPU=0 FB1_RES=960x540 Blender -b --factory-startup --python <builder> -- <blend> <still.png> 24`.
+Encode when frames are done: ffmpeg, x264 crf 14 `-tune grain`, light noise (see working-notes "Blender day look"). Progress-bar job files: `~/.claude/progress-jobs/veer_fb1_*.json`.
+
+## Mac changes to the PC's scripts (Windows unchanged)
+- build_fb1_scenes.py: `ACV` root (S:/ACViO on Windows, ~/ACViO on Mac), KIT path relative. Elephants/dam use `FB.ACV`.
+- fb1_common.finish(): METAL on darwin, OPTIX otherwise; new `fix_paths()` remaps appended S:/ image paths.
+- Backups of the originals: `/private/tmp/claude-501/s/712565198575/bak_*.py` (temporary) and `build_fb1_elephants_v1_PC.py`.
+
+## Render queue (Mac)
+`render_fb1_moves_mac.sh` (started 21 Dec ~17:40, background task; log `/private/tmp/claude-501/s/712565198575/fb1_moves_queue.log`):
+waits for the elephants and the hut to finish, encodes both MP4s (`FB1_S06a_elephants_anim_v2.mp4`, `FB1_S06_hideout_v3_anim.mp4`),
+then renders S01 dam, S05 village, S07 tusks, S08 checkpost (384 frames, 48 samples) one at a time and encodes each to
+`Flashback 1 v2/<name>.mp4`. If stopped: just run `bash render_fb1_moves_mac.sh` again (skips frames and MP4s already there).
+Pace: elephants ~50-70 s a frame while CPU tests ran beside it; expect the whole queue to run overnight (~15-20 h).
+After it: swap the new MP4s into the review cut (FB1_review_cut_v2) in place of the old pushes, show the user.
+
+## Kit changes 21 Dec (backups in /private/tmp/claude-501/s/712565198575/bak_*)
+- _kit/acv_recolour.py: new `gloss=` (soft coat on supporting materials, subject coat +gloss). Default 0 = old behaviour.
+- fb1_common.py: every RC.recolour call gets gloss 0.12 (env FB1_GLOSS); new `camera_move(name, loc0, loc1, look0, look1, lens, focus, fstop, frames, mid)` (eased Bezier, Track-To an empty, focus on a fixed empty); new `animate_noise({material prefix: rate}, frames)` (4D noise W keyed, for moving water/spray).
+- Each builder reads FB1_FRAMES (default 384 = 16 s at 24 fps).
+
+## Log (newest first)
+- 21 Dec 17:40: tusks + checkpost moves tested; all four rebuilt at 1920; queue started; progress job veer_fb1_moves.json. Elephants 127/384.
+- 21 Dec 17:20: dam + village camera moves tested (ends checked at 960x540, 16 samples). Hut rebuilt with gloss 0.12 (fb1_hideout_v3.blend, full res) before its render starts.
+- 21 Dec 16:50 (Mac): user: keep detailed notes (usage may run out); start camera moves for dam/village/tusks/checkpost; add subtle gloss. This file made.
+- 21 Dec 16:45: storyboard sheets done; hut v3 tested (end frame clean after removing the front-middle pole); elephants 68/384.

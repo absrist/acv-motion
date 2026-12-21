@@ -255,5 +255,10 @@ log("trees", len(TX))
 C.light("dusk", key_energy=3.2, key_rot=(74, 0, 40), world_strength=1.15, haze=((0, 800, 90), (4400, 3600, 180), 0.0006))
 log("recolour", RC.recolour(subjects=["ACV_dam", "ACV_crest_lamp"], warm=["ACV_crest_lamp"], warm_emit=["ACV_crest_lamp"],
                             keep=["ACV_key", "ACV_beam_haze", "ACV_water", "ACV_spray"]))
-C.camera("camA", CAM["loc"], CAM["look"], CAM["lens"], focus=(0.0, 0.0, 50.0), fstop=11.0, push=6.0)
+# real camera move (user, 2026-12-21: aerial looks, subtle pans): a slow drone slide along the dam, rising a little, the aim
+# drifting from the sluices to the drowned temple; water, spray and foam move (4D noise). FB1_FRAMES (default 384 = 16 s).
+FRAMES = int(os.environ.get("FB1_FRAMES", "384"))
+log("moving noises", C.animate_noise({"ACV_water_lake": 0.5, "ACV_water_river": 1.4, "ACV_spray_jet": 9.0, "ACV_spray_foam": 4.0}, FRAMES))
+C.camera_move("camA", CAM["loc"], (-170.0, -228.0, 156.0), CAM["look"], (55.0, 150.0, 32.0), CAM["lens"],
+              focus=(20.0, 60.0, 40.0), fstop=4.0, frames=FRAMES)
 C.finish(OUTB, STILL, SAMPLES, exposure=1.0, log=log)

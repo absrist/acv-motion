@@ -523,7 +523,19 @@ if __name__ == "__main__":      # importable: build_fb1_checkpost.py etc. reuse 
         # 2026-12-20 19:00: only the colours change, to the ambulance road's (Frame Rules); glow and gloss only on the subject
         import acv_recolour as RC
         SUBJ = {"sandal": ["ACV_sandal"], "tusks": ["ACV_ivory"]}[SCENE]
-        log("recolour", RC.recolour(subjects=SUBJ, warm=["ACV_lantern"], warm_emit=["ACV_lantern", "ACV_flame"]))
+        log("recolour", RC.recolour(subjects=SUBJ, warm=["ACV_lantern"], warm_emit=["ACV_lantern", "ACV_flame"],
+                                    gloss=float(os.environ.get("FB1_GLOSS", "0.12"))))      # subtle sheen (user, 2026-12-21)
+    if SCENE == "tusks":
+        # real camera move (user, 2026-12-21): a low slow slide along the row of tusks from the shortest to the lantern,
+        # rising a touch; focus fixed on the middle tusk so the ends of the row fall gently soft. 384 frames = 16 s.
+        FR = int(os.environ.get("FB1_FRAMES", "384")); sc_ = bpy.context.scene
+        tgt = bpy.data.objects.new("ACV_cam_target", None); sc_.collection.objects.link(tgt)
+        for f_, lo, lk in ((1, (-0.75, -2.15, 0.85), (-0.25, 0.2, 0.12)), (FR, (0.75, -2.0, 1.05), (0.55, 0.3, 0.12))):
+            cam.location = lo; cam.keyframe_insert("location", frame=f_); tgt.location = lk; tgt.keyframe_insert("location", frame=f_)
+        tc = cam.constraints.new("TRACK_TO"); tc.target = tgt; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
+        fo = bpy.data.objects.new("ACV_cam_focus", None); sc_.collection.objects.link(fo); fo.location = (0.2, -0.15, 0.15)
+        cam.data.dof.use_dof = True; cam.data.dof.focus_object = fo; cam.data.dof.aperture_fstop = 2.8
+        sc_.frame_start, sc_.frame_end = 1, FR; sc_.render.fps = 24; sc_.frame_set(1)
     RES = tuple(int(v) for v in os.environ.get("FB1_RES", "1920x1080").split("x"))   # finals at 3840x2160: room for a slow push in post
     ms.setup_cycles(SAMPLES, RES, look="Medium High Contrast")
     sc = bpy.context.scene

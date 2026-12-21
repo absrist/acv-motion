@@ -279,21 +279,22 @@ log("light")
 # ---------------------------------------------------------------- the colours: ambulance road palette, gloss only on the subject
 log("recolour", RC.recolour(subjects=["ACV_lorry", "ACV_barrier", "ACV_sandal"],
                             warm=["ACV_lantern"], warm_emit=["ACV_lantern", "ACV_flame"],
-                            keep=["ACV_lorry_beam", "ACV_lorry_headlamp", "ACV_tube", "ACV_key", "ACV_beam_haze"]))
+                            keep=["ACV_lorry_beam", "ACV_lorry_headlamp", "ACV_tube", "ACV_key", "ACV_beam_haze"],
+                            gloss=float(os.environ.get("FB1_GLOSS", "0.12"))))     # subtle sheen (user, 2026-12-21)
 
 # ---------------------------------------------------------------- camera: slow push over 96 frames, render settings
+# real camera move (user, 2026-12-21): a slow dolly in that drifts right past the lorry's tail, so the hut and the barrier
+# open up; aim eases from the road ahead to the barrier; focus locked at the barrier gap. FB1_FRAMES (default 384 = 16 s).
+FRAMES = int(os.environ.get("FB1_FRAMES", "384"))
 cd = bpy.data.cameras.new("camA"); cd.lens = CAM["lens"]; cd.sensor_width = 36; cd.clip_start = 0.1; cd.clip_end = 2000
-cam = bpy.data.objects.new("camA", cd); col.objects.link(cam); cam.location = CAM["loc"]
-cam.rotation_euler = (Vector(CAM["look"]) - Vector(CAM["loc"])).to_track_quat("-Z", "Y").to_euler()
-cd.dof.use_dof = True; cd.dof.focus_distance = (Vector((LX - 2.0, LY, 1.6)) - Vector(CAM["loc"])).length; cd.dof.aperture_fstop = 5.6
-fwd = (Vector(CAM["look"]) - Vector(CAM["loc"])).normalized()
-cam.keyframe_insert("location", frame=1); cam.location = Vector(CAM["loc"]) + fwd * 1.4; cam.keyframe_insert("location", frame=96)
-try:
-    for fc in cam.animation_data.action.fcurves:
-        for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
-except Exception: pass
-cam.location = CAM["loc"]
-scn.camera = cam; scn.frame_start, scn.frame_end = 1, 96; scn.render.fps = 24
+cam = bpy.data.objects.new("camA", cd); col.objects.link(cam)
+tgt = bpy.data.objects.new("camA_target", None); col.objects.link(tgt)
+for f_, lo, lk in ((1, (-21.0, -2.4, 1.5), CAM["look"]), (FRAMES, (-15.0, -4.3, 1.85), (1.5, 1.0, 1.35))):
+    cam.location = lo; cam.keyframe_insert("location", frame=f_); tgt.location = lk; tgt.keyframe_insert("location", frame=f_)
+tc = cam.constraints.new("TRACK_TO"); tc.target = tgt; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
+fo = bpy.data.objects.new("camA_focus", None); col.objects.link(fo); fo.location = (LX + 2.0, LY - 0.5, 1.4)
+cd.dof.use_dof = True; cd.dof.focus_object = fo; cd.dof.aperture_fstop = 4.0
+scn.camera = cam; scn.frame_start, scn.frame_end = 1, FRAMES; scn.render.fps = 24; scn.frame_set(1)
 scn.render.engine = "CYCLES"; c = scn.cycles
 c.samples = SAMPLES; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.02; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"
 c.max_bounces = 8; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transparent_max_bounces = 32; c.volume_bounces = 0
@@ -307,8 +308,9 @@ os.makedirs(os.path.dirname(OUTB), exist_ok=True)
 bpy.context.view_layer.update()
 bpy.ops.wm.save_as_mainfile(filepath=OUTB, compress=True); log("SAVED", OUTB)
 if STILL:
-    cp = bpy.context.preferences.addons["cycles"].preferences; cp.compute_device_type = "OPTIX"; cp.get_devices()
-    for d in cp.devices: d.use = d.type == "OPTIX"
-    c.device = "GPU"
+    _dev = "METAL" if sys.platform == "darwin" else "OPTIX"           # Mac: Metal; PC: OptiX
+    cp = bpy.context.preferences.addons["cycles"].preferences; cp.compute_device_type = _dev; cp.get_devices()
+    for d in cp.devices: d.use = d.type == _dev
+    c.device = "GPU" if os.environ.get("VEER_GPU", "1") == "1" else "CPU"
     scn.render.filepath = STILL; scn.render.image_settings.color_depth = "8"
     import time; t0 = time.time(); bpy.ops.render.render(write_still=True); log("RENDERED", STILL, "%.1f s" % (time.time() - t0))

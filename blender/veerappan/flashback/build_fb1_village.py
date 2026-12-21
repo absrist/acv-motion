@@ -250,5 +250,9 @@ log("palms")
 C.light("dusk", key_energy=3.6, key_rot=(70, 0, -50), world_strength=1.3, haze=((0, 500, 60), (2400, 1900, 140), 0.0019))
 log("recolour", RC.recolour(subjects=["ACV_house_tile", "ACV_house_thatch", "ACV_lamp_door"], warm=["ACV_oil_lamp"], warm_emit=["ACV_lamp_door"],
                             keep=["ACV_key", "ACV_beam_haze"]))
-C.camera("camA", CAM["loc"], CAM["look"], CAM["lens"], focus=(4.0, 0.0, 2.0), fstop=8.0, push=4.0)
+# real camera move (user, 2026-12-21: cinematic push, aerial looks): a crane that starts low behind the hillside leaves,
+# rises over them and eases in toward the lit doorways; focus stays on the village. FB1_FRAMES (default 384 = 16 s).
+FRAMES = int(os.environ.get("FB1_FRAMES", "384"))
+C.camera_move("camA", (-27.0, -80.0, 11.5), (-21.0, -66.0, 19.0), (6.0, 60.0, 11.0), (9.0, 45.0, 6.0), CAM["lens"],
+              focus=(4.0, 0.0, 2.0), fstop=4.0, frames=FRAMES)
 C.finish(OUTB, STILL, SAMPLES, exposure=1.0, log=log)

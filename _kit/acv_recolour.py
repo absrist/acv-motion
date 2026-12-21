@@ -56,8 +56,11 @@ def _desat_input(m, sock, sat, val):
 
 
 def recolour(subjects=(), warm=(), warm_colour=SODIUM, warm_emit=(), sat=0.08, subject_sat=0.16, subject_coat=0.3,
-             support_dim=0.8, keep=()):
-    """see the module notes; `keep` = material/light name prefixes left untouched (e.g. water that already has its colour)"""
+             support_dim=0.8, keep=(), gloss=0.0, gloss_rough=0.32):
+    """see the module notes; `keep` = material/light name prefixes left untouched (e.g. water that already has its colour).
+    `gloss` (user, 2026-12-21: "Add the glossy look, so they shine when the light hits the surfaces. Do it subtly"):
+    supporting materials get a faint clear coat of this weight (rough `gloss_rough`, so the sheen is soft) instead of none,
+    and the subject's coat rises by the same amount; 0 = the old matte supports."""
     done = {"materials": 0, "subjects": 0, "lights": 0}
     for m in bpy.data.materials:
         if not m.use_nodes or not m.node_tree or _hit(m.name, keep):
@@ -66,10 +69,11 @@ def recolour(subjects=(), warm=(), warm_colour=SODIUM, warm_emit=(), sat=0.08, s
         for B in _principled(m):
             _desat_input(m, B.inputs["Base Color"], subject_sat if is_sub else sat, 1.0 if is_sub else support_dim)
             if is_sub:
-                B.inputs["Coat Weight"].default_value = max(B.inputs["Coat Weight"].default_value, subject_coat)
+                B.inputs["Coat Weight"].default_value = max(B.inputs["Coat Weight"].default_value, subject_coat + gloss)
                 B.inputs["Coat Roughness"].default_value = min(B.inputs["Coat Roughness"].default_value, 0.12)
             else:
-                B.inputs["Coat Weight"].default_value = 0.0
+                B.inputs["Coat Weight"].default_value = gloss
+                B.inputs["Coat Roughness"].default_value = gloss_rough
                 if not B.inputs["Roughness"].links:
                     B.inputs["Roughness"].default_value = max(B.inputs["Roughness"].default_value, 0.6)
         for n in m.node_tree.nodes:
