@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 BL=/Applications/Blender.app/Contents/MacOS/Blender
 O="$HOME/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/Flashback 1 v2"
 LOG="${FB1_QLOG:-/tmp/fb1_moves_queue.log}"
-SHOTS="fb1_dam_v2:FB1_S01_dam_anim_v2 fb1_village_v2:FB1_S05_village_anim_v2 fb1_tusks_v3:FB1_S07_tusks_anim_v3 fb1_checkpost_v2:FB1_S08_checkpost_anim_v2"
+SHOTS="fb1_dam_v2:FB1_S01_dam_anim_v2 fb1_village_v2:FB1_S05_village_anim_v2"   # S07 tusks + S08 checkpost: PC GPU lane (render_fb1_pc_lane.sh, 21 Dec)
 busy() { pgrep -f "render_frames_mac.py" | grep -v "^$$\$" >/dev/null; }
 enc() {  # enc <frames dir> <out mp4>
   [ -f "$2" ] && return; [ "$(ls "$1" 2>/dev/null | grep -c '^f_.*\.png$')" -ge 384 ] || return

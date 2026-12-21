@@ -23,8 +23,8 @@ Film folder (Mac): `~/ACViO/Veerappan - The Man The Forest Hid/` (PC: `S:\ACViO\
 | S06 sandalwood hut | build_fb1_hideout_v3.py | fb1_hideout_v3.blend | Flashback 1 v2/FB1_S06_hideout_v3_frames | queued: starts when the elephant Blender (pid 2940) exits |
 | dam | build_fb1_dam.py | fb1_dam_v2.blend (1920) | Flashback 1 v2/FB1_S01_dam_anim_v2_frames | move tested OK (drone slide along crest to drowned temple; water/spray move); render queued after hut |
 | village | build_fb1_village.py | fb1_village_v2.blend (1920) | Flashback 1 v2/FB1_S05_village_anim_v2_frames | move tested OK (crane up over hillside leaves, ease in to lit doorways) |
-| tusks | build_fb1_scenes.py tusks | fb1_tusks_v3.blend (1920) | Flashback 1 v2/FB1_S07_tusks_anim_v3_frames | move tested OK (low slide along the row to the lantern tusk, f/2.8) |
-| checkpost | build_fb1_checkpost.py | fb1_checkpost_v2.blend (1920) | Flashback 1 v2/FB1_S08_checkpost_anim_v2_frames | move tested OK (dolly in, drift right past the lorry tail to the barrier + hut); builder now Metal on Mac |
+| tusks | build_fb1_scenes.py tusks | fb1_tusks_v3.blend (1920) | Flashback 1 v2/FB1_S07_tusks_anim_v3_frames | move tested OK (low slide to the lantern tusk, f/2.8); RENDERING ON PC |
+| checkpost | build_fb1_checkpost.py | fb1_checkpost_v2.blend (1920) | Flashback 1 v2/FB1_S08_checkpost_anim_v2_frames | move tested OK (dolly in, drift right past the lorry tail to the barrier + hut); builder now Metal on Mac; RENDERING ON PC |
 
 Render command (Mac, GPU, skips frames already on disk, so a stopped render resumes):
 `/Applications/Blender.app/Contents/MacOS/Blender -b <scene>.blend --python render_frames_mac.py -- "<frames dir>/f_" 1 384 48 100`
@@ -37,11 +37,12 @@ Encode when frames are done: ffmpeg, x264 crf 14 `-tune grain`, light noise (see
 - Backups of the originals: `/private/tmp/claude-501/s/712565198575/bak_*.py` (temporary) and `build_fb1_elephants_v1_PC.py`.
 
 ## Render queue (Mac)
-`render_fb1_moves_mac.sh` (started 21 Dec ~17:40, background task; log `/private/tmp/claude-501/s/712565198575/fb1_moves_queue.log`):
+`render_fb1_moves_mac.sh` (started 21 Dec 16:19, restarted 17:33 with dam + village only; background task; log `/private/tmp/claude-501/s/712565198575/fb1_moves_queue.log`):
 waits for the elephants and the hut to finish, encodes both MP4s (`FB1_S06a_elephants_anim_v2.mp4`, `FB1_S06_hideout_v3_anim.mp4`),
-then renders S01 dam, S05 village, S07 tusks, S08 checkpost (384 frames, 48 samples) one at a time and encodes each to
+then renders S01 dam and S05 village (384 frames, 48 samples) one at a time and encodes each to
 `Flashback 1 v2/<name>.mp4`. If stopped: just run `bash render_fb1_moves_mac.sh` again (skips frames and MP4s already there).
-Pace: elephants ~50-70 s a frame while CPU tests ran beside it; expect the whole queue to run overnight (~15-20 h).
+S08 checkpost + S07 tusks render on the PC GPU instead (PC's render_fb1_pc_lane.sh, frames straight to S:, PC side in FB1_v3_PC_LANE.md; PC est. checkpost ~midnight, tusks ~06:00-07:00 22 Dec). The PC re-tracked the S01 overlay to the dam move: Graphics/Flashback 1 v2/Overlays/FB1_S01_dam_anim_v2_overlay_v1.mov (same start as FB1_S01_dam_anim_v2.mp4).
+If the PC lane stalls: add the two shots back to SHOTS here, acvio_pull first (frames already on S: are skipped).
 After it: swap the new MP4s into the review cut (FB1_review_cut_v2) in place of the old pushes, show the user.
 
 ## Kit changes 21 Dec (backups in /private/tmp/claude-501/s/712565198575/bak_*)
@@ -50,7 +51,8 @@ After it: swap the new MP4s into the review cut (FB1_review_cut_v2) in place of 
 - Each builder reads FB1_FRAMES (default 384 = 16 s at 24 fps).
 
 ## Log (newest first)
-- 21 Dec 17:40: tusks + checkpost moves tested; all four rebuilt at 1920; queue started; progress job veer_fb1_moves.json. Elephants 127/384.
-- 21 Dec 17:20: dam + village camera moves tested (ends checked at 960x540, 16 samples). Hut rebuilt with gloss 0.12 (fb1_hideout_v3.blend, full res) before its render starts.
-- 21 Dec 16:50 (Mac): user: keep detailed notes (usage may run out); start camera moves for dam/village/tusks/checkpost; add subtle gloss. This file made.
-- 21 Dec 16:45: storyboard sheets done; hut v3 tested (end frame clean after removing the front-middle pole); elephants 68/384.
+- 21 Dec 17:33 (times from `date` from now on; the stamps below were estimates): PC on, took S08 + S07 renders; Mac SHOTS cut to dam + village; storyboard folder (18 files) scp'd to S:. Elephants 267/384.
+- 21 Dec 16:19: tusks + checkpost moves tested; all four rebuilt at 1920; queue started; progress job veer_fb1_moves.json. Elephants 127/384.
+- 21 Dec ~16:05: dam + village camera moves tested (ends checked at 960x540, 16 samples). Hut rebuilt with gloss 0.12 (fb1_hideout_v3.blend, full res) before its render starts.
+- 21 Dec ~15:50 (Mac): user: keep detailed notes (usage may run out); start camera moves for dam/village/tusks/checkpost; add subtle gloss. This file made.
+- 21 Dec ~15:45: storyboard sheets done; hut v3 tested (end frame clean after removing the front-middle pole); elephants 68/384.
