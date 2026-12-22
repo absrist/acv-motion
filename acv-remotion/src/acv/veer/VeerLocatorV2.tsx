@@ -140,9 +140,10 @@ export const Beacon: React.FC<{ at: P; f: number; t0: number }> = ({ at, f, t0 }
 };
 
 // ---------- one-box card with an L leader from the place ----------
-export const Card: React.FC<{ at: P; f: number; t0: number; title: string; sub: string; dx: number; dy: number }> = ({ at, f, t0, title, sub, dx, dy }) => {
+export const Card: React.FC<{ at: P; f: number; t0: number; title: string; sub: string; dx: number; dy: number; tOut?: number }> = ({ at, f, t0, title, sub, dx, dy, tOut }) => {
   const on = useOn("places");
-  const a = clamp01((f - t0) / 8);
+  // tOut: the frame the card starts to fade (10 frames), for a card the camera would push off the picture
+  const a = clamp01((f - t0) / 8) * (tOut === undefined ? 1 : 1 - clamp01((f - tOut) / 10));
   if (!on || a <= 0) return null;
   const [px, py] = at;
   const bx = px + dx, by = py + dy;
@@ -293,7 +294,7 @@ export const VeerS15HeliV2: React.FC<{ v3?: boolean; layer?: Layer }> = ({ v3 = 
         <Beacon at={S("HAL")} f={f} t0={204} />
         <Beacon at={S("Jakkur")} f={f} t0={284} />
       </svg>
-      <Card at={S("Singampettai")} f={f} t0={18} title="Singampettai" sub="the school ground" dx={60} dy={80} />
+      <Card at={S("Singampettai")} f={f} t0={18} title="Singampettai" sub="the school ground" dx={60} dy={80} tOut={190} />
       <Card at={S("HAL")} f={f} t0={208} title="HAL airport" sub="Bengaluru, first" dx={70} dy={64} />
       <Card at={S("Jakkur")} f={f} t0={288} title="Jakkur aerodrome" sub="12.25 pm" dx={-70} dy={-58} />
     </Shell></LayerCtx.Provider>
