@@ -27,7 +27,11 @@ export const NEON: React.CSSProperties = {
 };
 
 // ---------- the map layers (terrain image + vectors), one camera ----------
-export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number }> = ({ cam, c0, f, zoneOp }) => {
+// solidBorders: plain state lines (user, 22 Dec: the dashes flicker while the map zooms). cityGlow: the towns lit like the
+// Gopinatham night shot (public/veer/south_india_citylights_v1.jpg). moon: a soft moonlit gloss on the
+// land and water (user, 22 Dec), a wide pool of light that slides slowly. All off by default, so the finished CH10 maps don't
+// change (and 30 July 2000 had no moon).
+export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; solidBorders?: boolean; cityGlow?: number; moon?: number }> = ({ cam, c0, f, zoneOp, solidBorders = false, cityGlow = 0, moon = 0 }) => {
   // parallax: the far terrain moves a few px less than the vectors (2-4 px over a whole move)
   const par: P = [Math.max(-4, Math.min(4, (cam.c[0] - c0[0]) * cam.s * 0.006)), Math.max(-4, Math.min(4, (cam.c[1] - c0[1]) * cam.s * 0.006))];
   const tIn = ramp(f, 0, 24);
@@ -36,7 +40,22 @@ export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number }>
     <>
       <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: T(par[0], par[1]), opacity: tIn }}>
         <img src={staticFile("veer/south_india_terrain_v2.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0 }} />
+        {cityGlow > 0 ? <img src={staticFile("veer/south_india_citylights_v1.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0, mixBlendMode: "screen", opacity: cityGlow }} /> : null}
       </div>
+      {moon > 0 ? (() => {
+        const mx = 700 + f * 0.40, my = 360 + f * 0.10; // the moon's reflection drifts across the map, about 10 px a second
+        const m = `radial-gradient(ellipse 1150px 760px at ${mx}px ${my}px, rgba(0,0,0,1) 0%, rgba(0,0,0,.72) 30%, rgba(0,0,0,.34) 65%, rgba(0,0,0,.16) 100%)`;
+        return (
+          <>
+            <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, overflow: "hidden", mixBlendMode: "screen", opacity: tIn * moon, WebkitMaskImage: m, maskImage: m }}>
+              <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: T(par[0], par[1]) }}>
+                <img src={staticFile("veer/south_india_moonsheen_v1.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0 }} />
+              </div>
+            </div>
+            <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, mixBlendMode: "screen", opacity: tIn * moon, background: `radial-gradient(ellipse 1000px 640px at ${mx}px ${my}px, rgba(204,237,235,.030) 0%, rgba(204,237,235,.014) 45%, rgba(204,237,235,0) 100%)` }} />
+          </>
+        );
+      })() : null}
       <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0, opacity: tIn }}>
         <defs>
           <pattern id="v2hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
@@ -44,7 +63,7 @@ export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number }>
           </pattern>
         </defs>
         <g transform={`translate(960 540) scale(${cam.s}) translate(${-cam.c[0]} ${-cam.c[1]})`}>
-          {MAP.borders.map((d, i) => <path key={`b${i}`} d={d} fill="none" stroke="#D8D7D1" strokeOpacity={0.30} strokeWidth={1.2} strokeDasharray="6 5" vectorEffect="non-scaling-stroke" />)}
+          {MAP.borders.map((d, i) => <path key={`b${i}`} d={d} fill="none" stroke="#D8D7D1" strokeOpacity={0.30} strokeWidth={solidBorders ? 1.4 : 1.2} strokeDasharray={solidBorders ? undefined : "6 5"} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
           {MAP.zone.map((d, i) => (
             <g key={`z${i}`} opacity={zoneOp}>
               <path d={d} fill="rgba(57,127,120,.14)" />
