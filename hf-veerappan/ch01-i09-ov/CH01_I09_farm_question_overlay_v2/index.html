@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Veerappan Chapter I CH01_I09_farm_question_overlay_v2 (build_ch01_i09_v2.py) -->
+<style>
+@font-face { font-family: "Special Elite"; src: url("assets/fonts/SpecialElite-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; src: url("assets/fonts/CourierPrime-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; src: url("assets/fonts/CourierPrime-Bold.ttf"); }
+@font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #000; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff; font-family: "Courier Prime", monospace; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+.grade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,14,12,.35), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(10,8,8,.4));
+         mix-blend-mode: multiply; }
+.vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%); }
+.grain { position: absolute; inset: 0; background: url("assets/grain.png"); opacity: .12; mix-blend-mode: overlay; }
+.dust { position: absolute; inset: 0; background: url("assets/dust.png"); opacity: .45; }
+
+/* label boxes: black box, rough white edge (edge only is roughened, text stays crisp) */
+.tag { position: absolute; }
+.tag .row { position: relative; display: table; margin-bottom: 8px; }
+.tag .edge { position: absolute; inset: -2px; border: 2.5px solid #f2efe8; background: rgba(6,6,6,.9); filter: url(#rough); }
+.tag .t { position: relative; display: block; padding: 10px 16px 8px; font-family: "Special Elite"; font-size: 32px; color: #f4f1ea; letter-spacing: .02em; white-space: nowrap; }
+.tag .row.sub { margin-left: 30px; }
+.tag .row.sub .t { font-family: "Courier Prime"; font-weight: 700; font-size: 22px; padding: 7px 12px 5px; color: #d9d5cc; }
+.tag.small .t { font-size: 24px; padding: 7px 12px 5px; }
+.ptr { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+.ptr line, .ptr polyline { stroke: #f2efe8; stroke-width: 2.5; fill: none; filter: drop-shadow(0 0 3px rgba(0,0,0,.9)); }
+.ptr circle { fill: #f2efe8; stroke: #000; stroke-width: 1.5; }
+.lead { position: absolute; width: 2.5px; background: #f2efe8; box-shadow: 0 0 6px rgba(0,0,0,.8); }
+
+/* red neon marker */
+.mk { position: absolute; width: 0; height: 0; }
+.mk::before { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #ffd9d4;
+              box-shadow: 0 0 4px 2px #ff2b1c, 0 0 18px 6px rgba(255,30,20,.85), 0 0 50px 16px rgba(255,20,10,.35); }
+.mk::after { content: ""; position: absolute; left: -32px; top: -32px; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #ff3a2a;
+             box-shadow: 0 0 10px rgba(255,40,25,.9), 0 0 26px rgba(255,30,20,.5), inset 0 0 10px rgba(255,40,25,.6); }
+.mk.small::after { display: none; }
+.mk.small::before { left: -6px; top: -6px; width: 12px; height: 12px; }
+
+/* neon date, top left */
+.dateback { position: absolute; left: 0; top: 0; width: 1100px; height: 300px; background: radial-gradient(ellipse at 20% 25%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.4) 42%, rgba(0,0,0,0) 72%); }
+.neon { position: absolute; left: 70px; top: 46px; font-family: "Fraunces"; font-weight: 700; font-size: 66px; line-height: 1; letter-spacing: .02em;
+        color: rgba(230,66,48,.36); -webkit-text-stroke: 1.6px #e0402f;
+        filter: drop-shadow(0 0 3px rgba(230,40,27,.8)) drop-shadow(0 0 11px rgba(230,27,18,.5)) drop-shadow(0 0 26px rgba(230,18,9,.28)); }
+.days { position: absolute; left: 74px; top: 128px; }
+
+/* record card: typewritten clipping */
+.desk { position: absolute; inset: 0; background: url("assets/media/card_bg.jpg") center/cover; }
+.desk::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.1) 0%, rgba(0,0,0,.7) 100%); }
+.paper { position: absolute; left: 300px; top: 190px; width: 1320px; height: 680px; transform: rotate(-1.2deg); }
+.paper .sheet { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 20%, rgba(250,246,234,.9), rgba(0,0,0,0) 60%), linear-gradient(180deg, #e9e4d6 0%, #ddd5c2 100%);
+  filter: url(#torn); box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+.paper .pgrain { position: absolute; inset: 8px; background: url("assets/grain.png"); opacity: .25; mix-blend-mode: multiply; }
+.paper .stain { position: absolute; inset: 0; background: radial-gradient(ellipse at 88% 88%, rgba(120,90,50,.22), rgba(0,0,0,0) 50%), radial-gradient(ellipse at 6% 10%, rgba(120,90,50,.12), rgba(0,0,0,0) 35%); }
+.ph { position: absolute; left: 70px; top: 80px; width: 330px; height: 420px; background: #c9c3b4; border: 2px solid #1f1d1b; overflow: hidden; }
+.ph .dots { position: absolute; inset: 0; background: radial-gradient(circle, rgba(30,28,25,.5) 0 1.4px, rgba(0,0,0,0) 1.8px) 0 0/7px 7px; }
+.ph .head, .ph .body { position: absolute; background: radial-gradient(circle, #1b1a18 0 2.6px, rgba(0,0,0,0) 3px) 0 0/7px 7px; }
+.ph .head { left: 115px; top: 70px; width: 100px; height: 124px; border-radius: 50%; }
+.ph .body { left: 45px; top: 210px; width: 240px; height: 240px; border-radius: 120px 120px 0 0; }
+.ph .np { position: absolute; left: 0; right: 0; top: 16px; text-align: center; font-family: "Special Elite"; font-size: 22px; color: #1f1d1b; }
+.nametag { position: absolute; left: 70px; top: 516px; }
+.kick { position: absolute; left: 460px; top: 84px; font-family: "Special Elite"; font-size: 26px; letter-spacing: .08em; color: #a3241a; }
+.rule2 { position: absolute; left: 460px; width: 790px; height: 0; border-top: 2px solid #2a2622; }
+.qt { position: absolute; left: 460px; top: 160px; width: 790px; font-family: "Courier Prime"; font-weight: 700; font-size: 46px; line-height: 1.34;
+      color: #1a1816; text-shadow: 0 0 1px rgba(26,24,22,.7), .6px .3px 0 rgba(26,24,22,.35); }
+.qt::before { content: "\201C"; position: absolute; left: -56px; top: -18px; font-family: "Fraunces"; font-weight: 800; font-size: 110px; line-height: 1; color: #a3241a; margin-left: -18px; }
+.srcl { position: absolute; left: 460px; top: 536px; width: 790px; font-family: "Courier Prime"; font-size: 22px; line-height: 1.5; color: #3a352d; }
+.stamp { position: absolute; left: 1000px; top: 392px; transform: rotate(-9deg); border: 4px solid #b0281c; border-radius: 6px; padding: 8px 18px 6px;
+         font-family: "Special Elite"; font-size: 32px; letter-spacing: .08em; color: #b0281c; opacity: .85; filter: url(#ink); mix-blend-mode: multiply; }
+.stamp small { display: block; font-size: 17px; letter-spacing: .3em; text-align: center; }
+.tape { position: absolute; width: 150px; height: 46px; background: rgba(230,226,210,.5); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+
+.pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.tag.ctr { transform: translateX(-50%); }
+.tag.ctr.mid { transform: translate(-50%, -50%); }
+.tag.ctr .row { margin-left: auto; margin-right: auto; }
+.pp { position: absolute; left: -6px; top: -100px; overflow: visible; }
+.pp polyline { stroke: #f2efe8; stroke-width: 2.5; fill: none; filter: drop-shadow(0 0 3px rgba(0,0,0,.9)); }
+.pp circle { fill: #f2efe8; stroke: #000; stroke-width: 1.5; }
+video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+.dust, .grain { background-repeat: repeat; }
+.pin { will-change: transform; }
+
+/* acv_routes: map grammar layers (Look V1) */
+.mapsvg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.zone .zsoft { fill: rgba(255,40,25,.035); }
+.zone .hl { stroke: #ff3a2a; stroke-width: 1.6; stroke-opacity: .4; }
+.zone .zedge { fill: none; stroke: #ff3a2a; stroke-width: 2.4; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(255,35,20,.8)); }
+.rt circle { fill: #ff4733; }
+.rt { filter: drop-shadow(0 0 2px rgba(255,40,25,.95)) drop-shadow(0 0 7px rgba(255,30,20,.55)); }
+.rt.grey circle { fill: #a39e94; }
+.rt.grey { filter: drop-shadow(0 0 2px rgba(0,0,0,.85)); }
+.rl circle { fill: rgba(6,6,6,.92); stroke: #ff3a2a; stroke-width: 2.5; filter: drop-shadow(0 0 5px rgba(255,35,20,.7)); }
+.rl text { font-family: "Special Elite"; font-size: 23px; fill: #f4f1ea; text-anchor: middle; dominant-baseline: central; }
+.vr { color: #ff5a46; letter-spacing: .08em; }
+.fn { font-family: "Courier Prime"; font-weight: 700; font-size: 17px; color: #ff5a46; position: relative; top: -11px; margin-left: 7px; }
+.tag.small.dayn .t { font-size: 19px; padding: 5px 10px 4px; letter-spacing: .14em; }
+
+.rline path { fill: none; stroke: #ff7a66; stroke-width: 2.4; stroke-linecap: butt; stroke-linejoin: round; }
+.rline { filter: drop-shadow(0 0 2px rgba(255,40,25,.95)) drop-shadow(0 0 6px rgba(255,30,20,.5)); }
+.rline.grey path { stroke: #a39e94; stroke-width: 2.0; }
+.rline.grey { filter: drop-shadow(0 0 2px rgba(0,0,0,.85)); }
+.rglow { mix-blend-mode: screen; }
+.rglow path { fill: none; stroke: #ff3a2a; stroke-linecap: butt; stroke-linejoin: round; }
+
+.rparty circle { stroke: rgba(0,0,0,.55); stroke-width: .6; }
+.rparty .g { fill: #ff9a80; }
+.rparty .h { fill: #fff3e2; }
+.rparty .hh { fill: rgba(255,238,210,.38); stroke: none; }
+.ptag { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.ptag .tag { position: absolute; left: 16px; top: -46px; white-space: nowrap; }
+
+.mklayer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.pinglow { position: absolute; border-radius: 50%; mix-blend-mode: screen; pointer-events: none;
+           background: radial-gradient(circle, rgba(255,70,50,.62) 0%, rgba(255,40,25,.30) 28%, rgba(255,25,15,.10) 52%, rgba(255,20,10,0) 72%); }
+.side { position: absolute; width: 0; height: 0; }
+.mkbox { position: absolute; pointer-events: none; }
+.side .tag { top: -24px; }
+
+.beacon { position: absolute; width: 0; height: 0; pointer-events: none; }
+.beacon .bd { position: absolute; border-radius: 50%; background: #ff2f22;
+              box-shadow: 0 0 0 1px rgba(70,0,0,.55), 0 0 5px 1px rgba(255,40,25,.85), 0 0 12px 2px rgba(255,30,20,.35); }
+/* the dot's core (user, 2026-12-19: "we still use the pulsating one but with inner red to white glow as exactly shown in
+   the image", ChatGPT's kidnap-night frame): white-hot in the middle, red at the rim, a soft red glow on the map */
+.beacon .bd { background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff3ec 20%, #ff9a80 40%, #ff3a26 64%, #d8160c 100%);
+              box-shadow: 0 0 0 1px rgba(70,0,0,.30), 0 0 5px 2px rgba(255,50,32,.95), 0 0 14px 5px rgba(255,36,20,.48), 0 0 32px 10px rgba(255,30,18,.16); }
+.beacon .bw { position: absolute; overflow: visible; filter: drop-shadow(0 0 3px rgba(255,40,25,.85)); }
+.beacon .br { position: absolute; border-radius: 50%; box-sizing: border-box; border: 1.6px solid #ff3a2a; opacity: .5;
+              will-change: transform, opacity; box-shadow: 0 0 5px rgba(255,40,25,.7), inset 0 0 4px rgba(255,40,25,.4); }
+
+.tlay { position: absolute; left: 0; top: 0; will-change: transform; }
+
+.cloudl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+
+/* theme: final */
+.neon { color: rgba(255,150,44,.34); -webkit-text-stroke: 1.6px rgb(255,150,44); filter: drop-shadow(0 0 3px rgba(255,150,44,.8)) drop-shadow(0 0 11px rgba(255,150,44,.5)) drop-shadow(0 0 26px rgba(255,150,44,.26)); }
+.mk::before { background: rgb(255,186,117); box-shadow: 0 0 4px 2px rgb(255,150,44), 0 0 18px 6px rgba(255,150,44,.85), 0 0 50px 16px rgba(255,150,44,.35); }
+.mk::after { border-color: rgb(255,150,44); box-shadow: 0 0 10px rgba(255,150,44,.9), 0 0 26px rgba(255,150,44,.5), inset 0 0 10px rgba(255,150,44,.6); }
+.zone .zsoft { fill: rgba(57,127,120,.035); }
+.zone .hl { stroke: rgb(57,127,120); }
+.zone .zedge { stroke: rgb(57,127,120); filter: drop-shadow(0 0 4px rgba(57,127,120,.8)); }
+.rt circle { fill: rgb(255,186,117); }
+.rt { filter: drop-shadow(0 0 2px rgba(255,150,44,.95)) drop-shadow(0 0 7px rgba(255,150,44,.55)); }
+.rl circle { stroke: rgb(255,150,44); filter: drop-shadow(0 0 5px rgba(255,150,44,.7)); }
+.rline path { stroke: rgb(255,186,117); }
+.rline { filter: drop-shadow(0 0 2px rgba(255,150,44,.95)) drop-shadow(0 0 6px rgba(255,150,44,.5)); }
+.rglow path { stroke: rgb(255,150,44); }
+.rparty .g { fill: rgb(255,186,117); }
+.vr, .fn { color: rgb(255,186,117); }
+
+.dateback { background: radial-gradient(ellipse at 13% 14%, rgba(5,9,8,.50) 0%, rgba(5,9,8,.22) 40%, rgba(0,0,0,0) 66%); }
+.neon { font-family: "Courier Prime"; font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: .06em; text-transform: uppercase;
+        left: 70px; top: 52px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-text-stroke: 0;
+        background: none; color: #FFD49A; -webkit-text-stroke: 1.3px #FFA238; filter: url(#acvGlowDate); }
+/* golden glow (user, 20 Dec 15:48, with ChatGPT's night-drive frame: "I dont like the red neon thing anymore. Lets use the
+   second one attached. the golden glow. For the fonts(only dates and day) and the route. Make it glossy so that it has the
+   soft subtle glow to it"; 15:56, with the same frame: "it has a bit of golden orange. The fonts should have the same, inner
+   white and golden orange glow. So goes for the route"): a white-hot core, a touch warmer at the bottom (gloss), in a
+   golden-orange glow (hue ~37 deg, as sampled from that frame); 16:00 "Less white and more golden orange": the core now a
+   warm gold (#FFEACB at the top to #FFAD4C at the bottom), the glow a deeper golden orange; 16:10 "When you make the outer
+   glow, add some grain. The fonts have that gradient. Make them look more neon. So that those sharper font outline gets
+   that glow": no gradient, a warm gold letter with a crisp golden-orange outline that lights a tight glow, and an outer
+   glow with moving grain in it (SVG filters GLOW_DEFS below; acv_cards.build adds them and moves the grain); 16:15 "Reduce
+   the feather of the glow, a bit less in size": the glows about 30 % tighter */
+.tag .edge { inset: 0; border: 1.5px solid rgba(242,240,233,.42); background: rgba(17,25,23,.88); filter: none; border-radius: 4px;
+             box-shadow: 0 3px 12px rgba(0,0,0,.38); }
+.tag .t { color: #F2F0E9; }
+.tag.small .t { font-family: "Special Elite"; font-size: 25px; padding: 7px 13px 5px; letter-spacing: .02em; }
+.tag.days { left: auto; right: 72px; top: 62px; }
+.tag.days .edge { display: none; }
+.tag.days .t { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; padding: 0;
+               background: none; color: #FFD49A; -webkit-text-stroke: 1.0px #FFA238; filter: url(#acvGlowDay); }
+.grain { opacity: .10; }
+.ecard { position: absolute; background: rgba(17,25,23,.90); border: 1.5px solid rgba(242,240,233,.42); border-radius: 4px;
+         padding: 15px 22px 13px; box-shadow: 0 4px 18px rgba(0,0,0,.42); will-change: transform, opacity; }
+.ecard .et { font-family: "Special Elite"; font-size: 36px; line-height: 1.15; color: #F2F0E9; letter-spacing: .01em; white-space: nowrap; }
+.ecard .es { font-family: "Courier Prime"; font-weight: 700; font-size: 22px; letter-spacing: .09em; text-transform: uppercase;
+             color: #A8AAA5; margin-top: 9px; white-space: nowrap; }
+.fn, .ecard .fn { display: none; }   /* no source numbers on screen (user, 20 Dec 15:10): sources go in the description */
+.ecard .ek { font-family: "Courier Prime"; font-weight: 700; font-size: 20px; letter-spacing: .18em; color: #6FC9BB; margin-bottom: 8px; }
+.ecard.reading { border: 2px solid #6FC9BB; box-shadow: 0 0 12px rgba(111,201,187,.22), 0 4px 18px rgba(0,0,0,.42); }
+.ecard .vl { font-family: "Special Elite"; font-size: 26px; line-height: 38px; color: #F2F0E9; white-space: nowrap; margin-top: 9px; }
+.ecard .vl .lt { display: inline-block; font-family: "Courier Prime"; font-weight: 700; font-size: 22px; width: 30px; height: 30px;
+                 line-height: 30px; text-align: center; border: 1.5px solid currentColor; border-radius: 4px; margin-right: 12px; position: relative; top: -2px; }
+.ecard .vl.grey { color: #858984; }
+/* place markers stay red in the final system (user, 20 Dec: gold is for dates, the day line and routes only) */
+.mk::before { background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff3ec 20%, #ff9a80 40%, #ff3a26 64%, #d8160c 100%);
+  box-shadow: 0 0 0 1px rgba(70,0,0,.30), 0 0 5px 2px rgba(255,50,32,.95), 0 0 14px 5px rgba(255,36,20,.48), 0 0 32px 10px rgba(255,30,18,.16); }
+.mk::after { border: 2px solid rgba(255,58,38,.85); border-color: rgba(255,58,38,.85); box-shadow: 0 0 8px rgba(255,40,24,.6), inset 0 0 6px rgba(255,40,24,.35); }
+.rline path { stroke: #FFD69A; stroke-width: 2.0; }
+.rline { filter: url(#acvGlowLine); }
+.rglow path { stroke: #FF982E; }
+.rglow { filter: url(#acvGrain); }
+.rline.grey path { stroke: #A8AAA5; stroke-width: 2.0; stroke-dasharray: 8 8; }
+.rline.grey { filter: drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(168,170,165,.35)); }
+.vr { color: #F2F0E9; }
+
+.fbn { position: absolute; left: 70px; top: 52px; font-family: "Courier Prime"; font-weight: 700; font-size: 50px; line-height: 1;
+       letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; color: #FFD49A; -webkit-text-stroke: 1.3px #FFA238;
+       filter: url(#acvGlowDate); will-change: opacity; }
+.fbs { position: absolute; left: 73px; font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .12em;
+       text-transform: uppercase; white-space: nowrap; color: #FFD49A; -webkit-text-stroke: 0.9px #FFA238; filter: url(#acvGlowDay); }
+
+.gq-push { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; will-change: transform; }
+.gq-plane { position: absolute; left: 0; top: 0; width: 1400px; height: 440px; transform-origin: 0 0; }
+.gq-line { position: absolute; left: 20px; font-family: "Courier Prime"; font-weight: 700; font-size: 100px; line-height: 140px;
+           white-space: pre; color: #F2F0E9; text-shadow: 0 0 10px rgba(255, 236, 205, .30), 0 0 28px rgba(255, 226, 180, .14); }
+.gq-line span { opacity: 0; }
+.gq-caret { display: inline-block; width: .52em; height: .09em; margin-left: .04em; background: #F2F0E9; vertical-align: -.02em;
+            box-shadow: 0 0 10px rgba(255, 236, 205, .35); opacity: 0; }
+.vig { background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.48) 100%); }
+html, body, #root { background: transparent !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="rough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+  <filter id="torn"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.55" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+</svg><svg width="0" height="0" style="position:absolute"><filter id="acvGlowDate" x="-12%" y="-110%" width="124%" height="320%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="t0"/><feComposite in="t0" in2="t0" operator="arithmetic" k2="1.0" result="t"/><feFlood flood-color="#FFB347"/><feComposite in2="t" operator="in" result="tg"/><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="m"/><feGaussianBlur in="SourceAlpha" stdDeviation="6.5" result="w"/><feComposite in="m" in2="w" operator="arithmetic" k2="1.35" k3="1.0" result="mw"/><feTurbulence id="acvGlowDateN" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/><feComposite in="mw" in2="na" operator="arithmetic" k1="0.75" k2="0.42" result="mg"/><feFlood flood-color="#FF8A1E"/><feComposite in2="mg" operator="in" result="og"/><feOffset in="SourceAlpha" dy="1" result="so"/><feGaussianBlur in="so" stdDeviation="1" result="sb"/><feFlood flood-color="#000" flood-opacity=".55"/><feComposite in2="sb" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="og"/><feMergeNode in="tg"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="acvGlowDay" x="-12%" y="-150%" width="124%" height="400%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.7" result="t0"/><feComposite in="t0" in2="t0" operator="arithmetic" k2="1.0" result="t"/><feFlood flood-color="#FFB347"/><feComposite in2="t" operator="in" result="tg"/><feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="m"/><feGaussianBlur in="SourceAlpha" stdDeviation="4.8" result="w"/><feComposite in="m" in2="w" operator="arithmetic" k2="1.35" k3="1.0" result="mw"/><feTurbulence id="acvGlowDayN" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/><feComposite in="mw" in2="na" operator="arithmetic" k1="0.75" k2="0.42" result="mg"/><feFlood flood-color="#FF8A1E"/><feComposite in2="mg" operator="in" result="og"/><feOffset in="SourceAlpha" dy="1" result="so"/><feGaussianBlur in="so" stdDeviation="1" result="sb"/><feFlood flood-color="#000" flood-opacity=".55"/><feComposite in2="sb" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="og"/><feMergeNode in="tg"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="acvGlowLine" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="t0"/><feComposite in="t0" in2="t0" operator="arithmetic" k2="2.2" result="t"/><feFlood flood-color="#FFB347"/><feComposite in2="t" operator="in" result="tg"/><feGaussianBlur in="SourceAlpha" stdDeviation="2.1" result="m"/><feGaussianBlur in="SourceAlpha" stdDeviation="5.2" result="w"/><feComposite in="m" in2="w" operator="arithmetic" k2="4.0" k3="3.2" result="mw"/><feTurbulence id="acvGlowLineN" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/><feComposite in="mw" in2="na" operator="arithmetic" k1="0.75" k2="0.42" result="mg"/><feFlood flood-color="#FF8A1E"/><feComposite in2="mg" operator="in" result="og"/><feMerge><feMergeNode in="og"/><feMergeNode in="tg"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="acvGrain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence id="acvGrainN" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.0 0 0 0 -0.5" result="na"/><feComposite in="SourceGraphic" in2="na" operator="arithmetic" k1="0.75" k2="0.42"/></filter></svg>
+<div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="27.0000" data-layout-allow-overlap>
+
+<div id="s0" class="scene clip" data-start="0.0000" data-duration="27.0000" data-track-index="1">
+  
+  <div class="gq-push" id="s0q"><div class="gq-plane" style="transform:matrix3d(0.416519458,-0.022614927,0,0.000105587289,0.0991091304,0.0533400127,0,-0.000249040262,0,0,1,0,576.529289,878.935562,0,1)"><div class="gq-line" style="top:20px"><span id="s0qc0">H</span><span id="s0qc1">o</span><span id="s0qc2">w</span><span id="s0qc3"> </span><span id="s0qc4">d</span><span id="s0qc5">i</span><span id="s0qc6">d</span><span id="s0qc7"> </span><span id="s0qc8">h</span><span id="s0qc9">e</span><span id="s0qc10"> </span><span id="s0qc11">k</span><span id="s0qc12">n</span><span id="s0qc13">o</span><span id="s0qc14">w</span></div><div class="gq-line" style="top:160px"><span id="s0qc15">R</span><span id="s0qc16">a</span><span id="s0qc17">j</span><span id="s0qc18">k</span><span id="s0qc19">u</span><span id="s0qc20">m</span><span id="s0qc21">a</span><span id="s0qc22">r</span><span id="s0qc23"> </span><span id="s0qc24">w</span><span id="s0qc25">a</span><span id="s0qc26">s</span></div><div class="gq-line" style="top:300px"><span id="s0qc27">a</span><span id="s0qc28">t</span><span id="s0qc29"> </span><span id="s0qc30">t</span><span id="s0qc31">h</span><span id="s0qc32">e</span><span id="s0qc33"> </span><span id="s0qc34">f</span><span id="s0qc35">a</span><span id="s0qc36">r</span><span id="s0qc37">m</span><span id="s0qc38"> </span><span id="s0qc39">t</span><span id="s0qc40">h</span><span id="s0qc41">a</span><span id="s0qc42">t</span><span id="s0qc43"> </span><span id="s0qc44">n</span><span id="s0qc45">i</span><span id="s0qc46">g</span><span id="s0qc47">h</span><span id="s0qc48">t</span><span id="s0qc49">?</span><i class="gq-caret" id="s0qk"></i></div></div></div>
+  
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script>
+  window.__timelines = window.__timelines || {};
+  let _s = 7; const rnd = () => (_s = (_s * 16807) % 2147483647) / 2147483647;
+  const tl = gsap.timeline({ paused: true });
+    if (!window.__acvT) { window.__acvT = []; window.__acvDraw = (time) => { for (const it of window.__acvT) { const k = Math.max(0, Math.min(it.n - 1, Math.round((time - it.t0) * it.fps))); it.draw(k, time - it.t0); } }; window.addEventListener("hf-seek", (e) => window.__acvDraw(e.detail.time)); }
+  tl.set("#s0qc0", {opacity: 1}, 2.2000);
+  tl.set("#s0qc1", {opacity: 1}, 2.2909);
+  tl.set("#s0qc2", {opacity: 1}, 2.3818);
+  tl.set("#s0qc3", {opacity: 1}, 2.4727);
+  tl.set("#s0qc4", {opacity: 1}, 2.5636);
+  tl.set("#s0qc5", {opacity: 1}, 2.6545);
+  tl.set("#s0qc6", {opacity: 1}, 2.7455);
+  tl.set("#s0qc7", {opacity: 1}, 2.8364);
+  tl.set("#s0qc8", {opacity: 1}, 2.9273);
+  tl.set("#s0qc9", {opacity: 1}, 3.0182);
+  tl.set("#s0qc10", {opacity: 1}, 3.1091);
+  tl.set("#s0qc11", {opacity: 1}, 3.2000);
+  tl.set("#s0qc12", {opacity: 1}, 3.2909);
+  tl.set("#s0qc13", {opacity: 1}, 3.3818);
+  tl.set("#s0qc14", {opacity: 1}, 3.4727);
+  tl.set("#s0qc15", {opacity: 1}, 4.0136);
+  tl.set("#s0qc16", {opacity: 1}, 4.1045);
+  tl.set("#s0qc17", {opacity: 1}, 4.1955);
+  tl.set("#s0qc18", {opacity: 1}, 4.2864);
+  tl.set("#s0qc19", {opacity: 1}, 4.3773);
+  tl.set("#s0qc20", {opacity: 1}, 4.4682);
+  tl.set("#s0qc21", {opacity: 1}, 4.5591);
+  tl.set("#s0qc22", {opacity: 1}, 4.6500);
+  tl.set("#s0qc23", {opacity: 1}, 4.7409);
+  tl.set("#s0qc24", {opacity: 1}, 4.8318);
+  tl.set("#s0qc25", {opacity: 1}, 4.9227);
+  tl.set("#s0qc26", {opacity: 1}, 5.0136);
+  tl.set("#s0qc27", {opacity: 1}, 5.5545);
+  tl.set("#s0qk", {opacity: 1, x: -1320.00}, 5.5545);
+  tl.set("#s0qc28", {opacity: 1}, 5.6455);
+  tl.set("#s0qk", {opacity: 1, x: -1260.00}, 5.6455);
+  tl.set("#s0qc29", {opacity: 1}, 5.7364);
+  tl.set("#s0qk", {opacity: 1, x: -1200.00}, 5.7364);
+  tl.set("#s0qc30", {opacity: 1}, 5.8273);
+  tl.set("#s0qk", {opacity: 1, x: -1140.00}, 5.8273);
+  tl.set("#s0qc31", {opacity: 1}, 5.9182);
+  tl.set("#s0qk", {opacity: 1, x: -1080.00}, 5.9182);
+  tl.set("#s0qc32", {opacity: 1}, 6.0091);
+  tl.set("#s0qk", {opacity: 1, x: -1020.00}, 6.0091);
+  tl.set("#s0qc33", {opacity: 1}, 6.1000);
+  tl.set("#s0qk", {opacity: 1, x: -960.00}, 6.1000);
+  tl.set("#s0qc34", {opacity: 1}, 6.1909);
+  tl.set("#s0qk", {opacity: 1, x: -900.00}, 6.1909);
+  tl.set("#s0qc35", {opacity: 1}, 6.2818);
+  tl.set("#s0qk", {opacity: 1, x: -840.00}, 6.2818);
+  tl.set("#s0qc36", {opacity: 1}, 6.3727);
+  tl.set("#s0qk", {opacity: 1, x: -780.00}, 6.3727);
+  tl.set("#s0qc37", {opacity: 1}, 6.4636);
+  tl.set("#s0qk", {opacity: 1, x: -720.00}, 6.4636);
+  tl.set("#s0qc38", {opacity: 1}, 6.5545);
+  tl.set("#s0qk", {opacity: 1, x: -660.00}, 6.5545);
+  tl.set("#s0qc39", {opacity: 1}, 6.6455);
+  tl.set("#s0qk", {opacity: 1, x: -600.00}, 6.6455);
+  tl.set("#s0qc40", {opacity: 1}, 6.7364);
+  tl.set("#s0qk", {opacity: 1, x: -540.00}, 6.7364);
+  tl.set("#s0qc41", {opacity: 1}, 6.8273);
+  tl.set("#s0qk", {opacity: 1, x: -480.00}, 6.8273);
+  tl.set("#s0qc42", {opacity: 1}, 6.9182);
+  tl.set("#s0qk", {opacity: 1, x: -420.00}, 6.9182);
+  tl.set("#s0qc43", {opacity: 1}, 7.0091);
+  tl.set("#s0qk", {opacity: 1, x: -360.00}, 7.0091);
+  tl.set("#s0qc44", {opacity: 1}, 7.1000);
+  tl.set("#s0qk", {opacity: 1, x: -300.00}, 7.1000);
+  tl.set("#s0qc45", {opacity: 1}, 7.1909);
+  tl.set("#s0qk", {opacity: 1, x: -240.00}, 7.1909);
+  tl.set("#s0qc46", {opacity: 1}, 7.2818);
+  tl.set("#s0qk", {opacity: 1, x: -180.00}, 7.2818);
+  tl.set("#s0qc47", {opacity: 1}, 7.3727);
+  tl.set("#s0qk", {opacity: 1, x: -120.00}, 7.3727);
+  tl.set("#s0qc48", {opacity: 1}, 7.4636);
+  tl.set("#s0qk", {opacity: 1, x: -60.00}, 7.4636);
+  tl.set("#s0qc49", {opacity: 1}, 7.5545);
+  tl.set("#s0qk", {opacity: 1, x: 0.00}, 7.5545);
+  tl.set("#s0qk", {opacity: 0}, 8.2000);
+  tl.set("#s0qk", {opacity: 1}, 8.7000);
+  tl.set("#s0qk", {opacity: 0}, 9.2000);
+  tl.set("#s0qk", {opacity: 1}, 9.7000);
+  tl.set("#s0qk", {opacity: 0}, 10.2000);
+  tl.set("#s0qk", {opacity: 1}, 10.7000);
+  tl.set("#s0qk", {opacity: 0}, 11.2000);
+  tl.set("#s0qk", {opacity: 1}, 11.7000);
+  tl.set("#s0qk", {opacity: 0}, 12.2000);
+  tl.set("#s0qk", {opacity: 1}, 12.7000);
+  tl.set("#s0qk", {opacity: 0}, 13.2000);
+  tl.set("#s0qk", {opacity: 1}, 13.7000);
+  tl.set("#s0qk", {opacity: 0}, 14.2000);
+  tl.set("#s0qk", {opacity: 1}, 14.7000);
+  tl.set("#s0qk", {opacity: 0}, 15.2000);
+  tl.set("#s0qk", {opacity: 1}, 15.7000);
+  tl.set("#s0qk", {opacity: 0}, 16.2000);
+  tl.set("#s0qk", {opacity: 1}, 16.7000);
+  tl.set("#s0qk", {opacity: 0}, 17.2000);
+  tl.set("#s0qk", {opacity: 1}, 17.7000);
+  tl.set("#s0qk", {opacity: 0}, 18.2000);
+  tl.set("#s0qk", {opacity: 1}, 18.7000);
+  tl.set("#s0qk", {opacity: 0}, 19.2000);
+  tl.set("#s0qk", {opacity: 1}, 19.7000);
+  tl.set("#s0qk", {opacity: 0}, 20.2000);
+  tl.set("#s0qk", {opacity: 1}, 20.7000);
+  tl.set("#s0qk", {opacity: 0}, 21.2000);
+  tl.set("#s0qk", {opacity: 1}, 21.7000);
+  tl.set("#s0qk", {opacity: 0}, 22.2000);
+  tl.set("#s0qk", {opacity: 1}, 22.7000);
+  tl.set("#s0qk", {opacity: 0}, 23.2000);
+  tl.set("#s0qk", {opacity: 1}, 23.7000);
+  tl.set("#s0qk", {opacity: 0}, 24.2000);
+  tl.set("#s0qk", {opacity: 1}, 24.7000);
+  tl.to("#s0q", {opacity: 0, duration: 0.9, ease: "power1.inOut"}, 24.6000);
+  { const P = [[1.02,-19.2,-10.8],[1.020001,-19.2,-10.801],[1.020003,-19.199,-10.806],[1.020008,-19.197,-10.813],[1.020014,-19.195,-10.822],[1.020021,-19.193,-10.835],[1.020031,-19.189,-10.851],[1.020042,-19.186,-10.869],[1.020055,-19.181,-10.89],[1.020069,-19.176,-10.913],[1.020085,-19.171,-10.94],[1.020103,-19.164,-10.969],[1.020122,-19.158,-11.001],[1.020143,-19.15,-11.035],[1.020166,-19.143,-11.073],[1.020191,-19.134,-11.113],[1.020217,-19.125,-11.156],[1.020244,-19.116,-11.201],[1.020273,-19.105,-11.249],[1.020304,-19.095,-11.3],[1.020337,-19.083,-11.353],[1.020371,-19.072,-11.409],[1.020407,-19.059,-11.468],[1.020444,-19.046,-11.529],[1.020483,-19.033,-11.593],[1.020524,-19.019,-11.66],[1.020566,-19.004,-11.729],[1.020609,-18.989,-11.801],[1.020655,-18.973,-11.875],[1.020702,-18.957,-11.952],[1.02075,-18.94,-12.032],[1.0208,-18.923,-12.114],[1.020852,-18.905,-12.199],[1.020905,-18.886,-12.286],[1.020959,-18.867,-12.376],[1.021015,-18.848,-12.468],[1.021073,-18.828,-12.563],[1.021132,-18.807,-12.66],[1.021193,-18.786,-12.76],[1.021255,-18.764,-12.863],[1.021319,-18.742,-12.968],[1.021385,-18.719,-13.075],[1.021451,-18.696,-13.185],[1.02152,-18.672,-13.297],[1.021589,-18.647,-13.412],[1.021661,-18.623,-13.529],[1.021733,-18.597,-13.649],[1.021808,-18.571,-13.771],[1.021883,-18.545,-13.896],[1.021961,-18.518,-14.023],[1.022039,-18.49,-14.152],[1.022119,-18.462,-14.284],[1.022201,-18.433,-14.418],[1.022284,-18.404,-14.555],[1.022368,-18.374,-14.694],[1.022454,-18.344,-14.835],[1.022541,-18.313,-14.979],[1.02263,-18.282,-15.125],[1.02272,-18.25,-15.273],[1.022812,-18.218,-15.424],[1.022905,-18.185,-15.577],[1.022999,-18.152,-15.733],[1.023095,-18.118,-15.89],[1.023192,-18.084,-16.051],[1.02329,-18.049,-16.213],[1.02339,-18.014,-16.378],[1.023491,-17.978,-16.545],[1.023594,-17.941,-16.714],[1.023698,-17.904,-16.885],[1.023803,-17.867,-17.059],[1.02391,-17.829,-17.235],[1.024018,-17.791,-17.413],[1.024127,-17.752,-17.594],[1.024238,-17.712,-17.777],[1.02435,-17.672,-17.962],[1.024464,-17.632,-18.149],[1.024578,-17.591,-18.338],[1.024694,-17.549,-18.53],[1.024812,-17.507,-18.724],[1.02493,-17.465,-18.92],[1.02505,-17.422,-19.118],[1.025171,-17.379,-19.318],[1.025294,-17.335,-19.521],[1.025418,-17.29,-19.726],[1.025543,-17.245,-19.932],[1.025669,-17.2,-20.141],[1.025797,-17.154,-20.352],[1.025926,-17.107,-20.566],[1.026056,-17.06,-20.781],[1.026187,-17.013,-20.998],[1.02632,-16.965,-21.218],[1.026454,-16.916,-21.44],[1.026589,-16.867,-21.663],[1.026725,-16.818,-21.889],[1.026863,-16.768,-22.117],[1.027002,-16.717,-22.347],[1.027142,-16.667,-22.579],[1.027283,-16.615,-22.813],[1.027425,-16.563,-23.049],[1.027569,-16.511,-23.287],[1.027714,-16.458,-23.527],[1.02786,-16.405,-23.769],[1.028007,-16.351,-24.013],[1.028155,-16.296,-24.26],[1.028305,-16.242,-24.508],[1.028456,-16.186,-24.758],[1.028607,-16.13,-25.01],[1.02876,-16.074,-25.264],[1.028915,-16.017,-25.52],[1.02907,-15.96,-25.778],[1.029226,-15.902,-26.038],[1.029384,-15.844,-26.3],[1.029543,-15.785,-26.564],[1.029703,-15.726,-26.83],[1.029864,-15.667,-27.097],[1.030026,-15.606,-27.367],[1.030189,-15.546,-27.638],[1.030353,-15.485,-27.912],[1.030519,-15.423,-28.187],[1.030685,-15.361,-28.464],[1.030853,-15.299,-28.743],[1.031021,-15.236,-29.024],[1.031191,-15.172,-29.306],[1.031362,-15.108,-29.591],[1.031534,-15.044,-29.877],[1.031707,-14.979,-30.166],[1.031881,-14.913,-30.456],[1.032056,-14.848,-30.748],[1.032232,-14.781,-31.041],[1.032409,-14.714,-31.337],[1.032587,-14.647,-31.634],[1.032766,-14.579,-31.933],[1.032946,-14.511,-32.234],[1.033128,-14.443,-32.536],[1.03331,-14.373,-32.841],[1.033493,-14.304,-33.147],[1.033677,-14.234,-33.455],[1.033863,-14.163,-33.764],[1.034049,-14.092,-34.076],[1.034236,-14.021,-34.389],[1.034424,-13.949,-34.704],[1.034613,-13.876,-35.02],[1.034804,-13.803,-35.338],[1.034995,-13.73,-35.658],[1.035187,-13.656,-35.98],[1.03538,-13.582,-36.303],[1.035574,-13.507,-36.628],[1.035769,-13.432,-36.954],[1.035965,-13.356,-37.283],[1.036161,-13.28,-37.613],[1.036359,-13.204,-37.944],[1.036558,-13.127,-38.277],[1.036757,-13.049,-38.612],[1.036958,-12.971,-38.948],[1.037159,-12.893,-39.286],[1.037361,-12.814,-39.626],[1.037565,-12.735,-39.967],[1.037769,-12.655,-40.31],[1.037974,-12.575,-40.654],[1.038179,-12.494,-41.0],[1.038386,-12.413,-41.348],[1.038594,-12.331,-41.681],[1.038802,-12.249,-41.906],[1.039011,-12.167,-42.132],[1.039222,-12.084,-42.359],[1.039433,-12.001,-42.587],[1.039644,-11.917,-42.816],[1.039857,-11.833,-43.046],[1.040071,-11.748,-43.276],[1.040285,-11.663,-43.508],[1.0405,-11.577,-43.74],[1.040716,-11.491,-43.973],[1.040933,-11.405,-44.208],[1.041151,-11.318,-44.443],[1.041369,-11.23,-44.678],[1.041588,-11.143,-44.915],[1.041808,-11.054,-45.153],[1.042029,-10.966,-45.391],[1.04225,-10.877,-45.63],[1.042473,-10.787,-45.871],[1.042696,-10.697,-46.111],[1.04292,-10.607,-46.353],[1.043144,-10.516,-46.596],[1.04337,-10.424,-46.839],[1.043596,-10.333,-47.083],[1.043823,-10.241,-47.328],[1.04405,-10.148,-47.574],[1.044278,-10.055,-47.821],[1.044507,-9.961,-48.068],[1.044737,-9.868,-48.316],[1.044968,-9.773,-48.565],[1.045199,-9.678,-48.815],[1.045431,-9.583,-49.065],[1.045663,-9.488,-49.316],[1.045897,-9.392,-49.568],[1.046131,-9.295,-49.821],[1.046365,-9.198,-50.074],[1.046601,-9.101,-50.329],[1.046837,-9.003,-50.584],[1.047073,-8.905,-50.839],[1.047311,-8.807,-51.095],[1.047549,-8.708,-51.352],[1.047787,-8.608,-51.61],[1.048026,-8.509,-51.869],[1.048266,-8.408,-52.128],[1.048507,-8.308,-52.388],[1.048748,-8.207,-52.648],[1.04899,-8.105,-52.909],[1.049232,-8.003,-53.171],[1.049475,-7.901,-53.434],[1.049719,-7.799,-53.697],[1.049963,-7.695,-53.96],[1.050208,-7.592,-54.225],[1.050454,-7.488,-54.49],[1.0507,-7.384,-54.756],[1.050946,-7.279,-55.022],[1.051194,-7.174,-55.289],[1.051441,-7.069,-55.557],[1.05169,-6.963,-55.825],[1.051939,-6.856,-56.094],[1.052188,-6.75,-56.363],[1.052438,-6.643,-56.633],[1.052689,-6.535,-56.904],[1.05294,-6.427,-57.175],[1.053191,-6.319,-57.447],[1.053443,-6.21,-57.719],[1.053696,-6.101,-57.992],[1.053949,-5.992,-58.265],[1.054203,-5.882,-58.539],[1.054457,-5.772,-58.814],[1.054712,-5.661,-59.089],[1.054967,-5.55,-59.365],[1.055223,-5.439,-59.641],[1.055479,-5.327,-59.917],[1.055736,-5.215,-60.195],[1.055993,-5.103,-60.472],[1.056251,-4.99,-60.751],[1.056509,-4.877,-61.029],[1.056767,-4.763,-61.309],[1.057026,-4.649,-61.588],[1.057286,-4.535,-61.868],[1.057545,-4.42,-62.149],[1.057806,-4.305,-62.43],[1.058067,-4.189,-62.712],[1.058328,-4.074,-62.994],[1.058589,-3.957,-63.277],[1.058851,-3.841,-63.56],[1.059114,-3.724,-63.843],[1.059377,-3.607,-64.127],[1.05964,-3.489,-64.411],[1.059904,-3.371,-64.696],[1.060168,-3.253,-64.981],[1.060432,-3.134,-65.267],[1.060697,-3.015,-65.553],[1.060962,-2.896,-65.839],[1.061228,-2.776,-66.126],[1.061494,-2.656,-66.413],[1.06176,-2.536,-66.701],[1.062026,-2.415,-66.989],[1.062293,-2.294,-67.277],[1.062561,-2.172,-67.566],[1.062828,-2.051,-67.855],[1.063096,-1.929,-68.144],[1.063365,-1.806,-68.434],[1.063633,-1.683,-68.724],[1.063902,-1.56,-69.014],[1.064172,-1.437,-69.305],[1.064441,-1.313,-69.596],[1.064711,-1.189,-69.888],[1.064981,-1.065,-70.18],[1.065252,-0.94,-70.472],[1.065522,-0.815,-70.764],[1.065793,-0.69,-71.057],[1.066065,-0.564,-71.35],[1.066336,-0.438,-71.643],[1.066608,-0.312,-71.937],[1.06688,-0.185,-72.231],[1.067152,-0.058,-72.525],[1.067425,-0.0,-72.819],[1.067698,-0.0,-73.114],[1.067971,-0.0,-73.409],[1.068244,-0.0,-73.704],[1.068518,-0.0,-73.999],[1.068791,-0.0,-74.295],[1.069065,-0.0,-74.591],[1.06934,-0.0,-74.887],[1.069614,-0.0,-75.183],[1.069889,-0.0,-75.48],[1.070163,-0.0,-75.776],[1.070438,-0.0,-76.073],[1.070713,-0.0,-76.37],[1.070989,-0.0,-76.668],[1.071264,-0.0,-76.965],[1.07154,-0.0,-77.263],[1.071816,-0.0,-77.561],[1.072092,-0.0,-77.859],[1.072368,-0.0,-78.157],[1.072644,-0.0,-78.456],[1.07292,-0.0,-78.754],[1.073197,-0.0,-79.053],[1.073474,-0.0,-79.352],[1.07375,-0.0,-79.65],[1.074027,-0.0,-79.95],[1.074304,-0.0,-80.249],[1.074582,-0.0,-80.548],[1.074859,-0.0,-80.847],[1.075136,-0.0,-81.147],[1.075414,-0.0,-81.447],[1.075691,-0.0,-81.746],[1.075969,-0.0,-82.046],[1.076246,-0.0,-82.346],[1.076524,-0.0,-82.646],[1.076802,-0.0,-82.946],[1.07708,-0.0,-83.246],[1.077358,-0.0,-83.546],[1.077636,-0.0,-83.847],[1.077914,-0.0,-84.147],[1.078192,-0.0,-84.447],[1.07847,-0.0,-84.748],[1.078748,-0.0,-85.048],[1.079026,-0.0,-85.348],[1.079304,-0.0,-85.649],[1.079583,-0.0,-85.949],[1.079861,-0.0,-86.25],[1.080139,-0.0,-86.55],[1.080417,-0.0,-86.851],[1.080696,-0.0,-87.151],[1.080974,-0.0,-87.452],[1.081252,-0.0,-87.752],[1.08153,-0.0,-88.052],[1.081808,-0.0,-88.353],[1.082086,-0.0,-88.653],[1.082364,-0.0,-88.953],[1.082642,-0.0,-89.254],[1.08292,-0.0,-89.554],[1.083198,-0.0,-89.854],[1.083476,-0.0,-90.154],[1.083754,-0.0,-90.454],[1.084031,-0.0,-90.754],[1.084309,-0.0,-91.054],[1.084586,-0.0,-91.353],[1.084864,-0.0,-91.653],[1.085141,-0.0,-91.953],[1.085418,-0.0,-92.252],[1.085696,-0.0,-92.551],[1.085973,-0.0,-92.85],[1.08625,-0.0,-93.15],[1.086526,-0.0,-93.448],[1.086803,-0.0,-93.747],[1.08708,-0.0,-94.046],[1.087356,-0.0,-94.344],[1.087632,-0.0,-94.643],[1.087908,-0.0,-94.941],[1.088184,-0.0,-95.239],[1.08846,-0.0,-95.537],[1.088736,-0.0,-95.835],[1.089011,-0.0,-96.132],[1.089287,-0.0,-96.43],[1.089562,-0.0,-96.727],[1.089837,-0.0,-97.024],[1.090111,-0.0,-97.32],[1.090386,-0.0,-97.617],[1.09066,-0.0,-97.913],[1.090935,-0.0,-98.209],[1.091209,-0.0,-98.505],[1.091482,-0.0,-98.801],[1.091756,-0.0,-99.096],[1.092029,-0.0,-99.391],[1.092302,-0.0,-99.686],[1.092575,-0.0,-99.981],[1.092848,-0.0,-100.275],[1.09312,-0.0,-100.569],[1.093392,-0.0,-100.863],[1.093664,-0.0,-101.157],[1.093935,-0.0,-101.45],[1.094207,-0.0,-101.743],[1.094478,-0.0,-102.036],[1.094748,-0.0,-102.328],[1.095019,-0.0,-102.62],[1.095289,-0.0,-102.912],[1.095559,-0.0,-103.204],[1.095828,-0.0,-103.495],[1.096098,-0.0,-103.786],[1.096367,-0.0,-104.076],[1.096635,-0.0,-104.366],[1.096904,-0.0,-104.656],[1.097172,-0.0,-104.945],[1.097439,-0.0,-105.234],[1.097707,-0.0,-105.523],[1.097974,-0.0,-105.811],[1.09824,-0.0,-106.099],[1.098506,-0.0,-106.387],[1.098772,-0.0,-106.674],[1.099038,-0.0,-106.961],[1.099303,-0.0,-107.247],[1.099568,-0.0,-107.533],[1.099832,-0.0,-107.819],[1.100096,-0.0,-108.104],[1.10036,-0.0,-108.389],[1.100623,-0.0,-108.673],[1.100886,-0.0,-108.957],[1.101149,-0.0,-109.24],[1.101411,-0.0,-109.523],[1.101672,-0.0,-109.806],[1.101933,-0.0,-110.088],[1.102194,-0.0,-110.37],[1.102455,-0.0,-110.651],[1.102714,-0.0,-110.932],[1.102974,-0.0,-111.212],[1.103233,-0.0,-111.491],[1.103491,-0.0,-111.771],[1.103749,-0.0,-112.049],[1.104007,-0.0,-112.328],[1.104264,-0.0,-112.605],[1.104521,-0.0,-112.883],[1.104777,-0.0,-113.159],[1.105033,-0.0,-113.435],[1.105288,-0.0,-113.711],[1.105543,-0.0,-113.986],[1.105797,-0.0,-114.261],[1.106051,-0.0,-114.535],[1.106304,-0.0,-114.808],[1.106557,-0.0,-115.081],[1.106809,-0.0,-115.353],[1.10706,-0.0,-115.625],[1.107311,-0.0,-115.896],[1.107562,-0.0,-116.167],[1.107812,-0.0,-116.437],[1.108061,-0.0,-116.706],[1.10831,-0.0,-116.975],[1.108559,-0.0,-117.243],[1.108806,-0.0,-117.511],[1.109054,-0.0,-117.778],[1.1093,-0.0,-118.044],[1.109546,-0.0,-118.31],[1.109792,-0.0,-118.575],[1.110037,-0.0,-118.84],[1.110281,-0.0,-119.103],[1.110525,-0.0,-119.366],[1.110768,-0.0,-119.629],[1.11101,-0.0,-119.891],[1.111252,-0.0,-120.152],[1.111493,-0.0,-120.412],[1.111734,-0.0,-120.672],[1.111974,-0.0,-120.931],[1.112213,-0.0,-121.19],[1.112451,-0.0,-121.448],[1.112689,-0.0,-121.705],[1.112927,-0.0,-121.961],[1.113163,-0.0,-122.216],[1.113399,-0.0,-122.471],[1.113635,-0.0,-122.726],[1.113869,-0.0,-122.979],[1.114103,-0.0,-123.232],[1.114337,-0.0,-123.484],[1.114569,-0.0,-123.735],[1.114801,-0.0,-123.985],[1.115032,-0.0,-124.235],[1.115263,-0.0,-124.484],[1.115493,-0.0,-124.732],[1.115722,-0.0,-124.979],[1.11595,-0.0,-125.226],[1.116177,-0.0,-125.472],[1.116404,-0.0,-125.717],[1.11663,-0.0,-125.961],[1.116856,-0.0,-126.204],[1.11708,-0.0,-126.447],[1.117304,-0.0,-126.689],[1.117527,-0.0,-126.929],[1.11775,-0.0,-127.17],[1.117971,-0.0,-127.409],[1.118192,-0.0,-127.647],[1.118412,-0.0,-127.885],[1.118631,-0.0,-128.122],[1.118849,-0.0,-128.357],[1.119067,-0.0,-128.592],[1.119284,-0.0,-128.827],[1.1195,-0.0,-129.06],[1.119715,-0.0,-129.292],[1.119929,-0.0,-129.524],[1.120143,-0.0,-129.754],[1.120356,-0.0,-129.984],[1.120567,-0.0,-130.213],[1.120778,-0.0,-130.441],[1.120989,-0.0,-130.668],[1.121198,-0.0,-130.894],[1.121406,-0.0,-131.119],[1.121614,-0.0,-131.343],[1.121821,-0.0,-131.566],[1.122026,-0.0,-131.788],[1.122231,-0.0,-132.01],[1.122435,-0.0,-132.23],[1.122639,-0.0,-132.45],[1.122841,-0.0,-132.668],[1.123042,-0.0,-132.886],[1.123243,-0.0,-133.102],[1.123442,-0.0,-133.318],[1.123641,-0.0,-133.532],[1.123839,-0.0,-133.746],[1.124035,-0.0,-133.958],[1.124231,-0.0,-134.17],[1.124426,-0.0,-134.38],[1.12462,-0.0,-134.59],[1.124813,-0.0,-134.798],[1.125005,-0.0,-135.006],[1.125196,-0.0,-135.212],[1.125387,-0.0,-135.417],[1.125576,-0.0,-135.622],[1.125764,-0.0,-135.825],[1.125951,-0.0,-136.027],[1.126137,-0.0,-136.228],[1.126323,-0.0,-136.428],[1.126507,-0.0,-136.627],[1.12669,-0.0,-136.825],[1.126872,-0.0,-137.022],[1.127054,-0.0,-137.218],[1.127234,-0.0,-137.413],[1.127413,-0.0,-137.606],[1.127591,-0.0,-137.798],[1.127768,-0.0,-137.99],[1.127944,-0.0,-138.18],[1.128119,-0.0,-138.369],[1.128293,-0.0,-138.557],[1.128466,-0.0,-138.744],[1.128638,-0.0,-138.929],[1.128809,-0.0,-139.114],[1.128979,-0.0,-139.297],[1.129147,-0.0,-139.479],[1.129315,-0.0,-139.66],[1.129481,-0.0,-139.84],[1.129647,-0.0,-140.019],[1.129811,-0.0,-140.196],[1.129974,-0.0,-140.372],[1.130136,-0.0,-140.547],[1.130297,-0.0,-140.721],[1.130457,-0.0,-140.894],[1.130616,-0.0,-141.065],[1.130774,-0.0,-141.235],[1.13093,-0.0,-141.404],[1.131085,-0.0,-141.572],[1.13124,-0.0,-141.739],[1.131393,-0.0,-141.904],[1.131544,-0.0,-142.068],[1.131695,-0.0,-142.231],[1.131845,-0.0,-142.392],[1.131993,-0.0,-142.552],[1.13214,-0.0,-142.711],[1.132286,-0.0,-142.869],[1.132431,-0.0,-143.026],[1.132575,-0.0,-143.181],[1.132717,-0.0,-143.334],[1.132858,-0.0,-143.487],[1.132998,-0.0,-143.638],[1.133137,-0.0,-143.788],[1.133275,-0.0,-143.937],[1.133411,-0.0,-144.084],[1.133546,-0.0,-144.23],[1.13368,-0.0,-144.374],[1.133813,-0.0,-144.518],[1.133944,-0.0,-144.66],[1.134074,-0.0,-144.8],[1.134203,-0.0,-144.939],[1.134331,-0.0,-145.077],[1.134457,-0.0,-145.214],[1.134582,-0.0,-145.349],[1.134706,-0.0,-145.482],[1.134829,-0.0,-145.615],[1.13495,-0.0,-145.746],[1.13507,-0.0,-145.875],[1.135188,-0.0,-146.003],[1.135306,-0.0,-146.13],[1.135422,-0.0,-146.255],[1.135536,-0.0,-146.379],[1.13565,-0.0,-146.502],[1.135762,-0.0,-146.623],[1.135873,-0.0,-146.742],[1.135982,-0.0,-146.86],[1.13609,-0.0,-146.977],[1.136197,-0.0,-147.092],[1.136302,-0.0,-147.206],[1.136406,-0.0,-147.318],[1.136509,-0.0,-147.429],[1.13661,-0.0,-147.539],[1.13671,-0.0,-147.647],[1.136808,-0.0,-147.753],[1.136905,-0.0,-147.858],[1.137001,-0.0,-147.961],[1.137095,-0.0,-148.063],[1.137188,-0.0,-148.163],[1.13728,-0.0,-148.262],[1.13737,-0.0,-148.36],[1.137459,-0.0,-148.455],[1.137546,-0.0,-148.55],[1.137632,-0.0,-148.642],[1.137716,-0.0,-148.734],[1.137799,-0.0,-148.823],[1.137881,-0.0,-148.911],[1.137961,-0.0,-148.998],[1.138039,-0.0,-149.083],[1.138117,-0.0,-149.166],[1.138192,-0.0,-149.248],[1.138267,-0.0,-149.328],[1.138339,-0.0,-149.406],[1.138411,-0.0,-149.483],[1.13848,-0.0,-149.559],[1.138549,-0.0,-149.633],[1.138615,-0.0,-149.705],[1.138681,-0.0,-149.775],[1.138745,-0.0,-149.844],[1.138807,-0.0,-149.911],[1.138868,-0.0,-149.977],[1.138927,-0.0,-150.041],[1.138985,-0.0,-150.103],[1.139041,-0.0,-150.164],[1.139095,-0.0,-150.223],[1.139148,-0.0,-150.28],[1.1392,-0.0,-150.336],[1.13925,-0.0,-150.39],[1.139298,-0.0,-150.442],[1.139345,-0.0,-150.493],[1.139391,-0.0,-150.542],[1.139434,-0.0,-150.589],[1.139476,-0.0,-150.634],[1.139517,-0.0,-150.678],[1.139556,-0.0,-150.72],[1.139593,-0.0,-150.761],[1.139629,-0.0,-150.799],[1.139663,-0.0,-150.836],[1.139696,-0.0,-150.871],[1.139727,-0.0,-150.905],[1.139756,-0.0,-150.936],[1.139783,-0.0,-150.966],[1.139809,-0.0,-150.994],[1.139834,-0.0,-151.021],[1.139857,-0.0,-151.045],[1.139878,-0.0,-151.068],[1.139897,-0.0,-151.089],[1.139915,-0.0,-151.108],[1.139931,-0.0,-151.125],[1.139945,-0.0,-151.141],[1.139958,-0.0,-151.155],[1.139969,-0.0,-151.167],[1.139979,-0.0,-151.177],[1.139986,-0.0,-151.185],[1.139992,-0.0,-151.192],[1.139997,-0.0,-151.196],[1.139999,-0.0,-151.199],[1.14,-0.0,-151.2]]; const e = document.getElementById('s0q'); window.__acvT.push({ t0: 0.0000, n: P.length, fps: 24, draw: (k) => { const p = P[k]; e.style.transform = 'translate(' + p[1] + 'px,' + p[2] + 'px) scale(' + p[0] + ')'; } }); }
+  window.__acvDraw && window.__acvDraw(0);
+  for (let f = 0; f < 648; f += 2) tl.set("#acvGlowDateN,#acvGlowDayN,#acvGlowLineN,#acvGrainN", {attr: {seed: 1 + Math.floor(rnd()*9973)}}, f/24);
+  tl.set({}, {}, 27.0000);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

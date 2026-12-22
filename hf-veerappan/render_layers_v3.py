@@ -4,7 +4,8 @@ name cards with the pointers on another; no "accounts differ" on screen; city gl
   python -I render_layers_v3.py --list                 what there is, what is done
   python -I render_layers_v3.py fb1 [ch01 coldopen ch10 maps glow news]      render a group (nothing = all, in this order)
   options: --only S13   --root <other output folder>   --workers 4   --pc (low priority, for a small test on the PC)
-On the Mac: python3 -I. The split pages are in git; to make them again: ACV_SPLIT=1 CH10_PASS=overlay python -I build_<...>.py
+On the Mac: uv run --with numpy --with pillow --with scipy --with opencv-python-headless python -I render_layers_v3.py <group>  (its python3 has no numpy).
+The split pages are in git; to make them again: ACV_SPLIT=1 CH10_PASS=overlay python -I build_<...>.py
 Output: 05 Videos/Graphics/<group>/Overlays v3/<shot>_<routes|places|counter|dates>_v3.mov  (ProRes 4444, alpha), the maps'
 clean pictures as <map>_plate_v3.mp4. In the edit, bottom to top: plate, routes, places, counter, dates, all Normal.
 Every file is checked after its render: frame count, 1920x1080, alpha. A file that exists is never made again or replaced.
@@ -15,6 +16,10 @@ sys.path.insert(0, os.path.join(MOTION, "_kit")); import acv_grade as G  # noqa:
 ROOT = "S:/ACViO" if os.name == "nt" else os.path.expanduser("~/ACViO")
 GFX = os.path.join(ROOT, "Veerappan - The Man The Forest Hid", "05 Videos", "Graphics")
 CLI = os.path.expanduser("~/.claude/skills/hyperframes/scripts/plugin-cli.mjs")
+if not os.path.exists(CLI):          # the Mac has no hyperframes skill: use the npx copy (made by: npx --yes hyperframes@0.10.33 --version)
+    import glob
+    _c = [p for p in glob.glob(os.path.expanduser("~/.npm/_npx/*/node_modules/hyperframes")) if '"version": "0.10.33"' in open(p + "/package.json").read()]
+    if _c: CLI = _c[0] + "/bin/hyperframes.mjs"
 REM = os.path.join(MOTION, "acv-remotion")
 KINDS = ("routes", "places", "counter", "dates")
 C10 = dict(S01="descent-to-gajanur", S03="first-night-walk", S04="stf-at-dimbam", S06="camps-drift", S07="gopal-walks-in", S10="nagappa-gets-out",
