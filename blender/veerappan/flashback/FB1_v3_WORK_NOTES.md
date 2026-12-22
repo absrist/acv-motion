@@ -19,12 +19,12 @@ Film folder (Mac): `~/ACViO/Veerappan - The Man The Forest Hid/` (PC: `S:\ACViO\
 ## Shots and status
 | Shot | Builder | .blend | Output | Status |
 |---|---|---|---|---|
-| S06a elephants at the waterhole | build_fb1_elephants.py (+ fb1_elephant_rig.py) | fb1_elephants_v2.blend | Flashback 1 v2/FB1_S06a_elephants_anim_v2_frames | rendering on Mac GPU (task started ~15:00, ~32 s/frame, 384 frames) |
-| S06 sandalwood hut | build_fb1_hideout_v3.py | fb1_hideout_v3.blend | Flashback 1 v2/FB1_S06_hideout_v3_frames | queued: starts when the elephant Blender (pid 2940) exits |
-| dam | build_fb1_dam.py | fb1_dam_v2.blend (1920) | Flashback 1 v2/FB1_S01_dam_anim_v2_frames | move tested OK (drone slide along crest to drowned temple; water/spray move); render queued after hut |
-| village | build_fb1_village.py | fb1_village_v2.blend (1920) | Flashback 1 v2/FB1_S05_village_anim_v2_frames | move tested OK (crane up over hillside leaves, ease in to lit doorways) |
-| tusks | build_fb1_scenes.py tusks | fb1_tusks_v3.blend (1920) | Flashback 1 v2/FB1_S07_tusks_anim_v3_frames | move tested OK (low slide to the lantern tusk, f/2.8); RENDERING ON PC |
-| checkpost | build_fb1_checkpost.py | fb1_checkpost_v2.blend (1920) | Flashback 1 v2/FB1_S08_checkpost_anim_v2_frames | move tested OK (dolly in, drift right past the lorry tail to the barrier + hut); builder now Metal on Mac; RENDERING ON PC |
+| S06a elephants at the waterhole | build_fb1_elephants.py (+ fb1_elephant_rig.py) | fb1_elephants_v2.blend | Flashback 1 v2/FB1_S06a_elephants_anim_v2_frames | DONE 21 Dec 18:34, 1080p, on Mac + S: |
+| S06 sandalwood hut | build_fb1_hideout_v3.py | fb1_hideout_v3.blend | Flashback 1 v2/FB1_S06_hideout_v3_frames | RE-RENDERING at 1080p on the Mac since 22 Dec 15:55 (~22 s/frame, ready ~18:20). The 21 Dec version was 960x540 by mistake (blend saved with FB1_RES=960x540); kept as FB1_S06_hideout_v3_anim_540p_draft.mp4 |
+| dam | build_fb1_dam.py | fb1_dam_v2.blend (1920) | Flashback 1 v2/FB1_S01_dam_anim_v2_frames | DONE 21 Dec 20:17, 1080p, on Mac + S: |
+| village | build_fb1_village.py | fb1_village_v2.blend (1920) | Flashback 1 v2/FB1_S05_village_anim_v2_frames | DONE 22 Dec 08:00, 1080p, on Mac + S: |
+| tusks | build_fb1_scenes.py tusks | fb1_tusks_v3.blend (1920) | Flashback 1 v2/FB1_S07_tusks_anim_v3_frames | DONE on the PC 22 Dec 01:32, 1080p, on Mac + S:. Look: ground upper left shines like wet plastic with the gloss; consider FB1_GLOSS lower for the ground |
+| checkpost | build_fb1_checkpost.py | fb1_checkpost_v2.blend (1920) | Flashback 1 v2/FB1_S08_checkpost_anim_v2_frames | DONE on the PC 21 Dec 23:28, 1080p, on Mac + S:. Look: very dark, last third is mostly the lorry's dark side |
 
 Render command (Mac, GPU, skips frames already on disk, so a stopped render resumes):
 `/Applications/Blender.app/Contents/MacOS/Blender -b <scene>.blend --python render_frames_mac.py -- "<frames dir>/f_" 1 384 48 100`
@@ -51,6 +51,8 @@ After it: swap the new MP4s into the review cut (FB1_review_cut_v2) in place of 
 - Each builder reads FB1_FRAMES (default 384 = 16 s at 24 fps).
 
 ## Log (newest first)
+- 22 Dec 15:58: all six clips checked (start/middle/end). Hut found at 540p, .blend rebuilt at 1920 and re-rendering (task log /private/tmp/claude-501/s/712565198575/s06_hut_full.log; to resume use the render command above, then encode). render_fb1_moves_mac.sh queue is finished. LESSON: after a test build with FB1_RES, rebuild and check resolution_x before queueing.
+- NEXT: when the hut is done, scp it to S:, build FB1_review_cut_v3 with the new clips + dam overlay, show the user.
 - 21 Dec 17:33 (times from `date` from now on; the stamps below were estimates): PC on, took S08 + S07 renders; Mac SHOTS cut to dam + village; storyboard folder (18 files) scp'd to S:. Elephants 267/384.
 - 21 Dec 16:19: tusks + checkpost moves tested; all four rebuilt at 1920; queue started; progress job veer_fb1_moves.json. Elephants 127/384.
 - 21 Dec ~16:05: dam + village camera moves tested (ends checked at 960x540, 16 samples). Hut rebuilt with gloss 0.12 (fb1_hideout_v3.blend, full res) before its render starts.
