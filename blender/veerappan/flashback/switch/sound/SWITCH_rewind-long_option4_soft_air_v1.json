@@ -1,0 +1,100 @@
+{
+ "name": "option4_soft_air",
+ "says": "a soft rush of air, tape hiss swelling, small clicks at both ends",
+ "space": "booth",
+ "dur": 6.167,
+ "layers": [
+  {
+   "sound": "pen/click",
+   "pitch": -4,
+   "at": 0,
+   "gain": -3
+  },
+  {
+   "source": "noise",
+   "color": "pink",
+   "dur": 4.084,
+   "lowpass": [
+    900,
+    5200
+   ],
+   "highpass": 200,
+   "gain": -5,
+   "level": [
+    [
+     0,
+     -20
+    ],
+    [
+     2.042,
+     -5
+    ],
+    [
+     3.4713999999999996,
+     0
+    ],
+    [
+     4.084,
+     -16
+    ]
+   ],
+   "at": 0.333,
+   "fade_in": 0.05,
+   "fade_out": 0.1
+  },
+  {
+   "sound": "vacuum/cleaner",
+   "dur": 4.084,
+   "pitch": 7,
+   "gain": -20,
+   "highpass": 900,
+   "lowpass": 5000,
+   "bend": [
+    [
+     0,
+     -5
+    ],
+    [
+     1.2251999999999998,
+     3.0
+    ],
+    [
+     2.9404799999999995,
+     5
+    ],
+    [
+     4.084,
+     -4
+    ]
+   ],
+   "level": [
+    [
+     0,
+     -12
+    ],
+    [
+     0.8168,
+     -1
+    ],
+    [
+     3.2672,
+     0
+    ],
+    [
+     4.084,
+     -9
+    ]
+   ],
+   "at": 0.333,
+   "fade_in": 0.05,
+   "fade_out": 0.1
+  },
+  {
+   "sound": "switch/push",
+   "pitch": -6,
+   "at": 4.417,
+   "gain": -2,
+   "lowpass": 4500
+  }
+ ]
+}

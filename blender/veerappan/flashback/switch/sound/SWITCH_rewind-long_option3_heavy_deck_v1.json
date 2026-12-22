@@ -1,0 +1,130 @@
+{
+ "name": "option3_heavy_deck",
+ "says": "a big old tape deck stopped, rewinding with a low motor, then PLAY",
+ "space": "booth",
+ "dur": 6.167,
+ "layers": [
+  {
+   "sound": "lock/latch",
+   "pitch": -9,
+   "at": 0,
+   "gain": -1
+  },
+  {
+   "sound": "dumbbell/place",
+   "pitch": -5,
+   "at": 0.01,
+   "gain": -8,
+   "lowpass": 1800
+  },
+  {
+   "sound": "vacuum/cleaner",
+   "dur": 4.084,
+   "pitch": -13,
+   "gain": -5,
+   "lowpass": 1100,
+   "bend": [
+    [
+     0,
+     -6
+    ],
+    [
+     1.2251999999999998,
+     2.4
+    ],
+    [
+     2.9404799999999995,
+     4
+    ],
+    [
+     4.084,
+     -7
+    ]
+   ],
+   "level": [
+    [
+     0,
+     -12
+    ],
+    [
+     0.8168,
+     -1
+    ],
+    [
+     3.2672,
+     0
+    ],
+    [
+     4.084,
+     -9
+    ]
+   ],
+   "at": 0.333,
+   "fade_in": 0.05,
+   "fade_out": 0.1
+  },
+  {
+   "sound": "bicycle/freewheel",
+   "cut": [
+    0.1,
+    2.4
+   ],
+   "pitch": -1,
+   "at": 0.333,
+   "gain": -10,
+   "lowpass": 3500,
+   "bend": [
+    [
+     0,
+     -5
+    ],
+    [
+     2.2,
+     3
+    ]
+   ],
+   "fade_in": 0.1,
+   "fade_out": 0.2
+  },
+  {
+   "sound": "bicycle/freewheel",
+   "cut": [
+    0.1,
+    2.3
+   ],
+   "pitch": 2,
+   "at": 2.333,
+   "gain": -10,
+   "lowpass": 3500,
+   "bend": [
+    [
+     0,
+     0
+    ],
+    [
+     1.2,
+     2
+    ],
+    [
+     2.1,
+     -7
+    ]
+   ],
+   "fade_in": 0.2,
+   "fade_out": 0.1
+  },
+  {
+   "sound": "lock/latch",
+   "pitch": -7,
+   "at": 4.357,
+   "gain": 0
+  },
+  {
+   "sound": "dumbbell/place",
+   "pitch": -3,
+   "at": 4.367,
+   "gain": -6,
+   "lowpass": 2200
+  }
+ ]
+}
