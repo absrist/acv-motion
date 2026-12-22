@@ -283,7 +283,7 @@ export const VeerS15HeliV2: React.FC<{ v3?: boolean; layer?: Layer }> = ({ v3 = 
   return (
     <LayerCtx.Provider value={layer}><Shell f={f} dates={[{ f: 0, text: "16 November 2000" }]}>
       <MapLayers cam={cam} c0={S15_CAM[0].c} f={f} zoneOp={0.5} solidBorders={v3} cityGlow={v3 ? 1 : 0} moon={v3 ? GLOSS_WIDE : 0} boxNames={v3} />
-      {v3 ? <><NameBox at={S("Erode")} name="Erode" dx={-34 * cam.s} dy={6} /><NameBox at={S("Mettur")} name="Mettur" dx={-27 * cam.s} dy={2} /></>
+      {v3 ? <><NameBox at={S("Erode")} name="Erode" dx={-34 * cam.s} dy={6} op={clamp01((1030 - S("Erode")[1]) / 45)} /><NameBox at={S("Mettur")} name="Mettur" dx={-27 * cam.s} dy={2} /></>
         : <><Town at={S("Erode")} name="Erode" op={0.8} dy={16} /><Town at={S("Mettur")} name="Mettur" op={0.8} /></>}
       <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
         <Journey pts={arc(PL.Singampettai, PL.HAL, 0.10, twinOff)} cam={cam} prog={h1} kind="heli" fade={1 - ramp(f, 236, 262) * 0.35} />
