@@ -87,7 +87,7 @@ def overlay():
               over=[R.tside_label("ln", new_house, "The new house", side="right", start=1.9, out=9.4),
                     R.tside_label("lo", old_house, "The old house", side="left", start=11.4, out=34.4)],
               top=[R.vcard("vn", *CARD, [("A", "Stopped in front of it", None, False), ("B", "The house was stormed", None, False)],
-                           head="ACCOUNTS DIFFER", start=2.8, out=6.6),
+                           start=2.8, out=6.6),
                    R.ecard("e1", *CARD, "\u201cWhere is he?\u201d", "Outside the new house", start=7.0, out=9.4),
                    R.ecard("e2", *CARD, "\u201cAyya, polaam\u201d", "\u201cSir, let\u2019s go\u201d", start=12.8, out=18.8),
                    R.ecard("e3", *CARD, "Hands tied", "Led out into the rain", start=19.4, out=25.8),

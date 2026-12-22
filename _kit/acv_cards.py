@@ -70,7 +70,60 @@ def _pin_html(pid, p, tr, n):
             f'<span class="t">{p["text"]}</span></div>{sub}</div></div>')
 
 
-def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fps=24, edge=70, extra_css="", dust=False, extra_defs=None):
+# ---------- one overlay per kind (user, 2026-12-22: "keep the dates layer as different ... another layer for showing map
+# routes another for showing places/name cards ... you can keep the pointers in this layer") ----------
+# ACV_SPLIT=1 with any builder: build() writes, next to the usual page, one transparent page per kind the shot has, in
+# <out_dir>_<kind>/ : dates (date, day count, clock), routes (lines, walkers, zones), places (pointers, names, cards),
+# counter (a number that is not a date). Order in the edit, bottom to top: plate, routes, places, counter, dates.
+KINDS = ("routes", "places", "counter", "dates")
+KIND_OF = {"track_runtime": "*", "track_kick": "*", "pushed": "*",
+           "day_tag": "dates", "dates": "dates", "clock": "dates", "day_line": "dates", "day_counter": "dates", "km_counter": "dates",
+           "counter": "counter", "question": "places",
+           "route": "routes", "troute": "routes", "zone": "routes", "tzone": "routes", "outline": "routes", "men": "routes",
+           "headlight": "routes", "road_line": "routes", "straight": "routes",
+           "card": "places", "ecard": "places", "vcard": "places", "place": "places", "label": "places", "side_label": "places",
+           "tside_label": "places", "beacon": "places", "tbeacon": "places", "tlabel": "places", "tplace": "places", "pcard": "places",
+           "pin3d": "places", "flag3d": "places"}
+ONLY = None          # the kind being written now; None = everything
+_seen = set()
+
+
+def kind_of(lay):
+    """which overlay a layer belongs to, from the function that made it. An unknown one stops the build: nothing is dropped unseen."""
+    name = lay.__qualname__.split(".")[0]
+    if name not in KIND_OF:
+        raise KeyError(f"acv_cards.KIND_OF does not know the layer '{name}': add it")
+    return KIND_OF[name]
+
+
+def pick(lays):
+    """the layers of the kind being written (a group such as `pushed` calls this on its own children)."""
+    _seen.update(k for k in map(kind_of, lays) if k != "*") if ONLY is None and os.environ.get("ACV_SPLIT") else None
+    return list(lays) if ONLY is None else [l for l in lays if kind_of(l) in ("*", ONLY)]
+
+
+def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", **kw):
+    """_build(), and with ACV_SPLIT=1 also one page per kind of overlay (see above)."""
+    global ONLY
+    split = cards_only and os.environ.get("ACV_SPLIT")
+    _seen.clear()
+    res = _build(scenes, tracks_dir, out_dir, cards_only=cards_only, date=date, title=title, **kw)
+    if split:
+        have = set(_seen)
+        if any(sc["pins"] for sc in scenes): have.add("places")
+        if date and any(sc.get("date") for sc in scenes): have.add("dates")
+        try:
+            for k in KINDS:
+                if k in have:
+                    ONLY = k
+                    _build(scenes, tracks_dir, out_dir.rstrip("/\\") + "_" + k, cards_only=True, date=date, title=f"{title} - {k}", **kw)
+        finally:
+            ONLY = None
+        print("  layers:", " ".join(k for k in KINDS if k in have))
+    return res
+
+
+def _build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fps=24, edge=70, extra_css="", dust=False, extra_defs=None):
     """Write <out_dir>/index.html (+ kit assets). date = (big date text, small line) for scenes with date=True.
     A scene may also carry "under", "over" and "top": lists of layers drawn under its cards, over them, and over
     the date block too (its dark backing would dim anything under it), each a function
@@ -96,9 +149,9 @@ def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fp
             videos.append(f'<video class="bg clip" id="{sid}v" src="assets/media/{sc["shot"]}_{sc.get("ver", "v1")}.mp4" muted playsinline '
                           f'data-start="{t0:.4f}" data-duration="{dur:.4f}" data-track-index="0"></video>')
         els = [] if cards_only else ['<div class="grade"></div><div class="vig"></div>']
-        for lay in sc.get("under", []):   # map layers under the cards (acv_routes: zones, dotted routes)
+        for lay in pick(sc.get("under", [])):   # map layers under the cards (acv_routes: zones, dotted routes)
             h, j = lay(sid, t0, fps); els.append(h); js.extend(j)
-        for pi, p in enumerate(sc["pins"]):
+        for pi, p in enumerate(sc["pins"] if ONLY in (None, "places") else []):
             pid = f"{sid}p{pi}"
             els.append(_pin_html(pid, p, tr, n))
             pos = tr["pos"]
@@ -124,12 +177,12 @@ def build(scenes, tracks_dir, out_dir, cards_only=False, date=None, title="", fp
                     f = g + 1
                 else:
                     f += 1
-        for lay in sc.get("over", []):    # layers over the cards (acv_routes: version cards, place labels, DAY n tag)
+        for lay in pick(sc.get("over", [])):    # layers over the cards (acv_routes: version cards, place labels, DAY n tag)
             h, j = lay(sid, t0, fps); els.append(h); js.extend(j)
-        if sc.get("date") and date:
+        if sc.get("date") and date and ONLY in (None, "dates"):
             els.append(f'<div class="dateback"></div><div class="neon">{date[0]}</div>'
                        f'<div class="tag small days"><div class="row"><div class="edge"></div><span class="t">{date[1]}</span></div></div>')
-        for lay in sc.get("top", []):     # layers above the date block too (acv_routes.day_tag: under the days box)
+        for lay in pick(sc.get("top", [])):     # layers above the date block too (acv_routes.day_tag: under the days box)
             h, j = lay(sid, t0, fps); els.append(h); js.extend(j)
         if not cards_only:
             els.append((f'<div class="dust" id="{sid}d"></div>' if dust else '') + f'<div class="grain" id="{sid}g"></div>')

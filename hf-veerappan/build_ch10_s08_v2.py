@@ -74,7 +74,7 @@ def pushed(gid, layers):
     """wrap layers tied to the ground in one group that carries the plate's push (GSAP sine.inOut = the plate's curve)."""
     def lay(sid, t0, fps):
         hs, js = [], []
-        for l in layers:
+        for l in acv_cards.pick(layers):          # split overlays: only this kind's layers
             r = l(sid, t0, fps); hs.append(r[0]); js += r[1]
         g = f"{sid}{gid}"
         js.append(f'tl.fromTo("#{g}", {{scale: {Z0}}}, {{scale: {Z1}, duration: {SECS}, ease: "sine.inOut", force3D: true}}, {t0:.4f});')
@@ -141,7 +141,7 @@ def pcard(lid, x, y, title, start):
     return lay
 
 
-def counter(start, dur, km=24):
+def km_counter(start, dur, km=24):
     """the top-right neon line counts up with the zigzag's head (the route's own easing)."""
     rv = R._ease_keys([(start, 0.0), (start + dur, 1.0)])
 
@@ -170,7 +170,7 @@ def build():
               over=[pushed("pc", [pcard("lr", rx + 118, ry, "The road", 1.0),
                                   pcard("lc", B[0], B[1] + 66, "The camp", 5.4),
                                   pcard("lk", mid[0], ZB + 58, "8 km from the road", 8.4)])],
-              top=[counter(ZS, ZD), R.track_kick()])
+              top=[km_counter(ZS, ZD), R.track_kick()])
     tracks = os.path.join(PROJ, "tracks"); os.makedirs(tracks, exist_ok=True)
     json.dump({"frames": int(round(SECS * FPS)), "pos": {}}, open(os.path.join(tracks, "CH10_S08_track.json"), "w"))
     path, total = acv_cards.build([sc], tracks, PROJ, cards_only=True, date=("16&ndash;24 August 2000", "0 KM ON FOOT"), fps=FPS,

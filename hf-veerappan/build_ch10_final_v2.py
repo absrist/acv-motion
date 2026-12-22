@@ -204,7 +204,7 @@ def S06(proj):
     sc = dict(shot="CH10_S06", ver="v2", date=True, pins=[],
               under=[R.track_runtime(), R.tzone("z", zone, start=1.0, dur=1.4, hatch=18, angle=-45)],
               over=[tlabel("zl", cut(tk["pins"]["zone_label"], f0, f1), "Thalamalai&ndash;Bannari forests", start=2.0, out=8.8)],
-              top=[R.ecard("e1", *CARD, "The camps moved 50 to 80 times", "Accounts differ", start=9.6),
+              top=[R.ecard("e1", *CARD, "The camps moved 50 to 80 times", start=9.6),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("2 August 2000", "DAY 4 / 108"), DAY_CSS
 

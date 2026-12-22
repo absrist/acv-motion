@@ -21,7 +21,7 @@ CARD = (1848, 132)
 sc = dict(shot=SHOT, ver="v1", date=True, pins=[], under=[],
           over=[],
           top=[R.vcard("v1", *CARD, [("A", "About 1.30 am", None, False), ("B", "About 3 am", None, False)],
-                       head="Krishna is told &middot; accounts differ", start=2.0, at=[0.5, 1.7], out=10.8),
+                       head="Krishna is told", start=2.0, at=[0.5, 1.7], out=10.8),
                R.ecard("e1", *CARD, "They meet him at about 4 am", "The police write down her account", start=11.6)])
 
 if __name__ == "__main__":

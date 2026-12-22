@@ -196,6 +196,20 @@ def _hl(text):
     return re.sub(r"<hl>(.*?)</hl>", r'<span class="hl">\1</span>', text)
 
 
+def unreadable(text, seed=7):
+    """the columns' words, mixed up so nothing can be read if someone pauses (2026-12-22: the blur alone was not enough, and the
+    film's research notes, with people's names, could be made out). Names, numbers and quotes go; the rest is shuffled."""
+    raw = re.findall(r"[A-Za-z']+", re.sub(r"[*_#`>|]+", " ", text))
+    caps = {w.lower() for w in raw if w[0].isupper()}
+    words = [w for w in raw if w.isalpha() and w.islower() and 2 <= len(w) <= 11 and w not in caps and w not in ("accounts", "account", "differ", "narration")]
+    words = words if len(words) >= 80 else [w.lower() for w in re.findall(r"[A-Za-z]{2,11}", FILLER)]
+    rnd = random.Random(seed); rnd.shuffle(words)
+    out, i = [], 0
+    while i < len(words):
+        n = rnd.randint(8, 17); s = words[i:i + n]; i += n; out.append(" ".join(s).capitalize() + ".")
+    return " ".join(out)
+
+
 def build(pages, out_dir, title="", fps=24, seed=7, filler=None):
     """pages: list of dicts (see the module doc). Writes out_dir/index.html; returns (path, total seconds).
     filler = text for the out-of-focus columns (pass the film's own research text); a page may set "head"."""
@@ -212,7 +226,7 @@ def build(pages, out_dir, title="", fps=24, seed=7, filler=None):
     for i, p in enumerate(pages):
         sid = f"n{i}"; dur = float(p.get("dur", 7.0)); rnd = random.Random(seed + i * 101)
         kind = p["kind"]
-        inner = [_page_svg(kind, rnd), _columns(kind, filler or FILLER, rnd, p.get("head"))]
+        inner = [_page_svg(kind, rnd), _columns(kind, unreadable(filler or FILLER, seed), rnd, p.get("head"))]
         focus = "50% 44%"
         if kind == "photo":
             hp = f"news_photo_{i}.png"

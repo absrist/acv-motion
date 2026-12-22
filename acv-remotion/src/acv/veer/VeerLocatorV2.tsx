@@ -21,6 +21,17 @@ const N = 360; // 15 s
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const ramp = (f: number, a: number, b: number) => interpolate(f, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
 
+// ---------- layers (user, 22 Dec: "keep the dates layer as different ... another layer for showing map routes, another for showing
+// places/name cards ... you can keep the pointers in this layer") ----------
+// plate = land, water, borders, city lights, gloss, vignette, grain (MP4). dates, routes (+ the teal zone), places (names, pins,
+// cards) = transparent MOVs (ProRes 4444). all = everything in one picture, for a preview. Order in Premiere: plate, routes, places, dates.
+export type Layer = "all" | "plate" | "dates" | "routes" | "places";
+export const LayerCtx = React.createContext<Layer>("all");
+export const useOn = (k: Layer) => { const l = React.useContext(LayerCtx); return l === "all" || l === k; };
+// the wide maps' gloss: a touch under the 0.58 of the zoomed ones (user, 22 Dec: "lower the gloss a little(very less) for wide shots")
+export const GLOSS_WIDE = 0.48;
+export const LAYERS: Layer[] = ["all", "plate", "dates", "routes", "places"];
+
 export const NEON: React.CSSProperties = {
   position: "absolute", fontFamily: "Courier Prime", fontWeight: 700, lineHeight: 1, textTransform: "uppercase",
   color: "#FFD49A", WebkitTextStroke: "1.3px #FFA238", whiteSpace: "nowrap",
@@ -31,18 +42,19 @@ export const NEON: React.CSSProperties = {
 // Gopinatham night shot (public/veer/south_india_citylights_v1.jpg). moon: a soft moonlit gloss on the
 // land and water (user, 22 Dec), a wide pool of light that slides slowly. All off by default, so the finished CH10 maps don't
 // change (and 30 July 2000 had no moon).
-export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; solidBorders?: boolean; cityGlow?: number; moon?: number }> = ({ cam, c0, f, zoneOp, solidBorders = false, cityGlow = 0, moon = 0 }) => {
+export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; solidBorders?: boolean; cityGlow?: number; moon?: number; boxNames?: boolean }> = ({ cam, c0, f, zoneOp, solidBorders = false, cityGlow = 0, moon = 0, boxNames = false }) => {
+  const plate = useOn("plate"), routes = useOn("routes"), places = useOn("places");
   // parallax: the far terrain moves a few px less than the vectors (2-4 px over a whole move)
   const par: P = [Math.max(-4, Math.min(4, (cam.c[0] - c0[0]) * cam.s * 0.006)), Math.max(-4, Math.min(4, (cam.c[1] - c0[1]) * cam.s * 0.006))];
   const tIn = ramp(f, 0, 24);
   const T = (dx = 0, dy = 0) => `translate(${960 + dx}px, ${540 + dy}px) scale(${cam.s}) translate(${-cam.c[0]}px, ${-cam.c[1]}px)`;
   return (
     <>
-      <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: T(par[0], par[1]), opacity: tIn }}>
+      {plate ? <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: T(par[0], par[1]), opacity: tIn }}>
         <img src={staticFile("veer/south_india_terrain_v2.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0 }} />
         {cityGlow > 0 ? <img src={staticFile("veer/south_india_citylights_v1.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0, mixBlendMode: "screen", opacity: cityGlow }} /> : null}
-      </div>
-      {moon > 0 ? (() => {
+      </div> : null}
+      {plate && moon > 0 ? (() => {
         const mx = 700 + f * 0.40, my = 360 + f * 0.10; // the moon's reflection drifts across the map, about 10 px a second
         const m = `radial-gradient(ellipse 1150px 760px at ${mx}px ${my}px, rgba(0,0,0,1) 0%, rgba(0,0,0,.72) 30%, rgba(0,0,0,.34) 65%, rgba(0,0,0,.16) 100%)`;
         return (
@@ -63,8 +75,8 @@ export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; s
           </pattern>
         </defs>
         <g transform={`translate(960 540) scale(${cam.s}) translate(${-cam.c[0]} ${-cam.c[1]})`}>
-          {MAP.borders.map((d, i) => <path key={`b${i}`} d={d} fill="none" stroke="#D8D7D1" strokeOpacity={0.30} strokeWidth={solidBorders ? 1.4 : 1.2} strokeDasharray={solidBorders ? undefined : "6 5"} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
-          {MAP.zone.map((d, i) => (
+          {plate && MAP.borders.map((d, i) => <path key={`b${i}`} d={d} fill="none" stroke="#D8D7D1" strokeOpacity={0.30} strokeWidth={solidBorders ? 1.4 : 1.2} strokeDasharray={solidBorders ? undefined : "6 5"} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
+          {routes && MAP.zone.map((d, i) => (
             <g key={`z${i}`} opacity={zoneOp}>
               <path d={d} fill="rgba(57,127,120,.14)" />
               <path d={d} fill="url(#v2hatch)" />
@@ -73,9 +85,10 @@ export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; s
           ))}
         </g>
       </svg>
-      {Object.entries(MAP.labels as unknown as Record<string, P>).map(([k, p]) => {
+      {places && Object.entries(MAP.labels as unknown as Record<string, P>).map(([k, p]) => {
         const s = toScreen(cam, p);
         const sea = k.includes("SEA") || k.includes("BAY");
+        if (boxNames) return <NameBox key={k} at={s} name={k.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(" Of ", " of ")} op={tIn * 0.8 * clamp01((s[1] - 135) / 45)} />;   // never in the date row
         return (
           <div key={k} style={{ position: "absolute", left: s[0], top: s[1], transform: "translate(-50%,-50%)", opacity: tIn * 0.9,
             fontFamily: "Courier Prime", fontWeight: 700, fontSize: sea ? 20 : 22, letterSpacing: ".38em", whiteSpace: "nowrap",
@@ -86,8 +99,17 @@ export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; s
   );
 };
 
+// ---------- a name in a small box (20 Dec: names never bare over the map). dx 0 = centred on the point (states, seas);
+// otherwise beside a town's lights, never on them ----------
+export const NameBox: React.FC<{ at: P; name: string; dx?: number; dy?: number; op?: number }> = ({ at, name, dx = 0, dy = 0, op = 1 }) =>
+  useOn("places") ? (
+    <div style={{ position: "absolute", opacity: op, left: dx >= 0 ? at[0] + dx : undefined, right: dx < 0 ? 1920 - at[0] - dx : undefined, top: at[1] + dy - 15,
+      transform: dx === 0 ? "translateX(-50%)" : undefined, padding: "5px 10px 4px", borderRadius: 3, background: "rgba(17,25,23,.86)", border: "1.2px solid rgba(242,240,233,.26)",
+      fontFamily: "Special Elite", fontSize: 20, lineHeight: 1, color: "#D8D7D1", whiteSpace: "nowrap" }}>{name}</div>
+  ) : null;
+
 // ---------- a town for context: a small soft dot and a quiet name ----------
-export const Town: React.FC<{ at: P; name: string; op: number; dy?: number }> = ({ at, name, op, dy = -12 }) => (
+export const Town: React.FC<{ at: P; name: string; op: number; dy?: number }> = ({ at, name, op, dy = -12 }) => !useOn("places") ? null : (
   <div style={{ position: "absolute", left: at[0], top: at[1], opacity: op }}>
     <div style={{ position: "absolute", left: -3, top: -3, width: 6, height: 6, borderRadius: 3, background: "#D8D7D1", boxShadow: "0 0 6px rgba(216,215,209,.6)" }} />
     <div style={{ position: "absolute", left: 10, top: dy - 11, fontFamily: "Courier Prime", fontWeight: 700, fontSize: 19, color: "rgba(216,215,209,.72)",
@@ -97,7 +119,8 @@ export const Town: React.FC<{ at: P; name: string; op: number; dy?: number }> = 
 
 // ---------- the red place beacon (as the calendar's) ----------
 export const Beacon: React.FC<{ at: P; f: number; t0: number }> = ({ at, f, t0 }) => {
-  if (f < t0) return null;
+  const on = useOn("places");
+  if (!on || f < t0) return null;
   const a = clamp01((f - t0) / 8);
   const per = 2.8 * FPS;
   const rings = [0, 1].map((i) => {
@@ -118,8 +141,9 @@ export const Beacon: React.FC<{ at: P; f: number; t0: number }> = ({ at, f, t0 }
 
 // ---------- one-box card with an L leader from the place ----------
 export const Card: React.FC<{ at: P; f: number; t0: number; title: string; sub: string; dx: number; dy: number }> = ({ at, f, t0, title, sub, dx, dy }) => {
+  const on = useOn("places");
   const a = clamp01((f - t0) / 8);
-  if (a <= 0) return null;
+  if (!on || a <= 0) return null;
   const [px, py] = at;
   const bx = px + dx, by = py + dy;
   const left = dx < 0;
@@ -144,8 +168,9 @@ export const Card: React.FC<{ at: P; f: number; t0: number; title: string; sub: 
 type Kind = "road" | "plane" | "heli";
 export const Journey: React.FC<{ pts: P[]; cam: Cam; prog: number; kind: Kind; fade?: number }> = ({ pts, cam, prog, kind, fade = 1 }) => {
   const fr = useCurrentFrame();
+  const on = useOn("routes");
   const sp = partial(pts.map((p) => toScreen(cam, p)), prog);
-  if (sp.length < 2) return null;
+  if (!on || sp.length < 2) return null;
   const tip = sp[sp.length - 1], pre = sp[Math.max(0, sp.length - 3)];
   const ang = (Math.atan2(tip[1] - pre[1], tip[0] - pre[0]) * 180) / Math.PI;
   const dash = kind === "road" ? undefined : kind === "plane" ? "7 7" : "6 5";
@@ -182,8 +207,9 @@ export const Journey: React.FC<{ pts: P[]; cam: Cam; prog: number; kind: Kind; f
 // ---------- frame: background, vignette, date and day (no box), moving grain ----------
 export const Shell: React.FC<{ f: number; dates: { f: number; text: string; day?: string }[]; children: React.ReactNode }> = ({ f, dates, children }) => {
   const fadeIn = clamp01(f / 12);
+  const plate = useOn("plate"), showDates = useOn("dates");
   return (
-    <AbsoluteFill style={{ background: "#071C1A", overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: plate ? "#071C1A" : "transparent", overflow: "hidden" }}>
       <div style={{ position: "absolute", width: 0, height: 0 }} dangerouslySetInnerHTML={{ __html: glowDefs(f) }} />
       <svg width={0} height={0} style={{ position: "absolute" }}>
         <defs>
@@ -191,10 +217,10 @@ export const Shell: React.FC<{ f: number; dates: { f: number; text: string; day?
         </defs>
       </svg>
       <AbsoluteFill style={{ opacity: fadeIn }}>{children}</AbsoluteFill>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)" }} />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 13% 9%, rgba(5,9,8,.55) 0%, rgba(5,9,8,.22) 22%, rgba(0,0,0,0) 40%)" }} />
+      {plate ? <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)" }} /> : null}
+      {plate ? <AbsoluteFill style={{ background: "radial-gradient(ellipse at 13% 9%, rgba(5,9,8,.55) 0%, rgba(5,9,8,.22) 22%, rgba(0,0,0,0) 40%)" }} /> : null}
       <AbsoluteFill style={{ opacity: fadeIn }}>
-        {dates.map((d, i) => {
+        {showDates && dates.map((d, i) => {
           const next = dates[i + 1];
           const op = (i === 0 ? 1 : clamp01((f - d.f) / 6)) * (next ? 1 - clamp01((f - next.f + 6) / 6) : 1);
           if (op <= 0) return null;
@@ -206,7 +232,7 @@ export const Shell: React.FC<{ f: number; dates: { f: number; text: string; day?
           );
         })}
       </AbsoluteFill>
-      <AbsoluteFill style={{ backgroundImage: `url(${staticFile("veer/grain.png")})`, backgroundPosition: `${(f * 37) % 256}px ${(f * 61) % 256}px`, opacity: 0.10, mixBlendMode: "overlay" }} />
+      {plate ? <AbsoluteFill style={{ backgroundImage: `url(${staticFile("veer/grain.png")})`, backgroundPosition: `${(f * 37) % 256}px ${(f * 61) % 256}px`, opacity: 0.10, mixBlendMode: "overlay" }} /> : null}
     </AbsoluteFill>
   );
 };
@@ -247,7 +273,7 @@ const S15_CAM: Cam[] = [
   { f: 0, c: [40, 250], s: 1.75 }, { f: 40, c: [40, 252], s: 1.9 }, { f: 170, c: [30, 40], s: 1.3 },
   { f: 230, c: [28, 30], s: 1.32 }, { f: 330, c: [15, -215], s: 2.0 }, { f: 360, c: [15, -218], s: 2.04 },
 ];
-export const VeerS15HeliV2: React.FC = () => {
+export const VeerS15HeliV2: React.FC<{ v3?: boolean; layer?: Layer }> = ({ v3 = false, layer = "all" }) => {
   useFonts();
   const f = useCurrentFrame();
   const cam = camAt(S15_CAM, f);
@@ -255,10 +281,10 @@ export const VeerS15HeliV2: React.FC = () => {
   const h1 = ramp(f, 40, 200), h2 = ramp(f, 52, 212), hop = ramp(f, 236, 284);
   const twinOff = 6 / cam.s; // the two helicopters fly side by side, about 6 px apart on screen
   return (
-    <Shell f={f} dates={[{ f: 0, text: "16 November 2000" }]}>
-      <MapLayers cam={cam} c0={S15_CAM[0].c} f={f} zoneOp={0.5} />
-      <Town at={S("Erode")} name="Erode" op={0.8} dy={16} />
-      <Town at={S("Mettur")} name="Mettur" op={0.8} />
+    <LayerCtx.Provider value={layer}><Shell f={f} dates={[{ f: 0, text: "16 November 2000" }]}>
+      <MapLayers cam={cam} c0={S15_CAM[0].c} f={f} zoneOp={0.5} solidBorders={v3} cityGlow={v3 ? 1 : 0} moon={v3 ? GLOSS_WIDE : 0} boxNames={v3} />
+      {v3 ? <><NameBox at={S("Erode")} name="Erode" dx={-34 * cam.s} dy={6} /><NameBox at={S("Mettur")} name="Mettur" dx={-27 * cam.s} dy={2} /></>
+        : <><Town at={S("Erode")} name="Erode" op={0.8} dy={16} /><Town at={S("Mettur")} name="Mettur" op={0.8} /></>}
       <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
         <Journey pts={arc(PL.Singampettai, PL.HAL, 0.10, twinOff)} cam={cam} prog={h1} kind="heli" fade={1 - ramp(f, 236, 262) * 0.35} />
         <Journey pts={arc(PL.Singampettai, PL.HAL, 0.10, -twinOff)} cam={cam} prog={h2} kind="heli" fade={1 - ramp(f, 236, 262) * 0.35} />
@@ -270,7 +296,7 @@ export const VeerS15HeliV2: React.FC = () => {
       <Card at={S("Singampettai")} f={f} t0={18} title="Singampettai" sub="the school ground" dx={60} dy={80} />
       <Card at={S("HAL")} f={f} t0={208} title="HAL airport" sub="Bengaluru, first" dx={70} dy={64} />
       <Card at={S("Jakkur")} f={f} t0={288} title="Jakkur aerodrome" sub="12.25 pm" dx={-70} dy={-58} />
-    </Shell>
+    </Shell></LayerCtx.Provider>
   );
 };
 
@@ -278,5 +304,6 @@ export const RegVeerLocatorV2: React.FC = () => (
   <>
     <Composition id="VEER-CH10-S05-Locator-v2" component={VeerS05LocatorV2} durationInFrames={N} fps={FPS} width={1920} height={1080} />
     <Composition id="VEER-CH10-S15-Heli-v2" component={VeerS15HeliV2} durationInFrames={N} fps={FPS} width={1920} height={1080} />
+    {LAYERS.map((l) => <Composition key={l} id={`VEER-CH10-S15-Heli-v3-${l}`} component={VeerS15HeliV2} defaultProps={{ v3: true, layer: l }} durationInFrames={N} fps={FPS} width={1920} height={1080} />)}
   </>
 );

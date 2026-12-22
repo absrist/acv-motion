@@ -133,7 +133,7 @@ def ov_S07():
     sc = dict(shot="FB1_S07", date=False, pins=[],
               under=[R.track_runtime(),
                      counter("ct", N16, [(1.5, 0, 500), (6.0, 500, 2000)], fmt,
-                             [("ELEPHANTS", 1.7), ("ACCOUNTS DIFFER", 6.4)])],
+                             [("ELEPHANTS", 1.7)])],
               over=[], top=[R.track_kick()])
     return N16, [sc], ""
 

@@ -15,7 +15,7 @@
 import React from "react";
 import { AbsoluteFill, Composition, useCurrentFrame } from "remotion";
 import { useFonts, camAt, toScreen, type P, type Cam } from "./VeerLocator";
-import { FPS, clamp01, MapLayers, Town, Beacon, Card, Shell } from "./VeerLocatorV2";
+import { FPS, clamp01, MapLayers, Town, NameBox, Beacon, Card, Shell, LayerCtx, useOn, LAYERS, GLOSS_WIDE, type Layer } from "./VeerLocatorV2";
 
 const N = 50 * FPS; // 48 s + 1 s handles
 const CX = Math.cos((12.4 * Math.PI) / 180);
@@ -43,18 +43,13 @@ const STEPS = [
   { f: 720, date: "9 April 1990", at: "Gopinatham", title: "Near Gopinatham", sub: "four policemen \u00b7 the Hogenakkal road", dx: -64, dy: 104 },
 ];
 
-// v2: a town's name in a small box beside its lights, never on them (the brighter towns swallowed the bare names)
-const TownBox: React.FC<{ at: P; name: string; dx: number; dy?: number }> = ({ at, name, dx, dy = 0 }) => (
-  <div style={{ position: "absolute", left: dx > 0 ? at[0] + dx : undefined, right: dx < 0 ? 1920 - at[0] - dx : undefined, top: at[1] + dy - 15, padding: "5px 10px 4px", borderRadius: 3,
-    background: "rgba(17,25,23,.86)", border: "1.2px solid rgba(242,240,233,.26)", fontFamily: "Special Elite", fontSize: 20, lineHeight: 1, color: "#D8D7D1", whiteSpace: "nowrap" }}>{name}</div>
-);
-
 const fadeOut = (f: number, t1: number) => 1 - clamp01((f - t1) / 10);
 
 // the closing card, top right like the CH10 event cards (no leader: it is about everything above)
 const EventBox: React.FC<{ f: number; t0: number; title: string; sub: string }> = ({ f, t0, title, sub }) => {
+  const on = useOn("places");
   const a = clamp01((f - t0) / 8);
-  if (a <= 0) return null;
+  if (!on || a <= 0) return null;
   return (
     <div style={{ position: "absolute", right: 72, top: 132, opacity: a, transform: `translateY(${(1 - a) * 6}px)`, padding: "11px 18px 10px",
       borderRadius: 4, background: "rgba(17,25,23,.92)", border: "1.5px solid rgba(242,240,233,.42)", boxShadow: "0 4px 18px rgba(0,0,0,.45)" }}>
@@ -64,19 +59,19 @@ const EventBox: React.FC<{ f: number; t0: number; title: string; sub: string }> 
   );
 };
 
-export const VeerFB1KillingsMap: React.FC<{ v2?: boolean }> = ({ v2 = false }) => {
+export const VeerFB1KillingsMap: React.FC<{ v2?: boolean; gloss?: number; layer?: Layer }> = ({ v2 = false, gloss = 0.58, layer = "all" }) => {
   useFonts();
   const f = useCurrentFrame();
   const CC = v2 ? CAM2 : CAM;
   const cam = camAt(CC, f);
   const S = (k: string) => toScreen(cam, PTS[k]);
   return (
-    <Shell f={f} dates={STEPS.map((s) => ({ f: s.f, text: s.date }))}>
-      <MapLayers cam={cam} c0={CC[0].c} f={f} zoneOp={0} solidBorders={v2} cityGlow={v2 ? 1 : 0} moon={v2 ? 0.58 : 0} />
+    <LayerCtx.Provider value={layer}><Shell f={f} dates={STEPS.map((s) => ({ f: s.f, text: s.date }))}>
+      <MapLayers cam={cam} c0={CC[0].c} f={f} zoneOp={0} solidBorders={v2} cityGlow={v2 ? 1 : 0} moon={v2 ? gloss : 0} />
       {v2 ? (
         <>
-          <TownBox at={S("Mysuru")} name="Mysuru" dx={86} dy={8} />
-          <TownBox at={S("Mettur")} name="Mettur" dx={-54} dy={4} />
+          <NameBox at={S("Mysuru")} name="Mysuru" dx={86} dy={8} />
+          <NameBox at={S("Mettur")} name="Mettur" dx={-54} dy={4} />
         </>
       ) : (
         <>
@@ -96,8 +91,8 @@ export const VeerFB1KillingsMap: React.FC<{ v2?: boolean }> = ({ v2 = false }) =
           </AbsoluteFill>
         ) : null;
       })}
-      <EventBox f={f} t0={972} title="A special task force" sub={"formed after this \u00b7 the year: accounts differ"} />
-    </Shell>
+      <EventBox f={f} t0={972} title="A special task force" sub="formed after this" />
+    </Shell></LayerCtx.Provider>
   );
 };
 
@@ -105,5 +100,6 @@ export const RegVeerFB1Killings: React.FC = () => (
   <>
     <Composition id="VEER-FB1-S09-Killings-v1" component={VeerFB1KillingsMap} durationInFrames={N} fps={FPS} width={1920} height={1080} />
     <Composition id="VEER-FB1-S09-Killings-v2" component={VeerFB1KillingsMap} defaultProps={{ v2: true }} durationInFrames={N} fps={FPS} width={1920} height={1080} />
+    {LAYERS.filter((l) => l !== "routes").map((l) => <Composition key={l} id={`VEER-FB1-S09-Killings-v3-${l}`} component={VeerFB1KillingsMap} defaultProps={{ v2: true, gloss: GLOSS_WIDE, layer: l }} durationInFrames={N} fps={FPS} width={1920} height={1080} />)}
   </>
 );
