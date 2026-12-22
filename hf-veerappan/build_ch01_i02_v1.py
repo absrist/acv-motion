@@ -91,7 +91,7 @@ def overlay():
                    R.ecard("e1", *CARD, "\u201cWhere is he?\u201d", "Outside the new house", start=7.0, out=9.4),
                    R.ecard("e2", *CARD, "\u201cAyya, polaam\u201d", "\u201cSir, let\u2019s go\u201d", start=12.8, out=18.8),
                    R.ecard("e3", *CARD, "Hands tied", "Led out into the rain", start=19.4, out=25.8),
-                   R.ecard("e4", *CARD, "Three more taken", "Govindaraj \u00b7 Nagesh \u00b7 Nagappa", start=26.4, out=34.4),
+                   R.ecard("e4", *CARD, "3 more taken", "Govindaraj \u00b7 Nagesh \u00b7 Nagappa", start=26.4, out=34.4),
                    R.track_kick()])
     return [sc]
 

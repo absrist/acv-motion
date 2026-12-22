@@ -39,8 +39,8 @@ const CAM2: Cam[] = [
 const STEPS = [
   { f: 0, date: "1983", at: "Ponnampet", title: "Ponnampet, Kodagu", sub: "a forest guard \u00b7 the first case on record", dx: 64, dy: 92 },
   { f: 240, date: "1987", at: "Kunderipallam", title: "Kunderipallam Dam", sub: "a forest officer, kidnapped", dx: -64, dy: -88 },
-  { f: 480, date: "January 1989", at: "MMHills", title: "MM Hills", sub: "five men of a rival gang", dx: -64, dy: -92 },
-  { f: 720, date: "9 April 1990", at: "Gopinatham", title: "Near Gopinatham", sub: "four policemen \u00b7 the Hogenakkal road", dx: -64, dy: 104 },
+  { f: 480, date: "January 1989", at: "MMHills", title: "MM Hills", sub: "5 men of a rival gang", dx: -64, dy: -92 },
+  { f: 720, date: "9 April 1990", at: "Gopinatham", title: "Near Gopinatham", sub: "4 policemen \u00b7 the Hogenakkal road", dx: -64, dy: 104 },
 ];
 
 const fadeOut = (f: number, t1: number) => 1 - clamp01((f - t1) / 10);

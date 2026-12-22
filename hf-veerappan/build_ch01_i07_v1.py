@@ -18,9 +18,9 @@ pages = [
     dict(kind="fact", motion="push", dur=11.0, hl_at=3.0,
          text="31 July 2000. By morning, the news is out. <hl>Bengaluru riots.</hl>"),
     dict(kind="fact", motion="turn", dur=12.0, hl_at=3.0,
-         text="In the violence that follows, <hl>one man is stabbed to death.</hl>"),
+         text="In the violence that follows, <hl>1 man is stabbed to death.</hl>"),
     dict(kind="fact", motion="push", dur=12.0, hl_at=2.6,
-         text="<hl>Four Tamil newspaper offices are attacked.</hl> 15&nbsp;buses are set on fire."),
+         text="<hl>4 Tamil newspaper offices are attacked.</hl> 15&nbsp;buses are set on fire."),
     dict(kind="fact", motion="turn", dur=12.0, hl_at=2.6,
          text="Schools are shut. <hl>Kannada films stop.</hl>"),
 ]

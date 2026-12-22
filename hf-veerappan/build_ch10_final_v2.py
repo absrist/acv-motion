@@ -290,7 +290,7 @@ def S11b(proj):
               under=[R.track_runtime(), R.troute("rg", thin(gov, 2), step_m=120.0, start=0.2, dur=2.6, fade=0.2)],
               over=[R.tbeacon("eb", er, start=2.4), R.tside_label("el", er, "Erode, 7.30 pm", side="right", start=2.8)],
               top=[R.vcard("v1", *CARD, [("A", "He came out with Gopal", None, False),
-                                         ("B", "With all four emissaries", None, False)], start=3.4, at=[0.0, 1.4], out=7.0),
+                                         ("B", "With all 4 emissaries", None, False)], start=3.4, at=[0.0, 1.4], out=7.0),
                    R.ecard("e2", *CARD, "Version B: his own account", "He was there", kind="reading", start=7.2),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("16 October 2000", "DAY 79 / 108"), NIGHT_ZONE
