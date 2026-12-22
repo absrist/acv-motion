@@ -11,13 +11,13 @@ seg() {  # seg <id> <plate> <start s> <frames> [layers bottom to top]
   ffmpeg -v error -y "${in[@]}" -filter_complex "$fc;[v$i]setsar=1[o]" -map "[o]" -frames:v $n $ENC "$W/$id.mp4" && echo "$id $(ffprobe -v error -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$W/$id.mp4") of $n"; }
 run() { case $1 in
   I01) seg I01 "$B/CH01_I01_opener_v1/CH01_I01_opener_v1.mp4" 1 144;;
-  I02) seg I02 "$B/CH01_I02_farm_from_above_v1/CH01_I02_farm_from_above_plate_v1.mp4" 0 864 "$V"/CH01_I02_farm-from-above_{routes,places,dates}_v3.mov;;
+  I02) seg I02 "$B/CH01_I02_farm_from_above_v1/CH01_I02_farm_from_above_plate_v1.mp4" 0 864 "$V"/CH01_I02_farm-from-above_{routes_v3,places_v4,dates_v3}.mov;;
   I03) seg I03 "$B/CH01_I03_cassette_v3/CH01_I03_cassette_v3.mp4" 0 240;;
   I04) seg I04 "$B/CH01_I04_night_drive_v1/CH01_I04_night_drive_plate_v1.mp4" 0 264 "$V"/CH01_I04_night-drive_{routes,places,dates}_v3.mov;;
   I05) seg I05 "$B/CH01_I05_city_night_v1/CH01_I05_city_night_plate_v1.mp4" 0 480 "$V"/CH01_I05_city-night_{places,dates}_v3.mov;;
   I06a) seg I06a "$G/I06/CH01_I06_news_v2.mp4" 0 240;;
   I06b) seg I06b "$G/I06/CH01_I06_chennai-map_plate_v3.mp4" 0 384 "$G/I06"/CH01_I06_chennai-map_{routes,places,dates}_v3.mov;;
-  I07) seg I07 "$G/I07/CH01_I07_riots_news_v2.mp4" 0 1128;;
+  I07) seg I07 "$G/I07/CH01_I07_riots_news_v3.mp4" 0 1128;;
   I08) seg I08 "$B/CH01_I08_talavadi_v1/CH01_I08_talavadi_plate_v1.mp4" 0 528 "$V"/CH01_I08_talavadi_{places,dates}_v3.mov;;
   I09) seg I09 "$B/CH01_I09_farm_night_v1/CH01_I09_farm_night_plate_v1.mp4" 0 648 "$V/CH01_I09_farm-question_v3.mov";;
   join) : > "$W/list.txt"; for s in I01 I02 I03 I04 I05 I06a I06b I07 I08 I09; do [ -f "$W/$s.mp4" ] || { echo "STOP: missing $s"; exit 1; }; echo "file '$W/$s.mp4'" >> "$W/list.txt"; done

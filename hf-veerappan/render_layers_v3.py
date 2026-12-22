@@ -65,11 +65,19 @@ def check(path, frames, alpha):
     return bad
 
 
+def missing(page):
+    """pictures the page asks for that are not on this machine (jpg files are not in git: the riots page came out nearly black on the Mac, 22 Dec).
+    card_bg.jpg is asked for by every kit page and exists nowhere; nothing on screen uses it."""
+    h = open(os.path.join(page, "index.html"), encoding="utf-8").read()
+    return [f for f in sorted(set(re.findall(r"assets/[\w./-]+\.(?:jpg|png|mp4|mov|woff2?|ttf|otf|js)", h)))
+            if not f.endswith("card_bg.jpg") and not os.path.exists(os.path.join(page, f))]
+
+
 def slim(path):
     """the same ProRes 4444 with alpha, about 2.6 times smaller (22 Dec: the drive fills up). Measured over a plate against the
     renderer's own file: mean difference 0.03 to 0.07 of 255, 99.9 % of the pixels within 3; the alpha within 1."""
     small = path[:-4] + "_s.mov"
-    subprocess.run([G._ffmpeg(), "-v", "error", "-y", "-i", path, "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-alpha_bits", "8",
+    subprocess.run([G._ffmpeg(), "-v", "error", "-y", "-i", path, "-vf", "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709", "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-alpha_bits", "8",
                     "-qscale:v", "6", "-vendor", "apl0", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", small], check=True)
     os.replace(small, path)
 
@@ -97,10 +105,12 @@ if __name__ == "__main__":
         tmp = os.path.join(os.path.dirname(out), "_part_" + os.path.basename(out))
         if kind == "remotion":
             if not made: made = run([node, rcli, "bundle", "src/index.ts", "--out-dir", bundle, "--log=error"], REM, env, a.pc) == 0
-            fmt = ["--codec=prores", "--prores-profile=4444", "--pixel-format=yuva444p10le", "--image-format=png"] if alpha else ["--codec=h264", "--crf=14", "--image-format=png"]
+            fmt = ["--codec=prores", "--prores-profile=4444", "--pixel-format=yuva444p10le", "--image-format=png"] if alpha else ["--codec=h264", "--crf=14", "--image-format=png", "--color-space=bt709"]
             rc = run([node, rcli, "render", bundle, src, tmp, "--concurrency=" + a.workers, "--log=error"] + fmt + ([f"--frames={a.frames}"] if a.frames else []), REM, env, a.pc)
             if a.frames: f0, f1 = map(int, a.frames.split("-")); n = f1 - f0 + 1
         else:
+            lost = missing(src)
+            if lost: fails += 1; print("BAD", os.path.basename(out), "pictures missing in", src, lost, flush=True); continue
             rc = run([node, CLI, "render", "-o", tmp, "--fps", "24", "--browser-gpu", "--workers", a.workers] + (["--format", "mov"] if alpha else ["--crf", "14"]), src, env, a.pc)       # a MOV takes no --crf
         if alpha and not rc and os.path.exists(tmp): slim(tmp)
         bad = ["render failed"] if rc or not os.path.exists(tmp) else check(tmp, n, alpha)
