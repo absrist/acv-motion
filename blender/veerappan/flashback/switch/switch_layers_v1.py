@@ -1,11 +1,11 @@
 """Flashback switch as layers for Premiere (user, 22 Dec: "Can we not have it as a transition overlay?").
   python -I switch_layers_v1.py lines <in-long|in-short|back> <out.mov>      the tape lines, transparent: for any cut
   python -I switch_layers_v1.py picture <in|back> <out.mp4> <question.mov>   Flashback 1: the film winding (opaque) + the farm question, its own layer
-The counter (icon + year) is an HTML page: hf-veerappan/build_switch_counter_v1.py. Timing: switch_timeline.py. Run with low priority; 1 thread each.
+The counter (icon + year) is an HTML page: hf-veerappan/build_switch_counter_v1.py. Timing: switch_timeline.py. Run with low priority; 2 threads each.
 """
 import math, os, subprocess, sys
 import cv2, numpy as np
-cv2.setNumThreads(1); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+cv2.setNumThreads(2); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import switch_timeline as TL  # noqa: E402
 W, H = 1920, 1080; FF = "C:/Users/ACV/Documents/ACV-CLAUDE-Tools/bin/ffmpeg.exe"
 V = "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/"; B = V + "Blender/"; FB = B + "Flashback 1 v2/"; G1 = V + "Graphics/Flashback 1 v2/Full graphics/"
@@ -69,7 +69,7 @@ def writer(path, alpha):
     tag = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
     enc = (["-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format=yuva444p10le,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709", "-c:v", "prores_ks", "-profile:v", "4444", "-alpha_bits", "8", "-qscale:v", "6", "-vendor", "apl0"] if alpha else
            ["-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709", "-c:v", "libx264", "-crf", "12", "-preset", "medium"])
-    return subprocess.Popen([FF, "-v", "error", "-n", "-f", "rawvideo", "-pix_fmt", "bgra" if alpha else "bgr24", "-s", f"{W}x{H}", "-r", "24", "-i", "-"] + enc + ["-threads", "1"] + tag + [path], stdin=subprocess.PIPE)
+    return subprocess.Popen([FF, "-v", "error", "-n", "-f", "rawvideo", "-pix_fmt", "bgra" if alpha else "bgr24", "-s", f"{W}x{H}", "-r", "24", "-i", "-"] + enc + ["-threads", "2"] + tag + [path], stdin=subprocess.PIPE)
 
 
 def do_lines(kind, out):
