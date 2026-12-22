@@ -168,7 +168,7 @@ def ov_S02():
     ]
     sc = dict(shot="INTRO_S02", date=True, pins=[],
               under=[R.track_runtime(), men("mn", groups, t_in=24.4, t_walk=(25.0, 34.0), t_out=38.4, n=n)],
-              over=[tplace("vl", village, "Dodda Gajanur", "Tamil Nadu &middot; 4 km from Karnataka", start=1.6, out=9.0),
+              over=[tplace("vl", village, "Dodda Gajanur", "Tamil Nadu", start=1.6, out=6.4),
                     R.tside_label("oh", old_house, "The old house", side="right", start=17.0, out=23.4)],
               top=[R.ecard("ev", *CARD, "Armed men: 5 to 15", start=27.2, out=35.6),
                    R.track_kick()])

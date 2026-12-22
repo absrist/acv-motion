@@ -4,7 +4,7 @@ lit towns, gloss 0.48, names in boxes, red dot. Border: TRACED FROM GOOGLE MAPS 
 01 Research/Images/Google Maps checks 2026-12-22): OSM's line is up to a few hundred metres off, and Google decides.
 Google's scale in the captures is 6900 px a degree (fitted on Talavadi and the old house), not the zoom number's 5825.
   uv run --with numpy --with pillow --with opencv-python-headless python -I locator_gajanur_v1.py <out folder> <plate frame.png>
-Measured on Google's line: the old house is 3.1 km from the nearest border in a straight line (the script says 4 km: Frontline).
+Measured on Google's line: the old house is 3.1 km from the nearest border in a straight line, so card and script say "about 3 km" (user, 22 Dec; Frontline wrote 4 km).
 """
 import json, math, os, sys
 import numpy as np, cv2
@@ -101,7 +101,7 @@ def finish(W2, H2, q):
     im = MAP.resize((W2, H2), Image.LANCZOS); kx = W2 / w; u, v = P((hx, hy)); u, v = u * kx, v * kx
     im = dot(im, u, v, q); dd = ImageDraw.Draw(im, "RGBA")
     dd.line([(u, v + 9 * q), (u, v + 44 * q), (u + 26 * q, v + 44 * q)], fill=(242, 240, 233, 140), width=max(1, int(1.2 * q)))
-    box_(im, u + 26 * q, v + 20 * q, "Dodda Gajanur", "4 KM FROM THE BORDER", q, 22)
+    box_(im, u + 26 * q, v + 20 * q, "Dodda Gajanur", "ABOUT 3 KM FROM THE BORDER", q, 22)
     box_(im, W2 * .16, H2 * .10, "Karnataka", None, q, 17, "ct"); box_(im, W2 * .16, H2 * .80, "Tamil Nadu", None, q, 17, "ct")
     return im
 big = finish(1920, 1190, 2.2); big.save(os.path.join(OUT, "INTRO_S02_locator_map_enlarged_v1.png"))
