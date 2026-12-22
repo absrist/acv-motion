@@ -1,0 +1,171 @@
+{
+ "name": "switch_rewind_short_sound_v1",
+ "says": "a cassette stopped, rewound for two seconds, then PLAY pressed",
+ "space": "booth",
+ "dur": 4.0,
+ "layers": [
+  {
+   "sound": "switch/push",
+   "pitch": -5,
+   "at": 0,
+   "gain": -1
+  },
+  {
+   "sound": "lock/latch",
+   "pitch": -4,
+   "at": 0.03,
+   "gain": -9,
+   "lowpass": 5000
+  },
+  {
+   "sound": "vacuum/cleaner",
+   "dur": 2.0,
+   "pitch": -4,
+   "gain": -7,
+   "lowpass": 2600,
+   "at": 0.25,
+   "fade_in": 0.05,
+   "fade_out": 0.1,
+   "bend": [
+    [
+     0,
+     -7
+    ],
+    [
+     0.6,
+     3.0
+    ],
+    [
+     1.44,
+     5.0
+    ],
+    [
+     2.0,
+     -5
+    ]
+   ],
+   "level": [
+    [
+     0,
+     -12
+    ],
+    [
+     0.4,
+     -1
+    ],
+    [
+     1.6,
+     0
+    ],
+    [
+     2.0,
+     -9
+    ]
+   ]
+  },
+  {
+   "source": "noise",
+   "color": "pink",
+   "dur": 2.0,
+   "highpass": 2500,
+   "gain": -21,
+   "at": 0.25,
+   "fade_in": 0.05,
+   "fade_out": 0.1,
+   "level": [
+    [
+     0,
+     -12
+    ],
+    [
+     0.4,
+     -1
+    ],
+    [
+     1.6,
+     0
+    ],
+    [
+     2.0,
+     -9
+    ]
+   ]
+  },
+  {
+   "sound": "drill/electric",
+   "cut": [
+    0.4,
+    2.4
+   ],
+   "pitch": 1,
+   "at": 0.25,
+   "gain": -9,
+   "lowpass": 3800,
+   "highpass": 250,
+   "fade_in": 0.12,
+   "fade_out": 0.15,
+   "bend": [
+    [
+     0,
+     -7
+    ],
+    [
+     0.6,
+     3.0
+    ],
+    [
+     1.44,
+     5.0
+    ],
+    [
+     2.0,
+     -5
+    ]
+   ]
+  },
+  {
+   "sound": "bicycle/freewheel",
+   "cut": [
+    0.1,
+    2.1
+   ],
+   "pitch": 7,
+   "at": 0.25,
+   "gain": -11,
+   "lowpass": 6000,
+   "fade_in": 0.1,
+   "fade_out": 0.15,
+   "bend": [
+    [
+     0,
+     -7
+    ],
+    [
+     0.6,
+     3.0
+    ],
+    [
+     1.44,
+     5.0
+    ],
+    [
+     2.0,
+     -5
+    ]
+   ]
+  },
+  {
+   "sound": "switch/push",
+   "pitch": -3,
+   "at": 2.25,
+   "gain": 0
+  },
+  {
+   "sound": "lock/latch",
+   "pitch": -2,
+   "at": 2.27,
+   "gain": -7,
+   "lowpass": 6000
+  }
+ ]
+}

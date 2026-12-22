@@ -1,0 +1,171 @@
+{
+ "name": "switch_forward_sound_v1",
+ "says": "a cassette stopped, wound forward for two seconds, then PLAY pressed",
+ "space": "booth",
+ "dur": 3.75,
+ "layers": [
+  {
+   "sound": "switch/push",
+   "pitch": -5,
+   "at": 0,
+   "gain": -1
+  },
+  {
+   "sound": "lock/latch",
+   "pitch": -4,
+   "at": 0.03,
+   "gain": -9,
+   "lowpass": 5000
+  },
+  {
+   "sound": "vacuum/cleaner",
+   "dur": 2.167,
+   "pitch": -4,
+   "gain": -7,
+   "lowpass": 2600,
+   "at": 0.25,
+   "fade_in": 0.05,
+   "fade_out": 0.1,
+   "bend": [
+    [
+     0,
+     -7
+    ],
+    [
+     0.6500999999999999,
+     3.9
+    ],
+    [
+     1.5602399999999998,
+     6.5
+    ],
+    [
+     2.167,
+     -5
+    ]
+   ],
+   "level": [
+    [
+     0,
+     -12
+    ],
+    [
+     0.4334,
+     -1
+    ],
+    [
+     1.7336,
+     0
+    ],
+    [
+     2.167,
+     -9
+    ]
+   ]
+  },
+  {
+   "source": "noise",
+   "color": "pink",
+   "dur": 2.167,
+   "highpass": 2500,
+   "gain": -21,
+   "at": 0.25,
+   "fade_in": 0.05,
+   "fade_out": 0.1,
+   "level": [
+    [
+     0,
+     -12
+    ],
+    [
+     0.4334,
+     -1
+    ],
+    [
+     1.7336,
+     0
+    ],
+    [
+     2.167,
+     -9
+    ]
+   ]
+  },
+  {
+   "sound": "drill/electric",
+   "cut": [
+    0.4,
+    2.567
+   ],
+   "pitch": 1,
+   "at": 0.25,
+   "gain": -9,
+   "lowpass": 3800,
+   "highpass": 250,
+   "fade_in": 0.12,
+   "fade_out": 0.15,
+   "bend": [
+    [
+     0,
+     -7
+    ],
+    [
+     0.65,
+     3.9
+    ],
+    [
+     1.56,
+     6.5
+    ],
+    [
+     2.167,
+     -5
+    ]
+   ]
+  },
+  {
+   "sound": "bicycle/freewheel",
+   "cut": [
+    0.1,
+    2.267
+   ],
+   "pitch": 7,
+   "at": 0.25,
+   "gain": -11,
+   "lowpass": 6000,
+   "fade_in": 0.1,
+   "fade_out": 0.15,
+   "bend": [
+    [
+     0,
+     -7
+    ],
+    [
+     0.65,
+     3.9
+    ],
+    [
+     1.56,
+     6.5
+    ],
+    [
+     2.167,
+     -5
+    ]
+   ]
+  },
+  {
+   "sound": "switch/push",
+   "pitch": -3,
+   "at": 2.417,
+   "gain": 0
+  },
+  {
+   "sound": "lock/latch",
+   "pitch": -2,
+   "at": 2.437,
+   "gain": -7,
+   "lowpass": 6000
+  }
+ ]
+}

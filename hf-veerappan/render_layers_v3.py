@@ -2,7 +2,7 @@
 name cards with the pointers on another; no "accounts differ" on screen; city glow on every night map).
 
   python -I render_layers_v3.py --list                 what there is, what is done
-  python -I render_layers_v3.py fb1 [ch01 coldopen ch10 maps glow news]      render a group (nothing = all, in this order)
+  python -I render_layers_v3.py fb1 [ch01 coldopen ch10 maps glow news switch]      render a group (nothing = all, in this order)
   options: --only S13   --root <other output folder>   --workers 4   --pc (low priority, for a small test on the PC)
 On the Mac: uv run --with numpy --with pillow --with scipy --with opencv-python-headless python -I render_layers_v3.py <group>  (its python3 has no numpy).
 The split pages are in git; to make them again: ACV_SPLIT=1 CH10_PASS=overlay python -I build_<...>.py
@@ -38,7 +38,9 @@ MAPS = [("fb1", "Flashback 1 v2/Full graphics", "VEER-FB1-S09-Killings-v3", "FB1
         ("maps", "CH01 final v2/I06", "VEER-CH01-I06-Chennai-v2", "CH01_I06_chennai-map", ("plate", "routes", "places", "dates"), 384),
         ("maps", "CH10 final v2/Full graphics", "VEER-CH10-S15-Heli-v3", "CH10_S15_helicopters-map", ("plate", "routes", "places", "dates"), 360)]
 NEWS = [("I06-news", "CH01 final v2/I06/CH01_I06_news_v2.mp4", 240), ("I07-news", "CH01 final v2/I07/CH01_I07_riots_news_v2.mp4", 1128)]
-ORDER = ("fb1", "maps", "glow", "ch01", "coldopen", "ch10", "news")
+# the flashback switch's icon + year (build_switch_counter_v1.py); Flashback 1's two are done on the PC
+SWITCH = [(f"SWITCH_FB{n}_{w}_counter_v1", f) for n in range(2, 8) for w, f in (("in", 96), ("back", 90))]
+ORDER = ("fb1", "maps", "glow", "ch01", "coldopen", "ch10", "news", "switch")
 
 
 def jobs(root):
@@ -53,6 +55,7 @@ def jobs(root):
                     dur = float(re.search(r'id="root"[^>]*data-duration="([\d.]+)"', open(os.path.join(src, "index.html"), encoding="utf-8").read()).group(1))
                     out.append((g, "hf", src, os.path.join(root, d, "Overlays v3", f"{name}_{k}_v3.mov"), int(round(dur * 24))))
     out += [("news", "hf", os.path.join(HERE, "ch01-final", s), os.path.join(root, d), n) for s, d, n in NEWS]
+    out += [("switch", "hf", os.path.join(HERE, "switch-ov", s), os.path.join(root, "Flashback switch", "Flashback 2 to 7", s + ".mov"), n) for s, n in SWITCH]
     return sorted(out, key=lambda j: ORDER.index(j[0]))
 
 
