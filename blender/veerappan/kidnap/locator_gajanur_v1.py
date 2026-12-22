@@ -3,7 +3,7 @@ Land: region_grid.npz (35 m heights), forest, water, roads; towns lit from land_
 lit towns, gloss 0.48, names in boxes, red dot. Border: TRACED FROM GOOGLE MAPS (terrain view, captures g13a/g13b in
 01 Research/Images/Google Maps checks 2026-12-22): OSM's line is up to a few hundred metres off, and Google decides.
 Google's scale in the captures is 6900 px a degree (fitted on Talavadi and the old house), not the zoom number's 5825.
-  uv run --with numpy --with pillow --with opencv-python-headless python -I locator_gajanur_v1.py <out folder> <plate frame.png>
+  uv run --with numpy --with pillow --with opencv-python-headless python -I locator_gajanur_v1.py <out folder> <plate frame.png> [<layer.mov>]     with a third name: only the transparent layer
 Measured on Google's line: the old house is 3.1 km from the nearest border in a straight line, so card and script say "about 3 km" (user, 22 Dec; Frontline wrote 4 km).
 """
 import json, math, os, sys
@@ -106,7 +106,20 @@ def finish(W2, H2, q):
     return im
 big = finish(1920, 1190, 2.2); big.save(os.path.join(OUT, "INTRO_S02_locator_map_enlarged_v1.png"))
 sm = finish(W * 2, H * 2, 2).resize((W, H), Image.LANCZOS)
-fr = Image.open(PLATE).convert("RGB"); x0, y0 = 70, 1080 - 66 - H
+x0, y0 = 70, 1080 - 66 - H
+if len(sys.argv) > 3:                                                # the layer: the same map on transparent, 40 s like the plate, in at 6.8 s, out at 16 s (user approved the still, 22 Dec)
+    import subprocess
+    ly = Image.new("L", (1920, 1080), 0); ImageDraw.Draw(ly).rounded_rectangle((x0 - 2, y0 + 4, x0 + W + 2, y0 + H + 8), 6, fill=150)
+    lay = Image.new("RGBA", (1920, 1080), (4, 8, 8, 0)); lay.putalpha(Image.fromarray(cv2.GaussianBlur(np.asarray(ly), (0, 0), 12)))
+    mk = Image.new("L", (W * 4, H * 4), 0); ImageDraw.Draw(mk).rounded_rectangle((0, 0, W * 4 - 1, H * 4 - 1), 16, fill=255)
+    top = Image.new("RGBA", (1920, 1080), (4, 8, 8, 0)); m2 = sm.convert("RGBA"); m2.putalpha(mk.resize((W, H), Image.LANCZOS)); top.paste(m2, (x0, y0))
+    edge = Image.new("RGBA", (1920, 1080), (242, 240, 233, 0)); ImageDraw.Draw(edge).rounded_rectangle((x0, y0, x0 + W - 1, y0 + H - 1), 4, outline=(242, 240, 233, 120), width=2)
+    png = os.path.join(OUT, "INTRO_S02_locator_layer_v1.png"); Image.alpha_composite(Image.alpha_composite(lay, top), edge).save(png)
+    subprocess.run(["ffmpeg", "-v", "error", "-n", "-loop", "1", "-framerate", "24", "-i", png, "-vf",
+                    "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuva444p10le,fade=in:st=6.8:d=0.5:alpha=1,fade=out:st=16:d=0.5:alpha=1,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709",
+                    "-frames:v", "960", "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-alpha_bits", "8", "-qscale:v", "6", "-vendor", "apl0",
+                    "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", sys.argv[3]], check=True); print("layer saved"); sys.exit()
+fr = Image.open(PLATE).convert("RGB")
 shd = Image.new("L", fr.size, 0); ImageDraw.Draw(shd).rounded_rectangle((x0 - 2, y0 + 4, x0 + W + 2, y0 + H + 8), 6, fill=150)
 fr = Image.composite(Image.new("RGB", fr.size, (4, 8, 8)), fr, Image.fromarray(cv2.GaussianBlur(np.asarray(shd), (0, 0), 12)))
 mask = Image.new("L", (W * 4, H * 4), 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, W * 4 - 1, H * 4 - 1), 16, fill=255); fr.paste(sm, (x0, y0), mask.resize((W, H), Image.LANCZOS))
