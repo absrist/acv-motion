@@ -51,6 +51,7 @@ After it: swap the new MP4s into the review cut (FB1_review_cut_v2) in place of 
 - Each builder reads FB1_FRAMES (default 384 = 16 s at 24 fps).
 
 ## Log (newest first)
+- 22 Dec 16:09: user (via the PC, 16:03): finish pending work, make cut v3; PC stays idle today (FL Studio); fix S07 shine + S08 dark end in the grade, no re-render. FB1_review_cut_v3: 9 of 10 segments built and checked (`build_fb1_review_cut_v3.sh`, segments in `Flashback 1 v2/_review_cut_v3_segments/`). `finish_fb1_cut_v3.sh` waits for the hut MP4, adds it, joins (2:51, 4104 frames), copies to S: and messages the PC. If stopped: finish the hut render + encode, then run it again. AFTER: I-01, I-10 + FB1-S10.
 - 22 Dec 15:58: all six clips checked (start/middle/end). Hut found at 540p, .blend rebuilt at 1920 and re-rendering (task log /private/tmp/claude-501/s/712565198575/s06_hut_full.log; to resume use the render command above, then encode). render_fb1_moves_mac.sh queue is finished. LESSON: after a test build with FB1_RES, rebuild and check resolution_x before queueing.
 - NEXT: when the hut is done, scp it to S:, build FB1_review_cut_v3 with the new clips + dam overlay, show the user.
 - 21 Dec 17:33 (times from `date` from now on; the stamps below were estimates): PC on, took S08 + S07 renders; Mac SHOTS cut to dam + village; storyboard folder (18 files) scp'd to S:. Elephants 267/384.
