@@ -22,20 +22,22 @@ for name, (seed, pages) in NEWS.items():
 
 # ---------------------------------------------------------------- the typed sheet
 LINES = ["Water from the Cauvery.", "Compensation for the Tamil victims of the 1991 riots.", "Tamil as a language of administration in Karnataka.", "Unveil the Thiruvalluvar statue in Bengaluru.",
-         "Vacate the stay on the Sadashiva Commission.", "Innocent persons languishing in Karnataka Jails should be released.", "Compensation for the families of 9 Dalits who were killed.",
+         "Vacate the stay on the Sadashiva Commission.", "Innocent persons languishing in Karnataka<br>Jails should be released.", "Compensation for the families of 9 Dalits killed.",
          "Rs 15 a kilo for green tea leaves.", "Release 5 prisoners in Tamil Nadu.", "Rs 150 a day for estate workers."]
-PW, PH, Y0, DY = 1180, 1500, 318, 100
+PW, PH, Y0, DY = 1180, 1500, 306, 96
+YL = lambda i: Y0 + i * DY + (50 if i > 5 else 0)               # line 6 takes 2 lines
 SHEET_CSS = f"""
 .sheet {{ position: absolute; left: {(1920 - PW) // 2}px; top: 0; width: {PW}px; height: {PH}px; transform-style: preserve-3d; will-change: transform, filter; }}
 .sheet .pap {{ position: absolute; inset: 0; background: url("assets/media/news_paper.jpg") center/cover; box-shadow: 0 2px 3px rgba(0,0,0,.5), 0 30px 80px rgba(0,0,0,.8); filter: url(#torn); }}
 .sheet .fold {{ position: absolute; left: 0; right: 0; height: 26px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.17) 46%, rgba(255,255,255,.20) 54%, rgba(255,255,255,0)); }}
 .ty {{ position: absolute; font-family: "Special Elite"; color: {N.INK}; text-shadow: 0 0 1px rgba(30,27,23,.55); white-space: nowrap; mix-blend-mode: multiply; }}
 .h {{ left: 120px; top: 132px; font-size: 62px; letter-spacing: .10em; }}
-.li {{ left: 120px; font-size: 33.5px; letter-spacing: .005em; }} .li b {{ font-weight: 400; display: inline-block; width: 62px; }}
-.li .ink {{ background-image: linear-gradient(100deg, rgba({N.AMBER},0) 0%, rgba({N.AMBER},.62) 2%, rgba({N.AMBER},.55) 98%, rgba({N.AMBER},0) 100%); background-repeat: no-repeat; background-size: 0% 86%; background-position: 0 40%; padding: 6px 6px 2px; margin-left: -6px; }}
-.strip {{ position: absolute; left: 96px; top: {Y0 + 5 * DY - 22}px; width: 1010px; height: 74px; background: url("assets/media/news_paper.jpg") 30% 62%/1500px auto; filter: brightness(1.10) contrast(.92); box-shadow: 0 2px 5px rgba(0,0,0,.45), 0 0 1px rgba(0,0,0,.6);
-          transform-origin: 0% 50%; clip-path: polygon(0 6%, 12% 0, 31% 5%, 55% 1%, 78% 6%, 100% 0, 99.4% 40%, 100% 96%, 80% 100%, 57% 95%, 33% 100%, 14% 96%, .6% 100%, 0 55%); }}
-.tape {{ position: absolute; top: {Y0 + 5 * DY - 34}px; width: 74px; height: 98px; background: rgba(214,206,178,.34); box-shadow: 0 1px 2px rgba(0,0,0,.25); }}
+.li {{ left: 120px; font-size: 33.5px; letter-spacing: .005em; }} .li b {{ font-weight: 400; display: inline-block; width: 74px; vertical-align: top; }}
+.li .ink {{ background-image: linear-gradient(100deg, rgba({N.AMBER},0) 0%, rgba({N.AMBER},.62) 2%, rgba({N.AMBER},.55) 98%, rgba({N.AMBER},0) 100%); background-repeat: no-repeat; background-size: 0% 86%; background-position: 0 40%; padding: 6px 6px 2px; margin-left: -6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }} .li .tx {{ display: inline-block; line-height: 50px; margin-top: -9px; }}
+.strip {{ position: absolute; left: 96px; top: {YL(5) - 26}px; width: 985px; height: 122px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.6)); 
+          transform-origin: 0% 50%; }}
+.strip i {{ position: absolute; inset: 0; background: linear-gradient(rgba(255,253,246,.42), rgba(255,253,246,.42)), url("assets/media/news_paper.jpg") 30% 62%/1500px auto; clip-path: polygon(0 6%, 12% 0, 31% 5%, 55% 1%, 78% 6%, 100% 0, 99.4% 40%, 100% 96%, 80% 100%, 57% 95%, 33% 100%, 14% 96%, .6% 100%, 0 55%); }}
+.tape {{ position: absolute; top: {YL(5) + 2}px; width: 92px; height: 58px; background: rgba(196,180,132,.50); box-shadow: 0 1px 3px rgba(0,0,0,.35); }}
 """
 def sheet(name, dur, js):
     """1 HyperFrames page: the desk, the sheet with its 10 lines, the strip over line 6; js(tl) gives this shot's moves"""
@@ -44,10 +46,10 @@ def sheet(name, dur, js):
         if not os.path.exists(os.path.join(media, f)): mk(os.path.join(media, f))
     css = open(os.path.join(N.LOOK, "look_v1.css"), encoding="utf-8").read() + N.CSS + SHEET_CSS; defs = open(os.path.join(N.LOOK, "look_v1_defs.svg"), encoding="utf-8").read()
     rot = [.0, .18, -.12, .1, -.2, .05, .16, -.1, .12, -.05]                      # a typewriter never lands quite level
-    li = "".join(f'<div class="ty li" id="l{i + 1}" style="top:{Y0 + i * DY}px;transform:rotate({rot[i]}deg)"><b>{i + 1}.</b><span class="ink">{t}</span></div>' for i, t in enumerate(LINES))
+    li = "".join(f'<div class="ty li" id="l{i + 1}" style="top:{YL(i)}px;transform:rotate({rot[i]}deg)"><b>{i + 1}.</b><span class="tx"><span class="ink">{t}</span></span></div>' for i, t in enumerate(LINES))
     body = f'''<div id="s0" class="scene clip nscene" data-start="0" data-duration="{dur}" data-track-index="1"><div class="ndesk" id="desk"></div><div class="nstage"><div class="sheet" id="sheet"><div class="pap"></div>
 <div class="fold" style="top:{PH // 3}px"></div><div class="fold" style="top:{2 * PH // 3}px"></div><div class="ty h" id="head">10 DEMANDS</div>{li}
-<div class="strip" id="strip"></div><div class="tape" id="ta" style="left:70px;transform:rotate(-3deg)"></div><div class="tape" id="tb" style="left:1062px;transform:rotate(4deg)"></div><div class="nwarm"></div></div></div>
+<div class="strip" id="strip"><i></i></div><div class="tape" id="ta" style="left:52px;transform:rotate(-7deg)"></div><div class="tape" id="tb" style="left:1030px;transform:rotate(6deg)"></div><div class="nwarm"></div></div></div>
 <div class="nlight" id="light"></div><div class="nvig"></div><div class="grain" id="g"></div><div class="nblack" id="b"></div></div>'''
     base = f'''tl.fromTo("#b", {{opacity: 1}}, {{opacity: 0, duration: .6, ease: "power1.out"}}, 0); tl.to("#b", {{opacity: 1, duration: .5, ease: "power1.in"}}, {dur - .5});
   tl.fromTo("#desk", {{x: 0, scale: 1}}, {{x: -18, scale: 1.05, duration: {dur}, ease: "sine.inOut"}}, 0);
@@ -69,7 +71,7 @@ sheet("S06-demands", 28.0, cam("scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rota
 # S06 again (32 s + 2): the whole page, slowly; the marks are there; nothing on it for him
 sheet("S06-again", 34.0, 'gsap.set("#l1 .ink, #l8 .ink, #l10 .ink", {backgroundSize: "100% 86%"});' + cam("scale: .86, x: 0, y: -250, rotationZ: 1.4, rotationY: -9, rotationX: 6", "scale: .70, x: 0, y: -214, rotationZ: -.6, rotationY: 0, rotationX: 0", 0, 34))
 # S11 (40 s + 2): in to line 6; the strip comes off; the rest goes dark
-sheet("S11-number-6", 42.0, cam("scale: .92, x: 0, y: -260, rotationZ: -1.0", "scale: 1.52, x: 20, y: -330, rotationZ: -.4", 0, 25)
+sheet("S11-number-6", 42.0, cam("scale: .92, x: 0, y: -260, rotationZ: -1.0", "scale: 1.46, x: 20, y: -362, rotationZ: -.4", 0, 25)
       + 'tl.to("#ta, #tb", {opacity: 0, duration: .5}, 24.2); tl.to("#strip", {rotationZ: -7, y: -46, x: -30, duration: 1.0, ease: "power2.in"}, 24.6); tl.to("#strip", {rotationZ: -24, y: -760, x: -360, duration: 1.1, ease: "power2.in"}, 25.6);'
-      + 'tl.to(".li:not(#l6), #head", {opacity: .10, duration: 3, ease: "sine.inOut"}, 26.4); tl.to("#light", {opacity: 1, background: "radial-gradient(ellipse 62% 15% at 50% 51%, rgba(0,0,0,0) 40%, rgba(6,10,9,.86) 100%)", duration: 3, ease: "sine.inOut"}, 26.4); mark(6, 28.0);'
-      + cam("scale: 1.52, x: 20, y: -330, rotationZ: -.4", "scale: 1.60, x: 24, y: -346, rotationZ: -.2", 25, 17, "sine.out"))
+      + 'tl.to(".li:not(#l6), #head", {opacity: .10, duration: 3, ease: "sine.inOut"}, 26.4); tl.to("#light", {opacity: 1, background: "radial-gradient(ellipse 78% 34% at 48% 52%, rgba(0,0,0,0) 22%, rgba(6,10,9,.55) 62%, rgba(6,10,9,.88) 100%)", duration: 3, ease: "sine.inOut"}, 26.4); mark(6, 28.0);'
+      + cam("scale: 1.46, x: 20, y: -362, rotationZ: -.4", "scale: 1.54, x: 24, y: -382, rotationZ: -.2", 25, 17, "sine.out"))
