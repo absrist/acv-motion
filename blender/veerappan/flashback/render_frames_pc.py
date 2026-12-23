@@ -26,8 +26,10 @@ for d in p.devices: d.use = d.type == "OPTIX"
 s.cycles.device = "CPU" if os.environ.get("VEER_GPU") == "0" else "GPU"; s.render.resolution_percentage = pct; s.render.use_persistent_data = True
 s.render.image_settings.color_depth = "8"
 if smp: s.cycles.samples = smp
+if os.environ.get("VEER_FASTMIST") == "1": s.cycles.volume_biased = True; s.cycles.denoising_use_gpu = True      # dam v5: same picture in under half the time (tested 23 Dec)
 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 for f in range(f0, f1 + 1, step):
+    if os.environ.get("VEER_STOP") and os.path.exists(os.environ["VEER_STOP"]): print("STOPPED before", f, flush=True); break      # stop switch: ends cleanly between 2 frames
     path = f"{out}{f:04d}.png"
     if os.path.exists(path) and os.path.getsize(path) > 0: continue
     s.frame_set(f); s.render.filepath = path; bpy.ops.render.render(write_still=True); print("FRAME", f, flush=True)
