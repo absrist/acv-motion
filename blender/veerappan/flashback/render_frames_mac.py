@@ -10,6 +10,7 @@ for d in p.devices: d.use = d.type != "CPU"
 s.cycles.device = "GPU"; s.render.resolution_percentage = pct; s.render.use_persistent_data = True
 s.render.image_settings.color_depth = "8"
 if smp: s.cycles.samples = smp
+if os.environ.get("VOL_BIASED") == "1": s.cycles.volume_biased = True      # faster mist (PC, 23 Dec: 66 s -> 28 s a frame); compare 1 frame first
 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 for f in range(f0, f1 + 1, step):
     path = f"{out}{f:04d}.png"
