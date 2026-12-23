@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><!-- Veerappan CH02 S13-viewfinder (build_ch02_overlays_v1.py) --><style>@font-face { font-family: "Special Elite"; src: url("assets/fonts/SpecialElite-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; src: url("assets/fonts/CourierPrime-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; src: url("assets/fonts/CourierPrime-Bold.ttf"); }
+@font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: transparent; } #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; } .layer { position: absolute; inset: 0; }
+
+.vf { font-family: "Courier Prime"; font-weight: 700; font-size: 40px; letter-spacing: .06em; color: #E5E3DC; opacity: .86; text-shadow: 0 0 1px #071C1A, 0 2px 5px rgba(7,28,26,.75), 0 0 14px rgba(229,227,220,.22); position: absolute; white-space: pre; }
+.c { position: absolute; width: 74px; height: 54px; border: 0 solid rgba(229,227,220,.62); filter: drop-shadow(0 1px 2px rgba(7,28,26,.7)); }
+.tl { left: 118px; top: 92px; border-width: 4px 0 0 4px; } .tr { right: 118px; top: 92px; border-width: 4px 4px 0 0; } .bl { left: 118px; bottom: 92px; border-width: 0 0 4px 4px; } .br { right: 118px; bottom: 92px; border-width: 0 4px 4px 0; }
+.dot { position: absolute; left: 172px; top: 144px; width: 22px; height: 22px; border-radius: 50%; background: #E5E3DC; box-shadow: 0 0 12px rgba(229,227,220,.35), 0 1px 4px rgba(7,28,26,.8); }
+.bat { position: absolute; right: 176px; top: 142px; width: 58px; height: 25px; border: 3px solid rgba(229,227,220,.86); border-radius: 4px; box-shadow: 0 1px 4px rgba(7,28,26,.6); } .bat:after { content: ""; position: absolute; right: -10px; top: 6px; width: 5px; height: 13px; background: rgba(229,227,220,.86); }
+.bat i { position: absolute; top: 4px; bottom: 4px; width: 13px; background: rgba(229,227,220,.86); } .sc { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(7,28,26,.16) 0 1px, rgba(7,28,26,0) 1px 3px); }
+.vg { position: absolute; inset: 0; background: radial-gradient(ellipse 74% 76% at 50% 50%, rgba(7,28,26,0) 62%, rgba(7,28,26,.62) 100%); }
+</style></head><body><div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="40.0" data-layout-allow-overlap><div id="s0" class="layer clip" data-start="0" data-duration="40.0" data-track-index="1"><div class="vg"></div><div class="sc"></div><div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div><div class="dot" id="dot"></div><div class="vf" style="left:210px;top:134px">REC</div><div class="vf" style="left:172px;bottom:134px">SP</div><div class="vf" id="tc" style="right:172px;bottom:134px">0:00:00</div><div class="bat"><i style="left:5px"></i><i style="left:22px"></i><i id="b3" style="left:39px"></i></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><script>
+window.__timelines = window.__timelines || {}; const tl = gsap.timeline({ paused: true });
+for (let t = 0; t < 40.0; t += 1) { tl.set("#dot", {opacity: .95}, t); tl.set("#dot", {opacity: .12}, t + .5); }
+// the counter jumps ahead twice: 2 hours of talking, a few minutes of tape
+const cut = [[0, 134], [14, 811], [27, 1586]];
+for (let t = 0; t < 40.0; t += 1) { let b = cut[0]; for (const c of cut) if (t >= c[0]) b = c; const s = b[1] + t - b[0]; tl.set("#tc", {textContent: Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")}, t); }
+tl.set("#b3", {opacity: 0}, 27);
+tl.set({}, {}, 40.0); window.__timelines["main"] = tl;
+</script></body></html>
