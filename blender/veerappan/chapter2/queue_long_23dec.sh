@@ -6,7 +6,7 @@ say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 free() { while pgrep -qfi "blender -b"; do sleep 1; done; }
 enc() { ffmpeg -v error -n -framerate 24 -i "$O/$1_frames/f_%04d.png" -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,noise=c0s=6:c0f=t+u,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709" -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:v libx264 -crf 14 -tune grain -preset slow -movflags +faststart "$O/$1.mp4" >> "$LOG" 2>&1 && say "ENCODED $1" && bash ../../../../scripts/to_s.sh "$P/$1.mp4" >> "$LOG" 2>&1; }
 clip() { # <clip name> <frames> <blend> <build command...>
-  n=$1 last=$2 bl=$3; shift 3; F="$O/${n}_frames"; mkdir -p "$F"; [ -f "$O/$n.mp4" ] && return; free
+  n=$1 last=$2 bl=$3; shift 3; F="$O/${n}_frames"; mkdir -p "$F"; [ -f "$O/$n.mp4" ] && return; [ -f "logs/skip_$n" ] && { say "SKIP $n (the PC has it)"; return; }; free; [ -f "logs/skip_$n" ] && return
   [ -f "$bl" ] || { say "build $n"; caffeinate -i "$@" > "logs/build_$n.log" 2>&1; [ -f "$bl" ] || { say "FAILED build $n"; return; }; }
   # frame 1 at 160 samples and 2 faster ways (try_settings.py). 64 samples unless it differs too much (under 33 dB): then 96. Fast mist only if it is as close and saves 15 %
   if [ ! -f "logs/set_$n" ]; then mkdir -p logs/try; T="logs/try/${n}_"; caffeinate -i blender -b -y "$bl" --python try_settings.py -- "$PWD/$T" > "${T}log" 2>&1
