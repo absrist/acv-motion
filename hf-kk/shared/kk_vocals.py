@@ -36,7 +36,8 @@ out = out * ref.std() + ref.mean()
 voc = out[BUNDLE.sources.index("vocals") if hasattr(BUNDLE, "sources") else 3]
 src_names = model.sources
 voc = out[src_names.index("vocals")]
-torchaudio.save(pre + "_vocals.wav", voc, SR) if hasattr(torchaudio, "save") else None
+subprocess.run([ff, "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_s16le", pre + "_vocals.wav"],
+               input=voc.T.contiguous().numpy().astype(np.float32).tobytes(), check=True)
 # phrases from the vocal envelope
 v = voc.mean(0).numpy()
 hop = SR // 50  # 20 ms

@@ -10,7 +10,8 @@ for ln in blocks[bi].splitlines():
     ln = ln.strip()
     if not ln: continue
     if ln.startswith("["): section = ln.strip("[]"); continue
-    if ln.startswith("("): continue  # stage directions
+    ln = re.sub(r"^\((?:male|female|both|pause|crowd)\)\s*", "", ln)  # singer tags
+    if not ln or ln.startswith("("): continue  # stage directions
     sheet.append({"section": section, "text": ln})
 
 words = []
@@ -22,25 +23,38 @@ for s in json.load(open(wf, encoding="utf-8")):
 def norm(t):
     return re.sub(r"[^\u0C80-\u0CFF]", "", t)
 
-cur = 0
-for L in sheet:
-    target = norm(L["text"])
-    n = max(1, len(L["text"].split()))
-    best = (0.0, None, None)
-    for i in range(cur, min(len(words), cur + 40)):
-        for k in range(max(1, n - 2), n + 3):
-            j = i + k
-            if j > len(words): break
-            cand = norm("".join(w for _, _, w in words[i:j]))
-            r = difflib.SequenceMatcher(None, target, cand).ratio()
-            r -= 0.004 * (i - cur)  # prefer the nearest match
-            if r > best[0]: best = (r, i, j)
-    r, i, j = best
-    if i is not None and r >= 0.5:
-        L.update(start=words[i][0], end=words[j - 1][1], score=round(r, 2))
-        cur = j
-    else:
-        L.update(start=None, end=None, score=round(r, 2))
+W = [norm(w) for _, _, w in words]
+NL, NW = len(sheet), len(words)
+NEG = -1e9
+f = [[NEG] * (NW + 1) for _ in range(NL + 1)]
+back = [[None] * (NW + 1) for _ in range(NL + 1)]
+f[0][0] = 0.0
+for i in range(NL + 1):
+    target = norm(sheet[i]["text"]) if i < NL else ""
+    n = max(1, len(sheet[i]["text"].split())) if i < NL else 1
+    for j in range(NW + 1):
+        v = f[i][j]
+        if v == NEG: continue
+        if j < NW and v > f[i][j + 1]:
+            f[i][j + 1] = v; back[i][j + 1] = (i, j, None)
+        if i < NL:
+            if v > f[i + 1][j]:
+                f[i + 1][j] = v; back[i + 1][j] = (i, j, None)
+            for k in range(1, n + 4):
+                if j + k > NW: break
+                r = difflib.SequenceMatcher(None, target, "".join(W[j:j + k])).ratio()
+                s = v + (r - 0.45) * len(target)
+                if r >= 0.45 and s > f[i + 1][j + k]:
+                    f[i + 1][j + k] = s; back[i + 1][j + k] = (i, j, (j, j + k, r))
+j = max(range(NW + 1), key=lambda q: f[NL][q])
+i = NL
+for L in sheet: L.update(start=None, end=None, score=0.0)
+while i > 0 or j > 0:
+    pi, pj, m = back[i][j]
+    if m is not None and pi == i - 1:
+        a, b, r = m
+        sheet[pi].update(start=words[a][0], end=words[b - 1][1], score=round(r, 2))
+    i, j = pi, pj
 
 # fill misses between neighbours
 known = [k for k, L in enumerate(sheet) if L["start"] is not None]
