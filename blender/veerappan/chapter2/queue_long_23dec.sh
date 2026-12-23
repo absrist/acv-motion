@@ -20,9 +20,9 @@ clip() { # <clip name> <frames> <blend> <build command...>
 free
 clip CH02_S04_hut-outside_v1 504 "$PWD/ch02_hut_outside_v2.blend" $B build_ch02_hut_v2.py -- outside "$PWD/ch02_hut_outside_v2.blend" - 160 1
 clip CH02_S05_hut-inside_v1 576 "$PWD/ch02_hut_inside_v2.blend" $B build_ch02_hut_v2.py -- inside "$PWD/ch02_hut_inside_v2.blend" - 160 1
+clip CH02_S07_statue_v1 504 "$PWD/ch02_s07_statue_v1_504.blend" false
 clip CH02_S08_camera-tent_v1 384 "$PWD/ch02_s08_camera-tent_v2.blend" $B build_ch02_s08_camera-tent_v2.py -- "$PWD/ch02_s08_camera-tent_v2.blend" "" 160
 clip CH02_S13_viewfinder_v1 384 "$PWD/ch02_s13_viewfinder_v2.blend" $B build_ch02_s13_viewfinder_v2.py -- "$PWD/ch02_s13_viewfinder_v2.blend" - 160
 clip CH02_S10_elephant-trick_v1 384 "$PWD/ch02_s10_elephant_v3.blend" $B build_ch02_s10_elephant_v3.py -- "$PWD/ch02_s10_elephant_v3.blend" "" 160
 clip CH02_S03_footprints_v1 384 "$PWD/ch02_s03_footprints_v2.blend" $B build_ch02_s03_footprints_v2.py -- "$PWD/ch02_s03_footprints_v2.blend" "" 160
-clip CH02_S07_covered-statue_v1 504 "$PWD/ch02_s07_statue_v1_504.blend" false
 wait; say "ALL DONE"
