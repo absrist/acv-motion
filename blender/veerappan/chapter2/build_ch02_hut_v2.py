@@ -9,7 +9,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ch02_common import *
 a = sys.argv[sys.argv.index("--") + 1:]; MODE = a[0]; OUTB = os.path.abspath(a[1]); STILL = a[2] if len(a) > 2 and a[2] != "-" else None
-SAMPLES = int(a[3]) if len(a) > 3 else 96; SF = int(a[4]) if len(a) > 4 else 1; FR = 384 if MODE == "outside" else 576
+SAMPLES = int(a[3]) if len(a) > 3 else 96; SF = int(a[4]) if len(a) > 4 else 1; FR = 504 if MODE == "outside" else 576      # outside fills 0:00-0:19 of the chapter, plus 1 s at both ends
 log = lambda *x: print("[hut]", *x, flush=True); random.seed(4); C.reset(); M = materials(); H = hut(M); log("hut")
 DX = (H["door"][0] + H["door"][1]) / 2; FY = H["front"]
 
