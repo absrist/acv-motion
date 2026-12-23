@@ -1,0 +1,16 @@
+P="../innonde-haadu/assets/img/"
+F=[("AK","AnekKannada","100 800"),("PD","PadyakkeExpandedOne","400"),("HM","HindMysuru-Bold","700"),("TK","TiroKannada","400"),("TI","TiroKannada-Italic","400"),("GS","GoogleSans","400 700"),("NK","NotoSansKannada","100 900"),("AN","Anton","400"),("BU","Bungee","400"),("UN","Unbounded","200 900"),("BG","BricolageGrotesque","200 800"),("IS","InstrumentSerif-Italic","400")]
+css="".join(f'@font-face{{font-family:{a};src:url(../fonts/kannada/{b}.ttf);font-weight:{w};font-stretch:50% 200%}}' for a,b,w in F)
+def cell(n,img,name,body,st=""):
+    return f'<div class="c" style="background-image:linear-gradient(90deg,rgba(8,2,12,.72),rgba(8,2,12,.15) 60%),url({P}{img}.jpg);{st}"><div class="b">{body}</div><div class="n">{n}. {name}</div></div>'
+C=[
+cell(1,"inn_1_wall","Club poster: Anek condensed black + Anton",'<div style="font:400 250px/.86 AN;color:#ff3b1f;letter-spacing:-.01em">FULL</div><div style="font:800 215px/.95 AK;font-stretch:75%;color:#fff3e0;margin-top:14px">ಟ್ಯಾಂಕ್ ಮಾಡ್ಸು</div>'),
+cell(2,"inn_2_hand","Wide neo: Anek expanded + Unbounded",'<div style="font:800 118px/1.12 AK;font-stretch:125%;color:#fff">ಎಣ್ಣೆ<br>ಹೊಡೆದ್ಮೇಲೆ</div><div style="font:900 74px/1.2 UN;color:#c6ff3d;margin-top:10px">ROUND 2?</div>'),
+cell(3,"inn_4_chorus","Resto-bar slab: Padyakke + Bungee",'<div style="font:400 104px/1.25 PD;color:#ffd23f">ಇನ್ನೊಂದೇ<br>ಹಾಡು</div><div style="font:400 78px/1.1 BU;color:#fff;margin-top:8px">ONE MORE</div>'),
+cell(4,"inn_3_foot","App clean: Google Sans",'<div style="font:700 118px/1.2 GS;color:#fff">ಹೆಸ್ರೂ ಕೇಳಿಲ್ಲ<br><span style="color:#7de2ff">number-u ಕೊಟ್ಟಿಲ್ಲ</span></div>'),
+cell(5,"inn_6_dawn","Editorial romance: Tiro italic + Instrument Serif",'<div style="font:italic 400 132px/1.2 TI;color:#fff6e8">ಮೂರ್ ಗಂಟೆ<br>ಆಯ್ತು ನೋಡು</div><div style="font:400 92px/1 IS;color:#ffb38a;margin-top:12px">three hours, one song</div>'),
+cell(6,"inn_5_fifty","Luxe thin: Anek expanded light",'<div style="font:250 128px/1.2 AK;font-stretch:125%;color:#fff">ವ್ಯಾಪ್ತಿ<br>ಪ್ರದೇಶದ <b style="font-weight:800">ಹೊರಗೆ</b></div><div style="font:500 34px/1 UN;letter-spacing:.4em;color:#fff;margin-top:26px">OUT OF COVERAGE</div>'),
+cell(7,"inn_4_chorus","Friendly bold: Hind Mysuru + Bricolage",'<div style="font:700 138px/1.15 HM;color:#fff">ನೆಂಚ್ಕೊಳ್ಳೋಕೆ<br>ಏನಿದೆ?</div><div style="font:800 96px/1 BG;color:#ff7ac8;margin-top:10px">side dish, please</div>'),
+cell(8,"inn_1_wall","Outline and fill: Noto Sans condensed black",'<div style="font:900 190px/1.08 NK;font-stretch:62.5%;color:#0d0410;paint-order:stroke;-webkit-text-stroke:7px #ff2f8e">ಹತ್ತು ಒಂಬತ್ತು</div><div style="font:900 300px/1 NK;font-stretch:62.5%;color:#ff2f8e">ಎಂಟು</div>'),
+]
+open("_fonttest/i.html","w",encoding="utf-8").write(f'<meta charset="utf-8"><style>{css}body{{margin:0;background:#111;width:2400px}}.g{{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}}.c{{position:relative;height:662px;background-size:cover;background-position:right center;overflow:hidden}}.b{{position:absolute;left:60px;top:50%;transform:translateY(-54%)}}.n{{position:absolute;left:0;bottom:0;background:#fff;color:#111;font:700 28px/1 GS;padding:12px 18px}}</style><div class="g">{"".join(C)}</div>')
