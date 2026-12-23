@@ -1,8 +1,7 @@
 """Veerappan Chapter II "The Hut", see-through layers (PC, 2026-12-23), each in ch02-ov/<name>, rendered as .mov with alpha:
   S13-viewfinder   what a 1990s video camera writes in its finder: corner marks, REC, SP, battery, the tape's counter (white: old finders were black and white,
                    and red stays the pin on the map).  No date and no place in it: we don't know the hour of the taping.
-  S05-days         DAY 4 > 5 > 6 > 7 / 108 over the inside of the hut, on the frames where the light comes back
-  S01-calls        the telephone: 1 CALL > 4 CALLS, from him, from them, from us
+  S01-date, S01-calls, S05-days, S08-walk-end   made with the kit (theme "final")
   python build_ch02_overlays_v1.py"""
 import os, sys, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); LOOK = os.path.join(HERE, "..", "_kit", "look-v1"); OUT = os.path.join(HERE, "ch02-ov")
@@ -36,8 +35,29 @@ const cut = [[0, 134], [14, 811], [27, 1586]];
 for (let t = 0; t < {D}; t += 1) {{ let b = cut[0]; for (const c of cut) if (t >= c[0]) b = c; const s = b[1] + t - b[0]; tl.set("#tc", {{textContent: Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")}}, t); }}
 tl.set("#b3", {{opacity: 0}}, 27);""")
 
-GOLD = 'color: #FFD49A; -webkit-text-stroke: .6px #FFA238; text-shadow: 0 0 2px rgba(255,212,154,.7), 0 0 9px rgba(255,179,71,.55), 0 0 22px rgba(255,138,30,.34);'
-page("S05-days", 24.0, '.d { position: absolute; right: 84px; top: 64px; font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; white-space: pre; %s }' % GOLD,
-     "".join(f'<div class="d" id="d{i}">DAY {i} / 108</div>' for i in (4, 5, 6, 7)), """const at = {4: .5, 5: 8.9, 6: 15.9, 7: 22.4};    // the scene is light again at frames 1, 222, 392, 552
-gsap.set(".d", {opacity: 0}); tl.to("#d4", {opacity: 1, duration: .5, ease: "power1.out"}, at[4]);
-for (const n of [5, 6, 7]) { tl.set("#d" + (n - 1), {opacity: 0}, at[n]); tl.set("#d" + n, {opacity: 1}, at[n]); tl.fromTo("#d" + n, {filter: "brightness(1.5)"}, {filter: "brightness(1)", duration: .8, ease: "power2.out"}, at[n]); }""")
+# ---------------------------------------------------------------- dates, days, calls: the film's own kit (theme "final": gold for the date and the day only)
+import json; sys.path.insert(0, os.path.join(HERE, "..", "_kit"))
+import acv_cards, acv_routes as R
+def days(vals):
+    """the DAY counter, one step at a time: [(seconds, day)]"""
+    def lay(sid, t0, fps):
+        h = "".join(f'<div class="tag small days" id="{sid}n{d}" style="opacity:0"><div class="row"><div class="edge"></div><span class="t">DAY {d} / 108</span></div></div>' for _, d in vals); js = []
+        for k, (t, d) in enumerate(vals):
+            if k: js.append(f'tl.set("#{sid}n{vals[k - 1][1]}", {{opacity: 0}}, {t0 + t:.4f}); tl.set("#{sid}n{d}", {{opacity: 1}}, {t0 + t:.4f});')
+            else: js.append(f'tl.to("#{sid}n{d}", {{opacity: 1, duration: .5, ease: "power1.out"}}, {t0 + t:.4f});')
+        return '<div class="dateback" style="transform:scaleX(-1)"></div>' + h, js
+    return lay
+def calls(x, y, vals, sub, t_sub):
+    """1 box, 1 number that climbs: [(seconds, calls)], then whose count it is"""
+    def lay(sid, t0, fps):
+        g = f"{sid}cl"; h = f'<div class="ecard" id="{g}" style="left:{x}px;top:{y}px;opacity:0;min-width:236px;text-align:center"><div class="et" id="{g}n">1 call</div><div class="es" id="{g}s" style="opacity:0">{sub}</div></div>'
+        js = [f'tl.to("#{g}", {{opacity: 1, duration: .4, ease: "power1.out"}}, {t0 + vals[0][0]:.4f});', f'tl.to("#{g}s", {{opacity: 1, duration: .5, ease: "power1.out"}}, {t0 + t_sub:.4f});']
+        js += [f'tl.set("#{g}n", {{textContent: "{n} call{"s" if n > 1 else ""}"}}, {t0 + t:.4f});' for t, n in vals]; return h, js
+    return lay
+def kit(name, dur, date=None, top=()):
+    o = os.path.join(OUT, name); tr = os.path.join(o, "tracks"); os.makedirs(tr, exist_ok=True); json.dump({"frames": int(dur * 24), "pos": {}}, open(os.path.join(tr, "x_track.json"), "w"))
+    acv_cards.build([dict(shot="x", date=bool(date), pins=[], under=[], over=[], top=list(top))], tr, o, cards_only=True, date=date, fps=24, title=f"Veerappan CH02 {name} (build_ch02_overlays_v1.py)", extra_css=R.CSS + R.theme_css("final")); print(name, dur)
+kit("S01-date", 13.0, ("31 JULY 2000", "DAY 2 / 108"))
+kit("S01-calls", 16.0, None, [calls(1330, 300, [(1.0, 1), (4.2, 2), (5.6, 3)] + [(6.6 + i * .42, 4 + i) for i in range(10)], "By Gopal's count", 11.6)])
+kit("S05-days", 24.0, None, [days([(.5, 4), (8.9, 5), (15.9, 6), (22.4, 7)])])
+kit("S08-walk-end", 14.0, None, [R.ecard("w1", 1848, 132, "4 days on foot", start=1.0, out=6.4), R.ecard("w2", 1848, 132, "400 metres away", start=7.0)])
