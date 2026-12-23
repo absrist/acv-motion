@@ -171,16 +171,16 @@
   },
   {
    "src": "assets/img/inn_6_dawn.jpg",
-   "start": 146.3,
+   "start": 146.08,
    "zoom": [
     1.0,
     1.0
    ],
-   "fade": 0.4,
+   "fade": 0.25,
    "sx": 1310,
    "lyr": {
     "side": "left",
-    "y": 250,
+    "y": 610,
     "gap": 138,
     "maxw": 900
    }
@@ -263,8 +263,8 @@
   "start": 113.2,
   "end": 152.4,
   "focus": 1290,
-  "lyr_y": 1330,
-  "gap": 150,
+  "lyr_y": 1160,
+  "gap": 146,
   "css": "#vtitle{top:auto;bottom:120px} .ly .in{font-size:112px} .chorus.r1 .in,.chorus.r2 .in{font-size:138px}"
  }
 }

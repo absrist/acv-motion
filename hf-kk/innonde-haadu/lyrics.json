@@ -32,19 +32,19 @@
  },
  {
   "section": "Verse 1 Male 5",
-  "text": "ನೀನ್ ಬ್ಯಾಗ್ ತಗೊಂಡೆ",
+  "text": "ನೀನ್ BAG ತಗೊಂಡೆ",
   "start": 41.48,
   "end": 43.09
  },
  {
   "section": "Verse 1 Male 5",
-  "text": "ಕ್ಯಾಬ್ ಬುಕ್ ಮಾಡ್ದೆ",
+  "text": "CAB BOOK ಮಾಡ್ದೆ",
   "start": 43.09,
   "end": 44.7
  },
  {
   "section": "Verse 1 Male 7",
-  "text": "ಡಿಜೆ ಈ ಹಾಡು ಹಾಕ್ದ",
+  "text": "DJ ಈ ಹಾಡು ಹಾಕ್ದ",
   "start": 45.14,
   "end": 47.63
  },
@@ -56,7 +56,7 @@
  },
  {
   "section": "Pre Female 9",
-  "text": "ಕ್ಯಾಬು ಬರೋಕೆ",
+  "text": "CAB-u ಬರೋಕೆ",
   "start": 51.11,
   "end": 52.42
  },
@@ -92,7 +92,7 @@
  },
  {
   "section": "Chorus 15",
-  "text": "ಹೀಲ್ಸು ಬಿಚ್ಚಿಡು",
+  "text": "HEELS-u ಬಿಚ್ಚಿಡು",
   "start": 60.56,
   "end": 61.87
  },
@@ -141,7 +141,7 @@
  },
  {
   "section": "Verse 2 Female 22",
-  "text": "ಸಾರೀನೂ ಹೇಳಿಲ್ಲ",
+  "text": "SORRY-ನೂ ಹೇಳಿಲ್ಲ",
   "start": 100.44,
   "end": 102.54
  },
@@ -171,7 +171,7 @@
  },
  {
   "section": "Pre Female 28",
-  "text": "ಕ್ಯಾಬು ಬಂತು",
+  "text": "CAB-u ಬಂತು",
   "start": 113.7,
   "end": 114.84
  },
@@ -207,7 +207,7 @@
  },
  {
   "section": "Chorus 34",
-  "text": "ಹೀಲ್ಸು ಬಿಚ್ಚಿಡು",
+  "text": "HEELS-u ಬಿಚ್ಚಿಡು",
   "start": 123.06,
   "end": 124.33
  },
@@ -230,20 +230,8 @@
   "end": 128.32
  },
  {
-  "section": "Chorus",
-  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
-  "start": 129.4,
-  "end": 130.7
- },
- {
-  "section": "Chorus",
-  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
-  "start": 131.94,
-  "end": 133.26
- },
- {
   "section": "Bridge Female0",
-  "text": "ಡ್ರೈವರ್ ಕಾಲ್ ಮಾಡ್ತಿದ್ದಾನೆ.",
+  "text": "DRIVER CALL ಮಾಡ್ತಿದ್ದಾನೆ.",
   "start": 134.39,
   "end": 135.9
  },
@@ -255,7 +243,7 @@
  },
  {
   "section": "Bridge Female1",
-  "text": "ಕ್ಯಾನ್ಸಲ್ ಮಾಡ್ದೆ.",
+  "text": "CANCEL ಮಾಡ್ದೆ.",
   "start": 137.31,
   "end": 138.22
  },
@@ -273,13 +261,13 @@
  },
  {
   "section": "Chorus 44",
-  "text": "ಸೌಂಡ್ ಜಾಸ್ತಿ ಮಾಡು",
+  "text": "SOUND ಜಾಸ್ತಿ ಮಾಡು",
   "start": 141.86,
   "end": 143.56
  },
  {
   "section": "Chorus 46",
-  "text": "ಹೀಲ್ಸು ಎಲ್ಲಿದ್ಯೋ",
+  "text": "HEELS-u ಎಲ್ಲಿದ್ಯೋ",
   "start": 143.56,
   "end": 145.07
  },
