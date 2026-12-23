@@ -1,0 +1,405 @@
+[
+ {
+  "section": "V1a",
+  "text": "ಮೇಲ್ಗಡೆ ಮನೇಲಿ",
+  "start": 32.9,
+  "end": 34.55
+ },
+ {
+  "section": "V1a",
+  "text": "ವಿದ್ಯಾ ಹಾಡ್ತಾಳೆ",
+  "start": 34.6,
+  "end": 36.2
+ },
+ {
+  "section": "V1b",
+  "text": "ಕೆಳ್ಗಡೆ ನಾನು",
+  "start": 38.1,
+  "end": 39.05
+ },
+ {
+  "section": "V1b",
+  "text": "beat-u ಮಾಡ್ತಾ ಇದ್ರೆ",
+  "start": 39.1,
+  "end": 40.8
+ },
+ {
+  "section": "V1c",
+  "text": "ಅವ್ಳ್ ಸ ರಿ ಗ ಮ",
+  "start": 41.4,
+  "end": 43.05
+ },
+ {
+  "section": "V1c",
+  "text": "ಕಿಟಕೀಲಿ ಬಂತು",
+  "start": 43.1,
+  "end": 44.8
+ },
+ {
+  "section": "V1d",
+  "text": "ನನ್ beat-u ಕೇಳ್ತಾ",
+  "start": 46.6,
+  "end": 47.85
+ },
+ {
+  "section": "V1d",
+  "text": "ಅಲ್ಲೇ ನಿಂತು",
+  "start": 47.9,
+  "end": 49.2
+ },
+ {
+  "section": "P1",
+  "text": "ಮೆಟ್ಲು ಹತ್ತಿ ಹೋದೆ",
+  "start": 50.9,
+  "end": 53.65
+ },
+ {
+  "section": "P1",
+  "text": "bell-u ಒತ್ತಿದೆ",
+  "start": 53.7,
+  "end": 55.0
+ },
+ {
+  "section": "P2",
+  "text": "ನಿಮ್ ಹಾಡು, ನನ್ track-u",
+  "start": 55.6,
+  "end": 57.45
+ },
+ {
+  "section": "P2",
+  "text": "ಸೇರಿಸ್ಲಾ?",
+  "start": 57.5,
+  "end": 58.7
+ },
+ {
+  "section": "Chorus a0",
+  "text": "ಸರಿ! ಸರಿ!",
+  "start": 59.1,
+  "end": 61.25
+ },
+ {
+  "section": "Chorus a0",
+  "text": "ಸರಿ ಅಂದ್ಲು",
+  "start": 61.3,
+  "end": 62.5
+ },
+ {
+  "section": "Chorus a1",
+  "text": "ಸರಿ! ಸರಿ!",
+  "start": 62.6,
+  "end": 63.45
+ },
+ {
+  "section": "Chorus a1",
+  "text": "ನಕ್ಬಿಟ್ಲು",
+  "start": 63.5,
+  "end": 64.6
+ },
+ {
+  "section": "Chorus a2",
+  "text": "ಸ ರಿ, ಸ ರಿ",
+  "start": 64.8,
+  "end": 65.85
+ },
+ {
+  "section": "Chorus a2",
+  "text": "ಸರಿ ಅಂದ್ಲು",
+  "start": 65.9,
+  "end": 67.0
+ },
+ {
+  "section": "Chorus a3",
+  "text": "ಗ ಮ ಪ",
+  "start": 67.1,
+  "end": 67.95
+ },
+ {
+  "section": "Chorus a3",
+  "text": "ಕುಣಿದ್ಬಿಟ್ಲು",
+  "start": 68.0,
+  "end": 69.1
+ },
+ {
+  "section": "Chorus b0",
+  "text": "ಸರಿ! ಸರಿ!",
+  "start": 69.3,
+  "end": 70.85
+ },
+ {
+  "section": "Chorus b0",
+  "text": "ಸರಿ ಅಂದ್ಲು",
+  "start": 70.9,
+  "end": 71.7
+ },
+ {
+  "section": "Chorus b1",
+  "text": "ಸರಿ! ಸರಿ!",
+  "start": 71.8,
+  "end": 72.75
+ },
+ {
+  "section": "Chorus b1",
+  "text": "ನಕ್ಬಿಟ್ಲು",
+  "start": 72.8,
+  "end": 73.7
+ },
+ {
+  "section": "Chorus b2",
+  "text": "ಸ ರಿ, ಸ ರಿ",
+  "start": 73.8,
+  "end": 74.75
+ },
+ {
+  "section": "Chorus b2",
+  "text": "ಸರಿ ಅಂದ್ಲು",
+  "start": 74.8,
+  "end": 75.8
+ },
+ {
+  "section": "Chorus b3",
+  "text": "ಗ ಮ ಪ",
+  "start": 76.0,
+  "end": 76.85
+ },
+ {
+  "section": "Chorus b3",
+  "text": "ಕುಣಿದ್ಬಿಟ್ಲು",
+  "start": 76.9,
+  "end": 78.3
+ },
+ {
+  "section": "V2a",
+  "text": "ಅವ್ರಪ್ಪ ಬಂದ್ರು",
+  "start": 87.1,
+  "end": 88.95
+ },
+ {
+  "section": "V2a",
+  "text": "ಕೈಯಲ್ಲಿ coffee",
+  "start": 89.0,
+  "end": 90.7
+ },
+ {
+  "section": "V2b",
+  "text": "\"ಏನಪ್ಪ ಇದು?\" ಅಂದ್ರು",
+  "start": 91.5,
+  "end": 93.25
+ },
+ {
+  "section": "V2b",
+  "text": "ನಾನ್ ಅಂದೆ \"sorry\"",
+  "start": 93.3,
+  "end": 95.0
+ },
+ {
+  "section": "V2c",
+  "text": "ಹತ್ತು second-u",
+  "start": 95.3,
+  "end": 96.85
+ },
+ {
+  "section": "V2c",
+  "text": "ತಲೆ ಆಡ್ಸಿದ್ರು",
+  "start": 96.9,
+  "end": 99.0
+ },
+ {
+  "section": "V2d",
+  "text": "\"Bass-u ಸ್ವಲ್ಪ",
+  "start": 99.9,
+  "end": 101.75
+ },
+ {
+  "section": "V2d",
+  "text": "ಜಾಸ್ತಿ ಮಾಡು\" ಅಂದ್ರು!",
+  "start": 101.8,
+  "end": 103.6
+ },
+ {
+  "section": "Chorus c0",
+  "text": "ಸರಿ! ಸರಿ!",
+  "start": 104.3,
+  "end": 106.45
+ },
+ {
+  "section": "Chorus c0",
+  "text": "ಸರಿ ಅಂದ್ಲು",
+  "start": 106.5,
+  "end": 107.3
+ },
+ {
+  "section": "Chorus c1",
+  "text": "ಸರಿ! ಸರಿ!",
+  "start": 107.4,
+  "end": 108.25
+ },
+ {
+  "section": "Chorus c1",
+  "text": "ನಕ್ಬಿಟ್ಲು",
+  "start": 108.3,
+  "end": 108.9
+ },
+ {
+  "section": "Chorus c2",
+  "text": "ಸ ರಿ, ಸ ರಿ",
+  "start": 109.0,
+  "end": 110.35
+ },
+ {
+  "section": "Chorus c2",
+  "text": "ಸರಿ ಅಂದ್ಲು",
+  "start": 110.4,
+  "end": 111.1
+ },
+ {
+  "section": "Chorus c3",
+  "text": "ಗ ಮ ಪ",
+  "start": 111.2,
+  "end": 111.85
+ },
+ {
+  "section": "Chorus c3",
+  "text": "ಕುಣಿದ್ಬಿಟ್ಲು",
+  "start": 111.9,
+  "end": 113.0
+ },
+ {
+  "section": "B1 Female",
+  "text": "ಹನ್ನೆರಡ್ ವರ್ಷ",
+  "start": 113.4,
+  "end": 115.25
+ },
+ {
+  "section": "B1 Female",
+  "text": "ಕಲ್ತಿದ್ ರಾಗ",
+  "start": 115.3,
+  "end": 116.3
+ },
+ {
+  "section": "B2 Female",
+  "text": "ಹನ್ನೆರಡ್ ಗಂಟೆಗ್",
+  "start": 116.4,
+  "end": 117.55
+ },
+ {
+  "section": "B2 Female",
+  "text": "ಹೊರಗ್ ಬಂತೀಗ",
+  "start": 117.6,
+  "end": 118.3
+ },
+ {
+  "section": "B3 Female",
+  "text": "ಇನ್ನೊಂದ್ ಸಲ?",
+  "start": 118.5,
+  "end": 121.85
+ },
+ {
+  "section": "B3 Female",
+  "text": "ಸರಿ.",
+  "start": 121.9,
+  "end": 122.8
+ },
+ {
+  "section": "Chorus d0",
+  "text": "ಸರಿ! ಸರಿ!",
+  "start": 123.2,
+  "end": 124.55
+ },
+ {
+  "section": "Chorus d0",
+  "text": "ಸರಿ ಅಂದ್ಲು",
+  "start": 124.6,
+  "end": 125.4
+ },
+ {
+  "section": "Chorus d1",
+  "text": "ಸರಿ! ಸರಿ!",
+  "start": 125.5,
+  "end": 126.15
+ },
+ {
+  "section": "Chorus d1",
+  "text": "ನಕ್ಬಿಟ್ಲು",
+  "start": 126.2,
+  "end": 127.1
+ },
+ {
+  "section": "Chorus d2",
+  "text": "ಸ ರಿ, ಸ ರಿ",
+  "start": 127.4,
+  "end": 129.05
+ },
+ {
+  "section": "Chorus d2",
+  "text": "ಸರಿ ಅಂದ್ಲು",
+  "start": 129.1,
+  "end": 129.8
+ },
+ {
+  "section": "Chorus d3",
+  "text": "ಗ ಮ ಪ",
+  "start": 129.9,
+  "end": 130.55
+ },
+ {
+  "section": "Chorus d3",
+  "text": "ಕುಣಿದ್ಬಿಟ್ಲು",
+  "start": 130.6,
+  "end": 132.0
+ },
+ {
+  "section": "Chorus e0",
+  "text": "ಸರಿ! ಸರಿ!",
+  "start": 147.0,
+  "end": 149.95
+ },
+ {
+  "section": "Chorus e0",
+  "text": "ಸರಿ ಅಂದ್ಲು",
+  "start": 150.0,
+  "end": 151.0
+ },
+ {
+  "section": "Chorus e1",
+  "text": "ಸರಿ! ಸರಿ!",
+  "start": 151.8,
+  "end": 152.75
+ },
+ {
+  "section": "Chorus e1",
+  "text": "ನಕ್ಬಿಟ್ಲು",
+  "start": 152.8,
+  "end": 153.6
+ },
+ {
+  "section": "Chorus e2",
+  "text": "ಸ ರಿ, ಸ ರಿ",
+  "start": 154.6,
+  "end": 155.95
+ },
+ {
+  "section": "Chorus e2",
+  "text": "ಸರಿ ಅಂದ್ಲು",
+  "start": 156.0,
+  "end": 156.8
+ },
+ {
+  "section": "Chorus e3",
+  "text": "ಗ ಮ ಪ",
+  "start": 156.95,
+  "end": 157.5
+ },
+ {
+  "section": "Chorus e3",
+  "text": "ಕುಣಿದ್ಬಿಟ್ಲು",
+  "start": 157.55,
+  "end": 159.2
+ },
+ {
+  "section": "Chorus z",
+  "text": "ಕುಣಿದ್ಬಿಟ್ಲು",
+  "start": 166.6,
+  "end": 168.2,
+  "echo": true
+ }
+]

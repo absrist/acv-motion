@@ -1,0 +1,266 @@
+{
+ "theme": "sari",
+ "title": "ಸರಿ ಅಂದ್ಲು",
+ "duration": 168.9,
+ "lyr": {
+  "side": "left",
+  "y": 150,
+  "gap": 130,
+  "maxw": 610
+ },
+ "photos": [
+  {
+   "src": "assets/img/title.jpg",
+   "start": 0,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.6,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 150,
+    "gap": 120,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/sari_1_balcony.jpg",
+   "start": 24.6,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.8,
+   "sx": 1370,
+   "lyr": {
+    "side": "left",
+    "y": 96,
+    "gap": 112,
+    "maxw": 520
+   }
+  },
+  {
+   "src": "assets/img/sari_2_door.jpg",
+   "start": 50.2,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.6,
+   "sx": 1330,
+   "lyr": {
+    "side": "left",
+    "y": 170,
+    "gap": 112,
+    "maxw": 480
+   }
+  },
+  {
+   "src": "assets/img/sari_3_dance.jpg",
+   "start": 59.05,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 150,
+    "gap": 142,
+    "maxw": 610
+   }
+  },
+  {
+   "src": "assets/img/sari_4_dad.jpg",
+   "start": 86.5,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.5,
+   "sx": 760,
+   "lyr": {
+    "side": "left",
+    "y": 110,
+    "gap": 122,
+    "maxw": 620
+   }
+  },
+  {
+   "src": "assets/img/sari_4_dad.jpg",
+   "start": 95.1,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 1540,
+   "lyr": {
+    "side": "left",
+    "y": 110,
+    "gap": 122,
+    "maxw": 620
+   }
+  },
+  {
+   "src": "assets/img/sari_3_dance.jpg",
+   "start": 104.0,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 150,
+    "gap": 142,
+    "maxw": 610
+   }
+  },
+  {
+   "src": "assets/img/sari_5_midnight.jpg",
+   "start": 113.1,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.8,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 120,
+    "gap": 108,
+    "maxw": 400
+   }
+  },
+  {
+   "src": "assets/img/sari_3_dance.jpg",
+   "start": 123.1,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 150,
+    "gap": 142,
+    "maxw": 610
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 132.2,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 150,
+    "gap": 130,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/sari_3_dance.jpg",
+   "start": 146.4,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 150,
+    "gap": 142,
+    "maxw": 610
+   }
+  }
+ ],
+ "doodles": [],
+ "cards": [],
+ "endfade": 1.2,
+ "mark_bottom": 30,
+ "particles": [
+  {
+   "kind": "dust",
+   "n": 26,
+   "on": [
+    [
+     0,
+     59
+    ],
+    [
+     86.4,
+     104
+    ],
+    [
+     113.1,
+     123
+    ],
+    [
+     132.2,
+     146.4
+    ]
+   ]
+  },
+  {
+   "kind": "confetti",
+   "n": 44,
+   "on": [
+    [
+     59.05,
+     78.5
+    ],
+    [
+     104.0,
+     113.0
+    ],
+    [
+     123.1,
+     132.2
+    ],
+    [
+     146.4,
+     160
+    ]
+   ]
+  }
+ ],
+ "glow": {
+  "on": [
+   [
+    59.0,
+    86.3
+   ],
+   [
+    104,
+    113
+   ],
+   [
+    123.1,
+    168
+   ]
+  ],
+  "min": 0.55,
+  "peak": 0.34,
+  "css": "radial-gradient(ellipse 55% 60% at 92% 0%, rgba(255,170,40,.5), rgba(255,170,40,0) 70%), radial-gradient(ellipse 60% 50% at 10% 105%, rgba(0,190,170,.4), rgba(0,190,170,0) 70%)"
+ },
+ "short": {
+  "start": 86.9,
+  "end": 131.9,
+  "focus": 1300,
+  "lyr_y": 1010,
+  "gap": 142,
+  "css": "#vtitle{display:none} #ly14_0,#ly15_0{top:215px!important} #ly14_1,#ly15_1{top:357px!important} .ly .in{font-size:104px} .chorus.r1 .in,.chorus.r2 .in{font-size:140px}"
+ }
+}

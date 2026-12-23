@@ -399,6 +399,15 @@ THEMES["innonde"] = {
     "mark": "rgba(255,240,235,.75)", "mode": "rise",
 }
 
+THEMES["sari"] = {   # "App clean" in Fonts.md
+    "font": "Google Sans", "fontfile": ("Google Sans", "GoogleSans.ttf", "400 700"),
+    "css": ".side-left{left:92px} .ly .in{font-weight:700;letter-spacing:-.01em;color:#fffaf0;line-height:1.25;text-shadow:0 2px 14px rgba(6,24,24,.55),0 0 44px rgba(6,24,24,.45)} .r1 .in{font-size:78px} .r2 .in{font-size:92px;color:#ffc531}"
+           " .her .in{color:#fffaf0} .her.r2 .in{color:#ffb59a}"
+           " .chorus.r1 .in{font-size:112px} .chorus.r2 .in{font-size:118px;color:#ffc531} .echo .in{font-size:118px;color:#ffc531}",
+    "shade": "linear-gradient(90deg, rgba(8,30,30,.42) 0%, rgba(8,30,30,.26) 26%, rgba(8,30,30,0) 46%), linear-gradient(180deg, rgba(0,0,0,0) 76%, rgba(6,18,18,.38) 100%)",
+    "mark": "rgba(255,250,240,.75)", "mode": "rise",
+}
+
 # ---------------------------------------------------------------- helpers
 class Lanes:
     def __init__(self, base): self.base, self.ends = base, []
