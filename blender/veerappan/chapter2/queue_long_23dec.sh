@@ -1,0 +1,24 @@
+#!/bin/bash
+# the long renders of Chapter II (user's yes, 23 Dec), one Blender at a time; safe to run again: finished frames, blends and clips are skipped.
+# samples: logs/smp_<clip> if that file is there, else 160.  -y: the rain is a scripted driver, a saved file would not run it without.
+cd "$(dirname "$0")"; P="05 Videos/Blender/Chapter II v1"; O="$HOME/ACViO/Veerappan - The Man The Forest Hid/$P"; LOG="$PWD/logs/long.log"; B="blender -b --factory-startup --python"
+say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
+free() { while pgrep -qfi "blender -b"; do sleep 1; done; }
+enc() { ffmpeg -v error -n -framerate 24 -i "$O/$1_frames/f_%04d.png" -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,noise=c0s=6:c0f=t+u" -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:v libx264 -crf 14 -tune grain -preset slow -movflags +faststart "$O/$1.mp4" >> "$LOG" 2>&1 && say "ENCODED $1" && bash ../../../../scripts/to_s.sh "$P/$1.mp4" >> "$LOG" 2>&1; }
+clip() { # <clip name> <frames> <blend> <build command...>
+  n=$1 last=$2 bl=$3; shift 3; F="$O/${n}_frames"; mkdir -p "$F"; [ -f "$O/$n.mp4" ] && return; free
+  [ -f "$bl" ] || { say "build $n"; caffeinate -i "$@" > "logs/build_$n.log" 2>&1; [ -f "$bl" ] || { say "FAILED build $n"; return; }; }
+  s=$(cat "logs/smp_$n" 2>/dev/null || echo 160)
+  if [ "$n" = CH02_S04_hut-outside_v1 ] && [ ! -f logs/t96/f_0008.png ]; then mkdir -p logs/t96; caffeinate -i blender -b -y "$bl" --python ../flashback/render_frames_mac.py -- "$PWD/logs/t96/f_" 1 8 96 100 >> "$LOG" 2>&1; fi
+  say "START $n $s samples"; caffeinate -i blender -b -y "$bl" --python ../flashback/render_frames_mac.py -- "$F/f_" 1 "$last" "$s" 100 >> "$LOG" 2>&1
+  c=$(ls "$F" | grep -c '^f_.*png$'); say "FRAMES $n $c/$last"; [ "$c" -eq "$last" ] && enc "$n" & sleep 1
+}
+free
+clip CH02_S04_hut-outside_v1 504 "$PWD/ch02_hut_outside_v2.blend" $B build_ch02_hut_v2.py -- outside "$PWD/ch02_hut_outside_v2.blend" - 160 1
+clip CH02_S05_hut-inside_v1 576 "$PWD/ch02_hut_inside_v2.blend" $B build_ch02_hut_v2.py -- inside "$PWD/ch02_hut_inside_v2.blend" - 160 1
+clip CH02_S08_camera-tent_v1 384 "$PWD/ch02_s08_camera-tent_v2.blend" $B build_ch02_s08_camera-tent_v2.py -- "$PWD/ch02_s08_camera-tent_v2.blend" "" 160
+clip CH02_S13_viewfinder_v1 384 "$PWD/ch02_s13_viewfinder_v2.blend" $B build_ch02_s13_viewfinder_v2.py -- "$PWD/ch02_s13_viewfinder_v2.blend" - 160
+clip CH02_S10_elephant-trick_v1 384 "$PWD/ch02_s10_elephant_v3.blend" $B build_ch02_s10_elephant_v3.py -- "$PWD/ch02_s10_elephant_v3.blend" "" 160
+clip CH02_S03_footprints_v1 384 "$PWD/ch02_s03_footprints_v2.blend" $B build_ch02_s03_footprints_v2.py -- "$PWD/ch02_s03_footprints_v2.blend" "" 160
+clip CH02_S07_covered-statue_v1 504 "$PWD/ch02_s07_statue_v1_504.blend" false
+wait; say "ALL DONE"
