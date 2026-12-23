@@ -77,8 +77,8 @@ Lg.energy = 150; Lg.shadow_soft_size = .03
 if MODE == "outside":                                                # the sky's glow in the mist behind the hut: the roof line and the trunks read against it
     area("ACV_roof_sky", (-5.5, -9.0, 9.0), (-.6, 0, 2.6), (7, 5), 1500)
     mist_cards((-3.5, -8.4, 1.75), (.15, -1.2, 1.3), ((13.5, .16, .35, 7), (16.5, .32, .5, 9), (20.0, .55, .7, 12), (26.0, .85, .95, 16)))
-else: day = area("ACV_daylight", (DX + 1.6, FY - 6.5, 5.0), (DX - 1.2, .4, .3), (6, 4), 1.0)
-RC.recolour(subjects=["ACV_lantern", "ACV_tumbler", "ACV_cam", "ACV_lens"], warm=["ACV_lantern"], warm_emit=["ACV_lantern", "ACV_flame"], subject_sat=.4, keep=["ACV_beam_haze", "ACV_puddle", "ACV_rain"])
+else: bounce = area("ACV_day_bounce", (.1, .3, 2.0), (0, .1, 0), (2.6, 1.8), 1.0); day = area("ACV_daylight", (DX + 1.6, FY - 6.5, 5.0), (DX - 1.2, .4, .3), (6, 4), 1.0)
+RC.recolour(subjects=["ACV_lantern", "ACV_tumbler", "ACV_cam", "ACV_lens"], warm=["ACV_lantern"], warm_emit=["ACV_lantern", "ACV_flame"], subject_sat=.4, keep=["ACV_beam_haze", "ACV_puddle", "ACV_rain"]); log("grass greyed", grey_leaves())      # Mac, 23 Dec: dry grass glowed orange in daylight
 if MODE == "outside":
     CAM0, CAM1, LK0, LK1 = (-4.15, -9.7, 1.72), (-3.05, -7.7, 1.45), (.45, -1.2, 1.42), (.50, -1.3, 1.26)
     C.camera_move("camA", CAM0, CAM1, LK0, LK1, 34.0, focus=(DX - .4, FY, 1.0), fstop=2.8, frames=FR)
@@ -90,7 +90,7 @@ else:
     T = [(1, 1), (70, 1), (118, 0), (178, 0), (222, 1), (258, 1), (300, 0), (352, 0), (392, 1), (424, 1), (464, 0), (512, 0), (552, 1), (576, 1)]
     for f, d in T:
         key_.data.energy = .9 + 5.6 * d; key_.data.keyframe_insert("energy", frame=f); W.inputs["Strength"].default_value = .18 + 2.3 * d; W.inputs["Strength"].keyframe_insert("default_value", frame=f)
-        Lg.energy = 46 * (1 - d); Lg.keyframe_insert("energy", frame=f); fill.data.energy = 16 * (1 - d); fill.data.keyframe_insert("energy", frame=f); day.data.energy = 25 + 3200 * d; day.data.keyframe_insert("energy", frame=f)
+        Lg.energy = 46 * (1 - d); Lg.keyframe_insert("energy", frame=f); fill.data.energy = 16 * (1 - d); fill.data.keyframe_insert("energy", frame=f); day.data.energy = 25 + 3200 * d; day.data.keyframe_insert("energy", frame=f); bounce.data.energy = .01 + 16 * d; bounce.data.keyframe_insert("energy", frame=f)      # Mac, 23 Dec: a little daylight off the floor and walls, so the video camera and the bag read
     fl = bpy.data.materials["ACV_flame"].node_tree.nodes; em = next(n for n in fl if n.type == "EMISSION")
     for f, d in T: em.inputs["Strength"].default_value = 140 * (1 - d) + .05; em.inputs["Strength"].keyframe_insert("default_value", frame=f)
     for f, rz in ((1, -165), (118, -95), (178, -170), (300, -95), (352, -172), (464, -95), (512, -170), (576, -140)):      # the soft light at the door swings round each day

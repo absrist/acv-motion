@@ -326,6 +326,18 @@ def point(name, loc, energy, size=.08):
     d = bpy.data.lights.new(name, "POINT"); d.energy = energy; d.shadow_soft_size = size; o = bpy.data.objects.new(name, d); C.col().objects.link(o); o.location = loc; return o
 
 
+def grey_leaves(sat=0.12, dim=0.8):
+    """the light that shines THROUGH dry grass and leaves keeps the scan's orange (recolour only changes the front): grey it too. Call after recolour"""
+    n_ = 0
+    for m in bpy.data.materials:
+        if not m.use_nodes or not m.node_tree: continue
+        N, L = m.node_tree.nodes, m.node_tree.links
+        for t in [n for n in N if n.type == "BSDF_TRANSLUCENT"]:
+            if t.inputs["Color"].links and not m.name.startswith(("ACV_sheet", "ACV_tarp")):
+                h = N.new("ShaderNodeHueSaturation"); h.inputs["Saturation"].default_value = sat; h.inputs["Value"].default_value = dim; L.new(t.inputs["Color"].links[0].from_socket, h.inputs["Color"]); L.new(h.outputs[0], t.inputs["Color"]); n_ += 1
+    return n_
+
+
 def mist_cards(cam, look, specs, colour=(.62, .74, .72)):
     """soft layers of glowing mist between the trees, square to the camera: (distance, strength, how solid, height).  This is what makes a night forest read: trunks go dark against it"""
     d = (Vector(look) - Vector(cam)); d.z = 0; d.normalize(); q = d.to_track_quat("Y", "Z")
