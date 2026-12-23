@@ -196,7 +196,7 @@ def Hf(X, Y):
 
 
 ground, FIELD = C.terrain("ACV_land", -2200, 2200, -1600, 3400, (250, 280), Hf, ground_m)
-near_land, FIELDN = C.terrain("ACV_land_near", -760, 760, -900, -44, (520, 300), lambda X, Y: Hf(X, Y) + .06 + 1.5 * np.sin(X * .061 + 1.3 * np.sin(Y * .043)) * np.cos(Y * .057 - X * .021) * np.clip((Hf(X, Y) - .3) / 5, 0, 1) + .7 * np.sin(X * .17 + Y * .11) * np.cos(Y * .19) * np.clip((Hf(X, Y) - .3) / 5, 0, 1), ground_m)
+near_land, FIELDN = C.terrain("ACV_land_near", -760, 760, -900, -44, (520, 300), lambda X, Y: np.where(np.abs(X - 25 * np.sin(Y / 180.0)) > 72 + 30 * np.exp(np.minimum(Y, 0) / 120), np.maximum(Hf(X, Y), 3.0), Hf(X, Y)) + .06 + 1.5 * np.sin(X * .061 + 1.3 * np.sin(Y * .043)) * np.cos(Y * .057 - X * .021) * np.clip((Hf(X, Y) - .3) / 5, 0, 1) + .7 * np.sin(X * .17 + Y * .11) * np.cos(Y * .19) * np.clip((Hf(X, Y) - .3) / 5, 0, 1), ground_m)
 C.plane("ACV_water_lake", -2200, 2200, 0.2, 3400, WL, lake_m)
 C.plane("ACV_water_river", -2200, 2200, -1600, -40.0, 0.6, river_m)
 log("land, water")
@@ -212,25 +212,22 @@ for _ in range(46):
     (ax, ay), (bx, by) = random.choice(LANES); t_ = random.random(); sd = random.choice((-1, 1)) * random.uniform(7, 11)
     dx, dy = bx - ax, by - ay; ln = math.hypot(dx, dy); x = ax + dx * t_ - dy / ln * sd; y = ay + dy * t_ + dx / ln * sd
     if abs(x - DX) > 300 or way(x, y) or math.hypot(x - VX - 32, y - VY - 45) < 30: continue
-    yaw = math.atan2(dy, dx) + random.uniform(-0.06, 0.06)
-    L_, W_ = random.uniform(6, 10), random.uniform(4.5, 6.0); rise = random.uniform(1.4, 1.9); top = WL + random.uniform(1.2, 2.8)
+    yaw = math.atan2(dy, dx) + random.uniform(-0.5, 0.5)
+    L_, W_ = random.uniform(6, 10), random.uniform(4.5, 6.0); rise = random.uniform(1.4, 1.9); top = WL + random.uniform(.9, 2.2); hip = random.uniform(1.0, 1.9)
     M = Matrix.Translation((x, y, top)) @ Matrix.Rotation(yaw, 4, "Z")
     b2 = bmesh.new(); uv2 = b2.loops.layers.uv.new("UVMap")
-    P = [(-L_ / 2, 0, 0), (L_ / 2, 0, 0), (L_ / 2, -W_ / 2, -rise), (-L_ / 2, -W_ / 2, -rise), (L_ / 2, W_ / 2, -rise), (-L_ / 2, W_ / 2, -rise)]
+    P = [(-L_ / 2 + hip, 0, random.uniform(-.15, 0)), (L_ / 2 - hip, 0, random.uniform(-.15, 0)), (L_ / 2, -W_ / 2, -rise), (-L_ / 2, -W_ / 2, -rise), (L_ / 2, W_ / 2, -rise), (-L_ / 2, W_ / 2, -rise)]
     V = [b2.verts.new(M @ Vector(p)) for p in P]
     for quad in ((V[0], V[1], V[2], V[3]), (V[1], V[0], V[5], V[4])):
         f = b2.faces.new(quad)
         for lp, uvv in zip(f.loops, ((0, 0), (L_, 0), (L_, W_ * 0.6), (0, W_ * 0.6))): lp[uv2].uv = uvv
-    bmesh.ops.solidify(b2, geom=list(b2.faces), thickness=0.08)
+    for tri in ((V[1], V[4], V[2]), (V[0], V[3], V[5])):
+        f = b2.faces.new(tri)
+        for lp, uvv in zip(f.loops, ((W_ / 2, 0), (0, W_ * .6), (W_, W_ * .6))): lp[uv2].uv = uvv
+    bmesh.ops.recalc_face_normals(b2, faces=list(b2.faces)); bmesh.ops.solidify(b2, geom=list(b2.faces), thickness=0.08)
     FB.bevel(FB.new_obj(f"ACV_drowned_roof_{k:02d}", b2, [tile]), 0.01)
     ev = top - rise + 0.05                                    # walls down into the water, so no roof floats
     if ev > WL: wl_ = C.box(f"ACV_drowned_wall_{k:02d}", (0, 0, 0), (L_ * 0.94, W_ * 0.88, ev - WL + 2.0), plas, 0.0); wl_.location = (x, y, (ev + WL - 2.0) / 2); wl_.rotation_euler = (0, 0, yaw)
-    for s_ in (-1, 1):                                        # the gable tops of the walls, just above the water
-        b3 = bmesh.new(); gz_ = top - rise - 0.02
-        vv = [b3.verts.new(M @ Vector(q)) for q in ((s_ * L_ / 2 * 0.96, -W_ / 2 * 0.9, -rise - 1.2), (s_ * L_ / 2 * 0.96, W_ / 2 * 0.9, -rise - 1.2),
-                                                       (s_ * L_ / 2 * 0.96, W_ / 2 * 0.9, -rise * 0.1), (s_ * L_ / 2 * 0.96, 0, -0.05), (s_ * L_ / 2 * 0.96, -W_ / 2 * 0.9, -rise * 0.1))]
-        b3.faces.new(vv); bmesh.ops.solidify(b3, geom=list(b3.faces), thickness=0.25)
-        g3 = FB.new_obj(f"ACV_drowned_gable_{k:02d}_{s_:+d}", b3, [plas]); C.uv_metres(g3)
     k += 1
 TX0, TY0 = VX + 25, VY + 35                                   # the brick bull; the small temple stands about 24 m behind it to the right
 brick = darken(scan_mat("Brick Wall Worn", (1.6, 1.6)), 0.80); brick.name = "ACV_drowned_brick"; stone_ = darken(scan_mat("Worn Concrete", (2.0, 2.0)), 0.55); stone_.name = "ACV_drowned_stone"
@@ -261,12 +258,12 @@ def bull():
     def limb(p, q, r0, r1, n=9):
         for i in range(n + 1): t = i / n; blob(Vector(p).lerp(Vector(q), t), (r0 + (r1 - r0) * t,) * 3)
     blob((-.55, 0, .95), (1.75, 1.02, .98)); blob((-1.65, 0, .85), (.95, 1.08, .92)); blob((.75, 0, 1.10), (.95, .92, 1.10)); blob((.30, 0, 2.08), (.55, .40, .42))                # belly, rump, chest, hump
-    limb((.95, 0, 1.35), (1.42, 0, 3.05), .74, .43); blob((1.62, 0, 3.42), (.50, .37, .40)); limb((1.70, 0, 3.40), (2.34, 0, 3.22), .34, .235); blob((2.40, 0, 3.17), (.17, .25, .20))      # neck, head, muzzle
+    limb((.88, 0, 1.35), (1.28, 0, 3.05), .86, .56); blob((1.46, 0, 3.42), (.54, .50, .46)); limb((1.55, 0, 3.40), (2.02, 0, 3.12), .43, .34); blob((2.10, 0, 3.06), (.20, .36, .27)); blob((1.62, 0, 3.66), (.30, .42, .16))      # neck, head, muzzle
     for sd in (-1, 1):
-        limb((1.42, sd * .23, 3.70), (1.36, sd * .40, 4.10), .13, .055, 5); limb((1.36, sd * .36, 3.48), (1.18, sd * .74, 3.40), .13, .07, 4)                                             # worn horns, ears
+        limb((1.36, sd * .34, 3.74), (1.34, sd * .56, 3.92), .15, .12, 4); limb((1.34, sd * .56, 3.92), (1.42, sd * .52, 4.20), .12, .07, 4); limb((1.26, sd * .48, 3.46), (1.10, sd * .90, 3.32), .15, .09, 4)                                             # worn horns, ears
         limb((.95, sd * .70, .85), (1.72, sd * .72, .95), .36, .25); limb((1.72, sd * .72, .95), (1.62, sd * .72, .16), .24, .17); limb((1.62, sd * .72, .16), (2.0, sd * .72, .12), .17, .15, 3)   # front legs, one knee up
         blob((-1.35, sd * .92, .62), (.92, .34, .60)); limb((-.75, sd * 1.05, .22), (.15, sd * 1.08, .16), .22, .16, 6)                                                                    # folded hind legs
-    limb((1.18, 0, 2.2), (1.02, 0, 1.0), .40, .46, 5); limb((-2.45, .10, 1.2), (-2.35, .55, .25), .13, .09, 6)                                                                            # dewlap, tail
+    limb((1.42, 0, 2.5), (1.22, 0, 1.0), .34, .44, 7); limb((-2.45, .10, 1.2), (-2.35, .55, .25), .13, .09, 6)                                                                            # dewlap, tail
     al = bmesh.new()
     for bm in parts: me = bpy.data.meshes.new("t"); bm.to_mesh(me); al.from_mesh(me); bpy.data.meshes.remove(me); bm.free()
     o = FB.new_obj("ACV_drowned_bull", al, [brick], smooth=True); rm = o.modifiers.new("melt", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = .050; sm = o.modifiers.new("soft", "SMOOTH"); sm.factor = .5; sm.iterations = 5
@@ -294,7 +291,7 @@ for i in range(46):                                            # fallen bricks a
     o = C.box(f"ACV_drowned_rubble_{i}", (cx + math.cos(an) * q, cy + math.sin(an) * q * .8, WL + rr_.uniform(-.22, .06)), (sz * 1.6, sz, sz * .7), brick, .02); o.rotation_euler = (rr_.uniform(-.5, .5), rr_.uniform(-.5, .5), rr_.uniform(0, 6)); C.uv_metres(o)
 for i in range(14):                                           # dead trees standing in the water
     x, y = VX + random.uniform(-180, 200), VY + random.uniform(-120, 220)
-    if abs(x - DX) > 300 or way(x, y) or math.hypot(x - 192, y - 1532) < 22: continue
+    if abs(x - DX) > 300 or way(x, y) or math.hypot(x - 192, y - 1532) < 22 or (y < 1510 and abs(x - 150) < 75): continue
     hgt = random.uniform(3, 8); base = Vector((x, y, WL - 2)); top = base + Vector((random.uniform(-1, 1), random.uniform(-1, 1), hgt))
     C.cyl(f"ACV_drowned_tree_{i}", base, top, 0.25, dead_m, seg=7, r2=0.06)
     for j in range(random.randint(2, 4)):
@@ -351,7 +348,7 @@ C.box("ACV_beam_haze_bank", (250, 1960, WL + 21.2), (2100, 560, 42), bk, 0.0).vi
 FRAMES = int(os.environ.get("FB1_FRAMES", "576"))
 log("moving noises", C.animate_noise({"ACV_water_lake": 0.7, "ACV_water_river": 1.9, "ACV_spray_jet": 12.0, "ACV_spray_foam": 5.5}, FRAMES))
 KEYS = [(1, (177.5, 1499, WL + 2.5), (187.5, 1526, WL + 2.7), 46), (90, (173, 1466, WL + 4.6), (187, 1527, WL + 2.4), 43), (165, (154, 1290, 76), (180, 1515, 53), 39), (245, (88, 740, 132), (142, 1250, 40), 34),
-        (335, (-34, 80, 188), (76, 640, 34), 29.5), (440, (-116, -310, 222), (34, 140, 42), 27), (576, (-148, -505, 236), (18, 24, 44), 26)]
+        (335, (-34, 80, 188), (76, 640, 34), 29.5), (440, (-84, -340, 226), (16, 130, 42), 26.5), (576, (-80, -640, 250), (-26, 20, 40), 24)]
 T = np.array([k[0] for k in KEYS], float); V = np.array([[*k[1], *k[2], k[3]] for k in KEYS], float); D = np.zeros_like(V)
 for i in range(1, len(T) - 1):                                    # monotone tangents: no overshoot, no bump in the speed
     h0, h1 = T[i] - T[i - 1], T[i + 1] - T[i]; d0, d1 = (V[i] - V[i - 1]) / h0, (V[i + 1] - V[i]) / h1; w0, w1 = 2 * h1 + h0, h1 + 2 * h0

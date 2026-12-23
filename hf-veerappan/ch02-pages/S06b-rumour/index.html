@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Veerappan CH02 S06b-rumour (build_ch02_pages_v1.py) -->
+<style>
+@font-face { font-family: "Special Elite"; src: url("assets/fonts/SpecialElite-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; src: url("assets/fonts/CourierPrime-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; src: url("assets/fonts/CourierPrime-Bold.ttf"); }
+@font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #000; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff; font-family: "Courier Prime", monospace; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+.grade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,14,12,.35), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(10,8,8,.4));
+         mix-blend-mode: multiply; }
+.vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%); }
+.grain { position: absolute; inset: 0; background: url("assets/grain.png"); opacity: .12; mix-blend-mode: overlay; }
+.dust { position: absolute; inset: 0; background: url("assets/dust.png"); opacity: .45; }
+
+/* label boxes: black box, rough white edge (edge only is roughened, text stays crisp) */
+.tag { position: absolute; }
+.tag .row { position: relative; display: table; margin-bottom: 8px; }
+.tag .edge { position: absolute; inset: -2px; border: 2.5px solid #f2efe8; background: rgba(6,6,6,.9); filter: url(#rough); }
+.tag .t { position: relative; display: block; padding: 10px 16px 8px; font-family: "Special Elite"; font-size: 32px; color: #f4f1ea; letter-spacing: .02em; white-space: nowrap; }
+.tag .row.sub { margin-left: 30px; }
+.tag .row.sub .t { font-family: "Courier Prime"; font-weight: 700; font-size: 22px; padding: 7px 12px 5px; color: #d9d5cc; }
+.tag.small .t { font-size: 24px; padding: 7px 12px 5px; }
+.ptr { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+.ptr line, .ptr polyline { stroke: #f2efe8; stroke-width: 2.5; fill: none; filter: drop-shadow(0 0 3px rgba(0,0,0,.9)); }
+.ptr circle { fill: #f2efe8; stroke: #000; stroke-width: 1.5; }
+.lead { position: absolute; width: 2.5px; background: #f2efe8; box-shadow: 0 0 6px rgba(0,0,0,.8); }
+
+/* red neon marker */
+.mk { position: absolute; width: 0; height: 0; }
+.mk::before { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #ffd9d4;
+              box-shadow: 0 0 4px 2px #ff2b1c, 0 0 18px 6px rgba(255,30,20,.85), 0 0 50px 16px rgba(255,20,10,.35); }
+.mk::after { content: ""; position: absolute; left: -32px; top: -32px; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #ff3a2a;
+             box-shadow: 0 0 10px rgba(255,40,25,.9), 0 0 26px rgba(255,30,20,.5), inset 0 0 10px rgba(255,40,25,.6); }
+.mk.small::after { display: none; }
+.mk.small::before { left: -6px; top: -6px; width: 12px; height: 12px; }
+
+/* neon date, top left */
+.dateback { position: absolute; left: 0; top: 0; width: 1100px; height: 300px; background: radial-gradient(ellipse at 20% 25%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.4) 42%, rgba(0,0,0,0) 72%); }
+.neon { position: absolute; left: 70px; top: 46px; font-family: "Fraunces"; font-weight: 700; font-size: 66px; line-height: 1; letter-spacing: .02em;
+        color: rgba(230,66,48,.36); -webkit-text-stroke: 1.6px #e0402f;
+        filter: drop-shadow(0 0 3px rgba(230,40,27,.8)) drop-shadow(0 0 11px rgba(230,27,18,.5)) drop-shadow(0 0 26px rgba(230,18,9,.28)); }
+.days { position: absolute; left: 74px; top: 128px; }
+
+/* record card: typewritten clipping */
+.desk { position: absolute; inset: 0; background: url("assets/media/card_bg.jpg") center/cover; }
+.desk::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.1) 0%, rgba(0,0,0,.7) 100%); }
+.paper { position: absolute; left: 300px; top: 190px; width: 1320px; height: 680px; transform: rotate(-1.2deg); }
+.paper .sheet { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 20%, rgba(250,246,234,.9), rgba(0,0,0,0) 60%), linear-gradient(180deg, #e9e4d6 0%, #ddd5c2 100%);
+  filter: url(#torn); box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+.paper .pgrain { position: absolute; inset: 8px; background: url("assets/grain.png"); opacity: .25; mix-blend-mode: multiply; }
+.paper .stain { position: absolute; inset: 0; background: radial-gradient(ellipse at 88% 88%, rgba(120,90,50,.22), rgba(0,0,0,0) 50%), radial-gradient(ellipse at 6% 10%, rgba(120,90,50,.12), rgba(0,0,0,0) 35%); }
+.ph { position: absolute; left: 70px; top: 80px; width: 330px; height: 420px; background: #c9c3b4; border: 2px solid #1f1d1b; overflow: hidden; }
+.ph .dots { position: absolute; inset: 0; background: radial-gradient(circle, rgba(30,28,25,.5) 0 1.4px, rgba(0,0,0,0) 1.8px) 0 0/7px 7px; }
+.ph .head, .ph .body { position: absolute; background: radial-gradient(circle, #1b1a18 0 2.6px, rgba(0,0,0,0) 3px) 0 0/7px 7px; }
+.ph .head { left: 115px; top: 70px; width: 100px; height: 124px; border-radius: 50%; }
+.ph .body { left: 45px; top: 210px; width: 240px; height: 240px; border-radius: 120px 120px 0 0; }
+.ph .np { position: absolute; left: 0; right: 0; top: 16px; text-align: center; font-family: "Special Elite"; font-size: 22px; color: #1f1d1b; }
+.nametag { position: absolute; left: 70px; top: 516px; }
+.kick { position: absolute; left: 460px; top: 84px; font-family: "Special Elite"; font-size: 26px; letter-spacing: .08em; color: #a3241a; }
+.rule2 { position: absolute; left: 460px; width: 790px; height: 0; border-top: 2px solid #2a2622; }
+.qt { position: absolute; left: 460px; top: 160px; width: 790px; font-family: "Courier Prime"; font-weight: 700; font-size: 46px; line-height: 1.34;
+      color: #1a1816; text-shadow: 0 0 1px rgba(26,24,22,.7), .6px .3px 0 rgba(26,24,22,.35); }
+.qt::before { content: "\201C"; position: absolute; left: -56px; top: -18px; font-family: "Fraunces"; font-weight: 800; font-size: 110px; line-height: 1; color: #a3241a; margin-left: -18px; }
+.srcl { position: absolute; left: 460px; top: 536px; width: 790px; font-family: "Courier Prime"; font-size: 22px; line-height: 1.5; color: #3a352d; }
+.stamp { position: absolute; left: 1000px; top: 392px; transform: rotate(-9deg); border: 4px solid #b0281c; border-radius: 6px; padding: 8px 18px 6px;
+         font-family: "Special Elite"; font-size: 32px; letter-spacing: .08em; color: #b0281c; opacity: .85; filter: url(#ink); mix-blend-mode: multiply; }
+.stamp small { display: block; font-size: 17px; letter-spacing: .3em; text-align: center; }
+.tape { position: absolute; width: 150px; height: 46px; background: rgba(230,226,210,.5); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+
+.pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.tag.ctr { transform: translateX(-50%); }
+.tag.ctr.mid { transform: translate(-50%, -50%); }
+.tag.ctr .row { margin-left: auto; margin-right: auto; }
+.pp { position: absolute; left: -6px; top: -100px; overflow: visible; }
+.pp polyline { stroke: #f2efe8; stroke-width: 2.5; fill: none; filter: drop-shadow(0 0 3px rgba(0,0,0,.9)); }
+.pp circle { fill: #f2efe8; stroke: #000; stroke-width: 1.5; }
+video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+.dust, .grain { background-repeat: repeat; }
+.pin { will-change: transform; }
+
+.nscene { position: absolute; inset: 0; overflow: hidden; background: #0a0f0e; }
+.ndesk { position: absolute; inset: -40px; background: url("assets/media/news_desk.jpg") center/cover; }
+.nstage { position: absolute; inset: 0; perspective: 2300px; perspective-origin: 50% 46%; }
+.npage { position: absolute; left: 210px; top: 46px; width: 1500px; height: 1000px;
+          transform-style: preserve-3d; will-change: transform, filter; }
+.nsheet { position: absolute; inset: 0; background: url("assets/media/news_paper.jpg") center/cover;
+          box-shadow: 0 2px 3px rgba(0,0,0,.5), 0 28px 70px rgba(0,0,0,.75); filter: url(#torn); }
+.furn { position: absolute; left: 0; top: 0; }
+.furn .rule { stroke: #1e1b17; stroke-width: 1.4; opacity: .62; }
+.furn .rule.thick { stroke-width: 3.2; opacity: .7; }
+.ncol { position: absolute; overflow: hidden; font-family: "Fraunces"; font-weight: 400; font-size: 13.5px; line-height: 17.2px;
+         color: #2a2620; text-align: justify; hyphens: auto; filter: blur(2.15px); opacity: .76; }
+.nhead { position: absolute; left: 64px; top: 70px; width: 1372px; height: 92px; overflow: hidden; text-align: center;
+          font-family: "Fraunces"; font-weight: 800; font-size: 44px; line-height: 46px; color: #1f1c18; filter: blur(8.5px); opacity: .72; }
+.nphoto { position: absolute; left: 404px; top: 190px; width: 692px; height: 540px; mix-blend-mode: multiply;
+          outline: 2px solid rgba(30,27,23,.8); outline-offset: 5px; }
+.nphoto img { width: 100%; height: 100%; display: block; }
+.ncap { position: absolute; left: 750px; top: 712px; width: 0; }
+.ncap .tag .t { font-size: 30px; }
+.nkick { position: absolute; left: 404px; top: 300px; width: 692px; font-family: "Special Elite"; font-size: 25px; line-height: 1.45;
+          letter-spacing: .06em; color: #b8392f; text-transform: uppercase; }
+.nquote { position: absolute; left: 404px; top: 420px; width: 692px; font-family: "Fraunces"; font-style: italic; font-weight: 600;
+          font-size: 92px; line-height: 1.04; color: #1e1b17; text-shadow: 0 0 1px rgba(30,27,23,.5); }
+.nquote::before { content: "\201C"; position: absolute; left: -64px; top: -26px; font-style: normal; font-weight: 800; font-size: 150px; color: #b8392f; }
+.nwho { position: absolute; left: 404px; top: 700px; width: 692px; font-family: "Courier Prime"; font-size: 25px; line-height: 1.45; color: #3a352d; }
+.ntext { position: absolute; left: 404px; top: 330px; width: 692px; font-family: "Fraunces"; font-weight: 500; font-size: 46px; line-height: 1.38;
+          color: #1e1b17; text-shadow: 0 0 1px rgba(30,27,23,.45); }
+.ntext .hl { background-image: linear-gradient(100deg, rgba(244,163,64,0) 0%, rgba(244,163,64,.62) 2%, rgba(244,163,64,.55) 98%, rgba(244,163,64,0) 100%);
+             background-repeat: no-repeat; background-size: 0% 82%; background-position: 0 62%; mix-blend-mode: multiply;
+             -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 4px; }
+.nsrc { position: absolute; left: 404px; top: 760px; width: 692px; font-family: "Courier Prime"; font-size: 24px; color: #3a352d; }
+.nfn { font-family: "Courier Prime"; font-weight: 700; font-size: 26px; vertical-align: top; position: relative; top: .1em; color: #b8392f; margin-left: 10px; font-style: normal; }
+.nlight { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+          background: radial-gradient(ellipse 70% 80% at 38% 30%, rgba(255,250,240,0) 0%, rgba(40,32,22,.10) 55%, rgba(14,10,6,.42) 100%); }
+.nwarm { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+          background: radial-gradient(ellipse 60% 60% at 40% 32%, rgba(255,214,160,.32), rgba(255,214,160,0) 70%); }
+.nvig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 48%, rgba(0,0,0,.62) 100%); }
+#root .grain { opacity: .17; }   /* user, 2026-12-19: "add a bit of grain" (Look V1 is .12; Frame Rules: 15-18% at most) */
+.nblack { position: absolute; inset: 0; background: #000; pointer-events: none; }
+</style>
+<style>.ntext { font-size: 60px; line-height: 1.30; top: 520px; transform: translateY(-50%); }</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="rough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+  <filter id="torn"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.55" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+</svg>
+<div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="22.0000" data-layout-allow-overlap>
+<div id="n0" class="scene clip nscene" data-start="0.0000" data-duration="22.0000" data-track-index="1"><div class="ndesk" id="n0d"></div><div class="nstage"><div class="npage" id="n0p" style="transform-origin:50% 50%"><div class="nsheet"></div><svg class="furn" width="1500" height="1000" viewBox="0 0 1500 1000"><line x1="64" y1="52" x2="1436" y2="52" class="rule thick"/><line x1="64" y1="60" x2="1436" y2="60" class="rule"/><line x1="64" y1="164" x2="1436" y2="164" class="rule"/><line x1="384" y1="186" x2="384" y2="960" class="rule"/><line x1="1116" y1="186" x2="1116" y2="960" class="rule"/></svg><div class="nhead">low and. At word along along at roads kept from and carried searches of</div><div class="ncol" style="left:64px;top:188px;width:300px;height:770px">kept roads of of messages. Roads quiet roads carried searches that lamps from forest families of of roads word in. Villages towns edge from low and families families towns out low of edge carried searches for in. And and at them quiet and their week edge for. Their their from along forest of them them and for villages along of. Their kept of searches villages along edge searches roads week of low and. Week edge villages and quiet messages lamps them and along towns along edge carried them. Lamps and carried at spoke and of that waiting their that low them from lamps of of. Them in were at out hills in that their of kept roads out forest quiet roads. Week spoke them towns in hills lamps and. Forest word out edge hills for their hills. Hills messages out and lamps roads along carried searches of carried quiet carried that hills. Word carried and low hills quiet along quiet villages were hills and roads messages messages. Week at lamps of were of for forest of of and from at low were villages. Edge along word of at out towns and edge searches and low families low and at. Kept of spoke quiet for along from in out at and villages word their towns roads. Lamps lamps roads forest messages out families of kept families carried along of were edge. Carried that towns and and that out were kept villages forest spoke messages for. Waiting of quiet low towns them searches roads villages at in lamps along waiting. Kept quiet week from in of them hills that messages of and kept searches of towns. Towns them out waiting and low in of word searches for were quiet. Villages towns kept messages quiet their that edge word and roads hills messages. Hills from messages their low of them their word of towns of kept. That kept kept hills lamps for of roads out of of messages of kept. Of of were them their low of edge. Searches of of hills messages were for out and. Forest edge low along week and towns their of in villages forest of carried waiting. Word waiting hills of messages and waiting towns edge were quiet quiet spoke for of. Edge along of lamps carried low their them. Quiet families families in towns of of low waiting carried that at forest and. Of spoke were lamps families spoke spoke and. Searches their waiting their from for low of and of and their villages. Messages of that roads of at were carried for of from forest. Of families from in carried roads that word villages and lamps from. Along kept of that at towns and spoke. At roads hills word of lamps searches families quiet and waiting and lamps their. Out them towns were out towns of hills of quiet searches for edge. That in and at of week families of hills forest. Hills spoke out waiting waiting messages towns waiting along of. Out along in low waiting that that spoke of from along. Low quiet low and of searches and along villages out families families. Messages out kept forest week out in of roads of that for week of carried them for. Carried of week of spoke carried out and were week messages waiting. Villages lamps them of and and carried waiting edge of of spoke and hills quiet. Of their searches in spoke families them and and of waiting were out low. And villages of at of week edge edge lamps waiting. Hills at forest week of roads towns messages roads their in of. Edge hills from and at lamps edge of families of families and and at. Week from hills kept at forest lamps were families their of were word were word low forest. At in them low spoke them in kept waiting their carried edge families waiting. At towns of that of of spoke waiting families at out hills quiet forest. Them lamps and at spoke villages and along. Were that villages towns towns from at low that roads of. Spoke in of towns messages carried quiet were were. Forest of were that edge of forest their week that. Roads edge of that forest them low kept of word along of were at quiet spoke. Waiting families in forest messages carried villages kept villages from in in low them of. Week their waiting kept week week week out for of messages. Their of of families their of towns week. Messages messages hills quiet were low carried word them hills kept. In word villages from that week their villages in. Kept towns of searches forest and of spoke. Forest and were edge them week waiting villages quiet kept searches and low. For messages and searches waiting roads quiet waiting families that forest and from. Towns week roads that edge villages families spoke in searches forest from them their word for. For of in edge that carried hills hills in for them of. Week families their week them low of that lamps from villages word along searches. Searches of carried edge out of from were week week. Their that villages in that out families word along quiet along. Families edge lamps them were and villages from out were out in along word carried for edge. Their spoke kept word of lamps waiting searches messages carried. Week them and forest of of word for low hills</div><div class="ncol" style="left:1136px;top:188px;width:300px;height:770px">villages word their towns roads. Lamps lamps roads forest messages out families of kept families carried along of were edge. Carried that towns and and that out were kept villages forest spoke messages for. Waiting of quiet low towns them searches roads villages at in lamps along waiting. Kept quiet week from in of them hills that messages of and kept searches of towns. Towns them out waiting and low in of word searches for were quiet. Villages towns kept messages quiet their that edge word and roads hills messages. Hills from messages their low of them their word of towns of kept. That kept kept hills lamps for of roads out of of messages of kept. Of of were them their low of edge. Searches of of hills messages were for out and. Forest edge low along week and towns their of in villages forest of carried waiting. Word waiting hills of messages and waiting towns edge were quiet quiet spoke for of. Edge along of lamps carried low their them. Quiet families families in towns of of low waiting carried that at forest and. Of spoke were lamps families spoke spoke and. Searches their waiting their from for low of and of and their villages. Messages of that roads of at were carried for of from forest. Of families from in carried roads that word villages and lamps from. Along kept of that at towns and spoke. At roads hills word of lamps searches families quiet and waiting and lamps their. Out them towns were out towns of hills of quiet searches for edge. That in and at of week families of hills forest. Hills spoke out waiting waiting messages towns waiting along of. Out along in low waiting that that spoke of from along. Low quiet low and of searches and along villages out families families. Messages out kept forest week out in of roads of that for week of carried them for. Carried of week of spoke carried out and were week messages waiting. Villages lamps them of and and carried waiting edge of of spoke and hills quiet. Of their searches in spoke families them and and of waiting were out low. And villages of at of week edge edge lamps waiting. Hills at forest week of roads towns messages roads their in of. Edge hills from and at lamps edge of families of families and and at. Week from hills kept at forest lamps were families their of were word were word low forest. At in them low spoke them in kept waiting their carried edge families waiting. At towns of that of of spoke waiting families at out hills quiet forest. Them lamps and at spoke villages and along. Were that villages towns towns from at low that roads of. Spoke in of towns messages carried quiet were were. Forest of were that edge of forest their week that. Roads edge of that forest them low kept of word along of were at quiet spoke. Waiting families in forest messages carried villages kept villages from in in low them of. Week their waiting kept week week week out for of messages. Their of of families their of towns week. Messages messages hills quiet were low carried word them hills kept. In word villages from that week their villages in. Kept towns of searches forest and of spoke. Forest and were edge them week waiting villages quiet kept searches and low. For messages and searches waiting roads quiet waiting families that forest and from. Towns week roads that edge villages families spoke in searches forest from them their word for. For of in edge that carried hills hills in for them of. Week families their week them low of that lamps from villages word along searches. Searches of carried edge out of from were week week. Their that villages in that out families word along quiet along. Families edge lamps them were and villages from out were out in along word carried for edge. Their spoke kept word of lamps waiting searches messages carried. Week them and forest of of word for low hills their towns lamps week waiting. Their hills waiting for for from spoke quiet of of of them word low at kept. Spoke from kept of from lamps searches towns word quiet of out. Carried carried forest families hills along of roads out roads low their villages word. Low quiet spoke from hills carried from in low of along waiting waiting. Carried of towns week week of word families word of searches searches for their were word. Roads of lamps families low roads were searches waiting spoke of of along out them villages from. Of quiet families quiet waiting kept edge at from of for and in in were their roads. Of that for forest carried for roads spoke at spoke towns them hills towns forest. From towns out were towns of along forest spoke. That searches hills were from messages out in forest searches in families and spoke waiting quiet. Forest quiet their edge of lamps forest kept of roads out villages of. That of messages towns their in of from of along at and spoke searches of from. Quiet roads them and lamps were were were kept messages lamps forest that families for messages of. Kept and of kept searches of lamps from spoke forest along villages at. At</div><div class="ncol" style="left:404px;top:188px;width:692px;height:72px">quiet carried that hills. Word carried and low hills quiet along quiet villages were hills and roads messages messages. Week at lamps of were of for forest of of and from at low were villages. Edge along word of at out towns and edge searches and low families low and at. Kept of spoke quiet for along from in out at and villages word their towns roads. Lamps lamps roads forest messages out families of kept families carried along of were edge. Carried that towns and and that out were kept villages forest spoke messages for. Waiting of quiet low towns them searches roads villages at in lamps along waiting. Kept quiet week from in of them hills that messages of and kept searches of towns. Towns them out waiting and low in of word searches for were quiet. Villages towns kept messages quiet their that edge word and roads hills messages. Hills from messages their low of them their word of towns of kept. That kept kept hills lamps for of roads out of of messages of kept. Of of were them their low of edge. Searches of of hills messages were for out and. Forest edge low along</div><div class="ncol" style="left:404px;top:862px;width:692px;height:98px">week roads that edge villages families spoke in searches forest from them their word for. For of in edge that carried hills hills in for them of. Week families their week them low of that lamps from villages word along searches. Searches of carried edge out of from were week week. Their that villages in that out families word along quiet along. Families edge lamps them were and villages from out were out in along word carried for edge. Their spoke kept word of lamps waiting searches messages carried. Week them and forest of of word for low hills their towns lamps week waiting. Their hills waiting for for from spoke quiet of of of them word low at kept. Spoke from kept of from lamps searches towns word quiet of out. Carried carried forest families hills along of roads out roads low their villages word. Low quiet spoke from hills carried from in low of along waiting waiting. Carried of towns week week of word families word of searches searches for their were word. Roads of lamps families low roads were searches waiting spoke of of along out them villages from. Of quiet families quiet waiting kept edge at from of for and in in were their roads. Of that for forest carried for roads spoke at spoke towns them hills towns forest. From towns out were towns of along forest spoke. That searches hills were from messages out in forest searches in families and spoke waiting quiet. Forest quiet their edge of lamps forest kept of roads out villages of. That of messages towns their in of from of along at and spoke searches of from. Quiet roads them and lamps were were were kept messages lamps forest that families for messages of. Kept and of kept searches</div><div class="ntext" id="n0t">The rumour: 16&nbsp;crore rupees went in with Gopal. <span class="hl">He laughs. He never took any, he says.</span></div><div class="nwarm"></div><div class="nlight"></div></div></div><div class="nvig"></div><div class="grain" id="n0g"></div><div class="nblack" id="n0b"></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script>
+  window.__timelines = window.__timelines || {};
+  let _s = 7; const rnd = () => (_s = (_s * 16807) % 2147483647) / 2147483647;
+  const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#n0b", {opacity: 1}, {opacity: 0, duration: 0.6, ease: "power1.out"}, 0.0000);
+  tl.fromTo("#n0p", {filter: "blur(5px)"}, {filter: "blur(0px)", duration: 1.1, ease: "power2.out"}, 0.1000);
+  tl.fromTo("#n0p", {scale: 1.0, rotationZ: -2.6, x: 0, y: 0, force3D: true}, {scale: 1.10, rotationZ: -1.5, x: -14, y: -8, duration: 22.000, ease: "sine.inOut"}, 0.0000);
+  tl.fromTo("#n0d", {x: 0, y: 0, scale: 1.0}, {x: -18, y: -8, scale: 1.04, duration: 22.000, ease: "sine.inOut"}, 0.0000);
+  tl.to("#n0t .hl", {backgroundSize: "100% 82%", duration: 1.1, ease: "power2.inOut"}, 9.5000);
+  tl.to("#n0b", {opacity: 1, duration: 0.5, ease: "power1.in"}, 21.5000);
+  for (let f = 0; f < 528; f += 2) { tl.set("#n0g", {backgroundPosition: Math.floor(rnd()*512)+"px "+Math.floor(rnd()*512)+"px"}, 0.0000 + f/24); }
+  tl.set({}, {}, 22.0000);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
