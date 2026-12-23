@@ -1,0 +1,126 @@
+{
+ "name": "switch_rewind_short_option5_vcr_v1",
+ "says": "a VHS video recorder stopped, rewound for two seconds, then PLAY",
+ "space": "booth",
+ "dur": 4.0,
+ "layers": [
+  {
+   "sound": "switch/push",
+   "pitch": -8,
+   "at": 0,
+   "gain": -1
+  },
+  {
+   "sound": "lock/latch",
+   "pitch": -6,
+   "at": 0.08,
+   "gain": -6,
+   "lowpass": 5000
+  },
+  {
+   "sound": "drill/electric",
+   "seed": 0,
+   "cut": [
+    0.5,
+    2.1
+   ],
+   "pitch": 2,
+   "at": 0.25,
+   "gain": -6,
+   "lowpass": 4800,
+   "highpass": 350,
+   "fade_in": 0.2,
+   "fade_out": 0.2
+  },
+  {
+   "sound": "drill/electric",
+   "seed": 1,
+   "cut": [
+    0.5,
+    2.1
+   ],
+   "pitch": 5,
+   "at": 0.97,
+   "gain": -6,
+   "lowpass": 4800,
+   "highpass": 350,
+   "fade_in": 0.2,
+   "fade_out": 0.2
+  },
+  {
+   "sound": "drill/electric",
+   "seed": 0,
+   "cut": [
+    0.5,
+    2.1
+   ],
+   "pitch": 3,
+   "at": 1.25,
+   "gain": -6,
+   "lowpass": 4800,
+   "highpass": 350,
+   "fade_in": 0.2,
+   "fade_out": 0.2
+  },
+  {
+   "sound": "vacuum/cleaner",
+   "dur": 2.0,
+   "pitch": 2,
+   "gain": -4,
+   "lowpass": 4200,
+   "highpass": 200,
+   "bend": [
+    [
+     0.0,
+     -4
+    ],
+    [
+     0.6,
+     2.4
+    ],
+    [
+     1.44,
+     4
+    ],
+    [
+     2.0,
+     -5
+    ]
+   ],
+   "level": [
+    [
+     0,
+     -12
+    ],
+    [
+     0.4,
+     -1
+    ],
+    [
+     1.6,
+     0
+    ],
+    [
+     2.0,
+     -8
+    ]
+   ],
+   "at": 0.25,
+   "fade_in": 0.05,
+   "fade_out": 0.1
+  },
+  {
+   "sound": "switch/push",
+   "pitch": -6,
+   "at": 2.25,
+   "gain": 0
+  },
+  {
+   "sound": "lock/latch",
+   "pitch": -5,
+   "at": 2.3,
+   "gain": -5,
+   "lowpass": 5000
+  }
+ ]
+}
