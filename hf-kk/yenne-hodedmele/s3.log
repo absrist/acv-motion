@@ -1,0 +1,34 @@
+◆  Capturing 12 frames at [5.6s, 41.8s, 51.9s, 55.6s, 59.6s, 70.3s, 79.6s, 82.3s, 92.9s, 120.7s, 126.8s, 134.6s] from yenne-hodedmele
+[HyperFrames] Not inlining "assets/fonts/GoogleSans.ttf" (4.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 11 loaded
+[hyperframes] snapshot: frame 1/12 at 5.6s
+[hyperframes] snapshot: frame 2/12 at 41.8s
+[hyperframes] snapshot: frame 3/12 at 51.9s
+[hyperframes] snapshot: frame 4/12 at 55.6s
+[hyperframes] snapshot: frame 5/12 at 59.6s
+[hyperframes] snapshot: frame 6/12 at 70.3s
+[hyperframes] snapshot: frame 7/12 at 79.6s
+[hyperframes] snapshot: frame 8/12 at 82.3s
+[hyperframes] snapshot: frame 9/12 at 92.9s
+[hyperframes] snapshot: frame 10/12 at 120.7s
+[hyperframes] snapshot: frame 11/12 at 126.8s
+[hyperframes] snapshot: frame 12/12 at 134.6s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\.hyperframes\video-state.json
+
+◇  12 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-00-at-5.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-01-at-41.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-02-at-51.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-03-at-55.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-04-at-59.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-05-at-70.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-06-at-79.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-07-at-82.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-08-at-92.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-09-at-120.7s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-10-at-126.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\frame-11-at-134.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\contact-sheet-1.jpg (grid view for AI review)
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s3\contact-sheet-2.jpg (grid view for AI review)

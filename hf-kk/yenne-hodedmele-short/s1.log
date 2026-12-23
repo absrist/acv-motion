@@ -1,0 +1,25 @@
+◆  Capturing 8 frames at [2.8s, 7.2s, 17s, 20.8s, 25s, 34.2s, 43.5s, 47.5s] from yenne-hodedmele-short
+[HyperFrames] Not inlining "assets/fonts/GoogleSans.ttf" (4.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 11 loaded
+[hyperframes] snapshot: frame 1/8 at 2.8s
+[hyperframes] snapshot: frame 2/8 at 7.2s
+[hyperframes] snapshot: frame 3/8 at 17s
+[hyperframes] snapshot: frame 4/8 at 20.8s
+[hyperframes] snapshot: frame 5/8 at 25s
+[hyperframes] snapshot: frame 6/8 at 34.2s
+[hyperframes] snapshot: frame 7/8 at 43.5s
+[hyperframes] snapshot: frame 8/8 at 47.5s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\.hyperframes\video-state.json
+
+◇  8 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\s1
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\s1\frame-00-at-2.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\s1\frame-01-at-7.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\s1\frame-02-at-17s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\s1\frame-03-at-20.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\s1\frame-04-at-25s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\s1\frame-05-at-34.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\s1\frame-06-at-43.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\s1\frame-07-at-47.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele-short\s1\contact-sheet.jpg (grid view for AI review)

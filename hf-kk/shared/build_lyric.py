@@ -416,6 +416,14 @@ THEMES["volume"] = {   # "Club poster" in Fonts.md
     "mark": "rgba(255,247,232,.75)", "mode": "rise",
 }
 
+THEMES["yenne"] = {   # Anek Kannada as lit tubes: pale core, amber and pink glow like the bar sign
+    "font": "Anek Kannada", "fontfile": ("Anek Kannada", "AnekKannada.ttf", "100 800; font-stretch:75% 125%"),
+    "css": ".side-left{left:72px} .ly .in{font-weight:700;font-stretch:86%;line-height:1.28;color:#fff0c9;text-shadow:0 0 4px #ffb52e,0 0 12px rgba(255,140,20,.95),0 0 30px rgba(255,110,0,.8),0 0 64px rgba(255,90,0,.55)} .r1 .in{font-size:104px}"
+           " .r2 .in{font-size:104px;color:#ffe6f7;text-shadow:0 0 4px #ff5fcd,0 0 12px rgba(255,40,180,.95),0 0 30px rgba(255,0,160,.8),0 0 64px rgba(255,0,150,.55)} .echo .in{font-size:170px}",
+    "shade": "linear-gradient(90deg, rgba(20,2,16,.45) 0%, rgba(20,2,16,.25) 26%, rgba(20,2,16,0) 42%), linear-gradient(180deg, rgba(0,0,0,0) 74%, rgba(10,2,8,.4) 100%)",
+    "mark": "rgba(255,240,235,.75)", "mode": "rise",
+}
+
 # ---------------------------------------------------------------- helpers
 class Lanes:
     def __init__(self, base): self.base, self.ends = base, []

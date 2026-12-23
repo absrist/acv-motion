@@ -1,0 +1,453 @@
+{
+ "theme": "yenne",
+ "title": "ಎಣ್ಣೆ ಹೊಡೆದ್ಮೇಲೆ",
+ "duration": 221.8,
+ "lyr": {
+  "side": "left",
+  "y": 42,
+  "gap": 128,
+  "maxw": 600
+ },
+ "photos": [
+  {
+   "src": "assets/img/yenne_1_raja.jpg",
+   "start": 0,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 20,
+    "gap": 132,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 0.49,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.06,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 42,
+    "gap": 128,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/yenne_1_raja.jpg",
+   "start": 0.93,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.04,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 20,
+    "gap": 132,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 1.15,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.06,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 42,
+    "gap": 128,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/yenne_2_silent.jpg",
+   "start": 2.45,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1345,
+   "lyr": {
+    "side": "left",
+    "y": 14,
+    "gap": 118,
+    "maxw": 610
+   }
+  },
+  {
+   "src": "assets/img/yenne_1_raja.jpg",
+   "start": 9.3,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 20,
+    "gap": 132,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 11.49,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.06,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 42,
+    "gap": 128,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/yenne_1_raja.jpg",
+   "start": 11.94,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.04,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 20,
+    "gap": 132,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 12.38,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.06,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 42,
+    "gap": 128,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/yenne_2_silent.jpg",
+   "start": 34.6,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.2,
+   "sx": 1345,
+   "lyr": {
+    "side": "left",
+    "y": 14,
+    "gap": 118,
+    "maxw": 610
+   }
+  },
+  {
+   "src": "assets/img/yenne_1_raja.jpg",
+   "start": 38.45,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 20,
+    "gap": 132,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/yenne_2_silent.jpg",
+   "start": 60.95,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1345,
+   "lyr": {
+    "side": "left",
+    "y": 14,
+    "gap": 118,
+    "maxw": 610
+   }
+  },
+  {
+   "src": "assets/img/yenne_1_raja.jpg",
+   "start": 65.3,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 20,
+    "gap": 132,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/yenne_1_raja.jpg",
+   "start": 76,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.02,
+   "sx": 1080,
+   "lyr": {
+    "side": "left",
+    "y": 20,
+    "gap": 132,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 108.6,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.06,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 42,
+    "gap": 128,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/yenne_3_auto.jpg",
+   "start": 113.4,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1130,
+   "lyr": {
+    "side": "left",
+    "y": 70,
+    "gap": 236,
+    "maxw": 384
+   }
+  },
+  {
+   "src": "assets/img/yenne_2_silent.jpg",
+   "start": 135.1,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1345,
+   "lyr": {
+    "side": "left",
+    "y": 14,
+    "gap": 118,
+    "maxw": 610
+   }
+  },
+  {
+   "src": "assets/img/yenne_1_raja.jpg",
+   "start": 139.45,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 20,
+    "gap": 132,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/yenne_4_morning.jpg",
+   "start": 161.2,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 60,
+    "gap": 112,
+    "maxw": 620
+   }
+  },
+  {
+   "src": "assets/img/yenne_2_silent.jpg",
+   "start": 173.1,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1345,
+   "lyr": {
+    "side": "left",
+    "y": 14,
+    "gap": 118,
+    "maxw": 610
+   }
+  },
+  {
+   "src": "assets/img/yenne_1_raja.jpg",
+   "start": 174.65,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 20,
+    "gap": 132,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/yenne_3_auto.jpg",
+   "start": 185.15,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1130,
+   "lyr": {
+    "side": "left",
+    "y": 70,
+    "gap": 236,
+    "maxw": 384
+   }
+  },
+  {
+   "src": "assets/img/yenne_1_raja.jpg",
+   "start": 188.72,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 20,
+    "gap": 132,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 211.6,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.06,
+   "sx": 1300,
+   "lyr": {
+    "side": "left",
+    "y": 42,
+    "gap": 128,
+    "maxw": 600
+   }
+  },
+  {
+   "src": "assets/img/yenne_3_auto.jpg",
+   "start": 214.9,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1130,
+   "lyr": {
+    "side": "left",
+    "y": 70,
+    "gap": 236,
+    "maxw": 384
+   }
+  }
+ ],
+ "doodles": [],
+ "cards": [],
+ "endfade": 1.2,
+ "mark_bottom": 30,
+ "particles": [],
+ "glow": {
+  "on": [
+   [
+    11.5,
+    34.4
+   ],
+   [
+    72.2,
+    113
+   ],
+   [
+    146.3,
+    161
+   ],
+   [
+    178.1,
+    185
+   ],
+   [
+    188.7,
+    212
+   ]
+  ],
+  "min": 0.5,
+  "peak": 0.4,
+  "css": "radial-gradient(ellipse 50% 60% at 0% 0%, rgba(255,60,190,.5), rgba(255,60,190,0) 70%), radial-gradient(ellipse 50% 45% at 80% 0%, rgba(255,150,30,.4), rgba(255,150,30,0) 70%)"
+ },
+ "short": {
+  "start": 34.75,
+  "end": 90.0,
+  "focus": 1300,
+  "lyr_y": 772,
+  "gap": 168,
+  "css": "#vtitle{display:none}"
+ }
+}

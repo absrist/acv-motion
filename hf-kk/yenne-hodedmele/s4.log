@@ -1,0 +1,17 @@
+◆  Capturing 4 frames at [13s, 168.3s, 173.9s, 187.8s] from yenne-hodedmele
+[HyperFrames] Not inlining "assets/fonts/GoogleSans.ttf" (4.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 11 loaded
+[hyperframes] snapshot: frame 1/4 at 13s
+[hyperframes] snapshot: frame 2/4 at 168.3s
+[hyperframes] snapshot: frame 3/4 at 173.9s
+[hyperframes] snapshot: frame 4/4 at 187.8s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\.hyperframes\video-state.json
+
+◇  4 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s4
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s4\frame-00-at-13s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s4\frame-01-at-168.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s4\frame-02-at-173.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s4\frame-03-at-187.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne-hodedmele\s4\contact-sheet.jpg (grid view for AI review)
