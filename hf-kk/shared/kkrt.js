@@ -118,6 +118,13 @@
       tl.fromTo(band, { opacity: 0.0 }, { opacity: 0.9, duration: 0.06, yoyo: true, repeat: 1, ease: "power1.out", immediateRender: false }, +b);
     });
 
+    // Party light: a coloured wash that breathes on strong beats.
+    var glow = document.getElementById("beatglow");
+    if (glow) (glow.getAttribute("data-beats") || "").split(",").filter(Boolean).forEach(function (b) {
+      tl.fromTo(glow, { opacity: 0 }, { opacity: num(glow, "peak", 0.5), duration: 0.07, ease: "power1.out", immediateRender: false }, +b);
+      tl.to(glow, { opacity: 0, duration: 0.3, ease: "power2.out" }, +b + 0.08);
+    });
+
     // Particles: dust motes / rain / petals, positions computed from time.
     document.querySelectorAll(".particles").forEach(function (parts) {
       var kind = parts.getAttribute("data-kind"), ns = "http://www.w3.org/2000/svg";
@@ -128,6 +135,7 @@
         var e;
         if (kind === "rain") { e = document.createElementNS(ns, "line"); e.setAttribute("x1", 0); e.setAttribute("y1", 0); e.setAttribute("x2", -7); e.setAttribute("y2", 44); e.setAttribute("stroke", "rgba(235,245,255,.5)"); e.setAttribute("stroke-width", "2"); }
         else if (kind === "petals") { e = document.createElementNS(ns, "ellipse"); e.setAttribute("rx", 9); e.setAttribute("ry", 6); e.setAttribute("fill", "#ffd23f"); }
+        else if (kind === "confetti") { var cc = ["#ff4fa3", "#ffc94d", "#fff1e6", "#ff3b52"]; e = document.createElementNS(ns, "rect"); e.setAttribute("x", -6); e.setAttribute("y", -3.5); e.setAttribute("width", 12); e.setAttribute("height", 7); e.setAttribute("fill", cc[i % 4]); }
         else { e = document.createElementNS(ns, "circle"); e.setAttribute("r", 1.6 + 2.2 * (kkHash(i, 21) * 0.5 + 0.5)); e.setAttribute("fill", "rgba(255,214,140,.75)"); }
         parts.appendChild(e); items.push(e);
       }
@@ -140,6 +148,7 @@
           var x, y, r = 0, o = 1;
           if (kind === "rain") { var sp = 1500 + 500 * h2; y = ((h1 * 1200 + sp * t) % 1200) - 60; x = h2 * 2100 - 90 - y * 0.16; }
           else if (kind === "petals") { var sp2 = 70 + 60 * h2; y = ((h1 * 1250 + sp2 * t) % 1250) - 80; x = h2 * 1920 + 60 * Math.sin(t * 0.8 + i); r = (t * 60 * h3) % 360; }
+          else if (kind === "confetti") { var sp3 = 90 + 90 * h2; y = ((h1 * 1250 + sp3 * t) % 1250) - 80; x = h2 * 1920 + 46 * Math.sin(t * 1.3 + i * 2.1); r = (t * 150 * h3 + i * 47) % 360; }
           else { x = (h1 * 1920 + 18 * t * h3 + 30 * Math.sin(t * 0.3 + i)) % 1920; y = (h2 * 1080 - 10 * t * (0.5 + h2) + 2160) % 1080; o = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.7 + i * 1.7)); }
           e.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + r.toFixed(0) + ")");
           if (kind === "dust") e.setAttribute("opacity", o.toFixed(2));

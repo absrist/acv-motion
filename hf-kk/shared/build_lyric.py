@@ -389,6 +389,16 @@ THEMES = {
     },
 }
 
+THEMES["innonde"] = {
+    "font": "Akaya Kanadaka", "fontfile": ("Akaya Kanadaka", "AkayaKanadaka-Regular.ttf", "400"),
+    "css": ".side-left{left:104px} .ly .in{color:#fff6ef;line-height:1.25;text-shadow:0 0 22px rgba(10,0,8,.85),0 3px 14px rgba(0,0,0,.7)} .r1 .in{font-size:92px} .r2 .in{font-size:104px;color:#ffb3c4}"
+           " .her.r2 .in{color:#ffc46b}"
+           " .chorus .in{color:#ff4a5c;text-shadow:0 0 4px rgba(255,150,150,.55),0 0 26px rgba(255,20,60,.75),0 0 70px rgba(255,0,70,.45),0 3px 12px rgba(0,0,0,.75)} .chorus.r1 .in{font-size:116px} .chorus.r2 .in{font-size:116px;color:#fff1ea}"
+           " .echo .in{font-size:120px}",
+    "shade": "linear-gradient(90deg, rgba(12,2,12,.3) 0%, rgba(12,2,12,.2) 28%, rgba(12,2,12,0) 50%), linear-gradient(180deg, rgba(0,0,0,0) 78%, rgba(8,0,8,.4) 100%)",
+    "mark": "rgba(255,240,235,.75)", "mode": "rise",
+}
+
 # ---------------------------------------------------------------- helpers
 class Lanes:
     def __init__(self, base): self.base, self.ends = base, []
@@ -439,15 +449,17 @@ def build(song_dir, short=None, out_dir=None):
     # photos (crossfade 1.1 s: each photo begins 1.1 s before the previous ends)
     photos = plan["photos"]
     for i, p in enumerate(photos):
-        s = p["start"] - (1.1 if i else 0)
+        fl = p.get("fade", 1.1)  # crossfade length
+        s = p["start"] - (fl if i else 0)
         e = photos[i + 1]["start"] if i + 1 < len(photos) else D
         w_ = win(s, e)
         if not w_: continue
         st, du = w_
-        fade = 1.1 if (i and s >= t0) else 0
+        fade = fl if (i and s >= t0) else 0
         z = p.get("zoom", [1.0, 1.045])
+        shift = f";left:{short.get('focus', 960) - p['sx']:.0f}px" if vertical and "sx" in p else ""
         stage.append(f'<div id="ph{i}" class="clip photo" data-start="{r3(st)}" data-duration="{r3(du)}" data-track-index="{lanes_p.take(st, st + du)}" '
-                     f'data-z0="{z[0]}" data-z1="{z[1]}" data-fadein="{fade}" style="z-index:{1 + i}"><div class="pin">'
+                     f'data-z0="{z[0]}" data-z1="{z[1]}" data-fadein="{fade}" style="z-index:{1 + i}{shift}"><div class="pin">'
                      f'<img src="{p["src"]}" alt="" style="transform-origin:{p.get("origin", "50% 50%")};object-position:{p.get("pos", "50% 50%")}"/>'
                      f'</div></div>')
 
@@ -481,6 +493,13 @@ def build(song_dir, short=None, out_dir=None):
         stage.append(f'<svg id="dd{k}" class="clip doodle" data-start="{r3(st)}" data-duration="{r3(du)}" data-track-index="{lanes_d.take(st, st + du)}" {attrs} '
                      f'viewBox="0 0 1920 1080"{' style="z-index:75"' if d.get("top") else ""}><g class="fade"><g transform="translate({d["x"]} {d["y"]}) scale({s_}){rot}"><g class="anim"><g class="pulse"><g class="boil">'
                      f'{shapes}</g></g></g></g></g></svg>')
+
+    # party light on the beat
+    if plan.get("glow"):
+        beats = json.load(open(os.path.join(song_dir, "beats.json"))); g = plan["glow"]
+        bl = [b for b, s in zip(beats["beats"], beats["strength"]) if s >= g.get("min", 0.5) and any(a <= b < e for a, e in g["on"]) and t0 <= b <= t1]
+        stage.append(f'<div id="glowwrap" class="clip" data-start="0" data-duration="{r3(SD)}" data-track-index="9" style="position:absolute;inset:0;z-index:29;mix-blend-mode:screen">'
+                     f'<div id="beatglow" data-peak="{g.get("peak", 0.5)}" data-beats="{",".join(r3(b - t0) for b in bl)}" style="position:absolute;inset:0;opacity:0;background:{g["css"]}"></div></div>')
 
     # border band (Ilkal)
     if plan.get("band"):

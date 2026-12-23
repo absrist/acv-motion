@@ -1,0 +1,270 @@
+{
+ "theme": "innonde",
+ "title": "ಇನ್ನೊಂದೇ ಹಾಡು",
+ "duration": 174.3,
+ "lyr": {
+  "side": "left",
+  "y": 390,
+  "gap": 138,
+  "maxw": 760
+ },
+ "photos": [
+  {
+   "src": "assets/img/title.jpg",
+   "start": 0,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.6,
+   "sx": 1290,
+   "lyr": {
+    "side": "left",
+    "y": 400,
+    "gap": 138,
+    "maxw": 700
+   }
+  },
+  {
+   "src": "assets/img/inn_1_wall.jpg",
+   "start": 16.6,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 1.1,
+   "sx": 1290,
+   "lyr": {
+    "side": "left",
+    "y": 400,
+    "gap": 138,
+    "maxw": 700
+   }
+  },
+  {
+   "src": "assets/img/inn_2_hand.jpg",
+   "start": 45.0,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.6,
+   "sx": 1380,
+   "lyr": {
+    "side": "left",
+    "y": 400,
+    "gap": 138,
+    "maxw": 760
+   }
+  },
+  {
+   "src": "assets/img/inn_4_chorus.jpg",
+   "start": 57.9,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.6,
+   "sx": 1290,
+   "lyr": {
+    "side": "left",
+    "y": 380,
+    "gap": 138,
+    "maxw": 800
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 78.9,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 1290,
+   "lyr": {
+    "side": "left",
+    "y": 400,
+    "gap": 138,
+    "maxw": 700
+   }
+  },
+  {
+   "src": "assets/img/inn_3_foot.jpg",
+   "start": 92.4,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.6,
+   "sx": 1290,
+   "lyr": {
+    "side": "left",
+    "y": 380,
+    "gap": 138,
+    "maxw": 730
+   }
+  },
+  {
+   "src": "assets/img/inn_5_fifty.jpg",
+   "start": 113.2,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.6,
+   "sx": 1345,
+   "lyr": {
+    "side": "left",
+    "y": 330,
+    "gap": 138,
+    "maxw": 760
+   }
+  },
+  {
+   "src": "assets/img/inn_4_chorus.jpg",
+   "start": 120.4,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.6,
+   "sx": 1290,
+   "lyr": {
+    "side": "left",
+    "y": 380,
+    "gap": 138,
+    "maxw": 800
+   }
+  },
+  {
+   "src": "assets/img/inn_5_fifty.jpg",
+   "start": 133.9,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.6,
+   "sx": 1345,
+   "lyr": {
+    "side": "left",
+    "y": 330,
+    "gap": 138,
+    "maxw": 760
+   }
+  },
+  {
+   "src": "assets/img/inn_4_chorus.jpg",
+   "start": 140.6,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.3,
+   "sx": 1290,
+   "lyr": {
+    "side": "left",
+    "y": 380,
+    "gap": 138,
+    "maxw": 800
+   }
+  },
+  {
+   "src": "assets/img/inn_6_dawn.jpg",
+   "start": 146.3,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 1310,
+   "lyr": {
+    "side": "left",
+    "y": 250,
+    "gap": 138,
+    "maxw": 900
+   }
+  }
+ ],
+ "doodles": [],
+ "particles": [
+  {
+   "kind": "confetti",
+   "n": 46,
+   "on": [
+    [
+     57.9,
+     92.4
+    ],
+    [
+     120.4,
+     134.0
+    ],
+    [
+     140.45,
+     146.0
+    ]
+   ]
+  },
+  {
+   "kind": "dust",
+   "n": 24,
+   "on": [
+    [
+     0,
+     57.9
+    ],
+    [
+     92.4,
+     120.4
+    ],
+    [
+     134.0,
+     140.4
+    ],
+    [
+     146.0,
+     174.3
+    ]
+   ]
+  }
+ ],
+ "glow": {
+  "on": [
+   [
+    20.8,
+    50
+   ],
+   [
+    58.0,
+    92.0
+   ],
+   [
+    104,
+    119
+   ],
+   [
+    120.5,
+    133.4
+   ],
+   [
+    140.5,
+    146.0
+   ]
+  ],
+  "min": 0.6,
+  "peak": 0.42,
+  "css": "radial-gradient(ellipse 60% 70% at 88% 0%, rgba(255,40,170,.55), rgba(255,40,170,0) 70%), radial-gradient(ellipse 60% 50% at 60% 105%, rgba(255,30,150,.45), rgba(255,30,150,0) 70%)"
+ },
+ "cards": [],
+ "endfade": 1.2,
+ "mark_bottom": 38,
+ "short": {
+  "start": 113.2,
+  "end": 152.4,
+  "focus": 1290,
+  "lyr_y": 1330,
+  "gap": 150,
+  "css": "#vtitle{top:auto;bottom:120px} .ly .in{font-size:112px} .chorus.r1 .in,.chorus.r2 .in{font-size:138px}"
+ }
+}

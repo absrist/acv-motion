@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/kkrt.js"></script>
+<style>
+@font-face { font-family: "Akaya Kanadaka"; src: url("assets/fonts/AkayaKanadaka-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Caveat"; src: url("assets/fonts/Caveat-700-latin.woff2"); font-weight: 700; }
+@font-face { font-family: "Noto Serif Kannada"; src: url("assets/fonts/NotoSerifKannada.ttf"); font-weight: 100 900; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1920px; height:1080px; overflow:hidden; background:#000; }
+#root { position:relative; width:1920px; height:1080px; overflow:hidden; background:#000; }
+#stage{position:absolute;inset:0}
+.photo, .photo .pin { position:absolute; inset:0; overflow:hidden; }
+.photo img { position:absolute; inset:0; width:1920px; height:1080px; object-fit:cover; }
+#shade { position:absolute; inset:0; z-index:30; background:linear-gradient(90deg, rgba(12,2,12,.3) 0%, rgba(12,2,12,.2) 28%, rgba(12,2,12,0) 50%), linear-gradient(180deg, rgba(0,0,0,0) 78%, rgba(8,0,8,.4) 100%); }
+.partwrap { position:absolute; inset:0; z-index:31; } .particles { position:absolute; inset:0; width:1920px; height:1080px; }
+.doodle { position:absolute; inset:0; width:1920px; height:1080px; z-index:40; overflow:visible; }
+.doodle .d { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.ly { position:absolute; white-space:nowrap; z-index:60; font-family:"Akaya Kanadaka", sans-serif; }
+.ly .in { display:inline-block; } .ly .w { display:inline-block; margin-right:.26em; } .ly .w:last-child { margin-right:0; }
+.side-left { left:140px; } .side-right { right:120px; text-align:right; } .side-center { left:0; width:1920px; text-align:center; }
+#mark { position:absolute; bottom:38px; left:0; width:1920px; text-align:center; color:rgba(255,240,235,.75); font:600 20px/1 Georgia,serif; letter-spacing:.5em; z-index:80; text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.55); }
+#vtitle { position:absolute; top:150px; left:0; width:1920px; text-align:center; z-index:80; }
+#vtitle .vt { font-family:"Akaya Kanadaka"; font-weight:700; font-size:64px; color:#fff; text-shadow:0 3px 18px rgba(0,0,0,.6); }
+#vtitle .vs { margin-top:14px; font:600 20px/1 Georgia,serif; letter-spacing:.5em; color:rgba(255,255,255,.8); }
+#endwrap { position:absolute; inset:0; z-index:100; pointer-events:none; } #endfade { position:absolute; inset:0; background:#000; opacity:0; }
+.card { position:absolute; inset:0; z-index:85; } .cwrap { position:absolute; inset:0; }
+.ctext { position:absolute; left:0; width:1920px; top:420px; text-align:center; }
+.ctitle { display:inline-block; } .csub { margin-top:22px; }
+.card-weave .half { position:absolute; top:0; width:962px; height:1080px;
+  background:
+   repeating-linear-gradient(90deg, rgba(122,20,36,.0) 0 22px, rgba(255,197,49,.22) 22px 24px),
+   repeating-linear-gradient(0deg, rgba(122,20,36,.0) 0 22px, rgba(255,197,49,.22) 22px 24px),
+   linear-gradient(#b3192e,#a3142a); }
+.card-weave .hl { left:0; box-shadow: inset -28px 0 0 #5c0d1a, inset -34px 0 0 #ffc531, inset -60px 0 0 #7a1424, inset -64px 0 0 #ffc531; }
+.card-weave .hr { right:0; box-shadow: inset 28px 0 0 #5c0d1a, inset 34px 0 0 #ffc531, inset 60px 0 0 #7a1424, inset 64px 0 0 #ffc531; }
+.card-weave .ctext { z-index:2; }
+.card-paper .paper { position:absolute; left:440px; top:210px; width:1040px; height:600px; border-radius:6px;
+  background: linear-gradient(90deg, rgba(0,0,0,0) 110px, rgba(220,80,90,.45) 110px 113px, rgba(0,0,0,0) 113px),
+   repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 47px, rgba(70,110,170,.28) 47px 49px), #fbf6ea;
+  box-shadow: 0 30px 80px rgba(0,0,0,.45); transform: rotate(-1.5deg); }
+#band { position:absolute; left:0; bottom:0; width:1920px; height:64px; z-index:55;
+  background: repeating-linear-gradient(90deg, #ffc531 0 14px, #7a1424 14px 28px) top / 100% 10px no-repeat, linear-gradient(180deg, #7a1424 10px, #5c0d1a 64px); }
+#band::after { content:""; position:absolute; left:0; right:0; top:18px; height:22px;
+  background: repeating-linear-gradient(90deg, transparent 0 8px, #ffc531 8px 10px, transparent 10px 18px), linear-gradient(180deg, transparent 9px, #ffc531 9px 13px, transparent 13px); opacity:.9; }
+#bandglow { position:absolute; inset:-6px 0 0 0; background:linear-gradient(180deg, rgba(255,214,90,.9), rgba(255,197,49,0)); opacity:0; mix-blend-mode:screen; }
+.side-left{left:104px} .ly .in{color:#fff6ef;line-height:1.25;text-shadow:0 0 22px rgba(10,0,8,.85),0 3px 14px rgba(0,0,0,.7)} .r1 .in{font-size:92px} .r2 .in{font-size:104px;color:#ffb3c4} .her.r2 .in{color:#ffc46b} .chorus .in{color:#ff4a5c;text-shadow:0 0 4px rgba(255,150,150,.55),0 0 26px rgba(255,20,60,.75),0 0 70px rgba(255,0,70,.45),0 3px 12px rgba(0,0,0,.75)} .chorus.r1 .in{font-size:116px} .chorus.r2 .in{font-size:116px;color:#fff1ea} .echo .in{font-size:120px}
+
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="174.3" data-width="1920" data-height="1080">
+<audio id="song" class="clip" src="assets/song.mp3" data-start="0" data-duration="174.3" data-track-index="0" data-volume="1"></audio>
+<div id="stage">
+<div id="ph0" class="clip photo" data-start="0" data-duration="16.6" data-track-index="2" data-z0="1.0" data-z1="1.0" data-fadein="0" style="z-index:1"><div class="pin"><img src="assets/img/title.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph1" class="clip photo" data-start="15.5" data-duration="29.5" data-track-index="3" data-z0="1.0" data-z1="1.0" data-fadein="1.1" style="z-index:2"><div class="pin"><img src="assets/img/inn_1_wall.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph2" class="clip photo" data-start="44.4" data-duration="13.5" data-track-index="2" data-z0="1.0" data-z1="1.0" data-fadein="0.6" style="z-index:3"><div class="pin"><img src="assets/img/inn_2_hand.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph3" class="clip photo" data-start="57.3" data-duration="21.6" data-track-index="3" data-z0="1.0" data-z1="1.0" data-fadein="0.6" style="z-index:4"><div class="pin"><img src="assets/img/inn_4_chorus.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph4" class="clip photo" data-start="78.5" data-duration="13.9" data-track-index="2" data-z0="1.0" data-z1="1.0" data-fadein="0.4" style="z-index:5"><div class="pin"><img src="assets/img/title.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph5" class="clip photo" data-start="91.8" data-duration="21.4" data-track-index="3" data-z0="1.0" data-z1="1.0" data-fadein="0.6" style="z-index:6"><div class="pin"><img src="assets/img/inn_3_foot.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph6" class="clip photo" data-start="112.6" data-duration="7.8" data-track-index="2" data-z0="1.0" data-z1="1.0" data-fadein="0.6" style="z-index:7"><div class="pin"><img src="assets/img/inn_5_fifty.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph7" class="clip photo" data-start="119.8" data-duration="14.1" data-track-index="3" data-z0="1.0" data-z1="1.0" data-fadein="0.6" style="z-index:8"><div class="pin"><img src="assets/img/inn_4_chorus.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph8" class="clip photo" data-start="133.3" data-duration="7.3" data-track-index="2" data-z0="1.0" data-z1="1.0" data-fadein="0.6" style="z-index:9"><div class="pin"><img src="assets/img/inn_5_fifty.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph9" class="clip photo" data-start="140.3" data-duration="6" data-track-index="3" data-z0="1.0" data-z1="1.0" data-fadein="0.3" style="z-index:10"><div class="pin"><img src="assets/img/inn_4_chorus.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="ph10" class="clip photo" data-start="145.9" data-duration="28.4" data-track-index="2" data-z0="1.0" data-z1="1.0" data-fadein="0.4" style="z-index:11"><div class="pin"><img src="assets/img/inn_6_dawn.jpg" alt="" style="transform-origin:50% 50%;object-position:50% 50%"/></div></div>
+<div id="shade" class="clip" data-start="0" data-duration="174.3" data-track-index="5"></div>
+<div id="partwrap0" class="clip partwrap" data-start="0" data-duration="174.3" data-track-index="6"><svg id="particles0" class="particles" viewBox="0 0 1920 1080" data-kind="confetti" data-n="46" data-on="57.9:92.4,120.4:134,140.45:146"></svg></div>
+<div id="partwrap1" class="clip partwrap" data-start="0" data-duration="174.3" data-track-index="7"><svg id="particles1" class="particles" viewBox="0 0 1920 1080" data-kind="dust" data-n="24" data-on="0:57.9,92.4:120.4,134:140.4,146:174.3"></svg></div>
+<div id="glowwrap" class="clip" data-start="0" data-duration="174.3" data-track-index="9" style="position:absolute;inset:0;z-index:29;mix-blend-mode:screen"><div id="beatglow" data-peak="0.42" data-beats="21.223,21.548,21.85,22.5,22.825,23.127,23.452,23.777,24.102,24.404,25.054,25.356,26.331,26.633,26.958,27.609,31.092,31.44,31.765,32.067,32.717,33.042,33.344,33.669,33.994,34.296,34.621,35.271,36.548,37.825,38.452,38.777,39.102,39.404,39.729,40.38,40.705,41.006,41.657,41.982,43.212,43.561,44.513,45.79,46.115,47.067,48.042,48.344,48.669,49.644,49.946,60.163,60.488,61.115,61.44,62.067,62.392,62.717,63.669,63.994,64.946,65.271,65.898,66.223,66.548,68.151,68.476,69.103,69.73,70.055,70.705,71.007,71.332,72.284,72.609,73.561,73.886,74.838,75.163,76.115,76.765,77.392,78.344,78.669,78.994,79.296,79.621,79.946,80.271,80.898,81.223,81.548,81.85,82.5,82.826,83.453,83.778,84.103,84.405,84.73,85.055,85.38,86.657,87.934,88.561,88.886,89.211,89.513,90.163,90.488,90.79,91.115,91.44,91.742,104.211,104.536,104.838,106.115,106.765,107.09,107.392,108.669,108.971,109.621,109.946,110.899,113.731,114.73,115.055,116.007,116.634,116.959,118.538,118.886,122.717,123.043,123.344,123.995,124.621,124.947,125.272,125.597,125.899,126.224,126.549,127.501,128.151,128.453,128.778,129.103,131.007,131.657,142.501,142.826,143.151,143.778,144.103,145.055,145.38" style="position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 60% 70% at 88% 0%, rgba(255,40,170,.55), rgba(255,40,170,0) 70%), radial-gradient(ellipse 60% 50% at 60% 105%, rgba(255,30,150,.45), rgba(255,30,150,0) 70%)"></div></div>
+</div>
+<div id="ly0_0" class="clip ly side-left r1 him echo" data-start="18.53" data-duration="3.17" data-track-index="60" data-mode="rise" data-span="0.81" data-maxw="700" data-pop="" style="top:400px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
+<div id="ly1_0" class="clip ly side-left r1 him" data-start="30.49" data-duration="4.75" data-track-index="60" data-mode="rise" data-span="0.63" data-maxw="700" data-pop="" style="top:400px"><div class="in"><span class="w">ರಾತ್ರಿ</span><span class="w">ಪೂರ್ತಿ</span></div></div>
+<div id="ly1_1" class="clip ly side-left r2 him" data-start="31.75" data-duration="3.49" data-track-index="61" data-mode="rise" data-span="0.97" data-maxw="700" data-pop="" style="top:538px"><div class="in"><span class="w">ಗೋಡೆಗೆ</span><span class="w">ಒರಗ್ಕೊಂಡಿದ್ದೆ</span></div></div>
+<div id="ly2_0" class="clip ly side-left r1 him" data-start="35.33" data-duration="5.05" data-track-index="60" data-mode="rise" data-span="0.6" data-maxw="700" data-pop="" style="top:400px"><div class="in"><span class="w">ಹಾಯ್</span><span class="w">ಹೇಳೋಕೆ</span></div></div>
+<div id="ly2_1" class="clip ly side-left r2 him" data-start="36.53" data-duration="3.85" data-track-index="61" data-mode="rise" data-span="1.15" data-maxw="700" data-pop="" style="top:538px"><div class="in"><span class="w">ಮೂರು</span><span class="w">ಸಲ</span><span class="w">ಬಂದು</span><span class="w">ಹೋಗಿದ್ದೆ</span></div></div>
+<div id="ly3_0" class="clip ly side-left r1 him" data-start="41.33" data-duration="3.61" data-track-index="60" data-mode="rise" data-span="0.805" data-maxw="700" data-pop="" style="top:400px"><div class="in"><span class="w">ನೀನ್</span><span class="w">ಬ್ಯಾಗ್</span><span class="w">ತಗೊಂಡೆ</span></div></div>
+<div id="ly3_1" class="clip ly side-left r2 him" data-start="42.94" data-duration="2" data-track-index="61" data-mode="rise" data-span="0.805" data-maxw="700" data-pop="" style="top:538px"><div class="in"><span class="w">ಕ್ಯಾಬ್</span><span class="w">ಬುಕ್</span><span class="w">ಮಾಡ್ದೆ</span></div></div>
+<div id="ly4_0" class="clip ly side-left r1 him" data-start="44.99" data-duration="5.92" data-track-index="60" data-mode="rise" data-span="1.245" data-maxw="760" data-pop="" style="top:400px"><div class="in"><span class="w">ಡಿಜೆ</span><span class="w">ಈ</span><span class="w">ಹಾಡು</span><span class="w">ಹಾಕ್ದ</span></div></div>
+<div id="ly4_1" class="clip ly side-left r2 him" data-start="47.48" data-duration="3.43" data-track-index="61" data-mode="rise" data-span="1.025" data-maxw="760" data-pop="" style="top:538px"><div class="in"><span class="w">ನಾನ್</span><span class="w">ಕೈ</span><span class="w">ಚಾಚ್ದೆ</span></div></div>
+<div id="ly5_0" class="clip ly side-left r1 her" data-start="50.96" data-duration="2.36" data-track-index="60" data-mode="rise" data-span="0.655" data-maxw="760" data-pop="" style="top:400px"><div class="in"><span class="w">ಕ್ಯಾಬು</span><span class="w">ಬರೋಕೆ</span></div></div>
+<div id="ly5_1" class="clip ly side-left r2 her" data-start="52.27" data-duration="1.05" data-track-index="61" data-mode="rise" data-span="0.55" data-maxw="760" data-pop="" style="top:538px"><div class="in"><span class="w">ಮೂರೇ</span><span class="w">ನಿಮಿಷ</span></div></div>
+<div id="ly6_0" class="clip ly side-left r1 her" data-start="53.37" data-duration="4.27" data-track-index="60" data-mode="rise" data-span="0.68" data-maxw="760" data-pop="" style="top:400px"><div class="in"><span class="w">ಈಗಾ</span><span class="w">ಕೇಳೋದು?</span></div></div>
+<div id="ly6_1" class="clip ly side-left r2 her" data-start="54.73" data-duration="2.91" data-track-index="61" data-mode="rise" data-span="0.68" data-maxw="760" data-pop="" style="top:538px"><div class="in"><span class="w">ಏನ್</span><span class="w">ಮನುಷ್ಯ!</span></div></div>
+<div id="ly7_0" class="clip ly side-left r1 chorus" data-start="57.88" data-duration="2.48" data-track-index="60" data-mode="rise" data-span="0.66" data-maxw="800" data-pop="" style="top:380px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
+<div id="ly7_1" class="clip ly side-left r2 chorus" data-start="59.2" data-duration="1.16" data-track-index="61" data-mode="rise" data-span="0.605" data-maxw="800" data-pop="" style="top:518px"><div class="in"><span class="w">ಹೋಗ್ಬೇಡ</span><span class="w">ನೋಡು</span></div></div>
+<div id="ly8_0" class="clip ly side-left r1 chorus" data-start="60.41" data-duration="2.39" data-track-index="60" data-mode="rise" data-span="0.655" data-maxw="800" data-pop="" style="top:380px"><div class="in"><span class="w">ಹೀಲ್ಸು</span><span class="w">ಬಿಚ್ಚಿಡು</span></div></div>
+<div id="ly8_1" class="clip ly side-left r2 chorus" data-start="61.72" data-duration="1.08" data-track-index="61" data-mode="rise" data-span="0.565" data-maxw="800" data-pop="" style="top:518px"><div class="in"><span class="w">ಕೈ</span><span class="w">ಇಲ್ಲಿ</span><span class="w">ಕೊಡು</span></div></div>
+<div id="ly9_0" class="clip ly side-left r1 chorus" data-start="62.85" data-duration="3.81" data-track-index="60" data-mode="rise" data-span="0.62" data-maxw="800" data-pop="" style="top:380px"><div class="in"><span class="w">ಮೂರೇ</span><span class="w">ನಿಮಿಷ</span></div></div>
+<div id="ly9_1" class="clip ly side-left r2 chorus" data-start="64.09" data-duration="2.57" data-track-index="61" data-mode="rise" data-span="0.68" data-maxw="800" data-pop="" style="top:518px"><div class="in"><span class="w">ಆಮೇಲೆ</span><span class="w">ಹೊರಡು</span></div></div>
+<div id="ly10_0" class="clip ly side-left r1 chorus echo" data-start="66.71" data-duration="2.85" data-track-index="60" data-mode="rise" data-span="0.65" data-maxw="800" data-pop="" style="top:380px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
+<div id="ly11_0" class="clip ly side-left r1 her" data-start="92.85" data-duration="4.99" data-track-index="60" data-mode="rise" data-span="1.21" data-maxw="730" data-pop="" style="top:380px"><div class="in"><span class="w">ಹೆಸ್ರೂ</span><span class="w">ಕೇಳಿಲ್ಲ</span></div></div>
+<div id="ly11_1" class="clip ly side-left r2 her" data-start="95.27" data-duration="2.57" data-track-index="61" data-mode="rise" data-span="0.95" data-maxw="730" data-pop="" style="top:518px"><div class="in"><span class="w">ಊರೂ</span><span class="w">ಕೇಳಿಲ್ಲ</span></div></div>
+<div id="ly12_0" class="clip ly side-left r1 her" data-start="97.89" data-duration="4.78" data-track-index="60" data-mode="rise" data-span="1.2" data-maxw="730" data-pop="" style="top:380px"><div class="in"><span class="w">ಕಾಲ್</span><span class="w">ತುಳ್ದೆ</span><span class="w">ನೀನು</span></div></div>
+<div id="ly12_1" class="clip ly side-left r2 her" data-start="100.29" data-duration="2.38" data-track-index="61" data-mode="rise" data-span="1.05" data-maxw="730" data-pop="" style="top:518px"><div class="in"><span class="w">ಸಾರೀನೂ</span><span class="w">ಹೇಳಿಲ್ಲ</span></div></div>
+<div id="ly13_0" class="clip ly side-left r1 her" data-start="102.72" data-duration="5.28" data-track-index="60" data-mode="rise" data-span="1.075" data-maxw="730" data-pop="" style="top:380px"><div class="in"><span class="w">ಕುಣಿಯೋಕ್</span><span class="w">ಬರಲ್ಲ</span></div></div>
+<div id="ly13_1" class="clip ly side-left r2 her" data-start="104.87" data-duration="3.13" data-track-index="61" data-mode="rise" data-span="1.15" data-maxw="730" data-pop="" style="top:518px"><div class="in"><span class="w">ನಿಜ</span><span class="w">ಹೇಳ್ಬಿಡ್ಲಾ?</span></div></div>
+<div id="ly14_0" class="clip ly side-left r1 her" data-start="108.05" data-duration="5.45" data-track-index="60" data-mode="rise" data-span="1.09" data-maxw="730" data-pop="" style="top:380px"><div class="in"><span class="w">ನಿನ್</span><span class="w">ಪಕ್ಕ</span><span class="w">ನಿಲ್ಲೋಕೆ</span></div></div>
+<div id="ly14_1" class="clip ly side-left r2 her" data-start="110.23" data-duration="3.27" data-track-index="61" data-mode="rise" data-span="0.97" data-maxw="730" data-pop="" style="top:518px"><div class="in"><span class="w">ಬೇರೆ</span><span class="w">ನೆಪಾನೇ</span><span class="w">ಇಲ್ಲ</span></div></div>
+<div id="ly15_0" class="clip ly side-left r1 her" data-start="113.55" data-duration="3.17" data-track-index="60" data-mode="rise" data-span="0.57" data-maxw="760" data-pop="" style="top:330px"><div class="in"><span class="w">ಕ್ಯಾಬು</span><span class="w">ಬಂತು</span></div></div>
+<div id="ly15_1" class="clip ly side-left r2 her" data-start="114.69" data-duration="2.03" data-track-index="61" data-mode="rise" data-span="0.67" data-maxw="760" data-pop="" style="top:468px"><div class="in"><span class="w">ಕೆಳಗೆ</span><span class="w">ನಿಂತಿದೆ</span></div></div>
+<div id="ly16_0" class="clip ly side-left r1 her" data-start="116.77" data-duration="3.45" data-track-index="60" data-mode="rise" data-span="0.425" data-maxw="760" data-pop="" style="top:330px"><div class="in"><span class="w">ಈ</span><span class="w">ಪೆದ್ದನ್</span><span class="w">ಮುಖ</span></div></div>
+<div id="ly16_1" class="clip ly side-left r2 her" data-start="117.62" data-duration="2.6" data-track-index="61" data-mode="rise" data-span="0.525" data-maxw="760" data-pop="" style="top:468px"><div class="in"><span class="w">ನೋಡಿ</span><span class="w">ನಗು</span><span class="w">ಬರ್ತಿದೆ</span></div></div>
+<div id="ly17_0" class="clip ly side-left r1 chorus" data-start="120.42" data-duration="2.44" data-track-index="60" data-mode="rise" data-span="0.645" data-maxw="800" data-pop="" style="top:380px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
+<div id="ly17_1" class="clip ly side-left r2 chorus" data-start="121.71" data-duration="1.15" data-track-index="61" data-mode="rise" data-span="0.6" data-maxw="800" data-pop="" style="top:518px"><div class="in"><span class="w">ಹೋಗ್ಬೇಡ</span><span class="w">ನೋಡು</span></div></div>
+<div id="ly18_0" class="clip ly side-left r1 chorus" data-start="122.91" data-duration="2.33" data-track-index="60" data-mode="rise" data-span="0.635" data-maxw="800" data-pop="" style="top:380px"><div class="in"><span class="w">ಹೀಲ್ಸು</span><span class="w">ಬಿಚ್ಚಿಡು</span></div></div>
+<div id="ly18_1" class="clip ly side-left r2 chorus" data-start="124.18" data-duration="1.06" data-track-index="61" data-mode="rise" data-span="0.555" data-maxw="800" data-pop="" style="top:518px"><div class="in"><span class="w">ಕೈ</span><span class="w">ಇಲ್ಲಿ</span><span class="w">ಕೊಡು</span></div></div>
+<div id="ly19_0" class="clip ly side-left r1 chorus" data-start="125.29" data-duration="3.91" data-track-index="60" data-mode="rise" data-span="0.685" data-maxw="800" data-pop="" style="top:380px"><div class="in"><span class="w">ಮೂರೇ</span><span class="w">ನಿಮಿಷ</span></div></div>
+<div id="ly19_1" class="clip ly side-left r2 chorus" data-start="126.66" data-duration="2.54" data-track-index="61" data-mode="rise" data-span="0.755" data-maxw="800" data-pop="" style="top:518px"><div class="in"><span class="w">ಆಮೇಲೆ</span><span class="w">ಹೊರಡು</span></div></div>
+<div id="ly20_0" class="clip ly side-left r1 chorus" data-start="129.25" data-duration="4.94" data-track-index="60" data-mode="rise" data-span="0.65" data-maxw="800" data-pop="" style="top:380px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
+<div id="ly20_1" class="clip ly side-left r2 chorus" data-start="131.79" data-duration="2.4" data-track-index="61" data-mode="rise" data-span="0.66" data-maxw="800" data-pop="" style="top:518px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
+<div id="ly21_0" class="clip ly side-left r1 her" data-start="134.24" data-duration="2.87" data-track-index="60" data-mode="rise" data-span="0.755" data-maxw="760" data-pop="" style="top:330px"><div class="in"><span class="w">ಡ್ರೈವರ್</span><span class="w">ಕಾಲ್</span><span class="w">ಮಾಡ್ತಿದ್ದಾನೆ.</span></div></div>
+<div id="ly21_1" class="clip ly side-left r2 her" data-start="136.23" data-duration="0.88" data-track-index="61" data-mode="rise" data-span="0.4" data-maxw="760" data-pop="" style="top:468px"><div class="in"><span class="w">ಹೋಗ್ತೀಯಾ?</span></div></div>
+<div id="ly22_0" class="clip ly side-left r1 her" data-start="137.16" data-duration="3.2" data-track-index="60" data-mode="rise" data-span="0.455" data-maxw="760" data-pop="" style="top:330px"><div class="in"><span class="w">ಕ್ಯಾನ್ಸಲ್</span><span class="w">ಮಾಡ್ದೆ.</span></div></div>
+<div id="ly22_1" class="clip ly side-left r2 her" data-start="138.69" data-duration="1.67" data-track-index="61" data-mode="rise" data-span="0.58" data-maxw="760" data-pop="" style="top:468px"><div class="in"><span class="w">ಐವತ್</span><span class="w">ರೂಪಾಯಿ</span><span class="w">ಕೊಡು.</span></div></div>
+<div id="ly23_0" class="clip ly side-left r1 chorus" data-start="140.41" data-duration="2.95" data-track-index="60" data-mode="rise" data-span="0.65" data-maxw="760" data-pop="" style="top:330px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
+<div id="ly23_1" class="clip ly side-left r2 chorus" data-start="141.71" data-duration="1.65" data-track-index="61" data-mode="rise" data-span="0.85" data-maxw="760" data-pop="" style="top:468px"><div class="in"><span class="w">ಸೌಂಡ್</span><span class="w">ಜಾಸ್ತಿ</span><span class="w">ಮಾಡು</span></div></div>
+<div id="ly24_0" class="clip ly side-left r1 chorus" data-start="143.41" data-duration="2.47" data-track-index="60" data-mode="rise" data-span="0.755" data-maxw="800" data-pop="" style="top:380px"><div class="in"><span class="w">ಹೀಲ್ಸು</span><span class="w">ಎಲ್ಲಿದ್ಯೋ</span></div></div>
+<div id="ly24_1" class="clip ly side-left r2 chorus" data-start="144.92" data-duration="0.96" data-track-index="61" data-mode="rise" data-span="0.565" data-maxw="800" data-pop="" style="top:518px"><div class="in"><span class="w">ಆಮೇಲೆ</span><span class="w">ಹುಡುಕು</span></div></div>
+<div id="ly25_0" class="clip ly side-left r1 chorus" data-start="145.93" data-duration="3.69" data-track-index="60" data-mode="rise" data-span="0.635" data-maxw="800" data-pop="" style="top:380px"><div class="in"><span class="w">ಮೂರ್</span><span class="w">ನಿಮಿಷ</span><span class="w">ಅಂದೆ</span></div></div>
+<div id="ly25_1" class="clip ly side-left r2 chorus" data-start="147.2" data-duration="2.42" data-track-index="61" data-mode="rise" data-span="0.845" data-maxw="800" data-pop="" style="top:518px"><div class="in"><span class="w">ಮೂರ್</span><span class="w">ಗಂಟೆ</span><span class="w">ಆಯ್ತು</span><span class="w">ನೋಡು</span></div></div>
+<div id="ly26_0" class="clip ly side-left r1 chorus echo" data-start="149.67" data-duration="2.83" data-track-index="60" data-mode="rise" data-span="0.64" data-maxw="900" data-pop="" style="top:250px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
+<div id="ly27_0" class="clip ly side-left r1 her" data-start="165.53" data-duration="4.49" data-track-index="60" data-mode="rise" data-span="0.46" data-maxw="900" data-pop="" style="top:250px"><div class="in"><span class="w">ಅದ್ಸರಿ...</span></div></div>
+<div id="ly27_1" class="clip ly side-left r2 her" data-start="167.49" data-duration="2.53" data-track-index="61" data-mode="rise" data-span="0.49" data-maxw="900" data-pop="" style="top:388px"><div class="in"><span class="w">ಹೆಸ್ರೇನು?</span></div></div>
+<div id="ly28_0" class="clip ly side-left r1 her echo" data-start="171.87" data-duration="2.23" data-track-index="60" data-mode="rise" data-span="0.74" data-maxw="900" data-pop="" style="top:250px"><div class="in"><span class="w">ಹೆಸ್ರೇನು?</span></div></div>
+
+<div id="mark" class="clip" data-start="0" data-duration="174.3" data-track-index="98" data-layout-ignore>KANNADA KLUB</div>
+<div id="endwrap" class="clip" data-start="0" data-duration="174.3" data-track-index="99"><div id="endfade" data-fat="173.1" data-fd="1.2"></div></div>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  kkBuild(tl);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

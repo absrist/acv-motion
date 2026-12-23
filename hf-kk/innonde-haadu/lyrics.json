@@ -1,221 +1,330 @@
 [
  {
-  "section": "Intro - guitar riff, female humming",
-  "text": "ಮ್... ಇನ್ನೊಂದೇ ಹಾಡು...",
-  "start": 18.36,
+  "section": "Intro",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 18.68,
   "end": 20.3,
-  "score": 0.77
+  "echo": true
  },
  {
-  "section": "Verse 1 - male, soft",
-  "text": "ರಾತ್ರಿ ಪೂರ್ತಿ ಗೋಡೆಗೆ ಒರಗ್ಕೊಂಡಿದ್ದೆ",
-  "start": 30.0,
-  "end": 33.84,
-  "score": 0.83
+  "section": "Verse 1 Male 1",
+  "text": "ರಾತ್ರಿ ಪೂರ್ತಿ",
+  "start": 30.64,
+  "end": 31.9
  },
  {
-  "section": "Verse 1 - male, soft",
-  "text": "ಹಾಯ್ ಹೇಳೋಕೆ ಮೂರು ಸಲ ಬಂದು ಹೋಗಿದ್ದೆ",
-  "start": 33.84,
-  "end": 38.98,
-  "score": 0.93
+  "section": "Verse 1 Male 1",
+  "text": "ಗೋಡೆಗೆ ಒರಗ್ಕೊಂಡಿದ್ದೆ",
+  "start": 31.9,
+  "end": 33.84
  },
  {
-  "section": "Verse 1 - male, soft",
-  "text": "ನೀನ್ ಬ್ಯಾಗ್ ತಗೊಂಡೆ, ಕ್ಯಾಬ್ ಬುಕ್ ಮಾಡ್ದೆ",
-  "start": 40.92,
-  "end": 44.7,
-  "score": 0.75
+  "section": "Verse 1 Male 3",
+  "text": "ಹಾಯ್ ಹೇಳೋಕೆ",
+  "start": 35.48,
+  "end": 36.68
  },
  {
-  "section": "Verse 1 - male, soft",
-  "text": "ಡಿಜೆ ಈ ಹಾಡು ಹಾಕ್ದ, ನಾನ್ ಕೈ ಚಾಚ್ದೆ",
-  "start": 45.1,
-  "end": 49.68,
-  "score": 0.65
+  "section": "Verse 1 Male 3",
+  "text": "ಮೂರು ಸಲ ಬಂದು ಹೋಗಿದ್ದೆ",
+  "start": 36.68,
+  "end": 38.98
  },
  {
-  "section": "Pre-Chorus - female, teasing",
-  "text": "ಕ್ಯಾಬು ಬರೋಕೆ ಮೂರೇ ನಿಮಿಷ",
-  "start": 49.68,
-  "end": 53.52,
-  "score": 0.93
+  "section": "Verse 1 Male 5",
+  "text": "ನೀನ್ ಬ್ಯಾಗ್ ತಗೊಂಡೆ",
+  "start": 41.48,
+  "end": 43.09
  },
  {
-  "section": "Pre-Chorus - female, teasing",
-  "text": "ಈಗಾ ಕೇಳೋದು? ಏನ್ ಮನುಷ್ಯ!",
+  "section": "Verse 1 Male 5",
+  "text": "ಕ್ಯಾಬ್ ಬುಕ್ ಮಾಡ್ದೆ",
+  "start": 43.09,
+  "end": 44.7
+ },
+ {
+  "section": "Verse 1 Male 7",
+  "text": "ಡಿಜೆ ಈ ಹಾಡು ಹಾಕ್ದ",
+  "start": 45.14,
+  "end": 47.63
+ },
+ {
+  "section": "Verse 1 Male 7",
+  "text": "ನಾನ್ ಕೈ ಚಾಚ್ದೆ",
+  "start": 47.63,
+  "end": 49.68
+ },
+ {
+  "section": "Pre Female 9",
+  "text": "ಕ್ಯಾಬು ಬರೋಕೆ",
+  "start": 51.11,
+  "end": 52.42
+ },
+ {
+  "section": "Pre Female 9",
+  "text": "ಮೂರೇ ನಿಮಿಷ",
+  "start": 52.42,
+  "end": 53.52
+ },
+ {
+  "section": "Pre Female 11",
+  "text": "ಈಗಾ ಕೇಳೋದು?",
   "start": 53.52,
-  "end": 56.24,
-  "score": 0.86
+  "end": 54.88
  },
  {
-  "section": "Chorus - both",
-  "text": "ಇನ್ನೊಂದೇ ಹಾಡು, ಹೋಗ್ಬೇಡ ನೋಡು",
-  "start": 56.24,
-  "end": 60.56,
-  "score": 0.77
+  "section": "Pre Female 11",
+  "text": "ಏನ್ ಮನುಷ್ಯ!",
+  "start": 54.88,
+  "end": 56.24
  },
  {
-  "section": "Chorus - both",
-  "text": "ಹೀಲ್ಸು ಬಿಚ್ಚಿಡು, ಕೈ ಇಲ್ಲಿ ಕೊಡು",
+  "section": "Chorus 13",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 58.03,
+  "end": 59.35
+ },
+ {
+  "section": "Chorus 13",
+  "text": "ಹೋಗ್ಬೇಡ ನೋಡು",
+  "start": 59.35,
+  "end": 60.56
+ },
+ {
+  "section": "Chorus 15",
+  "text": "ಹೀಲ್ಸು ಬಿಚ್ಚಿಡು",
   "start": 60.56,
-  "end": 63.0,
-  "score": 0.9
+  "end": 61.87
  },
  {
-  "section": "Chorus - both",
-  "text": "ಮೂರೇ ನಿಮಿಷ, ಆಮೇಲೆ ಹೊರಡು",
+  "section": "Chorus 15",
+  "text": "ಕೈ ಇಲ್ಲಿ ಕೊಡು",
+  "start": 61.87,
+  "end": 63.0
+ },
+ {
+  "section": "Chorus 17",
+  "text": "ಮೂರೇ ನಿಮಿಷ",
   "start": 63.0,
-  "end": 65.6,
-  "score": 0.84
+  "end": 64.24
  },
  {
-  "section": "Chorus - both",
-  "text": "ಇನ್ನೊಂದೇ ಹಾಡು, ಇನ್ನೊಂದೇ ಹಾಡು",
-  "start": 65.6,
+  "section": "Chorus 17",
+  "text": "ಆಮೇಲೆ ಹೊರಡು",
+  "start": 64.24,
+  "end": 65.6
+ },
+ {
+  "section": "Chorus",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 66.86,
   "end": 68.16,
-  "score": 0.56
+  "echo": true
  },
  {
-  "section": "Drop - dembow, guitar riff, vocal chops",
-  "text": "ಇನ್ನೊಂದೇ... ಇನ್ನೊಂದೇ...",
-  "start": 68.16,
-  "end": 93.0,
-  "score": 0.0,
-  "guessed": true
- },
- {
-  "section": "Verse 2 - female",
-  "text": "ಹೆಸ್ರೂ ಕೇಳಿಲ್ಲ, ಊರೂ ಕೇಳಿಲ್ಲ",
+  "section": "Verse 2 Female 20",
+  "text": "ಹೆಸ್ರೂ ಕೇಳಿಲ್ಲ",
   "start": 93.0,
-  "end": 97.32,
-  "score": 0.78
+  "end": 95.42
  },
  {
-  "section": "Verse 2 - female",
-  "text": "ಕಾಲ್ ತುಳ್ದೆ ನೀನು, ಸಾರೀನೂ ಹೇಳಿಲ್ಲ",
-  "start": 97.32,
-  "end": 102.54,
-  "score": 0.87
+  "section": "Verse 2 Female 20",
+  "text": "ಊರೂ ಕೇಳಿಲ್ಲ",
+  "start": 95.42,
+  "end": 97.32
  },
  {
-  "section": "Verse 2 - female",
-  "text": "ಕುಣಿಯೋಕ್ ಬರಲ್ಲ, ನಿಜ ಹೇಳ್ಬಿಡ್ಲಾ?",
-  "start": 102.54,
-  "end": 107.32,
-  "score": 0.83
+  "section": "Verse 2 Female 22",
+  "text": "ಕಾಲ್ ತುಳ್ದೆ ನೀನು",
+  "start": 98.04,
+  "end": 100.44
  },
  {
-  "section": "Verse 2 - female",
-  "text": "ನಿನ್ ಪಕ್ಕ ನಿಲ್ಲೋಕೆ ಬೇರೆ ನೆಪಾನೇ ಇಲ್ಲ",
-  "start": 107.32,
-  "end": 112.32,
-  "score": 0.88
+  "section": "Verse 2 Female 22",
+  "text": "ಸಾರೀನೂ ಹೇಳಿಲ್ಲ",
+  "start": 100.44,
+  "end": 102.54
  },
  {
-  "section": "Pre-Chorus - female, teasing",
-  "text": "ಕ್ಯಾಬು ಬಂತು, ಕೆಳಗೆ ನಿಂತಿದೆ",
-  "start": 112.32,
-  "end": 116.18,
-  "score": 1.0
+  "section": "Verse 2 Female 24",
+  "text": "ಕುಣಿಯೋಕ್ ಬರಲ್ಲ",
+  "start": 102.87,
+  "end": 105.02
  },
  {
-  "section": "Pre-Chorus - female, teasing",
-  "text": "ಈ ಪೆದ್ದನ್ ಮುಖ ನೋಡಿ ನಗು ಬರ್ತಿದೆ",
-  "start": 116.18,
-  "end": 118.82,
-  "score": 0.78
+  "section": "Verse 2 Female 24",
+  "text": "ನಿಜ ಹೇಳ್ಬಿಡ್ಲಾ?",
+  "start": 105.02,
+  "end": 107.32
  },
  {
-  "section": "Chorus - both",
-  "text": "ಇನ್ನೊಂದೇ ಹಾಡು, ಹೋಗ್ಬೇಡ ನೋಡು",
-  "start": 118.82,
-  "end": 123.06,
-  "score": 0.78
+  "section": "Verse 2 Female 26",
+  "text": "ನಿನ್ ಪಕ್ಕ ನಿಲ್ಲೋಕೆ",
+  "start": 108.2,
+  "end": 110.38
  },
  {
-  "section": "Chorus - both",
-  "text": "ಹೀಲ್ಸು ಬಿಚ್ಚಿಡು, ಕೈ ಇಲ್ಲಿ ಕೊಡು",
+  "section": "Verse 2 Female 26",
+  "text": "ಬೇರೆ ನೆಪಾನೇ ಇಲ್ಲ",
+  "start": 110.38,
+  "end": 112.32
+ },
+ {
+  "section": "Pre Female 28",
+  "text": "ಕ್ಯಾಬು ಬಂತು",
+  "start": 113.7,
+  "end": 114.84
+ },
+ {
+  "section": "Pre Female 28",
+  "text": "ಕೆಳಗೆ ನಿಂತಿದೆ",
+  "start": 114.84,
+  "end": 116.18
+ },
+ {
+  "section": "Pre Female 30",
+  "text": "ಈ ಪೆದ್ದನ್ ಮುಖ",
+  "start": 116.92,
+  "end": 117.77
+ },
+ {
+  "section": "Pre Female 30",
+  "text": "ನೋಡಿ ನಗು ಬರ್ತಿದೆ",
+  "start": 117.77,
+  "end": 118.82
+ },
+ {
+  "section": "Chorus 32",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 120.57,
+  "end": 121.86
+ },
+ {
+  "section": "Chorus 32",
+  "text": "ಹೋಗ್ಬೇಡ ನೋಡು",
+  "start": 121.86,
+  "end": 123.06
+ },
+ {
+  "section": "Chorus 34",
+  "text": "ಹೀಲ್ಸು ಬಿಚ್ಚಿಡು",
   "start": 123.06,
-  "end": 125.44,
-  "score": 0.82
+  "end": 124.33
  },
  {
-  "section": "Chorus - both",
-  "text": "ಮೂರೇ ನಿಮಿಷ, ಆಮೇಲೆ ಹೊರಡು",
+  "section": "Chorus 34",
+  "text": "ಕೈ ಇಲ್ಲಿ ಕೊಡು",
+  "start": 124.33,
+  "end": 125.44
+ },
+ {
+  "section": "Chorus 36",
+  "text": "ಮೂರೇ ನಿಮಿಷ",
   "start": 125.44,
-  "end": 128.32,
-  "score": 0.68
+  "end": 126.81
  },
  {
-  "section": "Chorus - both",
-  "text": "ಇನ್ನೊಂದೇ ಹಾಡು, ಇನ್ನೊಂದೇ ಹಾಡು",
-  "start": 128.32,
-  "end": 133.26,
-  "score": 0.83
+  "section": "Chorus 36",
+  "text": "ಆಮೇಲೆ ಹೊರಡು",
+  "start": 126.81,
+  "end": 128.32
  },
  {
-  "section": "Bridge - beat stops, phone buzzing, spoken",
+  "section": "Chorus",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 129.4,
+  "end": 130.7
+ },
+ {
+  "section": "Chorus",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 131.94,
+  "end": 133.26
+ },
+ {
+  "section": "Bridge Female0",
   "text": "ಡ್ರೈವರ್ ಕಾಲ್ ಮಾಡ್ತಿದ್ದಾನೆ.",
-  "start": 133.26,
-  "end": 135.9,
-  "score": 0.96
+  "start": 134.39,
+  "end": 135.9
  },
  {
-  "section": "Bridge - beat stops, phone buzzing, spoken",
+  "section": "Bridge Female0",
   "text": "ಹೋಗ್ತೀಯಾ?",
-  "start": 135.9,
-  "end": 136.84,
-  "score": 0.75
+  "start": 136.38,
+  "end": 136.84
  },
  {
-  "section": "Bridge - beat stops, phone buzzing, spoken",
+  "section": "Bridge Female1",
   "text": "ಕ್ಯಾನ್ಸಲ್ ಮಾಡ್ದೆ.",
-  "start": 136.84,
-  "end": 138.22,
-  "score": 0.83
+  "start": 137.31,
+  "end": 138.22
  },
  {
-  "section": "Bridge - beat stops, phone buzzing, spoken",
+  "section": "Bridge Female1",
   "text": "ಐವತ್ ರೂಪಾಯಿ ಕೊಡು.",
-  "start": 138.22,
-  "end": 140.0,
-  "score": 0.69
+  "start": 138.84,
+  "end": 140.0
  },
  {
-  "section": "Final Chorus - both, full, laughing",
-  "text": "ಇನ್ನೊಂದೇ ಹಾಡು, ಸೌಂಡ್ ಜಾಸ್ತಿ ಮಾಡು",
-  "start": 140.0,
-  "end": 143.56,
-  "score": 0.82
+  "section": "Chorus 44",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 140.56,
+  "end": 141.86
  },
  {
-  "section": "Final Chorus - both, full, laughing",
-  "text": "ಹೀಲ್ಸು ಎಲ್ಲಿದ್ಯೋ, ಆಮೇಲೆ ಹುಡುಕು",
+  "section": "Chorus 44",
+  "text": "ಸೌಂಡ್ ಜಾಸ್ತಿ ಮಾಡು",
+  "start": 141.86,
+  "end": 143.56
+ },
+ {
+  "section": "Chorus 46",
+  "text": "ಹೀಲ್ಸು ಎಲ್ಲಿದ್ಯೋ",
   "start": 143.56,
-  "end": 146.2,
-  "score": 0.81
+  "end": 145.07
  },
  {
-  "section": "Final Chorus - both, full, laughing",
-  "text": "ಮೂರ್ ನಿಮಿಷ ಅಂದೆ, ಮೂರ್ ಗಂಟೆ ಆಯ್ತು ನೋಡು",
-  "start": 146.2,
-  "end": 149.08,
-  "score": 0.0,
-  "guessed": true
+  "section": "Chorus 46",
+  "text": "ಆಮೇಲೆ ಹುಡುಕು",
+  "start": 145.07,
+  "end": 146.2
  },
  {
-  "section": "Final Chorus - both, full, laughing",
-  "text": "ಇನ್ನೊಂದೇ ಹಾಡು, ಇನ್ನೊಂದೇ ಹಾಡು",
-  "start": 149.08,
+  "section": "Chorus 48",
+  "text": "ಮೂರ್ ನಿಮಿಷ ಅಂದೆ",
+  "start": 146.08,
+  "end": 147.35
+ },
+ {
+  "section": "Chorus 48",
+  "text": "ಮೂರ್ ಗಂಟೆ ಆಯ್ತು ನೋಡು",
+  "start": 147.35,
+  "end": 149.04
+ },
+ {
+  "section": "Chorus",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 149.82,
   "end": 151.1,
-  "score": 0.61
+  "echo": true
  },
  {
-  "section": "Outro - guitar alone, female",
-  "text": "ಅದ್ಸರಿ... ಹೆಸ್ರೇನು?",
-  "start": 165.58,
-  "end": 168.38,
-  "score": 0.86
+  "section": "Outro Female",
+  "text": "ಅದ್ಸರಿ...",
+  "start": 165.68,
+  "end": 166.6
+ },
+ {
+  "section": "Outro Female",
+  "text": "ಹೆಸ್ರೇನು?",
+  "start": 167.64,
+  "end": 168.62
+ },
+ {
+  "section": "Outro2 Female",
+  "text": "ಹೆಸ್ರೇನು?",
+  "start": 172.02,
+  "end": 173.5,
+  "echo": true
  }
 ]
