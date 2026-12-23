@@ -8,7 +8,8 @@ from bpy_extras.object_utils import world_to_camera_view
 out = sys.argv[sys.argv.index("--") + 1]; sc = bpy.context.scene; cam = sc.camera; W, H = 1920, 1080
 b = bpy.data.objects["ACV_drowned_bull"]; d_ = [o for o in bpy.data.objects if o.name.startswith("ACV_dam") and o.type == "MESH"]
 top = max((o.matrix_world @ Vector(c)).z for o in d_ for c in o.bound_box)
-P = {"bull": b.matrix_world @ Vector((1.0, -.9, 2.0)), "dam": Vector((-120.0, -3.0, 58.0))}
+P = {"bull": b.matrix_world @ Vector((1.0, -.9, 2.0)), "dam": Vector((-120.0, -3.0, 58.0)),
+     "temple": bpy.data.objects["ACV_drowned_shrine"].matrix_world.translation + Vector((3.0, -1.1, 4.4))}      # just right of the small temple, for the label
 print("POINTS", {k: tuple(round(c, 1) for c in v) for k, v in P.items()}, "dam top", round(top, 1), flush=True)
 pos = {}
 for f in range(1, sc.frame_end + 1):

@@ -163,10 +163,10 @@ def ov_S01_move():
 
 def ov_S01_reveal(layer):
     """S01, the dam reveal (24 s, 23 Dec): the drowned village first, then the whole dam. The date and the places are 2 files (user, 22 Dec)."""
-    bull, n = blender_track("FB1_S01_dam-reveal_v5", "bull"); dam, _ = blender_track("FB1_S01_dam-reveal_v5", "dam")
+    temple, n = blender_track("FB1_S01_dam-reveal_v5", "temple"); dam, _ = blender_track("FB1_S01_dam-reveal_v5", "dam")
     if layer == "dates": sc = dict(shot="FB1_S01", date=False, pins=[], under=[dates("dt", [("1934", 0, None)])], over=[], top=[])
     else: sc = dict(shot="FB1_S01", date=False, pins=[], under=[R.track_runtime(), R.tbeacon("bd", dam, start=18.4, until=23.0, out=None)],
-                    over=[R.tside_label("lv", bull, "Villages under the lake", side="right", start=1.5, out=6.6, gap=150), R.tside_label("ld", dam, "Mettur Dam", side="left", start=18.8)], top=[R.track_kick()])
+                    over=[R.tside_label("lv", temple, "Villages under the lake", side="right", start=1.5, out=6.6, gap=16), R.tside_label("ld", dam, "Mettur Dam", side="left", start=18.8)], top=[R.track_kick()])
     return n, [sc], ""
 
 OVERLAYS = {"S01": ("FB1_S01_mettur_dam_1934_overlay_v1", ov_S01), "S03": ("FB1_S03_zoom_gopinatham_overlay_v1", ov_S03),
