@@ -1,6 +1,7 @@
 """Veerappan Chapter II "The Hut", see-through layers (PC, 2026-12-23), each in ch02-ov/<name>, rendered as .mov with alpha:
   S13-viewfinder   what a 1990s video camera writes in its finder: corner marks, REC, SP, battery, the tape's counter (white: old finders were black and white,
                    and red stays the pin on the map).  No date and no place in it: we don't know the hour of the taping.
+  S00-chapter      the chapter card, II / THE HUT, typed
   S01-date, S01-calls, S05-days, S08-walk-end   made with the kit (theme "final")
   python build_ch02_overlays_v1.py"""
 import os, sys, shutil
@@ -34,6 +35,17 @@ f"""for (let t = 0; t < {D}; t += 1) {{ tl.set("#dot", {{opacity: .95}}, t); tl.
 const cut = [[0, 134], [14, 811], [27, 1586]];
 for (let t = 0; t < {D}; t += 1) {{ let b = cut[0]; for (const c of cut) if (t >= c[0]) b = c; const s = b[1] + t - b[0]; tl.set("#tc", {{textContent: Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")}}, t); }}
 tl.set("#b3", {{opacity: 0}}, 27);""")
+
+# the chapter card, over the hut in the rain (S04's first seconds): typed, as Chapter I's title is typed on the cassette's label. Off-white: gold stays for dates
+T = "THE HUT"
+page("S00-chapter", 10.0, """
+.ch { position: absolute; left: 1130px; width: 640px; text-align: center; color: #F2F0E9; white-space: pre; text-shadow: 0 0 1px #071C1A, 0 3px 10px rgba(7,28,26,.85), 0 0 34px rgba(7,28,26,.55); }
+#num { top: 178px; font-family: "Courier Prime"; font-weight: 700; font-size: 46px; letter-spacing: .10em; opacity: 0; } #rule { position: absolute; left: 1406px; top: 252px; width: 88px; height: 2px; background: #D8D7D1; opacity: 0; box-shadow: 0 1px 6px rgba(7,28,26,.8); }
+#ttl { top: 278px; font-family: "Special Elite"; font-size: 104px; letter-spacing: .05em; } #ttl span { opacity: 0; }
+""", '<div id="card" class="layer"><div class="ch" id="num">II</div><div id="rule"></div><div class="ch" id="ttl">' + "".join(f'<span id="k{i}">{c}</span>' for i, c in enumerate(T)) + '</div></div>',
+"""tl.to("#num", {opacity: 1, duration: .6, ease: "power1.out"}, 1.0); tl.to("#rule", {opacity: .8, duration: .6, ease: "power1.out"}, 1.3);
+[1.90, 2.08, 2.22, 2.40, 2.66, 2.82, 3.02].forEach((t, i) => tl.set("#k" + i, {opacity: 1}, t));
+tl.to("#card", {opacity: 0, duration: 1.1, ease: "power1.in"}, 8.0);""")
 
 # ---------------------------------------------------------------- dates, days, calls: the film's own kit (theme "final": gold for the date and the day only)
 import json; sys.path.insert(0, os.path.join(HERE, "..", "_kit"))

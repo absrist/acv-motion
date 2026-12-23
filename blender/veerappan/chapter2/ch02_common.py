@@ -356,3 +356,16 @@ def mist_cards(cam, look, specs, colour=(.62, .74, .72)):
         mr = N.new("ShaderNodeMapRange"); mr.inputs[1].default_value = .3; mr.inputs[2].default_value = .7; mr.inputs[3].default_value = .45; mr.inputs[4].default_value = 1.0; L.new(no.outputs[0], mr.inputs[0]); L.new(mr.outputs[0], b.inputs[1])
         g = N.new("ShaderNodeMath"); g.operation = "MULTIPLY"; L.new(b.outputs[0], g.inputs[0]); g.inputs[1].default_value = al
         L.new(g.outputs[0], mix.inputs[0]); L.new(tr.outputs[0], mix.inputs[1]); L.new(em.outputs[0], mix.inputs[2]); L.new(mix.outputs[0], out.inputs[0]); me.materials.append(m)
+
+
+def point_flame(strength=45.0):
+    """PC, 23 Dec: the lantern's flame as a small pointed flame on its wick. The old one read as a ball: the globe was a solid lens and showed the lamp's
+    round light through it. Call after FB.lantern(), before recolour."""
+    o = bpy.data.objects["ACV_lantern_flame"]; prof = [(0, -.015), (.0046, -.012), (.0070, -.005), (.0064, .003), (.0042, .012), (.0019, .021), (0, .029)]; n = 20; V, F = [], []
+    for r, z in prof: V += [(r * math.cos(2 * math.pi * i / n) + .0016 * max(0, z / .029) ** 2, .62 * r * math.sin(2 * math.pi * i / n), z) for i in range(n)]
+    for j in range(len(prof) - 1): F += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
+    mt = o.data.materials[0]; me = bpy.data.meshes.new("ACV_lantern_flame"); me.from_pydata(V, [], F); me.materials.append(mt); me.polygons.foreach_set("use_smooth", [True] * len(F)); o.data = me
+    em = next(x for x in mt.node_tree.nodes if x.type == "EMISSION"); em.inputs["Strength"].default_value = strength; em.inputs["Color"].default_value = (1.0, .55, .20, 1)
+    b = next(x for x in bpy.data.materials["ACV_lantern_glass"].node_tree.nodes if x.type == "BSDF_PRINCIPLED"); b.inputs["IOR"].default_value = 1.03; b.inputs["Roughness"].default_value = .02; b.inputs["Coat Weight"].default_value = .25
+    for l in bpy.data.objects:
+        if l.type == "LIGHT" and l.name.startswith("ACV_lantern"): l.visible_transmission = False; l.visible_camera = False
