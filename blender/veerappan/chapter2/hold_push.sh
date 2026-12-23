@@ -3,5 +3,5 @@
 #   bash hold_push.sh <frames prefix> <first> <how many> <seconds> <zoom end> <centre x> <centre y> <out.mp4>      1080p, 24 fps
 n=$(( $4 * 24 )); z="(1+($5-1)*(0.5-0.5*cos(PI*min(on/($n-1)\,1))))"
 l="($6-$6/$z)"; r="($6+(W-$6)/$z)"; t="($7-$7/$z)"; b="($7+(H-$7)/$z)"
-ffmpeg -v error -n -framerate 24 -start_number "$2" -i "$1%04d.png" -vf "trim=end_frame=$3,loop=loop=-1:size=$3,setpts=N/24/TB,format=yuv444p,perspective=x0=$l:y0=$t:x1=$r:y1=$t:x2=$l:y2=$b:x3=$r:y3=$b:interpolation=cubic:sense=source:eval=frame,scale=in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv,format=yuv420p,noise=c0s=6:c0f=t+u" \
+ffmpeg -v error -n -framerate 24 -start_number "$2" -i "$1%04d.png" -vf "trim=end_frame=$3,loop=loop=-1:size=$3,setpts=N/24/TB,format=yuv444p,perspective=x0=$l:y0=$t:x1=$r:y1=$t:x2=$l:y2=$b:x3=$r:y3=$b:interpolation=cubic:sense=source:eval=frame,scale=in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv,format=yuv420p,noise=c0s=6:c0f=t+u,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709" \
   -frames:v $n -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:v libx264 -crf 14 -tune grain -preset slow -movflags +faststart "$8"

@@ -11,6 +11,8 @@ s.cycles.device = "GPU"; s.render.resolution_percentage = pct; s.render.use_pers
 s.render.image_settings.color_depth = "8"
 if smp: s.cycles.samples = smp
 if os.environ.get("VOL_BIASED") == "1": s.cycles.volume_biased = True      # faster mist (PC, 23 Dec: 66 s -> 28 s a frame); compare 1 frame first
+if os.environ.get("TMAX"): s.cycles.transparent_max_bounces = int(os.environ["TMAX"])      # leaves: 12 looks like 32 and is faster (Mac, 23 Dec)
+if os.environ.get("GPU_DN") == "1": s.cycles.denoising_use_gpu = True
 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 for f in range(f0, f1 + 1, step):
     path = f"{out}{f:04d}.png"
