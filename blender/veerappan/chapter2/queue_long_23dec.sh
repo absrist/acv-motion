@@ -13,7 +13,7 @@ clip() { # <clip name> <frames> <blend> <build command...>
     db() { ffmpeg -hide_banner -i "${T}full.png" -i "${T}$1.png" -lavfi psnr -f null - 2>&1 | sed -n 's/.*average:\([0-9.a-z]*\).*/\1/p'; }; tm() { sed -n "s/^TRY $1 //p" "${T}log"; }
     a=$(db fast) b=$(db fastmist) ta=$(tm fast) tb=$(tm fastmist); set -- $(awk -v a="$a" -v b="$b" -v ta="$ta" -v tb="$tb" 'BEGIN{ if (a+0<33) print "96 32 0"; else if (b+0>=a-0.5 && tb+0<ta*.85) print "64 12 1"; else print "64 12 0" }')
     echo "$*" > "logs/set_$n"; say "TRY $n: full $(tm full) s, fast $ta s $a dB, fast mist $tb s $b dB -> samples, leaf bounces, mist: $*"; fi
-  read -r s tmax mist < "logs/set_$n"; export VOL_BIASED=$mist TMAX=$tmax GPU_DN=1
+  read -r s tmax mist < "logs/set_$n"; export VOL_BIASED=$mist TMAX=$tmax GPU_DN=1 DUAL="$(cat "logs/dual_$n" 2>/dev/null)"
   say "START $n $s samples"; caffeinate -i blender -b -y "$bl" --python ../flashback/render_frames_mac.py -- "$F/f_" 1 "$last" "$s" 100 >> "$LOG" 2>&1
   c=$(ls "$F" | grep -c '^f_.*png$'); say "FRAMES $n $c/$last"; [ "$c" -eq "$last" ] && enc "$n" & sleep 1
 }

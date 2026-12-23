@@ -13,6 +13,7 @@ if smp: s.cycles.samples = smp
 if os.environ.get("VOL_BIASED") == "1": s.cycles.volume_biased = True      # faster mist (PC, 23 Dec: 66 s -> 28 s a frame); compare 1 frame first
 if os.environ.get("TMAX"): s.cycles.transparent_max_bounces = int(os.environ["TMAX"])      # leaves: 12 looks like 32 and is faster (Mac, 23 Dec)
 if os.environ.get("DN_RGB") == "1": s.cycles.denoising_input_passes = "RGB"      # no grain in strong blur (out of focus), but less texture where it is sharp
+if os.environ.get("DUAL"): sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import dual_denoise; dual_denoise.setup(s, *map(int, os.environ["DUAL"].split()))      # "y0 y1": clean blur above, texture below
 if os.environ.get("GPU_DN") == "1": s.cycles.denoising_use_gpu = True
 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 for f in range(f0, f1 + 1, step):
