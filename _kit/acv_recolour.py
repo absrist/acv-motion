@@ -97,3 +97,24 @@ def recolour(subjects=(), warm=(), warm_colour=SODIUM, warm_emit=(), sat=0.08, s
                 y = _lum(n.inputs["Color"].default_value); k = y / _lum(WORLD)
                 n.inputs["Color"].default_value = (WORLD[0] * k, WORLD[1] * k, WORLD[2] * k, 1)
     return done
+
+
+def green_leaves(amount=0.7, prefixes=("ACV_leaf",), green=(0.66, 1.12, 0.42), olive=(0.95, 1.06, 0.40), spread=0.35):
+    """User, 2026-12-23 (Veerappan): "You can add some green to the trees. hope it looks good on grey."  Call it after recolour() (and grey_leaves()).
+    The leaves keep their grey light and shade; a muted green is laid over it. amount 0 = grey, 1 = full. Every tree gets its own mix of green and olive
+    and its own brightness (+-`spread`/2), so a forest isn't one flat colour. Trunks, grass and ground stay grey."""
+    lum = lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; n_ = 0
+    for m in bpy.data.materials:
+        if not _hit(m.name, prefixes) or not m.use_nodes: continue
+        N, L = m.node_tree.nodes, m.node_tree.links
+        if any(n.label == "ACV_green" for n in N): continue
+        oi = N.new("ShaderNodeObjectInfo"); mg = N.new("ShaderNodeMix"); mg.data_type = "RGBA"; mg.label = "ACV_green"; L.new(oi.outputs["Random"], mg.inputs[0])
+        mg.inputs[6].default_value = (*[x / lum(green) for x in green], 1); mg.inputs[7].default_value = (*[x / lum(olive) for x in olive], 1)
+        vr = N.new("ShaderNodeMapRange"); vr.inputs["To Min"].default_value = 1 - spread / 2; vr.inputs["To Max"].default_value = 1 + spread / 2; fr = N.new("ShaderNodeMath"); fr.operation = "MULTIPLY"; fr.inputs[1].default_value = 7.31; f2 = N.new("ShaderNodeMath"); f2.operation = "FRACT"
+        L.new(oi.outputs["Random"], fr.inputs[0]); L.new(fr.outputs[0], f2.inputs[0]); L.new(f2.outputs[0], vr.inputs["Value"])
+        for sock in [n.inputs["Base Color"] for n in _principled(m)] + [n.inputs["Color"] for n in N if n.type == "BSDF_TRANSLUCENT"]:
+            tint = N.new("ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"; tint.clamp_result = False; tint.inputs[0].default_value = amount
+            if sock.links: L.new(sock.links[0].from_socket, tint.inputs[6])
+            else: tint.inputs[6].default_value = tuple(sock.default_value)
+            L.new(mg.outputs[2], tint.inputs[7]); sc = N.new("ShaderNodeVectorMath"); sc.operation = "SCALE"; L.new(tint.outputs[2], sc.inputs[0]); L.new(vr.outputs[0], sc.inputs["Scale"]); L.new(sc.outputs[0], sock); n_ += 1
+    return n_
