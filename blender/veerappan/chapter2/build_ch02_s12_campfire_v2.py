@@ -175,7 +175,7 @@ sc = bpy.context.scene; RES = int(os.environ.get("FIRE_RES", "64")); LONG = len(
 CACHE = os.environ.get("FIRE_CACHE", os.path.join(os.path.dirname(OUTB), "fire_cache")); os.makedirs(CACHE, exist_ok=True)
 dom = C.box("ACV_fire_domain", (0, 0, G0 + .47), (.72, .72, 1.02), char, rnd=0); md = dom.modifiers.new("Fluid", "FLUID"); md.fluid_type = "DOMAIN"; ds = md.domain_settings; ds.domain_type = "GAS"
 ds.resolution_max = RES; ds.cache_type = "ALL"; ds.cache_directory = CACHE; ds.cache_frame_start = 1; ds.cache_frame_end = NSIM; ds.use_noise = RES >= 96
-for k_, v_ in dict(vorticity=.32, alpha=.6, beta=.95, burning_rate=1.35, flame_smoke=.30, flame_vorticity=.9, flame_max_temp=1.9, flame_ignition=1.25, use_dissolve_smoke=True, dissolve_speed=38, time_scale=1.0).items(): setattr(ds, k_, v_)
+for k_, v_ in dict(vorticity=.32, alpha=.6, beta=.95, burning_rate=float(os.environ.get("FIRE_BURN", "1.35")), flame_smoke=.30, flame_vorticity=.9, flame_max_temp=1.9, flame_ignition=1.25, use_dissolve_smoke=True, dissolve_speed=38, time_scale=1.0).items(): setattr(ds, k_, v_)
 for i, (x, y, z_, rr) in enumerate(((.0, .0, .10, .060), (.09, .05, .08, .042), (-.08, .06, .09, .045), (.03, -.10, .07, .040), (-.09, -.05, .06, .032), (.05, .02, .20, .028))):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rr); o = FB.new_obj(f"ACV_fire_source_{i}", bm, [char]); o.location = (x, y, G0 + z_); o.hide_render = True
     f_ = o.modifiers.new("Fluid", "FLUID"); f_.fluid_type = "FLOW"; fs = f_.flow_settings; fs.flow_type = "FIRE"; fs.flow_behavior = "INFLOW"; fs.fuel_amount = 1.0; fs.surface_distance = .6
