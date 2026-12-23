@@ -1,0 +1,317 @@
+{
+ "theme": "volume",
+ "title": "Volume-u ಕಮ್ಮಿ ಮಾಡಿ",
+ "duration": 191.6,
+ "lyr": {
+  "side": "left",
+  "y": 96,
+  "gap": 168,
+  "maxw": 560
+ },
+ "photos": [
+  {
+   "src": "assets/img/title.jpg",
+   "start": 0,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 1420,
+   "lyr": {
+    "side": "left",
+    "y": 96,
+    "gap": 120,
+    "maxw": 560
+   }
+  },
+  {
+   "src": "assets/img/vol_2_door.jpg",
+   "start": 9.7,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 830,
+   "lyr": {
+    "side": "left",
+    "y": 150,
+    "gap": 120,
+    "maxw": 365
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 12.6,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 1420,
+   "lyr": {
+    "side": "left",
+    "y": 96,
+    "gap": 168,
+    "maxw": 560
+   }
+  },
+  {
+   "src": "assets/img/vol_2_door.jpg",
+   "start": 27.6,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 830,
+   "lyr": {
+    "side": "left",
+    "y": 150,
+    "gap": 120,
+    "maxw": 365
+   }
+  },
+  {
+   "src": "assets/img/vol_3_quiet.jpg",
+   "start": 42.6,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 800,
+   "lyr": {
+    "side": "left",
+    "y": 120,
+    "gap": 120,
+    "maxw": 430
+   }
+  },
+  {
+   "src": "assets/img/vol_1_disco.jpg",
+   "start": 52.2,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1420,
+   "lyr": {
+    "side": "left",
+    "y": 96,
+    "gap": 168,
+    "maxw": 560
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 82.8,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 1420,
+   "lyr": {
+    "side": "left",
+    "y": 96,
+    "gap": 120,
+    "maxw": 560
+   }
+  },
+  {
+   "src": "assets/img/vol_1_disco.jpg",
+   "start": 97.0,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 1420,
+   "lyr": {
+    "side": "left",
+    "y": 96,
+    "gap": 168,
+    "maxw": 560
+   }
+  },
+  {
+   "src": "assets/img/vol_3_quiet.jpg",
+   "start": 111.5,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 800,
+   "lyr": {
+    "side": "left",
+    "y": 120,
+    "gap": 120,
+    "maxw": 430
+   }
+  },
+  {
+   "src": "assets/img/vol_3_quiet.jpg",
+   "start": 117.4,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 330,
+   "lyr": {
+    "side": "left",
+    "y": 120,
+    "gap": 120,
+    "maxw": 430
+   }
+  },
+  {
+   "src": "assets/img/vol_1_disco.jpg",
+   "start": 121.05,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1420,
+   "lyr": {
+    "side": "left",
+    "y": 96,
+    "gap": 168,
+    "maxw": 560
+   }
+  },
+  {
+   "src": "assets/img/vol_4_rent.jpg",
+   "start": 135.6,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 1270,
+   "lyr": {
+    "side": "left",
+    "y": 110,
+    "gap": 130,
+    "maxw": 470
+   }
+  },
+  {
+   "src": "assets/img/vol_4_rent.jpg",
+   "start": 138.5,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 700,
+   "lyr": {
+    "side": "left",
+    "y": 110,
+    "gap": 130,
+    "maxw": 470
+   }
+  },
+  {
+   "src": "assets/img/vol_1_disco.jpg",
+   "start": 142.15,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1420,
+   "lyr": {
+    "side": "left",
+    "y": 96,
+    "gap": 168,
+    "maxw": 560
+   }
+  },
+  {
+   "src": "assets/img/title.jpg",
+   "start": 156.4,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.4,
+   "sx": 1420,
+   "lyr": {
+    "side": "left",
+    "y": 96,
+    "gap": 120,
+    "maxw": 560
+   }
+  },
+  {
+   "src": "assets/img/vol_1_disco.jpg",
+   "start": 172.2,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.1,
+   "sx": 1420,
+   "lyr": {
+    "side": "left",
+    "y": 96,
+    "gap": 168,
+    "maxw": 560
+   }
+  },
+  {
+   "src": "assets/img/vol_2_door.jpg",
+   "start": 186.0,
+   "zoom": [
+    1.0,
+    1.0
+   ],
+   "fade": 0.12,
+   "sx": 830,
+   "lyr": {
+    "side": "left",
+    "y": 150,
+    "gap": 120,
+    "maxw": 365
+   }
+  }
+ ],
+ "doodles": [],
+ "cards": [],
+ "endfade": 0.5,
+ "mark_bottom": 30,
+ "particles": [],
+ "glow": {
+  "on": [
+   [
+    52.2,
+    97
+   ],
+   [
+    121,
+    134.6
+   ],
+   [
+    142.1,
+    185.7
+   ]
+  ],
+  "min": 0.5,
+  "peak": 0.42,
+  "css": "radial-gradient(ellipse 55% 60% at 96% 0%, rgba(255,60,160,.5), rgba(255,60,160,0) 70%), radial-gradient(ellipse 60% 50% at 6% 102%, rgba(255,180,30,.42), rgba(255,180,30,0) 70%)"
+ },
+ "short": {
+  "start": 111.6,
+  "end": 156.3,
+  "focus": 1420,
+  "lyr_y": 1000,
+  "gap": 176,
+  "css": "#vtitle{display:none} .ly .in{font-size:130px} .chorus.r1 .in{font-size:138px} .chorus.r2 .in{font-size:178px}"
+ }
+}

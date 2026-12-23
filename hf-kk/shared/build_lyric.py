@@ -408,6 +408,14 @@ THEMES["sari"] = {   # "App clean" in Fonts.md
     "mark": "rgba(255,250,240,.75)", "mode": "rise",
 }
 
+THEMES["volume"] = {   # "Club poster" in Fonts.md
+    "font": "Anek Kannada", "fontfile": ("Anek Kannada", "AnekKannada.ttf", "100 800; font-stretch:75% 125%"),
+    "css": ".side-left{left:88px} .ly .in{font-weight:800;font-stretch:75%;letter-spacing:-.01em;color:#fff7e8;line-height:1.3;text-shadow:0 3px 0 rgba(60,8,30,.55),0 6px 26px rgba(30,4,10,.6)} .r1 .in{font-size:92px} .r2 .in{font-size:104px;color:#ffc21a}"
+           " .chorus.r1 .in{font-size:122px} .chorus.r2 .in{font-size:158px;color:#ffc21a} .echo .in{font-size:112px;color:#ffc21a}",
+    "shade": "linear-gradient(90deg, rgba(30,6,8,.5) 0%, rgba(30,6,8,.32) 26%, rgba(30,6,8,0) 44%), linear-gradient(180deg, rgba(0,0,0,0) 74%, rgba(14,4,8,.45) 100%)",
+    "mark": "rgba(255,247,232,.75)", "mode": "rise",
+}
+
 # ---------------------------------------------------------------- helpers
 class Lanes:
     def __init__(self, base): self.base, self.ends = base, []

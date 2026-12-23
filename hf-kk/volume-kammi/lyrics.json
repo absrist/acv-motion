@@ -1,0 +1,433 @@
+[
+ {
+  "section": "I",
+  "text": "ಯಾರಪ್ಪ ಅದು?",
+  "start": 10.55,
+  "end": 11.5,
+  "echo": true
+ },
+ {
+  "section": "V1a",
+  "text": "ಹತ್ತೂವರೆ ಆಯ್ತು",
+  "start": 28.2,
+  "end": 30.0
+ },
+ {
+  "section": "V1a",
+  "text": "gate-u ಹಾಕಾಯ್ತು",
+  "start": 30.05,
+  "end": 31.2
+ },
+ {
+  "section": "V1b",
+  "text": "second floor-ಅಲ್ಲಿ",
+  "start": 31.9,
+  "end": 33.55
+ },
+ {
+  "section": "V1b",
+  "text": "ಹಾಡು ಶುರುವಾಯ್ತು",
+  "start": 33.6,
+  "end": 34.9
+ },
+ {
+  "section": "V1c",
+  "text": "slipper-u ಹಾಕ್ಕೊಂಡ್",
+  "start": 35.5,
+  "end": 36.45
+ },
+ {
+  "section": "V1c",
+  "text": "ಬಂದ್ರು ಶಾರದಮ್ಮ",
+  "start": 36.5,
+  "end": 38.2
+ },
+ {
+  "section": "V1d",
+  "text": "ಹಿಂದೇನೇ ಬಂತು",
+  "start": 39.4,
+  "end": 40.7
+ },
+ {
+  "section": "V1d",
+  "text": "ಅವ್ರ ನಾಯಿ ತಿಮ್ಮ",
+  "start": 40.75,
+  "end": 42.0
+ },
+ {
+  "section": "Ka1",
+  "text": "ಸ್ವಲ್ಪ ಕಮ್ಮಿ",
+  "start": 43.05,
+  "end": 43.849999999999994,
+  "echo": true
+ },
+ {
+  "section": "Ka2",
+  "text": "ಇನ್ನೂ ಕಮ್ಮಿ",
+  "start": 45.1,
+  "end": 45.9,
+  "echo": true
+ },
+ {
+  "section": "Ka3",
+  "text": "ಪೂರ್ತಿ ಕಮ್ಮಿ",
+  "start": 47.2,
+  "end": 47.900000000000006,
+  "echo": true
+ },
+ {
+  "section": "Ka4",
+  "text": "ಈಗ ಸರೀನಾ aunty?",
+  "start": 49.0,
+  "end": 50.7,
+  "echo": true
+ },
+ {
+  "section": "Chorus a1",
+  "text": "volume-u ಕಮ್ಮಿ ಮಾಡಿ!",
+  "start": 52.4,
+  "end": 54.95
+ },
+ {
+  "section": "Chorus a1",
+  "text": "ಯಾಕೆ?",
+  "start": 55.0,
+  "end": 55.5
+ },
+ {
+  "section": "Chorus a2",
+  "text": "ನಂಗೂ ಒಂದ್ step-u",
+  "start": 56.15,
+  "end": 57.55
+ },
+ {
+  "section": "Chorus a2",
+  "text": "ಹೇಳ್ಕೊಡಿ!",
+  "start": 57.6,
+  "end": 58.6
+ },
+ {
+  "section": "Chorus a3",
+  "text": "volume-u ಕಮ್ಮಿ ಮಾಡಿ!",
+  "start": 59.85,
+  "end": 62.2
+ },
+ {
+  "section": "Chorus a3",
+  "text": "ಆಮೇಲೆ?",
+  "start": 62.25,
+  "end": 63.0
+ },
+ {
+  "section": "Chorus a4",
+  "text": "ಆಮೇಲೆ ಜಾಸ್ತಿ",
+  "start": 63.599999999999994,
+  "end": 65.0
+ },
+ {
+  "section": "Chorus a4",
+  "text": "ಮಾಡಿ!",
+  "start": 65.05,
+  "end": 65.9
+ },
+ {
+  "section": "Ja1",
+  "text": "ಜಾಸ್ತಿ!",
+  "start": 67.05,
+  "end": 67.95,
+  "echo": true
+ },
+ {
+  "section": "Ja2",
+  "text": "ಜಾಸ್ತಿ!",
+  "start": 69.25,
+  "end": 69.75,
+  "echo": true
+ },
+ {
+  "section": "Ja3",
+  "text": "ಇನ್ನೂ ಜಾಸ್ತಿ!",
+  "start": 70.64999999999999,
+  "end": 71.85,
+  "echo": true
+ },
+ {
+  "section": "Ja1",
+  "text": "ಜಾಸ್ತಿ!",
+  "start": 74.5,
+  "end": 75.4,
+  "echo": true
+ },
+ {
+  "section": "Ja2",
+  "text": "ಜಾಸ್ತಿ!",
+  "start": 76.7,
+  "end": 77.2,
+  "echo": true
+ },
+ {
+  "section": "Ja3",
+  "text": "ಇನ್ನೂ ಜಾಸ್ತಿ!",
+  "start": 78.1,
+  "end": 79.3,
+  "echo": true
+ },
+ {
+  "section": "V2a",
+  "text": "ಎಂಬತ್ತೆಂಟ್ರಲ್ಲಿ",
+  "start": 97.3,
+  "end": 98.65
+ },
+ {
+  "section": "V2a",
+  "text": "college-u ದಿನ",
+  "start": 98.7,
+  "end": 99.7
+ },
+ {
+  "section": "V2b",
+  "text": "ಇವ್ರೇ disco queen-u",
+  "start": 99.95,
+  "end": 101.85
+ },
+ {
+  "section": "V2b",
+  "text": "ಅಂತೆ, ನಂಬ್ರಣ್ಣ",
+  "start": 101.9,
+  "end": 103.4
+ },
+ {
+  "section": "V2c",
+  "text": "ಸೆರಗು ಸಿಕ್ಸಿ",
+  "start": 104.45,
+  "end": 105.65
+ },
+ {
+  "section": "V2c",
+  "text": "ಹೊಡೆದ್ರು ಒಂದೇ spin-u",
+  "start": 105.7,
+  "end": 107.4
+ },
+ {
+  "section": "V2d",
+  "text": "building-u ಪೂರ್ತಿ",
+  "start": 107.9,
+  "end": 109.15
+ },
+ {
+  "section": "V2d",
+  "text": "ಆಯ್ತು ಅವ್ರ fan-u",
+  "start": 109.2,
+  "end": 110.9
+ },
+ {
+  "section": "Kb1",
+  "text": "ಸ್ವಲ್ಪ ಕಮ್ಮಿ",
+  "start": 112.05,
+  "end": 112.85,
+  "echo": true
+ },
+ {
+  "section": "Kb2",
+  "text": "ಇನ್ನೂ ಕಮ್ಮಿ",
+  "start": 113.9,
+  "end": 114.7,
+  "echo": true
+ },
+ {
+  "section": "Kb3",
+  "text": "ಪೂರ್ತಿ ಕಮ್ಮಿ",
+  "start": 115.75,
+  "end": 116.45,
+  "echo": true
+ },
+ {
+  "section": "Kb4",
+  "text": "ತಿಮ್ಮ, ಬೊಗಳ್ಬೇಡ!",
+  "start": 117.6,
+  "end": 119.0,
+  "echo": true
+ },
+ {
+  "section": "Chorus b1",
+  "text": "volume-u ಕಮ್ಮಿ ಮಾಡಿ!",
+  "start": 121.2,
+  "end": 123.75
+ },
+ {
+  "section": "Chorus b1",
+  "text": "ಯಾಕೆ?",
+  "start": 123.8,
+  "end": 124.3
+ },
+ {
+  "section": "Chorus b2",
+  "text": "ನಂಗೂ ಒಂದ್ step-u",
+  "start": 124.95,
+  "end": 126.35
+ },
+ {
+  "section": "Chorus b2",
+  "text": "ಹೇಳ್ಕೊಡಿ!",
+  "start": 126.4,
+  "end": 127.4
+ },
+ {
+  "section": "Chorus b3",
+  "text": "volume-u ಕಮ್ಮಿ ಮಾಡಿ!",
+  "start": 128.65,
+  "end": 131.0
+ },
+ {
+  "section": "Chorus b3",
+  "text": "ಆಮೇಲೆ?",
+  "start": 131.05,
+  "end": 131.8
+ },
+ {
+  "section": "Chorus b4",
+  "text": "ಆಮೇಲೆ ಜಾಸ್ತಿ",
+  "start": 132.4,
+  "end": 133.8
+ },
+ {
+  "section": "Chorus b4",
+  "text": "ಮಾಡಿ!",
+  "start": 133.85,
+  "end": 134.7
+ },
+ {
+  "section": "B1",
+  "text": "ಅಂದ್ಹಾಗೆ...",
+  "start": 136.6,
+  "end": 137.15
+ },
+ {
+  "section": "B1",
+  "text": "ಬಾಡಿಗೆ ಯಾವಾಗ?",
+  "start": 137.2,
+  "end": 138.1
+ },
+ {
+  "section": "B2",
+  "text": "aunty,",
+  "start": 138.7,
+  "end": 139.15
+ },
+ {
+  "section": "B2",
+  "text": "ಹಾಡು ಮುಗೀಲಿ!",
+  "start": 139.2,
+  "end": 140.5
+ },
+ {
+  "section": "Chorus c1",
+  "text": "volume-u ಕಮ್ಮಿ ಮಾಡಿ!",
+  "start": 142.3,
+  "end": 144.85
+ },
+ {
+  "section": "Chorus c1",
+  "text": "ಯಾಕೆ?",
+  "start": 144.9,
+  "end": 145.4
+ },
+ {
+  "section": "Chorus c2",
+  "text": "ನಂಗೂ ಒಂದ್ step-u",
+  "start": 146.05,
+  "end": 147.45
+ },
+ {
+  "section": "Chorus c2",
+  "text": "ಹೇಳ್ಕೊಡಿ!",
+  "start": 147.5,
+  "end": 148.5
+ },
+ {
+  "section": "Chorus c3",
+  "text": "volume-u ಕಮ್ಮಿ ಮಾಡಿ!",
+  "start": 149.75,
+  "end": 152.1
+ },
+ {
+  "section": "Chorus c3",
+  "text": "ಆಮೇಲೆ?",
+  "start": 152.15,
+  "end": 152.9
+ },
+ {
+  "section": "Chorus c4",
+  "text": "ಆಮೇಲೆ ಜಾಸ್ತಿ",
+  "start": 153.5,
+  "end": 154.9
+ },
+ {
+  "section": "Chorus c4",
+  "text": "ಮಾಡಿ!",
+  "start": 154.95000000000002,
+  "end": 155.8
+ },
+ {
+  "section": "Chorus d1",
+  "text": "volume-u ಕಮ್ಮಿ ಮಾಡಿ!",
+  "start": 172.4,
+  "end": 174.95
+ },
+ {
+  "section": "Chorus d1",
+  "text": "ಯಾಕೆ?",
+  "start": 175.0,
+  "end": 175.5
+ },
+ {
+  "section": "Chorus d2",
+  "text": "ನಂಗೂ ಒಂದ್ step-u",
+  "start": 176.15,
+  "end": 177.55
+ },
+ {
+  "section": "Chorus d2",
+  "text": "ಹೇಳ್ಕೊಡಿ!",
+  "start": 177.6,
+  "end": 178.6
+ },
+ {
+  "section": "Chorus d3",
+  "text": "volume-u ಕಮ್ಮಿ ಮಾಡಿ!",
+  "start": 179.85,
+  "end": 182.2
+ },
+ {
+  "section": "Chorus d3",
+  "text": "ಆಮೇಲೆ?",
+  "start": 182.25,
+  "end": 183.0
+ },
+ {
+  "section": "Chorus d4",
+  "text": "ಆಮೇಲೆ ಜಾಸ್ತಿ",
+  "start": 183.6,
+  "end": 185.0
+ },
+ {
+  "section": "Chorus d4",
+  "text": "ಮಾಡಿ!",
+  "start": 185.05,
+  "end": 185.9
+ },
+ {
+  "section": "O1",
+  "text": "ಯಾರಪ್ಪ ಅದು?",
+  "start": 186.3,
+  "end": 187.3,
+  "echo": true
+ },
+ {
+  "section": "O2",
+  "text": "ಯಾರಪ್ಪ ಅದು?",
+  "start": 190.2,
+  "end": 191.0,
+  "echo": true
+ }
+]
