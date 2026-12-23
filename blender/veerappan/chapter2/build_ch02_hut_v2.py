@@ -79,6 +79,7 @@ if MODE == "outside":                                                # the sky's
     mist_cards((-3.5, -8.4, 1.75), (.15, -1.2, 1.3), ((13.5, .16, .35, 7), (16.5, .32, .5, 9), (20.0, .55, .7, 12), (26.0, .85, .95, 16)))
 else: bounce = area("ACV_day_bounce", (.1, .3, 2.0), (0, .1, 0), (2.6, 1.8), 1.0); day = area("ACV_daylight", (DX + 1.6, FY - 6.5, 5.0), (DX - 1.2, .4, .3), (6, 4), 1.0)
 RC.recolour(subjects=["ACV_lantern", "ACV_tumbler", "ACV_cam", "ACV_lens"], warm=["ACV_lantern"], warm_emit=["ACV_lantern", "ACV_flame"], subject_sat=.4, keep=["ACV_beam_haze", "ACV_puddle", "ACV_rain"]); log("grass greyed", grey_leaves())      # Mac, 23 Dec: dry grass glowed orange in daylight
+RC.green_leaves(.5)      # user, 23 Dec: half green in the trees, "lets use the same tone"
 if MODE == "outside":
     CAM0, CAM1, LK0, LK1 = (-4.15, -9.7, 1.72), (-3.05, -7.7, 1.45), (.45, -1.2, 1.42), (.50, -1.3, 1.26)
     C.camera_move("camA", CAM0, CAM1, LK0, LK1, 34.0, focus=(DX - .4, FY, 1.0), fstop=2.8, frames=FR)

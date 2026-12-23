@@ -134,6 +134,7 @@ area("ACV_open_side", (-3.4, -1.6, 2.4), (.1, .2, 0), (3.0, 2.4), 520).visible_g
 mist_cards((-.1, -1.5, .6), (.1, .9, .5), ((6.6, .9, .22, 3.2), (9.0, 1.3, .60, 5), (13.0, 1.7, .80, 9), (24.0, 2.0, .95, 15)), colour=(.66, .76, .73))
 RC.recolour(subjects=["ACV_biscuit", "ACV_nut", "ACV_tumbler"], subject_sat=.55, keep=["ACV_beam_haze", "ACV_plastic"])
 grey_leaves()      # PC, 23 Dec: the dry grass outside glowed orange
+RC.green_leaves(.5)      # user, 23 Dec: half green in the trees, "lets use the same tone"
 CAM, LOOK = (-.10, -1.42, .62), (.06, .62, .245)
 cam = C.camera_move("camV", CAM, CAM, LOOK, LOOK, 41.0, focus=(PX, PY, PZ), fstop=3.2, frames=FR); tg = bpy.data.objects["camV_target"]
 for ob in (cam, tg): ob.animation_data_clear()

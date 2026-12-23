@@ -89,6 +89,7 @@ K.lamp("ACV_village_tube", "POINT", (-3.2, -7.5, 3.6), 130, CYAN, shadow_soft_si
 P.mist_cards((.12, -.9, .42), (-.15, 8, .42), ((11.5, .26, .48, 3.0), (15.5, .38, .60, 4.6), (21.0, .50, .70, 7.0), (30.0, .66, .92, 15.0)))
 log("recolour", RC.recolour(subjects=[], warm=[], keep=["ACV_beam_haze", "ACV_puddle", "ACV_mist", "ACV_key", "ACV_dawn", "ACV_village"]))
 log("grass greyed", P.grey_leaves())
+RC.green_leaves(.5)      # user, 23 Dec: half green in the trees, "lets use the same tone"
 C.camera_move("camA", (.05, -.95, .82), (.30, 1.55, .72), (.12, .95, -.02), (.42, 8.0, 1.35), 28.0, focus=(.35, 2.6, .0), fstop=4.0, frames=FRAMES, mid=(.16, .45, .66))
 fo = bpy.data.objects["camA_focus"]; fo.keyframe_insert("location", frame=190); fo.location = (.4, 7.5, 1.0); fo.keyframe_insert("location", frame=360); bpy.data.cameras["camA"].clip_start = .03
 bpy.context.scene.frame_set(1); K.finish(OUTB, STILL, SMP, FR, 1.0, log)

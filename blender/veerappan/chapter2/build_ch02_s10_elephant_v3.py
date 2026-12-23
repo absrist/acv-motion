@@ -141,6 +141,7 @@ C.light("dusk", key_energy=0.75, key_rot=(38, 0, -35), world_strength=0.75)
 K.haze((0, 25.2, 4.4), (110, 43, 9.6), 0.062, 0.6)
 PCK.mist_cards((0.05, -1.75, 0.4), (-1.78, 8.6, 0.4), ((12.6, .20, .60, 3.4), (15.5, .24, .70, 4.2), (20.0, .30, .80, 5.2), (28.0, .38, .90, 7.0)), colour=(.70, .70, .62))
 log("recolour", RC.recolour(subjects=["ACV_bell_brass"], warm=[], keep=["ACV_dusk_glow", "ACV_last_light", "ACV_key", "ACV_beam_haze", "ACV_mist"], subject_sat=0.35))
+RC.green_leaves(.5)      # user, 23 Dec: half green in the trees, "lets use the same tone"
 
 # ---------------------------------------------------------------- camera: locked; when the tree shakes, a very small push
 A, B_ = Vector((0.05, -1.75, 0.40)), Vector((0.10, -1.56, 0.41)); LK = Vector((0.55, 8.6, 1.02))

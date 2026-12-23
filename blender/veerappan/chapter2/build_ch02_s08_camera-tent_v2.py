@@ -120,6 +120,7 @@ C.light("night", key_energy=2.2, key_rot=(50, 0, -38), world_strength=1.1, haze=
 P.area("ACV_sky_rim", (-1.5, 2.6, 2.6), (CX, CY, CZ), (1.6, 1.0), 26); P.area("ACV_sky_front", (1.4, -.6, 2.3), (CX, CY, CZ), (1.6, 1.2), 9)
 P.mist_cards((0, 0, 1.3), (-.1, 13, 1.3), ((16.0, .22, .40, 4.2), (19.5, .36, .55, 6.0), (24.0, .55, .75, 8.0), (30.0, .80, .95, 12.0)))
 log("recolour", RC.recolour(subjects=["ACV_cam", "ACV_grey_plastic", "ACV_black_plastic", "ACV_lens", "ACV_lantern"], warm=["ACV_lantern"], warm_emit=["ACV_lantern", "ACV_flame"], subject_sat=.4, keep=["ACV_beam_haze", "ACV_mist", "ACV_sheet", "ACV_white", "ACV_key", "ACV_sky"]))
+RC.green_leaves(.5)      # user, 23 Dec: half green in the trees, "lets use the same tone"
 C.camera_move("camA", (-.10, 0, 1.31), (.04, 0, 1.31), (.0, 3, 1.235), (.10, 3, 1.235), 50.0, focus=(CX + .04, CY - .06, CZ + .08), fstop=2.8, frames=FRAMES); bpy.data.cameras["camA"].clip_start = .03
 fo = bpy.data.objects["camA_focus"]; fo.keyframe_insert("location", frame=130); fo.location = (TX - .3, TY - 1.0, 1.0); fo.keyframe_insert("location", frame=250)
 bpy.context.scene.frame_set(1); K.finish(OUTB, STILL, SMP, FR, 1.0, log)
