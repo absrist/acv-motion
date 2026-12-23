@@ -5,7 +5,7 @@ d = sys.argv[1]; V = "short" in sys.argv[2:]
 plan = json.load(open("innonde-haadu/plan.json", encoding="utf-8")); sh = plan["short"]
 T0, T1 = (sh["start"], sh["end"]) if V else (0.0, plan["duration"])
 wave = json.load(open("innonde-haadu/wave.json"))
-HOOKS = [18.68, 58.03, 66.86, 78.97, 87.5, 120.57, 129.40, 131.94, 140.56, 149.82]
+HOOKS = [18.68, 58.03, 66.86, 78.97, 87.5, 120.57, 129.40, 131.94, 140.56, 149.82, 152.30, 157.38, 163.50]
 f = lambda x: f"{x:.3f}".rstrip("0").rstrip(".")
 page = open(f"{d}/index.html", encoding="utf-8").read()
 stage, body, track = [], [], [40]
@@ -82,6 +82,7 @@ css = """
 .ly .en{font-family:"Outfit";font-weight:800;font-size:.8em;letter-spacing:.01em}
 #mark{display:none}
 """
+css += "\n#plus3,#plus4{left:644px;top:46px}\n"   # beside the smaller player, clear of the big title
 if V: css += """
 #vtitle{display:none}
 .player{left:70px;top:1525px;transform-origin:0 0} .pl{zoom:1.2} .player{width:768px}
@@ -98,6 +99,8 @@ js = """
       if(o.dataset.in==='1') tl.fromTo(c,{opacity:0,y:34,scale:.96},{opacity:1,y:0,scale:1,duration:.5,ease:'power3.out',transformOrigin:'0 50%%'},s+(o.id==='player'?.6:0));
       if(o.dataset.out==='1') tl.to(c,{opacity:0,y:-18,duration:.25,ease:'power2.in'},s+u-.27);
     });
+    if(SD>100){ tl.set('#player',{scale:.84,transformOrigin:'0 0'},0);   // smaller while the painted title is on screen
+      tl.to('#player',{scale:1,duration:.6,ease:'power2.inOut'},16.7); tl.to('#player',{scale:.84,duration:.35,ease:'power2.out'},78.6); tl.to('#player',{scale:1,duration:.6,ease:'power2.inOut'},92.5); }
     H.forEach(function(h){ var t=h-T0; if(t<0||t>SD-.3) return;
       tl.fromTo('#rep',{scale:1},{scale:.82,duration:.09,yoyo:true,repeat:1,ease:'power2.out',immediateRender:false},t);
       tl.fromTo('#ring',{scale:1,opacity:.95},{scale:2.1,opacity:0,duration:.8,ease:'power2.out',immediateRender:false},t+.08);

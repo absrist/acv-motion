@@ -297,6 +297,27 @@
   "echo": true
  },
  {
+  "section": "Chorus dawn0",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 152.3,
+  "end": 153.75,
+  "echo": true
+ },
+ {
+  "section": "Chorus dawn1",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 157.38,
+  "end": 159.6,
+  "echo": true
+ },
+ {
+  "section": "Chorus dawn2",
+  "text": "ಇನ್ನೊಂದೇ ಹಾಡು",
+  "start": 163.5,
+  "end": 164.7,
+  "echo": true
+ },
+ {
   "section": "Outro Female",
   "text": "ಅದ್ಸರಿ...",
   "start": 165.68,

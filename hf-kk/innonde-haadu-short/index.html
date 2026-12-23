@@ -77,6 +77,8 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:#000; }
 .ly .en{font-family:"Outfit";font-weight:800;font-size:.8em;letter-spacing:.01em}
 #mark{display:none}
 
+#plus3,#plus4{left:644px;top:46px}
+
 #vtitle{display:none}
 .player{left:70px;top:1525px;transform-origin:0 0} .pl{zoom:1.2} .player{width:768px}
 .plus{left:300px;top:1410px} .low,.cpin{left:70px;top:915px;width:580px} .low .ucard{zoom:1.22} .low{width:708px} .stem{display:none}
@@ -121,7 +123,8 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:#000; }
 <div id="ly23_1" class="clip ly side-center r2 chorus" data-start="31.72" data-duration="0.96" data-track-index="61" data-mode="rise" data-span="0.565" data-maxw="960" data-pop="" style="top:1306px"><div class="in"><span class="w">ಆಮೇಲೆ</span><span class="w">ಹುಡುಕು</span></div></div>
 <div id="ly24_0" class="clip ly side-center r1 chorus" data-start="32.73" data-duration="3.69" data-track-index="60" data-mode="rise" data-span="0.635" data-maxw="960" data-pop="" style="top:1160px"><div class="in"><span class="w">ಮೂರ್</span><span class="w">ನಿಮಿಷ</span><span class="w">ಅಂದೆ</span></div></div>
 <div id="ly24_1" class="clip ly side-center r2 chorus" data-start="34" data-duration="2.42" data-track-index="61" data-mode="rise" data-span="0.845" data-maxw="960" data-pop="" style="top:1306px"><div class="in"><span class="w">ಮೂರ್</span><span class="w">ಗಂಟೆ</span><span class="w">ಆಯ್ತು</span><span class="w">ನೋಡು</span></div></div>
-<div id="ly25_0" class="clip ly side-center r1 chorus echo" data-start="36.47" data-duration="2.73" data-track-index="60" data-mode="rise" data-span="0.64" data-maxw="960" data-pop="" style="top:1160px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
+<div id="ly25_0" class="clip ly side-center r1 chorus echo" data-start="36.47" data-duration="2.43" data-track-index="60" data-mode="rise" data-span="0.64" data-maxw="960" data-pop="" style="top:1160px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
+<div id="ly26_0" class="clip ly side-center r1 chorus echo" data-start="38.95" data-duration="0.25" data-track-index="60" data-mode="rise" data-span="0.725" data-maxw="960" data-pop="" style="top:1160px"><div class="in"><span class="w">ಇನ್ನೊಂದೇ</span><span class="w">ಹಾಡು</span></div></div>
 <div id="vtitle" class="clip" data-start="0" data-duration="39.2" data-track-index="97"><div class="vt">ಇನ್ನೊಂದೇ ಹಾಡು</div><div class="vs">KANNADA KLUB</div></div>
 
 <div id="player" class="clip ov player" data-start="0" data-duration="39.2" data-track-index="161" data-in="0" data-out="0"><div class="glass pl"><img src="assets/img/cover.jpg" alt=""/><div class="pm"><div class="pt">ಇನ್ನೊಂದೇ ಹಾಡು</div><div class="ps">KANNADA KLUB</div>
@@ -137,7 +140,7 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:#000; }
   const tl = gsap.timeline({ paused: true });
   kkBuild(tl);
   (function(){
-    var T0=113.2, SD=39.2, H=[18.68, 58.03, 66.86, 78.97, 87.5, 120.57, 129.4, 131.94, 140.56, 149.82], $=function(i){return document.getElementById(i)};
+    var T0=113.2, SD=39.2, H=[18.68, 58.03, 66.86, 78.97, 87.5, 120.57, 129.4, 131.94, 140.56, 149.82, 152.3, 157.38, 163.5], $=function(i){return document.getElementById(i)};
     document.querySelectorAll('.ov').forEach(function(o){
       var s=+o.dataset.start, u=+o.dataset.duration, c=o.firstElementChild, plus=o.classList.contains('plus'), wide=o.classList.contains('mqw')||o.classList.contains('cutw');
       if(wide){ if(o.classList.contains('mqw')) tl.fromTo(o.firstElementChild,{opacity:0},{opacity:1,duration:.25},s); return; }
@@ -145,6 +148,8 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:#000; }
       if(o.dataset.in==='1') tl.fromTo(c,{opacity:0,y:34,scale:.96},{opacity:1,y:0,scale:1,duration:.5,ease:'power3.out',transformOrigin:'0 50%'},s+(o.id==='player'?.6:0));
       if(o.dataset.out==='1') tl.to(c,{opacity:0,y:-18,duration:.25,ease:'power2.in'},s+u-.27);
     });
+    if(SD>100){ tl.set('#player',{scale:.84,transformOrigin:'0 0'},0);   // smaller while the painted title is on screen
+      tl.to('#player',{scale:1,duration:.6,ease:'power2.inOut'},16.7); tl.to('#player',{scale:.84,duration:.35,ease:'power2.out'},78.6); tl.to('#player',{scale:1,duration:.6,ease:'power2.inOut'},92.5); }
     H.forEach(function(h){ var t=h-T0; if(t<0||t>SD-.3) return;
       tl.fromTo('#rep',{scale:1},{scale:.82,duration:.09,yoyo:true,repeat:1,ease:'power2.out',immediateRender:false},t);
       tl.fromTo('#ring',{scale:1,opacity:.95},{scale:2.1,opacity:0,duration:.8,ease:'power2.out',immediateRender:false},t+.08);

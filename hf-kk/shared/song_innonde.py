@@ -19,6 +19,8 @@ for l in L:
     if t == HOOK + ", " + HOOK:                                 # sung once or twice, set by ear-check of the voice
         if s > 125 and s < 135: add("Chorus", HOOK, 129.40, 130.70); add("Chorus", HOOK, 131.94, 133.26)
         else: add("Chorus", HOOK, s, e, True)
+        if s > 145:                                             # sung 3 more times at dawn (Whisper missed them)
+            for j, (x, y) in enumerate([(152.30, 153.75), (157.38, 159.60), (163.50, 164.70)]): add(f"Chorus dawn{j}", HOOK, x, y, True)
         continue
     if "ಮೂರ್ ಗಂಟೆ" in t: s, e = 146.08, 149.04
     if l["section"].startswith("Bridge"): add(sec + str(k // 2), t, s, e); k += 1; continue
