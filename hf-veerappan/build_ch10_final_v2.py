@@ -26,7 +26,7 @@ import acv_cards, acv_routes as R, acv_grade as G, acv_clouds as C  # noqa: E402
 
 KID = os.path.join(MOTION, "blender", "veerappan", "kidnap")
 TRK = os.path.join(KID, "renders", "tracks_v2")
-PLATES = r"S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates"
+PLATES = os.path.join("S:/ACViO" if os.name == "nt" else os.path.expanduser("~/ACViO"), "Veerappan - The Man The Forest Hid/05 Videos/Blender/CH10 kidnap plates")
 GRADED = os.path.join(PLATES, "Graded v2")
 STILLS = os.path.join(PLATES, "S10 S12 stills v2 (4K)")
 OUT = os.path.join(HERE, "ch10-final")
@@ -380,27 +380,26 @@ def S13(proj):
 
 
 def S14(proj):
-    """15-16 Nov 2000: the Kaveri side, a push north along the Erode-Mettur road to the Muzhiyanur zone; 16 Nov,
-    home by helicopter from the Singampettai school ground (K08 with moving water, 20 s, morning)."""
-    pl, f0, f1 = "K08_kaveri_side", 1, 480
-    ok = plate_cut(proj, "CH10_S14", os.path.join(GRADED, "CH10_S14_kaveri_water_v2.mp4"), f0, f1)
+    """15-16 Nov 2000 (v4, 24 Dec): from Muzhiyanur, the village of the last night, to the helicopter: one slow move to Singampettai
+    and the Kaveri (K08b with moving water, 20 s, morning). The road is Google's main way by Ammapettai, 10.9 km; no source says
+    which road they took (a 7.5 km way skips Ammapettai): OUR READING, said in the notes, not on screen. Nothing points at one house."""
+    pl, f0, f1 = "K08b_muzhiyanur", 1, 480
+    ok = plate_cut(proj, "CH10_S14", os.path.join(GRADED, "CH10_S14_muzhiyanur_water_v4.mp4"), f0, f1)
     tk = track(pl)
     rt = lambda k: cut(tk["routes"][k], f0, f1)
     P = lambda k: cut(tk["pins"][k], f0, f1)
-    zr = rt("muzh_zone")                                       # Boothapadi's label sits right of its pin: it stays in frame
-    zlab = [zone_centre(zr, k) or [-9999, -9999, 0] for k in range(len(zr))]
+    up = lambda k, dx: [[p[0] + dx, p[1] - 44, p[2]] for p in P(k)]       # the names sit above their dots, so the villages stay in sight
     sc = dict(shot="CH10_S14", ver="v2", date=True, pins=[],
-              under=[R.track_runtime(),
-                     R.troute("rk", thin(trim(rt("kaveri")), 2), step_m=120.0, start=0.6, dur=13.0, glow=0.4, out=(15.6, 0.55)),
-                     R.tzone("zm", [zr], start=15.0, dur=1.4)],
-              over=[R.tbeacon("sb", P("Singampettai"), start=0.8, until=5.4),
-                    R.tside_label("sl", P("Singampettai"), "Singampettai", side="right", start=1.0, out=5.2),
-                    R.tbeacon("pb", P("Boothapadi"), start=1.6, until=4.9),
-                    R.tside_label("pl", P("Boothapadi"), "Boothapadi", side="right", start=1.8, out=4.4),
-                    tlabel("ml", zlab, "Muzhiyanur", start=16.2)],
-              top=[R.ecard("e1", *CARD, "The Kaveri side", "The Erode&ndash;Mettur road", start=5.8, out=10.6),
-                   R.ecard("e2", *CARD, "A local leader's house", "Muzhiyanur &middot; on no map", start=11.0, out=15.6),
-                   R.ecard("e3", *CARD, "Home by helicopter", "16 Nov &middot; from Singampettai", start=16.6),
+              under=[R.track_runtime(),                        # Ammapettai comes into the frame at 7.5 s: the line gets there after that
+                     R.troute("rk", rt("muzh_v2"), step_m=60.0, start=2.4, dur=11.0, reveal=[(2.4, 0.0), (8.8, 0.6), (13.4, 1.0)], glow=0.4)],
+              over=[R.tbeacon("mb", P("Muzhiyanur"), start=0.6, until=8.6),            # leaves the frame at 12 s: gone before
+                    R.tside_label("ml", up("Muzhiyanur", -30), "Muzhiyanur", side="right", start=0.8, out=8.4),
+                    R.tbeacon("pb", P("Boothapadi"), start=4.6, until=13.4),
+                    R.tside_label("pl", up("Boothapadi", -30), "Boothapadi", side="right", start=4.8, out=13.2),
+                    R.tbeacon("sb", P("Singampettai_school"), start=13.2),
+                    R.tside_label("sl", up("Singampettai_school", 30), "Singampettai", side="left", start=13.4)],
+              top=[R.ecard("e1", *CARD, "A local leader's house", "Muzhiyanur", start=1.4, out=6.9),
+                   R.ecard("e2", *CARD, "Home by helicopter", "16 Nov &middot; from Singampettai", start=14.4),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("15 November 2000", "FREE"), DAY_CSS
 
