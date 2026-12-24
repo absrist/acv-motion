@@ -39,7 +39,7 @@ bed("bed_rain_leaves_loop", 109.8, 118, -31, 1.2, 4); bed("bed_wind_trees_loop",
 bed("bed_rain_leaves_loop", 145, 169, -30, 1.5, .8, env=[(145, 1), (150, .9), (154, .25), (158, .25), (162, .9), (169, .7)]); bed("bed_night_crickets_loop", 145, 169, -37, 1, .8, env=[(145, .1), (150, .1), (153, 1), (157, .2), (160, .2), (163, 1), (169, .8)])
 # D, the demands
 bed("room", 168, 195, -44, .6, .6); hit(P + "1", 168.0, -21); hit("S06_typewriter", 169.4, -22)
-for t in (178.4, 183.2, 186.2): hit(M, t, -24)
+for t in (175.8, 178.6, 182.5): hit(M, t, -24)
 bed("bed_night_crickets_loop", 193.6, 213.6, -38, .8, .6)
 for t, p in ((195.4, -.2), (201.0, .15), (207.2, 0)): hit("S07_cloth_wind", t, -22, pan=p)
 bed("room", 213, 246, -44, .6, .8); hit(P + "3", 213.0, -21)

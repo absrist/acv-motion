@@ -65,9 +65,9 @@ def sheet(name, dur, js):
   tl.set({{}}, {{}}, {dur}); window.__timelines["main"] = tl;
 </script></body></html>'''); print(name, dur)
 cam = lambda a, b, t0, d, ease="sine.inOut": f'tl.fromTo("#sheet", {{{a}, force3D: true}}, {{{b}, duration: {d}, ease: "{ease}"}}, {t0});'
-# S06 (26 s + 2): the top of the page, the marker takes the lines he reads out (1, 8, 10)
-sheet("S06-demands", 28.0, cam("scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rotationX: 5", "scale: 1.22, x: 40, y: -30, rotationZ: -1.3, rotationX: 3", 0, 11) + cam("scale: 1.22, x: 40, y: -30, rotationZ: -1.3, rotationX: 3", "scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0", 11, 5.5) + cam("scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0", "scale: 1.24, x: 16, y: -560, rotationZ: -.7, rotationX: 0", 16.5, 11.5, "sine.out")
-      + "mark(1, 10.4); mark(8, 15.2); mark(10, 18.2);")
+# S06 (26 s + 2), v2 (24 Dec): 1 slow move down the page, and the marker takes each line WHILE it is read out (1, 8, 10: 7.6 s, 10.2 s, 14.0 s in the slot). v1 marked them 2.5 to 4.5 s late.
+sheet("S06-demands", 28.0, cam("scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rotationX: 5", "scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0", 2, 16.5) + cam("scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0", "scale: 1.21, x: 18, y: -526, rotationZ: -.8, rotationX: 0", 18.5, 9.5, "sine.inOut")
+      + "mark(1, 7.8); mark(8, 10.6); mark(10, 14.5);")
 # S06 again (32 s + 2): the whole page, slowly; the marks are there; nothing on it for him
 sheet("S06-again", 34.0, 'gsap.set("#l1 .ink, #l8 .ink, #l10 .ink", {backgroundSize: "100% 86%"});' + cam("scale: .86, x: 0, y: -250, rotationZ: 1.4, rotationY: -9, rotationX: 6", "scale: .70, x: 0, y: -214, rotationZ: -.6, rotationY: 0, rotationX: 0", 0, 34))
 # S11 (40 s + 2): in to line 6; the strip comes off; the rest goes dark
