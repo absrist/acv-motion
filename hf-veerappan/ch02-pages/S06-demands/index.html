@@ -129,7 +129,7 @@ video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-f
 .li .ink { background-image: linear-gradient(100deg, rgba(244,163,64,0) 0%, rgba(244,163,64,.62) 2%, rgba(244,163,64,.55) 98%, rgba(244,163,64,0) 100%); background-repeat: no-repeat; background-size: 0% 86%; background-position: 0 40%; padding: 6px 6px 2px; margin-left: -6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; } .li .tx { display: inline-block; line-height: 50px; margin-top: -9px; }
 .strip { position: absolute; left: 96px; top: 760px; width: 985px; height: 122px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.6)); 
           transform-origin: 0% 50%; }
-.strip i { position: absolute; inset: 0; background: linear-gradient(rgba(255,253,246,.42), rgba(255,253,246,.42)), url("assets/media/news_paper.jpg") 30% 62%/1500px auto; clip-path: polygon(0 6%, 12% 0, 31% 5%, 55% 1%, 78% 6%, 100% 0, 99.4% 40%, 100% 96%, 80% 100%, 57% 95%, 33% 100%, 14% 96%, .6% 100%, 0 55%); }
+.strip i { position: absolute; inset: -12px; background: url("assets/media/strip_red_v1.png") center/100% 100%; }   /* deep red, really torn (user, 24 Dec); text under it stays hidden: the paper is opaque */
 .tape { position: absolute; top: 788px; width: 92px; height: 58px; background: rgba(196,180,132,.50); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
 </style></head><body><svg width="0" height="0" style="position:absolute">
   <filter id="rough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
@@ -148,6 +148,6 @@ video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-f
   tl.fromTo("#desk", {x: 0, scale: 1}, {x: -18, scale: 1.05, duration: 28.0, ease: "sine.inOut"}, 0);
   const mark = (n, t) => tl.to("#l" + n + " .ink", {backgroundSize: "100% 86%", duration: 1.0, ease: "power2.inOut"}, t);
   for (let f = 0; f < 672; f += 2) tl.set("#g", {backgroundPosition: Math.floor(rnd()*512)+"px "+Math.floor(rnd()*512)+"px"}, f/24);
-  tl.fromTo("#sheet", {scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rotationX: 5, force3D: true}, {scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0, duration: 16.5, ease: "sine.inOut"}, 2);tl.fromTo("#sheet", {scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0, force3D: true}, {scale: 1.21, x: 18, y: -526, rotationZ: -.8, rotationX: 0, duration: 9.5, ease: "sine.inOut"}, 18.5);mark(1, 7.8); mark(8, 10.6); mark(10, 14.5);
+  gsap.set("#sheet", {scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rotationX: 5, force3D: true});tl.fromTo("#sheet", {scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rotationX: 5, force3D: true}, {scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0, duration: 16.5, ease: "sine.inOut", immediateRender: false}, 2);tl.fromTo("#sheet", {scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0, force3D: true}, {scale: 1.21, x: 18, y: -526, rotationZ: -.8, rotationX: 0, duration: 9.5, ease: "sine.inOut", immediateRender: false}, 18.5);mark(1, 7.8); mark(8, 10.6); mark(10, 14.5);
   tl.set({}, {}, 28.0); window.__timelines["main"] = tl;
 </script></body></html>

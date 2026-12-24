@@ -6,7 +6,7 @@ shortened by us, line 6 in the court's own words. Our own words on old paper: no
 """
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "_kit"))
-import acv_news as N
+import acv_news as N; sys.path.insert(0, HERE); import torn_strip_v1
 OUT = os.path.join(HERE, "ch02-pages")
 CSS = "<style>.ntext { font-size: 60px; line-height: 1.30; top: 520px; transform: translateY(-50%); }</style>\n"
 NEWS = {
@@ -36,7 +36,7 @@ SHEET_CSS = f"""
 .li .ink {{ background-image: linear-gradient(100deg, rgba({N.AMBER},0) 0%, rgba({N.AMBER},.62) 2%, rgba({N.AMBER},.55) 98%, rgba({N.AMBER},0) 100%); background-repeat: no-repeat; background-size: 0% 86%; background-position: 0 40%; padding: 6px 6px 2px; margin-left: -6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }} .li .tx {{ display: inline-block; line-height: 50px; margin-top: -9px; }}
 .strip {{ position: absolute; left: 96px; top: {YL(5) - 26}px; width: 985px; height: 122px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.6)); 
           transform-origin: 0% 50%; }}
-.strip i {{ position: absolute; inset: 0; background: linear-gradient(rgba(255,253,246,.42), rgba(255,253,246,.42)), url("assets/media/news_paper.jpg") 30% 62%/1500px auto; clip-path: polygon(0 6%, 12% 0, 31% 5%, 55% 1%, 78% 6%, 100% 0, 99.4% 40%, 100% 96%, 80% 100%, 57% 95%, 33% 100%, 14% 96%, .6% 100%, 0 55%); }}
+.strip i {{ position: absolute; inset: -12px; background: url("assets/media/strip_red_v1.png") center/100% 100%; }}   /* deep red, really torn (user, 24 Dec); text under it stays hidden: the paper is opaque */
 .tape {{ position: absolute; top: {YL(5) + 2}px; width: 92px; height: 58px; background: rgba(196,180,132,.50); box-shadow: 0 1px 3px rgba(0,0,0,.35); }}
 """
 def sheet(name, dur, js):
@@ -44,13 +44,14 @@ def sheet(name, dur, js):
     out = os.path.join(OUT, name); N.acv_cards._copy_kit(out); media = os.path.join(out, "assets", "media")
     for f, mk in (("news_paper.jpg", N.paper_texture), ("news_desk.jpg", N.desk_texture)):
         if not os.path.exists(os.path.join(media, f)): mk(os.path.join(media, f))
+    torn_strip_v1.make(os.path.join(media, "strip_red_v1.png"), os.path.join(media, "news_paper.jpg"), 985, 122, (96, YL(5) - 26, PW, PH))
     css = open(os.path.join(N.LOOK, "look_v1.css"), encoding="utf-8").read() + N.CSS + SHEET_CSS; defs = open(os.path.join(N.LOOK, "look_v1_defs.svg"), encoding="utf-8").read()
     rot = [.0, .18, -.12, .1, -.2, .05, .16, -.1, .12, -.05]                      # a typewriter never lands quite level
     li = "".join(f'<div class="ty li" id="l{i + 1}" style="top:{YL(i)}px;transform:rotate({rot[i]}deg)"><b>{i + 1}.</b><span class="tx"><span class="ink">{t}</span></span></div>' for i, t in enumerate(LINES))
     body = f'''<div id="s0" class="scene clip nscene" data-start="0" data-duration="{dur}" data-track-index="1"><div class="ndesk" id="desk"></div><div class="nstage"><div class="sheet" id="sheet"><div class="pap"></div>
 <div class="fold" style="top:{PH // 3}px"></div><div class="fold" style="top:{2 * PH // 3}px"></div><div class="ty h" id="head">10 DEMANDS</div>{li}
 <div class="strip" id="strip"><i></i></div><div class="tape" id="ta" style="left:52px;transform:rotate(-7deg)"></div><div class="tape" id="tb" style="left:1030px;transform:rotate(6deg)"></div><div class="nwarm"></div></div></div>
-<div class="nlight" id="light"></div><div class="nvig"></div><div class="grain" id="g"></div><div class="nblack" id="b"></div></div>'''
+<div class="nlight" id="light"></div><div class="nlight" id="light2" style="opacity:0;background:radial-gradient(ellipse 78% 34% at 48% 52%, rgba(0,0,0,0) 22%, rgba(6,10,9,.55) 62%, rgba(6,10,9,.88) 100%)"></div><div class="nvig"></div><div class="grain" id="g"></div><div class="nblack" id="b"></div></div>'''
     base = f'''tl.fromTo("#b", {{opacity: 1}}, {{opacity: 0, duration: .6, ease: "power1.out"}}, 0); tl.to("#b", {{opacity: 1, duration: .5, ease: "power1.in"}}, {dur - .5});
   tl.fromTo("#desk", {{x: 0, scale: 1}}, {{x: -18, scale: 1.05, duration: {dur}, ease: "sine.inOut"}}, 0);
   const mark = (n, t) => tl.to("#l" + n + " .ink", {{backgroundSize: "100% 86%", duration: 1.0, ease: "power2.inOut"}}, t);
@@ -64,14 +65,15 @@ def sheet(name, dur, js):
   {js}
   tl.set({{}}, {{}}, {dur}); window.__timelines["main"] = tl;
 </script></body></html>'''); print(name, dur)
-cam = lambda a, b, t0, d, ease="sine.inOut": f'tl.fromTo("#sheet", {{{a}, force3D: true}}, {{{b}, duration: {d}, ease: "{ease}"}}, {t0});'
+# immediateRender only for a move that starts at 0: a later move must not set the page before its time (24 Dec: S06 v2 stood at the bottom for 2 s, then jumped to the top)
+cam = lambda a, b, t0, d, ease="sine.inOut": f'tl.fromTo("#sheet", {{{a}, force3D: true}}, {{{b}, duration: {d}, ease: "{ease}", immediateRender: {"true" if t0 == 0 else "false"}}}, {t0});'
 # S06 (26 s + 2), v2 (24 Dec): 1 slow move down the page, and the marker takes each line WHILE it is read out (1, 8, 10: 7.6 s, 10.2 s, 14.0 s in the slot). v1 marked them 2.5 to 4.5 s late.
-sheet("S06-demands", 28.0, cam("scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rotationX: 5", "scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0", 2, 16.5) + cam("scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0", "scale: 1.21, x: 18, y: -526, rotationZ: -.8, rotationX: 0", 18.5, 9.5, "sine.inOut")
+sheet("S06-demands", 28.0, 'gsap.set("#sheet", {scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rotationX: 5, force3D: true});' + cam("scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rotationX: 5", "scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0", 2, 16.5) + cam("scale: 1.18, x: 20, y: -520, rotationZ: -.9, rotationX: 0", "scale: 1.21, x: 18, y: -526, rotationZ: -.8, rotationX: 0", 18.5, 9.5, "sine.inOut")
       + "mark(1, 7.8); mark(8, 10.6); mark(10, 14.5);")
-# S06 again (32 s + 2): the whole page, slowly; the marks are there; nothing on it for him
-sheet("S06-again", 34.0, 'gsap.set("#l1 .ink, #l8 .ink, #l10 .ink", {backgroundSize: "100% 86%"});' + cam("scale: .86, x: 0, y: -250, rotationZ: 1.4, rotationY: -9, rotationX: 6", "scale: .70, x: 0, y: -214, rotationZ: -.6, rotationY: 0, rotationX: 0", 0, 34))
+# S06 again (36 s + 2; 4 s longer since 24 Dec for "Not number 6. We'll come to that."): the whole page, slowly; the marks are there; nothing on it for him
+sheet("S06-again", 38.0, 'gsap.set("#l1 .ink, #l8 .ink, #l10 .ink", {backgroundSize: "100% 86%"});' + cam("scale: .86, x: 0, y: -250, rotationZ: 1.4, rotationY: -9, rotationX: 6", "scale: .70, x: 0, y: -214, rotationZ: -.6, rotationY: 0, rotationX: 0", 0, 38))
 # S11 (40 s + 2): in to line 6; the strip comes off; the rest goes dark
 sheet("S11-number-6", 42.0, cam("scale: .92, x: 0, y: -260, rotationZ: -1.0", "scale: 1.46, x: 20, y: -362, rotationZ: -.4", 0, 25)
       + 'tl.to("#ta, #tb", {opacity: 0, duration: .5}, 24.2); tl.to("#strip", {rotationZ: -7, y: -46, x: -30, duration: 1.0, ease: "power2.in"}, 24.6); tl.to("#strip", {rotationZ: -24, y: -760, x: -360, duration: 1.1, ease: "power2.in"}, 25.6);'
-      + 'tl.to(".li:not(#l6), #head", {opacity: .10, duration: 3, ease: "sine.inOut"}, 26.4); tl.to("#light", {opacity: 1, background: "radial-gradient(ellipse 78% 34% at 48% 52%, rgba(0,0,0,0) 22%, rgba(6,10,9,.55) 62%, rgba(6,10,9,.88) 100%)", duration: 3, ease: "sine.inOut"}, 26.4); mark(6, 28.0);'
+      + 'tl.to(".li:not(#l6), #head", {opacity: .10, duration: 3, ease: "sine.inOut"}, 26.4); tl.to("#light", {opacity: 0, duration: 3, ease: "sine.inOut"}, 26.4); tl.to("#light2", {opacity: 1, duration: 3, ease: "sine.inOut"}, 26.4); mark(6, 28.0);'
       + cam("scale: 1.46, x: 20, y: -362, rotationZ: -.4", "scale: 1.54, x: 24, y: -382, rotationZ: -.2", 25, 17, "sine.out"))
