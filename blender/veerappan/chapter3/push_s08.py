@@ -1,4 +1,4 @@
-"""CH03_S08, the jail wall: 1 slow push over the 4K season stills (stills/s08_jail-wall_v4_still_4k_<season>.png).
+"""CH03_S08, the jail wall (v3 of the seasons: dry_b, half the colour out of the dry ground): 1 slow push over the 4K season stills (stills/s08_jail-wall_v4_still_4k_<season>.png).
 evening: 13 s, zoom 1.00 to 1.05 ("And the people they arrested?"). seasons: 28 s, the push goes on from 1.05 to 1.15 while rain, winter light, dry heat and rain pass (1996 to 1999), each melting into the next over 2 s. 1 s spare at both ends.
 python push_s08.py evening|seasons <out.mp4>"""
 import os, sys, subprocess, numpy as np
@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.expanduser("~/Documents/ACV-CLAUDE-Tools/motion/_kit"
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stills"); what, out = sys.argv[1:3]; assert not os.path.exists(out), "never overwrite"
 L = lambda s: A.load(f"{D}/s08_jail-wall_v4_still_4k_{s}.png"); TO, FPS = (.56, .42), 24
 if what == "evening": S, z0, z1, n = [L("evening")], 1.0, 1.05, 13 * FPS
-else: r = L("rain"); S, z0, z1, n = [r, L("winter"), L("dry"), r], 1.05, 1.15, 28 * FPS
+else: r = L("rain"); S, z0, z1, n = [r, L("winter"), L("dry_b"), r], 1.05, 1.15, 28 * FPS
 hold, mix = n / len(S), 2 * FPS; tmp = out + ".part.mp4"; p = subprocess.Popen(G._enc_cmd(tmp, FPS, 14), stdin=subprocess.PIPE)
 for i in range(n):
     k = min(int(i / hold), len(S) - 1); src = S[k]; e = (i - ((k + 1) * hold - mix / 2)) / mix; b = ((i - (k * hold - mix / 2)) / mix)
