@@ -41,7 +41,7 @@ SEG = [("S00 page, card", None, 0, [(G + "CH02 v1/Pages/CH02_S11_number-6_page_v
  ("I05 Bengaluru", "Karnataka's ministers", 0, [(G + "CH02 v1/CH02_I05_city-night_31s_plate_v1.mp4", 8, None, [], "Bengaluru at night")]),
  ("S11b calendar", "2 days later, it's decided.", 0, [(K + "S11b_calendar-3-to-5-august_v1.mp4", .4, None, [], "3 to 5 August, day 7")]),
  ("S12 page", "6 August. Day 8.", 0, [(P + "S12_answer_page_v1.mp4", 0, 10.0, [L(O + "S12_day-8_v1.mov")], "both governments answer. 6 August, day 8"), (P + "S12_answer_page_v1.mp4", 12.5, None, [L(O + "S12_day-8_v1.mov", 10.0)], "the murder cases stay, all 51 can ask for bail")]),
- ("S13 court", "10 August. The state's lawyer", 0, [(S13, 0, None, [], "the empty courtroom in Mysuru")]),
+ ("S13 court", "10 August. The state's lawyer", 0, [(S13, 0, None, [], "the court in Mysuru, from outside")]),
  ("S11c calendar", "19 August. The judge", 0, [(K + "S11c_calendar-19-and-28-august_v1.mp4", .5, None, [], "19 August, day 21, then 28 August, day 30")]),
  ("S09 door, again", "₹10,000 each.", 0, [(S09, 2, None, [], "the door, still shut")]),
  ("S14 bench", "But one man has been", 0, [(S14, 0, None, [], "a bench in a court corridor, a file on it")]),
@@ -86,7 +86,7 @@ for i, (sid, _, _, ps) in enumerate(SEG):
         PARTS.append([sid, t, e - t, pic, ss, [(f, s0, (snap(max(0, at(w) - t - .8)) if isinstance(w, str) else w)) for f, s0, w in ly], what, note, real]); t = e
 
 if sys.argv[1] == "list":
-    ts = lambda x: f"{int(x) // 60}:{int(x) % 60:02d}"; o = ["# Chapter III - The Jail - timing list v3", "", f"_Made by `build_ch03_timing_draft_v2.py` on the Mac, 24 Dec 2026. Script v4: {words} words at {WPM} a minute, pauses inside. Length {ts(END)}. The times follow the recording once it's there._", "", "| Time | Seconds | Shot | On screen | The words |", "|---|---|---|---|---|"]
+    ts = lambda x: f"{int(x) // 60}:{int(x) % 60:02d}"; o = ["# Chapter III - The Jail - timing list v2", "", f"_Made by `build_ch03_timing_draft_v2.py` on the Mac, 24 Dec 2026. Script v4: {words} words at {WPM} a minute, pauses inside. Length {ts(END)}. The times follow the recording once it's there._", "", "| Time | Seconds | Shot | On screen | The words |", "|---|---|---|---|---|"]
     for sid, t, n, pic, ss, ly, what, note, real in PARTS:
         w = " ".join(l if l else f"_{key}_" for a, b, l, key, _ in ITEMS if t - .05 <= a < t + n - .05); o.append(f"| {ts(t)} | {n:.1f} | {sid} | {what}{' **(' + note + ')**' if note else ''} | {w} |")
     miss = sorted({f for p in PARTS for f in [p[3]] + [x[0] for x in p[5]] if f != "BLACK" and not os.path.exists(f)}); open(sys.argv[2], "w", encoding="utf8").write("\n".join(o) + "\n"); print("\n".join(o)); print("\nnot there yet:", *[os.path.basename(m) for m in miss], sep="\n  "); sys.exit()
@@ -120,7 +120,7 @@ def finish(fr, p, now):
     if z: fr = cv2.warpAffine(fr, np.float32([[1 + z, 0, -z * W / 2], [0, 1 + z, -z * H / 2]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     f = fr.astype(np.float32); f[H - 118:] *= .38; c = [x for x in cap if x[0] <= now < x[1]]
     if c: f[H - 112:H - 2] += (235 - f[H - 112:H - 2]) * text(c[0][2], False)
-    m = text(f"TIMING DRAFT v2   {int(now) // 60}:{int(now) % 60:02d}   {sid}" + (f"   ({note})" if note else ""), True); f[:34] *= .5; f[:34] += (200 - f[:34]) * m
+    m = text(f"TIMING DRAFT v1   {int(now) // 60}:{int(now) % 60:02d}   {sid}" + (f"   ({note})" if note else ""), True); f[:34] *= .5; f[:34] += (200 - f[:34]) * m
     return np.clip(f + .5, 0, 255).astype(np.uint8)
 if sys.argv[1] == "frames":
     o = []
