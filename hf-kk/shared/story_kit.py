@@ -84,6 +84,8 @@ class Page:
                 f, to, d, e = st
                 self.tw("#" + j, f, to, t - spec.get("lead", .06), d, e)
             out.append(" ".join(row))
+        if spec.get("out"):
+            self.tw("#" + i, {"opacity": 1}, {"opacity": 0}, spec["out"], .35)
         body = "<br>".join(out)
         pos = f'left:{spec["x"]}px;top:{spec["y"]}px;font-size:{spec["size"]}px;'
         return i, f'<div class="tx {spec.get("cls", "")}" id="{i}" style="{pos}{spec.get("css", "")}">{body}</div>'
@@ -109,7 +111,7 @@ class Page:
         self.html.append(
             f'<div class="clip shot" id="{i}" data-start="{v[0]}" data-duration="{v[1]}" data-track-index="{track}" '
             f'style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;z-index:{z}"><div class="in"><div class="cam" '
-            f'style="transform-origin:{ox}% {oy}%">{im}{"".join(inn)}</div>{"".join(over)}{extra}</div></div>')
+            f'style="transform-origin:{ox}% {oy}%">{im}{"".join(inn)}</div>{extra}{"".join(over)}</div></div>')
         cs = f"#{i} .cam"
         if keys:  # list of (time, scale, x, y, ease)
             k0 = keys[0]
