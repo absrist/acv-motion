@@ -8,7 +8,7 @@ IDS=(s1 farm door walk record dimbam day bk1 road bk2 forest title)
 ( seg farm 960 "$CO/INTRO_S02_gajanur_farm_push_v1.mp4" "$CV"/INTRO_S02_farm_{routes_v3,places_v4,locator_v1,dates_v3}.mov ) &
 ( seg door 360 "$CO/INTRO_S04_gajanur_lit_door_hold_v1.mp4"; still record 192 "$SHEETS/INTRO_S06_record-card_still_v1.png"; still title 120 "$W/title_v1.png" ) &
 ( seg walk 456 "$C10/Plates/CH10_S03_first-night-walk_plate_v3.mp4" "$V3"/CH10_S03_first-night-walk_{routes,places}_v3.mov "mask:$V3/CH10_S03_first-night-walk_dates_v3.mov" ) &
-( seg dimbam 336 "$C10/Plates/CH10_S04_stf-at-dimbam_plate_v3.mp4" "$V3"/CH10_S04_stf-at-dimbam_{routes,places}_v3.mov "mask:$V3/CH10_S04_stf-at-dimbam_dates_v3.mov" ) &
+( seg dimbam 336 "$C10/Plates/CH10_S04_stf-at-dimbam_plate_v3.mp4" "$V3"/CH10_S04_stf-at-dimbam_{routes_v3,places_v4}.mov "mask:$V3/CH10_S04_stf-at-dimbam_dates_v3.mov" ) &
 ( for b in "bk0 108" "bk1 36" "bk2 72"; do set -- $b; ffmpeg -v error -y -f lavfi -i "color=0x070a0a:s=1920x1080:r=24" -frames:v $2 $ENC "$W/$1.mp4"; done
   seg day 108 "$W/bk0.mp4" "$CV/INTRO_S07_day-counter_dates_v3.mov"; seg road 60 "$CO/INTRO_S07_papparapatti_ambulance_road_v1.mp4" "$CV/INTRO_S07_road_dates_v3.mov"; seg forest 192 "$C10/Plates/CH10_S01_descent-to-gajanur_plate_v3.mp4" ) & wait
 in=(); fc=""; t=0; k=0; prev=""; : > "$W/starts.txt"

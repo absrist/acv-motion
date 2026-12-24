@@ -177,7 +177,7 @@ def S03(proj):
 
 
 def S04(proj):
-    """Both STF chiefs at Dimbam, 55 km away, on a tip; planted? no record says (K02 504-840, 14 s)."""
+    """Both STF chiefs at Dimbam, about 33 km away by road (Google Maps, 24 Dec; Frontline printed 55), on a tip; planted? no record says (K02 504-840, 14 s)."""
     pl, f0, f1 = "K02_walk_night", 504, 840
     ok = plate_cut(proj, "CH10_S04", os.path.join(GRADED, f"{pl}_alive_v3.mp4"), f0, f1)
     tk = track(pl)
@@ -189,7 +189,7 @@ def S04(proj):
                      R.troute("w", walk, reveal=[(0.0, 1.0), (1.0, 1.0)], fade=0.0, fade_end=0.3)],
               over=[R.tbeacon("db", dim, start=7.6),       # Dimbam is well inside the frame from 7.4 s
                     R.tside_label("dl", dim, "Dimbam", side="right", start=8.0)],
-              top=[R.ecard("e1", *CARD, "Both STF chiefs at Dimbam", "55 km away &middot; on a tip", start=8.4, out=11.0),
+              top=[R.ecard("e1", *CARD, "Both STF chiefs at Dimbam", "about 33 km away &middot; on a tip", start=8.4, out=11.0),
                    R.ecard("e2", *CARD, "Was the tip planted?", "No record says", start=11.2),
                    R.track_kick()])
     return ok, f1 - f0 + 1, [sc], ("30 July 2000", "DAY 1 / 108"), NIGHT_ZONE
@@ -257,8 +257,8 @@ def S10(proj):
                     R.side_label("tv", tx + 4, ty, "Talavadi", side="right", start=15.4, out=19.0),
                     R.side_label("bn", bx + 4, by, "Bannari", side="right", start=21.6)],
               top=[R.ecard("e0", *CARD, "Nagappa gets out", "Night of 27 Sep", start=4.0, out=9.8),
-                   R.vcard("v1", *CARD, [("A", "His account: about 15 hours on foot", None, False),
-                                         ("B", "The DGP: more than 10 hours on foot", None, False)],
+                   R.vcard("v1", *CARD, [("A", "His first account: about 15 hours on foot", None, False),
+                                         ("B", "His second: more than 10 hours, to Bannari", None, False)],
                            start=13.4, at=[0.0, 6.0]),
                    R.track_kick()])
     return True, n, [sc], ("28 September 2000", "DAY 61 / 108"), DAY_CSS

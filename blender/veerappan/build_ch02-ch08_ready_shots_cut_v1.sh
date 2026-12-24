@@ -16,7 +16,7 @@ PY
 c10() { seg $1 $2 "$P/CH10_$1_$3_plate_$4.mp4" "${@:5}"; }   # c10 <shot> <frames> <name> <plate version> <layers>
 ( for c in c2 c3 c4 c5 c6 c7 c8 hole; do still $c 60 "$W/$c.png"; done; for x in "S09a the-first-trips" "S09b the-deal-dies" "S09c nagappa-escapes" "S09d govindaraj-freed"; do set -- $x; seg $1 192 "$FG/CH10_$1_calendar-$2_v2.mp4"; done ) &
 ( c10 S06 480 camps-drift v2 "$V3"/CH10_S06_camps-drift_{routes,places,dates}_v3.mov; c10 S07 360 gopal-walks-in v2 "$V3"/CH10_S07_gopal-walks-in_{routes,places,dates}_v3.mov ) &
-( c10 S08 240 survey v2 "$V3"/CH10_S08_survey_{routes,places,dates}_v3.mov; c10 S10 600 nagappa-gets-out v3 "$V3"/CH10_S10_nagappa-gets-out_{routes,places,dates}_v3.mov ) &
+( c10 S08 240 survey v2 "$V3"/CH10_S08_survey_{routes,places,dates}_v3.mov; c10 S10 600 nagappa-gets-out v3 "$V3"/CH10_S10_nagappa-gets-out_{routes_v3,places_v4,dates_v3}.mov ) &
 ( c10 S11a 240 govindaraj-freed v2 "$V3"/CH10_S11a_govindaraj-freed_{routes,places,dates}_v3.mov; c10 S11b 240 erode-night v3 "$V3"/CH10_S11b_erode-night_{routes_v3,places_v4,dates_v3}.mov
   ffmpeg -v error -y -i "$W/S11a.mp4" -i "$W/S11b.mp4" -filter_complex "[0][1]xfade=transition=fade:duration=1:offset=9,setsar=1[o]" -map "[o]" $ENC "$W/S11.mp4"; echo "S11 $(count "$W/S11.mp4") of 456" ) &
 ( c10 S13 720 release-night v3 "$V3"/CH10_S13_release-night_{routes,places,dates}_v3.mov ) &
