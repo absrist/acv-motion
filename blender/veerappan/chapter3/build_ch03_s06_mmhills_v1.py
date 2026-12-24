@@ -63,7 +63,7 @@ C.scatter("ACV_forest", TP, X.astype(np.float32), Y.astype(np.float32), nr.choic
 
 # ---------------------------------------------------------------- dusk falls: the sky and the key go down together, the lamps come up, all in the same moment
 bg = Q.sky((.10, .17, .19), (.42, .50, .50), .95, .30); C.light_ = None; ky = Q.sun(1.5, 24, 285, 14)
-log("recolour", RC.recolour(subjects=[], warm=[], warm_emit=["ACV_town_lamp"], sat=.12, support_dim=.85, keep=["ACV_sun"])); P.grey_leaves(); RC.green_leaves(.5)
+log("recolour", RC.recolour(subjects=[], warm=[], warm_emit=["ACV_town_lamp"], sat=.12, support_dim=.85, keep=["ACV_sun"])); P.grey_leaves(); RC.green_leaves(float(os.environ.get("GREEN", ".5")))
 ems = Q.air([m for m in bpy.data.materials if m.name != "ACV_town_lamp"], 700, 8200, .93, (.30, .38, .385), .62)
 le = [q for q in bulb.node_tree.nodes if q.type == "EMISSION"][0]; bulb.cycles.emission_sampling = "NONE"
 for f, k in ((1, 1.0), (int(FRAMES * .85), .17), (FRAMES, .15)):

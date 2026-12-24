@@ -6,7 +6,7 @@ import ch03_common as Q
 from ch03_common import *
 OUTB, STILL, SMP, FR = K.args(); log = lambda *a: print("[court]", *a, flush=True)
 rng = random.Random(2000); C.reset(); M = P.materials(); tl = Q.tiles()
-lime = photo_grey("ACV_court_wall", "white_plaster_02", "#989c95", "#c4c6bd", (.8, .96), .3); Q.rain(lime, .32); road = photo_grey("ACV_road_tar", "asphalt_02", "#454947", "#747874", (.4, .85), .3); earth = photo_grey("ACV_yard_earth", "dry_ground_01", "#666a63", "#a2a499", (.85, .98), .3, nstr=.8); low = photo_grey("ACV_low_wall", "beige_wall_001", "#7a7e78", "#a8aba2", (.8, .96), .5); Q.rain(low, .4, .9)
+lime = photo_grey("ACV_court_wall", "white_plaster_02", "#989c95", "#c4c6bd", (.8, .96), .3); Q.rain(lime, .32); road = photo_grey("ACV_road_tar", "asphalt_02", "#454947", "#747874", (.4, .85), .3); earth = photo_grey("ACV_yard_earth", "dry_ground_01", "#4c504a", "#9a9c91", (.85, .98), .3, nstr=1.0); low = photo_grey("ACV_low_wall", "beige_wall_001", "#7a7e78", "#a8aba2", (.8, .96), .5); Q.rain(low, .4, .9)
 def H(X, Y): return .12 * Q.fbm(X, Y, 16, 3, 3) * np.clip((Y - 13.5) / 3, 0, 1) + np.where(Y < -1, .10 * Q.fbm(X, Y, 4, 3, 5), 0) - .02
 g, FLD = C.terrain("ACV_yard", -150, 160, -40, 260, (520, 480), H, earth); gz = lambda x, y: float(C.ground_z(FLD, np.array([x]), np.array([y]))[0])
 C.uv_metres(C.box("ACV_road_strip", (0, 6.2, 0), (330, 12.4, .10), road, .01)); [C.box("ACV_kerb", (0, y, .08), (330, .22, .22), low, .02) for y in (-.1, 12.6)]
@@ -31,6 +31,6 @@ for (tx, ty, th, sd) in ((-12.6, -12, 12.5, 1), (30, -4, 12, 2)):
 Q.tubes("ACV_front_tree", fr_, bk); Q.put("ACV_front_leaves", TP, FT, 8)                                         # the tree in front: its crown hangs into the top of the picture
 log("trees")
 Q.sky((.22, .31, .33), (.62, .68, .66), .72, .5); Q.sun(3.4, 21, 72, 1.2, (1.0, .93, .84))                                       # about 8 in the morning, from the right
-log("recolour", RC.recolour(subjects=[], warm=["ACV_verandah_lamp"], warm_emit=["ACV_verandah_bulb"], sat=.14, support_dim=.95, keep=["ACV_sun"])); P.grey_leaves(); RC.green_leaves(.5)
-Q.air([m for m in bpy.data.materials if m.name != "ACV_verandah_bulb"], 45, 300, .66, (.50, .57, .56), .62)
+log("recolour", RC.recolour(subjects=[], warm=["ACV_verandah_lamp"], warm_emit=["ACV_verandah_bulb"], sat=.14, support_dim=.95, keep=["ACV_sun"])); P.grey_leaves(); Q.green(.5)
+Q.air([m for m in bpy.data.materials if m.name != "ACV_verandah_bulb"], 50, 330, .74, (.40, .48, .47), .52)
 C.camera_move("camA", (-8, -30, 7.2), (-1, -27.5, 7.6), (4, 45, 3.6), (8, 45, 3.4), 35, frames=FRAMES); bpy.context.scene.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or "190", .25, log)

@@ -9,7 +9,7 @@ OUTB, STILL, SMP, FR = K.args(); log = lambda *a: print("[road]", *a, flush=True
 rng = random.Random(1993); nr = np.random.default_rng(1993); C.reset(); M = P.materials()
 tmp = bpy.data.materials.new("tmp")
 def scan(n, m): pl = C.plane("ACV_tmp", 0, 1, 0, 1, -50, tmp); q = ms.apply_surface(pl, n, metres=m); bpy.data.objects.remove(pl); return q
-dirt = photo_grey("ACV_road_dirt", "gravelly_sand", "#5f645f", "#a3a69d", (.85, .98), .45, nstr=.8); soil = photo_grey("ACV_slope_soil", "dry_ground_01", "#424742", "#7f837a", (.85, .98), .35, nstr=1.0)
+dirt = photo_grey("ACV_road_dirt", "gravelly_sand", "#4b4f49", "#a1a398", (.85, .98), .40, nstr=1.3); soil = photo_grey("ACV_slope_soil", "dry_ground_01", "#2f332f", "#75786d", (.85, .98), .28, nstr=1.3)
 bark = FB.photo_mat("ACV_bare_bark", FB.pbr_paths("ACV_bark_tamarind", FB.VIL), (.5, .5, 1), rough=(.7, .95), bump=(.7, .006), coat=(0, .3), gain=1.5)
 cx = lambda y: 5.5 * np.sin(np.asarray(y, float) * .017 + .35) - 5.5 * math.sin(.35) + 2.2 * np.sin(np.asarray(y, float) * .041)      # the road's line, bending gently
 def H(X, Y):
@@ -21,11 +21,11 @@ near, FN = C.terrain("ACV_road_near", -14, 16, -8, 175, (240, 1400), H, dirt); l
 near.data.materials.clear()                                                         # the road's pale dust fades into the slope's soil by distance from its middle
 bg = dirt.copy(); bg.name = "ACV_road_blend"; near.data.materials.append(bg); a = near.data.attributes.new("edge", "FLOAT", "POINT"); co = np.empty(len(near.data.vertices) * 3, np.float32); near.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
 dd = np.abs(co[:, 0] - cx(co[:, 1])); a.data.foreach_set("value", np.clip((dd - 1.7 - .45 * np.sin(co[:, 1] * 1.3) * np.sin(co[:, 1] * .37)) / 1.3, 0, 1).astype(np.float32))
-N, L = bg.node_tree.nodes, bg.node_tree.links; B = N["Principled BSDF"]; src = B.inputs["Base Color"].links[0].from_socket; at = N.new("ShaderNodeAttribute"); at.attribute_name = "edge"; mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[7].default_value = (.60, .60, .57, 1); L.new(at.outputs["Fac"], mx.inputs[0]); L.new(src, mx.inputs[6]); L.new(mx.outputs[2], B.inputs["Base Color"])
+N, L = bg.node_tree.nodes, bg.node_tree.links; B = N["Principled BSDF"]; src = B.inputs["Base Color"].links[0].from_socket; at = N.new("ShaderNodeAttribute"); at.attribute_name = "edge"; mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[7].default_value = (.50, .50, .47, 1); L.new(at.outputs["Fac"], mx.inputs[0]); L.new(src, mx.inputs[6]); L.new(mx.outputs[2], B.inputs["Base Color"])
 gz = lambda x, y: float(C.ground_z(FN if -13 < x < 15 and -7 < y < 173 else FL, np.array([x]), np.array([y]))[0])
 wat = P.water(); wat.name = "ACV_river"; B = wat.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.045, .085, .092, 1); B.inputs["Roughness"].default_value = .16; C.plane("ACV_river", 30, 900, -200, 2200, -13.2, wat)
 def far(X, Y): z = np.full_like(X, -24.0); return z + (.62 + .75 * Q.fbm(X, Y, 420, 6, 8, True)) * sum((h + 24) * np.exp(-np.abs((X - px) / wx) ** 1.7 - ((Y - py) / wy) ** 2) for px, py, h, wx, wy in ((620, 1250, 105, 300, 300), (1050, 800, 150, 380, 420), (380, 1950, 190, 560, 260), (-420, 1750, 230, 480, 380), (1300, 1500, 220, 480, 460), (900, 250, 95, 330, 420), (1000, 2150, 240, 500, 200))) 
-farm = solid("ACV_hills_far", "#7c817c", 1.0); C.terrain("ACV_hills_far", -900, 1900, 640, 2300, (420, 260), far, farm); C.terrain("ACV_hills_far2", 480, 1900, -300, 640, (260, 200), far, farm)
+farm = photo_grey("ACV_hills_far", "dry_ground_01", "#1d211e", "#4c514b", (.9, 1), .006, nstr=.3); C.terrain("ACV_hills_far", -900, 1900, 640, 2300, (420, 260), far, farm); C.terrain("ACV_hills_far2", 480, 1900, -300, 640, (260, 200), far, farm)
 log("land")
 
 # ---------------------------------------------------------------- April: bare trees, thorn scrub, a few that keep their leaves, brown grass, stones
@@ -43,18 +43,18 @@ for v in "ABCDE":
     try: o = ms.add_model("Dry Grass", (0, 0), variant=v, lod=1, sink=0.0); o.name = f"ACV_grass_{v}"; [c.objects.unlink(o) for c in list(o.users_collection)]; gr.objects.link(o)
     except Exception as e: log("grass", v, e)
 bpy.context.view_layer.layer_collection.children[gr.name].exclude = True; gp = []; ng = len(gr.objects)
-for x, y in np.concatenate([nr.uniform((-22, -4), (20, 175), (26000, 2)), nr.uniform((-60, 60), (45, 260), (15000, 2))]):
+for x, y in np.concatenate([nr.uniform((-22, -4), (20, 175), (90000, 2)), nr.uniform((-60, 60), (45, 260), (60000, 2))]):
     d = abs(x - float(cx(y)))
     if d < 2.0 + .5 * math.sin(y * 1.3) * math.sin(y * .37) or rng.random() > min(1, .25 + (d - 1.8) / 3.0) * (.45 if x > cx(y) else 1): continue
-    gp.append((x, y, gz(x, y) - .01, rng.randrange(max(1, ng)), rng.uniform(.7, 1.5)))
+    gp.append((x, y, gz(x, y) - .01, rng.randrange(max(1, ng)), rng.uniform(.5, 1.5)))
 if ng: Q.put("ACV_grass", gr, gp, 5)
 for i in range(70):
     y = rng.uniform(2, 150); s = rng.choice((-1, 1)); x = float(cx(y)) + s * rng.uniform(2.6, 12); ms.add_model(rng.choice(("Forest Rock", "Forest Boulder")), (x, y, gz(x, y)), rot_z=rng.uniform(0, 360), scale=rng.uniform(.12, .5) if s > 0 else rng.uniform(.15, .75))
 log("plants", len(gp))
 
-Q.sky((.30, .37, .38), (.60, .66, .65), .75, .45); Q.sun(4.3, 58, 112, .9)                                                     # about 11 am in April: high, from the right
-log("recolour", RC.recolour(subjects=[], warm=[], sat=.14, support_dim=.95, keep=["ACV_river", "ACV_sun"])); P.grey_leaves(.2, .95); RC.green_leaves(.5)
-Q.air([m for m in bpy.data.materials if m.name.startswith(("ACV_slope", "ACV_leaf", "ACV_trunk", "ACV_bare", "ACV_river", "ACV_road", "ACV_hills", "ACV_grass", "Dry Grass"))], 70, 1100, .80, (.54, .61, .60), .78)
+Q.sky((.30, .37, .38), (.60, .66, .65), .60, .45); Q.sun(5.2, 52, 112, .7)                                                     # about 11 am in April: high, from the right
+log("recolour", RC.recolour(subjects=[], warm=[], sat=.14, support_dim=.95, keep=["ACV_river", "ACV_sun"])); P.grey_leaves(.2, .95); Q.green(.5)
+Q.air([m for m in bpy.data.materials if m.name.startswith(("ACV_slope", "ACV_leaf", "ACV_trunk", "ACV_bare", "ACV_river", "ACV_road", "ACV_hills", "ACV_grass", "Dry Grass"))], 90, 1500, .84, (.54, .61, .60), .66)
 sc = bpy.context.scene; cam = C.camera("camA", (0, 0, 2.4), (0, 10, 2), 28); cam.animation_data_clear(); cam.rotation_mode = "QUATERNION"; dist = 0.0; V0 = 5.0 / 24
 for f in range(1, FRAMES + 1):                                   # steady, then the bus brakes over the last 2.2 s
     u = max(0.0, (f - (FRAMES - 78)) / 54); v = V0 * max(0.0, 1 - u) ** 1.0 if u > 0 else V0; dist += v; y = dist; x = float(cx(y)); ya = y + 17

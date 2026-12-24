@@ -8,7 +8,15 @@ HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE);
 import ch02_mac_common as K
 import ch02_common as P
 C, FB, AV, RC, ms = K.C, K.FB, K.AV, K.RC, K.ms
-lin, solid, emit, photo_grey, grain, stain = K.lin, K.solid, K.emit, K.photo_grey, K.grain, K.stain
+lin, solid, emit, grain, stain = K.lin, K.solid, K.emit, K.grain, K.stain
+
+
+def photo_grey(name, stem, dark, light, rough, scale, **kw):
+    """K.photo_grey, but the scan's own darkest and lightest greys are stretched over dark..light. K's fixed range (0 to .35) turned every light scan
+    (sand, plaster) into one flat tone: the road looked like snow (24 Dec)"""
+    m = K.photo_grey(name, stem, dark, light, rough, scale, **kw); N = m.node_tree.nodes; bw = next(n for n in N if n.type == "RGBTOBW"); mr = bw.outputs[0].links[0].to_node; im = bw.inputs[0].links[0].from_node.image
+    px = np.empty(im.size[0] * im.size[1] * im.channels, np.float32); im.pixels.foreach_get(px); px = px.reshape(-1, im.channels)[::37, :3]; px = np.where(px <= .04045, px / 12.92, ((px + .055) / 1.055) ** 2.4) @ np.array([.2126, .7152, .0722], np.float32)
+    a, b = np.percentile(px, (3, 97)); mr.inputs["From Min"].default_value = float(a); mr.inputs["From Max"].default_value = float(max(b, a + .02)); return m
 SODIUM, CYAN, MOON, FRAMES = K.SODIUM, K.CYAN, K.MOON, K.FRAMES
 LAYOUT = os.environ.get("CH3_LAYOUT") == "1"
 SKYC = (.50, .56, .55)
@@ -24,6 +32,13 @@ def put(name, coll, pts, seed=1):
     """instances from (x, y, z, kind, scale) rows"""
     a = np.array(pts, np.float32); r = np.random.default_rng(seed)
     return C.scatter(name, coll, a[:, 0], a[:, 1], a[:, 3].astype(np.int32), a[:, 4], r.uniform(0, 6.283, len(a)).astype(np.float32), z=a[:, 2])
+
+
+def green(amount=.5):
+    """leaves and palm crowns half green; the palms' trunks stay grey"""
+    for m in bpy.data.materials:
+        if m.name.startswith("ACV_palm") and "trunk" in m.name: m.name = "ACV_ptrunk"
+    return RC.green_leaves(amount, prefixes=("ACV_leaf", "ACV_palm"))
 
 
 def tubes(name, runs, mat):
@@ -124,6 +139,40 @@ def rain(m, amt=.35, wide=.55, speck=.15):
     for f, a in ((runs, amt), (damp, amt * .75), (fine, speck)):
         mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[7].default_value = (.36, .37, .36, 1); L.new(mul(f, a / .64), mx.inputs[0]); L.new(src, mx.inputs[6]); src = mx.outputs[2]
     L.new(src, B.inputs["Base Color"]); return m
+
+
+def wet(m, scale=.5, lo=.50, hi=.60, rough=.05, dark=.45, y1=None):
+    """wet patches with soft edges in the ground itself (no cut-out puddles): smooth and darker where a slow noise is high"""
+    N, L = m.node_tree.nodes, m.node_tree.links; B = next(n for n in N if n.type == "BSDF_PRINCIPLED"); g = N.new("ShaderNodeNewGeometry"); n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = scale; n.inputs["Detail"].default_value = 6; L.new(g.outputs["Position"], n.inputs["Vector"])
+    r = N.new("ShaderNodeMapRange"); r.interpolation_type = "SMOOTHSTEP"; r.inputs[1].default_value = lo; r.inputs[2].default_value = hi; L.new(n.outputs["Fac"], r.inputs[0]); f = r.outputs[0]
+    for sock, to in (("Roughness", rough), ("Base Color", dark)):
+        src = B.inputs[sock].links[0].from_socket; mx = N.new("ShaderNodeMix")
+        if sock == "Roughness": mx.inputs[3].default_value = to; L.new(src, mx.inputs[2]); out = mx.outputs[0]
+        else: mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[7].default_value = (to, to, to, 1); L.new(src, mx.inputs[6]); out = mx.outputs[2]
+        L.new(f, mx.inputs[0]); L.new(out, B.inputs[sock])
+    nm = B.inputs["Normal"].links[0].from_node; iv = N.new("ShaderNodeMath"); iv.operation = "MULTIPLY_ADD"; iv.inputs[1].default_value = -.95 * nm.inputs["Strength"].default_value; iv.inputs[2].default_value = nm.inputs["Strength"].default_value; L.new(f, iv.inputs[0]); L.new(iv.outputs[0], nm.inputs["Strength"]); return m
+
+
+def spline(pts, n=48):
+    """a smooth profile through the points (Catmull-Rom)"""
+    p = np.array([pts[0], *pts, pts[-1]], float); out = []
+    for t in np.linspace(0, len(pts) - 1 - 1e-6, n):
+        i = int(t); u = t - i; a, b, c, d = p[i:i + 4]; out.append(tuple(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)))
+    return out
+
+
+def thrown_sheet(name, mat, w=.95, l=1.15, squeeze=(.62, .55), seed=1, n=64, frames=70):
+    """a real cloth drop: a thin sheet, pushed together, falls on the floor and folds by itself. Returns a still mesh, its middle at 0,0, floor at z 0"""
+    sc = bpy.context.scene; fr0 = sc.frame_current; rn = np.random.default_rng(seed); bm = bmesh.new(); m_ = int(n * l / w); u, v = np.meshgrid(np.linspace(-.5, .5, n), np.linspace(-.5, .5, m_)); wob = fbm(u * 3 + seed, v * 3, 1.0, 3, seed)
+    ku, kv = squeeze; au = .5 * w * math.sqrt(max(0, 1 / ku ** 2 - 1)) * ku / 9; av = .5 * l * math.sqrt(max(0, 1 / kv ** 2 - 1)) * kv / 7        # the waves hold the length the push takes away, so the cloth isn't squeezed
+    x = u * w * ku + .05 * wob; y = v * l * kv + .05 * fbm(u * 3, v * 3 + seed, 1.0, 3, seed + 9); z = .16 + au * np.sin(2 * np.pi * (4.3 * u + 1.1 * wob)) + av * np.sin(2 * np.pi * (3.4 * v + .9 * wob + .3))
+    V = [bm.verts.new((float(a), float(b), float(c))) for a, b, c in zip(x.ravel(), y.ravel(), z.ravel())]; [bm.faces.new((V[j * n + i], V[j * n + i + 1], V[(j + 1) * n + i + 1], V[(j + 1) * n + i])) for j in range(m_ - 1) for i in range(n - 1)]
+    o = FB.new_obj(name + "_sim", bm, [mat], smooth=True); bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, 0)); fl = bpy.context.object; fl.modifiers.new("c", "COLLISION"); fl.collision.thickness_outer = .004; fl.collision.cloth_friction = 25
+    c = o.modifiers.new("cloth", "CLOTH"); s = c.settings; s.quality = 8; s.mass = .22; s.tension_stiffness = s.compression_stiffness = 12; s.shear_stiffness = 6; s.bending_stiffness = .06; s.air_damping = 1.5; k = c.collision_settings; k.use_self_collision = True; k.self_distance_min = .004; k.distance_min = .004; k.collision_quality = 4; c.point_cache.frame_start = 1; c.point_cache.frame_end = frames
+    for f in range(1, frames + 1): sc.frame_set(f)
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); bpy.data.objects.remove(fl); r = bpy.data.objects.new(name, me); C.col().objects.link(r)
+    for p in me.polygons: p.use_smooth = True
+    t = r.modifiers.new("t", "SOLIDIFY"); t.thickness = .003; ss = r.modifiers.new("s", "SUBSURF"); ss.levels = 1; ss.render_levels = 2; sc.frame_set(fr0); return r
 
 
 def fbm(X, Y, size, octaves=5, seed=0, ridged=False):
