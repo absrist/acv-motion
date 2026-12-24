@@ -45,22 +45,23 @@ def tubes(name, runs, mat):
     """many tubes in one mesh: runs = [(pts, r0, r1, sides)], tapering"""
     V, F, U = [], [], []
     for pts, r0, r1, n in runs:
-        b = len(V); P._tube(pts, 1.0, n, V, F, U); m = len(pts)
+        ball, n = n < 0, abs(n); b = len(V); P._tube(pts, 1.0, n, V, F, U); m = len(pts)      # a negative number of sides = a ball: its rings follow a circle
         for i, p in enumerate(pts):
-            r = r0 + (r1 - r0) * i / (m - 1)
+            r = r0 * (max(.02, 1 - ((p[2] - (pts[0][2] + pts[-1][2]) / 2) / r0) ** 2) ** .5) if ball else r0 + (r1 - r0) * i / (m - 1)
             for k in range(n): v = V[b + i * n + k]; V[b + i * n + k] = tuple(p[j] + (v[j] - p[j]) * r for j in range(3))
     return P._mesh(name, V, F, U, mat)
 
 
-def bare_trees(mat, kinds=6, seed=93):
-    """dry-season trees of the Palar side: thin trunks, forked bare branches; about 1 unit high"""
+def bare_trees(mat, kinds=6, seed=93, whole=False):
+    """dry-season trees of the Palar side: thin trunks, forked bare branches; about 1 unit high. whole=True closes every fork with a ball and rounds the limbs (for trees near the camera)"""
     rn = random.Random(seed); coll = bpy.data.collections.new("ACV_bare_protos"); C.col().children.link(coll)
     for k in range(kinds):
         runs = []
         def grow(p, d, l, r, dep):
             pts = [p]; q = p.copy(); dd = d.copy()
             for _ in range(4): dd = (dd + Vector((rn.gauss(0, .13), rn.gauss(0, .13), rn.gauss(.05, .06)))).normalized(); q = q + dd * l / 4; pts.append(q.copy())
-            runs.append(([tuple(x) for x in pts], r, r * .62, 7 if dep == 0 else 5 if dep < 3 else 3))
+            runs.append(([tuple(x) for x in (spline(pts, 10) if whole and dep < 3 else pts)], r, r * .62, (14 if dep < 2 else 9 if dep < 4 else 4) if whole else 7 if dep == 0 else 5 if dep < 3 else 3))
+            if whole and dep < 5: b_ = r * .635; runs.append(([(q.x, q.y, q.z + b_ * z) for z in (-1.0, -.86, -.5, 0, .5, .86, 1.0)], b_, b_, -(12 if dep < 3 else 6)))
             if dep >= 5: return
             for i in range(2 if dep < 1 else rn.choice((2, 2, 3))):
                 a = rn.uniform(0, 6.283); w = rn.uniform(.35, .85); s = (dd + Vector((math.cos(a) * w, math.sin(a) * w, rn.uniform(-.05, .35)))).normalized(); grow(q if i < 2 else pts[2], s, l * rn.uniform(.62, .86), r * .60, dep + 1)

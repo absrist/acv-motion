@@ -79,7 +79,21 @@ def leaves(name, P_, size, mat, rn, up=.5):
     V = np.stack([P_ - d * L_ * .5, P_ + s * W + n * W * .35, P_ + d * L_ * .5, P_ - s * W + n * W * .35], 1).reshape(-1, 3); i = np.arange(k)[:, None] * 4; F = np.concatenate([i + [0, 1, 2], i + [0, 2, 3]]); me = bpy.data.meshes.new(name); me.from_pydata(V.tolist(), [], F.tolist()); me.materials.append(mat); o = bpy.data.objects.new(name, me); C.col().objects.link(o); return o
 
 
-def tree(name, bark, leaf, seed, trunk=3.0, limb=2.3, spread=.75, levels=4, clump=95, size=.17, sub=.42):
+def round_leaves(name, P_, size, mat, rn, up=.6):
+    """rounder leaves for a tree near the camera: an oval of 10 points with a soft fold and a bent tip"""
+    k = len(P_); d = rn.normal(0, 1, (k, 3)); d[:, 2] = d[:, 2] * .5 - .35; d /= np.linalg.norm(d, axis=1)[:, None]; n = rn.normal(0, 1, (k, 3)); n[:, 2] = np.abs(n[:, 2]) + up; s = np.cross(d, n); s /= np.linalg.norm(s, axis=1)[:, None] + 1e-9; n = np.cross(s, d); L_ = size * rn.uniform(.7, 1.25, k)[:, None]; pr = []
+    for a in (0, .2, .45, .7, .9, 1): pr.append((a, .36 * math.sin(math.pi * min(1, a ** .85)) if 0 < a < 1 else 0))
+    ring = [(a, w) for a, w in pr] + [(a, -w) for a, w in pr[-2:0:-1]]; bend = rn.uniform(.05, .3, k)[:, None]; V = np.stack([P_ + d * L_ * (a - .5) + s * L_ * w + n * L_ * (abs(w) * .22 - bend * a * a) for a, w in ring], 1).reshape(-1, 3); m = len(ring); i = np.arange(k)[:, None] * m
+    F = [tuple(int(v) for v in r) for q in range(4) for r in (i + ([0, 1, m - 1] if q == 0 else [q, q + 1, m - q - 1, m - q]))] + [tuple(int(v) for v in r) for r in i + [4, 5, 6]]; me = bpy.data.meshes.new(name); me.from_pydata(V.tolist(), [], F); me.materials.append(mat); me.polygons.foreach_set("use_smooth", [True] * len(me.polygons)); o = bpy.data.objects.new(name, me); C.col().objects.link(o); return o
+
+
+def dusty(m, dust="#77776c", low=.55, top=.12, z=1.0):
+    """road dust on a finished material: thick near the ground, thin above, patchy"""
+    N, L = m.node_tree.nodes, m.node_tree.links; B = N["Principled BSDF"]; g = N.new("ShaderNodeNewGeometry"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(g.outputs["Position"], sp.inputs[0]); r = N.new("ShaderNodeMapRange"); r.inputs[1].default_value, r.inputs[2].default_value, r.inputs[3].default_value, r.inputs[4].default_value = 0, z, low, top; L.new(sp.outputs[2], r.inputs[0]); n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 3.5; n.inputs["Detail"].default_value = 6; L.new(g.outputs["Position"], n.inputs["Vector"])
+    x = N.new("ShaderNodeMath"); x.operation = "MULTIPLY"; L.new(r.outputs[0], x.inputs[0]); y = N.new("ShaderNodeMath"); y.operation = "MULTIPLY"; y.inputs[1].default_value = 2.0; L.new(n.outputs[0], y.inputs[0]); L.new(y.outputs[0], x.inputs[1]); mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs[6].default_value = B.inputs["Base Color"].default_value[:]; mx.inputs[7].default_value = (*lin(dust), 1); L.new(x.outputs[0], mx.inputs[0]); L.new(mx.outputs[2], B.inputs["Base Color"]); return m
+
+
+def tree(name, bark, leaf, seed, trunk=3.0, limb=2.3, spread=.75, levels=4, clump=95, size=.17, sub=.42, near=False):
     """a whole tree in metres, foot at 0,0,0: every clump of leaves sits round the end of a twig, so nothing floats"""
     rn, nr = random.Random(seed), np.random.default_rng(seed); runs, tips, balls = [], [], []; sm = lambda P_, k: [tuple(map(float, x)) for x in Q.spline([tuple(x) for x in P_], k)]
     def grow(p, d, l, r, dep, pre=None, r0=None):
@@ -96,7 +110,7 @@ def tree(name, bark, leaf, seed, trunk=3.0, limb=2.3, spread=.75, levels=4, clum
     R0 = .085 * trunk + .06; pass
     n0 = rn.choice((3, 4)); a0 = rn.uniform(0, 6.283); a = a0; grow(th[-1], (lean + Vector((math.cos(a), math.sin(a), 0)) * .38 * spread).normalized(), limb, R0 * .90, 1, pre=th, r0=R0 * 1.28)      # the trunk runs on into its first limb: no flat stump
     for i in range(1, n0): a = a0 + 6.283 * i / n0 + rn.gauss(0, .2); grow(th[-1] - lean * (.12 * i + .22), Vector((math.cos(a) * spread, math.sin(a) * spread, rn.uniform(.65, 1.0))).normalized(), limb, R0 * .58, 1)
-    bs = [ell(name + "_fork", tuple(p), (2 * q, 2 * q, 2 * q), bark, 20, 12) for p, q in balls]; t = Q.tubes(name + "_wood", runs, bark); T = np.array([tuple(p) for p in tips]); c = np.repeat(T, clump, 0); off = nr.normal(0, 1, c.shape); off /= np.linalg.norm(off, axis=1)[:, None]; off *= (nr.random(len(c)) ** .45)[:, None] * np.repeat(nr.uniform(.65, 1.25, len(T)), clump)[:, None] * sub * np.array([1.25, 1.25, .8]); lv = leaves(name + "_leaves", c + off, size, leaf, nr)
+    bs = [ell(name + "_fork", tuple(p), (2 * q, 2 * q, 2 * q), bark, 20, 12) for p, q in balls]; t = Q.tubes(name + "_wood", runs, bark); T = np.array([tuple(p) for p in tips]); c = np.repeat(T, clump, 0); off = nr.normal(0, 1, c.shape); off /= np.linalg.norm(off, axis=1)[:, None]; off *= (nr.random(len(c)) ** .45)[:, None] * np.repeat(nr.uniform(.65, 1.25, len(T)), clump)[:, None] * sub * np.array([1.25, 1.25, .8]); lv = (round_leaves if near else leaves)(name + "_leaves", c + off, size, leaf, nr)
     dst = t.data; bpy.context.view_layer.update()
     for o in bpy.context.selected_objects: o.select_set(False)
     [b.select_set(True) for b in bs]; lv.select_set(True); t.select_set(True); bpy.context.view_layer.objects.active = t; bpy.ops.object.join(); t.name = name; return t
