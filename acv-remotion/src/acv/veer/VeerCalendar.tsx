@@ -76,6 +76,9 @@ const RETURNS: Record<string, Ret> = {
   b: { k: [[0, 26], [18, 26], [172, 39], [191, 39]], cam: [[0, 1270, 330, 1.2], [191, 1450, 334, 1.25]], cards: ["stay", "deal"], missions: [3] },
   c: { k: [[0, 39], [12, 39], [116, 63], [191, 63]], cam: [[0, 1716, 290, 1.40], [116, 1716, 292, 1.46], [176, SHEET_W / 2, SHEET_H / 2 + 10, 0.54], [191, SHEET_W / 2, SHEET_H / 2 + 10, 0.54]], cards: ["nagappa"], missions: [4], labelsOut: 122 },
   d: { k: [[0, 63], [18, 63], [150, 79], [191, 79]], cam: [[0, 2620, 330, 1.18], [191, 2800, 334, 1.24]], cards: ["govindaraj"], missions: [5], ahead: [101, 108] },
+  // Chapter II (24 Dec 2026): the same calendar, each time it stops on the date the line says ("2 August.", "16 August.")
+  e: { k: [[0, 2], [16, 2], [50, 4], [191, 4]], cam: [[0, 690, 330, 1.25], [62, 975, 262, 1.62], [191, 990, 256, 1.72]], cards: [], missions: [] },
+  f: { k: [[0, 13], [16, 13], [56, 18], [191, 18]], cam: [[0, 1110, 262, 1.5], [66, 1035, 250, 1.6], [191, 1032, 247, 1.66]], cards: [], missions: [] },
 };
 const SCY = 600; // where the paper's camera centre sits on screen (the date and counter keep the top)
 
@@ -322,6 +325,8 @@ export const VeerS09a: React.FC = () => <Calendar r="a" />;
 export const VeerS09b: React.FC = () => <Calendar r="b" />;
 export const VeerS09c: React.FC = () => <Calendar r="c" />;
 export const VeerS09d: React.FC = () => <Calendar r="d" />;
+export const VeerCh2A: React.FC = () => <Calendar r="e" />;
+export const VeerCh2B: React.FC = () => <Calendar r="f" />;
 
 export const RegVeerCalendar: React.FC = () => (
   <>
@@ -329,5 +334,7 @@ export const RegVeerCalendar: React.FC = () => (
     <Composition id="VEER-CH10-S09b-Calendar" component={VeerS09b} durationInFrames={N} fps={FPS} width={1920} height={1080} />
     <Composition id="VEER-CH10-S09c-Calendar" component={VeerS09c} durationInFrames={N} fps={FPS} width={1920} height={1080} />
     <Composition id="VEER-CH10-S09d-Calendar" component={VeerS09d} durationInFrames={N} fps={FPS} width={1920} height={1080} />
+    <Composition id="VEER-CH02-S09a1-Calendar" component={VeerCh2A} durationInFrames={144} fps={FPS} width={1920} height={1080} />
+    <Composition id="VEER-CH02-S09a2-Calendar" component={VeerCh2B} durationInFrames={N} fps={FPS} width={1920} height={1080} />
   </>
 );
