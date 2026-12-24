@@ -1,4 +1,4 @@
-"""The 16 picture boards (2 x 2) for the scenes that aren't built yet. Names = the keys used in the line -> picture table."""
+"""The 19 picture boards (2 x 2) for the scenes that aren't built yet. Names = the keys used in the line -> picture table."""
 STYLE = ("Create one image: a storyboard board of exactly 4 separate wide film frames in a 2 x 2 grid (2 columns, 2 rows), all 4 the same size (16:9), with a thin plain black line between them. "
          "Keep the look of my attached frames: a low-poly minimal 3D model world with real textures, simple shapes, few props, muted greys and dark teal-green, soft mist, soft shadows, muddy ground, "
          "camera a little higher looking down like at a small model. Only the 1 lamp or fire is warm amber, everything else is grey. Rural South India around the year 2000. "
@@ -68,6 +68,18 @@ BOARDS = [
   "checkpost_cattle|2. First sun: an old forest checkpost with its barrier up, grass round its foot, 5 cows walking past it into the trees.",
   "temple_flame|3. First light, warm: a small village temple, its door open, 1 small flame in the dark inside.",
   "lone_flame|4. Black, only 1 small flame in the middle of the frame."],
+ ["forest_bungalow|1. 1986, dusk: a small forest guest house with a tiled roof, 1 lamp on the verandah, the front door closed, 2 dirt roads meeting under big trees in front of it.",
+  "bungalow_open|2. The very same guest house from the same camera, later at night: the front door now stands wide open and dark, the lamp still on, nobody.",
+  "court_office|3. End of the day: a judge's plain wooden desk with a small stack of blank papers, an empty chair, a round wall clock with no numbers above it, 1 warm lamp.",
+  "white_horizon|4. Morning, wide: flat empty farmland with 1 small hut and 1 tree, far away from any forest, a pale open sky."],
+ ["office_window|1. Day: the counter window of an old Indian government office, tied bundles of blank paper files on the shelf behind it, a rubber stamp and a stack of blank forms, 1 warm lamp.",
+  "rally_stage|2. Evening, early 1980s: a big wooden open-air stage with 1 microphone stand, strings of plain cloth flags in 2 colours, muted yellow and muted red, and a huge empty field in front of it.",
+  "cinema_front|3. Night: the front of an old single-screen Indian cinema hall, a very large blank white billboard above the entrance, a long flower garland hanging over it, 1 warm lamp, the street empty and wet.",
+  "shut_street|4. Day, December 1991: an empty city market street, every shop shutter pulled down, 1 overturned wooden handcart, thin smoke far behind, no fire."],
+ ["border_barrier|1. Day: a small road through dry forest hills with 1 plain wooden barrier pole across it and a tiny guard hut, the same forest and the same road on both sides.",
+  "delhi_phone|2. Night: 1 old black telephone on a large polished government desk, a tall window behind it with far city lights, the receiver in its place, 1 warm lamp.",
+  "trucks_wait|3. Early morning mist: 5 plain covered army trucks parked in a straight row on an open ground beside a forest, engines off, nobody.",
+  "ballot_box|4. Close: a plain grey metal ballot box on a wooden school desk in an empty village classroom, warm light from 1 window."],
 ]
 KEYS = [[c.split("|")[0] for c in b] for b in BOARDS]
 def prompt(i): return STYLE + " ".join(c.split("|")[1] for c in BOARDS[i])
