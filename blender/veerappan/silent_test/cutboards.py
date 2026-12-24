@@ -1,4 +1,4 @@
-"""Cuts the 16 GPT boards into 64 named frames; finds the black lines between the frames; makes 2 contact sheets."""
+"""Cuts the GPT boards into named frames (python cutboards.py 16 = only from board 16 on); finds the black lines between the frames; makes 2 contact sheets."""
 import glob,os,shutil,sys
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -9,8 +9,9 @@ def mid(v,n):          # the darkest thin line near the middle, and its edges
     while l>a and v[l-1]<t: l-=1
     while r<b and v[r+1]<t: r+=1
     return (l,r) if r-l<24 else (i-3,i+3)
-F=[]
+F=[]; FROM=int(sys.argv[1]) if len(sys.argv)>1 else 0
 for n,k in enumerate(KEYS):
+    if n<FROM: continue
     p=os.path.expanduser(f"~/Downloads/GPT_VEER_silent_board_{n:02d}.png"); q=D+f"Boards/GPT_VEER_silent_board_{n:02d}.png"
     if os.path.exists(p) and not os.path.exists(q): shutil.copy2(p,q)
     im=Image.open(q).convert("RGB"); a=np.asarray(im).astype(float).max(2); h,w=a.shape
@@ -23,7 +24,7 @@ for n,k in enumerate(KEYS):
     print(n,(cl,cr),(rl,rr),end=" | ")
 print(); print(len(F),min(x[2] for x in F))
 ft=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",15)
-for s in range(2):
+for s in range(0 if FROM else 2):
     o=Image.new("RGB",(1600,8*229)); d=ImageDraw.Draw(o)
     for i,(k,f,_) in enumerate(F[s*32:s*32+32]): x,y=(i%4)*400,(i//4)*229; o.paste(Image.open(f).resize((400,225)),(x,y)); d.text((x+6,y+4),k,font=ft,fill="yellow")
     o.save(os.path.dirname(os.path.abspath(__file__))+f"/gpt_sheet{s+1}.jpg",quality=86)
