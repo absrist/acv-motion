@@ -84,6 +84,8 @@ const RETURNS: Record<string, Ret> = {
   h: { k: [[0, 5], [18, 5], [50, 7], [143, 7]], cam: [[0, 1062, 256, 1.62], [60, 1190, 258, 1.66], [143, 1200, 256, 1.72]], cards: [], missions: [] }, // "2 days later, it's decided."
   i: { k: [[0, 12], [4, 12], [34, 21], [84, 21], [112, 30], [239, 30]], cam: [[0, 1040, 300, 1.36], [84, 1050, 300, 1.42], [239, 1040, 300, 1.50]], cards: [], missions: [] }, // "19 August. ... 28 August. Day 30."
   j: { k: [[0, 30], [22, 30], [46, 31], [191, 31]], cam: [[0, 990, 282, 1.56], [60, 1030, 280, 1.60], [191, 1036, 272, 1.68]], cards: [], missions: [], hide: ["stay"] }, // "29 August. That morning,"
+  // Chapter V (24 Dec 2026, Mac): "28 September. Day 61." S09c runs on to the 30th, so this one stops on the 28th
+  k: { k: [[0, 60], [14, 60], [36, 61], [143, 61]], cam: [[0, 1650, 300, 1.52], [60, 1735, 296, 1.60], [143, 1742, 292, 1.66]], cards: [], missions: [] },
 };
 const SCY = 600; // where the paper's camera centre sits on screen (the date and counter keep the top)
 
@@ -337,6 +339,7 @@ export const VeerCh3A: React.FC = () => <Calendar r="g" />;
 export const VeerCh3B: React.FC = () => <Calendar r="h" />;
 export const VeerCh3C: React.FC = () => <Calendar r="i" />;
 export const VeerCh3D: React.FC = () => <Calendar r="j" />;
+export const VeerCh5A: React.FC = () => <Calendar r="k" />;
 
 export const RegVeerCalendar: React.FC = () => (
   <>
@@ -350,5 +353,6 @@ export const RegVeerCalendar: React.FC = () => (
     <Composition id="VEER-CH03-S11b-Calendar" component={VeerCh3B} durationInFrames={144} fps={FPS} width={1920} height={1080} />
     <Composition id="VEER-CH03-S11c-Calendar" component={VeerCh3C} durationInFrames={240} fps={FPS} width={1920} height={1080} />
     <Composition id="VEER-CH03-S11d-Calendar" component={VeerCh3D} durationInFrames={N} fps={FPS} width={1920} height={1080} />
+    <Composition id="VEER-CH05-S02b-Calendar" component={VeerCh5A} durationInFrames={144} fps={FPS} width={1920} height={1080} />
   </>
 );
