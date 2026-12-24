@@ -31,6 +31,17 @@ def bare(mat, kinds=6, seed=21):
     return out
 
 
+FADE = False      # True: the foot's upper end melts into the trunk (no ring where it starts)
+
+
+def fading(mat):
+    """a copy of the bark that turns see-through where the attribute "fade" goes to 0"""
+    n = mat.name + "_foot"
+    if n in bpy.data.materials: return bpy.data.materials[n]
+    m = mat.copy(); m.name = n; N, L = m.node_tree.nodes, m.node_tree.links; out = next(q for q in N if q.type == "OUTPUT_MATERIAL"); src = out.inputs["Surface"].links[0].from_socket
+    at = N.new("ShaderNodeAttribute"); at.attribute_name = "fade"; tr = N.new("ShaderNodeBsdfTransparent"); mx = N.new("ShaderNodeMixShader"); L.new(at.outputs["Fac"], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(src, mx.inputs[2]); L.new(mx.outputs[0], out.inputs["Surface"]); return m
+
+
 def taper(me):
     """how much a trunk gets thinner per metre, from its first 2 rings"""
     lo = [v.co for v in me.vertices if v.co.z < .005]; r0 = max(Vector((c.x, c.y)).length for c in lo) if lo else .044; e = {}
@@ -44,12 +55,15 @@ def taper(me):
 def foot(r, mat, name, seed=1, tp=0.0):
     """the wide foot of a trunk of radius r: roots spread, and it goes well under the ground"""
     rn = random.Random(seed); ph, n = rn.uniform(0, 6), 20; V, F, U = [], [], []; prof = ((-9.0, 2.0), (-3.0, 1.95), (-1.0, 1.85), (0, 1.72), (.9, 1.48), (2.0, 1.26), (2.9, 1.13), (3.8, 1.06), (4.6, .99), (5.2, .90))
+    if FADE: prof = ((-9.0, 2.0), (-3.0, 1.95), (-1.0, 1.85), (0, 1.72), (.9, 1.48), (1.8, 1.30), (2.8, 1.17), (4.0, 1.09), (5.4, 1.05), (7.0, 1.025), (8.5, 1.015)); mat = fading(mat)
     for z, w in prof:
         for i in range(n): a = i * 6.2832 / n; q = (r - tp * max(0, z) * r) * w * (1 + .16 * (w - 1) * math.cos(4 * a + ph) + .09 * (w - 1) * math.cos(7 * a + 2 * ph)); V.append((q * math.cos(a), q * math.sin(a), z * r))
     for j in range(len(prof) - 1):
         for i in range(n): k = (i + 1) % n; F.append((j * n + i, j * n + k, (j + 1) * n + k, (j + 1) * n + i)); U += [(i / n, prof[j][0] * r), ((i + 1) / n, prof[j][0] * r), ((i + 1) / n, prof[j + 1][0] * r), (i / n, prof[j + 1][0] * r)]
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(mat); uv = me.uv_layers.new(name="UVMap")
     for i, c in enumerate(U): uv.data[i].uv = c
+    if FADE:
+        a_ = me.attributes.new("fade", "FLOAT", "POINT"); f_ = [min(1, max(0, (8.0 - z) / 5.0)) for z, w in prof for i in range(n)]; a_.data.foreach_set("value", [q * q * (3 - 2 * q) for q in f_])
     me.polygons.foreach_set("use_smooth", [True] * len(F)); return me
 
 
