@@ -163,18 +163,38 @@ def spline(pts, n=48):
     return out
 
 
-def thrown_sheet(name, mat, w=.95, l=1.15, squeeze=(.62, .55), seed=1, n=64, frames=70):
+def thrown_sheet(name, mat, w=.95, l=1.15, squeeze=(.62, .55), seed=1, n=64, frames=70, waves=(4.3, 3.4), bend=.06, thick=.003, pull=.05):
     """a real cloth drop: a thin sheet, pushed together, falls on the floor and folds by itself. Returns a still mesh, its middle at 0,0, floor at z 0"""
     sc = bpy.context.scene; fr0 = sc.frame_current; rn = np.random.default_rng(seed); bm = bmesh.new(); m_ = int(n * l / w); u, v = np.meshgrid(np.linspace(-.5, .5, n), np.linspace(-.5, .5, m_)); wob = fbm(u * 3 + seed, v * 3, 1.0, 3, seed)
-    ku, kv = squeeze; au = .5 * w * math.sqrt(max(0, 1 / ku ** 2 - 1)) * ku / 9; av = .5 * l * math.sqrt(max(0, 1 / kv ** 2 - 1)) * kv / 7        # the waves hold the length the push takes away, so the cloth isn't squeezed
-    x = u * w * ku + .05 * wob; y = v * l * kv + .05 * fbm(u * 3, v * 3 + seed, 1.0, 3, seed + 9); z = .16 + au * np.sin(2 * np.pi * (4.3 * u + 1.1 * wob)) + av * np.sin(2 * np.pi * (3.4 * v + .9 * wob + .3))
+    ku, kv = squeeze; au = .5 * w * math.sqrt(max(0, 1 / ku ** 2 - 1)) * ku / (2.1 * waves[0]); av = .5 * l * math.sqrt(max(0, 1 / kv ** 2 - 1)) * kv / (2.06 * waves[1])        # the waves hold the length the push takes away, so the cloth isn't squeezed
+    x = u * w * ku + pull * wob; y = v * l * kv + pull * fbm(u * 3, v * 3 + seed, 1.0, 3, seed + 9); z = .16 + au * np.sin(2 * np.pi * (waves[0] * u + 1.1 * wob)) + av * np.sin(2 * np.pi * (waves[1] * v + .9 * wob + .3))
     V = [bm.verts.new((float(a), float(b), float(c))) for a, b, c in zip(x.ravel(), y.ravel(), z.ravel())]; [bm.faces.new((V[j * n + i], V[j * n + i + 1], V[(j + 1) * n + i + 1], V[(j + 1) * n + i])) for j in range(m_ - 1) for i in range(n - 1)]
     o = FB.new_obj(name + "_sim", bm, [mat], smooth=True); bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, 0)); fl = bpy.context.object; fl.modifiers.new("c", "COLLISION"); fl.collision.thickness_outer = .004; fl.collision.cloth_friction = 25
-    c = o.modifiers.new("cloth", "CLOTH"); s = c.settings; s.quality = 8; s.mass = .22; s.tension_stiffness = s.compression_stiffness = 12; s.shear_stiffness = 6; s.bending_stiffness = .06; s.air_damping = 1.5; k = c.collision_settings; k.use_self_collision = True; k.self_distance_min = .004; k.distance_min = .004; k.collision_quality = 4; c.point_cache.frame_start = 1; c.point_cache.frame_end = frames
+    c = o.modifiers.new("cloth", "CLOTH"); s = c.settings; s.quality = 8; s.mass = .22; s.tension_stiffness = s.compression_stiffness = 12; s.shear_stiffness = 6; s.bending_stiffness = bend; s.air_damping = 1.5; k = c.collision_settings; k.use_self_collision = True; k.self_distance_min = .004; k.distance_min = .004; k.collision_quality = 4; c.point_cache.frame_start = 1; c.point_cache.frame_end = frames
     for f in range(1, frames + 1): sc.frame_set(f)
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); bpy.data.objects.remove(fl); r = bpy.data.objects.new(name, me); C.col().objects.link(r)
     for p in me.polygons: p.use_smooth = True
-    t = r.modifiers.new("t", "SOLIDIFY"); t.thickness = .003; ss = r.modifiers.new("s", "SUBSURF"); ss.levels = 1; ss.render_levels = 2; sc.frame_set(fr0); return r
+    t = r.modifiers.new("t", "SOLIDIFY"); t.thickness = thick; ss = r.modifiers.new("s", "SUBSURF"); ss.levels = 1; ss.render_levels = 2; sc.frame_set(fr0); return r
+
+
+def blanket(name, mat, band, w=.96, l=1.25, back=.42, seed=1, n=110):
+    """a cotton blanket thrown back towards the feet: it lies flat, its upper part is turned over once, a few long soft folds run out from one corner. Middle at 0,0, floor at z 0; the turned edge is at +y"""
+    r_ = np.random.default_rng(seed); m = int(n * l / w); u = np.linspace(-.5, .5, n) * w; s = np.linspace(0, l, m); R_ = .013; y1 = l - back; arc = math.pi * R_; U_, S_ = np.meshgrid(u, s)
+    turn = y1 + .05 * np.sin(U_ * 3.1 + r_.uniform(0, 6)) + .10 * (r_.random() - .5) * U_ / w; t = S_ - turn; y = np.where(t < 0, S_, np.where(t < arc, turn + R_ * np.sin(np.clip(t, 0, arc) / R_), turn - (t - arc))); z = np.where(t < 0, 0, np.where(t < arc, R_ * (1 - np.cos(np.clip(t, 0, arc) / R_)), 2 * R_)); x = U_ + np.where(t > arc, .05 * (t - arc) * (r_.random() - .3), 0)
+    y = y - (l - back) / 2; side = r_.choice((-1, 1)); ox, oy = side * w * .55, (l - back) * .5; h = np.zeros_like(x)
+    for a in np.linspace(.12, 1.25, 5) + r_.normal(0, .06, 5):                     # long folds, fanned out from one corner
+        dx, dy = -side * math.cos(a), -math.sin(a); al = (x - ox) * dx + (y - oy) * dy; ac = (x - ox) * dy - (y - oy) * dx + .035 * np.sin(al * 5 + r_.uniform(0, 6)); wd = .022 + .050 * np.clip(al, 0, 1); q_ = np.clip((al - .10) / .30, 0, 1); h += r_.uniform(.016, .030) * np.exp(-(ac / wd) ** 2) * q_ * q_ * (3 - 2 * q_) * np.clip(1.15 - al / r_.uniform(.6, 1.0), 0, 1)
+    for k in range(4):                                                             # and a few loose ones that wander across
+        a = r_.uniform(-.7, .7) + (0 if k % 2 else 1.2); px_, py_ = r_.uniform(-.25, .25) * w, r_.uniform(-.35, .35) * (l - back); al = (x - px_) * math.cos(a) + (y - py_) * math.sin(a); ac = (x - px_) * math.sin(a) - (y - py_) * math.cos(a) + .05 * np.sin(al * r_.uniform(4, 7) + r_.uniform(0, 6)); h += r_.uniform(.012, .024) * np.exp(-(ac / r_.uniform(.024, .042)) ** 2) * np.exp(-(al / r_.uniform(.22, .38)) ** 4)
+    h += .010 * (fbm(x, y, .38, 3, seed) + .7); ed_ = np.maximum(np.abs(U_ / w * 2), np.abs(S_ / l * 2 - 1)); h += .012 * np.clip((ed_ - .86) / .14, 0, 1) * np.clip(np.sin(x * 19 + y * 23 + seed), 0, 1); z = z + h + .004
+    x, y = x + .055 * fbm(x + 3, y, .55, 2, seed + 1) + .012 * np.sin(y * 7 + seed), y + .055 * fbm(x, y + 5, .55, 2, seed + 2) + .10 * x * (r_.random() - .5); V = np.stack([x, y, z], -1).reshape(-1, 3)
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); vs = [bm.verts.new(tuple(map(float, p))) for p in V]
+    for j in range(m - 1):
+        b_ = any(abs(s[j] - q) < k for q, k in ((.07, .012), (.115, .006), (l - .07, .012), (l - .115, .006)))
+        for i in range(n - 1):
+            f = bm.faces.new((vs[j * n + i], vs[j * n + i + 1], vs[(j + 1) * n + i + 1], vs[(j + 1) * n + i])); f.material_index = int(b_); f.smooth = True
+            for lp, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))): lp[uv].uv = (a / n * w, b / m * l)
+    o = FB.new_obj(name, bm, [mat, band], smooth=True); q = o.modifiers.new("t", "SOLIDIFY"); q.thickness = .004; q.offset = 1; return o
 
 
 def fbm(X, Y, size, octaves=5, seed=0, ridged=False):

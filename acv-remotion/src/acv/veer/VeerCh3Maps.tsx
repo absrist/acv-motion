@@ -49,7 +49,7 @@ export const VeerCh3S03: React.FC<{ layer?: Layer }> = ({ layer = "all" }) => {
   const on = layer === "all" || layer === "routes";
   return (
     <LayerCtx.Provider value={layer}><Shell f={f} dates={[{ f: 0, text: "9 April 1993" }]}>
-      <Ground cam={cam} ext={HL.ext} imgs={[{ src: "hills_day_v2.jpg" }]} />
+      <Ground cam={cam} ext={HL.ext} imgs={[{ src: "hills_day_v3.jpg" }]} />
       <SVG>
         <Lines cam={cam} lines={HL.borders as P[][]} op={0.34} w={1.4} />
         {on ? <path d={dPath(ALL.map(S))} fill="none" stroke="#F2F0E9" strokeOpacity={0.5} strokeWidth={2.4} strokeLinejoin="round" /> : null}
