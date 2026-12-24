@@ -62,3 +62,22 @@ def plant(name, protos, rows, gz, sink=.15, lean=.10, tilt=0.0, seed=1, feet=Tru
         if feet:
             if k not in made: r_, tp = (src["r"], 0.0) if "r" in src else taper(src.data); made[k] = foot(r_, src.data.materials[0], f"ACV_foot_{name}_{k}", k + seed, tp); print("[trees] foot", src.name, round(r_, 4), round(tp, 3), flush=True)
             q = bpy.data.objects.new(f"ACV_foot_{name}_{i}", made[k]); C.col().objects.link(q); q.matrix_world = Matrix.Translation(Vector((x, y, z)) + ax * sink * .7) @ R @ Matrix.Scale(s, 4)
+
+
+def palm(name, leaf, bark, h=11.0, fronds=13, seed=1):
+    """a simple coconut palm: a slim bent trunk with a foot under the ground, big leaves made of a few broad blades. Its origin is on the ground"""
+    rn = random.Random(seed); a = rn.uniform(0, 6.28); b = h * rn.uniform(.07, .12); T_ = Q.spline([(0, 0, -.8), (0, 0, 0), (b * .22 * math.cos(a), b * .22 * math.sin(a), h * .35), (b * .62 * math.cos(a), b * .62 * math.sin(a), h * .70), (b * math.cos(a), b * math.sin(a), h)], 26)
+    tr = Q.tubes(name + "_trunk", [(T_, .20, .115, 12), ([(0, 0, z) for z in (-.8, -.2, .1, .4, .8)], .34, .17, 12)], bark); top = Vector(T_[-1]); V, F = [], []
+    for i in range(fronds):
+        an = i * 2.39996 + rn.uniform(-.15, .15); u = i / (fronds - 1); el = math.radians(72 - 88 * u + rn.uniform(-5, 5)); L_ = rn.uniform(3.3, 3.9) * (.72 + .28 * min(1, u * 3)); n = 13; out = Vector((math.cos(an), math.sin(an), 0)); side = Vector((-math.sin(an), math.cos(an), 0)); p = top.copy(); rib = [p.copy()]; dr = []
+        for k in range(n):
+            e = el - (1.15 + .35 * u) * (k / n) ** 1.35; d = out * math.cos(e) + Vector((0, 0, math.sin(e))); dr.append(d); p = p + d * L_ / n; rib.append(p.copy())
+        for k in range(1, n):
+            s = k / n; d = dr[k]; up = side.cross(d) * -1; up = up if up.z > 0 else -up; wl = 1.02 * math.sin(math.pi * (.10 + .84 * s)) ** .8 + .10; wd = L_ / n * .93
+            for sg in (-1, 1):
+                q = (side * sg * .86 + d * .55 - up * .22).normalized(); c = rib[k]; r = len(V); m_ = c + q * wl * .5 - up * .02; t = c + q * wl - Vector((0, 0, .20 * wl)); V += [c - d * wd * .30, c + d * wd * .34, m_ + d * wd * .42, m_ - d * wd * .24, t]; F += [(r, r + 1, r + 2, r + 3), (r + 3, r + 2, r + 4)]
+        r = len(V); V += [rib[-1] - dr[-1] * .1 + side * .06, rib[-1] - dr[-1] * .1 - side * .06, rib[-1] + dr[-1] * .5]; F.append((r, r + 1, r + 2)); w = [.045 * (1 - .8 * k / n) for k in range(n + 1)]; r = len(V)
+        for k in range(n + 1): V += [rib[k] + side * w[k], rib[k] - side * w[k], rib[k] - Vector((0, 0, w[k] * 1.4))]
+        for k in range(n):
+            for j in range(3): F.append((r + 3 * k + j, r + 3 * k + (j + 1) % 3, r + 3 * k + 3 + (j + 1) % 3, r + 3 * k + 3 + j))
+    lf = K.mesh(name + "_leaves", [tuple(v) for v in V], F, leaf, smooth=False); lf.parent = tr; return tr
