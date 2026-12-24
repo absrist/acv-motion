@@ -12,7 +12,7 @@ import cv2
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1)
 FF="C:/Users/ACV/Documents/ACV-CLAUDE-Tools/bin/ffmpeg.exe"; W,HH,FPS=1280,720,24; PW,PH=1040,585; BW,BH=1300,731; C=H+"/cache/"; GP=X.R+"03 Storyboard/GPT References/Silent test v1/Frames/GPT_"
-os.makedirs(C,exist_ok=True); os.makedirs(H+"/parts",exist_ok=True); SPW=60/92
+PARTS=H+"/parts"; SHEETS=H+"/sheets"; os.makedirs(C,exist_ok=True); os.makedirs(PARTS,exist_ok=True); SPW=60/92
 NAME={"Open":("","COLD OPEN"),"I":("I","THE CASSETTE"),"II":("II","THE HUT"),"III":("III","THE JAIL"),"IV":("IV","THE PETITION"),"V":("V","THE NEW MOON"),"VI":("VI","THE MOUSTACHE"),"VII":("VII","THE MEDALLION"),"VIII":("VIII","THE VERDICT"),"IX":("IX","THE MINISTER"),"X":("X","THE NORTHERN STAR"),"XI":("XI","THE CATARACT"),"XII":("XII","THE AMBULANCE"),"End":("","THE GRAVE")}
 ORDER=list(NAME)
 def timed(k):                                   # [(start, end, text or None, section)]
@@ -92,7 +92,7 @@ clean=lambda t:t.replace("₹","Rs ").replace("’","'")
 def start(k): return sum(F.length(q) if q!="I" else 384 for q in ORDER[:ORDER.index(k)])
 def render(k):
     T=timed(k); S=segs(k); D=T[-1][1]; a0=start(k); n0,n1=round(a0*FPS),round((a0+D)*FPS); im=[cv2.imread(key(s[2])) for s in S]; ft=FT("CourierPrime-Bold.ttf",30); fs=FT("CourierPrime-Bold.ttf",26); fr=FT("SpecialElite-Regular.ttf",38); fl=FT("CourierPrime-Bold.ttf",13); ftm=FT("CourierPrime-Bold.ttf",22); ch,nm=NAME[k]
-    pr=subprocess.Popen([FF,"-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{HH}","-r",str(FPS),"-i","-","-vf","scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709","-c:v","libx264","-preset","veryfast","-crf","21","-g","48","-threads","3","-movflags","+faststart",H+f"/parts/{k}.mp4"],stdin=subprocess.PIPE)
+    pr=subprocess.Popen([FF,"-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{HH}","-r",str(FPS),"-i","-","-vf","scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709","-c:v","libx264","-preset","veryfast","-crf","21","-g","48","-threads","3","-movflags","+faststart",PARTS+f"/{k}.mp4"],stdin=subprocess.PIPE)
     def view(i,t):
         a,b=S[i][:2]; u=min(max((t-a)/max(b-a,.1),0),1); amt=min(.05,.0045*(b-a)); z=1+amt*(u if i%2==0 else 1-u); s=PW/BW*z; return cv2.warpAffine(im[i],np.float32([[s,0,PW/2-BW/2*s],[0,s,PH/2-BH/2*s]]),(PW,PH),flags=cv2.INTER_LINEAR)
     p=Image.new("RGB",(120,20),(0,0,0)); ImageDraw.Draw(p).text((60,10),"sketch",font=fl,fill=(105,108,106),anchor="mm"); sk=np.asarray(p)[:,:,::-1]
@@ -133,7 +133,7 @@ def render(k):
         if S[si][2][:2]=="G:": fr_[62:82,W-120:]=sk
         pr.stdin.write(fr_.tobytes())
     pr.stdin.close(); assert pr.wait()==0; print(k,"frames",n1-n0,flush=True)
-if __name__=="__main__":
+def main():
     a=sys.argv[1]
     if a=="plan":
         for k in ORDER:
@@ -143,11 +143,12 @@ if __name__=="__main__":
         from concurrent.futures import ThreadPoolExecutor
         A=sorted({s[2] for k in ORDER for s in segs(k)}); list(ThreadPoolExecutor(8).map(grab,A)); print(len(A),"pictures")
     if a=="sheets":
-        f=ImageFont.truetype("C:/Windows/Fonts/arial.ttf",13); os.makedirs(H+"/sheets",exist_ok=True)
+        f=ImageFont.truetype("C:/Windows/Fonts/arial.ttf",13); os.makedirs(SHEETS,exist_ok=True)
         for k in (sys.argv[2:] or ORDER):
             S=segs(k); n=6; o=Image.new("RGB",(n*266,((len(S)+n-1)//n)*186),(0,0,0)); d=ImageDraw.Draw(o)
             for i,(s,e,p,l) in enumerate(S): x,y=(i%n)*266,(i//n)*186; o.paste(Image.open(key(p)).resize((262,147)),(x,y)); d.text((x+2,y+149),f"{i} {e-s:.0f}s {p[:24]}",font=f,fill=(255,210,90)); d.text((x+2,y+165),l[:42],font=f,fill=(230,230,230))
-            o.save(H+f"/sheets/{k}.jpg",quality=84)
+            o.save(SHEETS+f"/{k}.jpg",quality=84)
     if a=="part": render(sys.argv[2])
     if a=="join":
-        open(H+"/parts/list.txt","w").write("".join(f"file '{k}.mp4'\n" for k in ORDER)); subprocess.run([FF,"-v","error","-y","-f","concat","-safe","0","-i",H+"/parts/list.txt","-c","copy","-movflags","+faststart",sys.argv[2]],check=True)
+        f=open(PARTS+"/list.txt","w"); f.write("".join(f"file '{k}.mp4'\n" for k in ORDER)); f.close(); subprocess.run([FF,"-v","error","-y","-f","concat","-safe","0","-i",PARTS+"/list.txt","-c","copy","-movflags","+faststart",sys.argv[2]],check=True)
+if __name__=="__main__": main()
