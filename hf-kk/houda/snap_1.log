@@ -1,0 +1,47 @@
+◆  Capturing 7 frames at [32.2s, 36s, 38.6s, 41s, 44s, 46.4s, 48.8s] from houda
+[HyperFrames] Not inlining "assets/img/outside.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/table.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/chips.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beam.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/team.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/hq.png" (4.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/napkin.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/phone.png" (3.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cook.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/dog.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/users.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/car.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/villa.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/gym.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/empty.png" (3.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/mop.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/last.png" (3.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/owner0.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/owner.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/exit.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/morning.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 2 loaded
+[hyperframes] snapshot: frame 1/7 at 32.2s
+[hyperframes] snapshot: frame 2/7 at 36s
+[hyperframes] snapshot: frame 3/7 at 38.6s
+[hyperframes] snapshot: frame 4/7 at 41s
+[hyperframes] snapshot: frame 5/7 at 44s
+[hyperframes] snapshot: frame 6/7 at 46.4s
+[hyperframes] snapshot: frame 7/7 at 48.8s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda\.hyperframes\video-state.json
+
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda\snap_1
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda\snap_1\frame-00-at-32.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda\snap_1\frame-01-at-36s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda\snap_1\frame-02-at-38.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda\snap_1\frame-03-at-41s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda\snap_1\frame-04-at-44s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda\snap_1\frame-05-at-46.4s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda\snap_1\frame-06-at-48.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda\snap_1\contact-sheet.jpg (grid view for AI review)
+
+  2 HyperFrames skills out of date or missing.
+  For the user: npx hyperframes skills update refreshes them.
+
