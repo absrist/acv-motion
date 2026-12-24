@@ -1,0 +1,95 @@
+{
+ "w": 2160,
+ "h": 3840,
+ "mpp": 3.913578672501195,
+ "labels": [
+  {
+   "kind": "peak",
+   "name": "Aiguille du Goûter",
+   "ele": "3863",
+   "lat": 45.8509504,
+   "lon": 6.8312381,
+   "x": 521.9,
+   "y": 1404.8
+  },
+  {
+   "kind": "peak",
+   "name": "Dôme du Goûter",
+   "ele": "4304",
+   "lat": 45.8425807,
+   "lon": 6.8434727,
+   "x": 764.3,
+   "y": 1642.9
+  },
+  {
+   "kind": "peak",
+   "name": "Rocher de la Tournette",
+   "ele": "4677",
+   "lat": 45.8328834,
+   "lon": 6.8599134,
+   "x": 1090.2,
+   "y": 1918.8
+  },
+  {
+   "kind": "peak",
+   "name": "Mont Blanc du Tacul",
+   "ele": "4248",
+   "lat": 45.8565897,
+   "lon": 6.8879554,
+   "x": 1645.9,
+   "y": 1244.3
+  },
+  {
+   "kind": "peak",
+   "name": "Aiguille du Midi",
+   "ele": "3842",
+   "lat": 45.8786426,
+   "lon": 6.8873514,
+   "x": 1634.0,
+   "y": 616.7
+  },
+  {
+   "kind": "place",
+   "name": "Chamonix-Mont-Blanc",
+   "lat": 45.9230969,
+   "lon": 6.8700009,
+   "x": 1290.1,
+   "y": -649.4
+  },
+  {
+   "kind": "glacier",
+   "name": "Glacier de Taconnaz",
+   "lat": 45.86971869047619,
+   "lon": 6.8444552595238095,
+   "x": 783.8,
+   "y": 870.7
+  },
+  {
+   "kind": "peak",
+   "name": "Mont Blanc",
+   "ele": "4806",
+   "lat": 45.8326,
+   "lon": 6.8652,
+   "x": 1194.9,
+   "y": 1926.9
+  },
+  {
+   "kind": "glacier",
+   "name": "Glacier des Bossons",
+   "ele": null,
+   "lat": 45.868,
+   "lon": 6.861,
+   "x": 1111.7,
+   "y": 919.6
+  },
+  {
+   "kind": "zone",
+   "name": "crash zone 1950 + 1966",
+   "lat": 45.8328,
+   "lon": 6.8594,
+   "x": 1080.0,
+   "y": 1921.2,
+   "r_px": 115.0
+  }
+ ]
+}

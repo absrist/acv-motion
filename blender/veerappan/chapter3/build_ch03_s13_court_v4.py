@@ -1,0 +1,81 @@
+"""CH03_S13_court v4 (24 Dec, the user, through the PC: "low poly, minimal with real textures not the real or CGI looking ones"; the PC's 19:44 rules)
+The same building and lit doorway as v3 (OUR READING of "a court in Mysuru", 10 August 2000). Tiles are a texture with a little relief. Props: 2 benches, the notice board, 2 bicycles, 1 scooter, the car.
+Out: the files, the other bicycles, all grass, the side blocks, the stains, half of the trees. The trees are Chapter II's. Early morning, low sun, mist behind the roof, the camera higher and looking a little down."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ch03_common as Q, ch03_yard as Y
+from ch03_common import *
+OUTB, STILL, SMP, FR = K.args(); log = lambda *a: print("[court]", *a, flush=True)
+rng = random.Random(2000); nr = np.random.default_rng(2000); C.reset(); M = P.materials(); tl = Q.tiles(); tl.name = 'ACV_court_tile'
+lime = photo_grey("ACV_court_wall", "white_plaster_02", "#a3a69f", "#d0d1c8", (.8, .96), .3); dado = photo_grey("ACV_court_band", "painted_plaster_wall", "#4d5350", "#747a75", (.45, .8), .4); stone = photo_grey("ACV_court_plinth", "concrete_wall_008", "#575b56", "#969991", (.75, .95), .45, nstr=1.0); flo = photo_grey("ACV_court_floor", "concrete_floor_worn_001", "#5a5e59", "#999c94", (.35, .7), .4)
+wx, wy, wz = (Y.grain_wood(f"ACV_court_wood_{a}", "#2f3230", "#666a64", a) for a in "xyz"); sh_m = Y.grain_wood("ACV_court_shutter", "#58605c", "#868e88", "z"); bx_, by_ = Y.grain_wood("ACV_bench_wood_x", "#4a4a43", "#8a887d", "x"), Y.grain_wood("ACV_bench_wood_y", "#4a4a43", "#8a887d", "y"); bz_ = Y.grain_wood("ACV_bench_wood_z", "#4a4a43", "#8a887d", "z"); iron = solid("ACV_iron", "#3a3e3c", .55)
+road = photo_grey("ACV_road_tar", "asphalt_02", "#404441", "#6d716c", (.5, .88), .3); earth = photo_grey("ACV_yard_earth", "gravelly_sand", "#66645a", "#918d7e", (.86, .97), .30, nstr=.9); low = photo_grey("ACV_low_wall", "beige_wall_001", "#7d817a", "#adafa6", (.8, .96), .4)
+def flat_slope(name, top0, along, down, W, Lg, mat, under=None, seed=1, **k):      # one clean slab, the tiles are its texture
+    a, d, p = Vector(along).normalized(), Vector(down).normalized(), Vector(top0); return Q.quad(name, [p, p + a * W, p + a * W + d * Lg, p + d * Lg], [(0, 0), (W, 0), (W, Lg), (0, Lg)], mat, .10)
+Y.slope = flat_slope; Y.ridge = lambda name, p0, p1, mat, r=.15: Q.tubes(name, [([tuple(p0), tuple(p1)], r, r, 8)], mat)
+ZP = .55; YW = -26.0
+def H(X, Y_):
+    b = .07 * Q.fbm(X, Y_, 7, 4, 3) + .10 * Q.fbm(X, Y_, 26, 2, 4); f = np.clip((-3.4 - Y_) / 3, 0, 1) * np.clip((Y_ + 30.5) / 2, 0, 1) + (Y_ > 16) * 1.0; path = np.exp(-((X - .5) / 1.7) ** 2) * (Y_ < -3); return b * np.clip(f + (Y_ < -39), 0, 1) - .035 * path * np.clip(f, 0, 1) + .03 * np.clip((Y_ + 31.2) / .5, 0, 1)
+g, FLD = C.terrain("ACV_yard", -90, 100, -62, 150, (640, 720), H, earth); gz = lambda x, y: float(C.ground_z(FLD, np.array([x]), np.array([y]))[0])
+C.uv_metres(C.box("ACV_road_strip", (5, -34.9, -.02), (190, 6.6, .12), road, .01)); Y.boxes("ACV_kerb", [((5, y, .04), (190, .18, .22)) for y in (-31.5, -38.3)], low, .02)
+for a, b in ((-90, -3.4), (4.4, 100)): Y.boxes("ACV_low_wall", [(((a + b) / 2, YW, .42), (b - a, .26, 1.25))], low, .02); Y.boxes("ACV_low_wall_cap", [(((a + b) / 2, YW, 1.08), (b - a + .04, .38, .09))], stone, .02)
+Y.boxes("ACV_low_wall_pier", [((x, YW, .62), (.46, .46, 1.7)) for x in (-3.4, 4.4)], low, .02); Y.boxes("ACV_low_wall_cap", [((x, YW, 1.50), (.58, .58, .10)) for x in (-3.4, 4.4)], stone, .02)
+# the building: x -15..15, its front wall on y 0, the verandah towards us
+XA, XB, D, ZW = -15.0, 15.0, 9.0, 4.95; WIN = (-13.4, -11.3, -6.9, -4.5, 4.5, 6.9, 11.3, 13.4); WW, W0, W1 = 1.22, ZP + 1.0, ZP + 2.72; DOOR = [(-1.15, 1.15, ZP, ZP + 3.05), (-9.7, -8.5, ZP, ZP + 2.35), (8.5, 9.7, ZP, ZP + 2.35)]; holes = [(x - WW / 2, x + WW / 2, W0, W1) for x in WIN] + DOOR; ZB = ZP + 1.02
+Y.wall("ACV_court_wall", XA, XB, 0, ZB, ZW, .38, holes, lime); Y.wall("ACV_court_band", XA, XB, -.012, ZP, ZB, .39, holes, dado); Y.boxes("ACV_court_ends", [((x, D / 2, (ZP + ZW) / 2), (.38, D, ZW - ZP)) for x in (XA + .19, XB - .19)] + [((0, D, (ZP + ZW) / 2), (XB - XA, .38, ZW - ZP))], lime); Y.boxes("ACV_court_endband", [((x, D / 2, (ZP + ZB) / 2), (.40, D + .02, ZB - ZP)) for x in (XA + .19, XB - .19)], dado); Y.boxes("ACV_court_rooms", [((x, D / 2, 2.7), (.2, D - .5, 4.2)) for x in (-10.2, -3, 3, 10.2)] + [((0, D / 2, ZW - .1), (XB - XA - .5, D - .4, .1))], lime)
+Y.boxes("ACV_court_plinth", [((0, (D - 2.95) / 2, ZP / 2 - .15), (XB - XA + .5, D + 2.95, ZP + .28))], stone, .02); Y.boxes("ACV_court_floor", [((0, (D - 3.0) / 2, ZP - .02), (XB - XA + .56, D + 3.06, .05))], flo, .012); Y.boxes("ACV_court_step", [((0, -3.0 - .36 * (3 - i) / 2 - .02, (i + .5) * ZP / 3 - .05), (4.3, .36 * (3 - i) + .04, ZP / 3 + .1 * (i == 0))) for i in range(3)], stone, .015)
+RZ, YR = 7.95, D / 2; pit = (RZ - ZW) / YR; ov = .55; ld = math.hypot(YR + ov, pit * (YR + ov)); wd = XB - XA + 1.1
+Y.slope("ACV_court_roof_f", (XA - .55, YR, RZ), (1, 0, 0), (0, -1, -pit), wd, ld, tl, wx, seed=1); Y.slope("ACV_court_roof_b", (XA - .55, YR, RZ), (1, 0, 0), (0, 1, -pit), wd, ld, tl, wx, seed=2); Y.ridge("ACV_court_ridge", (XA - .6, YR, RZ + .02), (XB + .6, YR, RZ + .02), tl)
+for x in (XA, XB - .38): K.mesh("ACV_court_gable", [(x + q, y, z) for q in (0, .38) for y, z in ((0, ZW), (D, ZW), (YR, RZ - .08))], [(0, 1, 2), (3, 5, 4), (0, 2, 5, 3), (1, 4, 5, 2)], lime, smooth=False)
+for x in (XA - .56, XB + .56):
+    for s in (-1, 1): p0, p1 = Vector((x, YR, RZ - .07)), Vector((x, YR + s * (YR + ov), RZ - .07 - pit * (YR + ov))); q = C.box("ACV_court_barge", (p0 + p1) / 2, (.05, (p1 - p0).length, .20), wy, .006); q.rotation_euler.x = math.atan2((p1 - p0).z, (p1 - p0).y) if s > 0 else math.atan2(-(p1 - p0).z, -(p1 - p0).y)
+YE, ZS, ZE = -3.55, 4.62, 3.18; sk = (ZE - ZS) / (YE - .0); lz = lambda y: ZS + sk * y; Y.slope("ACV_court_skirt", (XA - .55, 0, ZS), (1, 0, 0), (0, -1, -sk), wd, math.hypot(YE, ZE - ZS), tl, wx, seed=3); C.box("ACV_court_fascia", (0, YE + .06, ZE - .10), (wd - .1, .035, .17), wx, .006); tilt = math.atan(sk)
+for i in range(int(wd / 1.5) + 1): q = C.box("ACV_court_rafter", (XA - .4 + 1.5 * i, -1.8, lz(-1.8) - .11), (.06, 3.5 / math.cos(tilt), .10), wy, .004); q.rotation_euler.x = tilt
+PX = [s * x for x in (14.8, 11.75, 8.7, 5.65, 2.55) for s in (-1, 1)]; YP = -2.62; C.box("ACV_court_beam", (0, YP, lz(YP) - .24), (wd - .6, .14, .17), wx, .008); Y.boxes("ACV_court_postbase", [((x, YP, ZP + .17), (.30, .30, .34)) for x in PX], stone, .02)
+for x in PX: C.box("ACV_court_post", (x, YP, (ZP + .34 + lz(YP) - .32) / 2), (.135, .135, lz(YP) - .32 - ZP - .34), wz, .012); [setattr(C.box("ACV_court_brace", (x + s * .24, YP, lz(YP) - .56), (.62, .06, .07), wx, .006), "rotation_euler", (0, s * -math.radians(48), 0)) for s in (-1, 1)]
+# the small gable over the steps
+GY, GW, GE, GR = -4.95, 2.75, 3.30, 5.05; gp = (GR - GE) / GW; back = 1.0
+for s in (-1, 1): Y.slope(f"ACV_court_porch{s}", (0, GY - .35, GR) if s > 0 else (0, back, GR), (0, 1, 0) if s > 0 else (0, -1, 0), (s, 0, -gp), back - GY + .35, math.hypot(GW + .35, gp * (GW + .35)), tl, wy, seed=7 + s); p0, p1 = Vector((0, GY - .37, GR - .06)), Vector((s * (GW + .35), GY - .37, GR - .06 - gp * (GW + .35))); q = C.box("ACV_court_barge", (p0 + p1) / 2, ((p1 - p0).length, .05, .20), wx, .006); q.rotation_euler.y = -math.atan2((p1 - p0).z, (p1 - p0).x) if s > 0 else -math.atan2(-(p1 - p0).z, -(p1 - p0).x)
+Y.ridge("ACV_court_ridge", (0, GY - .4, GR + .02), (0, back, GR + .02), tl); K.mesh("ACV_court_porchgable", [(x, GY + q, z) for q in (0, .16) for x, z in ((-GW + .12, GE - .02), (GW - .12, GE - .02), (0, GR - .1))], [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (0, 2, 5, 3)], lime, smooth=False)
+bm = bmesh.new(); bm.faces.new([bm.verts.new((.27 * math.cos(a), GY - .006, 4.05 + .27 * math.sin(a))) for a in np.linspace(0, 6.283, 41)[:-1]]); FB.new_obj("ACV_court_vent", bm, [solid("ACV_dark_opening", "#141817", .9)]); K.tube("ACV_court_ventring", [(.28 * math.cos(a), GY - .02, 4.05 + .28 * math.sin(a)) for a in np.linspace(0, 6.283, 41)[:-1]], .03, wx, 2, True); [C.box("ACV_court_ventslat", (0, GY - .02, 4.05 + z), (2 * math.sqrt(max(.001, .27 ** 2 - z * z)), .03, .022), wx, 0) for z in (-.18, -.09, 0, .09, .18)]
+C.box("ACV_court_beam", (0, GY + .1, GE - .13), (2 * GW - .1, .16, .20), wx, .008); [C.box("ACV_court_beam", (s * 2.45, (GY + YP) / 2, GE - .13), (.14, YP - GY, .18), wy, .008) for s in (-1, 1)]; Y.boxes("ACV_court_postbase", [((s * 2.45, GY + .1, .42), (.44, .44, 1.0)) for s in (-1, 1)], stone, .02); [C.box("ACV_court_post", (s * 2.45, GY + .1, (.92 + GE - .23) / 2), (.17, .17, GE - .23 - .92), wz, .012) for s in (-1, 1)]
+log("building")
+# windows: frame, bars, shutters. doors: frame, 2 leaves with panels
+for i, x in enumerate(WIN):
+    for q in (-1, 1): C.box("ACV_court_frame", (x + q * (WW / 2 - .035), .05, (W0 + W1) / 2), (.08, .14, W1 - W0), wz, .006)
+    for z in (W0 + .035, W0 + 1.12, W1 - .035): C.box("ACV_court_frame", (x, .05, z), (WW, .13, .07), wx, .006)
+    C.box("ACV_court_sill", (x, -.05, W0 - .035), (WW + .24, .22, .07), stone, .01); Q.tubes("ACV_court_bars", [([(x + dx, .06, W0), (x + dx, .06, W1)], .016, .016, 6) for dx in np.linspace(-WW / 2 + .2, WW / 2 - .2, 5)], iron)
+    for s in (-1, 1):
+        a = math.radians(rng.choice((96, 112, 150, 168, 168)) if (i, s) not in ((1, -1), (1, 1), (6, 1)) else 3); w = WW / 2 - .01; e = bpy.data.objects.new("ACV_shutter", None); C.col().objects.link(e); e.location = (x + s * WW / 2, -.03, (W0 + W1) / 2); e.rotation_euler.z = s * a; parts = [C.box("ACV_court_shutter", (-s * w / 2, -.02, 0), (w, .034, W1 - W0 - .03), sh_m, .004)]
+        for p_ in parts: p_.parent = e
+for x0, x1, z0, z1 in DOOR:
+    c, w = (x0 + x1) / 2, x1 - x0; big = w > 2; zt = z0 + 2.38 if big else z1 - .08; [C.box("ACV_court_frame", (c + q * (w / 2 - .055), .05, (z0 + z1) / 2), (.12, .18, z1 - z0), wz, .008) for q in (-1, 1)]; [C.box("ACV_court_frame", (c, .05, z), (w, .17, .11), wx, .008) for z in ((zt + .05, z1 - .05) if big else (z1 - .05,))]
+    if big: Q.tubes("ACV_court_bars", [([(c + dx, .06, zt), (c + dx, .06, z1)], .010, .010, 6) for dx in np.linspace(-.95, .95, 13)], iron)
+    for s in (-1, 1):
+        lw = w / 2 - .12; e = bpy.data.objects.new("ACV_leaf_door", None); C.col().objects.link(e); e.location = (c + s * (w / 2 - .11), .10, z0 + .02); e.rotation_euler.z = -s * math.radians((78 if s > 0 else 64) if big else 1); h_ = zt - z0 - .02; ps = [C.box("ACV_court_doorleaf", (-s * lw / 2, 0, h_ / 2), (lw, .045, h_), wz, .005)] + [C.box("ACV_court_doorpanel", (-s * lw / 2, q * .028, h_ * k), (lw - .20, .014, h_ * .26), wz, .008) for k in (.17, .50, .82) for q in (-1, 1)]
+        for p_ in ps: p_.parent = e
+# a court day, nobody there: benches, a board with blank papers, tied files on a table
+def bench(x, y, L_):
+    for k in range(4): C.box("ACV_bench_slat", (x, y - .17 + .11 * k, ZP + .45), (L_, .10, .028), bx_, .005)
+    for z in (.68, .85): C.box("ACV_bench_back", (x, y + .225, ZP + z), (L_ - .16, .024, .09), bx_, .005)
+    for s in (-1, 1): q = x + s * (L_ / 2 - .12); C.box("ACV_bench_leg", (q, y - .17, ZP + .22), (.055, .055, .44), bz_, .005); C.box("ACV_bench_leg", (q, y + .20, ZP + .45), (.055, .055, .90), bz_, .005); C.box("ACV_bench_rail", (q, y, ZP + .40), (.034, .38, .07), by_, .005); C.box("ACV_bench_rail", (q, y, ZP + .13), (.03, .38, .045), by_, .005)
+for x in (-5.7, 5.7): bench(x, -.36, 2.3)
+pap = [solid(f"ACV_paper_{i}", h, .9) for i, h in enumerate(("#d6d6cc", "#c4c4b9", "#b2b3aa"))]; NX, NZ = -2.35, ZP + 1.72; C.box("ACV_board", (NX, -.05, NZ), (1.45, .035, 1.0), solid("ACV_board_felt", "#565c57", .95), .004); [C.box("ACV_board_frame", (NX, -.065, NZ + s * .51), (1.54, .05, .06), wx, .005) for s in (-1, 1)]; [C.box("ACV_board_frame", (NX + s * .74, -.065, NZ), (.06, .05, 1.06), wz, .005) for s in (-1, 1)]
+for i, (px, pz, pw, ph) in enumerate(((-.52, .26, .21, .30), (-.24, .30, .21, .30), (.02, .22, .21, .34), (.30, .29, .29, .21), (.56, .20, .15, .21), (-.50, -.13, .21, .30), (-.27, -.05, .15, .21), (-.03, -.19, .21, .30), (.27, -.02, .21, .30), (.33, -.27, .30, .21), (-.30, -.31, .15, .21), (.58, -.16, .21, .30), (-.18, .07, .10, .15))): q = C.box("ACV_board_paper", (NX + px, -.075 - .002 * (i % 4), NZ + pz), (pw, .0015, ph), pap[rng.choice((0, 0, 1, 2))], 0); q.rotation_euler.y = rng.gauss(0, .045)
+DE = float(os.environ.get("DE", "120")); Y.boxes("ACV_hall_back", [((0, 4.6, 2.7), (5.9, .2, 4.3))], lime); Y.boxes("ACV_hall_band", [((0, 4.49, ZP + .51), (5.9, .02, 1.02))], dado); C.box("ACV_hall_door", (.55, 4.47, ZP + 1.05), (.95, .05, 2.1), wz, .01); Y.boxes("ACV_hall_doorframe", [((.55 + s * .52, 4.46, ZP + 1.07), (.09, .08, 2.18)) for s in (-1, 1)] + [((.55, 4.46, ZP + 2.17), (1.13, .08, .09))], wz, .006)      # a hall behind the doorway, so the light has something to fall on
+for x, y, z, e_ in ((-.35, 2.0, 2.78, DE),): K.lamp("ACV_verandah_lamp", "POINT", (x, y, z - .05), e_, SODIUM, shadow_soft_size=.06); q = Y.ell("ACV_verandah_bulb", (x, y, z), (.085, .085, .11), bpy.data.materials.get("ACV_verandah_bulb") or emit("ACV_verandah_bulb", "#ff9a4a", 14)); q.visible_shadow = False; Q.tubes("ACV_court_flex", [([(x, y, z + .05), (x, y, z + .8)], .006, .006, 5)], iron)
+log("furniture")
+# the trees of Chapter II: few, big, large leaves, real bark; the far ones are only shapes in the mist
+TP = C.tree_protos(); big = [(20.2, -7.4, 1, 10.5), (-21.5, -4.0, 0, 11.5), (-13, 17, 2, 13), (3, 20, 1, 12), (17, 18, 0, 13.5), (-29, 14, 4, 13), (31, 15, 2, 13), (-22, 38, 0, 16), (-4, 42, 2, 17), (12, 40, 4, 16), (28, 40, 1, 17), (-42, 30, 1, 15), (46, 30, 0, 16)]
+Q.put("ACV_yard_trees", TP, [(x, y, gz(x, y) - .25, k, s) for x, y, k, s in big], 5)
+Q.put("ACV_yard_clumps", TP, [(x, y, gz(x, y) - .05, 5, s) for x, y, s in ((9.2, -4.3, 1.7), (12.0, -4.6, 2.1), (-17.0, -4.2, 2.3), (17.4, -7.0, 1.1), (-6.4, -24.6, 1.9), (-9.0, -25.1, 1.7), (-19, -24.8, 1.5), (7.2, -24.6, 2.1), (15.5, -24.9, 1.8), (-14.5, -26.9, 1.0), (10.4, -27.0, 1.1), (23.5, -25, 1.5))], 6)
+log("trees", len(big))
+bk = [solid("ACV_bike_black", "#1f2321", .35), solid("ACV_bike_rubber", "#161918", .8), solid("ACV_bike_steel", "#9a9f9b", .3)]; bike = Y.bicycle(bk); sm = [[solid(f"ACV_scoot_paint_{i}", h, .32) for i, h in enumerate(("#6f7772", "#8d908a"))], solid("ACV_scoot_dark", "#1b1f1d", .6), solid("ACV_scoot_steel", "#7d827e", .25)]; sc1, sc2 = Y.scooter((sm[0][0], sm[1], sm[2])), Y.scooter((sm[0][1], sm[1], sm[2])); car = Y.ambassador((solid("ACV_car_white", "#a3a59e", .42), solid("ACV_car_glass", "#1c2322", .08), solid("ACV_car_dark", "#171a19", .7), solid("ACV_car_chrome", "#b4b9b5", .22)))
+for x, y, a, l_ in ((-7.6, -3.85, .05, .14), (-10.2, -3.75, 3.10, -.14)): Y.place(bike, (x, y - (.55 if abs(a - 1.5) < .3 else 0), gz(x, y) + .0), a, l_, "ACV_bicycle")
+Y.place(sc1, (4.55, -5.55, gz(4.55, -5.5)), .62, .11, "ACV_scooter"); Y.place(car, (14.9, -10.3, gz(14.9, -10.3) + .01), math.radians(207), 0, "ACV_ambassador"); Y.protos("ACV_vehicle_originals", bike + sc1 + sc2 + car)
+log("vehicles")
+LOW = (.40, .48, .47); bg = Q.sky((.085, .15, .16), LOW, float(os.environ.get("SKY", "1.15")), .42); Q.sun(float(os.environ.get("SUN", "5.2")), 15, 116, 2.5, (1.0, .90, .76))      # an hour after sunrise: low, from the right and a little from our side
+log("recolour", RC.recolour(subjects=["ACV_car", "ACV_scoot", "ACV_bike"], warm=["ACV_verandah_lamp"], warm_emit=["ACV_verandah_bulb"], sat=.14, support_dim=.95, subject_sat=.2, subject_coat=.08, keep=["ACV_sun"])); P.grey_leaves(.3, .95); Q.green(.5);
+Q.air([m for m in bpy.data.materials if m.name not in ("ACV_verandah_bulb",)], 54, 125, .86, LOW, 1.0)
+P.mist_cards((-4.6, -49, 0), (.9, 0, 0), ((63, .50, .70, 13.0), (74, .54, .80, 18.0), (96, .58, .90, 27.0)), (.62, .74, .72))
+C.camera_move("camA", (-7.6, -50, 9.6), (-1.6, -48.2, 9.2), (.6, 0, 3.1), (1.2, 0, 3.0), 40, frames=FRAMES); bpy.context.scene.frame_set(1); cd_ = bpy.context.scene.camera.data; cd_.dof.use_dof = True; cd_.dof.focus_distance = 46; cd_.dof.aperture_fstop = 1.6; Q.finish(OUTB, STILL, SMP, FR or "start,end", .0, log)

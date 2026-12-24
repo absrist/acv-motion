@@ -5,7 +5,7 @@
 //   S15  India at night: a gold line from Mysuru to Delhi. His real way there isn't on record, so it's a plain line, not a road.
 // S01 = the wide night map (VeerLocatorV2). S03m and S05 = its close-up (scripts/prep_veer_hills_v1.py), S15 = scripts/prep_veer_india_v1.py. Google Maps checks: 01 Research/Images/Google Maps checks 2026-12-24.
 import React from "react";
-import { Composition, staticFile, useCurrentFrame } from "remotion";
+import { Composition, Img as Pic, staticFile, useCurrentFrame } from "remotion";
 import HL from "./hills.json";
 import IN from "./india.json";
 import { useFonts, camAt, toScreen, dPath, partial, type Cam, type P } from "./VeerLocator";
@@ -17,7 +17,7 @@ const RAMAPURA = ll(12.00367, 77.39789), MMHILLS = ll(12.0307, 77.5914), PALAR =
 type Img = { src: string; op?: number; screen?: boolean };
 const Ground: React.FC<{ cam: Cam; ext: number[]; imgs: Img[] }> = ({ cam, ext, imgs }) => !useOn("plate") ? null : (
   <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: `translate(960px, 540px) scale(${cam.s}) translate(${-cam.c[0]}px, ${-cam.c[1]}px)` }}>
-    {imgs.map((i) => <img key={i.src} src={staticFile(`veer/${i.src}`)} style={{ position: "absolute", left: ext[0], top: ext[1], width: ext[2] - ext[0], height: ext[3] - ext[1], opacity: i.op ?? 1, mixBlendMode: i.screen ? "screen" : undefined }} />)}
+    {imgs.map((i) => <Pic key={i.src} src={staticFile(`veer/${i.src}`)} style={{ position: "absolute", left: ext[0], top: ext[1], width: ext[2] - ext[0], height: ext[3] - ext[1], opacity: i.op ?? 1, mixBlendMode: i.screen ? "screen" : undefined }} />)}
   </div>
 );
 const Lines: React.FC<{ cam: Cam; lines: P[][]; op: number; w?: number; closed?: boolean }> = ({ cam, lines, op, w = 1.4, closed }) => !useOn("plate") ? null : (

@@ -10,7 +10,7 @@
 // The S05 road = Google Maps' first route (NH 948 via Chamarajanagar, Yelandur, Malavalli, Kanakapura); the car's real
 // road is not on record, so the card says "about 200 km".
 import React from "react";
-import { AbsoluteFill, Composition, Easing, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { Img as Pic, AbsoluteFill, Composition, Easing, interpolate, staticFile, useCurrentFrame } from "remotion";
 import MAP from "./south_india.json";
 import { glowDefs } from "./veerFinal";
 import { useFonts, camAt, toScreen, arc, partial, dPath, PL, type P, type Cam } from "./VeerLocator";
@@ -51,8 +51,8 @@ export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; s
   return (
     <>
       {plate ? <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: T(par[0], par[1]), opacity: tIn }}>
-        <img src={staticFile("veer/south_india_terrain_v2.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0 }} />
-        {cityGlow > 0 ? <img src={staticFile("veer/south_india_citylights_v1.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0, mixBlendMode: "screen", opacity: cityGlow }} /> : null}
+        <Pic src={staticFile("veer/south_india_terrain_v2.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0 }} />
+        {cityGlow > 0 ? <Pic src={staticFile("veer/south_india_citylights_v1.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0, mixBlendMode: "screen", opacity: cityGlow }} /> : null}
       </div> : null}
       {plate && moon > 0 ? (() => {
         const mx = 700 + f * 0.40, my = 360 + f * 0.10; // the moon's reflection drifts across the map, about 10 px a second
@@ -61,7 +61,7 @@ export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; s
           <>
             <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, overflow: "hidden", mixBlendMode: "screen", opacity: tIn * moon, WebkitMaskImage: m, maskImage: m }}>
               <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: T(par[0], par[1]) }}>
-                <img src={staticFile("veer/south_india_moonsheen_v1.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0 }} />
+                <Pic src={staticFile("veer/south_india_moonsheen_v1.jpg")} style={{ position: "absolute", left: EXT.x0, top: EXT.y0, width: EXT.x1 - EXT.x0, height: EXT.y1 - EXT.y0 }} />
               </div>
             </div>
             <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, mixBlendMode: "screen", opacity: tIn * moon, background: `radial-gradient(ellipse 1000px 640px at ${mx}px ${my}px, rgba(204,237,235,.030) 0%, rgba(204,237,235,.014) 45%, rgba(204,237,235,0) 100%)` }} />
