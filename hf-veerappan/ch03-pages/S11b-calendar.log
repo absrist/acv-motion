@@ -1,0 +1,167 @@
+You have selected Rspack as the bundler, but Config.overrideWebpackConfig() was called. The Webpack override will be ignored. Use Config.overrideRspackConfig() or Config.overrideBundlerConfig() instead.
+Bundling 8%
+Bundling 69%
+Bundling 75%
+Bundling 81%
+Bundling 87%
+Bundling 93%
+Bundling 100%
+Getting composition
+Composition          VEER-CH03-S11b-Calendar
+Codec                h264
+Output               /Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/CH03 v1/Calendars/CH03_S11b_calendar-3-to-5-august_v1.mp4
+Concurrency          8x
+Rendered 0/144
+Rendered 1/144, time remaining: 1m 1s
+Rendered 2/144, time remaining: 45s
+Rendered 3/144, time remaining: 30s
+Rendered 4/144, time remaining: 22s
+Rendered 5/144, time remaining: 18s
+Rendered 6/144, time remaining: 15s
+Rendered 7/144, time remaining: 13s
+Rendered 8/144, time remaining: 11s
+Rendered 9/144, time remaining: 10s
+Rendered 10/144, time remaining: 10s
+Rendered 11/144, time remaining: 9s
+Rendered 12/144, time remaining: 8s
+Rendered 13/144, time remaining: 8s
+Rendered 14/144, time remaining: 7s
+Rendered 15/144, time remaining: 7s
+Rendered 16/144, time remaining: 6s
+Rendered 17/144, time remaining: 6s
+Rendered 18/144, time remaining: 6s
+Rendered 18/144, time remaining: 6s
+Rendered 19/144, time remaining: 6s
+Rendered 20/144, time remaining: 5s
+Rendered 21/144, time remaining: 5s
+Rendered 22/144, time remaining: 5s
+Rendered 23/144, time remaining: 5s
+Rendered 24/144, time remaining: 4s
+Rendered 25/144, time remaining: 4s
+Rendered 26/144, time remaining: 4s
+Rendered 27/144, time remaining: 4s
+Rendered 28/144, time remaining: 4s
+Rendered 29/144, time remaining: 4s
+Rendered 30/144, time remaining: 4s
+Rendered 31/144, time remaining: 4s
+Rendered 32/144, time remaining: 3s
+Rendered 33/144, time remaining: 3s
+Rendered 34/144, time remaining: 3s
+Rendered 35/144, time remaining: 3s
+Rendered 36/144, time remaining: 3s
+Rendered 37/144, time remaining: 3s
+Rendered 38/144, time remaining: 3s
+Rendered 39/144, time remaining: 3s
+Rendered 40/144, time remaining: 3s
+Rendered 41/144, time remaining: 3s
+Rendered 42/144, time remaining: 3s
+Rendered 43/144, time remaining: 3s
+Rendered 44/144, time remaining: 3s
+Rendered 45/144, time remaining: 3s
+Rendered 46/144, time remaining: 2s
+Rendered 47/144, time remaining: 2s
+Rendered 48/144, time remaining: 2s
+Rendered 49/144, time remaining: 2s
+Rendered 50/144, time remaining: 2s
+Rendered 50/144, time remaining: 2s
+Rendered 51/144, time remaining: 2s
+Rendered 52/144, time remaining: 2s
+Rendered 53/144, time remaining: 2s
+Rendered 54/144, time remaining: 2s
+Rendered 55/144, time remaining: 2s
+Rendered 56/144, time remaining: 2s
+Rendered 57/144, time remaining: 2s
+Rendered 58/144, time remaining: 2s
+Rendered 59/144, time remaining: 2s
+Rendered 60/144, time remaining: 2s
+Rendered 61/144, time remaining: 2s
+Rendered 62/144, time remaining: 2s
+Rendered 63/144, time remaining: 2s
+Rendered 64/144, time remaining: 2s
+Rendered 65/144, time remaining: 2s
+Rendered 66/144, time remaining: 2s
+Rendered 67/144, time remaining: 2s
+Rendered 68/144, time remaining: 2s
+Rendered 69/144, time remaining: 2s
+Rendered 70/144, time remaining: 1s
+Rendered 71/144, time remaining: 1s
+Rendered 72/144, time remaining: 1s
+Rendered 73/144, time remaining: 1s
+Rendered 74/144, time remaining: 1s
+Rendered 74/144, time remaining: 1s
+Rendered 75/144, time remaining: 1s
+Rendered 76/144, time remaining: 1s
+Rendered 77/144, time remaining: 1s
+Rendered 78/144, time remaining: 1s
+Rendered 79/144, time remaining: 1s
+Rendered 80/144, time remaining: 1s
+Rendered 81/144, time remaining: 1s
+Rendered 82/144, time remaining: 1s
+Rendered 83/144, time remaining: 1s
+Rendered 84/144, time remaining: 1s
+Rendered 85/144, time remaining: 1s
+Rendered 86/144, time remaining: 1s
+Rendered 87/144, time remaining: 1s
+Rendered 88/144, time remaining: 1s
+Rendered 89/144, time remaining: 1s
+Rendered 90/144, time remaining: 1s
+Rendered 91/144, time remaining: 1s
+Rendered 92/144, time remaining: 1s
+Rendered 93/144, time remaining: 1s
+Rendered 94/144, time remaining: 1s
+Rendered 95/144, time remaining: 1s
+Rendered 96/144, time remaining: 1s
+Rendered 97/144, time remaining: 1s
+Rendered 98/144, time remaining: 1s
+Rendered 99/144, time remaining: 1s
+Rendered 100/144, time remaining: 1s
+Rendered 100/144, time remaining: 1s
+Rendered 101/144, time remaining: 1s
+Rendered 102/144, time remaining: 1s
+Rendered 103/144, time remaining: 1s
+Rendered 104/144, time remaining: 0s
+Rendered 105/144, time remaining: 0s
+Rendered 106/144, time remaining: 0s
+Rendered 107/144, time remaining: 0s
+Rendered 108/144, time remaining: 0s
+Rendered 109/144, time remaining: 0s
+Rendered 110/144, time remaining: 0s
+Rendered 111/144, time remaining: 0s
+Rendered 112/144, time remaining: 0s
+Rendered 113/144, time remaining: 0s
+Rendered 114/144, time remaining: 0s
+Rendered 115/144, time remaining: 0s
+Rendered 116/144, time remaining: 0s
+Rendered 117/144, time remaining: 0s
+Rendered 118/144, time remaining: 0s
+Rendered 119/144, time remaining: 0s
+Rendered 120/144, time remaining: 0s
+Rendered 121/144, time remaining: 0s
+Rendered 122/144, time remaining: 0s
+Rendered 123/144, time remaining: 0s
+Rendered 124/144, time remaining: 0s
+Rendered 125/144, time remaining: 0s
+Rendered 126/144, time remaining: 0s
+Rendered 127/144, time remaining: 0s
+Rendered 128/144, time remaining: 0s
+Rendered 128/144, time remaining: 0s
+Rendered 129/144, time remaining: 0s
+Rendered 130/144, time remaining: 0s
+Rendered 131/144, time remaining: 0s
+Rendered 132/144, time remaining: 0s
+Rendered 133/144, time remaining: 0s
+Rendered 134/144, time remaining: 0s
+Rendered 135/144, time remaining: 0s
+Rendered 136/144, time remaining: 0s
+Rendered 137/144, time remaining: 0s
+Rendered 138/144, time remaining: 0s
+Rendered 139/144, time remaining: 0s
+Rendered 140/144, time remaining: 0s
+Rendered 141/144, time remaining: 0s
+Rendered 142/144, time remaining: 0s
+Rendered 143/144, time remaining: 0s
+Encoded 49/144
+Encoded 97/144
+Encoded 115/144
+Encoded 144/144
++                    /Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/CH03 v1/Calendars/CH03_S11b_calendar-3-to-5-august_v1.mp4 5.7 MB
