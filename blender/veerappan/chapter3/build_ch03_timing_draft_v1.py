@@ -10,8 +10,8 @@ W, H, FPS = 1280, 720, 24; HOME = os.path.expanduser("~"); R = HOME + "/ACViO/Ve
 BL = R + "05 Videos/Blender/Chapter III v1/CH03_"; G = R + "05 Videos/Graphics/"; C3 = G + "CH03 v1/"; M = C3 + "Maps/CH03_"; P = C3 + "Pages/CH03_"; O = C3 + "Overlays/CH03_"; K = C3 + "Calendars/CH03_"; ST = R + "03 Storyboard/Review sheets/CH03_"
 C10 = G + "CH10 final v2/"; SWI = G + "Flashback switch/"; TAPE = SWI + "For any cut/SWITCH_tape-lines_rewind-short_v1.mov"
 def clip(n, still): c = BL + n + ".mp4"; return c if os.path.exists(c) else ST + still + ".png"
-S02, S03, S06 = clip("S02_verandah_v1", "S02_verandah_still_v5_first"), clip("S03_forest-road_v2", "S03_forest-road_still_v9_240"), clip("S06_mmhills_v1", "S06_mmhills_still_v3")
-S09, S13, S14 = clip("S09_door_v1", "S09_door_still_v3_first"), clip("S13_court_v2", "S13_court_still_v5_middle"), clip("S14_bench_v1", "S14_bench_still_v4_first")
+S02, S03, S06 = clip("S02_verandah_v2", "S02_verandah_still_v5_first"), clip("S03_forest-road_v2", "S03_forest-road_still_v9_240"), clip("S06_mmhills_v1", "S06_mmhills_still_v3")
+S09, S13, S14 = clip("S09_door_v2", "S09_door_still_v3_first"), clip("S13_court_v2", "S13_court_still_v5_middle"), clip("S14_bench_v2", "S14_bench_still_v4_first")
 mp = lambda n, *k: [(M + n + "_" + x + "_v1.mov", 0, 0) for x in k]; L = lambda f, ss=0, wait=0: (f, ss, wait)
 # the shots: (id, the line it starts on, seconds earlier (-) or later (+), parts). part: (picture, from its second, seconds or None = to the next shot, layers [(file, from its second, waits)], what to see)
 SEG = [("S00 page, card", None, 0, [(G + "CH02 v1/Pages/CH02_S11_number-6_page_v3.mp4", 40, None, [L(O + "S00_chapter-card_v1.mov", 0, 1.0)], "demand 6, typed page. The card III / THE JAIL")]),
