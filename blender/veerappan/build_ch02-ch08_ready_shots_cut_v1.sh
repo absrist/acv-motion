@@ -19,7 +19,7 @@ c10() { seg $1 $2 "$P/CH10_$1_$3_plate_$4.mp4" "${@:5}"; }   # c10 <shot> <frame
 ( c10 S08 240 survey v2 "$V3"/CH10_S08_survey_{routes,places,dates}_v3.mov; c10 S10 600 nagappa-gets-out v3 "$V3"/CH10_S10_nagappa-gets-out_{routes_v3,places_v4,dates_v3}.mov ) &
 ( c10 S11a 240 govindaraj-freed v2 "$V3"/CH10_S11a_govindaraj-freed_{routes,places,dates}_v3.mov; c10 S11b 240 erode-night v3 "$V3"/CH10_S11b_erode-night_{routes_v3,places_v4,dates_v3}.mov
   ffmpeg -v error -y -i "$W/S11a.mp4" -i "$W/S11b.mp4" -filter_complex "[0][1]xfade=transition=fade:duration=1:offset=9,setsar=1[o]" -map "[o]" $ENC "$W/S11.mp4"; echo "S11 $(count "$W/S11.mp4") of 456" ) &
-( c10 S13 720 release-night v3 "$V3"/CH10_S13_release-night_{routes,places,dates}_v3.mov ) &
+( c10 S13 720 release-night v3 "$V3"/CH10_S13_release-night_{routes_v4,places_v4,dates_v3}.mov ) &
 ( c10 S14 480 home-by-helicopter v2 "$V3"/CH10_S14_home-by-helicopter_{routes,places,dates}_v3.mov; M="$FG/CH10_S15_helicopters-map"; seg S15 360 "${M}_plate_v3.mp4" "${M}_routes_v3.mov" "${M}_places_v5.mov" "${M}_dates_v3.mov"; c10 S12 480 camps-drift-south v2 "$V3"/CH10_S12_camps-drift-south_{routes,places}_v3.mov ) & wait
 t=0; : > "$W/list.txt"; : > "$W/starts.txt"
 for s in c2 S06 S07 S08 S09a c3 c4 S09b c5 S09c S10 c6 S09d S11 c7 S13 S14 S15 hole c8 S12; do [ -f "$W/$s.mp4" ] || { echo "STOP: missing $s"; exit 1; }; echo "file '$W/$s.mp4'" >> "$W/list.txt"; echo "$t $s" >> "$W/starts.txt"; t=$((t+$(count "$W/$s.mp4"))); done

@@ -52,6 +52,21 @@ def track(plate):
     return _tracks[plate]
 
 
+MUZHIYANUR = (11.6147, 77.6915)      # Google Maps "Mulianur", 1.9 km west of Boothapadi (24 Dec; 45.0 km from Erode through Ammapettai)
+
+
+def place_track(plate, latlon, near):
+    """[x, y, 1] per frame for a point the plate's track file doesn't have: fitted from the tracked pins around it
+    (flat land: worst error 0.3 px on K07, 2026-12-24). near = {pin name: (lat, lon)}, 4 or more."""
+    import cv2, math, numpy as np
+    xy = lambda q: ((q[1] - latlon[1]) * 111.32 * math.cos(math.radians(latlon[0])), (q[0] - latlon[0]) * 110.6)
+    pins, A, out = track(plate)["pins"], np.array([xy(v) for v in near.values()], np.float64), []
+    for k in range(len(next(iter(pins.values())))):
+        H, _ = cv2.findHomography(A, np.array([pins[n][k][:2] for n in near], np.float64))
+        v = H @ np.array([0.0, 0.0, 1.0]); out.append([round(v[0] / v[2], 2), round(v[1] / v[2], 2), 1])
+    return out
+
+
 def cut(seq, f0, f1):
     return seq[f0 - 1:f1]
 
@@ -335,25 +350,27 @@ def S12(proj):
 
 def S13(proj):
     """14 Nov 2000, day 108: three versions of one night (K07, 30 s; brief 4.1). 0-4 s date and moonlit land; 4-11 s
-    A draws; 11-18 s B; 18-25 s C in grey (unconfirmed); 25-30 s all three stay and the Muzhiyanur zone comes in."""
+    A draws; 11-18 s B; 18-25 s C in grey (unconfirmed); 25-30 s all three stay and Muzhiyanur, where A and B both end, lights up (its real place since 24 Dec)."""
     pl, f0, f1 = "K07_release_night", 1, 720
     ok = plate_cut(proj, "CH10_S13", os.path.join(GRADED, f"{pl}_alive_v3.mp4"), f0, f1)
     tk = track(pl)
     rt = lambda k: cut(tk["routes"][k], f0, f1)
     P = lambda k: cut(tk["pins"][k], f0, f1)
     rc = thin(trim(rt("relC")), 6)
-    zc = zone_centre(rt("muzh_zone"), 0) or P("Muzhiyanur_zone")[0]     # its label goes 74 px below: clear of the DAY counter
+    mz = cut(place_track(pl, MUZHIYANUR, {"Anthiyur": (11.5753, 77.5886), "Boothapadi": (11.6102, 77.7080), "Singampettai": (11.5922, 77.7286),
+                                             "Ammapettai": (11.6198, 77.7426), "Nerunjipettai": (11.6543, 77.7585), "Bhavani": (11.4406, 77.6824),
+                                             "Gobichettipalayam": (11.4552, 77.4351), "Erode": (11.3306, 77.7277)}), f0, f1)
     sc = dict(shot="CH10_S13", ver="v2", date=True, pins=[],
               under=[R.track_runtime(),
                      R.troute("ra", thin(rt("relA"), 2), step_m=120.0, start=4.0, dur=3.4, fade=0.6, letter="A", out=(25.0, 0.75)),
                      R.troute("rb", thin(rt("relB"), 3), step_m=180.0, start=11.0, dur=4.0, fade=0.12, fade_end=0.2, letter="B", out=(25.0, 0.75)),
-                     R.troute("rc", rc, step_m=360.0, start=18.0, dur=4.6, grey=True, letter="C"),
-                     R.tzone("zm", [rt("muzh_zone")], start=25.2, dur=1.2)],
+                     R.troute("rc", rc, step_m=360.0, start=18.0, dur=4.6, grey=True, letter="C")],
               over=[R.tbeacon("ab", P("Anthiyur"), start=7.2),
                     R.tside_label("al", P("Anthiyur"), "Anthiyur", side="right", start=7.6, out=(25.0, 0.0)),
                     R.tbeacon("bb", P("Bannari"), start=14.8),
                     R.tside_label("bl", P("Bannari"), "Bannari", side="right", start=15.2, out=(25.0, 0.0)),
-                    R.side_label("ml", zc[0] - 20, max(zc[1], 0) + 74, "Muzhiyanur &middot; the next night", side="left", start=26.0)],
+                    R.tbeacon("mb", mz, start=25.6),
+                    R.tside_label("ml", mz, "Muzhiyanur", side="left", start=26.0)],
               top=[R.vcard("v1", 110, 806, [("A", "Anthiyur &middot; 9 pm", None, False),
                                            ("B", "Bannari &middot; midnight", None, False),
                                            ("C", "Dimbam &rarr; Erode &rarr; Coimbatore &middot; unconfirmed", None, True)],
