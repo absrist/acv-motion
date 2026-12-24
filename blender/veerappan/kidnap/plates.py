@@ -18,7 +18,7 @@ ZE = 1.6
 # 2026-12-19: a second stage, EAST (lon 77.00-77.86, lat 11.28-11.82: the zone's south edge to Erode, Anthiyur and the
 # Kaveri up to Mettur) for S11, S13, S14; data in data_east/ (prep_east_data.py). Its plates are K06-K09. Any script that
 # names one of them (plate name, .blend path) or sets VEER_STAGE=east, or `python plates.py east`, loads that stage.
-EAST_PLATE = re.compile(r"K0[6-9]_")
+EAST_PLATE = re.compile(r"K0[6-9]b?_")
 STAGE = os.environ.get("VEER_STAGE") or ("east" if (EAST_PLATE.search(" ".join(sys.argv)) or "east" in sys.argv[1:]) else "west")
 DATA_DIR = os.path.join(HERE, "data_east" if STAGE == "east" else "data")
 _vec = json.load(open(os.path.join(DATA_DIR, "region_vectors.json")))
@@ -46,7 +46,9 @@ PINS = {
     "Sathyamangalam": (11.5011, 77.2451), "Gobichettipalayam": (11.4552, 77.4351), "Anthiyur": (11.5753, 77.5886),
     "Erode": (11.3306, 77.7277), "Bhavani": (11.4406, 77.6824), "Boothapadi": (11.6102, 77.7080),
     "Singampettai": (11.5922, 77.7286), "Ammapettai": (11.6198, 77.7426), "Nerunjipettai": (11.6543, 77.7585),
-    "Mettur": (11.7902, 77.7981), "Muzhiyanur_zone": (11.6745, 77.7650), "Coimbatore_dir": (11.185, 77.345),
+    "Mettur": (11.7902, 77.7981), "Muzhiyanur_zone": (11.6745, 77.7650),   # wrong place (about 10 km off), kept for the old K07/K08 tracks
+    # Google Maps, 24 Dec 2026: "Mulianur / Muliyanur", 1.9 km west of Boothapadi; the school is the helicopter's ground (Frontline)
+    "Muzhiyanur": (11.6147, 77.6915), "Singampettai_school": (11.5927, 77.7274), "Coimbatore_dir": (11.185, 77.345),
     "Bhavanisagar": (11.470, 77.110),
 }
 START = (11.655, 77.060)   # S10: the camp is not known, so both lines fade in from inside the forests
@@ -85,6 +87,8 @@ if STAGE == "east" and os.path.exists(_RJ):
         # S14, 16 Nov: from the Muzhiyanur zone (by Nerunjipettai) down the road to the Singampettai school ground
         "muzh": _ll("muzh_singam"),
     }
+    if "muzh_school_v2" in _r:   # S14 v2 (2026-12-24): 16 Nov, Muzhiyanur, Boothapadi, Ammapettai, then south to Singampettai:
+        ROUTES["muzh_v2"] = _ll("muzh_school_v2")[:121] + [(11.59308, 77.72862), (11.59322, 77.72724)]   # ends at the school ground; 10.9 km (Google: 11.0 to 11.2 km, "best route")
     EAST_FADE = {"gov": 0.09, "relA": 1.0, "relB": 0.0}
     # the Muzhiyanur zone (our reading: a hamlet on no map, on the Erode-Mettur road about 10 km of road north of
     # Singampettai) as a closed ring, for the overlays' dashed outline only (no plate draws ROUTES): an ellipse
@@ -162,6 +166,11 @@ PLATES = {
         # Nerunjipettai, the Kaveri on the right; at this distance palms, plots and roofs are 3-15 px (GPT_06's density)
         (1, (11.598, 77.733), 1.30, 10.0, 54.0, 35),
         (480, (11.652, 77.752), 1.15, 14.0, 56.0, 35)]),
+    # S14 v2 (20 s, 2026-12-24): Muzhiyanur is on Google Maps, beside Boothapadi, so the camera begins over those two villages
+    # and glides east-south-east with the road until Singampettai, the Ammapettai junction and the Kaveri are in the frame.
+    "K08b_muzhiyanur": dict(light="day", frames=480, fstop=0.5, keys=[
+        (1, (11.6115, 77.7000), 1.12, 8.0, 54.0, 35),
+        (480, (11.6040, 77.7310), 1.34, 12.0, 56.0, 35)]),
     # TEST (2026-12-19, user: "Can you generate one frame from blender to get that night look as shown in the image"):
     # ChatGPT's night frame: a closer, lower view, the village near the bottom, the walk heading away into the forest
     "KT_gpt_night": dict(light="night", frames=1, fstop=0.6, keys=[
@@ -190,6 +199,7 @@ LOOKS_V2 = {
     "K06_erode_night": ("moonless", (225.0, 38.0)),        # 16 Oct, 7.30 pm: moonrise ~8.45 pm
     "K07_release_night": ("moonlit", (70.8, 20.9)),
     "K08_kaveri_side": ("morning", (116.0, 23.0)),
+    "K08b_muzhiyanur": ("morning", (116.0, 23.0)),
     "KT_gpt_night": ("moonless", (225.0, 38.0)),
     "K09_s08_topdown": ("overcast", (300.0, 40.0)),
 }

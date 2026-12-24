@@ -68,6 +68,38 @@ palm = lv["palm"].astype(np.float32) / 255
 houses = lv["houses"]
 ny, nx = H0.shape
 W, Hh = g["w"], g["h"]
+RED = np.zeros_like(field); YARD = np.zeros_like(field); K08B_LANES = []
+if PLATE.startswith("K08b"):   # S14 v2 (2026-12-24): villages the open data lacks, and the dry red-brown side west of the canal
+    _ex = np.load(os.path.join(DATA, "k08b_villages.npz"))["houses"]; _el = json.load(open(os.path.join(DATA, "k08b_lines.json")))
+    houses = np.concatenate([houses, _ex]); K08B_LANES = _el["lanes"] + _el["village_roads"]
+    lines["water"] += [{"kind": "canal", "name": "Mettur West Canal", "pts": c_} for c_ in _el["canal"]]
+    _cl = lambda x_, y_: (np.clip(((np.asarray(y_) + Hh / 2) / g["step"]).astype(int), 0, ny - 1), np.clip(((np.asarray(x_) + W / 2) / g["step"]).astype(int), 0, nx - 1))
+
+    def _blur(a_, n_):
+        k_ = np.ones(2 * n_ + 1) / (2 * n_ + 1); a_ = np.apply_along_axis(lambda r_: np.convolve(r_, k_, "same"), 1, a_)
+        return np.apply_along_axis(lambda r_: np.convolve(r_, k_, "same"), 0, a_).astype(np.float32)
+    _ct = np.zeros_like(built); np.add.at(_ct, _cl(_ex[:, 0], _ex[:, 1]), 1.0)
+    built = np.maximum(built, np.clip(_blur(_ct, 1) * 1.6, 0, 1))
+    for _p in _el["lanes"] + _el["village_roads"] + _el["canal"]:             # the lanes' band, so no crown stands on them
+        _p = np.asarray(_p, float)
+        for _a, _b in zip(_p[:-1], _p[1:]):
+            _t = np.linspace(0, 1, max(2, int(np.hypot(*(_b - _a)) / 15)))[:, None]; _q = _a + (_b - _a) * _t
+            for _dx in (-35, 0, 35):
+                for _dy in (-35, 0, 35): road[_cl(_q[:, 0] + _dx, _q[:, 1] + _dy)] = 1.0
+    for _n, _x, _y, _r in _el["cores"]:                         # coconut groves and gardens round each village
+        _gy, _gx = np.ogrid[0:ny, 0:nx]; _rr = np.hypot(_gx * g["step"] - W / 2 - _x, _gy * g["step"] - Hh / 2 - _y) / _r
+        palm = np.maximum(palm, np.where(built < .3, np.clip(1 - np.abs(_rr - 1.35) / .75, 0, 1) * .6, 0)).astype(np.float32)
+    _cp = np.asarray(_el["canal"][0], float); _ym = np.arange(ny) * g["step"] - Hh / 2       # its easternmost point per row
+    _cxl = np.full(ny, -1e9)
+    for _a, _b in zip(_cp[:-1], _cp[1:]):
+        _in = (_ym >= min(_a[1], _b[1]) - 20) & (_ym <= max(_a[1], _b[1]) + 20); _cxl[_in] = np.maximum(_cxl[_in], max(_a[0], _b[0]))
+    _ok = _cxl > -1e8; _cxl = np.interp(_ym, _ym[_ok], _cxl[_ok]); _kk = np.ones(15) / 15
+    _cxl = np.convolve(np.pad(_cxl, 7, "edge"), _kk, "valid")[:, None]; _xm = (np.arange(nx) * g["step"] - W / 2)[None, :]
+    RED = np.clip((_cxl + 250 - _xm) / 900.0, 0, 1).astype(np.float32) * field   # 1 on the dry side, 0 past the canal
+    _yx, _yy, _ya, _yb = _el["yard"]
+    YARD = np.clip(1.6 - 1.2 * np.hypot((_xm - _yx) / _ya, (_ym[:, None] - _yy) / _yb), 0, 1).astype(np.float32)
+    palm = palm * (YARD < .15)
+    green = green * (1 - 0.85 * RED)
 xs = np.linspace(-W / 2, W / 2, nx) * S
 ys = np.linspace(-Hh / 2, Hh / 2, ny) * S
 Z = (H0 - HMIN) * ZE * S
@@ -252,7 +284,7 @@ def soft(m):
 pad = lambda a: np.concatenate([a.ravel(), np.zeros(nb)]).astype(np.float32)
 ca = me.color_attributes.new("mask", "FLOAT_COLOR", "POINT")
 ca.data.foreach_set("color", np.stack([pad(soft(water)), pad(soft(field)), pad(green), np.ones(nx * ny + nb, np.float32)], -1).ravel())
-for an, arr in (("relief", relief), ("built", built)):
+for an, arr in (("relief", relief), ("built", built), ("redsoil", RED), ("yard", YARD)):
     me.attributes.new(an, "FLOAT", "POINT").data.foreach_set("value", pad(arr))
 log("terrain", nx, "x", ny)
 
@@ -322,6 +354,18 @@ gsoft = maprange(N, 0.15, 0.6, 0.0, 1.0, grn, L)
 fplots = mixc(N); L.new(bund.outputs[2], fplots.inputs[6]); L.new(gblk_.outputs[2], fplots.inputs[7]); L.new(gsoft.outputs["Result"], fplots.inputs[0])
 pv = N.new("ShaderNodeTexNoise"); pv.inputs["Scale"].default_value = 40; L.new(tc.outputs["Object"], pv.inputs["Vector"])
 pvm = mixc(N, b=(0.78, 0.80, 0.72), mode="MULTIPLY"); L.new(fplots.outputs[2], pvm.inputs[6]); L.new(pv.outputs["Fac"], pvm.inputs[0])
+if RED.any():   # bare red-brown plots between the crops (satellite, Muzhiyanur); a dull brick, not orange, under the warm sun
+    a_red = N.new("ShaderNodeAttribute"); a_red.attribute_name = "redsoil"
+    rdr_ = N.new("ShaderNodeValToRGB"); ramp_set(rdr_, [(0.0, lin("#54442d")), (0.3, lin("#5e4c31")), (0.55, lin("#4b3d29")), (0.8, lin("#65553a"))], "CONSTANT")
+    L.new(vs.outputs[0], rdr_.inputs["Fac"])
+    rpk_ = N.new("ShaderNodeMath"); rpk_.operation = "GREATER_THAN"; rpk_.inputs[1].default_value = float(os.environ.get("VEER_RED", "0.55")); L.new(vs.outputs[1], rpk_.inputs[0])
+    rfc_ = N.new("ShaderNodeMath"); rfc_.operation = "MULTIPLY"; L.new(rpk_.outputs[0], rfc_.inputs[0]); L.new(a_red.outputs["Fac"], rfc_.inputs[1])
+    rmx_ = mixc(N); L.new(pvm.outputs[2], rmx_.inputs[6]); L.new(rdr_.outputs["Color"], rmx_.inputs[7]); L.new(rfc_.outputs[0], rmx_.inputs[0])
+    cfc_ = N.new("ShaderNodeMath"); cfc_.operation = "MULTIPLY"; cfc_.inputs[1].default_value = 0.42; L.new(a_red.outputs["Fac"], cfc_.inputs[0])
+    clm_ = mixc(N, b=lin("#4c482c")); L.new(rmx_.outputs[2], clm_.inputs[6]); L.new(cfc_.outputs[0], clm_.inputs[0]); pvm = clm_   # calmer: at full contrast the graded plots read as camouflage
+if YARD.any():   # the open ground at Singampettai: packed earth and dry grass
+    a_yd = N.new("ShaderNodeAttribute"); a_yd.attribute_name = "yard"
+    ymx_ = mixc(N, b=lin("#7c7050")); L.new(pvm.outputs[2], ymx_.inputs[6]); L.new(a_yd.outputs["Fac"], ymx_.inputs[0]); pvm = ymx_
 fsoft = maprange(N, 0.25, 0.75, 0.0, 1.0, fld, L)
 land = mixc(N); L.new(floorv.outputs[2], land.inputs[6]); L.new(pvm.outputs[2], land.inputs[7]); L.new(fsoft.outputs["Result"], land.inputs[0])
 # town ground (packed earth, yards) where it is built up
@@ -586,6 +630,7 @@ def _road_samples():
     add([r["pts"] for r in vec["roads"] if r["cls"] == "tertiary"], 2.8)
     add([r["pts"] for r in vec["roads"] if r["cls"] not in main], 2.2)
     add(lines["lanes"], 1.8); add(lines["village_roads"], 1.9)
+    if K08B_LANES: add(K08B_LANES, 2.6); add(_el["canal"], 9.0)
     return np.concatenate(P_), np.concatenate(HW_)
 
 
@@ -626,6 +671,7 @@ town_tree = (1 - wv) * (1 - rv_) * np.clip(bv * 1.6, 0, 1) * 0.28               
 if EAST_:   # grove cores near villages, canals and rivers: closed blocks of broadleaf trees among the palms
     prob += (1 - wv) * fv * (1 - bv) * (1 - rv_) * np.clip((grove_at(tx, ty) - 0.48) * 4, 0, 1) * np.clip(pv_ * 2, 0, 1) * 0.80
 prob += town_tree
+if YARD.any(): prob = prob * (mask_at(YARD, tx, ty) < .15)
 keep = rng.random(len(tx)) < prob
 tx, ty = tx[keep], ty[keep]; n = len(tx)
 kt = k_at(tx, ty)
@@ -798,6 +844,22 @@ _, n2 = curve_obj("ACV_roads_main", [r["pts"] for r in vec["roads"] if r["cls"] 
 _, n3 = curve_obj("ACV_roads_minor", [r["pts"] for r in vec["roads"] if r["cls"] == "tertiary"], rk_(2.8), flat_mat("ACV_road_minor", RC_["minor"]), rk_(1.7))
 _, n4 = curve_obj("ACV_lanes", lines["lanes"], rk_(RC_["lw"]), flat_mat("ACV_lane", RC_["lane"]), rk_(1.1), step=60)
 _, n5 = curve_obj("ACV_village_roads", lines["village_roads"], rk_(RC_["lw"]), flat_mat("ACV_village_road", RC_["vroad"]), rk_(1.1), step=60)
+if K08B_LANES:   # a little wider and higher than the far lanes, so the village lanes read between the roofs
+    curve_obj("ACV_k08b_lanes", K08B_LANES, 2.3 * S, flat_mat("ACV_village_road_b", "#7a6e58"), 5.0 * S, step=20)
+    _yx, _yy, _ya, _yb = _el["yard"]                             # the open ground: a worn, soft-cornered field, edges crisp
+    _an = np.linspace(0, 2 * math.pi, 96, endpoint=False); _se = lambda v_: np.sign(v_) * np.abs(v_) ** 0.5
+    _bm = bmesh.new(); _vs = []
+    for _rr in np.linspace(1.0, 0.1, 8):
+        _w = 1 + .05 * np.sin(5 * _an + 1) + .03 * np.sin(11 * _an); _px = (_yx + _se(np.cos(_an)) * _ya * _rr * _w) * S; _py = (_yy + _se(np.sin(_an)) * _yb * _rr * _w) * S
+        _vs.append([_bm.verts.new((x_, y_, z_ + 3.0 * S)) for x_, y_, z_ in zip(_px, _py, height_at(_px, _py))])
+    for _r0, _r1 in zip(_vs[:-1], _vs[1:]):
+        for i_ in range(96): _bm.faces.new((_r0[i_], _r0[(i_ + 1) % 96], _r1[(i_ + 1) % 96], _r1[i_]))
+    _bm.faces.new(_vs[-1]); _ym2 = bpy.data.meshes.new("school_ground"); _bm.to_mesh(_ym2); _bm.free()
+    _mg = flat_mat("ACV_school_ground", "#857656"); _gn = _mg.node_tree.nodes; _gl = _mg.node_tree.links
+    _nz = _gn.new("ShaderNodeTexNoise"); _nz.inputs["Scale"].default_value = 160; _nz.inputs["Detail"].default_value = 5
+    _tc = _gn.new("ShaderNodeTexCoord"); _gl.new(_tc.outputs["Object"], _nz.inputs["Vector"])
+    _rp = _gn.new("ShaderNodeValToRGB"); ramp_set(_rp, [(0.35, lin("#5f6438")), (0.5, lin("#7d6f4e")), (0.68, lin("#8e7f5e"))]); _gl.new(_nz.outputs["Fac"], _rp.inputs["Fac"])
+    _gl.new(_rp.outputs["Color"], _gn["Principled BSDF"].inputs["Base Color"]); _ym2.materials.append(_mg); new_obj("ACV_school_ground", _ym2)
 m_wl = flat_mat("ACV_waterline", "#183f47", rough=0.45, spec=0.25)
 _, n6 = curve_obj("ACV_canals", [w["pts"] for w in lines["water"] if w["kind"] == "canal"], rk_(6.0), m_wl, rk_(1.0), step=40)
 def _off_water(plist):   # a river drawn as water already needs no line down its middle (K08 v2h: a pale stripe)
