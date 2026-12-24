@@ -70,7 +70,7 @@ const EVENTS: Ev[] = [
 ];
 
 // ---------- the four returns ----------
-type Ret = { k: [number, number][]; cam: [number, number, number, number][]; cards: string[]; missions: number[]; ahead?: number[]; labelsOut?: number };
+type Ret = { k: [number, number][]; cam: [number, number, number, number][]; cards: string[]; missions: number[]; ahead?: number[]; labelsOut?: number; hide?: string[] };
 const RETURNS: Record<string, Ret> = {
   a: { k: [[0, 1], [44, 1], [168, 26], [191, 26]], cam: [[0, 600, 330, 1.15], [191, 790, 334, 1.21]], cards: ["kidnap"], missions: [1, 2] },
   b: { k: [[0, 26], [18, 26], [172, 39], [191, 39]], cam: [[0, 1270, 330, 1.2], [191, 1450, 334, 1.25]], cards: ["stay", "deal"], missions: [3] },
@@ -79,6 +79,11 @@ const RETURNS: Record<string, Ret> = {
   // Chapter II (24 Dec 2026): the same calendar, each time it stops on the date the line says ("2 August.", "16 August.")
   e: { k: [[0, 2], [16, 2], [50, 4], [191, 4]], cam: [[0, 690, 330, 1.25], [62, 975, 262, 1.62], [191, 990, 256, 1.72]], cards: [], missions: [] },
   f: { k: [[0, 13], [16, 13], [56, 18], [191, 18]], cam: [[0, 1110, 262, 1.5], [66, 1035, 250, 1.6], [191, 1032, 247, 1.66]], cards: [], missions: [] },
+  // Chapter III (24 Dec 2026, Mac). hide: no red dot on 29 August, it would give the court's stay away before the line does
+  g: { k: [[0, 4], [16, 4], [40, 5], [287, 5]], cam: [[0, 990, 256, 1.6], [60, 1062, 256, 1.66], [287, 1078, 252, 1.82]], cards: [], missions: [] }, // "3 August."
+  h: { k: [[0, 5], [18, 5], [50, 7], [143, 7]], cam: [[0, 1062, 256, 1.62], [60, 1190, 258, 1.66], [143, 1200, 256, 1.72]], cards: [], missions: [] }, // "2 days later, it's decided."
+  i: { k: [[0, 12], [4, 12], [34, 21], [84, 21], [112, 30], [239, 30]], cam: [[0, 1040, 300, 1.36], [84, 1050, 300, 1.42], [239, 1040, 300, 1.50]], cards: [], missions: [] }, // "19 August. ... 28 August. Day 30."
+  j: { k: [[0, 30], [22, 30], [46, 31], [191, 31]], cam: [[0, 990, 282, 1.56], [60, 1030, 280, 1.60], [191, 1036, 272, 1.68]], cards: [], missions: [], hide: ["stay"] }, // "29 August. That morning,"
 };
 const SCY = 600; // where the paper's camera centre sits on screen (the date and counter keep the top)
 
@@ -219,7 +224,7 @@ const Calendar: React.FC<{ r: string }> = ({ r }) => {
   const beacons: React.ReactNode[] = [];
   const cards: React.ReactNode[] = [];
   EVENTS.forEach((E) => {
-    if (k < E.days[0] - 0.25) return;
+    if (k < E.days[0] - 0.25 || (R.hide ?? []).includes(E.id)) return;
     const t0 = fAt(E.days[0]);
     const a = t0 === 0 ? 1 : clamp01((f - t0) / 6);
     const pts = E.days.map((d) => { const [x, y] = S(cellOfDay(d)); return [x + (CW - 15) * s, y + 15 * s] as P; });
@@ -328,6 +333,11 @@ export const VeerS09d: React.FC = () => <Calendar r="d" />;
 export const VeerCh2A: React.FC = () => <Calendar r="e" />;
 export const VeerCh2B: React.FC = () => <Calendar r="f" />;
 
+export const VeerCh3A: React.FC = () => <Calendar r="g" />;
+export const VeerCh3B: React.FC = () => <Calendar r="h" />;
+export const VeerCh3C: React.FC = () => <Calendar r="i" />;
+export const VeerCh3D: React.FC = () => <Calendar r="j" />;
+
 export const RegVeerCalendar: React.FC = () => (
   <>
     <Composition id="VEER-CH10-S09a-Calendar" component={VeerS09a} durationInFrames={N} fps={FPS} width={1920} height={1080} />
@@ -336,5 +346,9 @@ export const RegVeerCalendar: React.FC = () => (
     <Composition id="VEER-CH10-S09d-Calendar" component={VeerS09d} durationInFrames={N} fps={FPS} width={1920} height={1080} />
     <Composition id="VEER-CH02-S09a1-Calendar" component={VeerCh2A} durationInFrames={144} fps={FPS} width={1920} height={1080} />
     <Composition id="VEER-CH02-S09a2-Calendar" component={VeerCh2B} durationInFrames={N} fps={FPS} width={1920} height={1080} />
+    <Composition id="VEER-CH03-S11-Calendar" component={VeerCh3A} durationInFrames={288} fps={FPS} width={1920} height={1080} />
+    <Composition id="VEER-CH03-S11b-Calendar" component={VeerCh3B} durationInFrames={144} fps={FPS} width={1920} height={1080} />
+    <Composition id="VEER-CH03-S11c-Calendar" component={VeerCh3C} durationInFrames={240} fps={FPS} width={1920} height={1080} />
+    <Composition id="VEER-CH03-S11d-Calendar" component={VeerCh3D} durationInFrames={N} fps={FPS} width={1920} height={1080} />
   </>
 );

@@ -27,10 +27,11 @@ def layer(T):
     return lay
 
 
-for n in TL.YEARS:
-    for way in ("in", "back"):
-        T = TL.get(n, way); name = f"SWITCH_FB{n}_{way}_counter_v1"; proj = os.path.join(HERE, "switch-ov", name); tr = os.path.join(proj, "tracks"); os.makedirs(tr, exist_ok=True)
-        json.dump({"frames": len(T), "pos": {}}, open(os.path.join(tr, name + "_track.json"), "w"))
-        sc = dict(shot=name, date=False, pins=[], under=[R.track_runtime(), layer(T)], over=[], top=[R.track_kick()])
-        _, total = acv_cards.build([sc], tr, proj, cards_only=True, date=None, fps=24, title=f"Veerappan {name} (build_switch_counter_v1.py)", extra_css=R.CSS + R.theme_css("final") + CSS + SW_CSS)
-        print(name, len(T), "frames", round(total, 2), "s")
+if __name__ == "__main__":
+    for n in TL.YEARS:
+        for way in ("in", "back"):
+            T = TL.get(n, way); name = f"SWITCH_FB{n}_{way}_counter_v1"; proj = os.path.join(HERE, "switch-ov", name); tr = os.path.join(proj, "tracks"); os.makedirs(tr, exist_ok=True)
+            json.dump({"frames": len(T), "pos": {}}, open(os.path.join(tr, name + "_track.json"), "w"))
+            sc = dict(shot=name, date=False, pins=[], under=[R.track_runtime(), layer(T)], over=[], top=[R.track_kick()])
+            _, total = acv_cards.build([sc], tr, proj, cards_only=True, date=None, fps=24, title=f"Veerappan {name} (build_switch_counter_v1.py)", extra_css=R.CSS + R.theme_css("final") + CSS + SW_CSS)
+            print(name, len(T), "frames", round(total, 2), "s")
