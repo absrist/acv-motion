@@ -15,7 +15,7 @@ def Z(X, Y):
 z1 = lambda x, y: float(Z(np.array([x]), np.array([y]))[0])
 AZ, DIST = math.radians(250), 2300.0; cx, cy = DIST * math.sin(AZ), DIST * math.cos(AZ); cz = z1(cx, cy) + 42
 fw = Vector((-cx, -cy, 0)).normalized(); rt = Vector((fw.y, -fw.x, 0))
-S = "ACV_land"; land_m = photo_grey(S, "dry_ground_01", "#3f4541", "#7b8078", (.85, .98), .02, nstr=.4)
+S = "ACV_land"; land_m = photo_grey(S, "dry_ground_01", "#31362f", "#777a6e", (.85, .98), .02, nstr=.4)
 g, FLD = C.terrain("ACV_land", -5200, 9500, -9000, 9000, (700, 860), lambda X, Y: Z(X, Y) + 5 * Q.fbm(X, Y, 120, 3, 2), land_m)
 gz = lambda x, y: C.ground_z(FLD, np.atleast_1d(np.asarray(x, np.float32)), np.atleast_1d(np.asarray(y, np.float32)))
 log("land", round(cz), "camera height")
@@ -64,8 +64,8 @@ C.scatter("ACV_forest", TP, X.astype(np.float32), Y.astype(np.float32), nr.choic
 # ---------------------------------------------------------------- dusk falls: the sky and the key go down together, the lamps come up, all in the same moment
 bg = Q.sky((.10, .17, .19), (.42, .50, .50), .95, .30); C.light_ = None; ky = Q.sun(1.5, 24, 285, 14)
 log("recolour", RC.recolour(subjects=[], warm=[], warm_emit=["ACV_town_lamp"], sat=.12, support_dim=.85, keep=["ACV_sun"])); P.grey_leaves(); RC.green_leaves(float(os.environ.get("GREEN", ".5")))
-ems = Q.air([m for m in bpy.data.materials if m.name != "ACV_town_lamp"], 700, 8200, .93, (.30, .38, .385), .62)
-le = [q for q in bulb.node_tree.nodes if q.type == "EMISSION"][0]; bulb.cycles.emission_sampling = "NONE"
+ems = Q.air([m for m in bpy.data.materials if m.name != "ACV_town_lamp"], 900, 9500, .84, (.27, .345, .35), .60)
+le = [q for q in bulb.node_tree.nodes if q.type == "EMISSION"][0]; _o = [q for q in bulb.node_tree.nodes if q.type == "OUTPUT_MATERIAL"][0]; _s = _o.inputs[0].links[0].from_socket; _d = bulb.node_tree.nodes.new("ShaderNodeBsdfDiffuse"); _d.inputs[0].default_value = (.34, .36, .34, 1); _a = bulb.node_tree.nodes.new("ShaderNodeAddShader"); bulb.node_tree.links.new(_s, _a.inputs[0]); bulb.node_tree.links.new(_d.outputs[0], _a.inputs[1]); bulb.node_tree.links.new(_a.outputs[0], _o.inputs[0]); bulb.cycles.emission_sampling = "NONE"
 for f, k in ((1, 1.0), (int(FRAMES * .85), .17), (FRAMES, .15)):
     bg.inputs[1].default_value = .95 * k; bg.inputs[1].keyframe_insert("default_value", frame=f); ky.data.energy = 1.5 * k; ky.data.keyframe_insert("energy", frame=f)
     for e in ems: e.inputs[1].default_value = .62 * k; e.inputs[1].keyframe_insert("default_value", frame=f)

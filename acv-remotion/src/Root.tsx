@@ -23,6 +23,7 @@ import { RegVeerCalendar } from "./acv/veer/VeerCalendar";
 import { RegVeerLocatorV2 } from "./acv/veer/VeerLocatorV2";
 import { RegVeerFB1Killings } from "./acv/veer/VeerFB1Killings";
 import { RegVeerI06Chennai } from "./acv/veer/VeerI06Chennai";
+import { RegVeerCh3Maps } from "./acv/veer/VeerCh3Maps";
 import { RegVeerCh2TwoStates } from "./acv/veer/VeerCh2TwoStates";
 import { RegVeerIntroRecord } from "./acv/veer/VeerIntroRecord";
 import { MyComposition } from "./Composition";
@@ -57,6 +58,7 @@ export const RemotionRoot: React.FC = () => {
       <RegVeerLocatorV2 />
       <RegVeerFB1Killings />
       <RegVeerI06Chennai />
+      <RegVeerCh3Maps />
       <RegVeerCh2TwoStates />
       <RegVeerIntroRecord />
       <Composition id="ACV-BuiltUpCount" component={BuiltUpCount} durationInFrames={192} fps={24} width={1920} height={1080} />

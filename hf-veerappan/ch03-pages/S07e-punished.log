@@ -1,0 +1,123 @@
+
+◆  Rendering S07e-punished → /Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/CH03 v1/Pages/CH03_S07e_punished_page_v1.mp4
+   24fps · looks (CRF 14) · 3 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 2 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"59ac14f7-49af-4af7-b695-5e7e48213f66","enabled":false,"reason":"multi_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mp4","workerCount":3,"durationSeconds":23,"maxDurationSeconds":240}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting browsers (0/3 ready)
+@hf-progress {"code":"start_browsers","done":0,"total":3,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting browsers (1/3 ready)
+@hf-progress {"code":"start_browsers","done":1,"total":3,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Capturing frame 1/552 (3 workers)
+@hf-progress {"code":"capture","done":1,"total":552,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Capturing frame 9/552 (3 workers)
+@hf-progress {"code":"capture","done":9,"total":552,"pct":26}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Capturing frame 31/552 (3 workers)
+@hf-progress {"code":"capture","done":31,"total":552,"pct":28}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Capturing frame 58/552 (3 workers)
+@hf-progress {"code":"capture","done":58,"total":552,"pct":30}
+  ████████░░░░░░░░░░░░░░░░░  32%  Capturing frame 85/552 (3 workers)
+@hf-progress {"code":"capture","done":85,"total":552,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  34%  Capturing frame 110/552 (3 workers)
+@hf-progress {"code":"capture","done":110,"total":552,"pct":34}
+  █████████░░░░░░░░░░░░░░░░  36%  Capturing frame 134/552 (3 workers)
+@hf-progress {"code":"capture","done":134,"total":552,"pct":36}
+  █████████░░░░░░░░░░░░░░░░  38%  Capturing frame 158/552 (3 workers)
+@hf-progress {"code":"capture","done":158,"total":552,"pct":38}
+  ██████████░░░░░░░░░░░░░░░  40%  Capturing frame 181/552 (3 workers)
+@hf-progress {"code":"capture","done":181,"total":552,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  42%  Capturing frame 203/552 (3 workers)
+@hf-progress {"code":"capture","done":203,"total":552,"pct":42}
+  ███████████░░░░░░░░░░░░░░  44%  Capturing frame 227/552 (3 workers)
+@hf-progress {"code":"capture","done":227,"total":552,"pct":44}
+  ███████████░░░░░░░░░░░░░░  45%  Capturing frame 251/552 (3 workers)
+@hf-progress {"code":"capture","done":251,"total":552,"pct":45}
+  ███████████░░░░░░░░░░░░░░  47%  Capturing frame 275/552 (3 workers)
+@hf-progress {"code":"capture","done":275,"total":552,"pct":47}
+  ████████████░░░░░░░░░░░░░  50%  Capturing frame 301/552 (3 workers)
+@hf-progress {"code":"capture","done":301,"total":552,"pct":50}
+  ████████████░░░░░░░░░░░░░  51%  Capturing frame 325/552 (3 workers)
+@hf-progress {"code":"capture","done":325,"total":552,"pct":51}
+  █████████████░░░░░░░░░░░░  53%  Capturing frame 348/552 (3 workers)
+@hf-progress {"code":"capture","done":348,"total":552,"pct":53}
+  █████████████░░░░░░░░░░░░  55%  Capturing frame 372/552 (3 workers)
+@hf-progress {"code":"capture","done":372,"total":552,"pct":55}
+  ██████████████░░░░░░░░░░░  57%  Capturing frame 396/552 (3 workers)
+@hf-progress {"code":"capture","done":396,"total":552,"pct":57}
+  ██████████████░░░░░░░░░░░  59%  Capturing frame 420/552 (3 workers)
+@hf-progress {"code":"capture","done":420,"total":552,"pct":59}
+  ███████████████░░░░░░░░░░  61%  Capturing frame 443/552 (3 workers)
+@hf-progress {"code":"capture","done":443,"total":552,"pct":61}
+  ███████████████░░░░░░░░░░  63%  Capturing frame 467/552 (3 workers)
+@hf-progress {"code":"capture","done":467,"total":552,"pct":63}
+  ████████████████░░░░░░░░░  65%  Capturing frame 492/552 (3 workers)
+@hf-progress {"code":"capture","done":492,"total":552,"pct":65}
+  ████████████████░░░░░░░░░  67%  Capturing frame 516/552 (3 workers)
+@hf-progress {"code":"capture","done":516,"total":552,"pct":67}
+  █████████████████░░░░░░░░  69%  Capturing frame 536/552 (3 workers)
+@hf-progress {"code":"capture","done":536,"total":552,"pct":69}
+  █████████████████░░░░░░░░  70%  Capturing frame 551/552 (3 workers)
+@hf-progress {"code":"capture","done":551,"total":552,"pct":70}
+  █████████████████░░░░░░░░  70%  Capturing frame 552/552 (3 workers)
+@hf-progress {"code":"capture","done":552,"total":552,"pct":70}
+  ██████████████████░░░░░░░  75%  Encoding video
+@hf-progress {"code":"encode","done":0,"total":552,"pct":75}
+  █████████████████████░░░░  84%  Encoding frame 349/552
+@hf-progress {"code":"encode","done":349,"total":552,"pct":84}
+  █████████████████████░░░░  85%  Encoding frame 369/552
+@hf-progress {"code":"encode","done":369,"total":552,"pct":85}
+  █████████████████████░░░░  86%  Encoding frame 389/552
+@hf-progress {"code":"encode","done":389,"total":552,"pct":86}
+  █████████████████████░░░░  86%  Encoding frame 409/552
+@hf-progress {"code":"encode","done":409,"total":552,"pct":86}
+  █████████████████████░░░░  87%  Encoding frame 429/552
+@hf-progress {"code":"encode","done":429,"total":552,"pct":87}
+  █████████████████████░░░░  87%  Encoding frame 450/552
+@hf-progress {"code":"encode","done":450,"total":552,"pct":87}
+  ██████████████████████░░░  88%  Encoding frame 470/552
+@hf-progress {"code":"encode","done":470,"total":552,"pct":88}
+  ██████████████████████░░░  88%  Encoding frame 490/552
+@hf-progress {"code":"encode","done":490,"total":552,"pct":88}
+  ██████████████████████░░░  89%  Encoding frame 509/552
+@hf-progress {"code":"encode","done":509,"total":552,"pct":89}
+  ██████████████████████░░░  89%  Encoding frame 529/552
+@hf-progress {"code":"encode","done":529,"total":552,"pct":89}
+  ██████████████████████░░░  90%  Encoding frame 549/552
+@hf-progress {"code":"encode","done":549,"total":552,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 552/552
+@hf-progress {"code":"encode","done":552,"total":552,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":23,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":23,"total":23,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  /Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/CH03 v1/Pages/CH03_S07e_punished_page_v1.mp4
+   93.7 MB · 23.0s video · rendered in 10.3s
+   screenshot capture · hardware gpu · compile 0.0s · extract 0.0s · audio 0.0s · probe 0.0s · setup 0.1s · capture 6.6s · encode 3.4s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"solid","rgb":[0,0,0]}}
+
+  This is hyperframes 0.10.33, but this project pins hyperframes@0.10.44.
+  A project's pin does not choose the CLI; an agent runs the pinned release only when the person asks for it.
+  To choose it, pass --cli-version 0.10.44 to the installed standalone skill launcher.
+  Without standalone skills, choose it by starting in your home folder, running npx hyperframes@0.10.44 with the desired command, and passing the project by absolute path.
+

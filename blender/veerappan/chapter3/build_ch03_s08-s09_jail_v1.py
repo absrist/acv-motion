@@ -39,7 +39,7 @@ if SHOT == "wall":
     Q.air([m for m in bpy.data.materials], 40, 260, .55, (.50, .54, .52), .75)
     C.camera_move("camA", (-31, -23.6, 1.75), (-31, -23.6, 1.75), (-9.5, 0, 5.6), (-9.5, 0, 5.6), 27, frames=FRAMES); EXPO = .7; DEF = "1"
 else:
-    steel = photo_grey("ACV_gate_steel", "concrete_wall_006", "#3c423f", "#6a706b", (.55, .8), .34, nstr=.25); Q.rain(steel, .5, .9); dsteel = photo_grey("ACV_door_steel", "concrete_wall_006", "#4a504c", "#7d837d", (.40, .62), .6, nstr=.25); Q.rain(dsteel, .4, 1.4); edge = solid("ACV_gate_edge", "#4c524f", .5); grain(edge, 300, .2); wet = photo_grey("ACV_step_wet", "concrete_wall_008", "#3b403d", "#828780", (.6, .9), .45, nstr=1.0); Q.wet(wet, .55, .47, .60, .06, .5)
+    steel = photo_grey("ACV_gate_steel", "concrete_wall_006", "#404643", "#5d635f", (.42, .66), .34, nstr=.12); Q.rain(steel, .5, .9); dsteel = photo_grey("ACV_door_steel", "concrete_wall_006", "#50564f", "#747a74", (.36, .58), .6, nstr=.12); Q.rain(dsteel, .4, 1.4); edge = solid("ACV_gate_edge", "#4c524f", .5); grain(edge, 300, .2); wet = photo_grey("ACV_step_wet", "concrete_wall_008", "#3b403d", "#828780", (.6, .9), .45, nstr=1.0); Q.wet(wet, .55, .47, .60, .06, .5)
     GZ = .27; GH = 4.7; yg = -.02
     for s in (-1, 1): C.box("ACV_gate_pier", (GX + s * (GAP + .30), -.10, GZ + 2.95), (.95, 1.15, 5.9), wall, .03); C.box("ACV_pier_cap", (GX + s * (GAP + .30), -.10, GZ + 5.98), (1.2, 1.4, .18), cop, .03)
     C.box("ACV_gate_lintel", (GX, .05, GZ + GH + .42), (2 * GAP + .1, .62, .84), wall, .03)

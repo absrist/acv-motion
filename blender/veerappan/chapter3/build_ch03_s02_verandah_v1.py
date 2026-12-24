@@ -22,7 +22,7 @@ for i in range(38): x = X0 + (X1 - X0) * i / 37; C.cyl("ACV_rafter", (x, Y1, 3.5
 tl = Q.tiles(); Q.quad("ACV_eave", [(X0 - .5, Y1, 3.63), (X1 + .5, Y1, 3.63), (X1 + .5, -.8, 2.48), (X0 - .5, -.8, 2.48)], [(0, 0), (20.8, 0), (20.8, 3.7), (0, 3.7)], tl, .05)
 log("verandah")
 
-SHEETS = [Q.thrown_sheet(f"ACV_sheet_proto_{i}", cloth[i], w=1.05, l=1.35, squeeze=sq, seed=sd, n=70) for i, (sq, sd) in enumerate((((.80, .52), 3), ((.72, .60), 5), ((.86, .46), 8)))]; [setattr(o, "hide_render", True) for o in SHEETS]; log("cloth")
+SHEETS = [Q.thrown_sheet(f"ACV_sheet_proto_{i}", cloth[i], w=1.05, l=1.35, squeeze=sq, seed=sd, n=70) for i, (sq, sd) in enumerate((((.92, .58), 3), ((.86, .66), 5), ((.95, .54), 8)))]; [setattr(o, "hide_render", True) for o in SHEETS]; log("cloth")
 MATS = [-3.55 + 1.02 * i for i in range(7)]                       # 7, side by side, heads to the wall
 for i, x in enumerate(MATS):
     rot = rng.gauss(0, .035); o = P.flat_mat(f"ACV_mat_{i}", x, 1.62 + rng.uniform(-.05, .05), .80, 1.86, rot, M, FZ - .012); c1_ = rng.uniform(.6, 1.6)
@@ -35,7 +35,7 @@ for i, x in enumerate(MATS):
         for lp in f.loops: lp[uvl].uv = (lp.vert.co.x, lp.vert.co.y)
     p = FB.new_obj(f"ACV_pillow_{i}", bm, [cloth[i % 4]], smooth=True); p.location = (x + rng.uniform(-.05, .05), 2.34 + rng.uniform(-.03, .03), FZ + .012); p.rotation_euler.z = rot + rng.gauss(0, .12)
     if i in (0, 2, 3, 5, 6):                                      # a thin sheet, thrown back towards the feet
-        s = SHEETS[i % 3].copy(); s.data = SHEETS[i % 3].data.copy(); s.data.materials.clear(); s.data.materials.append(cloth[(i + 1) % 4]); s.name = f"ACV_sheet_thrown_{i}"; s.hide_render = False; C.col().objects.link(s); s.location = (x + rng.uniform(-.05, .05), 1.12 + rng.uniform(-.12, .12), FZ + .018); s.rotation_euler.z = rng.choice((0, math.pi)) + rng.gauss(0, .25); s.scale = (.92, .92, .60)
+        s = SHEETS[i % 3].copy(); s.data = SHEETS[i % 3].data.copy(); s.data.materials.clear(); s.data.materials.append(cloth[(0, 2, 2, 0, 0, 2, 0)[i]]); s.name = f"ACV_sheet_thrown_{i}"; s.hide_render = False; C.col().objects.link(s); s.location = (x + rng.uniform(-.05, .05), 1.12 + rng.uniform(-.12, .12), FZ + .018); s.rotation_euler.z = rng.choice((0, math.pi)) + rng.gauss(0, .25); s.scale = (.92, .92, .60)
         continue
         n1, n2 = 44, 30; V, Fc = [], []; w_, l_ = rng.uniform(.70, .80), rng.uniform(.55, .80); a1, a2, a3 = (rng.uniform(0, 6) for _ in range(3)); yc = rng.uniform(.95, 1.25)
         for b in range(n2 + 1):

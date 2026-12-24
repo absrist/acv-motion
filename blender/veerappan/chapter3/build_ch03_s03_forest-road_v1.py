@@ -9,7 +9,7 @@ OUTB, STILL, SMP, FR = K.args(); log = lambda *a: print("[road]", *a, flush=True
 rng = random.Random(1993); nr = np.random.default_rng(1993); C.reset(); M = P.materials()
 tmp = bpy.data.materials.new("tmp")
 def scan(n, m): pl = C.plane("ACV_tmp", 0, 1, 0, 1, -50, tmp); q = ms.apply_surface(pl, n, metres=m); bpy.data.objects.remove(pl); return q
-dirt = photo_grey("ACV_road_dirt", "gravelly_sand", "#4b4f49", "#a1a398", (.85, .98), .40, nstr=1.3); soil = photo_grey("ACV_slope_soil", "dry_ground_01", "#2f332f", "#75786d", (.85, .98), .28, nstr=1.3)
+dirt = photo_grey("ACV_road_dirt", "gravelly_sand", "#3a3d37", "#85877c", (.85, .98), .40, nstr=1.3); soil = photo_grey("ACV_slope_soil", "dry_ground_01", "#272a26", "#5d6057", (.85, .98), .28, nstr=1.3)
 bark = FB.photo_mat("ACV_bare_bark", FB.pbr_paths("ACV_bark_tamarind", FB.VIL), (.5, .5, 1), rough=(.7, .95), bump=(.7, .006), coat=(0, .3), gain=1.5)
 cx = lambda y: 5.5 * np.sin(np.asarray(y, float) * .017 + .35) - 5.5 * math.sin(.35) + 2.2 * np.sin(np.asarray(y, float) * .041)      # the road's line, bending gently
 def H(X, Y):
@@ -23,8 +23,8 @@ bg = dirt.copy(); bg.name = "ACV_road_blend"; near.data.materials.append(bg); a 
 dd = np.abs(co[:, 0] - cx(co[:, 1])); a.data.foreach_set("value", np.clip((dd - 1.7 - .45 * np.sin(co[:, 1] * 1.3) * np.sin(co[:, 1] * .37)) / 1.3, 0, 1).astype(np.float32))
 N, L = bg.node_tree.nodes, bg.node_tree.links; B = N["Principled BSDF"]; src = B.inputs["Base Color"].links[0].from_socket; at = N.new("ShaderNodeAttribute"); at.attribute_name = "edge"; mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[7].default_value = (.50, .50, .47, 1); L.new(at.outputs["Fac"], mx.inputs[0]); L.new(src, mx.inputs[6]); L.new(mx.outputs[2], B.inputs["Base Color"])
 gz = lambda x, y: float(C.ground_z(FN if -13 < x < 15 and -7 < y < 173 else FL, np.array([x]), np.array([y]))[0])
-wat = P.water(); wat.name = "ACV_river"; B = wat.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.045, .085, .092, 1); B.inputs["Roughness"].default_value = .16; C.plane("ACV_river", 30, 900, -200, 2200, -13.2, wat)
-def far(X, Y): z = np.full_like(X, -24.0); return z + (.62 + .75 * Q.fbm(X, Y, 420, 6, 8, True)) * sum((h + 24) * np.exp(-np.abs((X - px) / wx) ** 1.7 - ((Y - py) / wy) ** 2) for px, py, h, wx, wy in ((620, 1250, 105, 300, 300), (1050, 800, 150, 380, 420), (380, 1950, 190, 560, 260), (-420, 1750, 230, 480, 380), (1300, 1500, 220, 480, 460), (900, 250, 95, 330, 420), (1000, 2150, 240, 500, 200))) 
+wat = P.water(); wat.name = "ACV_river"; B = wat.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.030, .050, .052, 1); B.inputs["Roughness"].default_value = .16; C.plane("ACV_river", 30, 900, -200, 2200, -13.2, wat)
+def far(X, Y): z = np.full_like(X, -24.0); e = np.clip(np.maximum(X - 480, Y - 640) / 170, 0, 1); return z + e * e * (3 - 2 * e) * (.62 + .75 * Q.fbm(X, Y, 420, 6, 8, True)) * sum((h + 24) * np.exp(-np.abs((X - px) / wx) ** 1.7 - ((Y - py) / wy) ** 2) for px, py, h, wx, wy in ((620, 1250, 105, 300, 300), (1050, 800, 150, 380, 420), (380, 1950, 190, 560, 260), (-420, 1750, 230, 480, 380), (1300, 1500, 220, 480, 460), (900, 250, 95, 330, 420), (1000, 2150, 240, 500, 200))) 
 farm = photo_grey("ACV_hills_far", "dry_ground_01", "#1d211e", "#4c514b", (.9, 1), .006, nstr=.3); C.terrain("ACV_hills_far", -900, 1900, 640, 2300, (420, 260), far, farm); C.terrain("ACV_hills_far2", 480, 1900, -300, 640, (260, 200), far, farm)
 log("land")
 
@@ -45,18 +45,21 @@ for v in "ABCDE":
 bpy.context.view_layer.layer_collection.children[gr.name].exclude = True; gp = []; ng = len(gr.objects)
 for x, y in np.concatenate([nr.uniform((-22, -4), (20, 175), (90000, 2)), nr.uniform((-60, 60), (45, 260), (60000, 2))]):
     d = abs(x - float(cx(y)))
-    if d < 2.0 + .5 * math.sin(y * 1.3) * math.sin(y * .37) or rng.random() > min(1, .25 + (d - 1.8) / 3.0) * (.45 if x > cx(y) else 1): continue
+    if d < 2.0 + .5 * math.sin(y * 1.3) * math.sin(y * .37) or rng.random() > min(1, .25 + (d - 1.8) / 3.0) * (.8 if x > cx(y) else 1): continue
     gp.append((x, y, gz(x, y) - .01, rng.randrange(max(1, ng)), rng.uniform(.5, 1.5)))
 if ng: Q.put("ACV_grass", gr, gp, 5)
 for i in range(70):
     y = rng.uniform(2, 150); s = rng.choice((-1, 1)); x = float(cx(y)) + s * rng.uniform(2.6, 12); ms.add_model(rng.choice(("Forest Rock", "Forest Boulder")), (x, y, gz(x, y)), rot_z=rng.uniform(0, 360), scale=rng.uniform(.12, .5) if s > 0 else rng.uniform(.15, .75))
 log("plants", len(gp))
 
-Q.sky((.30, .37, .38), (.60, .66, .65), .60, .45); Q.sun(5.2, 52, 112, .7)                                                     # about 11 am in April: high, from the right
+Q.sky((.30, .37, .38), (.60, .66, .65), .50, .45); Q.sun(5.0, 44, 74, .6)                                                     # about 11 am in April: high, from the right
 log("recolour", RC.recolour(subjects=[], warm=[], sat=.14, support_dim=.95, keep=["ACV_river", "ACV_sun"])); P.grey_leaves(.2, .95); Q.green(.5)
-Q.air([m for m in bpy.data.materials if m.name.startswith(("ACV_slope", "ACV_leaf", "ACV_trunk", "ACV_bare", "ACV_river", "ACV_road", "ACV_hills", "ACV_grass", "Dry Grass"))], 90, 1500, .84, (.54, .61, .60), .66)
-sc = bpy.context.scene; cam = C.camera("camA", (0, 0, 2.4), (0, 10, 2), 28); cam.animation_data_clear(); cam.rotation_mode = "QUATERNION"; dist = 0.0; V0 = 5.0 / 24
+Q.air([m for m in bpy.data.materials if m.name.startswith(("ACV_slope", "ACV_leaf", "ACV_trunk", "ACV_bare", "ACV_river", "ACV_road", "ACV_hills", "ACV_grass", "Dry Grass"))], 90, 1700, .74, (.46, .53, .53), .40)
+sc = bpy.context.scene; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False
+for q in farm.node_tree.nodes:
+    if q.type == "BSDF_PRINCIPLED": q.inputs["Specular IOR Level"].default_value = 0; q.inputs["Coat Weight"].default_value = 0
+cam = C.camera("camA", (0, 0, 2.4), (0, 10, 2), 28); cam.animation_data_clear(); cam.rotation_mode = "QUATERNION"; dist = 0.0; V0 = 5.0 / 24
 for f in range(1, FRAMES + 1):                                   # steady, then the bus brakes over the last 2.2 s
     u = max(0.0, (f - (FRAMES - 78)) / 54); v = V0 * max(0.0, 1 - u) ** 1.0 if u > 0 else V0; dist += v; y = dist; x = float(cx(y)); ya = y + 17
     ca = Vector((x + .15, y, 2.35 + .5 * (H(np.array([x]), np.array([y]))[0]))); la = Vector((float(cx(ya)) * .75 + x * .25 + 3.4, ya, .75)); cam.location = ca; cam.rotation_quaternion = (la - ca).to_track_quat("-Z", "Y"); cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_quaternion", frame=f)
-log("metres travelled", round(dist, 1)); sc.frame_start, sc.frame_end = 1, FRAMES; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .4; sc.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or "120", .1, log)
+log("metres travelled", round(dist, 1)); sc.frame_start, sc.frame_end = 1, FRAMES; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .4; sc.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or "120", -.45, log)

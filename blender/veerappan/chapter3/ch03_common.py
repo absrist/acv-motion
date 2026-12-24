@@ -38,7 +38,7 @@ def green(amount=.5):
     """leaves and palm crowns half green; the palms' trunks stay grey"""
     for m in bpy.data.materials:
         if m.name.startswith("ACV_palm") and "trunk" in m.name: m.name = "ACV_ptrunk"
-    return RC.green_leaves(amount, prefixes=("ACV_leaf", "ACV_palm"))
+    return RC.green_leaves(amount, prefixes=("ACV_leaf", "ACV_palm", "ACV_coconut_frond"))
 
 
 def tubes(name, runs, mat):
@@ -108,9 +108,11 @@ def air(mats, d0, d1, most, colour=SKYC, strength=1.0):
         if not m.use_nodes or m.library: continue
         N, L = m.node_tree.nodes, m.node_tree.links; out = next((n for n in N if n.type == "OUTPUT_MATERIAL"), None)
         if not out or not out.inputs["Surface"].links or any(n.label == "ACV_air" for n in N): continue
-        src = out.inputs["Surface"].links[0].from_socket; em = N.new("ShaderNodeEmission"); em.label = "ACV_air"; em.inputs[0].default_value = (*colour, 1); em.inputs[1].default_value = strength
+        dst = out.inputs["Surface"]; sn = dst.links[0].from_node; sh = [i for i in sn.inputs if i.type == "SHADER"] if sn.type == "MIX_SHADER" else []
+        if len(sh) == 2 and sh[0].links and sh[0].links[0].from_node.type == "BSDF_TRANSPARENT" and sh[1].links: dst = sh[1]                 # a leaf card: the haze goes on the leaf, never on the see-through part round it
+        src = dst.links[0].from_socket; em = N.new("ShaderNodeEmission"); em.label = "ACV_air"; em.inputs[0].default_value = (*colour, 1); em.inputs[1].default_value = strength
         cd = N.new("ShaderNodeCameraData"); mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs[1].default_value = d0; mr.inputs[2].default_value = d1; mr.inputs[3].default_value = 0; mr.inputs[4].default_value = most
-        mx = N.new("ShaderNodeMixShader"); L.new(cd.outputs["View Distance"], mr.inputs[0]); L.new(mr.outputs[0], mx.inputs[0]); L.new(src, mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs["Surface"]); m.cycles.emission_sampling = "NONE"; out_.append(em)
+        mx = N.new("ShaderNodeMixShader"); L.new(cd.outputs["View Distance"], mr.inputs[0]); L.new(mr.outputs[0], mx.inputs[0]); L.new(src, mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], dst); m.cycles.emission_sampling = "NONE"; out_.append(em)
     return out_
 
 
