@@ -42,7 +42,7 @@ export const NEON: React.CSSProperties = {
 // Gopinatham night shot (public/veer/south_india_citylights_v1.jpg). moon: a soft moonlit gloss on the
 // land and water (user, 22 Dec), a wide pool of light that slides slowly. All off by default, so the finished CH10 maps don't
 // change (and 30 July 2000 had no moon).
-export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; solidBorders?: boolean; cityGlow?: number; moon?: number; boxNames?: boolean }> = ({ cam, c0, f, zoneOp, solidBorders = false, cityGlow = 0, moon = 0, boxNames = false }) => {
+export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; solidBorders?: boolean; cityGlow?: number; moon?: number; boxNames?: boolean; names?: boolean }> = ({ cam, c0, f, zoneOp, solidBorders = false, cityGlow = 0, moon = 0, boxNames = false, names = true }) => {
   const plate = useOn("plate"), routes = useOn("routes"), places = useOn("places");
   // parallax: the far terrain moves a few px less than the vectors (2-4 px over a whole move)
   const par: P = [Math.max(-4, Math.min(4, (cam.c[0] - c0[0]) * cam.s * 0.006)), Math.max(-4, Math.min(4, (cam.c[1] - c0[1]) * cam.s * 0.006))];
@@ -85,7 +85,7 @@ export const MapLayers: React.FC<{ cam: Cam; c0: P; f: number; zoneOp: number; s
           ))}
         </g>
       </svg>
-      {places && Object.entries(MAP.labels as unknown as Record<string, P>).map(([k, p]) => {
+      {places && names && Object.entries(MAP.labels as unknown as Record<string, P>).map(([k, p]) => {
         const s = toScreen(cam, p);
         const sea = k.includes("SEA") || k.includes("BAY");
         if (boxNames) return <NameBox key={k} at={s} name={k.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(" Of ", " of ")} op={tIn * 0.8 * clamp01((s[1] - 135) / 45)} />;   // never in the date row
