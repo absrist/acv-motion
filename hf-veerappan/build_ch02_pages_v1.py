@@ -12,9 +12,9 @@ CSS = "<style>.ntext { font-size: 60px; line-height: 1.30; top: 520px; transform
 NEWS = {
  "S02-news": (41, [dict(kind="fact", motion="push", dur=9.0, hl_at=2.6, text="The first interviews with Veerappan <hl>run in his magazine.</hl>"),
                    dict(kind="fact", motion="turn", dur=9.0, hl_at=3.4, text="1997. Veerappan takes 9&nbsp;forest officers. <hl>Gopal walks in, and gets them out.</hl>")]),
- "S06b-rumour": (43, [dict(kind="fact", motion="push", dur=22.0, hl_at=9.5, text="The rumour: 16&nbsp;crore rupees went in with Gopal. <hl>He laughs. He never took any, he says.</hl>")]),
+ "S06b-rumour": (43, [dict(kind="fact", motion="push", dur=22.0, hl_at=9.5, text="The rumour: 16&nbsp;crore rupees went in with Gopal. <hl>He laughs it off, and denies taking any.</hl>")]),
  "S09-tape": (44, [dict(kind="fact", motion="push", dur=13.0, hl_at=6.0, text="11 August 2000. A videotape reaches Chennai. <hl>Rajkumar is alive.</hl>")]),
- "S09c-accusation": (45, [dict(kind="fact", motion="turn", dur=19.0, hl_at=9.0, text="16 August 2000. The opposition leader says the Chief Minister planned it. <hl>She gives no proof.</hl>")]),
+ "S09c-accusation": (45, [dict(kind="fact", motion="turn", dur=19.0, hl_at=9.0, text="16 August 2000. The opposition leader accuses the Chief Minister of planning it. <hl>She gives no proof.</hl>")]),
 }
 for name, (seed, pages) in NEWS.items():
     path, total = N.build(pages, os.path.join(OUT, name), title=f"Veerappan CH02 {name} (build_ch02_pages_v1.py)", seed=seed)
@@ -72,8 +72,8 @@ sheet("S06-demands", 28.0, 'gsap.set("#sheet", {scale: 1.22, x: 60, y: 40, rotat
       + "mark(1, 7.8); mark(8, 10.6); mark(10, 14.5);")
 # S06 again (36 s + 2; 4 s longer since 24 Dec for "Not number 6. We'll come to that."): the whole page, slowly; the marks are there; nothing on it for him
 sheet("S06-again", 38.0, 'gsap.set("#l1 .ink, #l8 .ink, #l10 .ink", {backgroundSize: "100% 86%"});' + cam("scale: .86, x: 0, y: -250, rotationZ: 1.4, rotationY: -9, rotationX: 6", "scale: .70, x: 0, y: -214, rotationZ: -.6, rotationY: 0, rotationX: 0", 0, 38))
-# S11 (40 s + 2): in to line 6; the strip comes off; the rest goes dark
-sheet("S11-number-6", 42.0, cam("scale: .92, x: 0, y: -260, rotationZ: -1.0", "scale: 1.46, x: 20, y: -362, rotationZ: -.4", 0, 25)
+# S11 (53 s + 2; 13 s longer since 24 Dec: the VO gives the meaning of line 6 in plain words): in to line 6; the strip comes off; the rest goes dark
+sheet("S11-number-6", 55.0, cam("scale: .92, x: 0, y: -260, rotationZ: -1.0", "scale: 1.46, x: 20, y: -362, rotationZ: -.4", 0, 25)
       + 'tl.to("#ta, #tb", {opacity: 0, duration: .5}, 24.2); tl.to("#strip", {rotationZ: -7, y: -46, x: -30, duration: 1.0, ease: "power2.in"}, 24.6); tl.to("#strip", {rotationZ: -24, y: -760, x: -360, duration: 1.1, ease: "power2.in"}, 25.6);'
       + 'tl.to(".li:not(#l6), #head", {opacity: .10, duration: 3, ease: "sine.inOut"}, 26.4); tl.to("#light", {opacity: 0, duration: 3, ease: "sine.inOut"}, 26.4); tl.to("#light2", {opacity: 1, duration: 3, ease: "sine.inOut"}, 26.4); mark(6, 28.0);'
-      + cam("scale: 1.46, x: 20, y: -362, rotationZ: -.4", "scale: 1.54, x: 24, y: -382, rotationZ: -.2", 25, 17, "sine.out"))
+      + cam("scale: 1.46, x: 20, y: -362, rotationZ: -.4", "scale: 1.54, x: 24, y: -382, rotationZ: -.2", 25, 30, "sine.out"))
