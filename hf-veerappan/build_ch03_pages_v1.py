@@ -7,11 +7,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); KIT = os.path.join(HERE, ".."
 import acv_news as N, acv_cards, acv_routes as R
 OUT = os.path.join(HERE, "ch03-pages"); LOOK = os.path.join(KIT, "look-v1")
 CSS = """<style>.ntext { font-size: 60px; line-height: 1.30; top: 520px; transform: translateY(-50%); }
-.nkick { top: 292px; font-size: 30px; } .nquote { font-size: 74px; line-height: 1.10; top: 372px; } .nwho { top: 742px; font-size: 30px; }</style>\n"""
+.nkick { top: 306px; font-size: 30px; line-height: 1; color: #3a352d; white-space: nowrap; } .nquote { font-size: 70px; line-height: 1.12; top: 400px; left: 462px; width: 640px; } .nquote::before { color: #1e1b17; left: -60px; font-size: 130px; top: -20px; }</style>\n"""      # no red here: red is only the pulsing dot and the strip (PC, 24 Dec 14:50)
 NEWS = {      # name: (seed, pages, marked from the first frame?)
  "S02b-ambush": (51, [dict(kind="fact", motion="push", dur=16.0, hl_at=9.6, text="14 August 1992. An ambush. 6&nbsp;policemen and an informer are killed. <hl>One is <span style='white-space:nowrap'>Sub-inspector</span> Shakeel&nbsp;Ahmed.</hl>")], False),
  "S02b-again": (51, [dict(kind="fact", motion="push", dur=13.0, hl_at=0.0, text="14 August 1992. An ambush. 6&nbsp;policemen and an informer are killed. <hl>One is <span style='white-space:nowrap'>Sub-inspector</span> Shakeel&nbsp;Ahmed.</hl>")], True),
- "S05b-two-sides": (52, [dict(kind="quote", motion="turn", dur=15.0, kicker="A young man from the village, to a reporter", quote="We have come under tremendous threat from two sides.", who="1997")], False),
+ "S05b-two-sides": (52, [dict(kind="quote", motion="turn", dur=15.0, kicker="A villager, 1997", quote="We have come under tremendous threat from two sides.", who="")], False),
  "S07e-punished": (53, [dict(kind="fact", motion="push", dur=11.5, hl_at=6.6, text="2007. The human rights commission asks for 2.8&nbsp;crore rupees, <hl>for 89&nbsp;victims.</hl>"),
                         dict(kind="fact", motion="turn", dur=11.5, hl_at=5.4, text="2012. A court writes down what happened to the policemen. <hl>Not one had been identified.</hl>")], False),
  "S08b-tada": (54, [dict(kind="fact", motion="turn", dur=11.0, hl_at=5.6, text="TADA. A law against terrorism. <hl>It&rsquo;s so strict that you can hardly get bail.</hl>"),
@@ -63,8 +63,7 @@ def lights(name, dur, n, cols, amber, t_in, t_amber, labels, seed):
 .nm { position: absolute; left: 0; width: 1920px; text-align: center; opacity: 0; } .big { font-family: "Special Elite"; font-size: 92px; line-height: 1; } .wh { color: #F2F0E9; } .am { color: #F6B45C; } .sm { font-family: "Courier Prime"; font-weight: 700; font-size: 30px; letter-spacing: .10em; color: #a9ada6; margin-top: 16px; }
 """, f'<div id="all" class="layer">{dots}' + "".join(f'<div class="nm" id="{i}" style="{c}">{h}</div>' for i, h, c, _, _ in labels) + "</div>", js)
 lights("S07d-the-dead", 16.0, 66, 11, 36, (1.2, 5.0), (8.8, 11.4), [("a", '<div class="big wh">66</div><div class="sm">KILLED IN SHOOT-OUTS WITH THE TASK FORCE</div>', "top:800px", 4.4, 8.3), ("b", '<div class="big am">36</div><div class="sm">SUSPICIOUS, THE PANEL FOUND</div>', "top:800px", 9.0, None)], 66)
-lights("S10-landmine", 13.0, 50, 10, 4, (1.0, 3.6), (7.0, 8.2), [("a", '<div class="big wh">50</div><div class="sm">TRIED</div>', "top:790px", 3.4, 6.5), ("b", '<div class="big am">4</div><div class="sm">CONVICTED, 2001</div>', "top:790px", 7.4, None)], 50)
-page("S16-delhi", 10.0, '.dt { position: absolute; left: 0; width: 1920px; top: 492px; text-align: center; font-family: "Special Elite"; font-size: 76px; letter-spacing: .04em; color: #E8C27A; opacity: 0; }', '<div class="dt" id="t">29 AUGUST 2000</div>', 'tl.to("#t", {opacity: 1, duration: .8, ease: "power1.out"}, 1.0); tl.to("#t", {opacity: 0, duration: 1.2, ease: "power1.in"}, 4.6);')
+lights("S10-landmine", 13.0, 50, 10, 4, (1.0, 3.6), (7.0, 8.2), [("a", '<div class="big wh">50</div><div class="sm">TRIED FOR THE LANDMINE</div>', "top:790px", 3.4, 6.5), ("b", '<div class="big am">4</div><div class="sm">CONVICTED, 2001</div>', "top:790px", 7.4, None)], 50)
 
 # ---------------------------------------------------------------- see-through: the chapter card, typed, as II / THE HUT
 T = "THE JAIL"; CX = 960
@@ -80,3 +79,7 @@ def kit(name, dur, date=None, top=()):
     o = os.path.join(OUT, name); tr = os.path.join(o, "tracks"); os.makedirs(tr, exist_ok=True); json.dump({"frames": int(dur * 24), "pos": {}}, open(os.path.join(tr, "x_track.json"), "w"))
     acv_cards.build([dict(shot="x", date=bool(date), pins=[], under=[], over=[], top=list(top))], tr, o, cards_only=True, date=date, fps=24, title=f"Veerappan CH03 {name} (build_ch03_pages_v1.py)", extra_css=R.CSS + R.theme_css("final")); print(name, dur)
 kit("S12-day", 26.0, ("6 AUGUST 2000", "DAY 8 / 108")); kit("S07a-heard", 8.0, None, [R.ecard("h1", 1848, 132, "243 people heard", start=1.0)]); kit("S09-people", 18.0, None, [R.ecard("p1", 1848, 132, "51 people", start=1.6)])
+# S16: the date alone on black, in the film's own date letters (Courier Prime Bold, gold, the tight grainy glow)
+kit("S16-delhi", 10.0, ("29 AUGUST 2000", "DAY 31 / 108")); f = os.path.join(OUT, "S16-delhi", "index.html"); h = open(f, encoding="utf-8").read(); z = 'tl.set({}, {}, 10.0000);'; assert h.count(z) == 1 and h.count("</head>") == 1
+h = h.replace("</head>", "<style>html, body, #root { background: #000 !important; } .dateback, .days { display: none !important; } .neon { left: 0; width: 1920px; top: 500px; text-align: center; font-size: 78px; opacity: 0; }</style>\n</head>")
+open(f, "w", encoding="utf-8").write(h.replace(z, 'tl.to(".neon", {opacity: 1, duration: .8, ease: "power1.out"}, 1.0); tl.to(".neon", {opacity: 0, duration: 1.2, ease: "power1.in"}, 4.6); ' + z))
