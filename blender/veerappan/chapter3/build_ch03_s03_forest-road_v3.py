@@ -7,6 +7,7 @@ os.environ.setdefault("FB1_FRAMES", "480")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ch03_common as Q
 from ch03_common import *
+from mathutils import Quaternion, Vector
 OUTB, STILL, SMP, FR = K.args(); log = lambda *a: print("[road]", *a, flush=True)
 rng = random.Random(1993); nr = np.random.default_rng(1993); C.reset(); M = P.materials()
 tmp = bpy.data.materials.new("tmp")
@@ -72,10 +73,18 @@ for y, e_ in zip(nr.uniform(-4, 172, 11000), nr.normal(3.1, .55, 11000)):      #
     if e_ < 2.1 or Q.fbm(np.array([e_]), np.array([y]), 3, 2, 55, True)[0] < .42: continue
     x = float(cx(y)) + e_; gp.append((x, y, gz(x, y) - .015, rng.randrange(max(1, ng)), rng.uniform(.35, 1.0)))
 if ng: Q.put("ACV_grass", gr, gp, 5)
+rocks = []
+def seat(o):                                                                # no stone hangs in the air: lean it with the slope, then sink it until its underside is in the ground
+    x, y, _ = o.location; e = .35 * max(.3, o.scale[0]); n_ = Vector((gz(x - e, y) - gz(x + e, y), gz(x, y - e) - gz(x, y + e), 2 * e)).normalized(); o.rotation_mode = "QUATERNION"
+    o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(n_) @ Quaternion((0, 0, 1), o["rz"]); me = o.data; k = len(me.vertices); v = np.empty(k * 3, np.float32); me.vertices.foreach_get("co", v); w = np.empty(k * 3, np.float32); me.vertex_normals.foreach_get("vector", w)
+    R = np.array(o.rotation_quaternion.to_matrix()); v = v.reshape(-1, 3) @ R.T * o.scale[0] + np.array(o.location); w = w.reshape(-1, 3) @ R.T; u = v[w[:, 2] < -.15] if (w[:, 2] < -.15).sum() > 20 else v
+    g = np.where((u[:, 0] > -13) & (u[:, 0] < 15) & (u[:, 1] > -7) & (u[:, 1] < 173), C.ground_z(FN, np.clip(u[:, 0], -13, 15).astype(np.float32), np.clip(u[:, 1], -7, 173).astype(np.float32)), C.ground_z(FL, u[:, 0].astype(np.float32), u[:, 1].astype(np.float32)))
+    hgt = float(np.ptp(v[:, 2])); hang = float(np.percentile(u[:, 2] - g, 97)); down = min(max(hang, 0) + .02 * hgt, .62 * hgt); o.location.z -= down; rocks.append((max(0.0, hang - down), hgt, x, y))
 for i in range(150):                                                        # stones over the join
-    y = rng.uniform(4, 150); x = rng.uniform(13, 58); ms.add_model(rng.choice(("Forest Rock", "Forest Boulder")), (x, y, gz(x, y)), rot_z=rng.uniform(0, 360), scale=rng.uniform(.10, .42) * (1.5 if rng.random() < .12 else 1))
+    y = rng.uniform(4, 150); x = rng.uniform(13, 58); o = ms.add_model(rng.choice(("Forest Rock", "Forest Boulder")), (x, y, gz(x, y)), rot_z=rng.uniform(0, 360), scale=rng.uniform(.10, .42) * (1.5 if rng.random() < .12 else 1)); o["rz"] = o.rotation_euler.z; seat(o)
 for i in range(70):
-    y = rng.uniform(2, 150); s = rng.choice((-1, 1)); x = float(cx(y)) + s * rng.uniform(2.6, 12); ms.add_model(rng.choice(("Forest Rock", "Forest Boulder")), (x, y, gz(x, y)), rot_z=rng.uniform(0, 360), scale=rng.uniform(.12, .5) if s > 0 else rng.uniform(.15, .75))
+    y = rng.uniform(2, 150); s = rng.choice((-1, 1)); x = float(cx(y)) + s * rng.uniform(2.6, 12); o = ms.add_model(rng.choice(("Forest Rock", "Forest Boulder")), (x, y, gz(x, y)), rot_z=rng.uniform(0, 360), scale=rng.uniform(.12, .5) if s > 0 else rng.uniform(.15, .75)); o["rz"] = o.rotation_euler.z; seat(o)
+bad = [r for r in rocks if r[0] > .015]; log("stones", len(rocks), "still hanging", len(bad), [tuple(round(q, 2) for q in r) for r in bad[:8]])
 # small stones and dry leaves on the road and its edges
 sc_ = bpy.data.collections.new("ACV_pebble_protos"); lc = bpy.data.collections.new("ACV_dryleaf_protos"); st_m = photo_grey("ACV_pebble", "dry_ground_01", "#3b3c36", "#84837a", (.9, 1), 3.0, nstr=.6); lf_m = [solid(f"ACV_dryleaf_{i}", h, .95) for i, h in enumerate(("#8d8474", "#a0967f", "#766d5c"))]
 for c_ in (sc_, lc): C.col().children.link(c_)
