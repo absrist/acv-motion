@@ -47,7 +47,7 @@ bed("bed_embers_loop", 244.6, 277.4, -33, .8, .6); bed("bed_night_crickets_loop"
 bed("room", 277, 297.4, -44, .5, .6); hit(P + "1", 277.0, -21); hit(M, 286.5, -25)
 # E, the white shirt
 bed("bed_night_crickets_loop", 296.5, 336.2, -35, 1.2, .3); bed("bed_wind_trees_loop", 296.5, 336.2, -40, 1.2, .3); hit("S13_sheet_flaps_1", 309.0, -30, pan=.4); hit("S13_sheet_flaps_3", 322.5, -30, pan=.3)
-hit("S13_camera_button", 335.9, -16); bed("S13_wind_mic_loop", 336.1, 373.9, -31, .15, .06)
+hit("S13_camera_button", 335.9, -16); bed("S13_wind_mic_loop", 336.1, 373.9, -31, .15, .06); bed("S13_camera_motor_loop", 336.1, 373.75, -44, .4, .06)
 for t, k, p in ((339.5, 1, -.3), (345.2, 2, .3), (346.0, 3, .3), (355.0, 1, -.2), (363.8, 2, .2), (364.5, 1, .2)): hit(f"S13_sheet_flaps_{k}", t, -22, pan=p)
 hit("S13_camera_button", 373.7, -16); bed("room", 374, 409, -44, .4, 1); hit(P + "2", 374.0, -21); hit(M, 380.0, -25); hit(P + "3", 391.0, -21); hit(M, 400.0, -25)
 # F, the walk, the elephant, number 6
