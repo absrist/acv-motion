@@ -8,7 +8,7 @@ import { useFonts, camAt, toScreen, PL, type Cam, type P } from "./VeerLocator";
 import { FPS, ramp, clamp01, useOn, MapLayers, NameBox, Beacon, Shell, LayerCtx, LAYERS, GLOSS_WIDE, type Layer } from "./VeerLocatorV2";
 
 const N = 12 * FPS;
-const CAM: Cam[] = [{ f: 0, c: [400, 30], s: 0.94 }, { f: N, c: [-150, 235], s: 1.9 }];
+const CAM: Cam[] = [{ f: 0, c: [400, -100], s: 0.94 }, { f: N, c: [-150, 235], s: 1.9 }];
 
 export const Border: React.FC<{ cam: Cam; op: number }> = ({ cam, op }) => !useOn("routes") ? null : (
   <g transform={`translate(960 540) scale(${cam.s}) translate(${-cam.c[0]} ${-cam.c[1]})`} opacity={op}>
