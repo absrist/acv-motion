@@ -66,6 +66,6 @@ else:
         for f in range(1, FRAMES + 1, 2): a = a0 + w0 * f; r = r0 * (1 + .4 * math.sin(.071 * f + i)); o.location = (bx + r * math.cos(a), by - .05 + .7 * r * math.sin(a), bz - .02 + .10 * math.sin(.13 * f + 2 * i)); o.rotation_euler = (math.sin(f * 1.7) * .8, a, a * 1.3); o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
     for i in range(60): x, y = GX + rng.choice((-1, 1)) * rng.uniform(3.6, 6.5), rng.uniform(-3, -.7); ms.add_model("Dry Grass", (x, y, gz(x, y)), rot_z=rng.uniform(0, 360), variant=rng.choice("ABCDE"), lod=1, scale=rng.uniform(.4, .8), sink=.01)
     C.light("night", key_energy=.5, key_rot=(48, 0, -30), world_strength=.40, haze=((GX, -4, 3), (16, 9, 7), .018))
-    log("recolour", RC.recolour(subjects=["ACV_door", "ACV_gate", "ACV_bulb"], warm=["ACV_bulb"], warm_emit=["ACV_bulb"], subject_sat=.3, keep=["ACV_puddle", "ACV_beam_haze", "ACV_key"])); P.grey_leaves(); RC.green_leaves(.5)
+    log("recolour", RC.recolour(subjects=["ACV_door", "ACV_gate", "ACV_bulb"], warm=["ACV_bulb"], warm_emit=["ACV_bulb"], subject_sat=.3, keep=["ACV_puddle", "ACV_beam_haze", "ACV_key"])); P.grey_leaves(); # night: the leaves stay grey (PC, 24 Dec)
     C.camera_move("camA", (GX - 1.5, -11.6, GZ + 1.35), (GX + .55, -6.2, GZ + 1.45), (GX + .35, 0, GZ + 2.35), (dx, 0, GZ + 1.65), 34, focus=(dx, -.1, GZ + 1.3), fstop=4.0, frames=FRAMES); EXPO = 1.0; DEF = "150"
 bpy.context.scene.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or DEF, EXPO, log)

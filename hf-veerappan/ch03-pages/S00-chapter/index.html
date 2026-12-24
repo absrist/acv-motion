@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><!-- Veerappan CH03 S00-chapter (build_ch03_pages_v1.py) --><style>@font-face { font-family: "Special Elite"; src: url("assets/fonts/SpecialElite-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; src: url("assets/fonts/CourierPrime-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; src: url("assets/fonts/CourierPrime-Bold.ttf"); }
+@font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: transparent; } #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; } .layer { position: absolute; inset: 0; }
+.gr { position: absolute; inset: 0; background: url("assets/grain.png"); opacity: .045; mix-blend-mode: screen; }
+
+.ch { position: absolute; left: 560px; width: 800px; text-align: center; color: #F2F0E9; white-space: pre; text-shadow: 0 0 1px #071C1A, 0 3px 10px rgba(7,28,26,.85), 0 0 34px rgba(7,28,26,.55); } .bk { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,7,7,0) 50%, rgba(4,7,7,.86) 64%, rgba(4,7,7,.94) 100%); opacity: 0; }
+#num { top: 690px; font-family: "Courier Prime"; font-weight: 700; font-size: 46px; letter-spacing: .10em; opacity: 0; } #rule { position: absolute; left: 916px; top: 764px; width: 88px; height: 2px; background: #D8D7D1; opacity: 0; box-shadow: 0 1px 6px rgba(7,28,26,.8); }
+#ttl { top: 790px; font-family: "Special Elite"; font-size: 104px; letter-spacing: .05em; } #ttl span { opacity: 0; }
+</style></head><body><div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="10.0" data-layout-allow-overlap><div id="s0" class="layer clip" data-start="0" data-duration="10.0" data-track-index="1"><div id="card" class="layer"><div class="bk" id="bk"></div><div class="ch" id="num">III</div><div id="rule"></div><div class="ch" id="ttl"><span id="k0">T</span><span id="k1">H</span><span id="k2">E</span><span id="k3"> </span><span id="k4">J</span><span id="k5">A</span><span id="k6">I</span><span id="k7">L</span></div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><script>
+window.__timelines = window.__timelines || {}; const tl = gsap.timeline({ paused: true });
+tl.to("#bk", {opacity: 1, duration: 1.0, ease: "sine.inOut"}, 0.2); tl.to("#num", {opacity: 1, duration: .6, ease: "power1.out"}, 1.0); tl.to("#rule", {opacity: .8, duration: .6, ease: "power1.out"}, 1.3);
+[1.90, 2.08, 2.22, 2.40, 2.66, 2.82, 3.02, 3.18].forEach((t, i) => tl.set("#k" + i, {opacity: 1}, t));
+tl.to("#card", {opacity: 0, duration: 1.1, ease: "power1.in"}, 8.0);
+
+tl.set({}, {}, 10.0); window.__timelines["main"] = tl;
+</script></body></html>

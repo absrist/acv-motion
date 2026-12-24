@@ -4,5 +4,6 @@ cd "$(dirname "$0")"; export FB1_RES=1920x1080
 one() { s=$1; n=$2; f=$3; shift 3; [ -n "$ONLY" ] && [[ " $ONLY " != *" ${n%%_*} "* ]] && return
   env "$@" blender -b --factory-startup --python build_ch03_${s}.py -- "$PWD/ch03_${n}.blend" "$PWD/stills/${n}_still.png" 160 $f > logs/${n}_still.log 2>&1; echo "$n exit $? $(ls -la stills/${n}_still*.png 2>/dev/null | awk '{print $5}' | tail -1)"; }
 ONLY="$*"
-one s02_verandah_v1 s02_verandah_v1 90 A=1; one s14_bench_v1 s14_bench_v1 140 A=1; one s08-s09_jail_v1 s08_jail-wall_v1 1 SHOT=wall; one s08-s09_jail_v1 s09_door_v1 150 SHOT=door
-one s13_court_v1 s13_court_v1 190 A=1; one s03_forest-road_v1 s03_forest-road_v1 120 A=1; one s06_mmhills_v1 s06_mmhills_v1 230 A=1
+# the PC's order (24 Dec): S02 S09 S03 S06 S08 S13 S14
+one s02_verandah_v1 s02_verandah_v1 90 A=1; one s08-s09_jail_v1 s09_door_v1 150 SHOT=door; one s03_forest-road_v1 s03_forest-road_v1 120 A=1; one s06_mmhills_v1 s06_mmhills_v1 230 A=1
+one s08-s09_jail_v1 s08_jail-wall_v1 1 SHOT=wall; one s13_court_v1 s13_court_v1 190 A=1; one s14_bench_v1 s14_bench_v1 140 A=1

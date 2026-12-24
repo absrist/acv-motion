@@ -55,7 +55,7 @@ C.light("night", key_energy=1.15, key_rot=(52, 0, 28), world_strength=.42, haze=
 CAM0, CAM1 = (-5.55, 1.62, FZ + 1.12), (-2.70, 1.30, FZ + .80)
 P.mist_cards((CAM0[0], 0, 1.3), (6.0, -14, 1.3), ((17, .16, .40, 3.4), (22, .28, .55, 5.0), (30, .42, .75, 8.5), (40, .55, .9, 13)))
 P.area("ACV_sky_edge", (1.5, -4.0, 3.2), (.5, 1.0, FZ), (5, 1.6), 46)
-log("recolour", RC.recolour(subjects=["ACV_lantern", "ACV_tumbler"], warm=["ACV_lantern"], warm_emit=["ACV_lantern", "ACV_flame"], subject_sat=.4, keep=["ACV_beam_haze", "ACV_mist", "ACV_key", "ACV_sky"])); P.grey_leaves(); RC.green_leaves(.5)
+log("recolour", RC.recolour(subjects=["ACV_lantern", "ACV_tumbler"], warm=["ACV_lantern"], warm_emit=["ACV_lantern", "ACV_flame"], subject_sat=.4, keep=["ACV_beam_haze", "ACV_mist", "ACV_key", "ACV_sky"])); P.grey_leaves(); # night: the leaves stay grey (PC, 24 Dec)
 # the lantern burns down between 11.5 s and 13 s, two flickers, then out
 F1, F2 = int(FRAMES * .70), int(FRAMES * .83); fl = bpy.data.objects["ACV_lantern_flame"]
 for f, k in ((1, 1), (F1, 1), (F1 + 10, .55), (F1 + 18, .8), (F1 + 30, .30), (F1 + 38, .42), (F2, 0)):
