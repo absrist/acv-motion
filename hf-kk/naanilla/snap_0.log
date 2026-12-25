@@ -1,0 +1,45 @@
+◆  Capturing 7 frames at [2.7s, 7.3s, 12.5s, 25s, 50.2s, 52.2s, 59.9s] from naanilla
+[HyperFrames] Not inlining "assets/img/desk.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/bag.png" (3.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/crawl.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/car.png" (2.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/grave.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/jump.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/mails.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/glasses.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/mats.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/shake.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/window.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/managerdance.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/conga.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/catroom.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 2 loaded
+[hyperframes] snapshot: frame 1/7 at 2.7s
+[hyperframes] snapshot: frame 2/7 at 7.3s
+[hyperframes] snapshot: frame 3/7 at 12.5s
+[hyperframes] snapshot: frame 4/7 at 25s
+[hyperframes] snapshot: frame 5/7 at 50.2s
+[hyperframes] snapshot: frame 6/7 at 52.2s
+[hyperframes] snapshot: frame 7/7 at 59.9s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\.hyperframes\video-state.json
+
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_0\frame-00-at-2.7s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_0\frame-01-at-7.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_0\frame-02-at-12.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_0\frame-03-at-25s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_0\frame-04-at-50.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_0\frame-05-at-52.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_0\frame-06-at-59.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_0\contact-sheet.jpg (grid view for AI review)

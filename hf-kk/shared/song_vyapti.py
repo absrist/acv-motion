@@ -22,7 +22,7 @@ A = 137.56  # end of the first sung block of chorus 2
 
 W = dict(
  intro=[[("ನೀವು", 2.0), ("ಕರೆ", 2.36)], [("ಮಾಡಿದ", 2.66)], [("ಚಂದಾದಾರರು...", 3.02)]], intro2=[[("dance", 6.1, "b")], [("ಮಾಡ್ತಿದ್ದಾರೆ", 6.62)]],
- v1=[[("ಮೂರು", 22.46), ("ತಿಂಗ್ಳು", 23.3)], [("ಒಂದು", 24.2), ("message", 24.8, "b"), ("ಇಲ್ಲ", 25.7)]], v2=[[("ಈಗ", 26.4), ("ಹನ್ನೊಂದು ಕಾಲು,", 27.0, "b")], [("ಯಾಕೋ", 28.6), ("ಗೊತ್ತಿಲ್ಲ", 29.2)]],
+ v1=[[("ಮೂರು", 22.5), ("ತಿಂಗ್ಳು", 23.6)], [("ಒಂದು", 24.3), ("message", 25.0, "b"), ("ಇಲ್ಲ", 25.65)]], v2=[[("ಈಗ", 26.2), ("ಹನ್ನೊಂದು ಕಾಲು,", 26.8, "b")], [("ಯಾಕೋ", 28.3), ("ಗೊತ್ತಿಲ್ಲ", 29.1)]],
  v3=[[("“Miss you”", 30.1, "b"), ("ಅಂತ", 31.44)], [("ಬರ್ದಿದೀಯ", 32.1), ("ನೀನು", 33.12)]], v4=[[("Miss", 34.0), ("ಮಾಡಿದ್ದು", 34.5)], [("bus-ಅಲ್ಲ,", 35.68), ("ನನ್ನನ್ನು", 36.68, "b")]],
  p1=[[("ಜೇಬಲ್ಲಿ", 37.56), ("phone-u", 38.52, "b"), ("ನಡುಗ್ತಾನೇ ಇದೆ", 39.12)]], p2=[[("DJ beat-u", 40.94, "b"), ("ಅದ್ಕಿಂತ", 42.32), ("ಜೋರಾಗಿದೆ", 43.08)]],
  c1=[[("ವ್ಯಾಪ್ತಿ", 46.44, "b")], [("ಪ್ರದೇಶದ", 47.84)], [("ಹೊರಗಿದೀನಿ", 48.66)]], c2=[[("ನಿನ್", 50.4), ("tower", 51.44, "b")], [("ಸಿಗದ", 52.0), ("ಕಡೆ", 52.4), ("ಇದೀನಿ", 52.9)]],
@@ -46,7 +46,12 @@ CUT = dict(card=(0, 7.4), cobweb=(7.4, 15.7), wire=(15.7, 22.35), ex=(22.35, 30.
  circle=(37.5, 46.3), tower=(46.3, 54.2), knit=(54.2, 58.1), dj=(58.1, 61.75), bouncer=(61.75, 69.72), noring=(69.72, 77.5), opsdance=(77.5, 84.4), torn=(84.4, 93.5),
  heart=(93.5, 96.88), password=(96.88, 100.5), shirt=(100.5, 104.75), rag=(104.75, 108.32), pocket=(108.32, 114.95), terrace=(114.95, 122.88), slips=(122.88, 126.6),
  headset=(126.6, 130.2), pull=(130.2, 139.3))
-CUT.update(BR_CUT := dict(thumb=(139.3, 145.2), inch=(145.2, 149.5), snatch=(149.5, 153.2), push=(153.2, 157.0), auto=(157.0, 163.2), party=(163.2, 179.6), empty=(179.6, 195.59)))
+CUT.update(alone=(139.3, 146.9), thumb=(146.9, 154.1), inch=(150.05, 154.1), snatch=(154.1, 156.95), push=(156.95, 160.8), auto=(160.8, 169.1), party=(169.1, 179.7), empty=(179.7, 195.59))
+W.update(b1=[[("ಸುಳ್ಳು", 147.0), ("ಹೇಳಲ್ಲ,", 147.6)], [("ಒಂದ್ ಸಲ", 148.3), ("ಕೈ", 149.1), ("ಹೋಯ್ತು", 149.5)]], b2=[[("ಹಸಿರು", 150.2, "b"), ("button", 151.0, "b"), ("ಮೇಲೆ", 151.6)]], b2b=[[("ಬೆರಳು", 152.2), ("ನಿಂತೋಯ್ತು", 153.0)]],
+ b3=[[("Friend-u", 154.2, "b"), ("phone", 154.7), ("ಕಿತ್ತು", 155.2)], [("ಜೇಬಲ್ಲಿಟ್ಟ", 156.0)]], b4=[[("“ಕುಣಿಯೋ ಲೋ”", 157.2, "b"), ("ಅಂತ", 158.3)], [("ಮಧ್ಯಕ್ಕೆ", 159.1), ("ತಳ್ಬಿಟ್ಟ!", 159.98)]],
+ z1=[[("ವ್ಯಾಪ್ತಿ", 160.98, "b")], [("ಪ್ರದೇಶದ", 162.1)], [("ಹೊರಗಿದೀನಿ", 163.07)]], z2=[[("ನಿನ್", 165.3), ("tower", 165.88, "b")], [("ಸಿಗದ", 166.53), ("ಕಡೆ", 166.9)], [("ಇದೀನಿ", 167.33)]],
+ z3=[[("ಎಷ್ಟು ಸಲ", 169.3), ("ಮಾಡ್ತೀಯ", 170.77), ("ಮಾಡು", 172.0, "b")]], z4=[[("ಈಗ ನನ್ ಕಿವೀಲಿ", 173.35), ("ಬೇರೆ ಹಾಡು", 174.9, "b")]], z5=[[("ಬೇಡಿ!", 176.74, "b"), ("ಬೇಡಿ!", 177.5, "b"), ("ಪ್ರಯತ್ನಿಸಬೇಡಿ!", 178.3)]],
+ o1=[[("ನೀವು", 181.3), ("ಕರೆ", 181.92), ("ಮಾಡಿದ", 182.3)], [("ಚಂದಾದಾರರು...", 182.7)]], o2=[[("ಇನ್ನೂ", 184.9, "b")], [("dance", 185.64, "b"), ("ಮಾಡ್ತಿದ್ದಾರೆ", 186.6)]])
 
 # cord paths on a 1920x1080 field, a different line every time
 CORDS = ["M-80 930C300 760 520 1090 860 900S1420 620 2000 860", "M-80 180C420 60 700 420 1040 260S1560 40 2000 330", "M260 1160C380 700 900 980 960 560S1500 260 1640 -80",
@@ -95,9 +100,11 @@ def full():
     s("bouncer", (1.0, 1.1, 60, 78, 0, 0), [T("c5", 60, 50, 80, "tg"), T("c6", 60, 185, 80, "tg")])
     fl = lambda t, x, y, sz, r, c="b": p.layer(f'<div class="tx dy" style="font-size:{sz}px;rotate:{r}deg"><span class="w {c}">ಬೇಡಿ!</span></div>', t, CUT["noring"][1], (x, y, 700, 260), z=12, anim=[(".w", {"opacity": 0, "scale": 1.6}, {"opacity": 1, "scale": 1}, t, .12, "power3.out")])
     p.shot("noring.png", *CUT["noring"], cam=(1.1, 1.0, 50, 90, 0, 0))
-    B = beat(69.7, 77.4)
-    fl(B[1], 70, 470, 104, -7, ""); fl(B[3], 1470, 500, 104, 6)
-    p.layer('<div class="tx dy" style="font-size:104px"><span class="w">ಪ್ರಯತ್ನಿಸಬೇಡಿ!</span></div>', B[5], CUT["noring"][1], (560, 690, 1000, 220), z=13, anim=[(".w", {"opacity": 0, "scale": 1.6}, {"opacity": 1, "scale": 1}, B[5], .12, "power3.out")])
+    fl(70.21, 70, 470, 104, -7, ""); fl(71.18, 1470, 500, 104, 6)
+    p.layer('<div class="tx dy" style="font-size:104px"><span class="w">ಪ್ರಯತ್ನಿಸಬೇಡಿ!</span></div>', 72.1, CUT["noring"][1], (560, 690, 1000, 220), z=13, anim=[(".w", {"opacity": 0, "scale": 1.6}, {"opacity": 1, "scale": 1}, 72.1, .12, "power3.out")])
+    n = p.n
+    for q, t in ((n - 2, 74.03), (n - 1, 74.96), (n, 75.92)):
+        p.js.append(f'tl.fromTo("#l{q} .in",{{scale:1.22}},{{scale:1,duration:.3,ease:"power2.out",immediateRender:false}},{t});')
     B = beat(77.4, 84.4, 2); ks = []
     for n, t in enumerate(B): ks += [(t, 1.05, 14 * (-1) ** n, 0, "power2.out"), (t + .5, 1.0, 0, 0, "power2.out")]
     p.shot("opsdance.png", *CUT["opsdance"], cam=(1, 1, 50, 60, 0, 0), keys=[(77.5, 1.08, 0, 0)] + [(a, b, c, d, e) for a, b, c, d, e in ks if a < 84.3])
@@ -112,14 +119,57 @@ def full():
     s("headset", (1.0, 1.05, 55, 50, 0, 0), [T("d4", 80, 90, 78)])
     s("pull", (1.0, 1.12, 60, 50, 0, 0), [T("d5", 80, 120, 80, "tg", out=134.0), T("d6", 80, 120, 80, "tg")])
     rest(p, s, fl, beat)
-    for n, k in [("wire", 0), ("circle", 3), ("knit", 1), ("dj", 5), ("noring", 4), ("opsdance", 2), ("pocket", 6), ("slips", 1), ("thumb", 0)]:
+    for n, k in [("wire", 0), ("circle", 3), ("knit", 1), ("dj", 5), ("noring", 4), ("opsdance", 2), ("pocket", 6), ("slips", 1), ("alone", 0), ("snatch", 5), ("auto", 1), ("party", 3), ("empty", 4)]:
         cord(p, CUT[n][0], k)
     p.write(os.path.join(K, "vyapti"))
 
 
 def rest(p, s, fl, beat):
-    for n in ("thumb", "inch", "snatch", "push", "auto", "party", "empty"): s(n, (1.0, 1.06, 50, 50, 0, 0))
+    s("alone", (1.0, 1.1, 62, 40, 0, 0))
+    # his thumb and her plug, one inch away at the same moment; the cord is the line between them
+    a, b = CUT["thumb"]; m = CUT["inch"][0]
+    p.shot("thumb.png", a, b, cam=(1, 1, 50, 50, 0, 0), keys=[(a, 1.0, 0, 0), (m, 1.05, 0, 0), (m + .45, 1.12, -640, -20, "power3.inOut"), (b, 1.18, -690, -40)], texts=[dict(T("b1", 60, 60, 88, "dy"), out=m - .1)])
+    i = p.shot("inch.png", m, b, box=(960, 0, 960, 1080), pos="26% 50%", cam=(1.0, 1.1, 45, 50, 0, 0), z=3, track=2, tin=({"x": 960}, {"x": 0}, .45, "power3.out"))
+    p.html.append(f'<div class="clip layer" id="dv" data-start="{m}" data-duration="{b - m:.3f}" data-track-index="6" style="inset:0;z-index:8"><div class="in"><svg width="1920" height="1080"><g fill="none" stroke-linecap="round"><path d="M960 -30C930 260 992 520 958 760S975 1000 960 1120" stroke="#4d0a10" stroke-width="38"/><path d="M960 -30C930 260 992 520 958 760S975 1000 960 1120" stroke="#a81c26" stroke-width="31"/><path d="M960 -30C930 260 992 520 958 760S975 1000 960 1120" stroke="#bf2f38" stroke-width="20" stroke-dasharray="7 9" opacity=".75"/></g></svg></div></div>')
+    p.tw("#dv .in", {"x": 1000}, {"x": 0}, m, .45, "power3.out")
+    for k, x, c in (("b2", 60, "dy"), ("b2b", 1040, "tg")):
+        _, h = p.words(T(k, x, 890, 80, c), b)
+        p.html.append(f'<div class="clip layer" id="dw{k}" data-start="{m}" data-duration="{b - m:.3f}" data-track-index="{8 if c == "dy" else 9}" style="inset:0;z-index:9"><div class="in">{h}</div></div>')
+    s("snatch", (1.0, 1.08, 80, 20, 0, 0), [T("b3", 60, 770, 88, "dy")])
+    s("push", (1.08, 1.0, 50, 60, 0, 0), [T("b4", 60, 70, 92, "dy")])
+    s("auto", (1.0, 1.08, 60, 45, 0, 0), [dict(T("z1", 60, 90, 96, "tg"), out=165.0), T("z2", 60, 90, 96, "tg")])
+    s("party", (1.0, 1.12, 50, 40, 0, 0), [dict(T("z3", 60, 900, 92, "dy"), out=173.0), dict(T("z4", 60, 900, 92, "dy"), out=176.5), T("z5", 60, 900, 92, "dy")])
+    s("empty", (1.0, 1.12, 60, 60, 0, 0), [T("o1", 70, 110, 80, "tg"), T("o2", 70, 400, 96, "tg")])
+    i = p.uid("l"); p.html.append(f'<div class="clip layer" id="{i}" data-start="193.4" data-duration="2.19" data-track-index="6" style="inset:0;z-index:50"><div class="in" style="background:#000"></div></div>')
+    p.tw(f"#{i} .in", {"opacity": 0}, {"opacity": 1}, 194.0, 1.4, "power1.in")
+
+
+def short():
+    """the switchboard stays on top with the words pasted on its wood; his night plays below; the cord hangs from the lit socket"""
+    S0, S1 = 37.5, 77.5; PT, PH = 700, 1220; IW = round(PH * 16 / 9)
+    p = Page("vyapti-short", 1080, 1920, S1 - S0, t0=S0, css=CSS + ".tx{line-height:1.46}", bg="#120a06", title="Vyapti Short")
+    q = lambda cx: -max(0, min(IW - 1080, round(cx / 1920 * IW - 540)))
+    def s(n, c0, c1=None, k0=1.0, k1=1.06, keys=None, oy=50):
+        a, b = CUT[n]; c1 = c0 if c1 is None else c1; b = min(b, S1)
+        p.shot(n + ".png", a, b, box=(0, PT, 1080, PH), imgcss=f"width:{IW}px;max-width:none;height:{PH}px", cam=(1, 1, 50, oy, 0, 0),
+               keys=keys or [(a, k0, q(c0), 0), (b, k1, q(c1), 0)])
+    a, b = CUT["circle"]; X = q(1000)
+    s("circle", 0, keys=[(a, 2.7, -(1040 / 1920 * IW - 540) * 2.7, -(720 / 1080 * PH - PH / 2) * 2.7), (39.3, 2.55, -(1040 / 1920 * IW - 540) * 2.55, -(720 / 1080 * PH - PH / 2) * 2.55), (41.0, 1.0, X, 0, "power3.inOut"), (b, 1.05, X, 0)])
+    s("tower", 1300, 1240); s("knit", 1130, 1170); s("dj", 1130, 1180); s("bouncer", 1180, 1150); s("noring", 960, 960, 1.12, 1.0, oy=90)
+    i = p.layer('<img src="assets/img/panel.png" style="position:absolute;left:0;top:0"><div class="lamp" style="left:534px;top:391px;width:220px;height:220px"></div><div style="position:absolute;left:0;right:0;bottom:0;height:10px;background:#0008"></div>', S0, S1, (0, 0, 1080, 740), z=10, track=3, css="box-shadow:0 14px 30px #000c")
+    for k in range(300):
+        t = .58 + k * .9524
+        if S0 <= t < S1 - .3: p.js.append(f'tl.fromTo("#{i} .lamp",{{opacity:1}},{{opacity:.15,duration:.7,immediateRender:false}},{t - S0:.3f});')
+    def w(k, a, b, size, y=70, cls="tg"):
+        L = W[k]; _, h = p.words(dict(lines=[[(x[0], x[1] - (.5 if x[1] < S0 + .1 else 0), *x[2:]) for x in l] for l in L], x=50, y=y, size=size, cls=cls, style=STAMP), b)
+        v = p.vis(a, b); j = p.uid("l")
+        p.html.append(f'<div class="clip layer" id="{j}" data-start="{v[0]}" data-duration="{v[1]}" data-track-index="4" style="inset:0;z-index:12"><div class="in">{h}</div></div>')
+    W["p1s"] = [W["p1"][0][:2], W["p1"][0][2:]]; W["p2s"] = [W["p2"][0][:1], W["p2"][0][1:]]; W["c1s"] = [W["c1"][0] + W["c1"][1], W["c1"][2]]
+    W["c5s"] = [W["c5"][0][:2], W["c5"][0][2:]]; W["c6s"] = [W["c6"][0][:2], W["c6"][0][2:]]; W["ns"] = [[("ಬೇಡಿ!", 70.21, "b"), ("ಬೇಡಿ!", 71.18, "b")], [("ಪ್ರಯತ್ನಿಸಬೇಡಿ!", 72.1)]]
+    w("p1s", 37.5, 40.85, 112); w("p2s", 40.85, 46.3, 112); w("c1s", 46.3, 50.3, 112); w("c2", 50.3, 54.15, 112); w("c3", 54.15, 58.05, 112); w("c4", 58.05, 61.72, 112)
+    w("c5s", 61.72, 65.7, 112); w("c6s", 65.7, 69.72, 112); w("ns", 69.72, S1, 124)
+    p.write(os.path.join(K, "vyapti-short"))
 
 
 if __name__ == "__main__":
-    full()
+    full(); short()

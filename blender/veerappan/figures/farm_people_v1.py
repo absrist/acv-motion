@@ -62,6 +62,8 @@ g3 = man("c", "leader-olive", 1.69, "guard", -2.3, -1.75, -90, gun=True); goes(g
 g4 = man("d", "gang-blanket", 1.68, "guard", -2.35, -5.0, -14, gun=True); still(g4); breathe(g4, .9, 2.1)      # keeps watch on the verandah
 g5 = man("e", "man-trousers", 1.71, "guard", -7.75, -4.28, -90, gun=True)             # outside, along the verandah, seen from the side: past the gold man's window at 6 to 7 s, past the red man at 14 s, when the TV has just gone out
 with U.on(): goes(g5, .8, (1, 420), .55)
+for o_ in g5.children: nobulb.objects.link(o_)      # the bulb made him pale gold, and gold is only for 1 man: he stays dark against the lit wall
+for c_ in nobulb.collection_objects: c_.light_linking.link_state = "EXCLUDE"
 import random; rt = random.Random(5); tv = bpy.data.lights["ACV_L_tv"]; e0 = tv.energy * 1.3; lv = 1      # the TV: small flutter, a cut now and then; at 12 s it goes out ("the TV cuts out; only rain")
 for fr in range(-10, 289, 2):
     if rt.random() < .045: lv = rt.uniform(.55, 1.25)

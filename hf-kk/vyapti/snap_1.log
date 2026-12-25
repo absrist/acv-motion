@@ -1,5 +1,4 @@
-◆  Capturing 7 frames at [38.8s, 40.3s, 45s, 54s, 57.8s, 61.5s, 61.8s] from vyapti
-   ⚠ Snapshots were not recorded: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti is now another project.
+◆  Capturing 3 frames at [178.9s, 188s, 160.75s] from vyapti
 [HyperFrames] Not inlining "assets/img/card.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/cobweb.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/ex.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
@@ -17,24 +16,14 @@
 [HyperFrames] Not inlining "assets/fonts/GoogleSans.ttf" (4.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 
    Fonts: 4 loaded
-[hyperframes] snapshot: frame 1/7 at 38.8s
-[hyperframes] snapshot: frame 2/7 at 40.3s
-[hyperframes] snapshot: frame 3/7 at 45s
-[hyperframes] snapshot: frame 4/7 at 54s
-[hyperframes] snapshot: frame 5/7 at 57.8s
-[hyperframes] snapshot: frame 6/7 at 61.5s
-[hyperframes] snapshot: frame 7/7 at 61.8s
+[hyperframes] snapshot: frame 1/3 at 178.9s
+[hyperframes] snapshot: frame 2/3 at 188s
+[hyperframes] snapshot: frame 3/3 at 160.75s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\.hyperframes\video-state.json
 
-◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\frame-00-at-38.8s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\frame-01-at-40.3s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\frame-02-at-45s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\frame-03-at-54s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\frame-04-at-57.8s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\frame-05-at-61.5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\frame-06-at-61.8s.png
+◇  3 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\frame-00-at-178.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\frame-01-at-188s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\frame-02-at-160.75s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_1\contact-sheet.jpg (grid view for AI review)
-
-  2 HyperFrames skills out of date or missing.
-  For the user: npx hyperframes skills update refreshes them.
-
