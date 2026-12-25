@@ -340,11 +340,11 @@ def necklace(sc):
 
 def verdict(sc):
     sid, d = sc["id"], sc["dur"]
-    parts = [vid(sid, "necklace", d, 5.4), shade("background: linear-gradient(to top, rgba(0,0,0,.94) 0%, rgba(0,0,0,.90) 70%, rgba(0,0,0,.72) 100%); transform-origin: 50% 100%", 2, f"{sid}-b"),
+    parts = [vid(sid, "necklace", d, 5.4), shade("inset:auto; left:0; top:-1100px; width:1080px; height:3020px; background: linear-gradient(to top, rgba(0,0,0,.94) 0%, rgba(0,0,0,.90) 58%, rgba(0,0,0,.45) 76%, rgba(0,0,0,0) 100%)", 2, f"{sid}-b"),
              f'    <div id="{sid}-t" style="position:absolute; inset:0; z-index:4; opacity:0"><div class="pop" style="top:560px; margin-left:-2.5px; font-size:116px">No verdict</div>'
              f'<div class="pop" style="top:684px; font-size:116px">found yet</div></div>',
              f'    <div id="{sid}-s" class="lab" style="top:856px; z-index:4; opacity:0; color:{GOLD}">Still an allegation</div>']
-    js = [f'tl.fromTo("#{sid}-b", {{ scaleY: .28 }}, {{ scaleY: 1, duration: .9, ease: "power2.inOut" }}, 0);',
+    js = [f'tl.fromTo("#{sid}-b", {{ y: 1700 }}, {{ y: 0, duration: 1.0, ease: "power2.out" }}, 0);',
           f'tl.fromTo("#{sid}-t", {{ opacity: 0, y: 16 }}, {{ opacity: 1, y: 0, duration: .5, ease: "power3.out" }}, .55);',
           f'tl.fromTo("#{sid}-s", {{ opacity: 0 }}, {{ opacity: 1, duration: .4 }}, 2.45);']
     return page(sid, parts, js, d)
