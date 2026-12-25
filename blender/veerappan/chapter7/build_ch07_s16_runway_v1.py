@@ -1,6 +1,6 @@
 """CH07 S16, the big airport (HAL, Bengaluru), 16 November 2000: the wide empty runway, WITHOUT him (Mac, 25 Dec 2026). The kneeling model comes from the PC: he goes on the empty ACV_him.
 Real things (Google Maps, seen 25 Dec): the runway is 61 m wide from white line to white line and runs almost east-west; centre dashes 33 m with 33 m gaps; dark tyre streaks near the middle; flat brown-green grass on both sides.
-Facts: he came by helicopter, about 11 to noon. The sun here is lower than the real one: that is the film's look, not the clock. No helicopter in the picture (its type isn't known to us).
+Facts: he came by helicopter, about 11 to noon. So the sun is high and the light white, as in the script. No helicopter in the picture (its type isn't known to us).
   FB1_FRAMES=384 FB1_RES=1920x1080 blender -b --factory-startup -y --python build_ch07_s16_runway_v1.py -- <out.blend> <still.png> <samples> <frames>"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); os.environ.setdefault("FB1_FRAMES", "384"); sys.path[:0] = [os.path.join(VEER, "chapter3")]
@@ -65,8 +65,8 @@ Q.put("ACV_wood_far", TP, far, 6)
 him = bpy.data.objects.new("ACV_him", None); C.col().objects.link(him); him.location = (0, 21, 0); him.empty_display_size = 1.7
 if os.environ.get("STANDIN"):      # only to judge the size: a plain kneeling shape, never for the film
     C.box("ACV_standin", (0, 21, .35), (.9, .45, .7), emit("ACV_standin", "#ffb347", .5), .1)
-# light: white sky, a low warm-white sun behind and to the left: long soft shadows, a shine on the asphalt
-LOW = (.62, .66, .64); Q.sky((.26, .36, .38), LOW, E("SKY", ".85"), .40); Q.sun(E("SUN", "4.2"), E("ELEV", "19"), E("AZ", "6"), 2.0, (1.0, .84, .62))
+# light: "white light" (script), near noon: a white sky, a high sun, short soft shadows, only a little warmth (PC, 25 Dec)
+LOW = (.70, .73, .71); Q.sky((.36, .45, .46), LOW, E("SKY", ".85"), .40); Q.sun(E("SUN", "3.4"), E("ELEV", "50"), E("AZ", "6"), 3.0, (1.0, .95, .86))
 log("recolour", RC.recolour(subjects=[], warm=[], sat=.34, support_dim=.95, keep=["ACV_sun", "ACV_standin"])); P.grey_leaves(.2, .95); Q.green(.5); Q.air(list(bpy.data.materials), E("A0", "40"), E("A1", "620"), .93, LOW, E("SKY", ".85") * .98)
 sc = bpy.context.scene; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; cam = C.camera("camA", (0, 0, 2.4), (0, 10, 2), 35); cam.animation_data_clear(); cam.rotation_mode = "QUATERNION"; cam.data.dof.use_dof = False; sc.frame_start, sc.frame_end = 1, FRAMES
 for fr in range(1, FRAMES + 3):      # a very slow push over the grass towards the place where he will kneel

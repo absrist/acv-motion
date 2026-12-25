@@ -77,7 +77,7 @@ if SHOT == "S18":
     col = bpy.data.collections.new("ACV_people"); C.col().children.link(col); SPD = E("WALK_SPEED", ".95")
     for i, (n, y, dx, kind, h, mir, lk) in enumerate((("srinivas", 15.6, .06, "man-trousers", 1.73, 0, "pale"), ("man_a", 20.4, .30, "man-dhoti", 1.66, 0, "guard"), ("man_b", 21.6, -.40, "man-lungi", 1.70, 1, "guard"), ("man_c", 17.6, .82, "man-lungi", 1.64, 0, "guard"), ("man_d", 17.9, -.78, "man-dhoti", 1.69, 1, "guard"))):
         f = PP.person("ACV_fig_" + n, kind, h, bool(mir), col); x = PXf(y) + dx; f.location = (x, y, gz(x, y) - .012); PP.look(f, lk); where[n] = (x, y, f.location.z + h); (DH.walk(f, frames=(1, FRAMES + 2), phase=(.17 + i * .39) % 1, speed=SPD, ground=soft, path=PXf) if kind in DH.KINDS else W3.walk(f, frames=(1, FRAMES + 2), phase=(.17 + i * .39) % 1, speed=SPD, ground=soft, path=PXf, cycle=27 + (i * 5 % 4) * .7))
-    q = P.point("ACV_light_srinivas", (where["srinivas"][0] - .9, where["srinivas"][1] - 2.6, 2.7), E("SRI", "75"), .8); q.data.color = (.78, .88, 1.0); q.visible_camera = False; q.visible_glossy = False; r = bpy.data.collections.new("LL_srinivas"); [r.objects.link(o) for o in bpy.data.objects if o.name.startswith("ACV_fig_srinivas_")]; q.light_linking.receiver_collection = r
+    q = P.point("ACV_light_srinivas", (where["srinivas"][0] - .9, where["srinivas"][1] - 2.6, 2.7), E("SRI", "75"), .8); q.data.color = (.92, .98, 1.0); q.visible_camera = False; q.visible_glossy = False; r = bpy.data.collections.new("LL_srinivas"); [r.objects.link(o) for o in bpy.data.objects if o.name.startswith("ACV_fig_srinivas_")]; q.light_linking.receiver_collection = r
     act = {c.array_index: c for c in W3.curves(bpy.data.objects["ACV_fig_srinivas"].animation_data.action) if c.data_path == "location"}; p0 = q.location.copy()
     for fr in range(1, FRAMES + 3, 6): q.location = p0 + Vector((act[0].evaluate(fr) - act[0].evaluate(1), act[1].evaluate(fr) - act[1].evaluate(1), 0)); q.keyframe_insert("location", frame=fr)
     for m in bpy.data.materials:
@@ -85,7 +85,8 @@ if SHOT == "S18":
             b_ = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); so = b_.inputs["Base Color"].links[0].from_socket; mu = m.node_tree.nodes.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"; mu.inputs[0].default_value = 1; mu.inputs[7].default_value = (.42, .44, .46, 1); m.node_tree.links.new(so, mu.inputs[6]); m.node_tree.links.new(mu.outputs[2], b_.inputs["Base Color"])
     log("5 men walk", SPD, "m/s, to y", round(15.6 + SPD * FRAMES / 24, 1))
 # ---------------------------------------------------------------- before dawn: a dark blue sky, a little lighter low down; soft light from behind us (the east), stars
-LOW, TOP = (.064, .112, .158), (.014, .028, .052); SK = E("SKY", ".80"); Q.sky(TOP, LOW, SK, .60); s = Q.sun(E("SUN", "1.05"), 24, 200, 35, (.62, .80, 1.0)); s.visible_glossy = False
+LOW, TOP = (.080, .112, .116), (.017, .029, .032)      # PC, 25 Dec: the film's teal-green night, only a hint of blue
+SK = E("SKY", ".80"); Q.sky(TOP, LOW, SK, .60); s = Q.sun(E("SUN", "1.05"), 24, 200, 35, (.80, .95, .95)); s.visible_glossy = False
 star = emit("ACV_star", "#dfeaff", 1.6); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1); sm = bpy.data.meshes.new("ACV_star"); bm.to_mesh(sm); bm.free(); sm.materials.append(star)
 for i in range(90):
     a, e = math.radians(rs.uniform(-60, 60)), math.radians(rs.uniform(7, 24)); o = bpy.data.objects.new(f"ACV_star_{i}", sm); C.col().objects.link(o); o.location = (900 * math.sin(a) * math.cos(e), 900 * math.cos(a) * math.cos(e), 900 * math.sin(e)); o.scale = (rs.choice((.32, .4, .5, .75)),) * 3; o.visible_shadow = False
