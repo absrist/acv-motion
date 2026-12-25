@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #070707; }
+      #main { position: relative; width: 100%; height: 100%; overflow: hidden; background: #070707; }
+      #grain { position: absolute; inset: -64px; background: url("assets/grain.png"); opacity: 0.11; mix-blend-mode: overlay; z-index: 50; pointer-events: none; }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 62% at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%); z-index: 49; pointer-events: none; }
+
+      #fxfog { position: absolute; left: 0; top: 260px; width: 2700px; height: 1800px; opacity: 0.13; mix-blend-mode: screen; z-index: 40; pointer-events: none; }
+      #fxfog img { width: 100%; height: 100%; object-fit: cover; }
+      #fxleak { position: absolute; left: -560px; top: 0; width: 2200px; opacity: 0; mix-blend-mode: screen; z-index: 41; pointer-events: none; }
+      #fxframe { position: absolute; inset: 0; z-index: 41; pointer-events: none; opacity: 0.42; }
+      #fxframe i { position: absolute; width: 44px; height: 44px; border: 0 solid rgba(255,255,255,0.9); }
+      #fxframe .a { left: 64px; top: 236px; border-top-width: 2px; border-left-width: 2px; }
+      #fxframe .b { right: 64px; top: 236px; border-top-width: 2px; border-right-width: 2px; }
+      #fxframe .c { left: 64px; top: 1300px; border-bottom-width: 2px; border-left-width: 2px; }
+      #fxframe .d { right: 64px; top: 1300px; border-bottom-width: 2px; border-right-width: 2px; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="82.1" data-width="1080" data-height="1920">
+      <div id="r01" data-composition-id="r01" data-composition-src="compositions/r01-hook.html" data-start="0.0" data-duration="3.3" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r02" data-composition-id="r02" data-composition-src="compositions/r02-fuse.html" data-start="3.3" data-duration="2.6" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r03" data-composition-id="r03" data-composition-src="compositions/r03-lock.html" data-start="5.9" data-duration="5.3" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r04" data-composition-id="r04" data-composition-src="compositions/r04-flip.html" data-start="11.2" data-duration="2.9" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r05" data-composition-id="r05" data-composition-src="compositions/r05-flipdate.html" data-start="14.1" data-duration="2.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r06" data-composition-id="r06" data-composition-src="compositions/r06-gold.html" data-start="16.6" data-duration="3.15" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r07a" data-composition-id="r07a" data-composition-src="compositions/r07a-goldhang.html" data-start="19.75" data-duration="2.05" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r07b" data-composition-id="r07b" data-composition-src="compositions/r07b-mapshot.html" data-start="21.8" data-duration="3.55" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r08" data-composition-id="r08" data-composition-src="compositions/r08-bulb.html" data-start="25.35" data-duration="2.95" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r09a" data-composition-id="r09a" data-composition-src="compositions/r09a-doll.html" data-start="28.3" data-duration="3.45" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r09b" data-composition-id="r09b" data-composition-src="compositions/r09b-dollclose.html" data-start="31.75" data-duration="2.3" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r10" data-composition-id="r10" data-composition-src="compositions/r10-dollshadow.html" data-start="34.05" data-duration="3.5" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r11" data-composition-id="r11" data-composition-src="compositions/r11-oldkey.html" data-start="37.55" data-duration="5.15" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r12" data-composition-id="r12" data-composition-src="compositions/r12-twokeys.html" data-start="42.7" data-duration="4.8" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r13" data-composition-id="r13" data-composition-src="compositions/r13-discs.html" data-start="47.5" data-duration="5.4" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r14" data-composition-id="r14" data-composition-src="compositions/r14-mould.html" data-start="52.9" data-duration="4.1" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r15" data-composition-id="r15" data-composition-src="compositions/r15-necklace.html" data-start="57.0" data-duration="6.3" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r16" data-composition-id="r16" data-composition-src="compositions/r16-verdict.html" data-start="63.3" data-duration="4.4" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r17" data-composition-id="r17" data-composition-src="compositions/r17-runback.html" data-start="67.7" data-duration="3.4" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r18" data-composition-id="r18" data-composition-src="compositions/r18-cracker.html" data-start="71.1" data-duration="3.8" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="r19" data-composition-id="r19" data-composition-src="compositions/r19-endcard.html" data-start="74.9" data-duration="7.2" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- CTA: ready follow button (ACVIO_CTA_follow_glass_v1.webm) -->
+      <video id="cta" class="clip" src="assets/media/ACVIO_CTA_follow_glass_v1.webm" muted playsinline data-start="75.9" data-duration="6.1" data-track-index="4" style="position:absolute; left:0; top:0; width:1080px; height:1920px; z-index:46"></video>
+
+      <!-- Captions: glass pill -->
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="82.1" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 45"></div>
+
+      <!-- Sound: narration (Chatterbox clone, reference B) + temp ACE-Step score -->
+      <audio id="mix" class="clip" src="assets/media/mix.wav" data-start="0" data-duration="82.1" data-track-index="3" data-volume="1"></audio>
+
+      <div id="fxfog"><img src="assets/fx/fog.jpg" alt="" /></div>
+      <img id="fxleak" src="assets/fx/leak.jpg" alt="" />
+      <div id="fxframe"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
+      <div id="vignette"></div>
+      <div id="grain"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      for (let i = 0; i < 1232; i++) {
+        const x = -((i * 137) % 64), y = -((i * 211) % 64);
+        tl.set("#grain", { x, y }, i / 15);
+      }
+      // full-screen cuts: the next scene settles in from 4% larger with a short fade; the outgoing one fades its last 0.2 s
+      const SC = [["r01", 0.0, 3.3], ["r02", 3.3, 2.6], ["r03", 5.9, 5.3], ["r04", 11.2, 2.9], ["r05", 14.1, 2.5], ["r06", 16.6, 3.15], ["r07a", 19.75, 2.05], ["r07b", 21.8, 3.55], ["r08", 25.35, 2.95], ["r09a", 28.3, 3.45], ["r09b", 31.75, 2.3], ["r10", 34.05, 3.5], ["r11", 37.55, 5.15], ["r12", 42.7, 4.8], ["r13", 47.5, 5.4], ["r14", 52.9, 4.1], ["r15", 57.0, 6.3], ["r16", 63.3, 4.4], ["r17", 67.7, 3.4], ["r18", 71.1, 3.8], ["r19", 74.9, 7.2]];
+      SC.forEach(([id, st, du], i) => {
+        if (st > 0) tl.fromTo("#" + id, { scale: 1.04, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, st);
+        if (i < SC.length - 1) tl.fromTo("#" + id, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power1.in", immediateRender: false }, st + du - 0.2);
+      });
+      tl.to({}, { duration: 0.01 }, 82.08);
+      tl.fromTo("#fxfog", { x: 0 }, { x: -1620, duration: 82.1, ease: "none" }, 0);
+      tl.to("#fxfog", { opacity: 0.04, duration: 0.4 }, 21.600);
+      tl.to("#fxframe", { opacity: 0, duration: 0.4 }, 21.600);
+      tl.to("#fxfog", { opacity: 0.13, duration: 0.4 }, 25.150);
+      tl.to("#fxframe", { opacity: 0.42, duration: 0.4 }, 25.150);
+      tl.to("#fxfog", { opacity: 0.04, duration: 0.4 }, 63.100);
+      tl.to("#fxframe", { opacity: 0, duration: 0.4 }, 63.100);
+      tl.to("#fxfog", { opacity: 0.13, duration: 0.4 }, 67.500);
+      tl.to("#fxframe", { opacity: 0.42, duration: 0.4 }, 67.500);
+      tl.to("#fxfog", { opacity: 0.04, duration: 0.4 }, 70.900);
+      tl.to("#fxframe", { opacity: 0, duration: 0.4 }, 70.900);
+      tl.to("#fxfog", { opacity: 0.13, duration: 0.4 }, 74.700);
+      tl.to("#fxframe", { opacity: 0.42, duration: 0.4 }, 74.700);
+      tl.to("#fxfog", { opacity: 0.04, duration: 0.4 }, 74.700);
+      tl.to("#fxframe", { opacity: 0, duration: 0.4 }, 74.700);
+      tl.fromTo("#fxleak", { opacity: 0, x: -260, y: 880 }, { opacity: 0.6, x: 0, duration: 0.18, ease: "power1.out", immediateRender: false }, 5.780);
+      tl.to("#fxleak", { opacity: 0, x: 220, duration: 0.3, ease: "power1.in" }, 5.960);
+      tl.fromTo("#fxleak", { opacity: 0, x: -260, y: 980 }, { opacity: 0.6, x: 0, duration: 0.18, ease: "power1.out", immediateRender: false }, 16.480);
+      tl.to("#fxleak", { opacity: 0, x: 220, duration: 0.3, ease: "power1.in" }, 16.660);
+      tl.fromTo("#fxleak", { opacity: 0, x: -260, y: 820 }, { opacity: 0.6, x: 0, duration: 0.18, ease: "power1.out", immediateRender: false }, 52.780);
+      tl.to("#fxleak", { opacity: 0, x: 220, duration: 0.3, ease: "power1.in" }, 52.960);
+      tl.set("#fxleak", { opacity: 0 }, 0);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

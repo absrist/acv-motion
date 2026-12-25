@@ -10,8 +10,9 @@ LIB = os.environ.get("ACV_PEOPLE", "S:/ACViO/Assets/_Channel Assets/Library/06 3
 LOOKS = {  # colour, how much of it, light of the cloth, glow at the edges, how far down it goes (share left at the feet)
     "gold": ((1.0, .57, .22), .84, .90, .06, .72), "red": ((.50, .026, .020), .92, .82, .08, .40), "red_bright": ((.66, .040, .028), .94, 1.25, .20, .55), "teal": ((.14, .56, .47), .90, 1.0, .10, .50),
     "pale": ((.70, .68, .60), .78, .60, .0, .85), "guard": ((.36, .42, .38), .60, .95, .0, .9)}
-CLOTH = {"elder-white-dhoti": (.16, .34), "man-lungi": (.14, .26), "man-trousers": (.13, .24), "man-dhoti": (.14, .28), "leader-olive": (.022, .055), "gang-blanket": (.012, .03), "gang-lungi": (.012, .03)}      # how light the cloth is in each model's own picture (from .. to)
+CLOTH = {"elder-white-dhoti": (.16, .34), "man-lungi": (.14, .26), "man-trousers": (.13, .24), "man-dhoti": (.14, .28), "leader-olive": (.022, .055), "leader-tall": (.022, .055), "gang-blanket": (.012, .03), "gang-lungi": (.012, .03)}      # how light the cloth is in each model's own picture (from .. to)
 WHITE = ("elder-white-dhoti",)
+PLAIN_STRAPS = ("leader-tall",)
 _mesh = {}
 AS_IS = ()          # models that already walk along +Y
 
@@ -53,6 +54,7 @@ def look(root, name, amount=None):
             m = sl.material.copy(); m.name = f"PPL_{name}_{root.name}_{o.name[-5:]}"; sl.link = "OBJECT"; sl.material = m; N, L = m.node_tree.nodes, m.node_tree.links; B = next(n for n in N if n.type == "BSDF_PRINCIPLED"); bc = B.inputs["Base Color"]; bw = N.new("ShaderNodeRGBToBW")
             src = bc.links[0].from_socket if bc.links else None
             if src: fa = N.new("ShaderNodeAttribute"); fa.attribute_name = "noface"; pl = N.new("ShaderNodeMix"); pl.data_type = "RGBA"; L.new(fa.outputs["Fac"], pl.inputs[0]); L.new(src, pl.inputs[6]); pl.inputs[7].default_value = (.045, .028, .020, 1); src = pl.outputs[2]
+            if src and root["kind"] in PLAIN_STRAPS: hs = N.new("ShaderNodeSeparateColor"); hs.mode = "HSV"; L.new(src, hs.inputs[0]); s1 = N.new("ShaderNodeMapRange"); s1.inputs[1].default_value = .20; s1.inputs[2].default_value = .34; s1.inputs[3].default_value = 1; s1.inputs[4].default_value = 0; L.new(hs.outputs[1], s1.inputs[0]); v1 = N.new("ShaderNodeMapRange"); v1.inputs[1].default_value = .07; v1.inputs[2].default_value = .14; L.new(hs.outputs[2], v1.inputs[0]); wm = N.new("ShaderNodeMath"); wm.operation = "MULTIPLY"; L.new(s1.outputs[0], wm.inputs[0]); L.new(v1.outputs[0], wm.inputs[1]); fx = N.new("ShaderNodeMix"); fx.data_type = "RGBA"; L.new(wm.outputs[0], fx.inputs[0]); L.new(src, fx.inputs[6]); fx.inputs[7].default_value = (.062, .055, .030, 1); src = fx.outputs[2]      # TRELLIS left the shoulder straps white: they get the shirt's olive
             if src: L.new(src, bw.inputs[0])
             else: bw.inputs[0].default_value = bc.default_value
             tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], sp.inputs[0]); hr = N.new("ShaderNodeMapRange"); hr.inputs[1].default_value = .12; hr.inputs[2].default_value = .66; hr.inputs[3].default_value = feet; hr.inputs[4].default_value = 1; hr.interpolation_type = "SMOOTHSTEP"; L.new(sp.outputs[2], hr.inputs[0])

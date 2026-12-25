@@ -1,0 +1,69 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Poppins"; font-weight: 700; src: url("assets/fonts/Poppins-Bold.ttf"); }
+    @font-face { font-family: "Poppins"; font-weight: 600; src: url("assets/fonts/Poppins-SemiBold.ttf"); }
+
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .kick { position: absolute; left: 156px; top: 300px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 30px; line-height: 36px; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }
+    .paperbg { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 47% 38%, #F5EEE1 0%, #EFE6D6 55%, #DFD2BC 100%); }
+    .darkbg { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 55% at 47% 36%, #1b1a18 0%, #0e0e0d 60%, #070707 100%); }
+    .num { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1; color: #1E1B18; font-variant-numeric: lining-nums tabular-nums; }
+    .sub { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 40px; line-height: 1.3; color: #1E1B18; }
+    .leg { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.08em; color: #6B6257; }
+
+
+    .bigt { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1;
+      color: #F2E9DA; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums;
+      text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35); transform-origin: 50% 60%; }
+    .bigsplit { width: 0; height: 1em; transform-origin: 0 60%; }
+    .bigsplit span { position: absolute; top: 0; white-space: nowrap; }
+    .subt { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
+      font-size: 40px; line-height: 1.3; color: rgba(242,233,218,0.9); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+    .topshade { position: absolute; left: 0; top: 0; width: 1080px; height: 520px; background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0)); }
+
+    .pop { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-weight: 700; line-height: 1.02;
+      letter-spacing: -0.02em; color: #ffffff; text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.35); transform-origin: 50% 60%; }
+    .gl { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04)), rgba(18,20,24,.30); backdrop-filter: blur(22px) saturate(120%);
+      -webkit-backdrop-filter: blur(22px) saturate(120%); border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 18px 50px rgba(0,0,0,.32); }   /* frosted, matte (user 2026-12-17: less glossy) */
+    .pillw { position: absolute; left: 0; width: 1080px; display: flex; justify-content: center; }
+    .pill { padding: 0 40px; height: 92px; line-height: 92px; border-radius: 46px; font-family: "Poppins", sans-serif; font-weight: 600; font-size: 44px; color: #fff; }
+    .kick { color: rgba(255,255,255,0.78); text-shadow: 0 0 14px rgba(0,0,0,0.7); }
+    .cam { position: absolute; inset: 0; transform-origin: 0 0; }
+    .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .shade { position: absolute; inset: 0; }
+    .gold { background: linear-gradient(180deg, #FFF1C9 0%, #FFCF73 38%, #FFB84A 62%, #B66A16 100%); -webkit-background-clip: text; background-clip: text;
+      color: transparent; text-shadow: none; padding-bottom: .25em; filter: drop-shadow(0 4px 18px rgba(0,0,0,.6)); }
+    .kb { display: inline-block; padding: 13px 20px 13px 26px; border-radius: 12px; background: rgba(10,7,8,.78); box-shadow: 0 0 0 1.5px rgba(255,184,74,.38); text-indent: 0; }
+    .kick { text-indent: 0; }
+    .lab { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-weight: 600; font-size: 40px; line-height: 1.2;
+      color: #fff; text-shadow: 0 0 18px rgba(0,0,0,.9), 0 2px 6px rgba(0,0,0,.6); }
+  </style>
+  <div id="root" data-composition-id="r17" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div style="position:absolute; inset:0; z-index:1"><div id="r17-c0" class="cam" style="transform-origin:540px 760px"><video id="r17-v0" class="clip" src="assets/media/mould.mp4" data-start="0.0" data-duration="0.60" data-media-start="1.0" data-track-index="0" muted playsinline style="position:absolute; left:-4px; top:0; width:1088px; height:1920px"></video></div>
+<div id="r17-c1" class="cam" style="transform-origin:540px 760px"><video id="r17-v1" class="clip" src="assets/media/keys.mp4" data-start="0.6" data-duration="0.55" data-media-start="1.0" data-track-index="0" muted playsinline style="position:absolute; left:-4px; top:0; width:1088px; height:1920px"></video></div>
+<div id="r17-c2" class="cam" style="transform-origin:540px 760px"><video id="r17-v2" class="clip" src="assets/media/doll.mp4" data-start="1.15" data-duration="0.55" data-media-start="1.0" data-track-index="0" muted playsinline style="position:absolute; left:-4px; top:0; width:1088px; height:1920px"></video></div>
+<div id="r17-c3" class="cam" style="transform-origin:540px 760px"><video id="r17-v3" class="clip" src="assets/media/bulb.mp4" data-start="1.7" data-duration="0.55" data-media-start="0.2" data-track-index="0" muted playsinline style="position:absolute; left:-4px; top:0; width:1088px; height:1920px"></video></div>
+<div id="r17-c4" class="cam" style="transform-origin:540px 760px"><video id="r17-v4" class="clip" src="assets/media/gold.mp4" data-start="2.25" data-duration="0.55" data-media-start="3.0" data-track-index="0" muted playsinline style="position:absolute; left:-4px; top:0; width:1088px; height:1920px"></video></div>
+<div id="r17-c5" class="cam" style="transform-origin:540px 760px"><video id="r17-v5" class="clip" src="assets/media/ball.mp4" data-start="2.8" data-duration="0.60" data-media-start="1.0" data-track-index="0" muted playsinline style="position:absolute; left:-4px; top:0; width:1088px; height:1920px"></video></div></div>
+    <div id="r17-fl" class="shade" style="z-index:3; background:#B3121D; mix-blend-mode: screen; opacity:0"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#r17-c0", { scale: 1.22 }, { scale: 1.04, duration: 0.60, ease: "power2.out", immediateRender: false }, 0.0);
+    tl.fromTo("#r17-c1", { scale: 1.22 }, { scale: 1.04, duration: 0.55, ease: "power2.out", immediateRender: false }, 0.6);
+    tl.fromTo("#r17-fl", { opacity: .5 }, { opacity: 0, duration: .18, ease: "power2.out", immediateRender: false }, 0.6);
+    tl.fromTo("#r17-c2", { scale: 1.22 }, { scale: 1.04, duration: 0.55, ease: "power2.out", immediateRender: false }, 1.15);
+    tl.fromTo("#r17-fl", { opacity: .5 }, { opacity: 0, duration: .18, ease: "power2.out", immediateRender: false }, 1.15);
+    tl.fromTo("#r17-c3", { scale: 1.22 }, { scale: 1.04, duration: 0.55, ease: "power2.out", immediateRender: false }, 1.7);
+    tl.fromTo("#r17-fl", { opacity: .5 }, { opacity: 0, duration: .18, ease: "power2.out", immediateRender: false }, 1.7);
+    tl.fromTo("#r17-c4", { scale: 1.22 }, { scale: 1.04, duration: 0.55, ease: "power2.out", immediateRender: false }, 2.25);
+    tl.fromTo("#r17-fl", { opacity: .5 }, { opacity: 0, duration: .18, ease: "power2.out", immediateRender: false }, 2.25);
+    tl.fromTo("#r17-c5", { scale: 1.22 }, { scale: 1.04, duration: 0.60, ease: "power2.out", immediateRender: false }, 2.8);
+    tl.fromTo("#r17-fl", { opacity: .5 }, { opacity: 0, duration: .18, ease: "power2.out", immediateRender: false }, 2.8);
+    tl.to({}, { duration: 0.01 }, 3.38);
+    window.__timelines["r17"] = tl;
+  </script>
+</template>

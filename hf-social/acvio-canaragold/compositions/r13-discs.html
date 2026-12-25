@@ -1,0 +1,87 @@
+<template>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-latin-var.woff2") format("woff2"); font-weight: 100 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Poppins"; font-weight: 700; src: url("assets/fonts/Poppins-Bold.ttf"); }
+    @font-face { font-family: "Poppins"; font-weight: 600; src: url("assets/fonts/Poppins-SemiBold.ttf"); }
+
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .kick { position: absolute; left: 156px; top: 300px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 30px; line-height: 36px; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }
+    .paperbg { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 47% 38%, #F5EEE1 0%, #EFE6D6 55%, #DFD2BC 100%); }
+    .darkbg { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 55% at 47% 36%, #1b1a18 0%, #0e0e0d 60%, #070707 100%); }
+    .num { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1; color: #1E1B18; font-variant-numeric: lining-nums tabular-nums; }
+    .sub { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500; font-size: 40px; line-height: 1.3; color: #1E1B18; }
+    .leg { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 28px; letter-spacing: 0.08em; color: #6B6257; }
+
+
+    .bigt { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; line-height: 1;
+      color: #F2E9DA; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums;
+      text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35); transform-origin: 50% 60%; }
+    .bigsplit { width: 0; height: 1em; transform-origin: 0 60%; }
+    .bigsplit span { position: absolute; top: 0; white-space: nowrap; }
+    .subt { position: absolute; left: 156px; width: 768px; text-align: center; font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
+      font-size: 40px; line-height: 1.3; color: rgba(242,233,218,0.9); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+    .topshade { position: absolute; left: 0; top: 0; width: 1080px; height: 520px; background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0)); }
+
+    .pop { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-weight: 700; line-height: 1.02;
+      letter-spacing: -0.02em; color: #ffffff; text-shadow: 0 0 60px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.35); transform-origin: 50% 60%; }
+    .gl { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04)), rgba(18,20,24,.30); backdrop-filter: blur(22px) saturate(120%);
+      -webkit-backdrop-filter: blur(22px) saturate(120%); border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 18px 50px rgba(0,0,0,.32); }   /* frosted, matte (user 2026-12-17: less glossy) */
+    .pillw { position: absolute; left: 0; width: 1080px; display: flex; justify-content: center; }
+    .pill { padding: 0 40px; height: 92px; line-height: 92px; border-radius: 46px; font-family: "Poppins", sans-serif; font-weight: 600; font-size: 44px; color: #fff; }
+    .kick { color: rgba(255,255,255,0.78); text-shadow: 0 0 14px rgba(0,0,0,0.7); }
+    .cam { position: absolute; inset: 0; transform-origin: 0 0; }
+    .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .shade { position: absolute; inset: 0; }
+    .gold { background: linear-gradient(180deg, #FFF1C9 0%, #FFCF73 38%, #FFB84A 62%, #B66A16 100%); -webkit-background-clip: text; background-clip: text;
+      color: transparent; text-shadow: none; padding-bottom: .25em; filter: drop-shadow(0 4px 18px rgba(0,0,0,.6)); }
+    .kb { display: inline-block; padding: 13px 20px 13px 26px; border-radius: 12px; background: rgba(10,7,8,.78); box-shadow: 0 0 0 1.5px rgba(255,184,74,.38); text-indent: 0; }
+    .kick { text-indent: 0; }
+    .lab { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-weight: 600; font-size: 40px; line-height: 1.2;
+      color: #fff; text-shadow: 0 0 18px rgba(0,0,0,.9), 0 2px 6px rgba(0,0,0,.6); }
+    .disc { position: absolute; width: 132px; height: 132px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #8a6132 0%, #5b3a1b 45%, #2c1a0c 100%);
+      box-shadow: 0 16px 26px rgba(0,0,0,.65), inset 0 0 0 3px rgba(255,200,120,.35), inset 0 0 0 12px rgba(0,0,0,.18); }
+    .lit { position: absolute; inset: 0; border-radius: 50%; opacity: 0; background: radial-gradient(circle at 38% 30%, #FFF0C0 0%, #FFC65C 42%, #C27A1E 100%);
+      box-shadow: 0 0 60px rgba(255,170,60,.75), inset 0 0 0 4px rgba(255,255,255,.45); }
+    .disc svg { position: absolute; inset: 14px; width: 104px; height: 104px; fill: none; stroke: #2a1503; stroke-width: 6; stroke-linecap: round; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="r13" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div id="r13-cam" class="cam" style="z-index:1"><img class="full" src="assets/media/GPT_RCB_police-desk_v1.png" alt=""></div>
+    <div class="shade" style="z-index:2; background: linear-gradient(to bottom, rgba(0,0,0,.45), rgba(0,0,0,.30) 50%, rgba(0,0,0,.5))"></div>
+    <div id="r13-n" class="pop" style="top:318px; font-size:220px; z-index:4">15</div>
+    <div class="lab" style="top:552px; z-index:4">arrests</div>
+    <div style="position:absolute; inset:0; z-index:4"><div id="r13-d0" class="disc" style="left:158px; top:664px; opacity:0"><div id="r13-l0" class="lit"></div></div><div id="r13-d1" class="disc" style="left:316px; top:664px; opacity:0"><div id="r13-l1" class="lit"></div></div><div id="r13-d2" class="disc" style="left:474px; top:664px; opacity:0"><div id="r13-l2" class="lit"></div></div><div id="r13-d3" class="disc" style="left:632px; top:664px; opacity:0"><div id="r13-l3" class="lit"></div></div><div id="r13-d4" class="disc" style="left:790px; top:664px; opacity:0"><div id="r13-l4" class="lit"></div></div><div id="r13-d5" class="disc" style="left:158px; top:818px; opacity:0"><div id="r13-l5" class="lit"></div></div><div id="r13-d6" class="disc" style="left:316px; top:818px; opacity:0"><div id="r13-l6" class="lit"></div><svg id="r13-i6" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)"><circle cx="50" cy="28" r="14"/><path d="M50 42V80M50 66H62M50 78H60"/></g></svg></div><div id="r13-d7" class="disc" style="left:474px; top:818px; opacity:0"><div id="r13-l7" class="lit"></div><svg id="r13-i7" viewBox="0 0 100 100"><path d="M56 18L32 54H50L44 82L68 46H50Z" stroke-linejoin="round"/></svg></div><div id="r13-d8" class="disc" style="left:632px; top:818px; opacity:0"><div id="r13-l8" class="lit"></div><svg id="r13-i8" viewBox="0 0 100 100"><path d="M50 32C42 25 30 25 22 28V74C30 71 42 71 50 78C58 71 70 71 78 74V28C70 25 58 25 50 32ZM50 32V78" stroke-linejoin="round"/></svg></div><div id="r13-d9" class="disc" style="left:790px; top:818px; opacity:0"><div id="r13-l9" class="lit"></div></div><div id="r13-d10" class="disc" style="left:158px; top:972px; opacity:0"><div id="r13-l10" class="lit"></div></div><div id="r13-d11" class="disc" style="left:316px; top:972px; opacity:0"><div id="r13-l11" class="lit"></div></div><div id="r13-d12" class="disc" style="left:474px; top:972px; opacity:0"><div id="r13-l12" class="lit"></div></div><div id="r13-d13" class="disc" style="left:632px; top:972px; opacity:0"><div id="r13-l13" class="lit"></div></div><div id="r13-d14" class="disc" style="left:790px; top:972px; opacity:0"><div id="r13-l14" class="lit"></div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#r13-cam", { scale: 1.0, x: 0.0, y: 0.0 }, { scale: 1.06, x: -32.4, y: 0.0, duration: 5.40, ease: "sine.inOut" }, 0.0);
+    tl.fromTo("#r13-d0", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.100);
+    tl.fromTo("#r13-d1", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.175);
+    tl.fromTo("#r13-d2", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.250);
+    tl.fromTo("#r13-d3", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.325);
+    tl.fromTo("#r13-d4", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.400);
+    tl.fromTo("#r13-d5", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.475);
+    tl.fromTo("#r13-d6", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.550);
+    tl.fromTo("#r13-d7", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.625);
+    tl.fromTo("#r13-d8", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.700);
+    tl.fromTo("#r13-d9", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.775);
+    tl.fromTo("#r13-d10", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.850);
+    tl.fromTo("#r13-d11", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 0.925);
+    tl.fromTo("#r13-d12", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 1.000);
+    tl.fromTo("#r13-d13", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 1.075);
+    tl.fromTo("#r13-d14", { opacity: 0, y: -170, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: .28, ease: "power3.in" }, 1.150);
+    tl.to("#r13-l6", { opacity: 1, duration: .22 }, 1.85);
+    tl.to("#r13-i6", { opacity: 1, duration: .22 }, 1.85);
+    tl.fromTo("#r13-d6", { scale: 1 }, { scale: 1.12, duration: .28, ease: "back.out(2)", immediateRender: false }, 1.85);
+    tl.to("#r13-l7", { opacity: 1, duration: .22 }, 2.8);
+    tl.to("#r13-i7", { opacity: 1, duration: .22 }, 2.8);
+    tl.fromTo("#r13-d7", { scale: 1 }, { scale: 1.12, duration: .28, ease: "back.out(2)", immediateRender: false }, 2.8);
+    tl.to("#r13-l8", { opacity: 1, duration: .22 }, 3.98);
+    tl.to("#r13-i8", { opacity: 1, duration: .22 }, 3.98);
+    tl.fromTo("#r13-d8", { scale: 1 }, { scale: 1.12, duration: .28, ease: "back.out(2)", immediateRender: false }, 3.98);
+    tl.fromTo("#r13-n", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out" }, .1);
+    tl.to({}, { duration: 0.01 }, 5.38);
+    window.__timelines["r13"] = tl;
+  </script>
+</template>

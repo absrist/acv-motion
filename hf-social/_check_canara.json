@@ -1,0 +1,1414 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 9,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#fxfog\" for opacity between 74.70s and 75.10s.",
+        "selector": "#fxfog",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#fxframe\" for opacity between 74.70s and 75.10s.",
+        "selector": "#fxframe",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "info",
+        "message": "This HTML file has 7 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\compositions\\captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#r03-fl\" for opacity between 4.50s and 4.52s.",
+        "selector": "#r03-fl",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\compositions\\r03-lock.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      },
+      {
+        "code": "composition_heavy_overlay_count_high",
+        "severity": "warning",
+        "message": "This composition has 30 elements carrying \"heavy overlay\" CSS (filter:blur, radial-gradient, or clip-path). Field signal: a composition with ~40 such elements (including opacity:0 / visibility:hidden ones) captures solid-black for the first ~half of the render, recovering near the end. Reproduces identically via drawElement, forced screenshot capture, and snapshot, so the capture layer itself is the offender (not encoder/mux). Independent of duration. Presence alone matters; only display:none elements are excluded here.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\compositions\\r13-discs.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into per-transition mini-compositions and concat the pieces (FFmpeg or the runtime's slideshow) so each capture only sees a small subset of heavy overlays at once. Even hidden overlays (opacity:0 / visibility:hidden) contribute: either remove truly unused ones from the source or scope them into their own per-transition sub-composition. If an overlay is genuinely inert for the whole clip, use display:none so it never enters the render tree. Field ref ts=1784040753 (#hyperframes-cli-feedback)."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"r17-v1\"> has data-start=\"0.6\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#r17-v1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\compositions\\r17-runback.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add data-hf-media-start-basis=\"local\" to mark data-start=\"0.6\" as composition-local and clear this warning, or add data-hf-media-start-basis=\"global\" if it is a legacy root-global timestamp."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"r17-v2\"> has data-start=\"1.15\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#r17-v2",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\compositions\\r17-runback.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add data-hf-media-start-basis=\"local\" to mark data-start=\"1.15\" as composition-local and clear this warning, or add data-hf-media-start-basis=\"global\" if it is a legacy root-global timestamp."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"r17-v3\"> has data-start=\"1.7\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#r17-v3",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\compositions\\r17-runback.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add data-hf-media-start-basis=\"local\" to mark data-start=\"1.7\" as composition-local and clear this warning, or add data-hf-media-start-basis=\"global\" if it is a legacy root-global timestamp."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"r17-v4\"> has data-start=\"2.25\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#r17-v4",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\compositions\\r17-runback.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add data-hf-media-start-basis=\"local\" to mark data-start=\"2.25\" as composition-local and clear this warning, or add data-hf-media-start-basis=\"global\" if it is a legacy root-global timestamp."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"r17-v5\"> has data-start=\"2.8\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#r17-v5",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\compositions\\r17-runback.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add data-hf-media-start-basis=\"local\" to mark data-start=\"2.8\" as composition-local and clear this warning, or add data-hf-media-start-basis=\"global\" if it is a legacy root-global timestamp."
+      }
+    ],
+    "filesScanned": 23
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 2,
+    "warningCount": 6,
+    "infoCount": 19,
+    "findings": [
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 13.683,
+        "selector": "#r04-t1-b > div:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 176.55,
+          "top": 751,
+          "right": 463.44,
+          "bottom": 1030,
+          "width": 286.89,
+          "height": 279
+        },
+        "containerSelector": "#r04-t1-d",
+        "text": "0",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 11.2,
+          "end": 14.1
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 176.55,
+          "y": 751,
+          "width": 286.89,
+          "height": 279
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 13.683,
+        "selector": "#r04-t2-b > div:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 616.55,
+          "top": 751,
+          "right": 903.44,
+          "bottom": 1030,
+          "width": 286.89,
+          "height": 279
+        },
+        "containerSelector": "#r04-t2-d",
+        "text": "0",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 11.2,
+          "end": 14.1
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 616.55,
+          "y": 751,
+          "width": 286.89,
+          "height": 279
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 82.067,
+        "selector": "#r19-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -48.6,
+          "top": -172.79,
+          "right": 1128.6,
+          "bottom": 1920.01,
+          "width": 1177.2,
+          "height": 2092.8
+        },
+        "containerSelector": "#r19 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 48.6,
+          "right": 48.6,
+          "top": 172.79
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r19-endcard.html",
+        "bbox": {
+          "x": -48.6,
+          "y": -172.79,
+          "width": 1177.2,
+          "height": 2092.8
+        },
+        "firstSeen": 77.539,
+        "lastSeen": 82.067,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          77.539,
+          82.067
+        ]
+      },
+      {
+        "selector": "#r04-t2-b > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 616.55,
+          "y": 751,
+          "width": 286.89,
+          "height": 279
+        },
+        "time": 13.683,
+        "rect": {
+          "left": 616.55,
+          "top": 751,
+          "right": 903.44,
+          "bottom": 1030,
+          "width": 286.89,
+          "height": 279
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "0",
+        "message": "<div> \"0\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "selector": "#r04-t2-d > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 634.38,
+          "y": 751,
+          "width": 251.25,
+          "height": 279
+        },
+        "time": 13.683,
+        "rect": {
+          "left": 634.38,
+          "top": 751,
+          "right": 885.63,
+          "bottom": 1030,
+          "width": 251.25,
+          "height": 279
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "2",
+        "message": "<div> \"2\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "selector": "#captions",
+        "dataAttributes": {
+          "data-composition-file": "compositions/captions.html",
+          "data-composition-id": "captions",
+          "data-start": "0",
+          "data-track-index": "2",
+          "data-track-kind": "captions",
+          "data-width": "1080",
+          "data-height": "1920",
+          "data-hf-authored-duration": "82.1"
+        },
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 260.48,
+          "y": 1176.56,
+          "width": 559.02,
+          "height": 54
+        },
+        "time": 22.806,
+        "rect": {
+          "left": 260.48,
+          "top": 1176.56,
+          "right": 819.5,
+          "bottom": 1230.56,
+          "width": 559.02,
+          "height": 54
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "They pledged it for loans",
+        "message": "<div> \"They pledged it for loans\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.806,
+        "lastSeen": 22.806,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.806
+        ]
+      },
+      {
+        "selector": "#r13-n",
+        "dataAttributes": {},
+        "sourceFile": "compositions/r13-discs.html",
+        "bbox": {
+          "x": 431.53,
+          "y": 276,
+          "width": 216.92,
+          "height": 308
+        },
+        "time": 50.172,
+        "rect": {
+          "left": 431.53,
+          "top": 276,
+          "right": 648.45,
+          "bottom": 584,
+          "width": 216.92,
+          "height": 308
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "15",
+        "message": "<div> \"15\" is outside the safe area: YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 50.172,
+        "lastSeen": 50.172,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          50.172
+        ]
+      },
+      {
+        "selector": "#r19-l",
+        "dataAttributes": {},
+        "sourceFile": "compositions/r19-endcard.html",
+        "bbox": {
+          "x": 246.25,
+          "y": 1066,
+          "width": 587.48,
+          "height": 51
+        },
+        "time": 77.539,
+        "rect": {
+          "left": 246.25,
+          "top": 1066,
+          "right": 833.73,
+          "bottom": 1117,
+          "width": 587.48,
+          "height": 51
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Managuli, Karnataka · May 2025",
+        "message": "<div> \"Managuli, Karnataka · May 2025\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 77.539,
+        "lastSeen": 82.067,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          77.539,
+          82.067
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 4.561,
+        "selector": "#r02-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -230.75,
+          "top": -119.74,
+          "right": 1113.63,
+          "bottom": 2270.27,
+          "width": 1344.38,
+          "height": 2390.02
+        },
+        "containerSelector": "#r02 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 230.75,
+          "right": 33.63,
+          "top": 119.74,
+          "bottom": 350.27
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r02-fuse.html",
+        "bbox": {
+          "x": -230.75,
+          "y": -119.74,
+          "width": 1344.38,
+          "height": 2390.02
+        },
+        "firstSeen": 4.561,
+        "lastSeen": 4.561,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          4.561
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t1-a > div:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 171.05,
+          "top": 587.75,
+          "right": 468.94,
+          "bottom": 904,
+          "width": 297.89,
+          "height": 316.25
+        },
+        "containerSelector": "#r04-t1-a",
+        "text": "4",
+        "fixHint": "Text is 298px x 316px inside 400px x 279px and overflows by up to 155px; increase the container height to at least ~434px or shrink font-size from 440px to ~388px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 120,
+          "top": 470,
+          "right": 520,
+          "bottom": 749,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "bottom": 155
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 171.05,
+          "y": 587.75,
+          "width": 297.89,
+          "height": 316.25
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t1-b > div:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 176.55,
+          "top": 574,
+          "right": 463.44,
+          "bottom": 904,
+          "width": 286.89,
+          "height": 330
+        },
+        "containerSelector": "#r04-t1-b",
+        "text": "0",
+        "fixHint": "Text is 287px x 330px inside 400px x 279px and overflows by up to 177px; increase the container height to at least ~456px or shrink font-size from 440px to ~372px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 120,
+          "top": 751,
+          "right": 520,
+          "bottom": 1030,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "top": 177
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 176.55,
+          "y": 574,
+          "width": 286.89,
+          "height": 330
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t1-d > div:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 171.05,
+          "top": 587.75,
+          "right": 468.94,
+          "bottom": 904,
+          "width": 297.89,
+          "height": 316.25
+        },
+        "containerSelector": "#r04-t1-d",
+        "text": "4",
+        "fixHint": "Text is 298px x 316px inside 400px x 279px and overflows by up to 163px; increase the container height to at least ~442px or shrink font-size from 440px to ~388px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 120,
+          "top": 751,
+          "right": 520,
+          "bottom": 1030,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "top": 163.25
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 171.05,
+          "y": 587.75,
+          "width": 297.89,
+          "height": 316.25
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t2-a > div:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 634.38,
+          "top": 574,
+          "right": 885.63,
+          "bottom": 904,
+          "width": 251.25,
+          "height": 330
+        },
+        "containerSelector": "#r04-t2-a",
+        "text": "2",
+        "fixHint": "Text is 251px x 330px inside 400px x 279px and overflows by up to 155px; increase the container height to at least ~434px or shrink font-size from 440px to ~372px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 560,
+          "top": 470,
+          "right": 960,
+          "bottom": 749,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "bottom": 155
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 634.38,
+          "y": 574,
+          "width": 251.25,
+          "height": 330
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t2-b > div:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 616.55,
+          "top": 574,
+          "right": 903.44,
+          "bottom": 904,
+          "width": 286.89,
+          "height": 330
+        },
+        "containerSelector": "#r04-t2-b",
+        "text": "0",
+        "fixHint": "Text is 287px x 330px inside 400px x 279px and overflows by up to 177px; increase the container height to at least ~456px or shrink font-size from 440px to ~372px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 560,
+          "top": 751,
+          "right": 960,
+          "bottom": 1030,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "top": 177
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 616.55,
+          "y": 574,
+          "width": 286.89,
+          "height": 330
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t2-d > div:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 634.38,
+          "top": 574,
+          "right": 885.63,
+          "bottom": 904,
+          "width": 251.25,
+          "height": 330
+        },
+        "containerSelector": "#r04-t2-d",
+        "text": "2",
+        "fixHint": "Text is 251px x 330px inside 400px x 279px and overflows by up to 177px; increase the container height to at least ~456px or shrink font-size from 440px to ~372px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 560,
+          "top": 751,
+          "right": 960,
+          "bottom": 1030,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "top": 177
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 634.38,
+          "y": 574,
+          "width": 251.25,
+          "height": 330
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -30.65,
+          "top": -83.24,
+          "right": 1110.7,
+          "bottom": 1945.82,
+          "width": 1141.34,
+          "height": 2029.06
+        },
+        "containerSelector": "#r04 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 30.65,
+          "right": 30.7,
+          "top": 83.24,
+          "bottom": 25.82
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": -30.65,
+          "y": -83.24,
+          "width": 1141.34,
+          "height": 2029.06
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t1-a > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 120,
+          "top": 470,
+          "right": 520,
+          "bottom": 1030,
+          "width": 400,
+          "height": 560
+        },
+        "containerSelector": "#r04-t1-a",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 120,
+          "top": 470,
+          "right": 520,
+          "bottom": 749,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "bottom": 281
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 120,
+          "y": 470,
+          "width": 400,
+          "height": 560
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t1-b > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 120,
+          "top": 470,
+          "right": 520,
+          "bottom": 1030,
+          "width": 400,
+          "height": 560
+        },
+        "containerSelector": "#r04-t1-b",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 120,
+          "top": 751,
+          "right": 520,
+          "bottom": 1030,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "top": 281
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 120,
+          "y": 470,
+          "width": 400,
+          "height": 560
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t1-d > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 120,
+          "top": 470,
+          "right": 520,
+          "bottom": 1030,
+          "width": 400,
+          "height": 560
+        },
+        "containerSelector": "#r04-t1-d",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 120,
+          "top": 751,
+          "right": 520,
+          "bottom": 1030,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "top": 281
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 120,
+          "y": 470,
+          "width": 400,
+          "height": 560
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t2-a > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 560,
+          "top": 470,
+          "right": 960,
+          "bottom": 1030,
+          "width": 400,
+          "height": 560
+        },
+        "containerSelector": "#r04-t2-a",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 560,
+          "top": 470,
+          "right": 960,
+          "bottom": 749,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "bottom": 281
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 560,
+          "y": 470,
+          "width": 400,
+          "height": 560
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t2-b > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 560,
+          "top": 470,
+          "right": 960,
+          "bottom": 1030,
+          "width": 400,
+          "height": 560
+        },
+        "containerSelector": "#r04-t2-b",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 560,
+          "top": 751,
+          "right": 960,
+          "bottom": 1030,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "top": 281
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 560,
+          "y": 470,
+          "width": 400,
+          "height": 560
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 13.683,
+        "selector": "#r04-t2-d > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 560,
+          "top": 470,
+          "right": 960,
+          "bottom": 1030,
+          "width": 400,
+          "height": 560
+        },
+        "containerSelector": "#r04-t2-d",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 560,
+          "top": 751,
+          "right": 960,
+          "bottom": 1030,
+          "width": 400,
+          "height": 279
+        },
+        "overflow": {
+          "top": 281
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r04-flip.html",
+        "bbox": {
+          "x": 560,
+          "y": 470,
+          "width": 400,
+          "height": 560
+        },
+        "firstSeen": 13.683,
+        "lastSeen": 13.683,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.683
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 22.806,
+        "selector": "#r07b-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -36.21,
+          "top": -46.94,
+          "right": 1116.26,
+          "bottom": 2001.89,
+          "width": 1152.47,
+          "height": 2048.83
+        },
+        "containerSelector": "#r07b > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 36.21,
+          "right": 36.26,
+          "top": 46.94,
+          "bottom": 81.89
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r07b-mapshot.html",
+        "bbox": {
+          "x": -36.21,
+          "y": -46.94,
+          "width": 1152.47,
+          "height": 2048.83
+        },
+        "firstSeen": 22.806,
+        "lastSeen": 22.806,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.806
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 31.928,
+        "selector": "#r09b-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -391.55,
+          "top": -1023.37,
+          "right": 1532.23,
+          "bottom": 2396.67,
+          "width": 1923.78,
+          "height": 3420.05
+        },
+        "containerSelector": "#r09b > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -7.4,
+          "top": -13.15,
+          "right": 1087.4,
+          "bottom": 1933.15,
+          "width": 1094.8,
+          "height": 1946.3
+        },
+        "overflow": {
+          "left": 384.15,
+          "right": 444.83,
+          "top": 1010.22,
+          "bottom": 463.52
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r09b-dollclose.html",
+        "bbox": {
+          "x": -391.55,
+          "y": -1023.37,
+          "width": 1923.78,
+          "height": 3420.05
+        },
+        "firstSeen": 31.928,
+        "lastSeen": 31.928,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          31.928
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 41.05,
+        "selector": "#r11-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -20.6,
+          "top": 0,
+          "right": 1100.65,
+          "bottom": 1993.34,
+          "width": 1121.26,
+          "height": 1993.34
+        },
+        "containerSelector": "#r11 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 20.6,
+          "right": 20.65,
+          "bottom": 73.34
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r11-oldkey.html",
+        "bbox": {
+          "x": -20.6,
+          "y": 0,
+          "width": 1121.26,
+          "height": 1993.34
+        },
+        "firstSeen": 41.05,
+        "lastSeen": 41.05,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          41.05
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 50.172,
+        "selector": "#r13-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -15.89,
+          "top": 0,
+          "right": 1095.87,
+          "bottom": 1976.45,
+          "width": 1111.75,
+          "height": 1976.45
+        },
+        "containerSelector": "#r13 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 15.89,
+          "right": 15.87,
+          "bottom": 56.45
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r13-discs.html",
+        "bbox": {
+          "x": -15.89,
+          "y": 0,
+          "width": 1111.75,
+          "height": 1976.45
+        },
+        "firstSeen": 50.172,
+        "lastSeen": 50.172,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          50.172
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 59.294,
+        "selector": "#r15-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -206.95,
+          "top": -154.62,
+          "right": 1286.9,
+          "bottom": 2501.13,
+          "width": 1493.86,
+          "height": 2655.74
+        },
+        "containerSelector": "#r15 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 206.95,
+          "right": 206.9,
+          "top": 154.62,
+          "bottom": 581.13
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/r15-necklace.html",
+        "bbox": {
+          "x": -206.95,
+          "y": -154.62,
+          "width": 1493.86,
+          "height": 2655.74
+        },
+        "firstSeen": 59.294,
+        "lastSeen": 59.294,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          59.294
+        ]
+      }
+    ],
+    "duration": 82.1,
+    "samples": [
+      4.561,
+      13.683,
+      22.806,
+      31.928,
+      41.05,
+      50.172,
+      59.294,
+      68.417,
+      77.539,
+      82.067
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 27,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 22,
+      "faces": 1
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      4.561,
+      22.806,
+      41.05,
+      59.294,
+      77.539
+    ],
+    "checked": 4,
+    "passed": 4
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "step": 0.13700000000000045,
+    "samples": 599
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "acf1d115-2ef3-457c-be2b-222287ba4ccc",
+    "revision": "b951be7c-2f21-4638-8567-42e04e28d9df",
+    "report": "C:\\Users\\ACV\\Documents\\ACV-CLAUDE-Tools\\motion\\hf-social\\acvio-canaragold\\.hyperframes\\artifacts\\checks\\acf1d115-2ef3-457c-be2b-222287ba4ccc.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.10.71",
+    "latestVersion": "0.10.71",
+    "updateAvailable": false,
+    "checkedAt": "2026-12-25T13:49:28.602Z",
+    "skillsOutdated": 5,
+    "skillsMissing": 2,
+    "updateNotice": "For the user: 5 installed HyperFrames skills are out of date and 2 core skills are missing (this run is HyperFrames CLI 0.10.71). To update them, run: npx hyperframes update"
+  }
+}
