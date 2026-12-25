@@ -126,7 +126,7 @@ def full():
     s("feet", (1.0, 1.05, 50, 60, 0, 0), [T("g3", 60, 60, 80, "pop wh")])
     s("glasses", (1.0, 1.12, 62, 38, 0, 0), [T("g4", 150, 640, 62, "sand", cam=True)])
     chat = [("m", "ದೀಪು?", 110.3, 300), ("", "...Sir?", 111.2, 400), ("m", "ನಾನೂ ಇಲ್ಲ.", 111.8, 500), ("m", "ನೀನೂ ಇಲ್ಲ.", 112.55, 600), ("m", "ಸರೀನಾ?", 113.12, 700)]
-    p.shot("mats.png", *CUT["mats"], cam=(1, 1, 50, 50, 0, 0), keys=[(107.7, 1.88, -820, 330), (108.7, 1.88, -820, 330), (109.5, 1.0, 0, 0, "power3.inOut"), (113.42, 1.03, 0, 0)], texts=[dict(T("g5", 330, 930, 84, "pop wh"), out=110.1)])
+    p.shot("mats.png", *CUT["mats"], cam=(1, 1, 50, 50, 0, 0), keys=[(107.7, 1.88, -820, 330), (108.7, 1.88, -820, 330), (109.5, 1.0, 0, 0, "power3.inOut"), (113.42, 1.03, 0, 0)], texts=[dict(T("g5", 500, 920, 64, "cc"), out=110.1)])
     for m, w, t, y in chat:
         side = "right:0" if m else "left:0"
         p.layer(f'<div class="tx cc {m}" style="position:absolute;{side};top:0;font-size:46px">{w}</div>', t - .03, CUT["mats"][1], (690, y - 40, 580, 110), z=6)
@@ -169,8 +169,8 @@ def short():
         p.tw(f"#{j} .mk img", {"x": q(c0), "scale": 1}, {"x": q(c1) - 40, "scale": k1}, a, b - a)
     W["a5s"] = [[("ಹುಡುಕ್ಬೇಡಿ", 54.0), ("ನನ್ನ,", 54.6)], [("ನಾನ್ ಈಗ", 55.3), ("out-u!", 56.15, "b")]]
     W["e3s"] = [W["e3"][0][:2], W["e3"][0][2:]]; W["f2s"] = [[W["f2"][0][0]], [W["f2"][0][1]]]
-    s("crawl", 1240, 1220, [("a5s", 104, None)], y=210, cls="pop wh"); s("car", 1000, 1020, [("e1", 176, None)]); s("grave", 1300, 1340, [("e2", 160, None)], cls="pop wh"); s("jump", 1300, 1320, [("e3s", 176, None)])
-    s("seaoffice", 900, 980, [("e4", 128, None)], y=220, cls="sea"); s("cricket", 1000, 1040, [("f1", 176, 75.7), ("f2s", 128, None)]); s("hammock", 1000, 1040, [])
+    s("crawl", 1240, 1220, [("a5s", 104, None)], y=210, cls="pop wh"); s("car", 1140, 1160, [("e1", 176, None)]); s("grave", 1300, 1340, [("e2", 134, None)], cls="pop wh"); s("jump", 1300, 1320, [("e3s", 176, None)])
+    s("seaoffice", 960, 1010, [("e4", 106, None)], y=220, cls="sea"); s("cricket", 1000, 1040, [("f1", 176, 75.7), ("f2s", 106, None)]); s("hammock", 1000, 1040, [])
     p.write(os.path.join(K, "naanilla-short"))
 
 

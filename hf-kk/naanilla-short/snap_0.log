@@ -1,4 +1,4 @@
-◆  Capturing 7 frames at [0.3s, 1.5s, 3s, 7s, 9.7s, 14s, 17.5s] from naanilla-short
+◆  Capturing 2 frames at [21s, 28.2s] from naanilla-short
 [HyperFrames] Not inlining "assets/img/crawl.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/car.png" (2.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/grave.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
@@ -9,26 +9,12 @@
 [HyperFrames] Not inlining "assets/img/jump.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 
    Fonts: 2 loaded
-[hyperframes] snapshot: frame 1/7 at 0.3s
-[hyperframes] snapshot: frame 2/7 at 1.5s
-[hyperframes] snapshot: frame 3/7 at 3s
-[hyperframes] snapshot: frame 4/7 at 7s
-[hyperframes] snapshot: frame 5/7 at 9.7s
-[hyperframes] snapshot: frame 6/7 at 14s
-[hyperframes] snapshot: frame 7/7 at 17.5s
+[hyperframes] snapshot: frame 1/2 at 21s
+[hyperframes] snapshot: frame 2/2 at 28.2s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\.hyperframes\video-state.json
 
-◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-00-at-0.3s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-01-at-1.5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-02-at-3s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-03-at-7s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-04-at-9.7s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-05-at-14s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-06-at-17.5s.png
+◇  2 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-00-at-21s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-01-at-28.2s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\contact-sheet.jpg (grid view for AI review)
-
-  2 HyperFrames skills out of date or missing.
-  For the user: npx hyperframes skills update refreshes them.
-

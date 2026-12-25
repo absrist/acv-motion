@@ -1,4 +1,4 @@
-◆  Capturing 7 frames at [63.8s, 67.5s, 98.2s, 107.5s, 108.9s, 118s, 121s] from naanilla
+◆  Capturing 5 frames at [71s, 98.2s, 110s, 113.3s, 129s] from naanilla
 [HyperFrames] Not inlining "assets/img/desk.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/bag.png" (3.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/crawl.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
@@ -24,22 +24,18 @@
 [HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 
    Fonts: 2 loaded
-[hyperframes] snapshot: frame 1/7 at 63.8s
-[hyperframes] snapshot: frame 2/7 at 67.5s
-[hyperframes] snapshot: frame 3/7 at 98.2s
-[hyperframes] snapshot: frame 4/7 at 107.5s
-[hyperframes] snapshot: frame 5/7 at 108.9s
-[hyperframes] snapshot: frame 6/7 at 118s
-[hyperframes] snapshot: frame 7/7 at 121s
+[hyperframes] snapshot: frame 1/5 at 71s
+[hyperframes] snapshot: frame 2/5 at 98.2s
+[hyperframes] snapshot: frame 3/5 at 110s
+[hyperframes] snapshot: frame 4/5 at 113.3s
+[hyperframes] snapshot: frame 5/5 at 129s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\.hyperframes\video-state.json
 
-◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-00-at-63.8s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-01-at-67.5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-02-at-98.2s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-03-at-107.5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-04-at-108.9s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-05-at-118s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-06-at-121s.png
+◇  5 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-00-at-71s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-01-at-98.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-02-at-110s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-03-at-113.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\frame-04-at-129s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_1\contact-sheet.jpg (grid view for AI review)
