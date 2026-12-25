@@ -17,8 +17,8 @@ def steps(X, Y):
 def H(X, Y):
     X, Y = np.asarray(X, np.float64), np.asarray(Y, np.float64); rough = .011 * np.sin(X * 3.1 + 1.7 * np.sin(Y * .9)) * np.cos(Y * 1.7 + X) + .007 * np.sin(X * 9.3 + Y * 4.1) * np.cos(Y * 7.7 - X * 3.3) + .004 * np.sin(X * 21 + Y * 13) * np.cos(Y * 17 - X * 9) - .024 * steps(X, Y)
     p = 1.05 - .045 * Y - .0042 * Y * Y + .9 * np.sin(Y * .11); d = np.clip((np.abs(X - p) - .75) / 1.6, 0, 1); d = d * d * (3 - 2 * d); return .10 * d + d * .16 * np.sin(X * .7 + 1) * np.cos(Y * .5) + rough + np.clip((np.abs(X - p) - 4) / 26, 0, 1) ** 1.3 * 3.4
-near, FN = C.terrain("ACV_path_mud", -5, 6, -1.5, 17, (520, 860), lambda X, Y: H(X, Y) - .10 * np.clip((Y - 15.2) / 1.6, 0, 1) ** 2, M["mud"]); far, F2 = C.terrain("ACV_forest_floor", -70, 70, -8, 110, (520, 520), lambda X, Y: H(X, Y) - .035 * np.clip((16.2 - Y) / 1.6, 0, 1) + .10 * np.clip((np.abs(X - (1.05 - .045 * Y - .0042 * Y * Y + .9 * np.sin(Y * .11))) - 1.0 + .3 * np.sin(Y * 1.9) * np.cos(X * 2.3)) / .8, 0, 1), M["leaves"])
-gz = lambda x, y: max(float(C.ground_z(FN, np.array([x]), np.array([y]))[0]) if -4.9 < x < 5.9 and -1.4 < y < 16.9 else -9, float(C.ground_z(F2, np.array([x]), np.array([y]))[0]))
+near, FN = C.terrain("ACV_path_mud", -7, 6, -1.5, 32, (560, 1400), lambda X, Y: H(X, Y) - .10 * np.clip((Y - 30) / 1.8, 0, 1) ** 2, M["mud"]); far, F2 = C.terrain("ACV_forest_floor", -70, 70, -8, 110, (520, 520), lambda X, Y: H(X, Y) - .035 * np.clip((31.5 - Y) / 1.6, 0, 1) + .10 * np.clip((np.abs(X - (1.05 - .045 * Y - .0042 * Y * Y + .9 * np.sin(Y * .11))) - 1.0 + .3 * np.sin(Y * 1.9) * np.cos(X * 2.3)) / .8, 0, 1), M["leaves"])
+gz = lambda x, y: max(float(C.ground_z(FN, np.array([x]), np.array([y]))[0]) if -6.9 < x < 5.9 and -1.4 < y < 29.9 else -9, float(C.ground_z(F2, np.array([x]), np.array([y]))[0]))
 TP = C.tree_protos(); off = lambda m: (lambda x, y: abs(x - PX(y)) > m and not (y < 5 and abs(x) < 2.4))
 P.forest(F2, 90, (-13, 15, 5.5, 30), lambda x, y: abs(x - PX(y)) > (2.9 if y < 11 else 2.2), seed=27, scale=(4.8, 7.4), kinds=(0, 1, 2, 3, 4), TP=TP); P.forest(F2, 1700, (-48, 48, 28, 85), off(1.6), seed=22, scale=(7, 12), TP=TP); P.forest(F2, 110, (-13, 15, 4, 26), off(1.5), seed=23, scale=(.9, 1.9), kinds=(5, 5, 1), TP=TP)
 # ---------------------------------------------------------------- the people: (who, y along the path, side step, phase, looks)
@@ -34,8 +34,8 @@ log("people", len(ROW))
 # ---------------------------------------------------------------- night and rain: the ambulance road's light
 C.light("night", key_energy=1.9, key_rot=(52, 0, -150), world_strength=.95, haze=((0, 30, 5), (80, 64, 11), .010)); CAM0, CAM1, LK0, LK1 = (-.55, -.55, 1.72), (-.35, .25, 1.68), (.18, 9, 1.18), (.10, 9.4, 1.16)
 P.mist_cards(CAM0, LK0, ((9.6, .054, .22, 2.4), (13.2, .119, .40, 3.6), (18.5, .225, .60, 5.5), (26, .31, .80, 9), (38, .396, .95, 15)))
-for n, c, e, sz in (("rajkumar", WARM, 11, .30), ("veerappan", RED if LEAD.startswith("red") else TEAL, 15, .30)):      # their colour spills on the wet path, in front of us
-    x, y, z = where[n]; q = P.point("ACV_light_" + n, (x - .20, y - .95, .55), e, sz); q.data.color = c; q.visible_camera = False; q.visible_glossy = False; PP.mirror_twin(bpy.data.objects["ACV_fig_" + n], c, 1.6 if n == "rajkumar" else 2.6, col); q2 = P.point("ACV_light2_" + n, (x + .15, y + 1.1, 1.9), e * .9, sz); q2.data.color = c; q2.visible_camera = False; q2.visible_glossy = False      # and a little from the front: a bright edge round them
+for n, c, e, sz in (("rajkumar", WARM, 11, .30), ("veerappan", RED if LEAD.startswith("red") else TEAL, 19, .30)):      # their colour spills on the wet path, in front of us
+    x, y, z = where[n]; q = P.point("ACV_light_" + n, (x - .20, y - .95, .55), e, sz); q.data.color = c; q.visible_camera = False; q.visible_glossy = False; PP.mirror_twin(bpy.data.objects["ACV_fig_" + n], c, .46 if n == "rajkumar" else .52, col); q2 = P.point("ACV_light2_" + n, (x + .15, y + 1.1, 1.9), e * .9, sz); q2.data.color = c; q2.visible_camera = False; q2.visible_glossy = False      # and a little from the front: a bright edge round them
 # puddles: still water a little under the path's highest points, so it fills the footprints and ruts
 pw = C.plane("ACV_puddle_path", -5, 6, .2, 12.5, -.0145, P.water(), 1, 1)
 P.rain(-3.2, 3.6, 1.2, 6.5, 4.4, 900, K.FRAMES, fine=.62, alpha=.16)
