@@ -1,1 +1,30 @@
 ◆  Capturing 6 frames at [0.1s, 7s, 20s, 23.5s, 31.5s, 38s] from vyapti-short
+[HyperFrames] Not inlining "assets/img/circle.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/knit.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/dj.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/bouncer.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/noring.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/fonts/GoogleSans.ttf" (4.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 4 loaded
+[hyperframes] snapshot: frame 1/6 at 0.1s
+[hyperframes] snapshot: frame 2/6 at 7s
+[hyperframes] snapshot: frame 3/6 at 20s
+[hyperframes] snapshot: frame 4/6 at 23.5s
+[hyperframes] snapshot: frame 5/6 at 31.5s
+[hyperframes] snapshot: frame 6/6 at 38s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\.hyperframes\video-state.json
+
+◇  6 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-00-at-0.1s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-01-at-7s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-02-at-20s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-03-at-23.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-04-at-31.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-05-at-38s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\contact-sheet.jpg (grid view for AI review)
+
+  2 HyperFrames skills out of date or missing.
+  For the user: npx hyperframes skills update refreshes them.
+
