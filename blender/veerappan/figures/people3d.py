@@ -11,6 +11,7 @@ LOOKS = {  # colour, how much of it, light of the cloth, glow at the edges, how 
     "gold": ((1.0, .50, .15), .84, .92, .12, .75), "red": ((.50, .026, .020), .92, .82, .08, .40), "red_bright": ((.66, .040, .028), .94, 1.25, .20, .55), "teal": ((.14, .56, .47), .90, 1.0, .10, .50),
     "pale": ((.70, .68, .60), .78, .60, .0, .85), "guard": ((.36, .42, .38), .60, .95, .0, .9)}
 CLOTH = {"elder-white-dhoti": (.16, .34), "man-lungi": (.14, .26), "man-trousers": (.13, .24), "man-dhoti": (.14, .28), "leader-olive": (.022, .055), "gang-blanket": (.012, .03), "gang-lungi": (.012, .03)}      # how light the cloth is in each model's own picture (from .. to)
+WHITE = ("elder-white-dhoti",)
 _mesh = {}
 AS_IS = ()          # models that already walk along +Y
 
@@ -35,6 +36,7 @@ def load(kind):
     if kind != "rifle":
         me.transform(Matrix.Scale(1 / h, 4)); me.transform(Matrix.Rotation(math.pi, 4, "Z")) if kind not in AS_IS else None      # the model looks at us: turn it, so it walks away along +Y
         no_face(me)
+    else: me.transform(Matrix.Rotation(math.pi, 4, "Z"))      # muzzle to -X
     for p in me.polygons: p.use_smooth = True
     me.name = "PPL_" + kind; bpy.data.objects.remove(o); _mesh[kind] = me; return me
 
@@ -56,7 +58,9 @@ def look(root, name, amount=None):
             tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], sp.inputs[0]); hr = N.new("ShaderNodeMapRange"); hr.inputs[1].default_value = .12; hr.inputs[2].default_value = .66; hr.inputs[3].default_value = feet; hr.inputs[4].default_value = 1; hr.interpolation_type = "SMOOTHSTEP"; L.new(sp.outputs[2], hr.inputs[0])
             t = N.new("ShaderNodeMix"); t.data_type = "RGBA"; t.blend_type = "MULTIPLY"; t.inputs[0].default_value = 1; t.inputs[7].default_value = (*col, 1); L.new(bw.outputs[0], t.inputs[6]); g = N.new("ShaderNodeMix"); g.data_type = "RGBA"; g.blend_type = "MULTIPLY"; g.inputs[0].default_value = 1; g.clamp_result = False; L.new(t.outputs[2], g.inputs[6]); g.inputs[7].default_value = (gain * (3.4 if name.startswith(("red", "teal")) else 1),) * 3 + (1,)
             gy = N.new("ShaderNodeMix"); gy.data_type = "RGBA"; gy.inputs[0].default_value = .30 if name != "guard" else .62; L.new(src, gy.inputs[6]) if src else None; L.new(bw.outputs[0], gy.inputs[7]); dk = N.new("ShaderNodeMix"); dk.data_type = "RGBA"; dk.blend_type = "MULTIPLY"; dk.inputs[0].default_value = 1; L.new(gy.outputs[2], dk.inputs[6]); dk.inputs[7].default_value = (.70, .70, .70, 1) if name != "guard" else (.95, .95, .95, 1)
-            cl = N.new("ShaderNodeMapRange"); lo, hi = CLOTH[root["kind"]]; cl.inputs[1].default_value = lo; cl.inputs[2].default_value = hi; cl.interpolation_type = "SMOOTHSTEP"; L.new(bw.outputs[0], cl.inputs[0]); hc = N.new("ShaderNodeMath"); hc.operation = "MULTIPLY"; L.new(hr.outputs[0], hc.inputs[0]); L.new(cl.outputs[0], hc.inputs[1])      # hair and skin are darker than the cloth: they keep their own colour
+            cl = N.new("ShaderNodeMapRange"); lo, hi = CLOTH[root["kind"]]; cl.inputs[1].default_value = lo; cl.inputs[2].default_value = hi; cl.interpolation_type = "SMOOTHSTEP"; L.new(bw.outputs[0], cl.inputs[0]); hc = N.new("ShaderNodeMath"); hc.operation = "MULTIPLY"; L.new(hr.outputs[0], hc.inputs[0]); cm = cl.outputs[0]
+            if src and root["kind"] in WHITE: hv = N.new("ShaderNodeSeparateColor"); hv.mode = "HSV"; L.new(src, hv.inputs[0]); lo_s = N.new("ShaderNodeMapRange"); lo_s.inputs[1].default_value = .22; lo_s.inputs[2].default_value = .36; lo_s.inputs[3].default_value = 1; lo_s.inputs[4].default_value = 0; L.new(hv.outputs[1], lo_s.inputs[0]); lum = N.new("ShaderNodeMapRange"); lum.inputs[1].default_value = .035; lum.inputs[2].default_value = .07; L.new(bw.outputs[0], lum.inputs[0]); an = N.new("ShaderNodeMath"); an.operation = "MULTIPLY"; L.new(lo_s.outputs[0], an.inputs[0]); L.new(lum.outputs[0], an.inputs[1]); mxm = N.new("ShaderNodeMath"); mxm.operation = "MAXIMUM"; L.new(an.outputs[0], mxm.inputs[0]); L.new(cm, mxm.inputs[1]); ng = N.new("ShaderNodeMapRange"); ng.inputs[1].default_value = .80; ng.inputs[2].default_value = .84; ng.inputs[3].default_value = 1; ng.inputs[4].default_value = 0; L.new(sp.outputs[2], ng.inputs[0]); nk = N.new("ShaderNodeMath"); nk.operation = "MULTIPLY"; L.new(mxm.outputs[0], nk.inputs[0]); L.new(ng.outputs[0], nk.inputs[1]); bk = N.new("ShaderNodeMath"); bk.operation = "MAXIMUM"; L.new(nk.outputs[0], bk.inputs[0]); L.new(cm, bk.inputs[1]); cm = bk.outputs[0]      # shaded white cloth is still cloth: white has no colour of its own, skin has; not above the collar (grey hair)
+            L.new(cm, hc.inputs[1])      # hair and skin are darker than the cloth: they keep their own colour
             f = N.new("ShaderNodeMath"); f.operation = "MULTIPLY"; f.inputs[1].default_value = mix; L.new(hc.outputs[0], f.inputs[0]); mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L.new(f.outputs[0], mx.inputs[0]); L.new(dk.outputs[2], mx.inputs[6]); L.new(g.outputs[2], mx.inputs[7]); L.new(mx.outputs[2], bc)
             for s in ("Metallic", "Roughness"):
                 for k in list(B.inputs[s].links): L.remove(k)
@@ -88,10 +92,16 @@ def smooth(pts, n=8):
     return out + [P[-1]]
 
 
-def rifle(root, top=(.115, -.105, .985), butt=(.085, -.125, .425), shoulder=(.105, .815), coll=None):
+def rifle(root, top=(.128, -.100, 1.045), butt=(.092, -.128, .398), shoulder=(.105, .815), coll=None):
     """places as shares of the man's height, on his right side; muzzle up, trigger to the outside"""
     h = root["height"]; s = -1 if root["mirror"] else 1; o = bpy.data.objects.new(root.name + "_rifle", load("rifle")); (coll or bpy.context.scene.collection).objects.link(o); a, b = Vector((top[0] * s, top[1], top[2])) * h, Vector((butt[0] * s, butt[1], butt[2])) * h; bb = [Vector(c) for c in o.bound_box]; ln = max(c.x for c in bb) - min(c.x for c in bb); k = (a - b).length / ln
-    x = (b - a).normalized(); y = Vector((-s, 0, 0)); y = (y - x * y.dot(x)).normalized(); z = x.cross(y); zc = (max(c.z for c in bb) + min(c.z for c in bb)) / 2; o.parent = root; o.matrix_basis = Matrix.Translation((a + b) / 2) @ Matrix((x, y, z)).transposed().to_4x4() @ Matrix.Scale(k, 4) @ Matrix.Translation((0, 0, -zc))
+    x = (b - a).normalized(); ra = math.radians(58); y = Vector((-math.cos(ra), -s * math.sin(ra), 0)); y = (y - x * y.dot(x)).normalized(); z = x.cross(y); zc = (max(c.z for c in bb) + min(c.z for c in bb)) / 2; o.parent = root; o.matrix_basis = Matrix.Translation((a + b) / 2) @ Matrix((x, y, z)).transposed().to_4x4() @ Matrix.Scale(k, 4) @ Matrix.Translation((0, 0, -zc))
+    for sl in o.material_slots:      # old dark wood, not orange
+        m = bpy.data.materials.get("PPL_rifle")
+        if not m:
+            m = sl.material.copy(); m.name = "PPL_rifle"; N, L = m.node_tree.nodes, m.node_tree.links; B = next(n for n in N if n.type == "BSDF_PRINCIPLED"); bc = B.inputs["Base Color"]; hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = .55; hs.inputs["Value"].default_value = .60
+            if bc.links: L.new(bc.links[0].from_socket, hs.inputs["Color"]); L.new(hs.outputs[0], bc)
+        sl.link = "OBJECT"; sl.material = m
     m = bpy.data.materials.get("PPL_sling")
     if not m: m = bpy.data.materials.new("PPL_sling"); m.use_nodes = True; B = m.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.045, .045, .036, 1); B.inputs["Roughness"].default_value = .8
     sx, sz = shoulder[0] * s * h, shoulder[1] * h; d = b - a; q = _strap(root.name + "_sling", smooth([a + d * .22, (sx, -.055 * h, sz + .012 * h), (sx, .005 * h, sz + .022 * h), (sx, .060 * h, sz - .015 * h), (sx * 1.05, .082 * h, sz - .10 * h), (sx * 1.35, .045 * h, sz - .24 * h), a + d * .80]), m, coll=coll); q.parent = root; return o
