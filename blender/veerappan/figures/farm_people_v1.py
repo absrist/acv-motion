@@ -11,22 +11,41 @@ CX, CY, ROT, BW, BD = (-3.0, 12.6, math.atan2(5.0, 31.0), 14.0, 9.0); VD, PL = 2
 def M(x, y, z=0.0): y += VD / 2; return Vector((CX + x * cr - y * sr, CY + x * sr + y * cr, z))      # inside the main block: x along the front, y to the back, door at x = 0, front wall at y = -3.3
 col = bpy.data.collections.new("ACV_people"); sc.collection.children.link(col)
 def man(n, kind, h, lk, x, y, turn, z=PL, gun=False, mir=False): f = PP.person("ACV_in_" + n, kind, h, mir, col); f.location = M(x, y, z); f.rotation_euler.z = ROT + math.radians(turn); PP.look(f, lk); PP.rifle(f, coll=col) if gun else None; return f
-def go(f, phase, speed=.62): p = f.location.copy(); W.walk(f, start=(p.x, p.y), frames=(-60, 420), phase=phase, speed=speed); f.location.z = p.z      # starts at frame -60, so he is on his way already
-def still(f, pose):      # standing: 1 pose of a walk with tiny steps
-    o = next(c for c in f.children if c.name.endswith("_body")); src = W.ready(f["kind"], o.data, False); P = W.bake(f["kind"], src, "bones", .13); me = src.copy(); me.vertices.foreach_set("co", P[pose].ravel()); me.update(); o.data = me
+def standing(kind):
+    """bones of a man who simply stands: both feet under him, legs nearly straight"""
+    m = W.MEN[kind]; out = dict(bob=0, sway=0, yaw=0, arm=.2); full = {k: sum(W.lengths(m, k)) for k in "LR"}; same = (full["L"] + full["R"]) / 2; low = min(m[k]["hip"][2] - (.050 + .994 * same) for k in "LR"); out["low"] = low; ang = lambda u, v: math.atan2(u[0] * v[1] - u[1] * v[0], u @ v)
+    for k, dy in (("L", .030), ("R", -.025)):
+        h0, k0, a0 = (np.array(m[k][j][1:]) for j in ("hip", "knee", "ankle")); h = h0 - [0, low]; a = np.array([h0[0] + dy, .050]); l1, l2 = (v * same / full[k] for v in W.lengths(m, k)); d = a - h; n = min(np.linalg.norm(d), .9995 * (l1 + l2)); base = math.atan2(d[1], d[0]); g = math.acos(np.clip((l1**2 + n**2 - l2**2) / (2 * l1 * n), -1, 1)); kn = h + l1 * np.array([math.cos(base + g), math.sin(base + g)]); out[k] = dict(h=h, k=kn, a=a, thigh=ang(k0 - h0, kn - h), shin=ang(a0 - k0, a - kn), foot=-math.radians(0 - m[k]["pitch"]), size=same / full[k])
+    return [out] * W.POSES
+def still(f):
+    o = next(c for c in f.children if c.name.endswith("_body")); src = W.ready(f["kind"], o.data, False); old = W.bones; W.bones = lambda k, st=None: standing(k)
+    try: P = W.bake(f["kind"], src, "bones", .0131)
+    finally: W.bones = old
+    me = src.copy(); me.vertices.foreach_set("co", P[0].ravel()); me.update(); o.data = me
+def tone(f, k, col=None):      # the bulbs are strong and orange here: cloth a good deal deeper, or gold goes white and red goes orange
+    for o_ in f.children:
+        for sl in o_.material_slots:
+            for n in sl.material.node_tree.nodes:
+                if n.type == "MIX" and n.data_type == "RGBA" and n.blend_type == "MULTIPLY":
+                    v = n.inputs[7].default_value
+                    if abs(v[0] - v[1]) < 1e-6 and abs(v[0] - .70) > 1e-3 and abs(v[0] - .95) > 1e-3: n.inputs[7].default_value = tuple(x * k for x in v[:3]) + (1,)
+                    elif col and v[0] > v[1] * 5: n.inputs[7].default_value = (*col, 1)
 def breathe(f, deg=.7, ph=0.0, base=None):
     b = f.rotation_euler.copy()
     for fr in range(-10, 421, 10): f.rotation_euler = (b.x + math.radians(.22) * math.sin(fr / 41 + ph), b.y + math.radians(.35) * math.sin(fr / 67 + ph * 2), b.z + math.radians(deg) * math.sin(fr / 83 + ph)); f.keyframe_insert("rotation_euler", frame=fr)
-lead = man("leader", "leader-tall", 1.80, "red", .10, -3.50, -6); still(lead, 2); breathe(lead, .8)
-for o_ in lead.children:      # the bulbs are strong and orange here: his red a good deal deeper, or it turns orange
-    for sl in o_.material_slots:
-        for n in sl.material.node_tree.nodes:
-            if n.type == "MIX" and n.blend_type == "MULTIPLY" and abs(n.inputs[7].default_value[0] - n.inputs[7].default_value[1]) < 1e-6 and n.inputs[7].default_value[0] > 1.5: n.inputs[7].default_value = tuple(v * float(os.environ.get("FIG_RED", ".30")) for v in n.inputs[7].default_value[:3]) + (1,)
-star = man("star", "elder-white-dhoti", 1.68, "gold", -2.02, .85, -30); DH.stand(star, 8); breathe(star, .6, 1.3)
-g1 = man("a", "leader-olive", 1.69, "guard", 3.9, -1.75, 90, gun=True); go(g1, .1)            # from right to left, past the door and the window
-g2 = man("b", "gang-blanket", 1.66, "guard", 6.2, -2.05, 90, gun=True); go(g2, .55)
-g3 = man("c", "gang-lungi", 1.70, "guard", -7.4, -1.55, -90, gun=True, mir=True); go(g3, .3)   # the other way
-g4 = man("d", "gang-blanket", 1.68, "guard", -2.35, -5.0, -14, gun=True); still(g4, 2); breathe(g4, .9, 2.1)      # keeps watch on the verandah
+lead = man("leader", "leader-tall", 1.80, "red", .10, -3.50, -6); still(lead); breathe(lead, .8); tone(lead, float(os.environ.get("FIG_RED", ".60")), (.50, .004, .003))
+star = man("star", "elder-white-dhoti", 1.68, "gold", -2.02, .85, -30); DH.stand(star, 8); breathe(star, .6, 1.3); tone(star, float(os.environ.get("FIG_GOLD", ".42")))
+def goes(f, phase, frames, speed=.62): p = f.location.copy(); W.walk(f, start=(p.x, p.y), frames=frames, phase=phase, speed=speed); f.location.z = p.z
+# they all walk to the right, away from us: no face can be seen
+g1 = man("a", "gang-lungi", 1.70, "guard", -7.4, -.95, -90, gun=True); goes(g1, .1, (-60, 420))             # past the gold man's window at 3 to 4 s, past the door at 9 s
+g2 = man("b", "gang-blanket", 1.66, "guard", -6.1, -1.55, -90, gun=True); goes(g2, .55, (165, 420))         # the window again at 10 to 11 s
+g3 = man("c", "leader-olive", 1.69, "guard", -2.3, -1.75, -90, gun=True); goes(g3, .3, (-60, 420))          # behind the red man at 1 to 2 s, the right window at 6 to 8 s
+g4 = man("d", "gang-blanket", 1.68, "guard", -2.35, -5.0, -14, gun=True); still(g4); breathe(g4, .9, 2.1)      # keeps watch on the verandah
+import random; rt = random.Random(5); tv = bpy.data.lights["ACV_L_tv"]; e0 = tv.energy * 2.4; lv = 1      # the TV: small flutter, a cut now and then; at 12 s it goes out ("the TV cuts out; only rain")
+for fr in range(-10, 289, 2):
+    if rt.random() < .045: lv = rt.uniform(.55, 1.25)
+    tv.energy = e0 * lv * (1 + .10 * math.sin(fr * .55) + rt.uniform(-.06, .06)); tv.keyframe_insert("energy", frame=fr)
+tv.energy = 0; tv.keyframe_insert("energy", frame=289)
 CAMS = dict(C=dict(at=M(1.9, -17.2, 2.15), look=M(-1.25, -3.3, 1.55), lens=52), D=dict(at=M(-7.6, -13.4, 1.75), look=M(-1.7, -3.3, 1.55), lens=48))
 q = CAMS[CAM]; cd = bpy.data.cameras.new("ACV_cam_people"); co = bpy.data.objects.new("ACV_cam_people", cd); sc.collection.objects.link(co); co.location = q["at"]; co.rotation_euler = (q["look"] - q["at"]).to_track_quat("-Z", "Y").to_euler(); cd.lens = q["lens"]; cd.dof.use_dof = True; cd.dof.focus_distance = (q["look"] - q["at"]).length; cd.dof.aperture_fstop = 2.0; sc.camera = co
 r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage = RW, RH, 100; sc.cycles.samples = SMP; sc.cycles.use_denoising = True; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"; r.use_persistent_data = True
