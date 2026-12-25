@@ -26,27 +26,34 @@ def tone(f, k, col=None):      # the bulbs are strong and orange here: cloth a g
     for o_ in f.children:
         for sl in o_.material_slots:
             for n in sl.material.node_tree.nodes:
+                if n.type == "BSDF_PRINCIPLED": n.inputs["Specular IOR Level"].default_value = .12; n.inputs["Coat Weight"].default_value = 0      # no orange shine of the bulb on him
                 if n.type == "MIX" and n.data_type == "RGBA" and n.blend_type == "MULTIPLY":
                     v = n.inputs[7].default_value
                     if abs(v[0] - v[1]) < 1e-6 and abs(v[0] - .70) > 1e-3 and abs(v[0] - .95) > 1e-3: n.inputs[7].default_value = tuple(x * k for x in v[:3]) + (1,)
-                    elif col and v[0] > v[1] * 5: n.inputs[7].default_value = (*col, 1)
+                    elif col and v[0] > v[2] * 2: n.inputs[7].default_value = (*col, 1)
 def breathe(f, deg=.7, ph=0.0, base=None):
     b = f.rotation_euler.copy()
     for fr in range(-10, 421, 10): f.rotation_euler = (b.x + math.radians(.22) * math.sin(fr / 41 + ph), b.y + math.radians(.35) * math.sin(fr / 67 + ph * 2), b.z + math.radians(deg) * math.sin(fr / 83 + ph)); f.keyframe_insert("rotation_euler", frame=fr)
-lead = man("leader", "leader-tall", 1.80, "red", .10, -3.50, -6); still(lead); breathe(lead, .8); tone(lead, float(os.environ.get("FIG_RED", ".60")), (.50, .004, .003))
-star = man("star", "elder-white-dhoti", 1.68, "gold", -2.02, .85, -30); DH.stand(star, 8); breathe(star, .6, 1.3); tone(star, float(os.environ.get("FIG_GOLD", ".42")))
+lead = man("leader", "leader-tall", 1.80, "red", .10, -3.50, -6); still(lead); breathe(lead, .8); tone(lead, float(os.environ.get("FIG_RED", ".42")), (.50, .004, .003))
+star = man("star", "elder-white-dhoti", 1.68, "gold", -2.02, .85, -30); DH.stand(star, 8); breathe(star, .6, 1.3); tone(star, float(os.environ.get("FIG_GOLD", ".50")), (1.0, .43, .09))
+only = bpy.data.collections.new("LL_star"); notv = bpy.data.collections.new("LL_no_tv")
+for o_ in star.children: only.objects.link(o_); notv.objects.link(o_)
+for c_ in notv.collection_objects: c_.light_linking.link_state = "EXCLUDE"
+bpy.data.objects["ACV_L_tv"].light_linking.receiver_collection = notv      # the TV's cold light would take his gold away
+for nm, at, e in (("back", (-3.0, -1.3, PL + 1.75), 34), ("side", (-.7, -.6, PL + 1.9), 16)):
+    l_ = bpy.data.lights.new("ACV_L_gold_" + nm, "POINT"); l_.color = (1.0, .50, .13); l_.energy = e; l_.shadow_soft_size = .15; lo = bpy.data.objects.new("ACV_L_gold_" + nm, l_); col.objects.link(lo); lo.location = M(*at); lo.light_linking.receiver_collection = only
 def goes(f, phase, frames, speed=.62): p = f.location.copy(); W.walk(f, start=(p.x, p.y), frames=frames, phase=phase, speed=speed); f.location.z = p.z
 # they all walk to the right, away from us: no face can be seen
 g1 = man("a", "gang-lungi", 1.70, "guard", -7.4, -.95, -90, gun=True); goes(g1, .1, (-60, 420))             # past the gold man's window at 3 to 4 s, past the door at 9 s
 g2 = man("b", "gang-blanket", 1.66, "guard", -6.1, -1.55, -90, gun=True); goes(g2, .55, (165, 420))         # the window again at 10 to 11 s
 g3 = man("c", "leader-olive", 1.69, "guard", -2.3, -1.75, -90, gun=True); goes(g3, .3, (-60, 420))          # behind the red man at 1 to 2 s, the right window at 6 to 8 s
 g4 = man("d", "gang-blanket", 1.68, "guard", -2.35, -5.0, -14, gun=True); still(g4); breathe(g4, .9, 2.1)      # keeps watch on the verandah
-import random; rt = random.Random(5); tv = bpy.data.lights["ACV_L_tv"]; e0 = tv.energy * 2.4; lv = 1      # the TV: small flutter, a cut now and then; at 12 s it goes out ("the TV cuts out; only rain")
+import random; rt = random.Random(5); tv = bpy.data.lights["ACV_L_tv"]; e0 = tv.energy * 1.3; lv = 1      # the TV: small flutter, a cut now and then; at 12 s it goes out ("the TV cuts out; only rain")
 for fr in range(-10, 289, 2):
     if rt.random() < .045: lv = rt.uniform(.55, 1.25)
     tv.energy = e0 * lv * (1 + .10 * math.sin(fr * .55) + rt.uniform(-.06, .06)); tv.keyframe_insert("energy", frame=fr)
 tv.energy = 0; tv.keyframe_insert("energy", frame=289)
-CAMS = dict(C=dict(at=M(1.9, -17.2, 2.15), look=M(-1.25, -3.3, 1.55), lens=52), D=dict(at=M(-7.6, -13.4, 1.75), look=M(-1.7, -3.3, 1.55), lens=48))
+CAMS = dict(C=dict(at=M(1.9, -17.2, 2.15), look=M(-1.25, -3.3, 1.55), lens=52), D=dict(at=M(-7.6, -13.4, 1.75), look=M(-1.7, -3.3, 1.22), lens=47))
 q = CAMS[CAM]; cd = bpy.data.cameras.new("ACV_cam_people"); co = bpy.data.objects.new("ACV_cam_people", cd); sc.collection.objects.link(co); co.location = q["at"]; co.rotation_euler = (q["look"] - q["at"]).to_track_quat("-Z", "Y").to_euler(); cd.lens = q["lens"]; cd.dof.use_dof = True; cd.dof.focus_distance = (q["look"] - q["at"]).length; cd.dof.aperture_fstop = 2.0; sc.camera = co
 r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage = RW, RH, 100; sc.cycles.samples = SMP; sc.cycles.use_denoising = True; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"; r.use_persistent_data = True
 if os.environ.get("VEER_GPU") == "1":
