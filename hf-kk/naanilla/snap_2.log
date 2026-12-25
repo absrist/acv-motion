@@ -1,0 +1,54 @@
+◆  Capturing 7 frames at [78.3s, 84s, 88s, 93.5s, 98s, 101.6s, 105.5s] from naanilla
+[HyperFrames] Not inlining "assets/img/desk.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/lift.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/shout.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/bag.png" (3.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/gate.png" (2.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/crawl.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/car.png" (2.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/grave.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/jump.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cricket.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/hammock.png" (2.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/banana.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/sandoffice.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/mails.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/flyer.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/feet.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/glasses.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/mats.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/shake.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/window.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/managerdance.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/conga.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/catroom.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/beachgrid.png" (2.5 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 2 loaded
+[hyperframes] snapshot: frame 1/7 at 78.3s
+[hyperframes] snapshot: frame 2/7 at 84s
+[hyperframes] snapshot: frame 3/7 at 88s
+[hyperframes] snapshot: frame 4/7 at 93.5s
+[hyperframes] snapshot: frame 5/7 at 98s
+[hyperframes] snapshot: frame 6/7 at 101.6s
+[hyperframes] snapshot: frame 7/7 at 105.5s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\.hyperframes\video-state.json
+
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_2
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_2\frame-00-at-78.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_2\frame-01-at-84s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_2\frame-02-at-88s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_2\frame-03-at-93.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_2\frame-04-at-98s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_2\frame-05-at-101.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_2\frame-06-at-105.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla\snap_2\contact-sheet.jpg (grid view for AI review)

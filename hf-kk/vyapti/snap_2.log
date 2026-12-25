@@ -1,0 +1,48 @@
+◆  Capturing 7 frames at [96.6s, 100.3s, 104.3s, 108s, 114.6s, 122.6s, 126.4s] from vyapti
+[HyperFrames] Not inlining "assets/img/card.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cobweb.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/wire.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/ex.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/gossip.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/bus.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/circle.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/knit.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/dj.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/bouncer.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/noring.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/opsdance.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/heart.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/password.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/shirt.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/rag.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/terrace.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/slips.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/headset.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/pull.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/snatch.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/push.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/party.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/exdance.png" (2.2 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/idli.png" (2.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/fonts/GoogleSans.ttf" (4.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 4 loaded
+[hyperframes] snapshot: frame 1/7 at 96.6s
+[hyperframes] snapshot: frame 2/7 at 100.3s
+[hyperframes] snapshot: frame 3/7 at 104.3s
+[hyperframes] snapshot: frame 4/7 at 108s
+[hyperframes] snapshot: frame 5/7 at 114.6s
+[hyperframes] snapshot: frame 6/7 at 122.6s
+[hyperframes] snapshot: frame 7/7 at 126.4s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\.hyperframes\video-state.json
+
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_2
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_2\frame-00-at-96.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_2\frame-01-at-100.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_2\frame-02-at-104.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_2\frame-03-at-108s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_2\frame-04-at-114.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_2\frame-05-at-122.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_2\frame-06-at-126.4s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti\snap_2\contact-sheet.jpg (grid view for AI review)
