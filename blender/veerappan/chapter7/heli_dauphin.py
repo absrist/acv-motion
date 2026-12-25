@@ -182,6 +182,14 @@ def build(name="HEL", coll=None, door="L"):
     bl = obj("blades", V, F, [blade_m], False); bl.parent = rotor; return root, rotor
 
 
+def tone(t):
+    """the white paint a little darker (t < 1), so that a small white figure in front stays the whitest thing in the picture"""
+    for m in bpy.data.materials:
+        if m.name.startswith("HEL_skin"):
+            N, L = m.node_tree.nodes, m.node_tree.links; im = next(n for n in N if n.type == "TEX_IMAGE" and "paint" in n.image.name); dst = im.outputs[0].links[0].to_socket; x = N.new("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs[0].default_value = 1; x.inputs[7].default_value = (t, t, t, 1); L.new(im.outputs[0], x.inputs[6]); L.new(x.outputs[2], dst)
+        elif m.name.startswith("HEL_white"): b = m.node_tree.nodes["Principled BSDF"].inputs["Base Color"]; b.default_value = (*(c * t for c in b.default_value[:3]), 1)
+
+
 if __name__ == "__main__" and sys.argv[1:2] == ["paint"]: _paint(True); _paint(False); print("painted", TMP)
 elif __name__ == "__main__" and "--" in sys.argv:      # alone, in a plain light, to look at
     bpy.ops.wm.read_factory_settings(use_empty=True); A = sys.argv[sys.argv.index("--") + 1:]; sc = bpy.context.scene; root, rotor = build(); rotor.rotation_euler.z = math.radians(-18)
