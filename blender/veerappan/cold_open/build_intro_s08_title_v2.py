@@ -117,7 +117,7 @@ if a.at:
     sys.exit()
 pc = a.percent; lay = a.mode == "layer"
 VF = (f"scale={W * pc // 100}:{H * pc // 100}:" if pc < 100 else "scale=") + "out_color_matrix=bt709:out_range=tv,format=" + ("yuva444p10le" if lay else "yuv420p") + ",setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709"
-CODEC = ["-c:v", "prores_ks", "-profile:v", "4444", "-q:v", "24", "-alpha_bits", "16"] if lay else ["-c:v", "libx264", "-crf", "14", "-tune", "grain", "-preset", "medium", "-movflags", "+faststart"]
+CODEC = ["-c:v", "prores_ks", "-profile:v", "4444", "-q:v", "26", "-alpha_bits", "8"] if lay else ["-c:v", "libx264", "-crf", "14", "-tune", "grain", "-preset", "medium", "-movflags", "+faststart"]
 p = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba64le" if lay else "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", VF, *CODEC, "-threads", "6", a.out], stdin=subprocess.PIPE)
 for i in range(a.fr, a.to or N): p.stdin.write(frame(i).tobytes())
 p.stdin.close(); print("encode", p.wait(), a.out)
