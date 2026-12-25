@@ -102,3 +102,10 @@ def walk(root, start=None, frames=(1, 48), phase=0.0, speed=.55, ground=None, si
     for ob, mats in [(o, ms)] + [(c, [t] * 3) for c, t in zip(twins, tm)]:
         for sl, m in zip(ob.material_slots, mats): sl.link = "OBJECT"; sl.material = m
     return v
+
+
+def stand(root, pose=8):
+    """the same body standing: 1 pose of the walk in which both feet are nearly side by side"""
+    kind = root["kind"]; o = next(c for c in root.children if c.name.endswith("_body")); look = o.material_slots[0].material; src = build(kind, o.data); P, _ = poses(kind, src); me = src.copy(); me.vertices.foreach_set("co", P[pose].ravel()); me.update(); o.data = me; Z = sim(kind)
+    for sl, m in zip(o.material_slots, [look, cloth_material(look, tuple(float(x) for x in Z["colour"])), look]): sl.link = "OBJECT"; sl.material = m
+    return o
