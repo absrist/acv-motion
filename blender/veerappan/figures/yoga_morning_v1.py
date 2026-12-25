@@ -60,14 +60,14 @@ def clear(x, y):
 P.forest(FIELD, 90, (-17, 17, 5, 24), clear, seed=31, scale=(6.5, 11.0), kinds=(0, 1, 2, 3, 4), TP=TP); P.forest(FIELD, 1500, (-44, 44, 24, 66), clear, seed=32, scale=(7, 13), TP=TP); P.forest(FIELD, 190, (-14, 14, 5, 22), clear, seed=33, scale=(1.1, 2.2), kinds=(5, 5, 1), TP=TP)
 try: ms.scatter("Dry Grass", 420, area=(-8, 8, 4, 17), seed=12, lod=1, scale=(.45, .9), avoid=[(SX, SY, 1.5), (.5, 11.6, 3.4)])
 except Exception as e: print("grass", e)
-C.light("dusk", key_energy=3.1, key_rot=(68, 0, 158), world_strength=1.35, haze=((0, 26, 4), (90, 44, 10), .014)); bpy.data.lights["ACV_key"].color = (1.0, .86, .66)
+C.light("dusk", key_energy=3.1, key_rot=(68, 0, 158), world_strength=1.35, haze=None); bpy.data.lights["ACV_key"].color = (1.0, .86, .66)
 P.area("ACV_sky_top", (0, 2.5, 7.5), (SX, SY, .5), (6, 5), 420); P.area("ACV_glow_back", (.6, 17.5, 3.4), (SX, SY, 1.0), (5, 3), 420, (1.0, .84, .62))
-P.mist_cards((0, 0, 1.3), (.15, 13, 1.3), ((11.8, .20, .30, 2.2), (17.0, .46, .50, 5.0), (21.0, .70, .62, 7.0), (27.0, .95, .80, 10.0), (36.0, 1.25, .95, 15.0)), colour=(.72, .80, .75))
+P.mist_cards((0, 0, 1.3), (.15, 13, 1.3), ((10.2, .34, .34, 1.5), (12.6, .34, .40, 2.6), (17.0, .46, .50, 5.0), (21.0, .70, .62, 7.0), (27.0, .95, .80, 10.0), (36.0, 1.25, .95, 15.0)), colour=(.72, .80, .75))
 only = bpy.data.collections.new("LL_yogi"); only.objects.link(body)
 for nm, at_, e in (("L", (-1.7, 9.4, 2.4), 70), ("R", (1.5, 9.6, 2.6), 95), ("back", (-1.6, 4.2, 2.8), 85)): o = P.point("ACV_yogi_" + nm, at_, e, .35); o.data.color = (1.0, .72, .38); o.light_linking.receiver_collection = only
 RC.recolour(subjects=["PPL_"], keep=["PPL_", "ACV_beam_haze", "ACV_mist", "ACV_key", "ACV_sky", "ACV_glow", "ACV_yogi", "ACV_puddle", "ACV_flat_stone"]); RC.green_leaves(.5)
 C.camera_move("camY", (-1.35, .35, 1.52), (-.62, 1.15, 1.40), (.02, SY, .98), (.02, SY, 1.00), 50.0, focus=(SX, SY - .2, TOP + .6), fstop=2.2, frames=FRAMES)
-sc.frame_set(1); print("YOGA built %.0f s" % (time.time() - t0), flush=True)
-if OUT.endswith(".blend"): K.finish(OUT, None, None, None, 1.0, print)
+sc.view_settings.exposure = .32; sc.frame_set(1); print("YOGA built %.0f s" % (time.time() - t0), flush=True)
+if OUT.endswith(".blend"): K.finish(OUT, None, None, None, 1.0, print); sc.view_settings.exposure = .32; bpy.ops.wm.save_as_mainfile(filepath=OUT)
 else:
     r = sc.render; r.engine = "CYCLES"; r.resolution_x, r.resolution_y, r.resolution_percentage = RW, RH, 100; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.cycles.samples = SMP; sc.cycles.use_denoising = True; r.image_settings.file_format = "PNG"; sc.frame_set(FR); r.filepath = OUT; t = time.time(); bpy.ops.render.render(write_still=True); print("YOGA frame %.1f s" % (time.time() - t))
