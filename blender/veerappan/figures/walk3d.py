@@ -210,9 +210,10 @@ def auto_weights(kind, me):
 def curves(ac): return ac.fcurves if hasattr(ac, "fcurves") else [c for l in ac.layers for st in l.strips for cb in st.channelbags for c in cb.fcurves]
 
 
-def walk(root, start=None, frames=(1, 48), phase=0.0, cycle=30, way=None, stride=None, speed=None, ground=None, sink=.012):
+def walk(root, start=None, frames=(1, 48), phase=0.0, cycle=30, way=None, stride=None, speed=None, ground=None, sink=.012, path=None):
     """cycle = frames for 2 steps (30 = a slow walk at 24 a second). phase 0 to 1: give everybody another one
     speed = metres a second, the same for everybody in 1 line, so nobody catches up (.80 is a slow walk); without it each man has his own
+    path = a function x(y): he follows this line and turns with it, at the side step he starts with; without it he goes straight ahead
     ground = a function z(x, y): the foot that stands stays on it, sunk in by `sink` metres. Returns metres a second at 24 frames a second"""
     kind, H, sg = root["kind"], root["height"], -1 if root["mirror"] else 1; way = way or MEN[kind]["way"]; stride = stride or MEN[kind]["stride"]
     if speed: stride = float(np.clip(round(speed * cycle / 24 / H, 2), .36, .68)); cycle = stride * H * 24 / speed
@@ -227,19 +228,26 @@ def walk(root, start=None, frames=(1, 48), phase=0.0, cycle=30, way=None, stride
         for f, v in ((s + i * cycle, t0), (s + (i + 1) * cycle - .05, t1)): K.eval_time = v; K.keyframe_insert("eval_time", frame=f)
     D = stride * H * (0 if way == "sway" else 1); M = MEN[kind]; B = bones(kind, stride)
     if start is not None: root.location.x, root.location.y = start
-    R = np.array(root.matrix_basis.to_3x3().normalized()); p0 = np.array(root.location)
+    p0 = np.array(root.location); yaw0 = root.rotation_euler.z; tilt = root.rotation_euler.x
+    if path:      # the line in steps of 2 cm, by its length
+        ys = p0[1] + np.arange(0, D * (f1 - f0) / cycle * 1.5 + 2, .02); xs = np.array([path(y) for y in ys]); xs += p0[0] - xs[0]; ln = np.concatenate([[0], np.cumsum(np.hypot(np.diff(xs), np.diff(ys)))]); hd = -np.arctan2(np.interp(ys + .25, ys, xs) - np.interp(ys - .25, ys, xs), np.interp(ys + .25, ys, ys) - np.interp(ys - .25, ys, ys)); yaw0 -= hd[0]
+    def spot(f):
+        """where he is at frame f, and which way he looks"""
+        d = D * (f - f0) / cycle
+        if path: return np.array([np.interp(d, ln, xs), np.interp(d, ln, ys), p0[2]]), yaw0 + float(np.interp(d, ln, hd))
+        return p0 + np.array([-math.sin(yaw0), math.cos(yaw0), 0]) * d, yaw0
     def stand(f):
         """the slope under him, and the height at which the standing foot is on the ground; while both stand, from one to the other"""
-        d = R[:, 1]; at = p0 + d * D * (f - f0) / cycle; q = ((f - s) / cycle) % 1; z, ws = 0, 0; up, dn = at + d * .30 * H, at - d * .30 * H; sl = (float(ground(up[0], up[1])) - float(ground(dn[0], dn[1]))) / (.60 * H)
+        at, yw = spot(f); d = np.array([-math.sin(yw), math.cos(yw), 0]); R = np.array([[math.cos(yw), -math.sin(yw), 0], [math.sin(yw), math.cos(yw), 0], [0, 0, 1]]); q = ((f - s) / cycle) % 1; z, ws = 0, 0; up, dn = at + d * .30 * H, at - d * .30 * H; sl = (float(ground(up[0], up[1])) - float(ground(dn[0], dn[1]))) / (.60 * H)
         for k, u in (("L", q), ("R", (q + .5) % 1)):
             w = float(ease(-.02, .12, u) * (1 - ease(.50, .62, u))) + 1e-6; y = (M["L"]["hip"][1] + stride * (.31 - u)) * H; c = at + R @ np.array([M[k]["ankle"][0] * sg * H, y, 0]); z += w * (float(ground(c[0], c[1])) - sl * y); ws += w
         return z / ws - sink, math.atan(sl)
-    tilt = root.rotation_euler.x
-    for f in (range(int(f0), int(f1) + 1) if ground else (f0, f1)):
-        root.location = p0 + R[:, 1] * D * (f - f0) / cycle
-        if ground: root.location.z, a = stand(f); root.rotation_euler.x = tilt + a; root.keyframe_insert("rotation_euler", frame=f)
+    for f in (range(int(f0), int(f1) + 1) if ground or path else (f0, f1)):
+        root.location, yw = spot(f); a = 0
+        if ground: root.location.z, a = stand(f)
+        if ground or path: root.rotation_euler = (tilt + a, root.rotation_euler.y, yw); root.keyframe_insert("rotation_euler", frame=f)
         root.keyframe_insert("location", frame=f)
-    root.rotation_euler.x = tilt
+    root.location, root.rotation_euler = p0, (tilt, root.rotation_euler.y, spot(f0)[1])
     others = [c for c in root.children if c is not o and c not in twins]; bpy.context.view_layer.update()      # rifle, sling, rope: they go along with the body
     for c in others:
         base = c.matrix_basis.copy(); bb = [base @ Vector(q) for q in c.bound_box]; m = sum(bb, Vector()) / 8; m.z = .80 * H if max(q.z for q in bb) > .78 * H else m.z; pt = np.array([[m.x * sg / H, m.y / H, m.z / H]]); c.rotation_mode = "XYZ"      # what hangs on the shoulder goes with the shoulder
