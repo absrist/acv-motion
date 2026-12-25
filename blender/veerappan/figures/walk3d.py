@@ -2,6 +2,7 @@
     import people3d as PP, walk3d as W
     f = PP.person("ACV_man", "elder-white-dhoti", height=1.70); PP.look(f, "gold"); PP.rifle(f) or PP.rope(f, ...)      before walk(), so they go along
     W.walk(f, start=(0, 0), frames=(1, 240), phase=.3)        walks along its own +Y, the feet stay where they are put down
+    W.walk(f, start=(x, y), frames=(1, 240), phase=.3, speed=.80, ground=gz)      everybody equally fast, on ground that goes up and down; gz = a function z(x, y)
 How: each model is 1 frozen step. A walk is worked out for the leg bones (hip, knee, ankle), 24 poses for 1 cycle (2 steps), and stored as shape keys.
     way "cloth"   for a long dhoti or lungi: bare feet follow the bones; cloth never belongs to 1 leg: at each height it is stretched from the leg behind to the leg in front
     way "bones"   for bare legs, a short lungi or trousers: an ordinary skeleton with Blender's automatic weights (a long cloth is torn to pieces by it)
@@ -14,12 +15,28 @@ from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
 POSES = 24
-# joints in the frozen step, read off the side and back pictures; hem = no cloth below this; side = how much the cloth moves over to the leg behind; pitch = how far the heel is up, in degrees; stride = 2 steps
+# joints in the frozen step, read off the side and back pictures. hem = no cloth below this; side = how much the cloth moves over to the leg behind; pitch = how far the heel is up, in degrees; stride = 2 steps
+# arms = the ones that swing: shoulder, which side, where the arm starts (x at the hand's height), how far it swings, where in its swing it is frozen (-1 back, 0 hanging, 1 forward). bag = a box that stays with the body
 MEN = {
-    "elder-white-dhoti": dict(way="cloth", stride=.50, cloth="light", hem=.075, side=.8, arm=None,
+    "elder-white-dhoti": dict(way="cloth", stride=.50, cloth="light", hem=.075, side=.8, arms=(),
         L=dict(hip=(-.045, .033, .50), knee=(-.050, .085, .275), ankle=(-.047, .092, .050), ball=(-.047, .165, .012), heel=(-.047, .062, .010), pitch=0),
         R=dict(hip=(.045, .033, .50), knee=(.020, -.050, .290), ankle=(.004, -.142, .100), ball=(.004, -.120, .015), heel=(.004, -.213, .085), pitch=34)),
-    "gang-lungi": dict(way="bones", stride=.58, cloth="grey", hem=.215, side=.2, arm=dict(top=(-.150, .070, .740), side=-1, swing=13),
+    "man-dhoti": dict(way="cloth", stride=.56, cloth="light", hem=.045, side=.8, arms=(((-.130, .020, .760), -1, .108, 11, 0), ((.130, .020, .760), 1, .108, 11, 0)),
+        L=dict(hip=(-.050, .020, .50), knee=(-.065, -.060, .285), ankle=(-.072, -.225, .110), ball=(-.072, -.180, .020), heel=(-.072, -.280, .100), pitch=40),
+        R=dict(hip=(.050, .020, .50), knee=(.040, .110, .290), ankle=(.007, .150, .065), ball=(.007, .235, .012), heel=(.007, .130, .010), pitch=0)),
+    "man-lungi": dict(way="cloth", stride=.56, cloth="grey", hem=.045, side=.8, arms=(((-.130, .035, .760), -1, .115, 11, 0), ((.130, .035, .760), 1, .115, 11, 0)),
+        L=dict(hip=(-.050, .035, .50), knee=(-.060, -.050, .285), ankle=(-.062, -.212, .105), ball=(-.062, -.180, .020), heel=(-.062, -.265, .100), pitch=40),
+        R=dict(hip=(.050, .035, .50), knee=(.035, .115, .290), ankle=(-.005, .150, .065), ball=(-.005, .235, .012), heel=(-.005, .130, .010), pitch=0)),
+    "man-trousers": dict(way="bones", stride=.56, arms=(((-.135, .020, .760), -1, .122, 11, 0), ((.135, .020, .760), 1, .122, 11, 0)),
+        L=dict(hip=(-.055, .025, .50), knee=(-.068, -.045, .285), ankle=(-.043, -.185, .105), ball=(-.040, -.140, .020), heel=(-.043, -.235, .100), pitch=38),
+        R=dict(hip=(.055, .025, .50), knee=(.045, .075, .285), ankle=(.002, .115, .060), ball=(-.005, .190, .012), heel=(.002, .085, .010), pitch=0)),
+    "leader-olive": dict(way="bones", stride=.56, arms=(((-.118, .020, .760), -1, .104, 12, 0),),
+        L=dict(hip=(-.045, .022, .50), knee=(-.055, .065, .285), ankle=(-.042, -.135, .120), ball=(-.040, -.125, .030), heel=(-.042, -.190, .135), pitch=57),
+        R=dict(hip=(.045, .022, .50), knee=(.038, -.012, .285), ankle=(.022, -.005, .065), ball=(.030, .070, .012), heel=(.022, -.040, .010), pitch=0)),
+    "gang-blanket": dict(way="bones", stride=.56, arms=(((-.125, .030, .740), -1, .110, 12, 0),), bag=dict(box=(.028, .140, .33, .56), light=.20),
+        L=dict(hip=(-.050, .030, .50), knee=(-.070, -.005, .285), ankle=(-.032, -.155, .115), ball=(-.038, -.130, .022), heel=(-.035, -.195, .142), pitch=61),
+        R=dict(hip=(.045, .030, .50), knee=(.020, .055, .285), ankle=(.002, .052, .060), ball=(.003, .135, .012), heel=(.000, .030, .010), pitch=0)),
+    "gang-lungi": dict(way="bones", stride=.58, arms=(((-.150, .070, .740), -1, .118, 13, -1),),
         L=dict(hip=(-.060, .055, .50), knee=(-.075, .110, .275), ankle=(-.080, .117, .060), ball=(-.085, .195, .012), heel=(-.080, .083, .010), pitch=0),
         R=dict(hip=(.060, .055, .50), knee=(.083, -.085, .295), ankle=(.080, -.200, .085), ball=(.080, -.185, .020), heel=(.080, -.258, .115), pitch=47)),
 }
@@ -56,7 +73,7 @@ def bones(kind, stride=None):
         p = i / POSES; b = dict(bob=-.008 * math.cos(4 * math.pi * (p - .06)), sway=-.011 * math.sin(2 * math.pi * (p - .03)), yaw=math.radians(-4) * math.cos(2 * math.pi * p), arm=math.cos(2 * math.pi * (p - .02)))
         for k, q in (("L", p), ("R", (p + .5) % 1)): b[k] = foot_path(q, D, mid, M[k])
         out.append(b)
-    low = 0.0
+    low = -.03
     full = {k: sum(lengths(M, k)) for k in "LR"}; same = (full["L"] + full["R"]) / 2      # the models' 2 legs are not equally long: here they are
     def reach(low): return max(np.linalg.norm(np.array(M[k]["hip"][1:]) + [0, b["bob"] - low] - b[k][0]) / same for b in out for k in "LR")
     while reach(low) > .997 and low < .05: low += .001
@@ -85,8 +102,10 @@ def spread(v, E, n):
 
 def is_cloth(kind, me, a, E):
     c = colour(me); lum = c.mean(1); sat = (c.max(1) - c.min(1)) / (c.max(1) + 1e-4)
-    raw = ((lum > .30) & (sat < .35)) if MEN[kind]["cloth"] == "light" else (sat < .30); raw = raw & (a[:, 2] > MEN[kind]["hem"])
-    m = spread(raw.astype(np.float32), E, 25); m = (m > .5); return m | (a[:, 2] > .39)
+    raw = ((lum > .30) & (sat < .35)) if MEN[kind]["cloth"] == "light" else (sat < .30); raw = raw & (a[:, 2] > MEN[kind]["hem"]) & (np.minimum(*(seg(a, np.array(MEN[kind][k]["ball"]), np.array(MEN[kind][k]["heel"])) for k in "LR")) > .030)
+    raw = raw | (lum < .20) & (np.minimum(*(np.minimum(seg(a, np.array(M["ball"]), np.array(M["heel"])), seg(a, np.array(M["ball"]), np.array(M["ball"]) + [0, .05, 0])) for M in (MEN[kind]["L"], MEN[kind]["R"]))) > .034) & (a[:, 2] > .03)      # nearly black and not a sandal: the inside of the cloth
+    m = spread(raw.astype(np.float32), E, 25); m = m > .5
+    foot = np.minimum(*(np.minimum(seg(a, np.array(M["ankle"]), np.array(M["ankle"]) + .45 * np.subtract(M["knee"], M["ankle"])) - .040, np.minimum(seg(a, np.array(M["ankle"]), np.array(M["ball"])), np.minimum(seg(a, np.array(M["ankle"]), np.array(M["heel"])), seg(a, np.array(M["ball"]), np.array(M["ball"]) + [0, .05, 0]))) - .055) for M in (MEN[kind]["L"], MEN[kind]["R"]))); return m | (foot > 0) & (a[:, 2] > .045) | (a[:, 2] > .20)      # the dark inside of the cloth is not skin: skin is only close to the foot
 
 
 def ready(kind, me, cut):
@@ -122,8 +141,8 @@ def leg_move(P, leg, b):
 
 
 def leg_at(z, h, k, a, ax):
-    """where the leg is at height z: y and x"""
-    zs = np.array([a[1], k[1], h[1]]); zs = np.maximum.accumulate(zs + np.arange(3) * 1e-4); return np.interp(z, zs, [a[0], k[0], h[0]]), np.interp(z, zs, ax)
+    """where the leg is at height z: y at the back, y in front, x. Cloth hangs straight from hip to ankle, it never follows a knee inwards"""
+    zs = np.array([a[1], k[1], h[1]]); zs = np.maximum.accumulate(zs + np.arange(3) * 1e-4); y, line = np.interp(z, zs, [a[0], k[0], h[0]]), np.interp(z, [a[1], h[1]], [a[0], h[0]]); return np.minimum(y, line), np.maximum(y, line), np.interp(z, zs, ax)
 
 
 def body_move(P, b, M):
@@ -140,8 +159,8 @@ def bake(kind, me, way="cloth", stride=None):
         for b in B: out.append(body_move(a, dict(b, low=0, yaw=b["yaw"] * .6), M))
         _baked[key] = np.array(out, np.float32); return _baked[key]
     L, R = M["L"], M["R"]; x, y, z = a.T; E = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get("vertices", E); E = E.reshape(-1, 2)
-    w = np.zeros(n)
-    if M["arm"]: am = M["arm"]; w = spread(ease(.118, .140, x * am["side"]) * ease(.74, .60, z) * (z > .33), E, 4)
+    low = .020 * ease(.47, .42, z) * (way == "cloth"); arms = [spread(ease(at, at + .018, x * sd - low) * ease(.74, .60, z) * (z > (.375 if way == "cloth" else .33)), E, 4) for _, sd, at, _, _ in M["arms"]]; w = np.maximum.reduce([np.zeros(n)] + arms)      # beside the hand there is long cloth: that is not the arm
+    if "bag" in M: x0, x1, z0, z1 = M["bag"]["box"]; c = colour(me).mean(1); g = spread(((c > M["bag"]["light"]) & (x > x0) & (x < x1) & (z > z0) & (z < z1)).astype(np.float64), E, 10) > .45; w = np.maximum(w, spread(g.astype(np.float64), E, 3)); print("BAG", int(g.sum()), "points")
     if way == "bones":
         W = auto_weights(kind, me); hand = np.maximum(ease(.44, .53, z), np.clip(w * 3, 0, 1))[:, None]; W = W * (1 - hand); W[:, 6] += hand[:, 0]; W /= W.sum(1, keepdims=True)
     else:
@@ -151,12 +170,11 @@ def bake(kind, me, way="cloth", stride=None):
         ok = ~np.isnan(back); soft = lambda v: np.convolve(np.pad(np.interp(zz, zz[ok], v[ok]), 3, "edge"), np.ones(7) / 7, "valid"); u = ease(0, 1, (y - np.interp(z, zz, soft(back))) / (np.interp(z, zz, soft(front)) - np.interp(z, zz, soft(back))))
         # the 2 legs at every height, in every pose: the one behind and the one in front. Soft in time, so the cloth comes a little late, as cloth does
         def pair(h):
-            v = [leg_at(zz, *(h[k][j] for j in "hka"), [M[k][j][0] for j in ("ankle", "knee", "hip")]) for k in "LR"]; (yl, xl), (yr, xr) = v; d = yl - yr; f = .5 + .5 * np.tanh(d / .045); s = np.sqrt(d * d + .03**2); return np.array([(yl + yr - s) / 2, (yl + yr + s) / 2, xl * (1 - f) + xr * f, xl * f + xr * (1 - f)])
+            v = [leg_at(zz, *(h[k][j] for j in "hka"), [M[k][j][0] for j in ("ankle", "knee", "hip")]) for k in "LR"]; (bl, fl, xl), (br, fr, xr) = v; d = (bl + fl - br - fr) / 2; f = .5 + .5 * np.tanh(d / .045); return np.array([(bl + br - np.sqrt((bl - br)**2 + .03**2)) / 2, (fl + fr + np.sqrt((fl - fr)**2 + .03**2)) / 2, xl * (1 - f) + xr * f, xl * f + xr * (1 - f)])
         rest = pair({k: dict(h=np.array(M[k]["hip"][1:]), k=np.array(M[k]["knee"][1:]), a=np.array(M[k]["ankle"][1:])) for k in "LR"}); C = np.array([pair(b) for b in B]) - rest; F = np.fft.rfft(C, axis=0); fr = np.arange(F.shape[0])[:, None, None]; C = np.fft.irfft(F * np.exp(-2 * (math.pi * fr * .028)**2 - 2j * math.pi * fr * .020), POSES, axis=0)
     for i, b in enumerate(B):
         T = body_move(a, b, M)
-        if M["arm"]:
-            am = M["arm"]; t = np.array(am["top"]); d = turn(T[:, 1:] - t[1:], math.radians(am["swing"]) * (b["arm"] - 1) * -1 * w); T[:, 1:] = t[1:] + d
+        for wa, (top, sd, _, swing, frozen) in zip(arms, M["arms"]): t = np.array(top); T[:, 1:] = t[1:] + turn(T[:, 1:] - t[1:], math.radians(swing) * (sd * b["arm"] - frozen) * wa)      # the arm goes forward with the other leg
         if way == "bones":
             Q = T * W[:, 6:7]
             for j, k in enumerate("LR"):
@@ -165,7 +183,7 @@ def bake(kind, me, way="cloth", stride=None):
         else:
             skin = np.column_stack([x, leg_move(a, L, b["L"]) * isL[:, None] + leg_move(a, R, b["R"]) * (1 - isL[:, None])]); g = [np.interp(z, zz, C[i, j]) for j in range(4)]
             cloth = np.column_stack([x + M["side"] * (g[2] * (1 - u) + g[3] * u) + b["sway"] * ease(.10, .5, z), y + g[0] * (1 - u) + g[1] * u, z + b["bob"] - b["low"]]); up = (np.maximum(ease(.44, .53, z), w) * cl)[:, None]; low = skin * (1 - cl[:, None]) + cloth * cl[:, None]; Q = low * (1 - up) + T * up
-        out.append(Q)
+        Q[:, 2] = np.where(Q[:, 2] < 0, Q[:, 2] * .1, Q[:, 2]); out.append(Q)      # the toes bend on the ground, they don't go into it
     _baked[key] = np.array(out, np.float32); return _baked[key]
 
 
@@ -186,30 +204,48 @@ def auto_weights(kind, me):
     kd.balance(); near = [kd.find_n(v.co, 4) for v in me.vertices]; ix = np.array([[q[1] for q in t] for t in near]); g = 1 / (np.array([[q[2] for q in t] for t in near]) + 1e-4); g /= g.sum(1, keepdims=True); W = (W[ix] * g[:, :, None]).sum(1); bpy.data.objects.remove(o); bpy.data.objects.remove(ar); return W / W.sum(1, keepdims=True)
 
 
-def walk(root, start=None, frames=(1, 48), phase=0.0, cycle=30, way=None, stride=None):
-    """cycle = frames for 2 steps (30 = a slow walk at 24 a second). phase 0 to 1, give everybody another one. Returns metres a second at 24 frames a second"""
-    kind = root["kind"]; way = way or MEN[kind]["way"]; o = next(c for c in root.children if c.name.endswith("_body")); src = ready(kind, o.data, way == "cloth"); P = bake(kind, src, way, stride); me = src.copy(); o.data = me
+def curves(ac): return ac.fcurves if hasattr(ac, "fcurves") else [c for l in ac.layers for st in l.strips for cb in st.channelbags for c in cb.fcurves]
+
+
+def walk(root, start=None, frames=(1, 48), phase=0.0, cycle=30, way=None, stride=None, speed=None, ground=None, sink=.012):
+    """cycle = frames for 2 steps (30 = a slow walk at 24 a second). phase 0 to 1: give everybody another one
+    speed = metres a second, the same for everybody in 1 line, so nobody catches up (.80 is a slow walk); without it each man has his own
+    ground = a function z(x, y): the foot that stands stays on it, sunk in by `sink` metres. Returns metres a second at 24 frames a second"""
+    kind, H, sg = root["kind"], root["height"], -1 if root["mirror"] else 1; way = way or MEN[kind]["way"]; stride = stride or MEN[kind]["stride"]
+    if speed: stride = float(np.clip(round(speed * cycle / 24 / H, 2), .36, .68)); cycle = stride * H * 24 / speed
+    o = next(c for c in root.children if c.name.endswith("_body")); twins = [c for c in root.children if c.name.endswith("_mirror")]; src = ready(kind, o.data, way == "cloth"); P = bake(kind, src, way, stride); me = src.copy(); o.data = me
+    for c in twins: c.data = me      # the man in the wet ground walks with him
     o.shape_key_add(name="rest", from_mix=False)
     for i in range(POSES + 1): o.shape_key_add(name=f"p{i:02d}", from_mix=False).data.foreach_set("co", P[i % POSES].ravel())
     K = me.shape_keys; K.use_relative = False
     for kb in K.key_blocks: kb.interpolation = "KEY_LINEAR"
-    t = [kb.frame for kb in K.key_blocks]; t0, t1 = t[1], t[-1]; f0, f1 = frames; n = math.ceil((f1 - f0) / cycle) + 1; s = f0 - math.floor(phase * cycle) - .5      # rounds change between 2 pictures, never on one
+    t = [kb.frame for kb in K.key_blocks]; t0, t1 = t[1], t[-1]; f0, f1 = frames; n = math.ceil((f1 - f0) / cycle) + 1; s = f0 - phase * cycle
     for i in range(n + 1):      # .05: Blender joins 2 keys that are closer than .01, and then nobody walks
         for f, v in ((s + i * cycle, t0), (s + (i + 1) * cycle - .05, t1)): K.eval_time = v; K.keyframe_insert("eval_time", frame=f)
-    D = (stride or MEN[kind]["stride"]) * root["height"] * (0 if way == "sway" else 1)
+    D = stride * H * (0 if way == "sway" else 1); M = MEN[kind]; B = bones(kind, stride)
     if start is not None: root.location.x, root.location.y = start
-    d = np.array(root.matrix_basis.to_3x3().normalized().col[1]); p0 = np.array(root.location)
-    for f in (f0, f1): root.location = p0 + d * D * (f - f0) / cycle; root.keyframe_insert("location", frame=f)
-    others = [c for c in root.children if c is not o]; H = root["height"]; sg = -1 if root["mirror"] else 1; B = bones(kind, stride); bpy.context.view_layer.update()      # rifle, sling, rope: they go along with the body
+    R = np.array(root.matrix_basis.to_3x3().normalized()); p0 = np.array(root.location)
+    def stand(f):
+        """the slope under him, and the height at which the standing foot is on the ground; while both stand, from one to the other"""
+        d = R[:, 1]; at = p0 + d * D * (f - f0) / cycle; q = ((f - s) / cycle) % 1; z, ws = 0, 0; up, dn = at + d * .30 * H, at - d * .30 * H; sl = (float(ground(up[0], up[1])) - float(ground(dn[0], dn[1]))) / (.60 * H)
+        for k, u in (("L", q), ("R", (q + .5) % 1)):
+            w = float(ease(-.02, .12, u) * (1 - ease(.50, .62, u))) + 1e-6; y = (M["L"]["hip"][1] + stride * (.31 - u)) * H; c = at + R @ np.array([M[k]["ankle"][0] * sg * H, y, 0]); z += w * (float(ground(c[0], c[1])) - sl * y); ws += w
+        return z / ws - sink, math.atan(sl)
+    tilt = root.rotation_euler.x
+    for f in (range(int(f0), int(f1) + 1) if ground else (f0, f1)):
+        root.location = p0 + R[:, 1] * D * (f - f0) / cycle
+        if ground: root.location.z, a = stand(f); root.rotation_euler.x = tilt + a; root.keyframe_insert("rotation_euler", frame=f)
+        root.keyframe_insert("location", frame=f)
+    root.rotation_euler.x = tilt
+    others = [c for c in root.children if c is not o and c not in twins]; bpy.context.view_layer.update()      # rifle, sling, rope: they go along with the body
     for c in others:
-        base = c.matrix_basis.copy(); bb = [base @ Vector(q) for q in c.bound_box]; m = sum(bb, Vector()) / 8; pt = np.array([[m.x * sg / H, m.y / H, m.z / H]]); c.rotation_mode = "XYZ"
+        base = c.matrix_basis.copy(); bb = [base @ Vector(q) for q in c.bound_box]; m = sum(bb, Vector()) / 8; m.z = .80 * H if max(q.z for q in bb) > .78 * H else m.z; pt = np.array([[m.x * sg / H, m.y / H, m.z / H]]); c.rotation_mode = "XYZ"      # what hangs on the shoulder goes with the shoulder
         for i in range(n + 1):
             for j, b in enumerate(B):
-                b = dict(b, low=0, yaw=b["yaw"] * .6) if way == "sway" else b; q = body_move(pt, b, MEN[kind])[0] * H; w = b["yaw"] * float((1 - 1.9 * ease(.50, .80, pt[0, 2])) * (1 - .5 * ease(.83, .90, pt[0, 2]))) * sg
+                b = dict(b, low=0, yaw=b["yaw"] * .6) if way == "sway" else b; q = body_move(pt, b, M)[0] * H; w = b["yaw"] * float((1 - 1.9 * ease(.50, .80, pt[0, 2])) * (1 - .5 * ease(.83, .90, pt[0, 2]))) * sg
                 c.matrix_basis = Matrix.Translation((q[0] * sg, q[1], q[2])) @ Matrix.Rotation(w, 4, "Z") @ Matrix.Translation(-m) @ base; f = s + (i + j / POSES) * cycle; c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_euler", frame=f)
-    acts = [(K.animation_data, "eval_time"), (root.animation_data, "location")] + [(c.animation_data, "") for c in others]
-    for ad, _ in acts:
-        ac = ad.action; cs = ac.fcurves if hasattr(ac, "fcurves") else [c for l in ac.layers for st in l.strips for cb in st.channelbags for c in cb.fcurves]
-        for c in cs:
+    for ad in [K.animation_data, root.animation_data] + [c.animation_data for c in others]:
+        for c in curves(ad.action):
             for k in c.keyframe_points: k.interpolation = "LINEAR"
+    for k in list(curves(K.animation_data.action)[0].keyframe_points)[1::2]: k.interpolation = "CONSTANT"      # the end of a round is the same pose as the next beginning: no picture can fall in between
     return D / cycle * 24
