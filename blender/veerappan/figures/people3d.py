@@ -9,9 +9,10 @@ from mathutils import Vector, Matrix
 LIB = os.environ.get("ACV_PEOPLE", "S:/ACViO/Assets/_Channel Assets/Library/06 3D/People from behind (ChatGPT + TRELLIS, ours)")
 LOOKS = {  # colour, how much of it, light of the cloth, glow at the edges, how far down it goes (share left at the feet)
     "gold": ((1.0, .57, .22), .84, .90, .06, .72), "red": ((.50, .026, .020), .92, .82, .08, .40), "red_bright": ((.66, .040, .028), .94, 1.25, .20, .55), "teal": ((.14, .56, .47), .90, 1.0, .10, .50),
-    "pale": ((.70, .68, .60), .78, .60, .0, .85), "guard": ((.36, .42, .38), .60, .95, .0, .9)}
-CLOTH = {"elder-white-dhoti": (.16, .34), "man-lungi": (.14, .26), "man-trousers": (.13, .24), "man-dhoti": (.14, .28), "leader-olive": (.022, .055), "leader-tall": (.022, .055), "gang-blanket": (.012, .03), "gang-lungi": (.012, .03)}      # how light the cloth is in each model's own picture (from .. to)
-WHITE = ("elder-white-dhoti",)
+    "white": ((.93, .92, .88), .55, 1.35, .03, .95), "pale": ((.70, .68, .60), .78, .60, .0, .85), "guard": ((.36, .42, .38), .60, .95, .0, .9)}
+CLOTH = {"elder-white-dhoti": (.16, .34), "elder-namaste": (.16, .34), "elder-yoga": (.16, .34), "elder-kneeling": (.16, .34), "man-lungi": (.14, .26), "man-trousers": (.13, .24), "man-dhoti": (.14, .28), "leader-olive": (.022, .055), "leader-tall": (.022, .055), "gang-blanket": (.012, .03), "gang-lungi": (.012, .03)}      # how light the cloth is in each model's own picture (from .. to)
+WHITE = ("elder-white-dhoti", "elder-namaste", "elder-yoga", "elder-kneeling")
+SEATED = {"elder-yoga": 1.87}          # he sits: his own height is only 1 / 1.87 of him standing, so his head is that much bigger in the model
 PLAIN_STRAPS = ("leader-tall",)
 BLACK_HAIR = ("leader-tall",)
 _mesh = {}
@@ -37,7 +38,8 @@ def load(kind):
     n = len(me.vertices); a = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", a); a = a.reshape(-1, 3); me.transform(Matrix.Translation((-(a[:, 0].min() + a[:, 0].max()) / 2, -(a[:, 1].min() + a[:, 1].max()) / 2, -a[:, 2].min()))); h = float(a[:, 2].max() - a[:, 2].min())
     if kind != "rifle":
         me.transform(Matrix.Scale(1 / h, 4)); me.transform(Matrix.Rotation(math.pi, 4, "Z")) if kind not in AS_IS else None      # the model looks at us: turn it, so it walks away along +Y
-        no_face(me)
+        if kind in SEATED: k_ = SEATED[kind]; me.transform(Matrix.Translation((0, 0, 1)) @ Matrix.Scale(1 / k_, 4) @ Matrix.Translation((0, 0, -1))); no_face(me); me.transform(Matrix.Translation((0, 0, 1)) @ Matrix.Scale(k_, 4) @ Matrix.Translation((0, 0, -1)))
+        elif kind != "elder-kneeling": no_face(me)      # kneeling: his face is on the ground
     else: me.transform(Matrix.Rotation(math.pi, 4, "Z"))      # muzzle to -X
     for p in me.polygons: p.use_smooth = True
     me.name = "PPL_" + kind; bpy.data.objects.remove(o); _mesh[kind] = me; return me
