@@ -97,7 +97,9 @@ def picture(i, bare=False):
     glow = gauss(Lm, 7) * .05 + gauss(Lm, 30) * .055 + gauss(Lm, 110) * .075 * (1 + .6 * u); col = col + (glow * fog * on)[..., None] * torch.tensor([.80, 1.0, .90], device=dev) * .42
     # the letters themselves
     dark = 1 - .50 * (gauss(Am, 12) * 1.2).clamp(0, 1) * on * (1 - Am) - .5 * (gauss(As, 12) * 2.2).clamp(0, 1) * on2 * (1 - ramp(t, T_SINK + .2, T_SINK + 1.9)); col = col * dark[..., None]
-    col = col * (1 - Am * on)[..., None] + OFF * (Lm * on * .88 * paper)[..., None]; k2 = on2 * (1 - ramp(t, T_SINK + .2, T_SINK + 1.9)); col = col * (1 - .95 * As * k2)[..., None] + OFF * (.46 * Ls * k2)[..., None]
+    br = (Lm / Am.clamp(min=.05) * on * die).clamp(0, 1); mixw = ((br / .45).clamp(0, 1) ** .8)[..., None]; ink = OFF * mixw + torch.tensor([.40, .92, .80], device=dev) * (1 - mixw)      # dim letters take the forest's green, bright ones are off-white
+    col = torch.maximum(col, col * (1 - Am * on)[..., None] + ink * (Lm * on * .88 * paper)[..., None]);      # the letters are light: they never make the forest darker (no shadow of the name while it comes up or goes)
+    k2 = on2 * (1 - ramp(t, T_SINK + .2, T_SINK + 1.9)); col = torch.maximum(col, col * (1 - .95 * As * k2)[..., None] + OFF * (.46 * Ls * k2)[..., None])
     # dark: the lamp at the farm goes last
     f1 = 1 - ramp(t, T_DARK, T_DARK + 1.5); f2 = 1 - ramp(t, T_DARK + .8, T_END - .15); col = col * (f1 + (f2 - f1) * lamp)[..., None]
     z = 1 + .034 * (i / (N - 1)); img = (col.clamp(0, 1) ** (1 / 2.2)).permute(2, 0, 1)[None]
