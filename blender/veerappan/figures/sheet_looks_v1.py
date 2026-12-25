@@ -4,7 +4,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import people3d 
 a = sys.argv[sys.argv.index("--") + 1:]; out, items, dev = a[0], [x.split(":") for x in a[1].split(",")], (a + ["CPU"])[2]
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 for i, (k, lk) in enumerate(items):
-    f = PP.person(f"ACV_fig_{i}", k, 1.70); f.location = (i * .95, 0, 0); PP.look(f, lk) if lk != "own" else None
+    f = PP.person(f"ACV_fig_{i}", k, 1.70); f.location = (i * .95, 0, 0); f.rotation_euler.z = math.radians(float(os.environ.get("SHEET_ROT", 0))); PP.look(f, lk) if lk != "own" else None
+    if k.startswith("elder"): PP.rope(f)
     if k.startswith(("gang", "leader")) and os.path.exists(os.path.join(PP.LIB, "rifle.glb")): PP.rifle(f)
 def sun(rot, e, c): l = bpy.data.lights.new("s", "SUN"); l.energy = e; l.color = c; l.angle = .6; o = bpy.data.objects.new("s", l); sc.collection.objects.link(o); o.rotation_euler = [math.radians(v) for v in rot]
 sun((50, 0, -30), 2.4, (.80, .93, .92)); sun((-60, 0, 160), 1.6, (.80, .93, .92)); w = sc.world = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.04, .07, .064, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 1.0

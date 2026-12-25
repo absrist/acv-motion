@@ -17,29 +17,31 @@ def steps(X, Y):
 def H(X, Y):
     X, Y = np.asarray(X, np.float64), np.asarray(Y, np.float64); rough = .011 * np.sin(X * 3.1 + 1.7 * np.sin(Y * .9)) * np.cos(Y * 1.7 + X) + .007 * np.sin(X * 9.3 + Y * 4.1) * np.cos(Y * 7.7 - X * 3.3) + .004 * np.sin(X * 21 + Y * 13) * np.cos(Y * 17 - X * 9) - .024 * steps(X, Y)
     p = 1.05 - .045 * Y - .0042 * Y * Y + .9 * np.sin(Y * .11); d = np.clip((np.abs(X - p) - .75) / 1.6, 0, 1); d = d * d * (3 - 2 * d); return .10 * d + d * .16 * np.sin(X * .7 + 1) * np.cos(Y * .5) + rough + np.clip((np.abs(X - p) - 4) / 26, 0, 1) ** 1.3 * 3.4
-near, FN = C.terrain("ACV_path_mud", -5, 6, -1.5, 17, (520, 860), H, M["mud"]); far, F2 = C.terrain("ACV_forest_floor", -70, 70, -8, 110, (520, 520), lambda X, Y: H(X, Y) - .035 + .10 * np.clip((np.abs(X - (1.05 - .045 * Y - .0042 * Y * Y + .9 * np.sin(Y * .11))) - 1.0 + .3 * np.sin(Y * 1.9) * np.cos(X * 2.3)) / .8, 0, 1), M["leaves"])
+near, FN = C.terrain("ACV_path_mud", -5, 6, -1.5, 17, (520, 860), lambda X, Y: H(X, Y) - .10 * np.clip((Y - 15.2) / 1.6, 0, 1) ** 2, M["mud"]); far, F2 = C.terrain("ACV_forest_floor", -70, 70, -8, 110, (520, 520), lambda X, Y: H(X, Y) - .035 * np.clip((16.2 - Y) / 1.6, 0, 1) + .10 * np.clip((np.abs(X - (1.05 - .045 * Y - .0042 * Y * Y + .9 * np.sin(Y * .11))) - 1.0 + .3 * np.sin(Y * 1.9) * np.cos(X * 2.3)) / .8, 0, 1), M["leaves"])
 gz = lambda x, y: max(float(C.ground_z(FN, np.array([x]), np.array([y]))[0]) if -4.9 < x < 5.9 and -1.4 < y < 16.9 else -9, float(C.ground_z(F2, np.array([x]), np.array([y]))[0]))
 TP = C.tree_protos(); off = lambda m: (lambda x, y: abs(x - PX(y)) > m and not (y < 5 and abs(x) < 2.4))
 P.forest(F2, 90, (-13, 15, 5.5, 30), lambda x, y: abs(x - PX(y)) > (2.9 if y < 11 else 2.2), seed=27, scale=(4.8, 7.4), kinds=(0, 1, 2, 3, 4), TP=TP); P.forest(F2, 1700, (-48, 48, 28, 85), off(1.6), seed=22, scale=(7, 12), TP=TP); P.forest(F2, 110, (-13, 15, 4, 26), off(1.5), seed=23, scale=(.9, 1.9), kinds=(5, 5, 1), TP=TP)
 # ---------------------------------------------------------------- the people: (who, y along the path, side step, phase, looks)
 ROW = [("gang_a", 4.7, .10, "gang-blanket", 1.70, 0, "guard", 1), ("rajkumar", 6.6, -.12, "elder-white-dhoti", 1.68, 0, "gold", 0), ("gang_b", 7.7, .81, "gang-lungi", 1.68, 0, "guard", 1),
-       ("taken_1", 8.9, -.02, "man-lungi", 1.68, 0, "pale", 0), ("taken_2", 10.1, -.13, "man-trousers", 1.71, 0, "pale", 0), ("taken_3", 11.4, -.12, "man-dhoti", 1.67, 0, "pale", 0), ("gang_c", 12.3, 1.02, "leader-olive", 1.69, 1, "guard", 1),
-       ("veerappan", 14.2, -.05, "leader-olive", 1.73, 0, LEAD, 1), ("gang_d", 16.2, -.20, "gang-blanket", 1.70, 1, "guard", 1), ("gang_e", 17.6, .45, "gang-lungi", 1.69, 1, "guard", 1), ("gang_f", 19.6, .7, "leader-olive", 1.72, 1, "guard", 1), ("gang_g", 21.6, .1, "gang-blanket", 1.67, 0, "guard", 1), ("gang_h", 24.2, .3, "gang-lungi", 1.70, 0, "guard", 1)]
+       ("taken_1", 8.9, -.02, "man-lungi", 1.68, 0, "pale", 0), ("taken_2", 10.1, -.13, "man-trousers", 1.71, 0, "pale", 0), ("taken_3", 11.3, .02, "man-dhoti", 1.67, 0, "pale", 0), ("gang_c", 13.4, .95, "leader-olive", 1.69, 1, "guard", 1),
+       ("veerappan", 12.7, -.46, "leader-olive", 1.73, 0, LEAD, 1), ("gang_d", 15.6, -.10, "gang-blanket", 1.70, 1, "guard", 1), ("gang_e", 17.6, .45, "gang-lungi", 1.69, 1, "guard", 1), ("gang_f", 19.6, .7, "leader-olive", 1.72, 1, "guard", 1), ("gang_g", 21.6, .1, "gang-blanket", 1.67, 0, "guard", 1), ("gang_h", 24.2, .3, "gang-lungi", 1.70, 0, "guard", 1)]
 col = bpy.data.collections.new("ACV_people"); C.col().children.link(col); where = {}
 for n, y, dx, kind, h, mir, lk, rf in ROW:
     f = PP.person("ACV_fig_" + n, kind, h, bool(mir), col); x = PX(y) + dx; f.location = (x, y, gz(x, y) - .012); f.rotation_euler.z = -math.atan2(PX(y + .8) - PX(y - .8), 1.6) + random.uniform(-.06, .06); where[n] = (x, y, f.location.z + h + .10); PP.look(f, lk)
-    if rf: PP.rifle(f, coll=col)
-    if n == "rajkumar" and os.environ.get("FIG_ROPE"): PP.rope(f, [float(v) for v in os.environ["FIG_ROPE"].split(",")], coll=col)
+    if rf and os.path.exists(os.path.join(PP.LIB, "rifle.glb")): PP.rifle(f, coll=col)
+    if n == "rajkumar": PP.rope(f, coll=col)
 log("people", len(ROW))
 # ---------------------------------------------------------------- night and rain: the ambulance road's light
 C.light("night", key_energy=1.9, key_rot=(52, 0, -150), world_strength=.95, haze=((0, 30, 5), (80, 64, 11), .010)); CAM0, CAM1, LK0, LK1 = (-.55, -.55, 1.72), (-.35, .25, 1.68), (.18, 9, 1.18), (.10, 9.4, 1.16)
 P.mist_cards(CAM0, LK0, ((9.6, .054, .22, 2.4), (13.2, .119, .40, 3.6), (18.5, .225, .60, 5.5), (26, .31, .80, 9), (38, .396, .95, 15)))
-for n, c, e, sz in (("rajkumar", WARM, 17, .30), ("veerappan", RED if LEAD.startswith("red") else TEAL, 15, .30)):      # their colour spills on the wet path, in front of us
-    x, y, z = where[n]; q = P.point("ACV_light_" + n, (x - .20, y - .95, .55), e, sz); q.data.color = c; q.visible_camera = False; q.visible_glossy = False; q2 = P.point("ACV_light2_" + n, (x + .15, y + 1.1, 1.9), e * .9, sz); q2.data.color = c; q2.visible_camera = False; q2.visible_glossy = False      # and a little from the front: a bright edge round them
+for n, c, e, sz in (("rajkumar", WARM, 11, .30), ("veerappan", RED if LEAD.startswith("red") else TEAL, 15, .30)):      # their colour spills on the wet path, in front of us
+    x, y, z = where[n]; q = P.point("ACV_light_" + n, (x - .20, y - .95, .55), e, sz); q.data.color = c; q.visible_camera = False; q.visible_glossy = False; PP.mirror_twin(bpy.data.objects["ACV_fig_" + n], c, 1.6 if n == "rajkumar" else 2.6, col); q2 = P.point("ACV_light2_" + n, (x + .15, y + 1.1, 1.9), e * .9, sz); q2.data.color = c; q2.visible_camera = False; q2.visible_glossy = False      # and a little from the front: a bright edge round them
 # puddles: still water a little under the path's highest points, so it fills the footprints and ruts
-pw = C.plane("ACV_puddle_path", -5, 6, .2, 17, -.0145, P.water(), 1, 1)
+pw = C.plane("ACV_puddle_path", -5, 6, .2, 12.5, -.0145, P.water(), 1, 1)
 P.rain(-3.2, 3.6, 1.2, 6.5, 4.4, 900, K.FRAMES, fine=.62, alpha=.16)
 log("recolour", RC.recolour(subjects=[], warm=[], keep=["ACV_beam_haze", "ACV_mist", "ACV_key", "PPL_", "ACV_rain", "ACV_light", "ACV_puddle"])); P.grey_leaves()
+B = next(n for n in M["mud"].node_tree.nodes if n.type == "BSDF_PRINCIPLED"); B.inputs["Coat Weight"].default_value = .85; B.inputs["Coat Roughness"].default_value = .15      # rain on mud: the path mirrors the coloured men softly
+fl = P.point("ACV_light_front", (-.7, 2.3, 2.2), 52, .5); fl.data.color = (.80, .93, .92); fl.visible_camera = False; fl.visible_glossy = False      # a little night sky on the nearest man, so his clothes and rifle can be read
 C.camera_move("camA", CAM0, CAM1, LK0, LK1, 34.0, focus=where["rajkumar"][:2] + (1.2,), fstop=3.6, frames=K.FRAMES); sc = bpy.context.scene; sc.frame_set(1)
 from bpy_extras.object_utils import world_to_camera_view as W2
 bpy.context.view_layer.update(); json.dump({n: [round(v, 4) for v in W2(sc, sc.camera, Vector(p))] for n, p in where.items()}, open(STILL.replace(".png", "_where.json"), "w")); K.finish(OUTB, None if os.environ.get("FIG_NOSTILL") else STILL, SMP, FR or "1", .45, log)      # .45 = LOOK_01's light: average 36 of 255
