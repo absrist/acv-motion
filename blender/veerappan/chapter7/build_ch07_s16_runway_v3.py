@@ -62,7 +62,7 @@ meadow("ACV_meadow_near", pts); log("tufts", len(pts))
 TP = C.tree_protos(); LF = T.tidy(TP); rn = np.random.default_rng(8); far = []
 for i in range(330): x, y = rn.uniform(-420, 900), 330 + abs(rn.normal(0, 70)); far.append((x, y, gz(x, y) - .4, int(rn.choice((0, 1, 2, 3))), rn.uniform(8, 13)))
 for i in range(40): x, y = rn.uniform(-200, 420), rn.uniform(95, 300); far.append((x, y, gz(x, y) - .1, 5, rn.uniform(1.0, 2.2)))
-HX, HY = E("HX", "0"), E("HY", "10"); C0 = Vector((E("CX", "-16"), E("CY", "-9.8"), 2.35)); L0 = Vector((HX + E("LX", "3.0"), HY - E("LX", "3.0") * .82, 0)); FW = Vector((L0.x - C0.x, L0.y - C0.y, 0)).normalized(); RG = Vector((FW.y, -FW.x, 0)); FPX = E("LENS", "50") / 36 * 1920
+HX, HY = E("HX", "0"), E("HY", "10"); C0 = Vector((E("CX", "-16"), E("CY", "-9.8"), 2.35)); L0 = Vector((HX + E("LX", "2.0"), HY - E("LX", "2.0") * .82, 0)); FW = Vector((L0.x - C0.x, L0.y - C0.y, 0)).normalized(); RG = Vector((FW.y, -FW.x, 0)); FPX = E("LENS", "50") / 36 * 1920
 def at(u, depth): return Vector((C0.x, C0.y, 0)) + FW * depth + RG * (u - 960) / FPX * depth      # the place on the ground at picture column u, depth metres away
 def at_y(u, y): d = FW + RG * (u - 960) / FPX; return Vector((C0.x, C0.y, 0)) + d * (y - C0.y) / d.y      # ... and on the line y
 AP0, AP1 = at_y(-200, 330).x, at_y(1500, 330).x; far = [t for t in far if not (AP0 < t[0] < AP1 and 200 < t[1] < 440)]
@@ -72,7 +72,7 @@ Q.put("ACV_wood_far", TP, far, 6)
 conc = photo_grey("ACV_concrete", "asphalt_02", "#77786f", "#b4b3a8", (.7, .95), .18, nstr=.4); wallm = photo_grey("ACV_wall_pale", "asphalt_02", "#a3a49c", "#cfcec4", (.7, .95), .25, nstr=.3); roofm = solid("ACV_roof_grey", "#6d7371", .6); glassm = solid("ACV_glass_dark", "#1d2526", .12); steel = solid("ACV_steel_grey", "#8b908e", .45); planem = solid("ACV_plane_white", "#d4d6d2", .35); finm = solid("ACV_plane_fin", "#33474a", .4)
 C.plane("ACV_taxiway", -600, 1500, 196, 219, .34, conc, 60, 1); C.plane("ACV_apron", AP0 - 60, AP1 + 120, 292, 398, .34, conc, 40, 6)
 bx = lambda n, x, y, z, sx, sy, sz, m, rn_=.05: C.box("ACV_ap_" + n, (x, y, z), (sx, sy, sz), m, rn_)
-TX = at_y(E("TERM", "560"), 412).x; bx("term", TX, 412, 5.0, 104, 22, 10, wallm); bx("term_glass", TX, 400.9, 5.6, 96, .4, 4.2, glassm); bx("term_canopy", TX, 397, 8.6, 108, 9, .7, roofm); bx("term_top", TX - 18, 414, 12, 44, 16, 4.4, wallm); bx("term_top_glass", TX - 18, 405.8, 12.2, 40, .4, 2, glassm)
+TX = at_y(E("TERMX", "560"), 412).x; bx("term", TX, 412, 5.0, 104, 22, 10, wallm); bx("term_glass", TX, 400.9, 5.6, 96, .4, 4.2, glassm); bx("term_canopy", TX, 397, 8.6, 108, 9, .7, roofm); bx("term_top", TX - 18, 414, 12, 44, 16, 4.4, wallm); bx("term_top_glass", TX - 18, 405.8, 12.2, 40, .4, 2, glassm)
 for k in range(13): bx(f"term_post{k}", TX - 48 + 8 * k, 393.4, 4.2, .55, .55, 8.4, steel, 0)
 WX = at_y(E("TOWER", "800"), 404).x; bx("tower", WX, 404, 11, 5.4, 5.4, 22, wallm, .1); bx("tower_band", WX, 404, 21.6, 7.6, 7.6, 1.0, roofm, .1)
 V = [(WX + r_ * math.cos(math.pi / 4 * k + .39), 404 + r_ * math.sin(math.pi / 4 * k + .39), z) for r_, z in ((3.7, 22), (4.7, 25.4)) for k in range(8)]; K.mesh("ACV_ap_cab", V, [(k, (k + 1) % 8, 8 + (k + 1) % 8, 8 + k) for k in range(8)], glassm, False); C.cyl("ACV_ap_cabroof", (WX, 404, 25.4), (WX, 404, 26.3), 5.4, roofm, seg=8); C.cyl("ACV_ap_mast", (WX, 404, 26), (WX, 404, 33), .14, steel, seg=8)
@@ -96,14 +96,14 @@ sock = K.mesh("ACV_sock", V, F, [socko, sockw]); sock.data.polygons.foreach_set(
 for fr in range(1, FRAMES + 3, 6): t = fr / 24; sock.rotation_euler = (0, math.radians(3 + 5 * math.sin(t * 1.1) + 2 * math.sin(t * 2.7 + 1)), wv + math.radians(7 * math.sin(t * .7 + .5) + 2.5 * math.sin(t * 2.1))); sock.keyframe_insert("rotation_euler", frame=fr)
 sb = sock.shape_key_add(name="Basis"); sw = sock.shape_key_add(name="wave"); vv = np.array(V); tt = vv[:, 0] / 3.5; v2 = vv.copy(); v2[:, 2] += .16 * tt * np.sin(tt * 7); v2[:, 1] += .12 * tt * np.cos(tt * 6); sw.data.foreach_set("co", v2.ravel()); sw.slider_min = -1
 for fr in range(1, FRAMES + 3, 3): sw.value = math.sin(fr / 24 * 5.2) * (.6 + .3 * math.sin(fr / 24 * .9)); sw.keyframe_insert("value", frame=fr)
-lampb = solid("ACV_edge_lamp_body", "#8d8a72", .5); lampg = emit("ACV_edge_lamp_glass", "#e9ece6", E("LAMPS", "1.6"))
+lampb = solid("ACV_edge_lamp_body", "#8d8a72", .5); lampg = emit("ACV_edge_lamp_glass", "#e9ece6", E("LAMPS", ".55"))
 for y_ in (-3.1, 63.6):
     for k in range(-3, 16):
         x_ = E("LAMP0", "-1.6") + 60 * k
         if y_ < 0 and k: continue
-        C.cyl("ACV_edge_base", (x_, y_, 0), (x_, y_, .05), .16, lampb, seg=20); C.cyl("ACV_edge_stem", (x_, y_, .04), (x_, y_, .24), .055, lampb, seg=16, r2=.075); C.cyl("ACV_edge_glass", (x_, y_, .24), (x_, y_, .34), .062, lampg, seg=20, r2=.045); C.cyl("ACV_edge_cap", (x_, y_, .34), (x_, y_, .36), .05, lampb, seg=16)
+        for nm_, pr_, m_ in (("body", [(.0, .0), (.17, .0), (.175, .018), (.15, .035), (.045, .045), (.036, .15), (.05, .165), (.088, .185), (.092, .215), (.074, .222), (.0, .222)], lampb), ("glass", [(.070, .222), (.070, .262), (.060, .298), (.036, .322), (.0, .330)], lampg)): o_ = K.lathe("ACV_edge_" + nm_, pr_, m_, 28); o_.location = (x_, y_, 0)
 # ---- the helicopter he came in
-hc = bpy.data.collections.new("ACV_heli"); C.col().children.link(hc); heli, rotor = HD.build("HEL", hc, door=os.environ.get("DOOR", "R")); hp = at(E("HU", "1230"), E("HD", "46")); heli.location = (hp.x, hp.y, .0); heli.rotation_euler.z = math.atan2(RG.y, RG.x) + math.radians(E("HYAW", "205"))
+hc = bpy.data.collections.new("ACV_heli"); C.col().children.link(hc); heli, rotor = HD.build("HEL", hc, door=os.environ.get("DOOR", "L")); hp = at(E("HU", "1370"), E("HD", "48")); heli.location = (hp.x, hp.y, .0); heli.rotation_euler.z = math.atan2(RG.y, RG.x) + math.radians(E("HYAW", "205"))
 ang, fan = math.radians(E("ROT0", "20")), bpy.data.objects["HEL_fan"]; af = 0.0
 for fr in range(-2, FRAMES + 4):      # engines off: the rotor runs down slowly, clockwise from above
     w_ = math.radians(E("RPM0", "30") * 6 / 24) * max(0, 1 - (fr + 2) / E("STOP", "620")) ** 1.15; ang -= w_; af += 2.1 * w_; rotor.rotation_euler.z = ang; rotor.keyframe_insert("rotation_euler", index=2, frame=fr); fan.rotation_euler.y = af; fan.keyframe_insert("rotation_euler", index=1, frame=fr)
@@ -113,7 +113,7 @@ if E("HIM", "1"):      # he bows along his own +Y: turned square to the camera, 
     bd = next(o for o in f.children if o.type == "MESH"); bd.data = bd.data.copy(); n_ = len(bd.data.vertices); co = np.empty(n_ * 3, np.float32); bd.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3); lo, hi = co.min(0), co.max(0); u_ = (co[:, 1] - lo[1]) / (hi[1] - lo[1]); hgt = (co[:, 2] - lo[2]) / (hi[2] - lo[2]); wt = SS((hgt - .42) / .5) * np.exp(-((u_ - .40) / .20) ** 2)
     bd.shape_key_add(name="Basis"); br = bd.shape_key_add(name="breath"); c2 = co.copy(); c2[:, 2] += wt * E("BREATH", ".011") / .60; br.data.foreach_set("co", c2.ravel())
     for fr in range(1, FRAMES + 3, 4): t = (fr - 1) / 24; br.value = (.5 - .5 * math.cos(6.2832 * t / 3.9)) ** 1.25; br.keyframe_insert("value", frame=fr)
-    w = Vector((HX, HY, 0)) - Vector((C0.x, C0.y, 0)); w.normalize(); right = Vector((w.y, -w.x, 0)); f.rotation_euler.z = math.atan2(-right.x, right.y) + math.radians(E("TURN", "0"))
+    w = Vector((HX, HY, 0)) - Vector((C0.x, C0.y, 0)); w.normalize(); right = Vector((w.y, -w.x, 0)); f.rotation_euler.z = math.atan2(-right.x, right.y) + math.radians(E("TURN", "180"))
     q = P.point("ACV_light_him", Vector((HX, HY, 1.9)) - w * 1.6 - right * .9, E("KEY", "110"), .5); q.data.color = (1.0, .70, .34); q.visible_camera = False; q.visible_glossy = False; rc = bpy.data.collections.new("LL_him"); [rc.objects.link(o) for o in bpy.data.objects if o.name.startswith("ACV_him_")]; q.light_linking.receiver_collection = rc
     B.inputs["Coat Weight"].default_value = E("COAT", ".45"); B.inputs["Coat Roughness"].default_value = .16      # a faint reflection under him
 # the clouds open over him: a wide soft patch of white sun from high behind him, its short shadow falls towards us
@@ -123,8 +123,8 @@ if E("HIM", "1"):      # it doesn't bleach his gold: it only lights the ground a
     for c_ in ex.collection_objects: c_.light_linking.link_state = "EXCLUDE"
 # light: "white light" (script), near noon: a white sky, a high sun, short soft shadows, only a little warmth (PC, 25 Dec)
 LOW = (.70, .73, .71); Q.sky((.36, .45, .46), LOW, E("SKY", ".66"), .40); Q.sun(E("SUN", "1.1"), E("ELEV", "50"), E("AZ", "6"), 3.0, (1.0, .95, .86))
-log("recolour", RC.recolour(subjects=[], warm=[], sat=.34, support_dim=.95, keep=["ACV_sun", "PPL_", "HEL_", "ACV_sock", "ACV_edge", "ACV_glass"])); P.grey_leaves(.2, .95); Q.green(.5); Q.air(list(bpy.data.materials), E("A0", "40"), E("A1", "620"), .93, LOW, E("SKY", ".66") * .98)
+log("recolour", RC.recolour(subjects=[], warm=[], sat=.34, support_dim=.95, keep=["ACV_sun", "PPL_", "HEL_", "ACV_sock", "ACV_edge", "ACV_glass"])); P.grey_leaves(.2, .95); Q.green(.5); Q.air(list(bpy.data.materials), E("A0", "40"), E("A1", "860"), .93, LOW, E("SKY", ".66") * .98)
 sc = bpy.context.scene; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; cam = C.camera("camA", (0, 0, 2.4), (0, 10, 2), E("LENS", "50")); cam.animation_data_clear(); cam.rotation_mode = "QUATERNION"; cam.data.dof.use_dof = False; sc.frame_start, sc.frame_end = 1, FRAMES
 for fr in range(1, FRAMES + 3):      # a very slow push over the grass towards the place where he will kneel
-    u = (fr - 1) / (FRAMES - 1); ca = C0 + Vector((1.2 * u, 1.5 * u, -.05 * u)); la = Vector((HX + E("LX", "3.0"), HY - E("LX", "3.0") * .82, E("LZ", "1.15") - .05 * u)); cam.location = ca; cam.rotation_quaternion = (la - ca).to_track_quat("-Z", "Y"); cam.keyframe_insert("location", frame=fr); cam.keyframe_insert("rotation_quaternion", frame=fr)
+    u = (fr - 1) / (FRAMES - 1); ca = C0 + Vector((1.2 * u, 1.5 * u, -.05 * u)); la = Vector((HX + E("LX", "2.0"), HY - E("LX", "2.0") * .82, E("LZ", "1.15") - .05 * u)); cam.location = ca; cam.rotation_quaternion = (la - ca).to_track_quat("-Z", "Y"); cam.keyframe_insert("location", frame=fr); cam.keyframe_insert("rotation_quaternion", frame=fr)
 sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .4; sc.frame_set(1); Q.finish(OUTB, None if os.environ.get("FIG_NOSTILL") else STILL, SMP, FR or "1", E("EXP", ".1"), log)
