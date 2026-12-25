@@ -66,6 +66,10 @@ Q.put("ACV_wood_far", TP, far, 6)
 HX, HY = E("HX", "0"), E("HY", "10"); C0 = Vector((E("CX", "-16"), E("CY", "-9.8"), 2.35))
 if E("HIM", "1"):      # he bows along his own +Y: turned square to the camera, so his side is seen, and he bows into the empty part of the picture
     col = bpy.data.collections.new("ACV_people"); C.col().children.link(col); f = PP.person("ACV_him", "elder-kneeling", .60, False, col); f.location = (HX, HY, -.004); PP.look(f, "gold")
+    # he breathes: only the raised back moves, up to 11 mm; knees, feet, hands and head stay where they are (PC, 25 Dec)
+    bd = next(o for o in f.children if o.type == "MESH"); bd.data = bd.data.copy(); n_ = len(bd.data.vertices); co = np.empty(n_ * 3, np.float32); bd.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3); lo, hi = co.min(0), co.max(0); u_ = (co[:, 1] - lo[1]) / (hi[1] - lo[1]); hgt = (co[:, 2] - lo[2]) / (hi[2] - lo[2]); wt = SS((hgt - .42) / .5) * np.exp(-((u_ - .40) / .20) ** 2)
+    bd.shape_key_add(name="Basis"); br = bd.shape_key_add(name="breath"); c2 = co.copy(); c2[:, 2] += wt * E("BREATH", ".011") / .60; br.data.foreach_set("co", c2.ravel())
+    for fr in range(1, FRAMES + 3, 4): t = (fr - 1) / 24; br.value = (.5 - .5 * math.cos(6.2832 * t / 3.9)) ** 1.25; br.keyframe_insert("value", frame=fr)
     w = Vector((HX, HY, 0)) - Vector((C0.x, C0.y, 0)); w.normalize(); right = Vector((w.y, -w.x, 0)); f.rotation_euler.z = math.atan2(-right.x, right.y) + math.radians(E("TURN", "0"))
     q = P.point("ACV_light_him", Vector((HX, HY, 1.9)) - w * 1.6 - right * .9, E("KEY", "110"), .5); q.data.color = (1.0, .70, .34); q.visible_camera = False; q.visible_glossy = False; rc = bpy.data.collections.new("LL_him"); [rc.objects.link(o) for o in bpy.data.objects if o.name.startswith("ACV_him_")]; q.light_linking.receiver_collection = rc
     B.inputs["Coat Weight"].default_value = E("COAT", ".45"); B.inputs["Coat Roughness"].default_value = .16      # a faint reflection under him
