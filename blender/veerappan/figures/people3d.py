@@ -1,0 +1,99 @@
+"""The detailed people (PC, 25 Dec 2026): ChatGPT picture from behind -> TRELLIS.2 -> .glb -> here. No faces: they are only ever seen from behind.
+    import people3d as PP
+    f = PP.person("ACV_man", "elder-white-dhoti", height=1.70)        an empty with the model under it: feet on z = 0, walks along +Y
+    PP.look(f, "gold")                                                 looks: gold, red, teal, pale, guard
+    PP.rifle(f)                                                        the old rifle on the right shoulder, with its sling"""
+import bpy, os, math, random
+import numpy as np
+from mathutils import Vector, Matrix
+LIB = os.environ.get("ACV_PEOPLE", "S:/ACViO/Assets/_Channel Assets/Library/06 3D/People from behind (ChatGPT + TRELLIS, ours)")
+LOOKS = {  # colour, how much of it, light of the cloth, glow at the edges, how far down it goes (share left at the feet)
+    "gold": ((1.0, .50, .13), .90, 1.08, .20, .80), "red": ((.50, .026, .020), .92, 1.0, .10, .40), "red_bright": ((.66, .040, .028), .94, 1.25, .20, .55), "teal": ((.14, .56, .47), .90, 1.0, .10, .50),
+    "pale": ((.70, .68, .60), .78, .60, .0, .85), "guard": ((.36, .42, .38), .72, .34, .0, .9)}
+CLOTH = {"elder-white-dhoti": (.16, .34), "man-lungi": (.14, .26), "man-trousers": (.13, .24), "man-dhoti": (.14, .28), "leader-olive": (.022, .055), "gang-blanket": (.012, .03), "gang-lungi": (.012, .03)}      # how light the cloth is in each model's own picture (from .. to)
+_mesh = {}
+AS_IS = ()          # models that already walk along +Y
+
+
+def no_face(me):
+    """TRELLIS invents a face on the side the picture didn't show. It goes: the front of the head becomes a plain, smooth shape"""
+    n = len(me.vertices); a = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", a); a = a.reshape(-1, 3); top = a[a[:, 2] > .955]; hx, hy = float(top[:, 0].mean()), float(top[:, 1].mean()); hd = (a[:, 2] > .838) & (np.abs(a[:, 0] - hx) < .075) & (np.abs(a[:, 1] - hy) < .11); back = float(a[hd & (a[:, 2] > .92), 1].min()); front = float(a[hd & (a[:, 2] > .93), 1].max()); cy = (back + front) / 2
+    c = np.array([hx, cy, .915], np.float32); r = np.array([.046, (front - back) / 2 + .002, .080], np.float32); d = (a - c) / r; ln = np.linalg.norm(d, axis=1) + 1e-6; on = c + d / ln[:, None] * r; w = np.clip((a[:, 1] - cy - .004) / .014, 0, 1) * np.clip((a[:, 2] - .842) / .010, 0, 1) * np.clip((.985 - a[:, 2]) / .02, 0, 1) * hd * (ln < 1.9); a += (on - a) * w[:, None]; me.vertices.foreach_set("co", a.ravel()); at = me.attributes.get("noface") or me.attributes.new("noface", "FLOAT", "POINT"); at.data.foreach_set("value", w.astype(np.float32)); me.update()
+
+
+def load(kind):
+    """1 mesh for each model, used again for every copy"""
+    if kind in _mesh: return _mesh[kind]
+    old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(LIB, kind + ".glb")); new = [o for o in bpy.data.objects if o not in old]; ms = [o for o in new if o.type == "MESH"]
+    for o in ms: mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = Matrix.Identity(4); o.data.transform(mw)
+    if len(ms) > 1:
+        with bpy.context.temp_override(active_object=ms[0], object=ms[0], selected_objects=ms, selected_editable_objects=ms): bpy.ops.object.join()
+    o = ms[0]; me = o.data
+    for x in new:
+        if x is not o and x.name in bpy.data.objects: bpy.data.objects.remove(x)
+    n = len(me.vertices); a = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", a); a = a.reshape(-1, 3); me.transform(Matrix.Translation((-(a[:, 0].min() + a[:, 0].max()) / 2, -(a[:, 1].min() + a[:, 1].max()) / 2, -a[:, 2].min()))); h = float(a[:, 2].max() - a[:, 2].min())
+    if kind != "rifle":
+        me.transform(Matrix.Scale(1 / h, 4)); me.transform(Matrix.Rotation(math.pi, 4, "Z")) if kind not in AS_IS else None      # the model looks at us: turn it, so it walks away along +Y
+        no_face(me)
+    for p in me.polygons: p.use_smooth = True
+    me.name = "PPL_" + kind; bpy.data.objects.remove(o); _mesh[kind] = me; return me
+
+
+def person(name, kind, height=1.70, mirror=False, coll=None):
+    root = bpy.data.objects.new(name, None); root.empty_display_size = .2; (coll or bpy.context.scene.collection).objects.link(root); o = bpy.data.objects.new(name + "_body", load(kind)); (coll or bpy.context.scene.collection).objects.link(o); o.parent = root; o.scale = (-height if mirror else height, height, height); root["height"] = height; root["mirror"] = mirror; root["kind"] = kind; return root
+
+
+def look(root, name, amount=None):
+    """keeps the cloth's own light and shade and swaps its colour: folds, seams, checks and mud stay. The colour is strongest at the shoulders"""
+    col, mix, gain, edge, feet = LOOKS[name]; mix = amount or mix
+    for o in root.children:
+        for sl in o.material_slots:
+            m = sl.material.copy(); m.name = f"PPL_{name}_{root.name}_{o.name[-5:]}"; sl.link = "OBJECT"; sl.material = m; N, L = m.node_tree.nodes, m.node_tree.links; B = next(n for n in N if n.type == "BSDF_PRINCIPLED"); bc = B.inputs["Base Color"]; bw = N.new("ShaderNodeRGBToBW")
+            src = bc.links[0].from_socket if bc.links else None
+            if src: fa = N.new("ShaderNodeAttribute"); fa.attribute_name = "noface"; pl = N.new("ShaderNodeMix"); pl.data_type = "RGBA"; L.new(fa.outputs["Fac"], pl.inputs[0]); L.new(src, pl.inputs[6]); pl.inputs[7].default_value = (.045, .028, .020, 1); src = pl.outputs[2]
+            if src: L.new(src, bw.inputs[0])
+            else: bw.inputs[0].default_value = bc.default_value
+            tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], sp.inputs[0]); hr = N.new("ShaderNodeMapRange"); hr.inputs[1].default_value = .12; hr.inputs[2].default_value = .66; hr.inputs[3].default_value = feet; hr.inputs[4].default_value = 1; hr.interpolation_type = "SMOOTHSTEP"; L.new(sp.outputs[2], hr.inputs[0])
+            t = N.new("ShaderNodeMix"); t.data_type = "RGBA"; t.blend_type = "MULTIPLY"; t.inputs[0].default_value = 1; t.inputs[7].default_value = (*col, 1); L.new(bw.outputs[0], t.inputs[6]); g = N.new("ShaderNodeMix"); g.data_type = "RGBA"; g.blend_type = "MULTIPLY"; g.inputs[0].default_value = 1; g.clamp_result = False; L.new(t.outputs[2], g.inputs[6]); g.inputs[7].default_value = (gain * (3.4 if name.startswith(("red", "teal")) else 1),) * 3 + (1,)
+            gy = N.new("ShaderNodeMix"); gy.data_type = "RGBA"; gy.inputs[0].default_value = .30 if name != "guard" else .62; L.new(src, gy.inputs[6]) if src else None; L.new(bw.outputs[0], gy.inputs[7]); dk = N.new("ShaderNodeMix"); dk.data_type = "RGBA"; dk.blend_type = "MULTIPLY"; dk.inputs[0].default_value = 1; L.new(gy.outputs[2], dk.inputs[6]); dk.inputs[7].default_value = (.70, .70, .70, 1) if name != "guard" else (.42, .42, .42, 1)
+            cl = N.new("ShaderNodeMapRange"); lo, hi = CLOTH[root["kind"]]; cl.inputs[1].default_value = lo; cl.inputs[2].default_value = hi; cl.interpolation_type = "SMOOTHSTEP"; L.new(bw.outputs[0], cl.inputs[0]); hc = N.new("ShaderNodeMath"); hc.operation = "MULTIPLY"; L.new(hr.outputs[0], hc.inputs[0]); L.new(cl.outputs[0], hc.inputs[1])      # hair and skin are darker than the cloth: they keep their own colour
+            f = N.new("ShaderNodeMath"); f.operation = "MULTIPLY"; f.inputs[1].default_value = mix; L.new(hc.outputs[0], f.inputs[0]); mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L.new(f.outputs[0], mx.inputs[0]); L.new(dk.outputs[2], mx.inputs[6]); L.new(g.outputs[2], mx.inputs[7]); L.new(mx.outputs[2], bc)
+            for s in ("Metallic", "Roughness"):
+                for k in list(B.inputs[s].links): L.remove(k)
+            B.inputs["Metallic"].default_value = 0; B.inputs["Coat Weight"].default_value = .05; B.inputs["Coat Roughness"].default_value = .4; wet = N.new("ShaderNodeMapRange"); wet.inputs[1].default_value = .66; wet.inputs[2].default_value = .90; wet.inputs[3].default_value = .88; wet.inputs[4].default_value = .52; L.new(sp.outputs[2], wet.inputs[0]); L.new(wet.outputs[0], B.inputs["Roughness"])      # wet hair and shoulders
+            if edge:
+                lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .30; pw = N.new("ShaderNodeMath"); pw.operation = "MULTIPLY"; L.new(lw.outputs["Facing"], pw.inputs[0]); L.new(f.outputs[0], pw.inputs[1]); q = N.new("ShaderNodeMath"); q.operation = "MULTIPLY"; q.inputs[1].default_value = edge; L.new(pw.outputs[0], q.inputs[0]); mc = max(col); B.inputs["Emission Color"].default_value = (*(c / mc for c in col), 1); L.new(q.outputs[0], B.inputs["Emission Strength"])
+
+
+def _strap(name, pts, mat, w=.032, t=.004, coll=None):
+    V, F = [], []; P = [Vector(p) for p in pts]
+    for i, p in enumerate(P):
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); side = d.cross(Vector((0, 1, 0)) if abs(d.y) < .8 else Vector((0, 0, 1))).normalized(); nn = side.cross(d); b = len(V); V += [tuple(p + side * sx * w / 2 + nn * sy * t / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        if i: F += [(b - 4 + k, b - 4 + (k + 1) % 4, b + (k + 1) % 4, b + k) for k in range(4)]
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); o = bpy.data.objects.new(name, me); (coll or bpy.context.scene.collection).objects.link(o); me.materials.append(mat); return o
+
+
+def smooth(pts, n=8):
+    P = [Vector(p) for p in pts]; out = []
+    for i in range(len(P) - 1):
+        a, b, c, d = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
+        for k in range(n): t = k / n; out.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return out + [P[-1]]
+
+
+def rifle(root, top=(.115, -.105, .985), butt=(.085, -.125, .425), shoulder=(.105, .815), coll=None):
+    """places as shares of the man's height, on his right side; muzzle up, trigger to the outside"""
+    h = root["height"]; s = -1 if root["mirror"] else 1; o = bpy.data.objects.new(root.name + "_rifle", load("rifle")); (coll or bpy.context.scene.collection).objects.link(o); a, b = Vector((top[0] * s, top[1], top[2])) * h, Vector((butt[0] * s, butt[1], butt[2])) * h; bb = [Vector(c) for c in o.bound_box]; ln = max(c.x for c in bb) - min(c.x for c in bb); k = (a - b).length / ln
+    x = (b - a).normalized(); y = Vector((-s, 0, 0)); y = (y - x * y.dot(x)).normalized(); z = x.cross(y); zc = (max(c.z for c in bb) + min(c.z for c in bb)) / 2; o.parent = root; o.matrix_basis = Matrix.Translation((a + b) / 2) @ Matrix((x, y, z)).transposed().to_4x4() @ Matrix.Scale(k, 4) @ Matrix.Translation((0, 0, -zc))
+    m = bpy.data.materials.get("PPL_sling")
+    if not m: m = bpy.data.materials.new("PPL_sling"); m.use_nodes = True; B = m.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.045, .045, .036, 1); B.inputs["Roughness"].default_value = .8
+    sx, sz = shoulder[0] * s * h, shoulder[1] * h; d = b - a; q = _strap(root.name + "_sling", smooth([a + d * .22, (sx, -.055 * h, sz + .012 * h), (sx, .005 * h, sz + .022 * h), (sx, .060 * h, sz - .015 * h), (sx * 1.05, .082 * h, sz - .10 * h), (sx * 1.35, .045 * h, sz - .24 * h), a + d * .80]), m, coll=coll); q.parent = root; return o
+
+
+def rope(root, at, r=.030, turns=3, coll=None):
+    """a few turns of thin rope round the wrists; `at` = shares of the height"""
+    h = root["height"]; m = bpy.data.materials.get("PPL_rope")
+    if not m: m = bpy.data.materials.new("PPL_rope"); m.use_nodes = True; B = m.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.20, .15, .09, 1); B.inputs["Roughness"].default_value = .9
+    c = Vector(at) * h; cu = bpy.data.curves.new(root.name + "_rope", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .0036; cu.bevel_resolution = 2; sp = cu.splines.new("POLY"); n = 40 * turns; sp.points.add(n)
+    for i in range(n + 1): w = i / 40 * 6.2832; sp.points[i].co = (*(c + Vector((r * 1.25 * math.cos(w), r * math.sin(w), (i / n - .5) * .026 + .004 * math.sin(w * .5)))), 1)
+    o = bpy.data.objects.new(root.name + "_rope", cu); (coll or bpy.context.scene.collection).objects.link(o); cu.materials.append(m); o.parent = root; return o
