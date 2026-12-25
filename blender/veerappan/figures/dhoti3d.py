@@ -2,7 +2,7 @@
     import people3d as PP, dhoti3d as DH
     f = PP.person("ACV_man", "elder-white-dhoti", height=1.68); PP.look(f, "gold"); PP.rope(f)      before walk(), as with walk3d
     DH.walk(f, start=(0, 0), frames=(1, 240), phase=.3, speed=.55, ground=gz, path=PX)                the same words as walk3d.walk
-How: from the shirt's hem up it is the detailed model. Below it: cloth from dhoti_sim.py (24 poses, kept in the Library folder as <kind>_walk.npz), 2 shins, and the model's own flat foot, twice.
+How: from the shirt's hem up it is the detailed model. Below it: cloth from dhoti_sim.py (24 poses, kept in the Library folder as <kind>_walk_v2.npz; v2 = over the human walk of gait_human.py), 2 shins, and the model's own flat foot, twice.
 The hips turn and tip, the chest turns the other way, the weight goes from foot to foot, the head stays calmer."""
 import bpy, bmesh, os, math
 import numpy as np
@@ -12,7 +12,7 @@ CUT = {"elder-white-dhoti": .447, "man-dhoti": .436, "man-lungi": .436}      # t
 _src, _P = {}, {}
 
 
-def sim(kind): return np.load(os.path.join(os.environ.get("DH_SIM", PP.LIB), kind + "_walk.npz"))
+def sim(kind): return np.load(os.path.join(os.environ.get("DH_SIM", PP.LIB), kind + "_walk_v2.npz"))
 def co(me): a = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", a); return a.reshape(-1, 3).astype(np.float64)
 
 
@@ -22,7 +22,8 @@ def build(kind, me):
     Z = sim(kind); C0 = Z["cloth"][0]; R, S = int(Z["rings"]), int(Z["seg"]); M = W.MEN[kind]; fk = str(Z["foot"]); src = W.ready(kind, me, True); src = src.copy(); b = bmesh.new(); b.from_mesh(src); cut = CUT[kind]; bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(0, 0, cut), plane_no=(0, 0, 1), dist=1e-6); b.to_mesh(src); b.free(); a = co(src); n = len(a); cl, lg = np.empty(n, np.float32), np.empty(n, np.float32); src.attributes["cloth"].data.foreach_get("value", cl); src.attributes["leg"].data.foreach_get("value", lg)
     zone = (a[:, 2] > cut) & (a[:, 2] < cut + .035) & (np.abs(a[:, 0]) < .10); y = a[zone, 1]; mid = (np.percentile(y, 4) + np.percentile(y, 96)) / 2 if zone.sum() > 50 else M["L"]["hip"][1]; xm = float(np.median([np.percentile(a[zone, 0], 2), np.percentile(a[zone, 0], 98)]))
     c = W.colour(src); e2 = np.empty(len(src.edges) * 2, np.int32); src.edges.foreach_get("vertices", e2); skin = W.spread(((1 - c.min(1) / (c.max(1) + 1e-4) > .30) & (c.mean(1) > .07)).astype(float), e2.reshape(-1, 2), 6) > .30; arm = skin & (np.abs(a[:, 0] - xm) > .088) & (a[:, 2] > .33); keep = (a[:, 2] > cut - 1e-5) | arm; F = M[fk]; A = np.array(F["ankle"]); foot = (cl < .5) & (lg == (0 if fk == "L" else 1)) & (a[:, 2] < A[2] + .055) & (np.abs(a[:, 1] - A[1]) < .14)
-    b = bmesh.new(); b.from_mesh(src); b.verts.ensure_lookup_table(); part = b.verts.layers.int.new("part"); uv = b.loops.layers.uv.active; own = 4 if fk == "L" else 5
+    b = bmesh.new(); b.from_mesh(src); b.verts.ensure_lookup_table(); part = b.verts.layers.int.new("part"); shirt = b.verts.layers.float.new("shirt"); uv = b.loops.layers.uv.active; own = 4 if fk == "L" else 5
+    for v in b.verts: v[shirt] = float(keep[v.index] and not skin[v.index] and cut - 1e-4 < a[v.index, 2] < cut + .055)
     for v in b.verts: v[part] = 0 if keep[v.index] else own      # before anything is deleted: the numbers change then
     bmesh.ops.delete(b, geom=[f for f in b.faces if not (all(keep[v.index] for v in f.verts) or all(foot[v.index] for v in f.verts))], context="FACES")
     b.verts.ensure_lookup_table(); ff = [f for f in b.faces if all(v[part] >= 4 for v in f.verts)]; d = bmesh.ops.duplicate(b, geom=ff + list({v for f in ff for v in f.verts}) + list({e for f in ff for e in f.edges})); other = 5 if fk == "L" else 4; dv = [g for g in d["geom"] if isinstance(g, bmesh.types.BMVert)]; df = [g for g in d["geom"] if isinstance(g, bmesh.types.BMFace)]
@@ -53,7 +54,7 @@ def build(kind, me):
 def upper(P, g, mid, xm, M, arms):
     """hips, belly, chest, head: each turns a little in its own way"""
     z = P[:, 2]; c = ease(.50, .74, z); h = ease(.835, .90, z); yaw = g["yaw"] * (1 - c) + g["chest"] * c * (1 - .75 * h); tip = g["tip"] * (1 - ease(.46, .60, z)) + g["lean"] * c * (1 - .5 * h); T = P.copy(); x, y, w = P[:, 0] - xm, P[:, 1] - mid, z - .50
-    x, w = x * np.cos(tip) + w * np.sin(tip), w * np.cos(tip) - x * np.sin(tip); y, w = y * math.cos(g["nod"]) - w * math.sin(-g["nod"]) * -1, w; T[:, 0] = x * np.cos(yaw) - y * np.sin(yaw) + g["sway"] * (1 - .35 * h) + xm; T[:, 1] = x * np.sin(yaw) + y * np.cos(yaw) + mid; T[:, 2] = w + .50 + g["bob"]
+    x, w = x * np.cos(tip) + w * np.sin(tip), w * np.cos(tip) - x * np.sin(tip); y, w = y * math.cos(g["nod"]) - w * math.sin(-g["nod"]) * -1, w; T[:, 0] = x * np.cos(yaw) - y * np.sin(yaw) + g["sway"] * (1 - .35 * h) + xm; T[:, 1] = x * np.sin(yaw) + y * np.cos(yaw) + mid + g.get("surge", 0); T[:, 2] = w + .50 + g["bob"]
     for wa, (top, sd, _, sw, frozen) in zip(arms, M["arms"]): t = np.array(top); T[:, 1:] = t[1:] + W.turn(T[:, 1:] - t[1:], math.radians(sw) * (sd * g["arm"] - frozen) * wa)
     return T
 
@@ -64,18 +65,20 @@ def poses(kind, src):
     for _, sd, at, _, _ in M["arms"]: w = ease(at, at + .018, a[:, 0] * sd) * ease(.74, .60, a[:, 2]) * (part == 0); arms.append(W.spread(w, E, 4)[part == 0])
     out = []; G = []
     for i in range(W.POSES):
-        g = dict(zip(("sway", "bob", "yaw", "tip", "chest", "lean", "nod"), (float(v) for v in body[i]))); g["arm"] = math.cos(2 * math.pi * (i / W.POSES - .02)); G.append(g); Q = a.copy(); Q[part == 0] = upper(up, g, mid, xm, M, arms); Q[part == 1] = C[i] + off
+        g = dict(zip(("sway", "bob", "yaw", "tip", "chest", "lean", "nod", "surge"), (float(v) for v in body[i]))); g["arm"] = math.cos(2 * math.pi * (i / W.POSES - .02)); G.append(g); Q = a.copy(); Q[part == 0] = upper(up, g, mid, xm, M, arms); Q[part == 1] = C[i] + off
         for k, (sh, ft, nm) in enumerate(((2, 4, "L"), (3, 5, "R"))):
             h, kn, an = J[i, k]; s = a[part == sh]; d = (kn - an) / np.linalg.norm(kn - an); f = np.array([0, 1, 0]) - d * d[1]; f /= np.linalg.norm(f); r = np.cross(f, d); Q[part == sh] = kn + off + s[:, :1] * r + s[:, 1:2] * f + s[:, 2:] * d
             q = a[part == ft]; yz = W.turn(q[:, 1:] - A[1:], -math.radians(pitch[i, k] - F["pitch"])); t = np.clip((q[:, 2] - A[2] - .005) / .05, 0, 1)[:, None]; sq = np.column_stack([q[:, 0] - A[0] + an[0], yz + an[1:]]); on = an + (q[:, 0] - A[0])[:, None] * r + (q[:, 1] - A[1])[:, None] * f + (q[:, 2] - A[2])[:, None] * d; Q[part == ft] = sq * (1 - t) + on * t + off      # the ankle: from the foot into the shin
         Q[:, 2] = np.where((Q[:, 2] < 0) & (part >= 4), Q[:, 2] * .1, Q[:, 2]); out.append(Q)
-    ci = np.where(part == 1)[0]; R, S = int(Z["rings"]), int(Z["seg"])
+    sv = np.empty(n, np.float32); src.attributes["shirt"].data.foreach_get("value", sv); sh_ = np.where((sv > .5) & (part == 0))[0]; ci = np.where(part == 1)[0]; R, S = int(Z["rings"]), int(Z["seg"])
     for i, Q in enumerate(out):      # the cloth stays outside the heels and the calves
         c = Q[ci]
         for rnd in range(2):
             for k in range(2):
                 kn, an = J[i, k, 1] + off, J[i, k, 2] + off; d = (kn - an) / np.linalg.norm(kn - an); f = np.array([0, 1, 0]) - d * d[1]; f /= np.linalg.norm(f); o = an - d * .045 - f * .010; ln = .20; t = np.clip((c - o) @ d, 0, ln); v = c - o - t[:, None] * d; dist = np.linalg.norm(v, axis=1); rad = .042 - .008 * t / ln; near = dist < rad; c[near] += v[near] / np.maximum(dist[near], 1e-5)[:, None] * (rad[near] - dist[near])[:, None]
             g = c.reshape(R, S, 3); a1 = (np.roll(g, 1, 1) + np.roll(g, -1, 1)) / 2; b1 = a1.copy(); b1[1:-1] = (g[:-2] + g[2:]) / 2; c = (.5 * g + .25 * a1 + .25 * b1).reshape(-1, 3) if rnd == 0 else c
+        s = Q[sh_]; m0 = (s[:, :2].min(0) + s[:, :2].max(0)) / 2; an_ = np.arctan2(s[:, 1] - m0[1], s[:, 0] - m0[0]); rr = np.hypot(*(s[:, :2] - m0).T); bn = ((an_ + math.pi) / (2 * math.pi) * 40).astype(int) % 40; Rr = np.array([np.percentile(rr[bn == q], 60) if (bn == q).sum() > 8 else np.nan for q in range(40)]); ok_ = ~np.isnan(Rr); x_ = np.arange(40); Rr = np.interp(x_, np.r_[x_[ok_] - 40, x_[ok_], x_[ok_] + 40], np.tile(Rr[ok_], 3)); Rr = (Rr + np.roll(Rr, 1) + np.roll(Rr, -1)) / 3
+        v = c[:, :2] - m0; r_ = np.hypot(*v.T); at_ = (np.arctan2(v[:, 1], v[:, 0]) + math.pi) / (2 * math.pi) * 40 - .5; lim = .90 * np.interp(at_ % 40, np.r_[x_, 40], np.r_[Rr, Rr[0]]); zc = CUT[kind] + G[i]["bob"]; w_ = ease(zc - .040, zc + .002, c[:, 2]); new_ = r_ - w_ * np.clip(r_ - lim, 0, None); c[:, :2] = m0 + v * (new_ / np.maximum(r_, 1e-6))[:, None]      # under the shirt the cloth stays inside the shirt
         Q[ci] = c
     _P[kind] = (np.array(out, np.float32), G); return _P[kind]
 

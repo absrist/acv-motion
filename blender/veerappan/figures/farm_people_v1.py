@@ -5,7 +5,7 @@ The rain, the grain and the 2 tones come after it, as in farm_motion.py."""
 import sys, os, bpy, math, time
 import numpy as np
 from mathutils import Vector
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import people3d as PP, walk3d as W, dhoti3d as DH, upright as U
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import people3d as PP, walk3d as W, dhoti3d as DH
 A = sys.argv[sys.argv.index("--") + 1:]; OUT = A[0]; RW, RH, SMP, F0, F1, ST = (int(v) for v in A[1:7]); CAM = A[7] if len(A) > 7 else "D"; sc = bpy.context.scene; t0 = time.time()
 CX, CY, ROT, BW, BD = (-3.0, 12.6, math.atan2(5.0, 31.0), 14.0, 9.0); VD, PL = 2.4, .45; cr, sr = math.cos(ROT), math.sin(ROT)
 def M(x, y, z=0.0): y += VD / 2; return Vector((CX + x * cr - y * sr, CY + x * sr + y * cr, z))      # inside the main block: x along the front, y to the back, door at x = 0, front wall at y = -3.3
@@ -60,8 +60,7 @@ g1 = man("a", "gang-lungi", 1.70, "guard", -7.4, -.95, -90, gun=True); goes(g1, 
 g2 = man("b", "gang-blanket", 1.66, "guard", -6.1, -1.55, -90, gun=True); goes(g2, .55, (165, 420))         # the window again at 10 to 11 s
 g3 = man("c", "leader-olive", 1.69, "guard", -2.3, -1.75, -90, gun=True); goes(g3, .3, (-60, 420))          # behind the red man at 1 to 2 s, the right window at 6 to 8 s
 g4 = man("d", "gang-blanket", 1.68, "guard", -2.35, -5.0, -14, gun=True); still(g4); breathe(g4, .9, 2.1)      # keeps watch on the verandah
-g5 = man("e", "man-trousers", 1.71, "guard", -7.75, -4.28, -90, gun=True)             # outside, along the verandah, seen from the side: past the gold man's window at 6 to 7 s, past the red man at 14 s, when the TV has just gone out
-with U.on(): goes(g5, .8, (1, 420), .55)
+g5 = man("e", "man-trousers", 1.71, "guard", -9.95, -4.28, -90, gun=True); goes(g5, .8, (1, 420), .75)      # outside, along the verandah, seen from the side: comes in at 4 s, past the gold man's window at 7 s, past the red man at 13 s, when the TV has just gone out. A calm, ordinary walk (user, 25 Dec 21:36: "Make it more natural")
 for o_ in g5.children: nobulb.objects.link(o_)      # the bulb made him pale gold, and gold is only for 1 man: he stays dark against the lit wall
 for c_ in nobulb.collection_objects: c_.light_linking.link_state = "EXCLUDE"
 import random; rt = random.Random(5); tv = bpy.data.lights["ACV_L_tv"]; e0 = tv.energy * 1.3; lv = 1      # the TV: small flutter, a cut now and then; at 12 s it goes out ("the TV cuts out; only rain")

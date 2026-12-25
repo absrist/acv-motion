@@ -9,8 +9,9 @@ How: each model is 1 frozen step. A walk is worked out for the leg bones (hip, k
     way "sway"    no leg movement, only a small sway and bob: only for men far off, whose feet can't be seen
 MEN says which way fits which man; a new model needs a new line there.
 Lengths are shares of the man's height; x = right, y = forward, z = up; L = left leg, R = right leg."""
-import bpy, bmesh, math
+import bpy, bmesh, math, os, sys
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import gait_human as GH
 from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
@@ -40,8 +41,8 @@ MEN = {
         L=dict(hip=(-.050, .030, .50), knee=(-.070, -.005, .285), ankle=(-.032, -.155, .115), ball=(-.038, -.130, .022), heel=(-.035, -.195, .142), pitch=61),
         R=dict(hip=(.045, .030, .50), knee=(.020, .055, .285), ankle=(.002, .052, .060), ball=(.003, .135, .012), heel=(.000, .030, .010), pitch=0)),
     "gang-lungi": dict(way="bones", stride=.58, arms=(((-.150, .070, .740), -1, .118, 13, -1),),
-        L=dict(hip=(-.060, .055, .50), knee=(-.075, .110, .275), ankle=(-.080, .117, .060), ball=(-.085, .195, .012), heel=(-.080, .083, .010), pitch=0),
-        R=dict(hip=(.060, .055, .50), knee=(.083, -.085, .295), ankle=(.080, -.200, .085), ball=(.080, -.185, .020), heel=(.080, -.258, .115), pitch=47)),
+        L=dict(hip=(-.060, .055, .50), knee=(-.075, .122, .275), ankle=(-.080, .117, .060), ball=(-.085, .195, .012), heel=(-.080, .083, .010), pitch=0),
+        R=dict(hip=(.060, .055, .50), knee=(.083, -.072, .295), ankle=(.080, -.200, .085), ball=(.080, -.185, .020), heel=(.080, -.241, .126), pitch=62)),
 }
 _baked = {}
 
@@ -70,22 +71,16 @@ def lengths(M, k): H, K, A = (np.array(M[k][j][1:]) for j in ("hip", "knee", "an
 
 
 def bones(kind, stride=None):
-    """for each of the 24 poses: hip, knee, ankle of both legs, the foot's pitch, and the body's own movement"""
-    M = MEN[kind]; D = stride or M["stride"]; mid = M["L"]["hip"][1] - .030; out = []
+    """for each of the 24 poses: hip, knee, ankle of both legs, the foot's pitch, and the body's own movement. Since 25 Dec 2026, 21:45 from gait_human.py: straight standing legs, hips that ride over them (user: "His knees seem bent more and he is walking like that. Make it more natural")"""
+    M = MEN[kind]; D = stride or M["stride"]; full = {k: sum(lengths(M, k)) for k in "LR"}; low_ = {k: float(GH.flat(M[k])[0](np.array([0.]))[0, 1]) for k in "LR"}; same = sum(full[k] + low_[k] for k in "LR") / 2; fac = {k: (same - low_[k]) / full[k] for k in "LR"}; hy = M["L"]["hip"][1]; hz = (M["L"]["hip"][2] + M["R"]["hip"][2]) / 2; cx = (M["L"]["hip"][0] + M["R"]["hip"][0]) / 2; out = []      # the models' 2 legs are not equally long: here they are, from the hip down to the sole
+    G = {k: GH.human(D, *(v * fac[k] for v in lengths(M, k)), M[k], POSES) for k in "LR"}
     for i in range(POSES):
-        p = i / POSES; b = dict(bob=-.008 * math.cos(4 * math.pi * (p - .06)), sway=-.011 * math.sin(2 * math.pi * (p - .03)), yaw=math.radians(-4) * math.cos(2 * math.pi * p), arm=math.cos(2 * math.pi * (p - .02)))
-        for k, q in (("L", p), ("R", (p + .5) % 1)): b[k] = foot_path(q, D, mid, M[k])
-        out.append(b)
-    low = -.03
-    full = {k: sum(lengths(M, k)) for k in "LR"}; same = (full["L"] + full["R"]) / 2      # the models' 2 legs are not equally long: here they are
-    def reach(low): return max(np.linalg.norm(np.array(M[k]["hip"][1:]) + [0, b["bob"] - low] - b[k][0]) / same for b in out for k in "LR")
-    while reach(low) > .997 and low < .05: low += .001
-    for b in out:
-        b["low"] = low
+        p = i / POSES; g = {k: G[k][i] for k in "LR"}; up = (g["L"]["hz"] + g["R"]["hz"]) / 2; b = dict(bob=up - hz, low=0.0, surge=g["L"]["hy"], sway=-.012 * math.sin(2 * math.pi * (p - .05)), yaw=math.radians(-4.5) * math.cos(2 * math.pi * p), tip=math.radians(2.2) * math.sin(2 * math.pi * (p - .05)), arm=math.cos(2 * math.pi * (p - .02)))
         for k in "LR":
-            H, K, A = (np.array(M[k][j][1:]) for j in ("hip", "knee", "ankle")); h = H + [0, b["bob"] - low]; a, pitch = b[k]; l1, l2 = (v * same / full[k] for v in lengths(M, k)); d = a - h; n = min(np.linalg.norm(d), .999 * (l1 + l2)); base = math.atan2(d[1], d[0]); kn = h + l1 * np.array([math.cos(base + (g := math.acos(np.clip((l1**2 + n**2 - l2**2) / (2 * l1 * n), -1, 1)))), math.sin(base + g)])      # the knee bends forward
-            ang = lambda u, v: math.atan2(u[0] * v[1] - u[1] * v[0], u @ v)
-            b[k] = dict(h=h, k=kn, a=a, thigh=ang(K - H, kn - h), shin=ang(A - K, a - kn), foot=-math.radians(pitch - M[k]["pitch"]), size=same / full[k])
+            H, K, A = (np.array(M[k][j][1:]) for j in ("hip", "knee", "ankle")); hx = M[k]["hip"][0] - cx; h = np.array([H[0] + b["surge"] + hx * math.sin(b["yaw"]), up - hx * math.sin(b["tip"])]); y, z, pitch = g[k][k]; a = np.array([hy + y, z]); l1, l2 = (v * fac[k] for v in lengths(M, k)); d = a - h; m = min(np.linalg.norm(d), .9995 * (l1 + l2)); base = math.atan2(d[1], d[0]); t = math.acos(np.clip((l1**2 + m**2 - l2**2) / (2 * l1 * m), -1, 1)); kn = h + l1 * np.array([math.cos(base + t), math.sin(base + t)])      # the knee bends forward
+            ang = lambda u, v: math.atan2(u[0] * v[1] - u[1] * v[0], u @ v); side = math.copysign(M.get("lane", .030), hx) + cx * .5 + b["sway"] * .15 - M[k]["ankle"][0]      # the feet land close to the middle line
+            b[k] = dict(h=h, k=kn, a=a, thigh=ang(K - H, kn - h), shin=ang(A - K, a - kn), foot=-math.radians(pitch - M[k]["pitch"]), size=fac[k], side=side, bend=math.degrees(ang(a - kn, kn - h)))
+        out.append(b)
     return out
 
 
@@ -150,7 +145,7 @@ def leg_at(z, h, k, a, ax):
 
 def body_move(P, b, M):
     z = P[:, 2]; Q = P.copy(); hy = M["L"]["hip"][1]; w = b["yaw"] * (1 - 1.9 * ease(.50, .80, z)) * (1 - .5 * ease(.83, .90, z)); r = b["sway"] * .9
-    x, y = P[:, 0], P[:, 1] - hy; Q[:, 0] = x * np.cos(w) - y * np.sin(w) + b["sway"] - r * (z - .5); Q[:, 1] = x * np.sin(w) + y * np.cos(w) + hy; Q[:, 2] = z + b["bob"] - b["low"]; return Q
+    x, y = P[:, 0], P[:, 1] - hy; Q[:, 0] = x * np.cos(w) - y * np.sin(w) + b["sway"] - r * (z - .5); Q[:, 1] = x * np.sin(w) + y * np.cos(w) + hy + b.get("surge", 0); Q[:, 2] = z + b["bob"] - b["low"] - x * math.sin(b.get("tip", 0)) * (1 - 1.25 * ease(.50, .72, z)) * (1 - ease(.80, .88, z)); return Q
 
 
 def bake(kind, me, way="cloth", stride=None):
@@ -165,7 +160,12 @@ def bake(kind, me, way="cloth", stride=None):
     low = .020 * ease(.47, .42, z) * (way == "cloth"); arms = [spread(ease(at, at + .018, x * sd - low) * ease(.74, .60, z) * (z > (.375 if way == "cloth" else .33)), E, 4) for _, sd, at, _, _ in M["arms"]]; w = np.maximum.reduce([np.zeros(n)] + arms)      # beside the hand there is long cloth: that is not the arm
     if "bag" in M: x0, x1, z0, z1 = M["bag"]["box"]; c = colour(me).mean(1); g = spread(((c > M["bag"]["light"]) & (x > x0) & (x < x1) & (z > z0) & (z < z1)).astype(np.float64), E, 10) > .45; w = np.maximum(w, spread(g.astype(np.float64), E, 3)); print("BAG", int(g.sum()), "points")
     if way == "bones":
-        W = auto_weights(kind, me); hand = np.maximum(ease(.44, .53, z), np.clip(w * 3, 0, 1))[:, None]; W = W * (1 - hand); W[:, 6] += hand[:, 0]; W /= W.sum(1, keepdims=True)
+        W = auto_weights(kind, me)
+        if kind != "gang-lungi":      # trousers: a point belongs to 1 leg, never to both; where the 2 legs touch in the frozen step the skin is cut open, so nothing stretches from knee to knee
+            l, r = W[:, :3].sum(1), W[:, 3:6].sum(1); sh = l / np.maximum(l + r, 1e-6); one = 1 / (1 + np.exp(-(sh - .5) * 40)); one = np.where(spread(one, E, 12) > .5, 1., 0.); low_ = ease(.455, .425, z); sh2 = sh * (1 - low_) + one * low_; tot = l + r
+            for j0, a_, b_ in ((0, l, sh2), (3, r, 1 - sh2)): own = W[:, j0:j0 + 3] / np.maximum(a_, 1e-6)[:, None]; near_ = np.eye(3)[np.where(z > .285, 0, np.where(z > .075, 1, 2))]; own = np.where((a_ > .02)[:, None], own, near_); W[:, j0:j0 + 3] = own * (b_ * tot)[:, None]
+            bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bad = [f for f in bm.faces if f.calc_center_median().z < .425 and 0 < sum(one[v.index] > .5 for v in f.verts) < len(f.verts)]; cut = {e for f in bad for e in f.edges}; bmesh.ops.delete(bm, geom=bad, context="FACES_ONLY"); shut = close_legs(bm, [e for e in cut if e.is_valid and len(e.link_faces) == 1], one); bm.to_mesh(me); bm.free(); print("LEGS parted:", len(bad), "faces, closed with", shut)
+        hand = np.maximum(ease(.44, .53, z), np.clip(w * 3, 0, 1))[:, None]; W = W * (1 - hand); W[:, 6] += hand[:, 0]; W /= W.sum(1, keepdims=True)
     else:
         cl, isL = np.empty(n, np.float32), np.empty(n, np.float32); me.attributes["cloth"].data.foreach_get("value", cl); me.attributes["leg"].data.foreach_get("value", isL); isL = 1 - isL
         zz = np.linspace(.06, .52, 47); sel = (cl > .9) & (z < .54) & (np.abs(x) < .13); back, front = np.empty(47), np.empty(47)
@@ -181,13 +181,37 @@ def bake(kind, me, way="cloth", stride=None):
         if way == "bones":
             Q = T * W[:, 6:7]
             for j, k in enumerate("LR"):
-                H, K, A = (np.array(M[k][s][1:]) for s in ("hip", "knee", "ankle")); yz = a[:, 1:]
-                for g, v in enumerate((b[k]["h"] + turn(yz - H, b[k]["thigh"]) * b[k]["size"], b[k]["k"] + turn(yz - K, b[k]["shin"]) * b[k]["size"], b[k]["a"] + turn(yz - A, b[k]["foot"]))): Q += np.column_stack([x, v]) * W[:, j * 3 + g:j * 3 + g + 1]
+                H, K, A = (np.array(M[k][s][1:]) for s in ("hip", "knee", "ankle")); yz = a[:, 1:]; q = np.clip((H[1] - z) / (H[1] - A[1]), 0, 1); side = b[k].get("side", 0) * q + b["sway"] * (1 - q)
+                for g, v in enumerate((b[k]["h"] + turn(yz - H, b[k]["thigh"]) * b[k]["size"], b[k]["k"] + turn(yz - K, b[k]["shin"]) * b[k]["size"], b[k]["a"] + turn(yz - A, b[k]["foot"]))): Q += np.column_stack([x + side, v]) * W[:, j * 3 + g:j * 3 + g + 1]
         else:
             skin = np.column_stack([x, leg_move(a, L, b["L"]) * isL[:, None] + leg_move(a, R, b["R"]) * (1 - isL[:, None])]); g = [np.interp(z, zz, C[i, j]) for j in range(4)]
             cloth = np.column_stack([x + M["side"] * (g[2] * (1 - u) + g[3] * u) + b["sway"] * ease(.10, .5, z), y + g[0] * (1 - u) + g[1] * u, z + b["bob"] - b["low"]]); up = (np.maximum(ease(.44, .53, z), w) * cl)[:, None]; low = skin * (1 - cl[:, None]) + cloth * cl[:, None]; Q = low * (1 - up) + T * up
         Q[:, 2] = np.where(Q[:, 2] < 0, Q[:, 2] * .1, Q[:, 2]); out.append(Q)      # the toes bend on the ground, they don't go into it
     _baked[key] = np.array(out, np.float32); return _baked[key]
+
+
+def close_legs(bm, edges, one):
+    """each leg gets its own inside where the skin was cut, so nobody looks into the trousers. No new points: the numbers of the points must stay"""
+    made = 0
+    for side in (0, 1):
+        todo = {e for e in edges if all((one[v.index] > .5) == bool(side) for v in e.verts)}
+        while todo:
+            e = todo.pop(); part, grow = {e}, [e]
+            while grow:
+                for v in grow.pop().verts:
+                    for q in v.link_edges:
+                        if q in todo: todo.discard(q); part.add(q); grow.append(q)
+            v0 = max((v for q in part for v in q.verts), key=lambda v: v.co.z)      # a fan from the highest point of the cut
+            for q in part:
+                if v0 in q.verts: continue
+                old = q.link_faces[0]; lp = next(l for l in old.loops if l.edge == q); a, b = lp.link_loop_next.vert, lp.vert
+                try: f = bm.faces.new((a, b, v0))
+                except ValueError: continue
+                f.material_index, f.smooth = old.material_index, True; made += 1
+                for uv in bm.loops.layers.uv.values():
+                    c = {l.vert: l[uv].uv.copy() for l in old.loops}
+                    for l in f.loops: l[uv].uv = c.get(l.vert, lp[uv].uv)
+    return made
 
 
 def auto_weights(kind, me):
@@ -212,11 +236,11 @@ def curves(ac): return ac.fcurves if hasattr(ac, "fcurves") else [c for l in ac.
 
 def walk(root, start=None, frames=(1, 48), phase=0.0, cycle=30, way=None, stride=None, speed=None, ground=None, sink=.012, path=None):
     """cycle = frames for 2 steps (30 = a slow walk at 24 a second). phase 0 to 1: give everybody another one
-    speed = metres a second, the same for everybody in 1 line, so nobody catches up (.80 is a slow walk); without it each man has his own
+    speed = metres a second, the same for everybody in 1 line, so nobody catches up (.80 is a slow walk); the stride follows from it; without it each man has his own
     path = a function x(y): he follows this line and turns with it, at the side step he starts with; without it he goes straight ahead
     ground = a function z(x, y): the foot that stands stays on it, sunk in by `sink` metres. Returns metres a second at 24 frames a second"""
     kind, H, sg = root["kind"], root["height"], -1 if root["mirror"] else 1; way = way or MEN[kind]["way"]; stride = stride or MEN[kind]["stride"]
-    if speed: stride = float(np.clip(round(speed * cycle / 24 / H, 2), .36, .68)); cycle = stride * H * 24 / speed
+    if speed: stride = round(GH.stride_for(speed, H) * float(np.clip(1 + (cycle - 34) / 34 * .6, .96, 1.05) if cycle != 30 else 1), 2); cycle = stride * H * 24 / speed      # a slow man takes shorter and slower steps, as people do
     o = next(c for c in root.children if c.name.endswith("_body")); twins = [c for c in root.children if c.name.endswith("_mirror")]; src = ready(kind, o.data, way == "cloth"); P = bake(kind, src, way, stride); me = src.copy(); o.data = me
     for c in twins: c.data = me      # the man in the wet ground walks with him
     o.shape_key_add(name="rest", from_mix=False)

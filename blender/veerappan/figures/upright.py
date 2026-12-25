@@ -1,4 +1,5 @@
-"""An upright walk for a man seen from the SIDE (PC, 25 Dec 2026). walk3d keeps the hips at 1 low height, so the knees stay bent: from behind nobody sees it, from the side he creeps.
+"""NOT NEEDED ANY MORE (25 Dec 2026, 21:50): walk3d.py itself walks upright now, with the numbers of gait_human.py. Kept for old scenes only.
+An upright walk for a man seen from the SIDE (PC, 25 Dec 2026). walk3d keeps the hips at 1 low height, so the knees stay bent: from behind nobody sees it, from the side he creeps.
 Here the hips ride over the standing leg, as in real walking: highest when the leg is under him, lowest when both feet are down.
     import upright as U
     with U.on(): W.walk(f, start=..., frames=..., phase=..., speed=.55)"""

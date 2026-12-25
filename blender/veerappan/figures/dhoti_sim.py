@@ -5,28 +5,29 @@ The result (1 cycle = 2 steps, 24 poses) is used by dhoti3d.py. Lengths are shar
 import sys, os, bpy, bmesh, math
 import numpy as np
 from mathutils import Matrix, Vector
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import people3d as PP, walk3d as W
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import people3d as PP, walk3d as W, gait_human as GH
 kind, OUT, *MORE = sys.argv[sys.argv.index("--") + 1:]; HH = 1.68; N = 24; pi = math.pi
-SET = {"elder-white-dhoti": dict(hem=.092, foot="L", colour=(.66, .635, .60), stride=.46), "man-dhoti": dict(hem=.085, foot="R", colour=(.50, .485, .44), stride=.48), "man-lungi": dict(hem=.085, foot="R", colour=(.30, .30, .30), stride=.48)}[kind]
+SET = {"elder-white-dhoti": dict(hem=.092, foot="L", colour=(.66, .635, .60), stride=.48), "man-dhoti": dict(hem=.085, foot="R", colour=(.50, .485, .44), stride=.50), "man-lungi": dict(hem=.085, foot="R", colour=(.30, .30, .30), stride=.50)}[kind]
 D = SET["stride"]; LEG = dict(ankle=(0, 0, .046), ball=(0, .073, .012), heel=(0, -.032, .010), pitch=0); L1, L2, LANE, HIPX = .245, .236, .043, .052
 ease = W.ease
 
 
+HU = GH.human(D, L1, L2, LEG, 240); HZ = float(np.mean([h["hz"] for h in HU]))      # the human walk: straight standing legs, hips that ride over them
+
+
 def gait(p):
     """p = 0: the left heel lands. Pelvis, chest and both legs at this moment"""
-    s, c = math.sin(2 * pi * (p - .06)), math.cos(2 * pi * p); g = dict(sway=-.0135 * s, bob=-.0065 * math.cos(4 * pi * (p - .06)), yaw=math.radians(-5.0) * c, tip=math.radians(2.6) * s, chest=math.radians(3.6) * math.cos(2 * pi * (p - .04)), lean=math.radians(-1.6) * s, nod=math.radians(.9) * math.cos(4 * pi * (p - .10)))
-    for k, q in (("L", p), ("R", (p + .5) % 1)): g[k] = W.foot_path(q, D, 0, LEG)
+    s, c = math.sin(2 * pi * (p - .06)), math.cos(2 * pi * p); x = (p % 1) * 240; i, u = int(x) % 240, x - int(x); mix = lambda f: f(HU[i]) * (1 - u) + f(HU[(i + 1) % 240]) * u; g = dict(sway=-.0135 * s, bob=mix(lambda h: h["hz"]) - HZ, surge=mix(lambda h: h["hy"]), yaw=math.radians(-5.0) * c, tip=math.radians(2.6) * s, chest=math.radians(3.6) * math.cos(2 * pi * (p - .04)), lean=math.radians(-1.6) * s, nod=math.radians(.9) * math.cos(4 * pi * (p - .10)))
+    for k in "LR": v = mix(lambda h: np.array(h[k])); g[k] = (v[:2], float(v[2]))
     return g
 
 
 def hips(g, hz):
     out = {}
-    for k, sd in (("L", -1), ("R", 1)): x = sd * HIPX; out[k] = np.array([x * math.cos(g["yaw"]) + g["sway"], x * math.sin(g["yaw"]), hz + g["bob"] - x * math.sin(g["tip"])])
+    for k, sd in (("L", -1), ("R", 1)): x = sd * HIPX; out[k] = np.array([x * math.cos(g["yaw"]) + g["sway"], x * math.sin(g["yaw"]) + g["surge"], hz + g["bob"] - x * math.sin(g["tip"])])
     return out
 
 
-G = [gait(i / 96) for i in range(96)]; HZ = .56
-while max(np.linalg.norm(hips(g, HZ)[k] - np.array([sd * LANE, g[k][0][0], g[k][0][1]])) for g in G for k, sd in (("L", -1), ("R", 1))) > .992 * (L1 + L2): HZ -= .0005
 print("SIM hip height %.3f" % HZ)
 
 
@@ -54,7 +55,7 @@ CYC = 36; WARM, CYCLES = 30, 4; END = WARM + CYC * CYCLES + 1
 for f in range(1, END + 1):
     am = float(ease(4, WARM, f)); L, g = legs((f - 1 - WARM) / CYC, am)
     for k in "LR": aim(parts[k][0], L[k][0], L[k][1], f); aim(parts[k][1], L[k][1], L[k][2], f)
-    pel.location = (g["sway"] * HH, -.004 * HH, (HZ + .012 + g["bob"]) * HH); pel.rotation_euler = (0, g["tip"], g["yaw"]); pel.keyframe_insert("location", frame=f); pel.keyframe_insert("rotation_euler", frame=f)
+    pel.location = (g["sway"] * HH, (g["surge"] - .004) * HH, (HZ + .012 + g["bob"]) * HH); pel.rotation_euler = (0, g["tip"], g["yaw"]); pel.keyframe_insert("location", frame=f); pel.keyframe_insert("rotation_euler", frame=f)
 # ---------------------------------------------------------------- the cloth: a wrapped sheet, gathered at the waist, wider at the hem
 RINGS, SEG = 74, 150; top, hem = HZ + .035, SET["hem"]; V, F = [], []
 for j in range(RINGS):
@@ -76,4 +77,4 @@ C = np.array(R).reshape(N, RINGS, SEG, 3)
 for _ in range(3):      # tiny pinches between the legs are ironed out
     a = (np.roll(C, 1, 2) + np.roll(C, -1, 2)) / 2; b = a.copy(); b[:, 1:-1] = (C[:, :-2] + C[:, 2:]) / 2; C = .5 * C + .25 * a + .25 * b
 C = C.reshape(N, -1, 3); print("SIM cloth: x %.3f to %.3f, y %.3f to %.3f, lowest %.3f; largest step between poses %.3f; round to round %.4f" % (C[..., 0].min(), C[..., 0].max(), C[..., 1].min(), C[..., 1].max(), C[..., 2].min(), np.abs(np.diff(C, axis=0)).max(), np.abs(keep[END] - keep[END - CYC]).mean()))
-np.savez_compressed(OUT, cloth=C.astype(np.float32), rings=RINGS, seg=SEG, hz=HZ, stride=D, colour=SET["colour"], foot=SET["foot"], sh=np.array(SH), l1=L1, l2=L2, joints=np.array([[[legs(i / N)[0][k][j] for j in range(3)] for k in "LR"] for i in range(N)]), pitch=np.array([[legs(i / N)[0][k][3] for k in "LR"] for i in range(N)]), body=np.array([[legs(i / N)[1][n] for n in ("sway", "bob", "yaw", "tip", "chest", "lean", "nod")] for i in range(N)])); print("SIM DONE")
+np.savez_compressed(OUT, cloth=C.astype(np.float32), rings=RINGS, seg=SEG, hz=HZ, stride=D, colour=SET["colour"], foot=SET["foot"], sh=np.array(SH), l1=L1, l2=L2, joints=np.array([[[legs(i / N)[0][k][j] for j in range(3)] for k in "LR"] for i in range(N)]), pitch=np.array([[legs(i / N)[0][k][3] for k in "LR"] for i in range(N)]), body=np.array([[legs(i / N)[1][n] for n in ("sway", "bob", "yaw", "tip", "chest", "lean", "nod", "surge")] for i in range(N)])); print("SIM DONE")
