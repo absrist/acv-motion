@@ -102,12 +102,12 @@ def person(name, pose=None, outfit="shirt_trousers", height=1.70, tied=False, ri
     bm = bmesh.new()                                                       # skin: head, neck, arms, lower legs, feet
     ell(bm, H, (.074, .092, .112), HR); ell(bm, H + HR @ Vector((0, .030, -.055)), (.056, .062, .062), HR); cap(bm, nk - u * .05, H - hd * .05, .056, .050)
     for s, k in ((-1, "L"), (1, "R")):
-        ell(bm, H + HR @ Vector((s * .076, -.006, -.008)), (.012, .020, .030), HR); cap(bm, J["sh" + k], J["el" + k], .046, .038); cap(bm, J["el" + k], J["wr" + k], .040, .026); cap(bm, J["wr" + k], J["ha" + k], .031, .030, flat=.62); cap(bm, J["knee" + k], (J["knee" + k] + J["ank" + k]) / 2 + Vector((0, -.012, .03)), .052, .053); cap(bm, (J["knee" + k] + J["ank" + k]) / 2 + Vector((0, -.012, .03)), J["ank" + k], .053, .034); cap(bm, J["heel" + k], J["toe" + k], .036, .036); cap(bm, J["ank" + k], J["heel" + k], .034, .034)
+        ell(bm, H + HR @ Vector((s * .076, -.006, -.008)), (.012, .020, .030), HR); cap(bm, J["sh" + k].lerp(J["el" + k], .45), J["el" + k], .040, .038); cap(bm, J["el" + k], J["wr" + k], .040, .026); cap(bm, J["wr" + k], J["ha" + k], .031, .030, flat=.62); cap(bm, J["knee" + k], (J["knee" + k] + J["ank" + k]) / 2 + Vector((0, -.012, .03)), .052, .053); cap(bm, (J["knee" + k] + J["ank" + k]) / 2 + Vector((0, -.012, .03)), J["ank" + k], .053, .034); cap(bm, J["heel" + k], J["toe" + k], .036, .036); cap(bm, J["ank" + k], J["heel" + k], .034, .034)
     parts.append(solid(name + "_skin", bm, sk, .011, 4, .22, coll=coll))
     bm = bmesh.new(); ell(bm, H + HR @ Vector((0, -.012, .020)), (.083, .096, .104), HR); cut = H + HR @ Vector((0, .050, .0)); nrm = HR @ Vector((0, .80, -.55)); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=cut, plane_no=nrm.normalized(), clear_outer=True); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary]); parts.append(solid(name + "_hair", bm, hm, .010, 3, .25, .010, seed, coll))
     bm = bmesh.new(); w = build                                            # the shirt, worn over the waist
-    ell(bm, ch + u * .05, (.168 * w, .116 * w, .180)); ell(bm, P + u * .16, (.164 * w, .116 * w, .20)); cap(bm, J["shL"] + Vector((.045, 0, -.012)), J["shR"] + Vector((-.045, 0, -.012)), .056, .056); cap(bm, sc - u * .03, nk - u * .015, .100, .060); hem = P + Vector((0, -.004, -.115)); rows = [((P + u * (.36 - .475 * t)) + Vector((0, -.004 * t, 0)), (.163 + .014 * t) * w, (.114 + .020 * t) * w) for t in np.linspace(0, 1, 7)]; rg = tube(bm, rows, 40, .035, 7, seed); bm.faces.new(rg[-1][::-1])
-    for k in "LR": a = J["sh" + k] + Vector((-.012 if k == "R" else .012, 0, -.022)); e = J["sh" + k].lerp(J["el" + k], .88); cap(bm, a, e, .053, .057)
+    ell(bm, ch + u * .05, (.168 * w, .116 * w, .180)); ell(bm, P + u * .16, (.164 * w, .116 * w, .20)); cap(bm, J["shL"] + Vector((.045, 0, -.012)), J["shR"] + Vector((-.045, 0, -.012)), .056, .056); cap(bm, sc - u * .03, nk - u * .015, .100, .060); hem = P + Vector((0, -.004, -.115)); rows = [((P + u * (.36 - .475 * t)) + Vector((0, -.004 * t, 0)), (.163 + .025 * t) * w, (.114 + .030 * t) * w) for t in np.linspace(0, 1, 7)]; rg = tube(bm, rows, 40, .035, 7, seed); bm.faces.new(rg[-1][::-1])
+    for k in "LR": a = J["sh" + k] + Vector((-.006 if k == "R" else .006, 0, -.004)); e = J["sh" + k].lerp(J["el" + k], .88); cap(bm, a, e, .0585, .0585)
     parts.append(solid(name + "_shirt", bm, sm, .013, 5, .24, .013, seed + 1, coll))
     bm = bmesh.new()
     if outfit == "shirt_trousers":
@@ -118,7 +118,7 @@ def person(name, pose=None, outfit="shirt_trousers", height=1.70, tied=False, ri
         hz = {"dhoti": .17, "lungi": .20, "half": .46}[outfit.split("_")[-1]]; rows = []
         def leg(k, z):
             a, b, c = J["hip" + k], J["knee" + k], J["ank" + k]; return a.lerp(b, min(1, max(0, (a.z - z) / max(.05, a.z - b.z)))) if z > b.z else b.lerp(c, min(1, max(0, (b.z - z) / max(.05, b.z - c.z))))
-        for t in np.linspace(0, 1, 16): z = (P.z + .10) * (1 - t) + hz * t; l, q = leg("L", z), leg("R", z); rows.append(((l.x, l.y - .004), (q.x, q.y - .004), .088 + .004 * t if t > .25 else .100 - .048 * t, z))
+        for t in np.linspace(0, 1, 16): z = (P.z - .02) * (1 - t) + hz * t; l, q = leg("L", z), leg("R", z); rows.append(((l.x, l.y - .004), (q.x, q.y - .004), .080 + .013 * min(1, t * 2.5), z))
         wrap(bm, rows, seed=seed + 3); o = solid(name + "_cloth", bm, lm, 0, coll=coll); th = o.modifiers.new("t", "SOLIDIFY"); th.thickness = .006; parts.append(o)
     dk = cloth("FIG_dark", "#1a1d1c", .55, 200, .0005, .1)
     if scarf: bm = bmesh.new(); cap(bm, J["shL"] + Vector((.05, .05, .03)), J["shR"] + Vector((-.05, .05, .03)), .050, .050); cap(bm, J["shR"] + Vector((-.045, .02, .06)), J["shR"] + Vector((-.055, -.13, -.30)), .052, .044, flat=.5); parts.append(solid(name + "_scarf", bm, cloth("FIG_scarf", "#5c625e"), .013, 5, .24, .014, seed + 4, coll))
