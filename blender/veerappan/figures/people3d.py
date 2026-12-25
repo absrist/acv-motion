@@ -39,7 +39,9 @@ def load(kind):
     if kind != "rifle":
         me.transform(Matrix.Scale(1 / h, 4)); me.transform(Matrix.Rotation(math.pi, 4, "Z")) if kind not in AS_IS else None      # the model looks at us: turn it, so it walks away along +Y
         if kind in SEATED: k_ = SEATED[kind]; me.transform(Matrix.Translation((0, 0, 1)) @ Matrix.Scale(1 / k_, 4) @ Matrix.Translation((0, 0, -1))); no_face(me); me.transform(Matrix.Translation((0, 0, 1)) @ Matrix.Scale(k_, 4) @ Matrix.Translation((0, 0, -1)))
-        elif kind != "elder-kneeling": no_face(me)      # kneeling: his face is on the ground
+        elif kind == "elder-kneeling":      # his face is on the ground; his hair goes as dark as on the other models
+            q = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", q); q = q.reshape(-1, 3); d = np.linalg.norm((q - np.array([0, .577, .347])) / np.array([.21, .20, .215]), axis=1); at = me.attributes.get("noface") or me.attributes.new("noface", "FLOAT", "POINT"); at.data.foreach_set("value", np.clip((1.06 - d) / .10, 0, 1).astype(np.float32))
+        else: no_face(me)
     else: me.transform(Matrix.Rotation(math.pi, 4, "Z"))      # muzzle to -X
     for p in me.polygons: p.use_smooth = True
     me.name = "PPL_" + kind; bpy.data.objects.remove(o); _mesh[kind] = me; return me
