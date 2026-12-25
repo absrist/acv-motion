@@ -31,6 +31,11 @@ def tone(f, k, col=None):      # the bulbs are strong and orange here: cloth a g
                     v = n.inputs[7].default_value
                     if abs(v[0] - v[1]) < 1e-6 and abs(v[0] - .70) > 1e-3 and abs(v[0] - .95) > 1e-3: n.inputs[7].default_value = tuple(x * k for x in v[:3]) + (1,)
                     elif col and v[0] > v[2] * 2: n.inputs[7].default_value = (*col, 1)
+def deep(f, k):      # everything on him darker and a little cooler: cloth, skin, rifle
+    for o_ in f.children:
+        for sl in o_.material_slots:
+            for n in sl.material.node_tree.nodes:
+                if n.type == "MIX" and n.data_type == "RGBA" and n.blend_type == "MULTIPLY" and not n.inputs[7].is_linked and abs(n.inputs[7].default_value[0] - .95) < 1e-3: n.inputs[7].default_value = (.95 * k * .80, .95 * k * .97, .95 * k, 1)
 def breathe(f, deg=.7, ph=0.0, base=None):
     b = f.rotation_euler.copy()
     for fr in range(-10, 421, 10): f.rotation_euler = (b.x + math.radians(.22) * math.sin(fr / 41 + ph), b.y + math.radians(.35) * math.sin(fr / 67 + ph * 2), b.z + math.radians(deg) * math.sin(fr / 83 + ph)); f.keyframe_insert("rotation_euler", frame=fr)
@@ -52,6 +57,8 @@ for o_ in lead.children: nobulb.objects.link(o_); mine.objects.link(o_)
 for c_ in nobulb.collection_objects: c_.light_linking.link_state = "EXCLUDE"
 for o_ in sc.objects:
     if o_.type == "LIGHT" and o_.data.type != "SUN" and o_.data.color[0] > o_.data.color[2] * 1.5 and "gold" not in o_.name: o_.light_linking.receiver_collection = nobulb; print("PEOPLE no light on the red man from", o_.name)
+for o_ in sc.objects:      # the glass of the bulbs shines too (a man walks past 1 m from it)
+    if o_.type == "MESH" and any(sl.material and sl.material.name.startswith("ACV_bulb") for sl in o_.material_slots): o_.light_linking.receiver_collection = nobulb; print("PEOPLE no light on the red man from", o_.name)
 for nm, at, e, c in (("rim", (.9, -1.7, PL + 2.2), 46, (1.0, .80, .62)), ("rim2", (-.9, -2.2, PL + 1.7), 16, (1.0, .80, .62)), ("yard", (-2.4, -7.6, PL + 2.3), 60, (.86, .95, .94))):
     l_ = bpy.data.lights.new("ACV_L_red_" + nm, "POINT"); l_.color = c; l_.energy = e; l_.shadow_soft_size = .25; lo = bpy.data.objects.new("ACV_L_red_" + nm, l_); col.objects.link(lo); lo.location = M(*at); lo.light_linking.receiver_collection = mine
 def goes(f, phase, frames, speed=.62): p = f.location.copy(); W.walk(f, start=(p.x, p.y), frames=frames, phase=phase, speed=speed); f.location.z = p.z
@@ -60,7 +67,7 @@ g1 = man("a", "gang-lungi", 1.70, "guard", -7.4, -.95, -90, gun=True); goes(g1, 
 g2 = man("b", "gang-blanket", 1.66, "guard", -6.1, -1.55, -90, gun=True); goes(g2, .55, (165, 420))         # the window again at 10 to 11 s
 g3 = man("c", "leader-olive", 1.69, "guard", -2.3, -1.75, -90, gun=True); goes(g3, .3, (-60, 420))          # behind the red man at 1 to 2 s, the right window at 6 to 8 s
 g4 = man("d", "gang-blanket", 1.68, "guard", -2.35, -5.0, -14, gun=True); still(g4); breathe(g4, .9, 2.1)      # keeps watch on the verandah
-g5 = man("e", "man-trousers", 1.71, "guard", -9.95, -4.28, -90, gun=True); goes(g5, .8, (1, 420), .75)      # outside, along the verandah, seen from the side: comes in at 4 s, past the gold man's window at 7 s, past the red man at 13 s, when the TV has just gone out. A calm, ordinary walk (user, 25 Dec 21:36: "Make it more natural")
+g5 = man("e", "man-trousers", 1.71, "guard", -9.95, -4.28, -90, gun=True); goes(g5, .8, (1, 420), .75); deep(g5, float(os.environ.get("FIG_VER", ".30")))      # (his cloth is deep, or the bright wall by the door makes him tan, and gold is only for 1 man) outside, along the verandah, seen from the side: comes in at 4 s, past the gold man's window at 7 s, past the red man at 13 s, when the TV has just gone out. A calm, ordinary walk (user, 25 Dec 21:36: "Make it more natural")
 for o_ in g5.children: nobulb.objects.link(o_)      # the bulb made him pale gold, and gold is only for 1 man: he stays dark against the lit wall
 for c_ in nobulb.collection_objects: c_.light_linking.link_state = "EXCLUDE"
 import random; rt = random.Random(5); tv = bpy.data.lights["ACV_L_tv"]; e0 = tv.energy * 1.3; lv = 1      # the TV: small flutter, a cut now and then; at 12 s it goes out ("the TV cuts out; only rain")
