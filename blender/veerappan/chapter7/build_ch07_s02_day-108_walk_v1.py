@@ -66,7 +66,7 @@ for n, c, e, sz in (("rajkumar", WARM, 8, .30),):      # their colour spills on 
 # ---------------------------------------------------------------- they walk: last, so the rifle, the rope and the mirror picture go along
 ROOT = {n: bpy.data.objects["ACV_fig_" + n] for n, *_ in ROW}; GONE = {}
 for i, (n, *_) in enumerate(ROW):
-    f = ROOT[n]; DH.walk(f, frames=(1, WALK_TO), phase=(.12 + i * .37) % 1, speed=SPEED, ground=soft, path=PX) if f["kind"] in DH.KINDS else W3.walk(f, frames=(1, WALK_TO), phase=(.12 + i * .37) % 1, speed=SPEED, ground=soft, path=PX, cycle=33 + (i * 5 % 4) * .7); cs = {c.array_index: c for c in W3.curves(f.animation_data.action) if c.data_path == "location"}; GONE[n] = [Vector((cs[0].evaluate(fr) - cs[0].evaluate(1), cs[1].evaluate(fr) - cs[1].evaluate(1), 0)) for fr in range(1, WALK_TO + 1)]
+    f = ROOT[n]; DH.walk(f, frames=(1, WALK_TO), phase=(.12 + i * .37) % 1, speed=SPEED, ground=soft, path=PX, sink=.003) if f["kind"] in DH.KINDS else W3.walk(f, frames=(1, WALK_TO), phase=(.12 + i * .37) % 1, speed=SPEED, ground=soft, path=PX, cycle=33 + (i * 5 % 4) * .7); cs = {c.array_index: c for c in W3.curves(f.animation_data.action) if c.data_path == "location"}; GONE[n] = [Vector((cs[0].evaluate(fr) - cs[0].evaluate(1), cs[1].evaluate(fr) - cs[1].evaluate(1), 0)) for fr in range(1, WALK_TO + 1)]
 log("walking", len(ROW), "far", round(FAR, 2))
 def along(o, *names):
     """a lamp (or the focus) goes with its man, or with the middle of its men"""
