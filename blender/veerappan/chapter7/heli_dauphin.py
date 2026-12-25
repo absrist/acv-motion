@@ -111,16 +111,13 @@ def build(name="HEL", coll=None, door="L"):
     body = [(367, 592.5, 594.5, .02, 2.1, 0), (369, 587.5, 599, .13, 2.1, 0), (375, 582.5, 602, .27, 2.2, 0), (385, 577.5, 604.5, .41, 2.4, .02), (405, 569.5, 608.5, .60, 2.7, .06), (421, 563.5, 610.5, .73, 2.9, .12), (430, 553, 611.8, .79, 3.0, .17), (445, 541, 613.5, .86, 3.2, .20), (460, 531, 614.8, .92, 3.4, .20), (476, 523, 615.6, .97, 3.6, .18), (495, 519.4, 616.4, 1.0, 3.8, .16), (540, 518.6, 616.6, 1.02, 4.0, .15), (580, 521, 616, 1.02, 4.0, .14), (612, 526, 614.6, .99, 3.9, .13), (650, 530, 611.8, .90, 3.6, .12), (690, 532, 607.4, .78, 3.3, .11), (726, 533, 603, .67, 3.0, .10), (761, 532.8, 597.4, .56, 2.8, .10), (800, 538.6, 591.4, .44, 2.6, .08), (840, 543.6, 586, .33, 2.4, .05), (880, 548.6, 582, .235, 2.3, 0), (905, 552, 580, .19, 2.2, 0)]
     V, F, xs, seg = rings(body); side = np.array([np.mean([V[i][1] for i in f]) for f in F]); mi = [1 if (door == "L" and s > 0) or (door == "R" and s < 0) else 0 for s in side]; obj("body", V, F, [m_shut, m_open], mi=mi)
     if door:      # the cabin door slid back along its rail
-        sg = 1 if door == "L" else -1; nx = len(xs); pv, pf, idx = [], [], {}
-        for i, x in enumerate(xs):
-            for k in range(seg):
-                p = V[i * seg + k]; sy = 637 - p[2] * K; x0 = 557.5 + (543.5 - 557.5) * (sy - 533) / 64; x1 = 612 - 1.5 * (sy - 533) / 64
-                if p[1] * sg > .3 and 534 < sy < 597 and x0 < x < x1: idx[i, k] = len(pv); pv.append((p[0], p[1], p[2]))
-        for (i, k) in idx:
-            q_ = [(i, k), (i, (k + 1) % seg), (i + 1, (k + 1) % seg), (i + 1, k)]
-            if all(a in idx for a in q_): pf.append(tuple(idx[a] for a in q_))
-        d_ = obj("door", pv, pf, [m_shut]); d_.location = (-1.17, sg * -.015, 0); d_.rotation_euler.z = math.radians(sg * -3.0) * -1; so = d_.modifiers.new("t", "SOLIDIFY"); so.thickness = .035; so.offset = 1
-        d_.location.y = sg * .05
+        sg = 1 if door == "L" else -1; B_ = np.array(body, float); pv, pf, nu, nv = [], [], 26, 34
+        for a in range(nv + 1):
+            sy = 534.2 + (596.6 - 534.2) * a / nv; x0, x1 = 557.8 - 14 * (sy - 533) / 64, 611.8 - 1.5 * (sy - 533) / 64; r_ = 3.2 * max(0, 1 - min(a, nv - a) / 2) ** 2      # soft corners
+            for b in range(nu + 1):
+                x = x0 + r_ + (x1 - x0 - 2 * r_) * b / nu; tp, bt, wd, n_, nar = (float(_pchip(B_[:, 0], B_[:, c_], [x])[0]) for c_ in range(1, 6)); z = max(-1, min(1, ((tp + bt) / 2 - sy) / ((bt - tp) / 2))); sn = abs(z) ** (n_ / 2); y = (max(0, 1 - sn * sn) ** .5) ** (2 / n_) * wd * (1 - nar * max(0, z) ** 1.6 - .4 * nar * max(0, -z) ** 2); pv.append((SX(x), sg * y, SZ(sy)))
+        pf = [(a * (nu + 1) + b, a * (nu + 1) + b + 1, (a + 1) * (nu + 1) + b + 1, (a + 1) * (nu + 1) + b) for a in range(nv) for b in range(nu)]
+        d_ = obj("door", pv, pf, [m_shut]); d_.location = (-1.17, sg * .05, 0); d_.rotation_euler.z = math.radians(sg * 3.0); so = d_.modifiers.new("t", "SOLIDIFY"); so.thickness = .035; so.offset = 0
     cowl = [(520, 519, 531, .30, 2.6, 0), (526, 507, 533, .52, 2.8, .1), (540, 501, 535, .64, 2.9, .18), (556, 497, 536, .72, 3.0, .24), (580, 495, 537, .76, 3.0, .28), (610, 494, 538, .74, 3.0, .28), (650, 498.5, 540, .66, 2.9, .24), (690, 504.5, 542, .54, 2.7, .18), (712, 508, 543, .44, 2.6, .12), (735, 517, 543, .30, 2.5, .05), (762, 533, 544, .16, 2.3, 0)]; V, F, *_ = rings(cowl); obj("cowl", V, F, [m_shut])
     top = [(555, 497, 506, .25, 2.4, 0), (560, 486, 507, .34, 2.6, 0), (572, 479, 508, .39, 2.7, .05), (590, 473.5, 509, .42, 2.8, .10), (612, 471.8, 510, .42, 2.8, .14), (640, 476.5, 510, .39, 2.7, .14), (668, 487.5, 511, .33, 2.6, .1), (693, 498.5, 512, .25, 2.4, 0)]; V, F, *_ = rings(top); obj("cowl_top", V, F, [m_shut])
     def lathe_x(n, prof, y, z, mats, seg=40, close=True, pitch=(0, 0)):      # (x, r) turned round an axis along x
