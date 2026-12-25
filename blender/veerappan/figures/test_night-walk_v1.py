@@ -26,7 +26,7 @@ for i, (n, y, dx, ph, k) in enumerate(ROW):
 log("people", len(ROW))
 # ---------------------------------------------------------------- night and rain: the ambulance road's light
 C.light("night", key_energy=1.9, key_rot=(52, 0, -150), world_strength=.95, haze=((0, 30, 5), (80, 64, 11), .010)); CAM0, CAM1, LK0, LK1 = (-.55, -.55, 1.72), (-.35, .25, 1.68), (.18, 9, 1.18), (.10, 9.4, 1.16)
-P.mist_cards(CAM0, LK0, ((9.6, .06, .22, 2.4), (13.2, .14, .40, 3.6), (18.5, .30, .60, 5.5), (26, .50, .80, 9), (38, .72, .95, 15)))
+P.mist_cards(CAM0, LK0, ((9.6, .054, .22, 2.4), (13.2, .119, .40, 3.6), (18.5, .225, .60, 5.5), (26, .31, .80, 9), (38, .396, .95, 15)))
 if VAR == "colour":
     FG.light_up(bpy.data.objects["ACV_fig_rajkumar"], FG.GOLD, .24, .20); FG.light_up(bpy.data.objects["ACV_fig_veerappan"], FG.TEAL, .16, .62)
     for i in (1, 2, 3): FG.light_up(bpy.data.objects[f"ACV_fig_taken_{i}"], FG.PALE, .04, .55)
@@ -36,4 +36,4 @@ P.rain(-3.2, 3.6, 1.2, 6.5, 4.4, 900, K.FRAMES, fine=.62, alpha=.16)
 log("recolour", RC.recolour(subjects=["ACV_fig"], warm=["ACV_fig"], warm_emit=["ACV_fig"], subject_sat=1.0, keep=["ACV_beam_haze", "ACV_mist", "ACV_key", "FIG_", "ACV_rain", "ACV_light"])); P.grey_leaves()
 C.camera_move("camA", CAM0, CAM1, LK0, LK1, 34.0, focus=where["rajkumar"][:2] + (1.2,), fstop=3.6, frames=K.FRAMES); sc = bpy.context.scene; sc.frame_set(1)
 from bpy_extras.object_utils import world_to_camera_view as W2
-bpy.context.view_layer.update(); json.dump({n: [round(v, 4) for v in W2(sc, sc.camera, Vector(p))] for n, p in where.items()}, open(STILL.replace(".png", "_where.json"), "w")); K.finish(OUTB, STILL, SMP, FR or "1", 1.05, log)
+bpy.context.view_layer.update(); json.dump({n: [round(v, 4) for v in W2(sc, sc.camera, Vector(p))] for n, p in where.items()}, open(STILL.replace(".png", "_where.json"), "w")); K.finish(OUTB, STILL, SMP, FR or "1", .45, log)      # .45 = LOOK_01's light: average 36 of 255
