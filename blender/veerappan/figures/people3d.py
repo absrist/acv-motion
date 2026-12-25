@@ -112,10 +112,14 @@ def rifle(root, top=(.128, -.100, 1.045), butt=(.092, -.128, .398), shoulder=(.1
     sx, sz = shoulder[0] * s * h, shoulder[1] * h; d = b - a; q = _strap(root.name + "_sling", smooth([a + d * .22, (sx, -.055 * h, sz + .012 * h), (sx, .005 * h, sz + .022 * h), (sx, .060 * h, sz - .015 * h), (sx * 1.05, .082 * h, sz - .10 * h), (sx * 1.35, .045 * h, sz - .24 * h), a + d * .80]), m, coll=coll); q.parent = root; return o
 
 
-def rope(root, at=(.004, -.083, .524), r=(.043, .030), turns=4, coll=None):
-    """a few turns of thin rope round the crossed wrists of elder-white-dhoti (his hands were tied that night: his own account, Rediff 30 Jul 2001, and 2 witnesses in court); all sizes are shares of the height"""
-    h = root["height"]; m = bpy.data.materials.get("PPL_rope")
+def rope(root, at=(.004, -.083, .524), r=(.043, .030), turns=4, coll=None, shine=True):
+    """a few turns of thin rope round the crossed wrists of elder-white-dhoti (his hands were tied that night: his own account, Rediff 30 Jul 2001, and 2 witnesses in court); all sizes are shares of the height
+    shine: deep red like Veerappan himself, wet and glowing (user, 25 Dec: "Make the tied rope shine and match the color of rope to Veerappan's model color")"""
+    h = root["height"]; m = bpy.data.materials.get("PPL_rope_red" if shine else "PPL_rope")
+    if not m and shine: m = bpy.data.materials.new("PPL_rope_red"); m.use_nodes = True; B = m.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.50, .026, .020, 1); B.inputs["Roughness"].default_value = .22; B.inputs["Coat Weight"].default_value = .8; B.inputs["Coat Roughness"].default_value = .08; B.inputs["Emission Color"].default_value = (1.0, .030, .022, 1); B.inputs["Emission Strength"].default_value = .16
     if not m: m = bpy.data.materials.new("PPL_rope"); m.use_nodes = True; B = m.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.20, .15, .09, 1); B.inputs["Roughness"].default_value = .9
-    c = Vector(at) * h; cu = bpy.data.curves.new(root.name + "_rope", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .0048; cu.bevel_resolution = 2; sp = cu.splines.new("POLY"); n = 40 * turns; sp.points.add(n)
+    c = Vector(at) * h; cu = bpy.data.curves.new(root.name + "_rope", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .0062 if shine else .0048; cu.bevel_resolution = 2; sp = cu.splines.new("POLY"); n = 40 * turns; sp.points.add(n)
     for i in range(n + 1): w = i / 40 * 6.2832; sp.points[i].co = (*(c + Vector((r[0] * h * math.cos(w), r[1] * h * math.sin(w), (i / n - .5) * .034 + .010 * math.cos(w) + .004 * math.sin(w * .5)))), 1)
-    o = bpy.data.objects.new(root.name + "_rope", cu); (coll or bpy.context.scene.collection).objects.link(o); cu.materials.append(m); o.parent = root; return o
+    o = bpy.data.objects.new(root.name + "_rope", cu); (coll or bpy.context.scene.collection).objects.link(o); cu.materials.append(m); o.parent = root
+    if shine: l = bpy.data.lights.new(root.name + "_ropelight", "POINT"); l.color = (1.0, .06, .045); l.energy = .22; l.shadow_soft_size = .03; q = bpy.data.objects.new(root.name + "_ropelight", l); (coll or bpy.context.scene.collection).objects.link(q); q.parent = root; q.location = c + Vector((0, -.075, .01))      # a breath of its red on the hands and the shirt
+    return o
