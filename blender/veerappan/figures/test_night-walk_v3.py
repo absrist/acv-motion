@@ -39,6 +39,15 @@ log("people", len(ROW))
 # ---------------------------------------------------------------- night and rain: the ambulance road's light
 C.light("night", key_energy=1.9, key_rot=(52, 0, -150), world_strength=.95, haze=((0, 30, 5), (80, 64, 11), .010)); CAM0, CAM1, LK0, LK1 = (-.55, -.55, 1.72), (-.35, .25, 1.68), (.18, 9, 1.18), (.10, 9.4, 1.16)
 P.mist_cards(CAM0, LK0, ((9.6, .054, .22, 2.4), (13.2, .119, .40, 3.6), (18.5, .225, .60, 5.5), (26, .31, .80, 9), (38, .396, .95, 15)))
+def deep_mist(parts):
+    """each flat layer of mist becomes many thin ones, one behind the other, together just as thick: a man who walks through fades slowly and is not cut in 2 by 1 layer"""
+    d = Vector((LK0[0] - CAM0[0], LK0[1] - CAM0[1], 0)).normalized()
+    for i, (n, span) in parts.items():
+        o = bpy.data.objects[f"ACV_mist_{i}"]; g = next(q for q in o.data.materials[0].node_tree.nodes if q.type == "MATH" and not q.inputs[1].is_linked and q.outputs[0].links and q.outputs[0].links[0].to_node.type == "MIX_SHADER"); al = g.inputs[1].default_value; g.inputs[1].default_value = 1 - (1 - al) ** (1 / n); p = o.location.copy()
+        for k in range(n):
+            c = o if k == 0 else o.copy(); c.name = f"ACV_mist_{i}" + (f"_{k}" if k else ""); c.location = p + d * span * ((k + .5) / n - .5)
+            if k: C.col().objects.link(c)
+deep_mist({0: (3, 1.5), 1: (6, 3.0), 2: (9, 4.5), 3: (10, 6.0)})
 def only(lamp, *names):
     """the lamp lights these people and the path, nobody else and not the rain"""
     r = bpy.data.collections.new("LL_" + lamp.name); [r.objects.link(o) for o in bpy.data.objects if o.type != "EMPTY" and any(o.name.startswith("ACV_fig_" + n + "_") for n in names) or o.name.startswith("ACV_path_mud") and lamp.name.startswith("ACV_light_") and "front" not in lamp.name]; lamp.light_linking.receiver_collection = r
@@ -65,4 +74,4 @@ B = next(n for n in M["mud"].node_tree.nodes if n.type == "BSDF_PRINCIPLED"); B.
 fl = P.point("ACV_light_front", (-.7, 2.3, 2.2), 105, .5); fl.data.color = (.80, .93, .92); fl.visible_camera = False; fl.visible_glossy = False; only(fl, "gang_a", "gang_b"); tk = P.point("ACV_light_front_taken", (where["taken_2"][0] - 1.5, where["taken_1"][1] - 1.9, 2.1), 62, .5); tk.data.color = (.95, .95, .88); tk.visible_camera = False; tk.visible_glossy = False; only(tk, "taken_1", "taken_2", "taken_3"); along(fl, "gang_a", "gang_b"); along(tk, "taken_1", "taken_2", "taken_3")      # a little night sky on the nearest man, so his clothes and rifle can be read
 C.camera_move("camA", CAM0, CAM1, LK0, LK1, 34.0, focus=where["rajkumar"][:2] + (1.2,), fstop=3.6, frames=K.FRAMES); sc = bpy.context.scene; along(bpy.data.objects["camA_focus"], "rajkumar"); sc.frame_set(1)
 from bpy_extras.object_utils import world_to_camera_view as W2
-bpy.context.view_layer.update(); json.dump({n: [round(v, 4) for v in W2(sc, sc.camera, Vector(p))] for n, p in where.items()}, open(STILL.replace(".png", "_where.json"), "w")); K.finish(OUTB, None if os.environ.get("FIG_NOSTILL") else STILL, SMP, FR or "1", .62, log)      # .45 = LOOK_01's light: average 36 of 255
+bpy.context.view_layer.update(); json.dump({n: [round(v, 4) for v in W2(sc, sc.camera, Vector(p))] for n, p in where.items()}, open(STILL.replace(".png", "_where.json"), "w")); sc.cycles.transparent_max_bounces = 64; K.finish(OUTB, None if os.environ.get("FIG_NOSTILL") else STILL, SMP, FR or "1", .62, log)      # .45 = LOOK_01's light: average 36 of 255
