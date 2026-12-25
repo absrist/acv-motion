@@ -60,7 +60,7 @@ def full():
     p.tw(f"#{i} .dim", {"opacity": .93}, {"opacity": 0}, 2.4, .18, "power4.out")
     p.shot("outside.png", *CUT["outside"], cam=(1.12, 1.0, 62, 45, 0, 0), texts=[dict(lines=[[("A pitch", 9.4), ("in 9 slides", 9.9, "b")]], x=700, y=965, size=50, cls="lit", t=9.4)])
     s("table", (1.0, 1.05, 60, 60, 0, 0), [T("table", 1070, 925, 45, "ink", cam=True)])
-    s("chips", (1.04, 1.0, 50, 60, 0, 0), [T("chips", 640, 965, 56, "ink", cam=True)])
+    s("chips", (1.04, 1.0, 50, 60, 0, 0), [T("chips", 725, 965, 56, "ink", cam=True)])
     s("beam", (1.0, 1.05, 55, 30, 0, 0), [T("beam", 60, 905, 62)])
     labs = "".join(f'<div class="lab" style="left:{x}px;top:896px">{a}<small>{b}</small></div>' for x, a, b in
         [(247, "CEO", "Vicky"), (518, "Tech", "V. Kumar"), (785, "Finance", "Mr. Vicky"), (1058, "Intern", "Vicky Jr."), (1345, "Security", "Vicky Sir")])
