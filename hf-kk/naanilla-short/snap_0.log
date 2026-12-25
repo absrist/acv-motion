@@ -1,20 +1,34 @@
-◆  Capturing 2 frames at [21s, 28.2s] from naanilla-short
+◆  Capturing 7 frames at [22.2s, 24s, 25.5s, 27s, 28.5s, 29.4s, 31s] from naanilla-short
 [HyperFrames] Not inlining "assets/img/crawl.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/car.png" (2.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/grave.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/jump.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cricket.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/hammock.png" (2.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/crawl.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/car.png" (2.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/grave.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/jump.png" (2.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cricket.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/hammock.png" (2.4 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 
    Fonts: 2 loaded
-[hyperframes] snapshot: frame 1/2 at 21s
-[hyperframes] snapshot: frame 2/2 at 28.2s
+[hyperframes] snapshot: frame 1/7 at 22.2s
+[hyperframes] snapshot: frame 2/7 at 24s
+[hyperframes] snapshot: frame 3/7 at 25.5s
+[hyperframes] snapshot: frame 4/7 at 27s
+[hyperframes] snapshot: frame 5/7 at 28.5s
+[hyperframes] snapshot: frame 6/7 at 29.4s
+[hyperframes] snapshot: frame 7/7 at 31s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\.hyperframes\video-state.json
 
-◇  2 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-00-at-21s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-01-at-28.2s.png
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-00-at-22.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-01-at-24s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-02-at-25.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-03-at-27s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-04-at-28.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-05-at-29.4s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\frame-06-at-31s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naanilla-short\snap_0\contact-sheet.jpg (grid view for AI review)

@@ -1,4 +1,4 @@
-◆  Capturing 7 frames at [1s, 4.5s, 11s, 15s, 19.8s, 27s, 31s] from vyapti-short
+◆  Capturing 7 frames at [2s, 7s, 10s, 16s, 19s, 22s, 26s] from vyapti-short
 [HyperFrames] Not inlining "assets/img/circle.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/knit.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/dj.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
@@ -7,22 +7,22 @@
 [HyperFrames] Not inlining "assets/fonts/GoogleSans.ttf" (4.7 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 
    Fonts: 4 loaded
-[hyperframes] snapshot: frame 1/7 at 1s
-[hyperframes] snapshot: frame 2/7 at 4.5s
-[hyperframes] snapshot: frame 3/7 at 11s
-[hyperframes] snapshot: frame 4/7 at 15s
-[hyperframes] snapshot: frame 5/7 at 19.8s
-[hyperframes] snapshot: frame 6/7 at 27s
-[hyperframes] snapshot: frame 7/7 at 31s
+[hyperframes] snapshot: frame 1/7 at 2s
+[hyperframes] snapshot: frame 2/7 at 7s
+[hyperframes] snapshot: frame 3/7 at 10s
+[hyperframes] snapshot: frame 4/7 at 16s
+[hyperframes] snapshot: frame 5/7 at 19s
+[hyperframes] snapshot: frame 6/7 at 22s
+[hyperframes] snapshot: frame 7/7 at 26s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\.hyperframes\video-state.json
 
 ◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-00-at-1s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-01-at-4.5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-02-at-11s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-03-at-15s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-04-at-19.8s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-05-at-27s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-06-at-31s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-00-at-2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-01-at-7s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-02-at-10s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-03-at-16s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-04-at-19s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-05-at-22s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\frame-06-at-26s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\vyapti-short\snap_0\contact-sheet.jpg (grid view for AI review)
