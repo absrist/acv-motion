@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><!-- Veerappan CH02 S06-demands-v4 (build_ch02_pages_v1.py) --><style>
+@font-face { font-family: "Special Elite"; src: url("assets/fonts/SpecialElite-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; src: url("assets/fonts/CourierPrime-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; src: url("assets/fonts/CourierPrime-Bold.ttf"); }
+@font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #000; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff; font-family: "Courier Prime", monospace; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+.grade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,14,12,.35), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(10,8,8,.4));
+         mix-blend-mode: multiply; }
+.vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%); }
+.grain { position: absolute; inset: 0; background: url("assets/grain.png"); opacity: .12; mix-blend-mode: overlay; }
+.dust { position: absolute; inset: 0; background: url("assets/dust.png"); opacity: .45; }
+
+/* label boxes: black box, rough white edge (edge only is roughened, text stays crisp) */
+.tag { position: absolute; }
+.tag .row { position: relative; display: table; margin-bottom: 8px; }
+.tag .edge { position: absolute; inset: -2px; border: 2.5px solid #f2efe8; background: rgba(6,6,6,.9); filter: url(#rough); }
+.tag .t { position: relative; display: block; padding: 10px 16px 8px; font-family: "Special Elite"; font-size: 32px; color: #f4f1ea; letter-spacing: .02em; white-space: nowrap; }
+.tag .row.sub { margin-left: 30px; }
+.tag .row.sub .t { font-family: "Courier Prime"; font-weight: 700; font-size: 22px; padding: 7px 12px 5px; color: #d9d5cc; }
+.tag.small .t { font-size: 24px; padding: 7px 12px 5px; }
+.ptr { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+.ptr line, .ptr polyline { stroke: #f2efe8; stroke-width: 2.5; fill: none; filter: drop-shadow(0 0 3px rgba(0,0,0,.9)); }
+.ptr circle { fill: #f2efe8; stroke: #000; stroke-width: 1.5; }
+.lead { position: absolute; width: 2.5px; background: #f2efe8; box-shadow: 0 0 6px rgba(0,0,0,.8); }
+
+/* red neon marker */
+.mk { position: absolute; width: 0; height: 0; }
+.mk::before { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #ffd9d4;
+              box-shadow: 0 0 4px 2px #ff2b1c, 0 0 18px 6px rgba(255,30,20,.85), 0 0 50px 16px rgba(255,20,10,.35); }
+.mk::after { content: ""; position: absolute; left: -32px; top: -32px; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #ff3a2a;
+             box-shadow: 0 0 10px rgba(255,40,25,.9), 0 0 26px rgba(255,30,20,.5), inset 0 0 10px rgba(255,40,25,.6); }
+.mk.small::after { display: none; }
+.mk.small::before { left: -6px; top: -6px; width: 12px; height: 12px; }
+
+/* neon date, top left */
+.dateback { position: absolute; left: 0; top: 0; width: 1100px; height: 300px; background: radial-gradient(ellipse at 20% 25%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.4) 42%, rgba(0,0,0,0) 72%); }
+.neon { position: absolute; left: 70px; top: 46px; font-family: "Fraunces"; font-weight: 700; font-size: 66px; line-height: 1; letter-spacing: .02em;
+        color: rgba(230,66,48,.36); -webkit-text-stroke: 1.6px #e0402f;
+        filter: drop-shadow(0 0 3px rgba(230,40,27,.8)) drop-shadow(0 0 11px rgba(230,27,18,.5)) drop-shadow(0 0 26px rgba(230,18,9,.28)); }
+.days { position: absolute; left: 74px; top: 128px; }
+
+/* record card: typewritten clipping */
+.desk { position: absolute; inset: 0; background: url("assets/media/card_bg.jpg") center/cover; }
+.desk::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.1) 0%, rgba(0,0,0,.7) 100%); }
+.paper { position: absolute; left: 300px; top: 190px; width: 1320px; height: 680px; transform: rotate(-1.2deg); }
+.paper .sheet { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 20%, rgba(250,246,234,.9), rgba(0,0,0,0) 60%), linear-gradient(180deg, #e9e4d6 0%, #ddd5c2 100%);
+  filter: url(#torn); box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+.paper .pgrain { position: absolute; inset: 8px; background: url("assets/grain.png"); opacity: .25; mix-blend-mode: multiply; }
+.paper .stain { position: absolute; inset: 0; background: radial-gradient(ellipse at 88% 88%, rgba(120,90,50,.22), rgba(0,0,0,0) 50%), radial-gradient(ellipse at 6% 10%, rgba(120,90,50,.12), rgba(0,0,0,0) 35%); }
+.ph { position: absolute; left: 70px; top: 80px; width: 330px; height: 420px; background: #c9c3b4; border: 2px solid #1f1d1b; overflow: hidden; }
+.ph .dots { position: absolute; inset: 0; background: radial-gradient(circle, rgba(30,28,25,.5) 0 1.4px, rgba(0,0,0,0) 1.8px) 0 0/7px 7px; }
+.ph .head, .ph .body { position: absolute; background: radial-gradient(circle, #1b1a18 0 2.6px, rgba(0,0,0,0) 3px) 0 0/7px 7px; }
+.ph .head { left: 115px; top: 70px; width: 100px; height: 124px; border-radius: 50%; }
+.ph .body { left: 45px; top: 210px; width: 240px; height: 240px; border-radius: 120px 120px 0 0; }
+.ph .np { position: absolute; left: 0; right: 0; top: 16px; text-align: center; font-family: "Special Elite"; font-size: 22px; color: #1f1d1b; }
+.nametag { position: absolute; left: 70px; top: 516px; }
+.kick { position: absolute; left: 460px; top: 84px; font-family: "Special Elite"; font-size: 26px; letter-spacing: .08em; color: #a3241a; }
+.rule2 { position: absolute; left: 460px; width: 790px; height: 0; border-top: 2px solid #2a2622; }
+.qt { position: absolute; left: 460px; top: 160px; width: 790px; font-family: "Courier Prime"; font-weight: 700; font-size: 46px; line-height: 1.34;
+      color: #1a1816; text-shadow: 0 0 1px rgba(26,24,22,.7), .6px .3px 0 rgba(26,24,22,.35); }
+.qt::before { content: "\201C"; position: absolute; left: -56px; top: -18px; font-family: "Fraunces"; font-weight: 800; font-size: 110px; line-height: 1; color: #a3241a; margin-left: -18px; }
+.srcl { position: absolute; left: 460px; top: 536px; width: 790px; font-family: "Courier Prime"; font-size: 22px; line-height: 1.5; color: #3a352d; }
+.stamp { position: absolute; left: 1000px; top: 392px; transform: rotate(-9deg); border: 4px solid #b0281c; border-radius: 6px; padding: 8px 18px 6px;
+         font-family: "Special Elite"; font-size: 32px; letter-spacing: .08em; color: #b0281c; opacity: .85; filter: url(#ink); mix-blend-mode: multiply; }
+.stamp small { display: block; font-size: 17px; letter-spacing: .3em; text-align: center; }
+.tape { position: absolute; width: 150px; height: 46px; background: rgba(230,226,210,.5); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+
+.pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.tag.ctr { transform: translateX(-50%); }
+.tag.ctr.mid { transform: translate(-50%, -50%); }
+.tag.ctr .row { margin-left: auto; margin-right: auto; }
+.pp { position: absolute; left: -6px; top: -100px; overflow: visible; }
+.pp polyline { stroke: #f2efe8; stroke-width: 2.5; fill: none; filter: drop-shadow(0 0 3px rgba(0,0,0,.9)); }
+.pp circle { fill: #f2efe8; stroke: #000; stroke-width: 1.5; }
+video.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+.dust, .grain { background-repeat: repeat; }
+.pin { will-change: transform; }
+
+.nscene { position: absolute; inset: 0; overflow: hidden; background: #0a0f0e; }
+.ndesk { position: absolute; inset: -40px; background: url("assets/media/news_desk.jpg") center/cover; }
+.nstage { position: absolute; inset: 0; perspective: 2300px; perspective-origin: 50% 46%; }
+.npage { position: absolute; left: 210px; top: 46px; width: 1500px; height: 1000px;
+          transform-style: preserve-3d; will-change: transform, filter; }
+.nsheet { position: absolute; inset: 0; background: url("assets/media/news_paper.jpg") center/cover;
+          box-shadow: 0 2px 3px rgba(0,0,0,.5), 0 28px 70px rgba(0,0,0,.75); filter: url(#torn); }
+.furn { position: absolute; left: 0; top: 0; }
+.furn .rule { stroke: #1e1b17; stroke-width: 1.4; opacity: .62; }
+.furn .rule.thick { stroke-width: 3.2; opacity: .7; }
+.ncol { position: absolute; overflow: hidden; font-family: "Fraunces"; font-weight: 400; font-size: 13.5px; line-height: 17.2px;
+         color: #2a2620; text-align: justify; hyphens: auto; filter: blur(2.15px); opacity: .76; }
+.nhead { position: absolute; left: 64px; top: 70px; width: 1372px; height: 92px; overflow: hidden; text-align: center;
+          font-family: "Fraunces"; font-weight: 800; font-size: 44px; line-height: 46px; color: #1f1c18; filter: blur(8.5px); opacity: .72; }
+.nphoto { position: absolute; left: 404px; top: 190px; width: 692px; height: 540px; mix-blend-mode: multiply;
+          outline: 2px solid rgba(30,27,23,.8); outline-offset: 5px; }
+.nphoto img { width: 100%; height: 100%; display: block; }
+.ncap { position: absolute; left: 750px; top: 712px; width: 0; }
+.ncap .tag .t { font-size: 30px; }
+.nkick { position: absolute; left: 404px; top: 300px; width: 692px; font-family: "Special Elite"; font-size: 25px; line-height: 1.45;
+          letter-spacing: .06em; color: #b8392f; text-transform: uppercase; }
+.nquote { position: absolute; left: 404px; top: 420px; width: 692px; font-family: "Fraunces"; font-style: italic; font-weight: 600;
+          font-size: 92px; line-height: 1.04; color: #1e1b17; text-shadow: 0 0 1px rgba(30,27,23,.5); }
+.nquote::before { content: "\201C"; position: absolute; left: -64px; top: -26px; font-style: normal; font-weight: 800; font-size: 150px; color: #b8392f; }
+.nwho { position: absolute; left: 404px; top: 700px; width: 692px; font-family: "Courier Prime"; font-size: 25px; line-height: 1.45; color: #3a352d; }
+.ntext { position: absolute; left: 404px; top: 330px; width: 692px; font-family: "Fraunces"; font-weight: 500; font-size: 46px; line-height: 1.38;
+          color: #1e1b17; text-shadow: 0 0 1px rgba(30,27,23,.45); }
+.ntext .hl { background-image: linear-gradient(100deg, rgba(244,163,64,0) 0%, rgba(244,163,64,.62) 2%, rgba(244,163,64,.55) 98%, rgba(244,163,64,0) 100%);
+             background-repeat: no-repeat; background-size: 0% 82%; background-position: 0 62%; mix-blend-mode: multiply;
+             -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 4px; }
+.nsrc { position: absolute; left: 404px; top: 760px; width: 692px; font-family: "Courier Prime"; font-size: 24px; color: #3a352d; }
+.nfn { font-family: "Courier Prime"; font-weight: 700; font-size: 26px; vertical-align: top; position: relative; top: .1em; color: #b8392f; margin-left: 10px; font-style: normal; }
+.nlight { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+          background: radial-gradient(ellipse 70% 80% at 38% 30%, rgba(255,250,240,0) 0%, rgba(40,32,22,.10) 55%, rgba(14,10,6,.42) 100%); }
+.nwarm { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+          background: radial-gradient(ellipse 60% 60% at 40% 32%, rgba(255,214,160,.32), rgba(255,214,160,0) 70%); }
+.nvig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 48%, rgba(0,0,0,.62) 100%); }
+#root .grain { opacity: .17; }   /* user, 2026-12-19: "add a bit of grain" (Look V1 is .12; Frame Rules: 15-18% at most) */
+.nblack { position: absolute; inset: 0; background: #000; pointer-events: none; }
+
+.sheet { position: absolute; left: 370px; top: 0; width: 1180px; height: 1500px; transform-style: preserve-3d; will-change: transform, filter; }
+.sheet .pap { position: absolute; inset: 0; background: url("assets/media/news_paper.jpg") center/cover; box-shadow: 0 2px 3px rgba(0,0,0,.5), 0 30px 80px rgba(0,0,0,.8); filter: url(#torn); }
+.sheet .fold { position: absolute; left: 0; right: 0; height: 26px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.17) 46%, rgba(255,255,255,.20) 54%, rgba(255,255,255,0)); }
+.ty { position: absolute; font-family: "Special Elite"; color: #1e1b17; text-shadow: 0 0 1px rgba(30,27,23,.55); white-space: nowrap; mix-blend-mode: multiply; }
+.h { left: 120px; top: 132px; font-size: 62px; letter-spacing: .10em; }
+.li { left: 120px; font-size: 33.5px; letter-spacing: .005em; } .li b { font-weight: 400; display: inline-block; width: 74px; vertical-align: top; }
+.li .ink { background-image: linear-gradient(100deg, rgba(244,163,64,0) 0%, rgba(244,163,64,.62) 2%, rgba(244,163,64,.55) 98%, rgba(244,163,64,0) 100%); background-repeat: no-repeat; background-size: 0% 86%; background-position: 0 40%; padding: 6px 6px 2px; margin-left: -6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; } .li .tx { display: inline-block; line-height: 50px; margin-top: -9px; }
+.strip { position: absolute; left: 96px; top: 760px; width: 985px; height: 122px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.6)); 
+          transform-origin: 0% 50%; }
+.strip i { position: absolute; inset: -12px; background: url("assets/media/strip_red_v1.png") center/100% 100%; }   /* deep red, really torn (user, 24 Dec); text under it stays hidden: the paper is opaque */
+.tape { position: absolute; top: 788px; width: 92px; height: 58px; background: rgba(196,180,132,.50); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+</style></head><body><svg width="0" height="0" style="position:absolute">
+  <filter id="rough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+  <filter id="torn"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.55" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+</svg>
+<div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="34.0" data-layout-allow-overlap><div id="s0" class="scene clip nscene" data-start="0" data-duration="34.0" data-track-index="1"><div class="ndesk" id="desk"></div><div class="nstage"><div class="sheet" id="sheet"><div class="pap"></div>
+<div class="fold" style="top:500px"></div><div class="fold" style="top:1000px"></div><div class="ty h" id="head">10 DEMANDS</div><div class="ty li" id="l1" style="top:306px;transform:rotate(0.0deg)"><b>1.</b><span class="tx"><span class="ink">Water from the Cauvery.</span></span></div><div class="ty li" id="l2" style="top:402px;transform:rotate(0.18deg)"><b>2.</b><span class="tx"><span class="ink">Compensation for the Tamil victims of the 1991 riots.</span></span></div><div class="ty li" id="l3" style="top:498px;transform:rotate(-0.12deg)"><b>3.</b><span class="tx"><span class="ink">Tamil as a language of administration in Karnataka.</span></span></div><div class="ty li" id="l4" style="top:594px;transform:rotate(0.1deg)"><b>4.</b><span class="tx"><span class="ink">Unveil the Thiruvalluvar statue in Bengaluru.</span></span></div><div class="ty li" id="l5" style="top:690px;transform:rotate(-0.2deg)"><b>5.</b><span class="tx"><span class="ink">Vacate the stay on the Sadashiva Commission.</span></span></div><div class="ty li" id="l6" style="top:786px;transform:rotate(0.05deg)"><b>6.</b><span class="tx"><span class="ink">Innocent persons languishing in Karnataka<br>Jails should be released.</span></span></div><div class="ty li" id="l7" style="top:932px;transform:rotate(0.16deg)"><b>7.</b><span class="tx"><span class="ink">Compensation for the families of 9 Dalits killed.</span></span></div><div class="ty li" id="l8" style="top:1028px;transform:rotate(-0.1deg)"><b>8.</b><span class="tx"><span class="ink">Rs 15 a kilo for green tea leaves.</span></span></div><div class="ty li" id="l9" style="top:1124px;transform:rotate(0.12deg)"><b>9.</b><span class="tx"><span class="ink">Release 5 prisoners in Tamil Nadu.</span></span></div><div class="ty li" id="l10" style="top:1220px;transform:rotate(-0.05deg)"><b>10.</b><span class="tx"><span class="ink">Rs 150 a day for estate workers.</span></span></div>
+<div class="strip" id="strip"><i></i></div><div class="tape" id="ta" style="left:52px;transform:rotate(-7deg)"></div><div class="tape" id="tb" style="left:1030px;transform:rotate(6deg)"></div><div class="nwarm"></div></div></div>
+<div class="nlight" id="light"></div><div class="nlight" id="light2" style="opacity:0;background:radial-gradient(ellipse 78% 34% at 48% 52%, rgba(0,0,0,0) 22%, rgba(6,10,9,.55) 62%, rgba(6,10,9,.88) 100%)"></div><div class="nvig"></div><div class="grain" id="g"></div><div class="nblack" id="b"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><script>
+  window.__timelines = window.__timelines || {}; let _s = 7; const rnd = () => (_s = (_s * 16807) % 2147483647) / 2147483647; const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#b", {opacity: 1}, {opacity: 0, duration: .6, ease: "power1.out"}, 0); tl.to("#b", {opacity: 1, duration: .5, ease: "power1.in"}, 33.5);
+  tl.fromTo("#desk", {x: 0, scale: 1}, {x: -18, scale: 1.05, duration: 34.0, ease: "sine.inOut"}, 0);
+  const mark = (n, t) => tl.to("#l" + n + " .ink", {backgroundSize: "100% 86%", duration: 1.0, ease: "power2.inOut"}, t);
+  for (let f = 0; f < 816; f += 2) tl.set("#g", {backgroundPosition: Math.floor(rnd()*512)+"px "+Math.floor(rnd()*512)+"px"}, f/24);
+  gsap.set("#sheet", {scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rotationX: 5, force3D: true});tl.fromTo("#sheet", {scale: 1.22, x: 60, y: 40, rotationZ: -1.6, rotationX: 5, force3D: true}, {scale: 1.19, x: 26, y: -350, rotationZ: -.95, rotationX: 0, duration: 13.5, ease: "sine.inOut", immediateRender: false}, 2);tl.fromTo("#sheet", {scale: 1.19, x: 26, y: -350, rotationZ: -.95, rotationX: 0, force3D: true}, {scale: 1.21, x: 30, y: -205, rotationZ: -.85, rotationX: 0, duration: 6.0, ease: "sine.inOut", immediateRender: false}, 16.2);tl.fromTo("#sheet", {scale: 1.21, x: 30, y: -205, rotationZ: -.85, rotationX: 0, force3D: true}, {scale: 1.24, x: 32, y: -200, rotationZ: -.75, rotationX: 0, duration: 11.8, ease: "sine.inOut", immediateRender: false}, 22.2);mark(1, 7.9); mark(8, 10.8); mark(10, 14.7); mark(3, 18.9);
+  tl.set({}, {}, 34.0); window.__timelines["main"] = tl;
+</script></body></html>
