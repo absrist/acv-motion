@@ -1,0 +1,63 @@
+
+◆  Rendering SWITCH_FB7_back_counter_v2 → /Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Flashback switch/Flashback 2 to 7/SWITCH_FB7_back_counter_v2.mov
+   24fps · looks · 3 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"92fb68fa-c8c0-46a3-9d1b-d729ecbaa857","enabled":false,"reason":"multi_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mov","workerCount":3,"durationSeconds":3.75,"maxDurationSeconds":240}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting browsers (0/3 ready)
+@hf-progress {"code":"start_browsers","done":0,"total":3,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting browsers (1/3 ready)
+@hf-progress {"code":"start_browsers","done":1,"total":3,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Capturing frame 1/90 (3 workers)
+@hf-progress {"code":"capture","done":1,"total":90,"pct":26}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Capturing frame 10/90 (3 workers)
+@hf-progress {"code":"capture","done":10,"total":90,"pct":30}
+  ██████████░░░░░░░░░░░░░░░  43%  Capturing frame 35/90 (3 workers)
+@hf-progress {"code":"capture","done":35,"total":90,"pct":43}
+  ██████████████░░░░░░░░░░░  56%  Capturing frame 62/90 (3 workers)
+@hf-progress {"code":"capture","done":62,"total":90,"pct":56}
+  ████████████████░░░░░░░░░  67%  Capturing frame 84/90 (3 workers)
+@hf-progress {"code":"capture","done":84,"total":90,"pct":67}
+  █████████████████░░░░░░░░  70%  Capturing frame 90/90 (3 workers)
+@hf-progress {"code":"capture","done":90,"total":90,"pct":70}
+  ██████████████████░░░░░░░  75%  Encoding video
+@hf-progress {"code":"encode","done":0,"total":90,"pct":75}
+  ██████████████████████░░░  89%  Encoding frame 84/90
+@hf-progress {"code":"encode","done":84,"total":90,"pct":89}
+  ██████████████████████░░░  90%  Encoding frame 90/90
+@hf-progress {"code":"encode","done":90,"total":90,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":3.75,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":3.75,"total":3.75,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  /Users/abhishek/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Flashback switch/Flashback 2 to 7/SWITCH_FB7_back_counter_v2.mov
+   40.5 MB · 3.8s video · rendered in 2.3s
+   screenshot capture · hardware gpu · compile 0.0s · extract 0.0s · audio 0.0s · probe 0.0s · setup 0.1s · capture 1.5s · encode 0.6s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unknown"}}
+
+  This is hyperframes 0.10.33, but this project pins hyperframes@0.10.44.
+  A project's pin does not choose the CLI; an agent runs the pinned release only when the person asks for it.
+  To choose it, pass --cli-version 0.10.44 to the installed standalone skill launcher.
+  Without standalone skills, choose it by starting in your home folder, running npx hyperframes@0.10.44 with the desired command, and passing the project by absolute path.
+
