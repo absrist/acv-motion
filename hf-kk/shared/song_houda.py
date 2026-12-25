@@ -125,8 +125,8 @@ def short():
     p.shot("phone.png", a, b, box=(0, PT, 1080, PH), imgcss=f"width:{IW}px;max-width:none;height:{PH}px", cam=(1, 1, 0, 0, 0, 0), keys=[(a, 1, -640, 0), (38.4, 1.03, -670, 0), (39.6, 2.2, -2180, -1380, "power2.inOut"), (b, 2.24, -2225, -1410)])
     _, h = p.words(dict(lines=W["phone"], x=70, y=TY, size=92, cls="ink"), b); v = p.vis(a, b)
     p.html.append(f'<div class="clip layer" id="lp" data-start="{v[0]}" data-duration="{v[1]}" data-track-index="4" style="inset:0;z-index:9"><div class="in">{h}</div></div>')
-    s("waiter", 560, 530, txt="c1", size=96); s("cook", 510, 530, txt="c2s", size=96); s("guard", 640, 610, txt="c3", size=96); s("dog", 830, 850, txt="c4s", size=88)
-    s("shoulder", 640, 700); s("users", 380, 560, txt="rep", size=150)
+    s("waiter", 560, 530, txt="c1", size=96); s("cook", 510, 530, txt="c2s", size=84); s("guard", 640, 610, txt="c3", size=96); s("dog", 830, 850, txt="c4s", size=80)
+    s("shoulder", 608, 622); s("users", 320, 600, txt="rep", size=150)
     p.html.append(f'<div class="clip layer" id="lq" data-start="28.5" data-duration="3.05" data-track-index="4" style="inset:0;z-index:9"><div class="in"><div class="cap" style="left:74px;top:210px;font-size:64px;font-weight:300;line-height:1.2">Slide 4 of 9:<br><b style="font-weight:800;color:{ORG}">my users</b></div></div></div>')
     p.css += ".hd{font-size:1.9em;font-weight:250;line-height:1.05}"
     p.write(os.path.join(K, "houda-short"))

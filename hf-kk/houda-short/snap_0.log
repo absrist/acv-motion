@@ -1,4 +1,4 @@
-◆  Capturing 1 frames at [0.05s] from houda-short
+◆  Capturing 6 frames at [20.5s, 24.5s, 28.7s, 29.5s, 30.5s, 31.6s] from houda-short
 [HyperFrames] Not inlining "assets/img/beam.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/team.png" (2.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/hq.png" (4.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
@@ -9,10 +9,20 @@
 [HyperFrames] Not inlining "assets/img/users.png" (2.6 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 
    Fonts: 2 loaded
-[hyperframes] snapshot: frame 1/1 at 0.05s
+[hyperframes] snapshot: frame 1/6 at 20.5s
+[hyperframes] snapshot: frame 2/6 at 24.5s
+[hyperframes] snapshot: frame 3/6 at 28.7s
+[hyperframes] snapshot: frame 4/6 at 29.5s
+[hyperframes] snapshot: frame 5/6 at 30.5s
+[hyperframes] snapshot: frame 6/6 at 31.6s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\.hyperframes\video-state.json
 
-◇  1 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\snap_0
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\snap_0\frame-00-at-0.05s.png
+◇  6 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\snap_0\frame-00-at-20.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\snap_0\frame-01-at-24.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\snap_0\frame-02-at-28.7s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\snap_0\frame-03-at-29.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\snap_0\frame-04-at-30.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\snap_0\frame-05-at-31.6s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\houda-short\snap_0\contact-sheet.jpg (grid view for AI review)
