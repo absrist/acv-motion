@@ -118,10 +118,18 @@ def rope(root, at=(.004, -.083, .524), r=(.043, .030), turns=4, coll=None, shine
     """a few turns of thin rope round the crossed wrists of elder-white-dhoti (his hands were tied that night: his own account, Rediff 30 Jul 2001, and 2 witnesses in court); all sizes are shares of the height
     shine: deep red like Veerappan himself, wet and glowing (user, 25 Dec: "Make the tied rope shine and match the color of rope to Veerappan's model color")"""
     h = root["height"]; m = bpy.data.materials.get("PPL_rope_red" if shine else "PPL_rope")
-    if not m and shine: m = bpy.data.materials.new("PPL_rope_red"); m.use_nodes = True; B = m.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.50, .026, .020, 1); B.inputs["Roughness"].default_value = .22; B.inputs["Coat Weight"].default_value = .8; B.inputs["Coat Roughness"].default_value = .08; B.inputs["Emission Color"].default_value = (1.0, .030, .022, 1); B.inputs["Emission Strength"].default_value = .035
+    if not m and shine: m = bpy.data.materials.new("PPL_rope_red"); m.use_nodes = True; B = m.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.30, .009, .008, 1); B.inputs["Roughness"].default_value = .24; B.inputs["Coat Weight"].default_value = .8; B.inputs["Coat Roughness"].default_value = .08; B.inputs["Emission Color"].default_value = (1.0, .030, .022, 1); B.inputs["Emission Strength"].default_value = .035
     if not m: m = bpy.data.materials.new("PPL_rope"); m.use_nodes = True; B = m.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.20, .15, .09, 1); B.inputs["Roughness"].default_value = .9
-    c = Vector(at) * h; cu = bpy.data.curves.new(root.name + "_rope", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .0062 if shine else .0048; cu.bevel_resolution = 2; sp = cu.splines.new("POLY"); n = 40 * turns; sp.points.add(n)
-    for i in range(n + 1): w = i / 40 * 6.2832; sp.points[i].co = (*(c + Vector((r[0] * h * math.cos(w), r[1] * h * math.sin(w), (i / n - .5) * .034 + .010 * math.cos(w) + .004 * math.sin(w * .5)))), 1)
+    c = Vector(at) * h; cu = bpy.data.curves.new(root.name + "_rope", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .0030; cu.bevel_resolution = 2; n = 96 * turns; ring = []
+    for i in range(n + 1): w = i / 96 * 6.2832; ring.append(c + Vector((r[0] * h * math.cos(w) * (1 + .05 * math.sin(2.3 * w)), r[1] * h * math.sin(w) * (1 + .06 * math.sin(1.7 * w + 1)), (i / n - .5) * .040 + .009 * math.cos(w) + .005 * math.sin(w * .5 + .6))))
+    kn = c + Vector((.012 * h, -(r[1] + .006) * h, .002)); knot = smooth([kn + Vector(v) * h for v in ((-.010, .002, .006), (.002, -.006, .009), (.009, -.004, -.002), (-.002, -.009, -.007), (-.008, -.002, .001), (.004, -.007, .003), (.006, -.004, -.012))], 14)
+    end = lambda sx, ln: smooth([kn, kn + Vector((sx * .008, -.006, -.018)) * h, kn + Vector((sx * .013, -.004, -.4 * ln)) * h, kn + Vector((sx * .010, -.006, -ln)) * h], 26)
+    for path in (ring, knot, end(1, .066), end(-1, .043)):      # a real rope: 3 strands twisted round each other, a knot at the back, 2 loose ends
+        far, L_ = 0.0, []
+        for a, b in zip(path, path[1:] + path[-1:]): L_.append(far); far += (b - a).length
+        for k in range(3):
+            sp = cu.splines.new("POLY"); sp.points.add(len(path) - 1)
+            for i, q in enumerate(path): d = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized(); u = d.cross(Vector((0, 0, 1)) if abs(d.z) < .8 else Vector((1, 0, 0))).normalized(); v = d.cross(u); w = L_[i] / .021 * 6.2832 + k * 2.0944; sp.points[i].co = (*(q + (u * math.cos(w) + v * math.sin(w)) * .0031), 1)
     o = bpy.data.objects.new(root.name + "_rope", cu); (coll or bpy.context.scene.collection).objects.link(o); cu.materials.append(m); o.parent = root
     if shine: l = bpy.data.lights.new(root.name + "_ropelight", "POINT"); l.color = (1.0, .06, .045); l.energy = .07; l.shadow_soft_size = .03; q = bpy.data.objects.new(root.name + "_ropelight", l); (coll or bpy.context.scene.collection).objects.link(q); q.parent = root; q.location = c + Vector((0, -.075, .01))      # a breath of its red on the hands and the shirt
     return o
