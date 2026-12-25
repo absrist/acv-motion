@@ -21,7 +21,7 @@ def base(X, Y):
     return hill + bank + .16 * Q.fbm(X, Y, 7, 3, 4) * SS((np.abs(d) - 1.2) / 2.5) + 1.3 * Q.fbm(X, Y, 24, 2, 6) * SS((np.abs(d) - 8) / 12) * SS((c - 6) / 10)
 def track(X, Y): d = X - px(Y); return base(X, Y) + .03 * Q.fbm(X, Y, 1.6, 3, 9) - .045 * (np.exp(-((d - .62) / .22) ** 2) + np.exp(-((d + .62) / .22) ** 2)) + .035 * np.exp(-(d / .30) ** 2) - .16 * SS((np.abs(d) - 2.3) / .8)
 def slope(X, Y): d = np.abs(X - px(Y)); c = np.abs(Y - yc(X)); edge = 1.55 + .30 * np.sin(Y * .9) * np.cos(Y * .37 + 1) + .12 * np.sin(Y * 3.1 + X); return base(X, Y) - .07 * (1 - SS((d - 2.0) / .7)) + .02 * Q.fbm(X, Y, 1.1, 3, 12)
-sand = photo_grey("ACV_track_sand", "gravelly_sand", "#4f4b42", "#b3aa94", (.7, .95), .30, nstr=1.0); soil = photo_grey("ACV_slope_soil", "ms_dried_leaves_sticks", "#33342b", "#8a836c", (.9, 1), .42, nstr=.9)
+sand = photo_grey("ACV_track_sand", "gravelly_sand", "#625d51", "#9d9581", (.8, .95), .30, nstr=.5); soil = photo_grey("ACV_slope_soil", "ms_dried_leaves_sticks", os.environ.get("SOIL0", "#45453a"), os.environ.get("SOIL1", "#6f6a58"), (.92, 1), E("SOILS", ".30"), nstr=E("SOILN", ".40"))      # calm: hard little leaves shimmer when the camera moves
 near, FN = C.terrain("ACV_track", -5, 16, -6, 92, (210, 980), track, sand); land, FL = C.terrain("ACV_slope", -95, 110, -25, 210, (820, 940), slope, soil)
 # the sand melts into the forest floor at its edges, and the 2 wheel tracks are paler
 v_ = np.empty(len(near.data.vertices) * 3, np.float32); near.data.vertices.foreach_get("co", v_); v_ = v_.reshape(-1, 3).astype(float); d_ = v_[:, 0] - px(v_[:, 1]); w_ = 1.35 + .16 * Q.fbm(v_[:, 0], v_[:, 1], 2.6, 2, 21) + .55 * SS(1 - np.abs(v_[:, 1] - yc(v_[:, 0])) / 7)
