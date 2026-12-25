@@ -47,7 +47,7 @@ col = bpy.data.collections.new("ACV_people"); C.col().children.link(col); where 
 for n, y, dx, kind, h, mir, lk, rf in ROW:
     f = PP.person("ACV_fig_" + n, kind, h, bool(mir), col); x = PX(y) + dx; f.location = (x, y, gz(x, y) - .012); f.rotation_euler.z = -math.atan2(PX(y + .25) - PX(y - .25), .5) + random.uniform(-.02, .02); where[n] = (x, y, f.location.z + h + .10); PP.look(f, lk)
     if rf and os.path.exists(os.path.join(PP.LIB, "rifle.glb")): PP.rifle(f, coll=col)
-    if n == "rajkumar": PP.rope(f, coll=col); B_ = bpy.data.materials["PPL_rope_red"].node_tree.nodes["Principled BSDF"]; B_.inputs["Emission Strength"].default_value = float(os.environ.get("ROPE_GLOW", ".035")); B_.inputs["Base Color"].default_value = (.34, .016, .013, 1); bpy.data.objects["ACV_fig_rajkumar_ropelight"].data.energy = .07      # under his lamp it was brighter than Veerappan's red: now the same red, with a shine
+    if n == "rajkumar": PP.rope(f, coll=col)
 log("people", len(ROW))
 # ---------------------------------------------------------------- night and rain: the ambulance road's light
 C.light("night", key_energy=1.9, key_rot=(52, 0, -150), world_strength=.95, haze=((0, 30, 5), (80, 64, 11), .010)); CAM0, CAM1, LK0, LK1 = (-.55, -.55, 1.72), (-.35, .25, 1.68), (.18, 9, 1.18), (.10, 9.4, 1.16)
