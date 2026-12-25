@@ -8,7 +8,7 @@ import numpy as np
 from mathutils import Vector, Matrix
 LIB = os.environ.get("ACV_PEOPLE", "S:/ACViO/Assets/_Channel Assets/Library/06 3D/People from behind (ChatGPT + TRELLIS, ours)")
 LOOKS = {  # colour, how much of it, light of the cloth, glow at the edges, how far down it goes (share left at the feet)
-    "gold": ((1.0, .50, .15), .84, .92, .12, .75), "red": ((.50, .026, .020), .92, .82, .08, .40), "red_bright": ((.66, .040, .028), .94, 1.25, .20, .55), "teal": ((.14, .56, .47), .90, 1.0, .10, .50),
+    "gold": ((1.0, .57, .22), .84, .90, .06, .72), "red": ((.50, .026, .020), .92, .82, .08, .40), "red_bright": ((.66, .040, .028), .94, 1.25, .20, .55), "teal": ((.14, .56, .47), .90, 1.0, .10, .50),
     "pale": ((.70, .68, .60), .78, .60, .0, .85), "guard": ((.36, .42, .38), .60, .95, .0, .9)}
 CLOTH = {"elder-white-dhoti": (.16, .34), "man-lungi": (.14, .26), "man-trousers": (.13, .24), "man-dhoti": (.14, .28), "leader-olive": (.022, .055), "gang-blanket": (.012, .03), "gang-lungi": (.012, .03)}      # how light the cloth is in each model's own picture (from .. to)
 WHITE = ("elder-white-dhoti",)
