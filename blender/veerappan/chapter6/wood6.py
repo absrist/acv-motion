@@ -96,6 +96,16 @@ def fire(x, y, z, power=20.0, gain=28.0, first=37, scale=1.0, sparks=22):
     return hi
 
 
+def flat_stone(n, x, y, rx, ry, top, seed, stone, h=.42, bump=.06):
+    """a natural flat rock, its top at the height `top`"""
+    r = np.random.default_rng(seed); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=6, radius=1); cut = r.normal(size=(9, 3)); cut[:, 2] *= .4; cut /= np.linalg.norm(cut, axis=1)[:, None]; cd = r.uniform(.74, .93, 9)
+    for v_ in bm.verts:
+        q = np.array(v_.co)
+        for c_, d0 in zip(cut, cd): q = q - c_ * max(0.0, float(c_ @ q) - d0) * .90
+        q[2] = min(q[2], .42 + .035 * math.sin(3 * q[0] + seed) + .025 * math.sin(4.1 * q[1] + 2 * seed) + (q[2] - .42) * .06); v_.co = Vector(q)
+    o = FB.new_obj(n, bm, [stone]); o.scale = (rx, ry, h); o.location = (x, y, top - h * .42); o.rotation_euler = (0, 0, r.uniform(-.5, .5)); C.uv_metres(o); [setattr(p, "use_smooth", True) for p in o.data.polygons]; tx = bpy.data.textures.new(n, "CLOUDS"); tx.noise_scale = .22; d = o.modifiers.new("d", "DISPLACE"); d.texture = tx; d.strength = bump; d.mid_level = .5; return o
+
+
 def halo(name, loc, r, strength, colour=(1, .50, .18), power=2.4):
     """the glow of a light in the mist: a soft round card that always faces the camera (put face(cam) after the camera is made)"""
     m = bpy.data.materials.new("ACV_lantern_halo_" + name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); ou = N.new("ShaderNodeOutputMaterial"); ad = N.new("ShaderNodeAddShader"); t = N.new("ShaderNodeBsdfTransparent"); em_ = N.new("ShaderNodeEmission"); em_.inputs[0].default_value = (*colour, 1); tc = N.new("ShaderNodeTexCoord"); gr = N.new("ShaderNodeVectorMath"); gr.operation = "LENGTH"; L.new(tc.outputs["Object"], gr.inputs[0]); mr = N.new("ShaderNodeMapRange"); mr.inputs[3].default_value = 1; mr.inputs[4].default_value = 0; L.new(gr.outputs["Value"], mr.inputs[0]); pw = N.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = power; L.new(mr.outputs[0], pw.inputs[0]); mu = N.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = strength; L.new(pw.outputs[0], mu.inputs[0]); L.new(mu.outputs[0], em_.inputs[1]); L.new(t.outputs[0], ad.inputs[0]); L.new(em_.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], ou.inputs[0]); m.cycles.emission_sampling = "NONE"

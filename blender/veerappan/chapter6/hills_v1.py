@@ -1,0 +1,24 @@
+"""The forest at night from above (PC, 27 Dec 2026): X S02. "Veerappan has 4 or 5 men left. That's all. ... In a forest this big, you can't find 5 men."
+We look straight down through the crowns at 1 tiny warm light, then draw away and lift our head: crowns, more crowns, hill behind hill. When the line is said, the light goes out.
+  FB1_RES=1920x1080 blender -b --factory-startup -y --python hills_v1.py -- <out.blend> <still.png> <samples> <frames>"""
+import os, sys
+os.environ.setdefault("FB1_FRAMES", "360"); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from wood6 import *
+ARGS = K.args(); log = lambda *a: print("[hills]", *a, flush=True); random.seed(2); P.R.seed(2); C.reset(); M = P.materials(); rs = random.Random(2); OUT = int(E("OUT", "262"))
+def H(X, Y_):
+    r1 = 1 - np.abs(2 * Q.fbm(X + .35 * Y_, Y_ * 1.5, 1500, 4, 5) - 1); r2 = 1 - np.abs(2 * Q.fbm(X - .2 * Y_, Y_ * 1.3, 620, 3, 15) - 1); far = SS((Y_ - 150) / 1500); return (40 + 330 * far) * (r1 - .62) + (34 + 60 * far) * (r2 - .6) + 6 * Q.fbm(X, Y_, 90, 3, 9) + .035 * np.clip(Y_ - 300, 0, 6000) * SS((np.abs(X) - 100) / 2500)
+can = grain(solid("ACV_canopy_ground", "#232921", .95), .30, .9, 1.0); _, FL = C.terrain("ACV_canopy_near", -900, 900, -420, 1500, (700, 740), H, can); gf = gz_of(FL); z0 = gf(0, 0)
+def Hfar(X, Y_): return H(X, Y_) + (7.5 + 4 * Q.fbm(X, Y_, 24, 3, 31) + 2.5 * Q.fbm(X, Y_, 9, 2, 33)) * SS((np.maximum(np.abs(X) - 820, Y_ - 1420)) / 60) - 3
+_, FF = C.terrain("ACV_canopy_far", -5200, 5200, 900, 9000, (1100, 1100), Hfar, can); TP, LF = woods(.56); rn = np.random.default_rng(3); up = []; N0 = int(E("NT", "46000")); X = rn.uniform(-880, 880, N0 * 2); Y_ = -400 + 1880 * rn.uniform(0, 1, N0 * 2) ** 1.25; k_ = np.abs(X) < 150 + .62 * (Y_ + 420); X, Y_ = X[k_][:N0], Y_[k_][:N0]; Zg = C.ground_z(FL, X, Y_); a_, r_ = rn.uniform(0, 6.283, 3400), 230 * np.sqrt(rn.uniform(0, 1, 3400)); X = np.r_[X, r_ * np.cos(a_)]; Y_ = np.r_[Y_, r_ * np.sin(a_)]; Zg = C.ground_z(FL, X, Y_); keep = np.hypot(X, Y_) > 3.0      # the leaves close over the ground where we look straight down
+for x, y, z in zip(X[keep], Y_[keep], Zg[keep]): up.append((x, y, z - .3, int(rn.choice((0, 1, 2, 3, 4))), float(rn.uniform(8, 13))))
+fo = Q.put("ACV_wood_all", TP, up, 6); log("trees", len(up))
+# ---------------------------------------------------------------- the 1 light: a fire under the leaves, seen through a gap
+fr = bpy.data.objects.new("ACV_lantern_far", bpy.data.lights.new("ACV_lantern_far", "POINT")); fr.data.energy = E("FIRE", "900"); fr.data.color = (1.0, .50, .18); fr.data.shadow_soft_size = .5; C.col().objects.link(fr); fr.location = (0, 0, z0 + 1.6); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=.40); co_ = FB.new_obj("ACV_lantern_core", bm, [emit("ACV_lantern_core", "#ff9a40", 30)]); co_.location = (0, 0, z0 + 1.2); co_.visible_shadow = False; hl, hs = halo("fire", (0, 0, z0 + 17), 1.0, E("HALO", ".5"), (1, .52, .2), 2.2); em_ = next(n for n in co_.data.materials[0].node_tree.nodes if n.type == "EMISSION"); D0, D1 = E("D0", "78"), E("D1", "640")
+dist = lambda t: D0 * math.exp(math.log(D1 / D0) * t); TT = E("TT", ".90"); ut = lambda f: float(ease(min(1, (f - 1) / (FRAMES * TT)), .24))
+for f in range(1, FRAMES + 1):
+    g = (1 - float(SS((f - OUT) / 9))) * flick(f); d = dist(ut(f)); fr.data.energy = E("FIRE", "900") * g; fr.data.keyframe_insert("energy", frame=f); em_.inputs[1].default_value = 30 * g; em_.inputs[1].keyframe_insert("default_value", frame=f); hs.inputs[1].default_value = E("HALO", ".5") * g; hs.inputs[1].keyframe_insert("default_value", frame=f); hl.scale = (2.2 + d * .0135,) * 3; hl.keyframe_insert("scale", frame=f); co_.scale = (1 + d * .0030,) * 3; co_.keyframe_insert("scale", frame=f)
+ks = []; L_ = Vector((0, 0, z0 + 2)); nf = 25
+for t in np.linspace(0, 1, nf): u = float(ease(min(1, t / TT), .24)); e = math.radians(89.0 + (24.0 - 89.0) * float(SS(u * .98)) ** .92); d = dist(u); p = L_ + Vector((60 * u * math.sin(u * 1.5), -d * math.cos(e), d * math.sin(e))); el = -e + math.radians(10.5) * float(SS(u)) ; ks.append((t, p, p + Vector((-.06 * u, math.cos(el), math.sin(el))) * 100, None))
+cam = fly(ks, 30, warp=lambda x: x); face(cam)
+for f in range(1, FRAMES + 1): bpy.context.scene.frame_set(f); v = cam.matrix_world.translation - fr.location; hl.location = fr.location + v.normalized() * min(38, v.length * .35); hl.keyframe_insert("location", frame=f)      # the glow stays exactly over the fire, on our side of the crowns
+bpy.context.scene.frame_set(1); m = mood("night", low=(.040, .062, .064), top=(.0085, .0150, .0168), soft=.22, sky=E("SKY", ".90"), sun=E("SUN", "1.5"), el=34, az=-62, ang=3, a0=E("A0", "260"), a1=E("A1", "5000"), am=.95, mist=.96, exp=E("EXP", "1.25")); done(m, [], ["ACV_lantern"], ["ACV_lantern"], ARGS, log, sat=.12, warm_emit=["ACV_lantern_core", "ACV_lantern_halo"], leaves=(.12, .85))
