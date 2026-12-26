@@ -1,9 +1,10 @@
 """CH12 S03, S04, S05: the edge of the village (Mac, 27 Dec 2026). Night, no moonlight, mist, 1 narrow road between big trees, low houses as shapes. Nobody, not even a shadow; no weapon; no place name; nothing red (the tail lights are warm orange). Env SHOT:
   S03 the camera sinks along a big trunk; behind it the van stands with open back doors and a weak light. The light dips twice, as if somebody stepped in, then it's as before | S04 inside: the camera slides sideways behind the 2 empty front seats, the dials are the only light
+  S03B its 2nd part ("2 men come out of the dark."): low in the grass at the road's edge, sliding out of it; the light sinks in 2 steps at 72 and 100 (2 men get in) and comes back in 2 steps at 192 and 215
   S05 nearer, locked, mist at the wheels: the light dips and stays dim, the doors close, a thin line is left, 2 tail lights; the camera turns slowly after the van until the mist has it
   SHOT=S03 FB1_RES=1920x1080 blender -b --factory-startup -y --python build_ch12_s03_village-edge_v1.py -- <out.blend> <still.png> <samples> <frames>"""
 import os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); SHOT = os.environ.get("SHOT", "S03"); os.environ.setdefault("FB1_FRAMES", {"S03": "576", "S04": "528", "S05": "648"}[SHOT]); sys.path[:0] = [HERE, os.path.join(VEER, "chapter9"), os.path.join(VEER, "chapter7"), os.path.join(VEER, "chapter3")]
+HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); SHOT = os.environ.get("SHOT", "S03"); os.environ.setdefault("FB1_FRAMES", {"S03": "576", "S03B": "288", "S04": "528", "S05": "648"}[SHOT]); sys.path[:0] = [HERE, os.path.join(VEER, "chapter9"), os.path.join(VEER, "chapter7"), os.path.join(VEER, "chapter3")]
 import ch03_common as Q, ch03_yard as Y, ch03_trees as T
 from ch03_common import *
 import ch07_cam as MV, van12 as VN, house9 as HS
@@ -46,6 +47,7 @@ if SHOT != "S04":
             for d in tl_l: d.energy = 2.2 * k; d.keyframe_insert("energy", frame=f)
     if SHOT == "S03":      # 2 dips: somebody steps in, twice
         VN.doors(v, .84, .90); tail([(1, 0)]); dim([(1, 1), (318, 1), (330, .34), (344, .42), (362, 1), (402, 1), (413, .30), (428, .40), (448, 1), (FRAMES, 1)])
+    elif SHOT == "S03B": VN.doors(v, .84, .90); tail([(1, 0)]); dim([(1, 1), (64, 1), (72, .42), (84, .68), (93, .68), (100, .28), (112, .40), (184, .40), (192, .30), (203, .68), (208, .68), (215, .52), (228, 1), (FRAMES, 1)])
     else:
         # v2 (PC, 27 Dec: on the words): 4 men get in at 425, 440, 455, 470; the doors close 492 to 516; tail lights 530; it drives off from 540
         dim([(1, 1), (96, 1), (110, .26), (124, .42), (418, .42)] + [q for g in (425, 440, 455, 470) for q in ((g - 5, .42), (g, .27), (g + 6, .42))] + [(FRAMES, .40)]); VN.doors(v, .84, .90, 1); SHUT = 488
@@ -102,6 +104,7 @@ if SHOT == "S05":      # mist at the wheels: 6 soft sheets, they fade in above t
 # ---------------------------------------------------------------- the moves
 g = lambda x, y: gz(x, y)
 if SHOT == "S03": MV.path(FRAMES, [(0, (2.42, -12.5, 4.55), (1.55, -2.0, 3.55), (0, -2.5, 1.5), 0, 34), (.46, (2.18, -11.9, 1.75), (.25, -2.0, 1.62), (0, -2.5, 1.5), 0, 34), (1, (1.35, -9.9, 1.58), (-.05, -2.0, 1.55), (VX, -2.5, 1.5), 0, 34)], fstop=2.8, a=.12)
+elif SHOT == "S03B": MV.path(FRAMES, [(0, (3.35, -7.7, .50), (.35, -2.0, 1.25), (0, -2.5, 1.4), 0, 32), (1, (1.75, -8.5, .98), (-.05, -2.0, 1.42), (0, -2.5, 1.4), 0, 33)], fstop=2.8, a=.16, clip=.02, even=1)
 elif SHOT == "S05": A = (1.85, -8.3, 1.62); MV.path(FRAMES, [(0, A, (.25, -1.0, 1.42), (VX, -2.5, 1.4), 0, 34), (.4, A, (.9, 3.0, 1.42), (VX, 1, 1.4), 0, 34), (1, A, (END.x * .92, END.y, 1.55), tuple(END), 0, 38)], fstop=4.0, a=.34, f0=520)
 else: CZ = 1.93; MV.path(FRAMES, [(0, W(-.02, .74, CZ - .02), W(2.6, .30, 1.60), W(1.6, 0, 1.4), 0, 27), (.5, W(-.10, .28, CZ), W(2.6, .06, 1.58), W(1.6, 0, 1.4), 0, 26), (1, W(-.22, -.06, CZ + .02), W(2.6, -.08, 1.57), W(1.6, 0, 1.4), 0, 25)], fstop=5.6, a=.14, clip=.02)
 sc.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or "1", E("EXP", "1.0"), log)

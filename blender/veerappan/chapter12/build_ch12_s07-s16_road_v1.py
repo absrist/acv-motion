@@ -2,7 +2,7 @@
   S07 the van from far, 18 s: we lie on the tar, its dashes run away under the lens towards 2 small lights in the mist; the camera rises to standing height and stays. No lorry, nobody, no flash
   S16 the player, 14 s: from straight above into the open, empty well, the 2 spindles turn without a tape and run down; the camera tilts up and back until the empty road in the mist is behind it, then holds 4 s"""
 import os, sys
-SHOT = os.environ.get("SHOT", "S07"); os.environ.setdefault("FB1_FRAMES", "432" if SHOT == "S07" else "336"); NIGHT = SHOT == "S07"
+SHOT = os.environ.get("SHOT", "S07"); os.environ.setdefault("FB1_FRAMES", "437" if SHOT == "S07" else "336"); NIGHT = SHOT == "S07"
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(HERE), "chapter3"))
 import ch03_common as Q, ch03_yard as Y, ch03_trees as T
 from ch03_common import *
@@ -100,4 +100,12 @@ if False:      # the van and its lights are not there before frame 230; the ligh
     for n in ems:
         e = n.inputs[1].default_value
         for f in range(226, 341, 6): n.inputs[1].default_value = e * SS((f - 230) / 100); n.inputs[1].keyframe_insert("default_value", frame=f)
+if NIGHT:      # v2 (PC, 27 Dec): the lights go out in the last frame, on "Then the men in the van fired"
+    vs = set([o for o in bpy.data.objects if o.name.startswith(("ACV_ambulance", "ACV_beam", "ACV_tube"))] + list(van.children_recursive)); pr = []
+    for o in vs:
+        if o.type == "LIGHT": pr.append((o.data, "energy"))
+        elif o.type == "MESH": pr += [(n.inputs[1], "default_value") for sl in o.material_slots if sl.material and sl.material.node_tree for n in sl.material.node_tree.nodes if n.type == "EMISSION"]
+    for d, a in {(id(d), a): (d, a) for d, a in pr}.values():
+        v0 = getattr(d, a); [(setattr(d, a, v), d.keyframe_insert(a, frame=f)) for f, v in ((1, v0), (FRAMES - 1, v0), (FRAMES, 0.0))]
+    log("lamps that go out", len(pr), [o.name for o in bpy.data.objects if o.name.startswith("ACV_beam")][:4])
 bpy.context.scene.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or "start,end", E("EXP", ".9" if NIGHT else ".38"), log)
