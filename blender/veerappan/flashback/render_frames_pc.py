@@ -29,7 +29,7 @@ if os.environ.get("VEER_GPUDENOISE") == "1": s.cycles.use_denoising = True; s.cy
 if smp: s.cycles.samples = smp
 if os.environ.get("VEER_FASTMIST") == "1": s.cycles.volume_biased = True; s.cycles.denoising_use_gpu = True; s.cycles.volume_step_rate = float(os.environ.get("VEER_STEP", s.cycles.volume_step_rate))      # dam v5: same picture in under half the time (tested 23 Dec)
 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-for f in range(f0, f1 + 1, step):
+for f in (range(f0, f1 + 1, step) if step > 0 else range(f1, f0 - 1, step)):      # step -1 = from the last frame backwards, to meet the other machine
     if os.environ.get("VEER_STOP") and os.path.exists(os.environ["VEER_STOP"]): print("STOPPED before", f, flush=True); break      # stop switch: ends cleanly between 2 frames
     path = f"{out}{f:04d}.png"
     if os.path.exists(path) and os.path.getsize(path) > 0: continue
