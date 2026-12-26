@@ -191,8 +191,10 @@ if SHOT == "S08":
     import people3d as PP, walk3d as W3
     q = lamp("lampA", 0, 0, 0, E("LAMPW", "55"), 1.7); LAMPS.append(q); GO = int(E("GO", "205")); x0, y0, sl, Hh, SPD = E("MX", "4.75"), E("MY", "12.6"), E("MSL", ".20"), 1.70, E("MSPD", "1.0"); pth = lambda y: x0 + sl * (y - y0)
     col = bpy.data.collections.get("ACV_people") or bpy.data.collections.new("ACV_people"); col.name in C.col().children or C.col().children.link(col)
-    fg = PP.person("ACV_fig_0", "man-trousers", Hh, False, col); fg.location = (x0, y0, gf(x0, y0) - .012); PP.look(fg, "guard"); W3.walk(fg, frames=(GO, FRAMES + 2), phase=0.0, speed=SPD, ground=lambda x, y: gf(x, y), path=pth); bo = next(c for c in fg.children if c.name.endswith("_body")); ids = None
-    for f in [1] + list(range(GO, FRAMES + 3, 2)):      # the lantern hangs in his right hand: we follow that hand
+    fg = PP.person("ACV_fig_0", "man-trousers", Hh, False, col); fg.location = (x0, y0, gf(x0, y0) - .012); PP.look(fg, "guard"); W3.walk(fg, frames=(GO, FRAMES + 2), phase=0.0, speed=SPD, ground=lambda x, y: gf(x, y), path=pth); bo = next(c for c in fg.children if c.name.endswith("_body")); ids = None; KY = bo.data.shape_keys
+    for f, v in ((1, KY.key_blocks[0].frame), (GO - 14, KY.key_blocks[0].frame)): KY.eval_time = v; KY.keyframe_insert("eval_time", frame=f)      # until then he stands on both feet, then he shifts his weight and goes
+    [setattr(k, "interpolation", "LINEAR") for c in W3.curves(KY.animation_data.action) for k in c.keyframe_points]
+    for f in [1, GO - 14] + list(range(GO, FRAMES + 3, 2)):      # the lantern hangs in his right hand: we follow that hand
         bpy.context.scene.frame_set(f); ev = bo.evaluated_get(bpy.context.evaluated_depsgraph_get()); me_ = ev.data; co = np.empty(len(me_.vertices) * 3, np.float32); me_.vertices.foreach_get("co", co); mw = np.array(ev.matrix_world); co = co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3]
         if ids is None:
             rel = co - np.array([x0, y0, gf(x0, y0)]); ok = np.where((rel[:, 2] > .36 * Hh) & (rel[:, 2] < .52 * Hh) & (rel[:, 0] > .11 * Hh))[0]; ok = ok[np.argsort(rel[ok, 2])]; ids = ok[:max(20, len(ok) // 6)]; print("[camp] hand", len(ok), rel[ids].mean(0).round(3))
@@ -251,5 +253,7 @@ cam = C.camera_move("cam", *CAMS[:5], focus=CAMS[5], fstop=CAMS[6], frames=FRAME
 for f in (1, FRAMES // 2, FRAMES):      # the glow of a lantern always faces us
     pass
 for q in bpy.data.objects:
+    if "halo" in q:      # the glow stands .85 m behind its lantern, seen from the camera: in front of a man it washed out his far leg
+        sc.frame_set(1); bpy.context.view_layer.update(); v_ = q.matrix_world.translation - cam.matrix_world.translation; v_.z = 0; q.location = v_.normalized() * E("HALOB", ".85")
     if "halo" in q: c_ = q.constraints.new("TRACK_TO"); c_.target = cam; c_.track_axis = "TRACK_Z"; c_.up_axis = "UP_Y"
 sc.render.use_motion_blur = SHOT == "S09"; sc.render.motion_blur_shutter = .3; sc.frame_set(1); Q.finish(OUTB, None if os.environ.get("FIG_NOSTILL") else STILL, SMP, FR or "1", E("EXP", "1.25" if not DAY else ".25"), log)
