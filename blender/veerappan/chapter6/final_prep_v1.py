@@ -6,5 +6,7 @@ a = sys.argv[sys.argv.index("--") + 1:]; out = a[0]; sh = float(a[1]) if len(a) 
 s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = 1920, 1080, 100; s.cycles.samples = 96; s.cycles.use_denoising = True; s.render.use_persistent_data = True; s.render.fps = 24
 s.render.use_motion_blur = sh > 0; s.render.motion_blur_shutter = sh or .5; s.render.motion_blur_position = "START"      # START: a thing that jumps on a frame is not smeared
 s.render.image_settings.file_format = "PNG"; s.render.image_settings.color_depth = "16"; s.frame_set(1); bpy.data.orphans_purge(do_recursive=True); bpy.ops.file.pack_all()
+fire = [v for v in bpy.data.volumes if v.filepath]      # the real fire lives in VDB files beside the scene: FIRE=128 takes the finer ones; such a scene renders only where those files are (the PC)
+for v in fire: v.filepath = os.path.normpath(bpy.path.abspath(v.filepath)).replace("/r64/", f"/r{os.environ.get('FIRE', '64')}/").replace("\\r64\\", f"\\r{os.environ.get('FIRE', '64')}\\")
 left = [i.name for i in bpy.data.images if i.source == "FILE" and not i.packed_file]; os.makedirs(os.path.dirname(out), exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=out, copy=True, compress=True)
-print("READY", os.path.basename(out), s.frame_end, "%.0f MB" % (os.path.getsize(out) / 1e6), "LEFT", left, flush=True)
+print("READY", os.path.basename(out), s.frame_end, "%.0f MB" % (os.path.getsize(out) / 1e6), "LEFT", left, "FIRE", [v.filepath for v in fire] or "", flush=True)

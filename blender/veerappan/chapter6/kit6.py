@@ -32,6 +32,11 @@ def evened(keys, r=.22, amount=1.0):
     return lambda x: (1 - amount) * ease(x, r) + amount * float(np.interp(ease(x, r), s, us))
 
 
+def rising(keys, ground, r=.2, wait=.08):
+    """a warp for fly() when the camera goes up from close to the ground: its height grows by the same factor every second, so the ground in front never rushes. wait = part of the time it stands still first"""
+    us = np.linspace(0, 1, 401); z = np.log([max(.05, path([(k[0], k[1]) for k in keys], u).z - ground) for u in us]); s = np.maximum.accumulate((z - z[0]) / (z[-1] - z[0])) + us * 1e-6; s /= s[-1]
+    return lambda x: float(np.interp(ease(max(0, (x - wait) / (1 - wait)), r), s, us))
+
 def fly(keys, lens, fstop=8.0, frames=None, warp=None, roll=None, r=.28, shake=None, even=None):
     """the camera: keys = [(t, place, looks at, focus point or None)]. warp(x 0..1) -> 0..1 along the path (default: one soft ease). roll(x) in degrees. shake(f) -> Vector added to place and aim"""
     n = frames or FRAMES; sc = bpy.context.scene; cd = bpy.data.cameras.new("cam"); cd.lens = lens; cd.sensor_width = 36; cd.clip_start = .02; cd.clip_end = 6000; cam = bpy.data.objects.new("cam", cd); C.col().objects.link(cam); cam.rotation_mode = "QUATERNION"; warp = warp or (evened(keys, r, float(even)) if even else (lambda x: ease(x, r))); fo = None; qp = None
@@ -205,8 +210,9 @@ def bulb(name, loc, energy, r=.032, colour=BULB, strength=22, cord=None, soft=.0
     l = K.lamp(name + "_light", "POINT", loc, energy, colour, shadow_soft_size=soft); l.visible_camera = False; return l
 
 
-def wrap(subjects, warm, keep, exp, args, log, sat=.20, ssat=.55, sup=.95, warm_emit=(), green=0.0, leaves=(.3, .95), coat=None):
-    """recolour, leaves, save, still"""
+def wrap(subjects, warm, keep, exp, args, log, sat=.20, ssat=.55, sup=.95, warm_emit=(), green=0.0, leaves=(.3, .95), coat=None, late=None):
+    """recolour, leaves, save, still. late = a function that runs after the recolour (it gives every subject a coat)"""
     log("recolour", RC.recolour(subjects=list(subjects), warm=list(warm), warm_emit=list(warm_emit), sat=sat, support_dim=sup, keep=list(keep), subject_sat=ssat, **({} if coat is None else {"subject_coat": coat}))); P.grey_leaves(*leaves)
     if green: Q.green(green)
+    if late: late()
     sc = bpy.context.scene; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; OUTB, STILL, SMP, FR = args; Q.finish(OUTB, STILL, SMP, FR or "1", exp, log)

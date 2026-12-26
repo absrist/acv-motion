@@ -16,7 +16,7 @@ for m_ in bpy.data.materials:      # the gold air of the morning becomes grey
             if n.type == "EMISSION": n.inputs[0].default_value = (*[v * E("MIST", ".90") for v in LOW], 1); n.inputs[1].default_value = SK
 g1 = bpy.data.objects["ACV_village_ground"]; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ge = g1.evaluated_get(dg)
 def gz(x, y): ok, p, n, i = ge.ray_cast(Vector((x, y, 5)), Vector((0, 0, -1))); return p.z if ok else 0.0
-LX = lambda y: np.interp(y, [-60, -20, 5, 24, 41], [-1.5, -.5, .6, .2, 0]); Y0, Y1 = E("Y0", "-11"), E("Y1", "1.5")
+LX = lambda y: np.interp(y, [-60, -20, 5, 24, 41], [-1.5, -.5, .6, .2, 0]); Y0, Y1 = E("Y0", "-5.5"), E("Y1", "1.5")
 # ---------------------------------------------------------------- the scraps: 9 little shapes (torn strips, curled bits, small tubes), thousands of them, thick in the middle of the lane
 MS = [solid(f"ACV_scrap_{i}", c, .95) for i, c in enumerate(("#a39a86", "#7d705c", "#c4bdac", "#5d5447", "#8f8a7e"))]; GP = bpy.data.collections.new("ACV_scrap_protos"); C.col().children.link(GP)
 def scrap(i, w, l, curl, mat):
@@ -37,14 +37,14 @@ def tumble(name, me, x0, y0, x1, y1, f0, f1, hops, hmax, sc_, seed):
     for f in range(1, FRAMES + 1):
         t = min(1, max(0, (f - f0) / (f1 - f0))); u = t - .13 * math.sin(2 * math.pi * t) * .6; k = max(i for i, w in enumerate(W[:-1]) if u >= w); q = (u - W[k]) / (W[k + 1] - W[k]); x, y = x0 + (x1 - x0) * u + .10 * math.sin(5 * u + st) * u * (1 - u) * 4, y0 + (y1 - y0) * u; z = gz(x, y) + .008 + hh[k] * 4 * q * (1 - q); a = 2 * math.pi * (sum(sp[:k]) + sp[k] * float(SS(q))); o.location = (x, y, z); o.keyframe_insert("location", frame=f); o.rotation_euler = (a, .35 * math.sin(a * .5) * math.sin(math.pi * q), R0 + 1.4 * u); o.keyframe_insert("rotation_euler", frame=f)
     return o
-YF = Y1 + 1.7; wh = solid("ACV_leaf_scrap_white", "#e2dccb", .9); hm = PR[2].data.copy(); hm.materials.clear(); hm.materials.append(wh); hero = tumble("ACV_leaf_scrap_hero", hm, float(LX(Y0 + 1.15)) + .10, Y0 + 1.15, float(LX(YF)) + .16, YF, 18, 268, 13, .17, 3.0, 3)
+YF = Y1 + 1.7; wh = solid("ACV_leaf_scrap_white", "#e2dccb", .9); hm = PR[2].data.copy(); hm.materials.clear(); hm.materials.append(wh); hero = tumble("ACV_leaf_scrap_hero", hm, float(LX(Y0 + 1.15)) + .10, Y0 + 1.15, float(LX(YF)) + .16, YF, 18, 274, 8, .17, 3.0, 3)
 for i in range(16): y = rs.uniform(Y0 + 1, Y1 + 9); x = float(LX(y)) + rs.gauss(0, 1.1); f0 = int(30 + 250 * (y - Y0) / 22 + rs.uniform(-40, 40)); d = rs.uniform(1.0, 3.2); tumble(f"ACV_leaf_scrap{i}", PR[rs.randrange(7)].data, x, y, x + rs.uniform(-.3, .3), y + d, f0, f0 + int(d * 26), max(2, int(d * 2.2)), .06, rs.uniform(.9, 1.5), 40 + i)
 # ---------------------------------------------------------------- the camera goes with it, then it stands up a little and looks down the street
 HP = {}
 for f in range(1, FRAMES + 1): sc.frame_set(f); HP[f] = hero.location.copy()
 sm = lambda f, w=26: sum((HP[min(FRAMES, max(1, g))] for g in range(f - w, f + w + 1)), Vector()) / (2 * w + 1); KS = []
 for j in range(13):
-    f = 1 + round((FRAMES - 1) * j / 12); h = sm(f); up = float(SS((f - 225) / 125)); cy = max(Y0 - .15, h.y - 1.15) - .50 * up; cx = float(LX(cy)) - .02; zg = gz(cx, cy); KS.append(((f - 1) / (FRAMES - 1), (cx, cy, zg + .17 + .30 * float(SS((f - 1) / 130)) * .5 + .92 * up), tuple(Vector((h.x * .5 + cx * .5, h.y + 1.6 + 9 * up, zg + .10 + 1.05 * up)))))
+    f = 1 + round((FRAMES - 1) * j / 12); h = sm(f); up = float(SS((f - 225) / 125)); cy = max(Y0 - .15, h.y - 1.15) - .50 * up; cx = float(LX(cy)) - .02; zg = gz(cx, cy); KS.append(((f - 1) / (FRAMES - 1), (cx, cy, zg + .23 + .30 * float(SS((f - 1) / 130)) * .5 + .92 * up), tuple(Vector((h.x * .5 + cx * .5, h.y + 1.6 + 9 * up, zg + .10 + 1.05 * up)))))
 def look(f): u = (f - 1) / (FRAMES - 1); return u
 F0 = [(k[0], k[1], k[2], tuple(sm(1 + round((FRAMES - 1) * k[0]), 6)) if k[0] < .74 else (0, KS[-1][1][1] + (7.5 if k[0] > .9 else 3.4), .6)) for k in KS]; cam = fly(F0, E("LENS", "30"), E("FST", "3.2"), r=.05)
 sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; OUTB, STILL, SMP, FR = ARGS; Q.finish(OUTB, STILL, SMP, FR or "1", E("EXP", ".74"), log)

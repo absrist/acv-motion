@@ -57,6 +57,18 @@ label("CH11_S13_his-eyes_typed", [("HIS EYES", .13, .66, "m", .5, None)]); label
 label("CH12_S04_the-officers-account_typed", [("THE OFFICER&rsquo;S ACCOUNT, A WEEK LATER".replace("&rsquo;", "\u2019"), .062, .885, "l", .6, None)])
 for n, tx, x, y in (("his-wife", "HIS WIFE", .335, .83), ("a-reporter", "A REPORTER", .335, .90), ("the-police", "THE POLICE", .665, .83), ("the-court", "THE COURT", .665, .90)): label(f"CH12_S13_{n}_typed", [(tx, x, y, "m", .5, None)])
 
+# X S12 "Roughly where he is.": a soft zone on the hills, drawn over the last picture of X S02 (chapter6/hills_v1.py, frame 360); its points: data/ch10_s12_zone.json, a ring of about 150 m laid on the land
+import json
+ZP = json.load(open(os.path.join(HERE, "data", "ch10_s12_zone.json"))); zn = len(ZP); sw = lambda i, c: sum(ZP[(i + k) % zn][c] * (9 - abs(k)) for k in range(-8, 9)) / 81; zd = "M" + "L".join(f"{sw(i, 0):.1f} {sw(i, 1):.1f}" for i in range(zn)) + "Z"        # softened: the rays hit single tree tops
+page("CH10_S12_roughly-here_zone", 6.0, "svg { position: absolute; left: 0; top: 0; }", f'''<svg width="1920" height="1080"><defs><pattern id="h" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="14" stroke="#8fd6ca" stroke-width="1.3" opacity=".42"/></pattern><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<g id="f" opacity="0"><path d="{zd}" fill="rgba(20,60,56,.34)"/><path d="{zd}" fill="url(#h)"/></g><path id="g" d="{zd}" pathLength="1" fill="none" stroke="#6FC9BB" stroke-width="7" opacity=".5" filter="url(#b)" stroke-dasharray="1 1" stroke-dashoffset="1"/><path id="l" d="{zd}" pathLength="1" fill="none" stroke="#8fd6ca" stroke-width="2.2" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg>''',
+     'tl.fromTo("#l", {attr: {"stroke-dashoffset": 1}}, {attr: {"stroke-dashoffset": 0}, duration: 1.0, ease: "power2.inOut"}, .25); tl.fromTo("#g", {attr: {"stroke-dashoffset": 1}}, {attr: {"stroke-dashoffset": 0}, duration: 1.0, ease: "power2.inOut"}, .25); tl.to("#f", {attr: {opacity: 1}, duration: .7, ease: "power1.out"}, .75);')
+
+# X S22: the name types itself beside the star on the words "Northern Star" and goes up the picture's sky with it (the star's place in every frame: data/ch10_s22_star.json); it leaves on "It failed."
+ST = json.load(open(os.path.join(HERE, "data", "ch10_s22_star.json"))); h, j, _ = typed("ns", "NORTHERN STAR", 4.3, 11, blinks=2)
+page("CH10_S22_northern-star_goes-with-the-star", 10.0, """#n { position: absolute; left: 0; top: 0; font: 34px 'Special Elite'; letter-spacing: .10em; color: #F2F0E9; white-space: nowrap; text-shadow: 0 0 1px #071C1A, 0 3px 10px rgba(7,28,26,.85), 0 0 34px rgba(7,28,26,.55); } .c { opacity: 0 }""", f'<div id="n">{h}</div>',
+     "".join(f'tl.set("#n", {{x: {x + 30:.1f}, y: {y - 17:.2f}}}, {k / 24:.4f});' for k, (x, y) in enumerate(ST[:240])) + j + ' tl.to("#n", {opacity: 0, duration: .6, ease: "power1.in"}, 8.1);')
+
 # ---------------------------------------------------------------- 2. Chapter VII's 4 answers: big typed lines without a box, and the empty 5th line with its cursor
 BIG = ".big { position: absolute; white-space: pre; font-family: \"Special Elite\"; font-size: 58px; line-height: 1; letter-spacing: .04em; color: #F2F0E9; " + SH + " transform: translateY(-50%); } .cr { display: inline-block; width: 4px; height: .95em; margin-left: 8px; background: #F2F0E9; vertical-align: -.10em; box-shadow: 0 0 8px rgba(7,28,26,.8); }"
 for i, (n, tx) in enumerate((("an-act", "AN ACT."), ("a-promise", "A PROMISE."), ("fear", "FEAR."), ("victory", "VICTORY."))):
@@ -78,7 +90,7 @@ card("CH06_S01_pazha-nedumaran_card", 12.0, "PAZHA NEDUMARAN", 61, None, .55, .0
 
 # ---------------------------------------------------------------- 4. DENIED, typed on each of the 4 slips (over the last frame of CH08_A_slips_v1, hold it)
 DEN = ".dn { position: absolute; white-space: pre; font-family: \"Special Elite\"; font-size: 36px; line-height: 1; letter-spacing: .16em; color: rgba(62,22,18,.92); text-shadow: 0 0 1.5px rgba(62,22,18,.6); filter: blur(.35px); transform-origin: 0 50%; }"
-for i, (n, x, y, a) in enumerate((("16-crore", .156, .567, -2.6), ("40-crore", .590, .531, 1.6), ("30-crore", .122, .858, 1.2), ("20-crore", .610, .845, -2.6))):
+for i, (n, x, y, a) in enumerate((("16-crore", .156, .567, -2.6), ("40-crore", .590, .531, 1.6), ("30-crore", .122, .858, 1.2), ("20-crore", .610, .845, -2.6), ("20-crore-when-3-slips", .357, .853, -2.3))):
     h, j, _ = typed("a", "DENIED", .5, 250 + i, .09, .15, caret=False); page(f"CH08_S25_{i + 1}_denied-{n}_typed", 6.0, DEN, f'<div class="dn" style="left:{x * 1920:.0f}px;top:{y * 1080 - 17:.0f}px;transform:rotate({a}deg)">{h}</div>', j)
 
 # ---------------------------------------------------------------- 5. IX: who fired it? 2 cards of the same size; XII: 2 clocks in the film's gold, a small line under each

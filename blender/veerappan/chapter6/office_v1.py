@@ -65,7 +65,12 @@ def file_mesh(i):      # lies flat, front = -y, 0 at the bottom middle
     if i % 3 == 1: bx((w * .30, -d / 2 - .004, z * .42), (.040, .0008, .055), 3, 0, (.0, .003))
     me = bpy.data.meshes.new(f"ACV_file_{i}"); me.from_pydata(V, [], F); [me.materials.append(q) for q in (CV[i % 5], PAP, tape, tag)]; me.polygons.foreach_set("material_index", mi); me.update(); return me, z
 FM = [file_mesh(i) for i in range(9)]
-def put_file(k, M_): o = bpy.data.objects.new("ACV_file", FM[k][0]); C.col().objects.link(o); o.matrix_world = M_; return o
+CVA = CV + [PAP, tape, tag]; CVS = [m.copy() for m in CVA]; FMS = [me.copy() for me, _ in FM]      # OFFICE: the files on the shelves without gloss, or the lamp mirrors itself in the edges of their paper as white spots (27 Dec, seen only at full size)
+for c_ in FMS:
+    for i_, m_ in enumerate(c_.materials):
+        if m_ in CVA: c_.materials[i_] = CVS[CVA.index(m_)]
+dull = lambda: [setattr(m.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"], "default_value", 0.0) for m in CVS]
+def put_file(k, M_, shelf=False): o = bpy.data.objects.new("ACV_file", FMS[k] if shelf and SHOT == "OFFICE" else FM[k][0]); C.col().objects.link(o); o.matrix_world = M_; return o
 def rack(nm, M_, w, h, d=.34, ns=6, bays=2, gap=None, seed=1, fill=.93):
     """a wooden rack full of tied files. M_: x right, -y out of the wall. gap = (bay, shelf, place in the bay): there nothing lies"""
     r = random.Random(seed); bw = w / bays; o = Y.boxes(nm + "_up", [((-w / 2 + bw * i, -d / 2, h / 2), (.045, d, h)) for i in range(bays + 1)], wz, .004); o.matrix_world = M_; sh = (h - .10) / ns; o = Y.boxes(nm + "_sh", [((0, -d / 2, .06 + sh * i), (w, d + .01, .028)) for i in range(ns + 1)], wx, .004); o.matrix_world = M_
@@ -81,7 +86,7 @@ def rack(nm, M_, w, h, d=.34, ns=6, bays=2, gap=None, seed=1, fill=.93):
                 while True:
                     k = r.randrange(9); t = FM[k][1]
                     if z + t > top: break
-                    put_file(k, M_ @ Matrix.Translation((x + r.gauss(0, .006), -d / 2 - .018 + r.gauss(0, .012), z0 + z)) @ Matrix.Rotation(r.gauss(0, .035), 4, "Z")); z += t + .0006
+                    put_file(k, M_ @ Matrix.Translation((x + r.gauss(0, .006), -d / 2 - .018 + r.gauss(0, .012), z0 + z)) @ Matrix.Rotation(r.gauss(0, .035), 4, "Z"), True); z += t + .0006
 back = at(0, RD + .20, 0, 0); G_ = (1, 3, 1); rack("ACV_of_rackb", back, 5.2, 2.75, bays=4, gap=(2, 3, 1) if SHOT == "SHELF" else None, seed=3, fill=.97 if SHOT == "SHELF" else .93)
 for s in (-1, 1): rack(f"ACV_of_racks{s}", at(s * (RW - .01), 2.55, 0, -s * math.pi / 2), 3.3, 2.75, bays=3, seed=5 + s)
 if SHOT == "OFFICE":      # a table under the lamp with 3 low stacks, so the way in has something close
@@ -100,4 +105,4 @@ if SHOT == "OFFICE": fly([(0, (-1.55, -3.4, 1.46), (-.05, 1.2, 1.58), (0, .1, 1.
 elif SHOT == "OSHUT": fly([(0, (.22, -2.75, 1.62), (.0, 0, 1.66), (0, 0, 1.6))], 40, 5.6)
 else:
     gx = -2.6 + 1.3 * 2 + .025 + 1.25 / 3 * 1.5; zz = .06 + 2.65 / 6 * 3 + .19; ks_ = [(0, (-.34, 3.62, zz + .15), (-.02, RD, zz + .02), (-.10, RD - .14, zz)), (.62, (gx - .26, 3.70, zz + .10), (gx - .08, RD, zz), (gx - .1, RD - .14, zz)), (1, (gx + .06, 3.90, zz + .06), (gx + .01, RD, zz - .01), (gx, RD - .12, zz))]; ev_ = evened(ks_, .30); fly(ks_, 38, 3.2, warp=lambda x: ev_(min(1, x / .86)))
-wrap({"OSHUT": ["ACV_of_shutter"]}.get(SHOT, ["ACV_file"]), ["ACV_bulb"], ["ACV_bulb", "ACV_beam_haze", "ACV_key"], E("EXP", ".95"), ARGS, log, sat=.12, ssat=.6, sup=.9, warm_emit=["ACV_bulb"], coat=.02)
+wrap({"OSHUT": ["ACV_of_shutter"]}.get(SHOT, ["ACV_file"]), ["ACV_bulb"], ["ACV_bulb", "ACV_beam_haze", "ACV_key"], E("EXP", ".95"), ARGS, log, sat=.12, ssat=.6, sup=.9, warm_emit=["ACV_bulb"], coat=.02, late=dull)

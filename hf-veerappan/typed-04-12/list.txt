@@ -13,6 +13,8 @@ CH12_S13_his-wife_typed 192 ov
 CH12_S13_a-reporter_typed 192 ov
 CH12_S13_the-police_typed 192 ov
 CH12_S13_the-court_typed 192 ov
+CH10_S12_roughly-here_zone 144 ov
+CH10_S22_northern-star_goes-with-the-star 240 ov
 CH07_S09_1_an-act_typed 192 ov
 CH07_S09_2_a-promise_typed 192 ov
 CH07_S09_3_fear_typed 192 ov
@@ -24,6 +26,7 @@ CH08_S25_1_denied-16-crore_typed 144 ov
 CH08_S25_2_denied-40-crore_typed 144 ov
 CH08_S25_3_denied-30-crore_typed 144 ov
 CH08_S25_4_denied-20-crore_typed 144 ov
+CH08_S25_5_denied-20-crore-when-3-slips_typed 144 ov
 CH09_S06_who-fired_veerappan_card 240 ov
 CH09_S06_who-fired_chief-minister_card 240 ov
 CH12_S09_10-50-pm_police-chief_clock 240 ov

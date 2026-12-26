@@ -6,7 +6,7 @@
   v2, 4K stills for a slow slide: VI_S37  the magazines close (from VI_A)      VIII_S18  the same kind of file, tied up, a bow on top      BOOK  1 thick book, plain cloth cover, no title (VIII S23, X S14)
   SHOT=VI_A FB1_RES=1920x1080 blender -b --factory-startup -y --python build_desk_v1.py -- <out.blend> <still.png> <samples> <frames>"""
 import os, sys, math, random
-HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); SHOT = os.environ.get("SHOT", "VI_A"); CLOSE = SHOT == "VI_S37"; SHOT = "VI_A" if CLOSE else SHOT; LEN = {"VIII_S18": 1, "BOOK": 1, "VI_A": 384, "VI_G": 240, "VIII_A": 100, "VIII_B": 384, "VIII_C": 384, "VIII_G": 72, "XII_F": 480}[SHOT]; os.environ.setdefault("FB1_FRAMES", str(LEN)); sys.path[:0] = [os.path.join(VEER, "figures"), os.path.join(VEER, "chapter2")]
+HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); SHOT = os.environ.get("SHOT", "VI_A"); CLOSE = SHOT == "VI_S37"; SHOT = "VI_A" if CLOSE else SHOT; LEN = {"VIII_S18": 1, "BOOK": 1, "VI_A": 384, "VI_G": 240, "VIII_A": 76 if os.environ.get("SLIPS", "").count(",") == 2 else 100, "VIII_B": 384, "VIII_C": 384, "VIII_G": 72, "XII_F": 480}[SHOT]; os.environ.setdefault("FB1_FRAMES", str(LEN)); sys.path[:0] = [os.path.join(VEER, "figures"), os.path.join(VEER, "chapter2")]
 import ch02_mac_common as K, walk3d as W3
 from ch02_mac_common import *
 OUTB, STILL, SMP, FR = K.args(); log = lambda *a: print("[desk]", *a, flush=True); E = lambda k, d: float(os.environ.get(k, d)); rs = random.Random(26); C.reset(); T = .76; TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex"); V3 = Vector
@@ -94,9 +94,9 @@ if SHOT == "VIII_A":
     lamp(.56, .47, .40, (.36, .36, T + .40), (.05, .06, T), power=11); z = .003; C.box("ACV_file_board_0", (-.30, .40, T + .0015), (.262, .356, .003), board, .001, math.radians(14)); z = pile("ACV_file_page", -.30, .40, .235, .325, .003, 46, 14, .0022, (.0004, .0011), [pages], 7, .8); C.box("ACV_file_board_1", (-.298, .402, T + z + .0016), (.262, .356, .003), board, .001, math.radians(15)); z += .0035
     zt = T + z + .0022; Rf = lambda a, b: V3((-.298, .402, 0)) + Matrix.Rotation(math.radians(15), 3, "Z") @ V3((a, b, 0))
     for nm, pts in (("a", ((-.16, .03, .0025), (-.133, .035, .012), (-.131, .036, z), (-.10, .03, None), (-.04, .055, None), (.02, .035, None), (.06, .06, None), (.045, .10, None), (.0, .09, None))), ("b", ((.03, -.21, .0025), (.02, -.182, .012), (.02, -.179, z), (.018, -.14, None), (-.01, -.09, None), (.03, -.05, None), (.085, -.06, None), (.128, -.04, None), (.1345, -.035, z), (.137, -.03, .012), (.17, -.045, .0025), (.21, -.02, .0025), (.24, -.05, .0025)))): K.tube("ACV_string_" + nm, [(*Rf(a, b).xy, zt if h is None else T + h) for a, b, h in pts], .0016, cord, 6, kind="NURBS")      # the string, loose
-    POS = ((-.165, .045, 2.2), (.165, .062, -1.6), (-.155, -.105, -1.2), (.170, -.092, 2.6))
-    for i, (x, y, a) in enumerate(POS):
-        o = sheet(f"ACV_slip_{i}", x, y, .270, .083, a, tex(f"ACV_slip_{i}", [f"slip_{i}"]), .0009 + i * .0003, .0035, i, .0003); f0 = 3 + i * 24
+    PICK = [int(q) for q in os.environ.get("SLIPS", "0,1,2,3").split(",")]; POS = ((-.165, .045, 2.2), (.165, .062, -1.6), (.004, -.100, 1.9)) if len(PICK) == 3 else ((-.165, .045, 2.2), (.165, .062, -1.6), (-.155, -.105, -1.2), (.170, -.092, 2.6))      # SLIPS=0,1,3: only 16, 40 and 20 crore, for the 1:20 version
+    for i, ((x, y, a), q) in enumerate(zip(POS, PICK)):
+        o = sheet(f"ACV_slip_{i}", x, y, .270, .083, a, tex(f"ACV_slip_{i}", [f"slip_{q}"]), .0009 + i * .0003, .0035, i, .0003); f0 = 3 + i * 24
         for f, (dx, dy, dz, dr) in ((1, (.95, -.62, .012, -38)), (f0, (.95, -.62, .012, -38)), (f0 + 16, (0, 0, 0, 0))):      # dealt from the right, it slides and comes to rest
             o.location = (x + dx, y + dy, T + .0009 + i * .0003 + dz); o.rotation_euler.z = math.radians(a + dr); o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
         for c in W3.curves(o.animation_data.action):
