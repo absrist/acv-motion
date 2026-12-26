@@ -106,7 +106,7 @@ else: warm = ["ACV_corridor"]; l = K.lamp("ACV_corridor", "AREA", (X0 - 2.5, 0, 
 K.haze((0, 0, HH / 2), (X1 - X0 - .1, 2 * W2 - .1, HH - .1), E("HAZE", ".010"), .55)
 # ---------------------------------------------------------------- the camera
 if SHOT == "JUDGE": fly([(0, (5.92, .0, DZ + 1.36), (-6, 0, 1.02), None)], 24)
-elif SHOT == "NINE": fly([(0, (-5.0, -1.92, 1.36), (-3.85, -4.1, .74), (-3.35, YC, .6)), (.40, (-1.75, -1.66, 1.46), (-1.05, -4.1, .68), (-1.2, YC, .6)), (.68, (.95, -1.02, 1.66), (.05, -4.1, .66), (.0, YC, .6)), (1, (.05, 1.75, 2.42), (-.70, -3.9, .72), (-.7, YC, .6))], 32, 4.0, r=.22)
+elif SHOT == "NINE": fly([(0, (-5.0, -1.92, 1.36), (-3.85, -4.1, .74), (-3.35, YC, .6)), (.40, (-1.75, -1.66, 1.46), (-1.05, -4.1, .68), (-1.2, YC, .6)), (.68, (.95, -1.02, 1.66), (.05, -4.1, .66), (.0, YC, .6)), (1, (.05, 1.75, 2.42), (-.70, -3.9, .72), (-.7, YC, .6))], 32, 4.0, r=.20, even=1)
 elif SHOT == "DUST":
     z0, z1 = TH + E("D0", "1.75"), TH + E("D1", ".235"); n = FRAMES; cd = bpy.data.cameras.new("cam"); cd.lens = 50; cd.sensor_width = 36; cd.clip_start = .02; cam = bpy.data.objects.new("cam", cd); C.col().objects.link(cam); cam.rotation_mode = "XYZ"
     for f in range(1, n + 1): u = ease((f - 1) / (n - 1), .30); z = math.exp(math.log(z0 - TH) * (1 - u) + math.log(z1 - TH) * u) + TH; cam.location = (TX + .16 * (1 - u) ** 2, TY - .22 * (1 - u) ** 2, z); cam.rotation_euler = (0, 0, math.radians(E("CASS", "17") + 28 * (1 - u) + 1.5)); cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)

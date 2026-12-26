@@ -29,6 +29,8 @@ if os.environ.get("VEER_GPUDENOISE") == "1": s.cycles.use_denoising = True; s.cy
 if smp: s.cycles.samples = smp
 if os.environ.get("VEER_FASTMIST") == "1": s.cycles.volume_biased = True; s.cycles.denoising_use_gpu = True; s.cycles.volume_step_rate = float(os.environ.get("VEER_STEP", s.cycles.volume_step_rate))      # dam v5: same picture in under half the time (tested 23 Dec)
 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+bl = os.environ.get("VEER_BLUR") or (open(bpy.data.filepath + ".blur").read().strip() if os.path.exists(bpy.data.filepath + ".blur") else "")      # motion blur: VEER_BLUR=.5, or a small file <name>.blend.blur beside the scene with .5 in it (27 Dec)
+if bl: s.render.use_motion_blur = float(bl) > 0; s.render.motion_blur_shutter = float(bl) or .5; s.render.motion_blur_position = "START"; print("BLUR", bl, flush=True)      # START: a thing that jumps on a frame isn't smeared
 for f in (range(f0, f1 + 1, step) if step > 0 else range(f1, f0 - 1, step)):      # step -1 = from the last frame backwards, to meet the other machine
     if os.environ.get("VEER_STOP") and os.path.exists(os.environ["VEER_STOP"]): print("STOPPED before", f, flush=True); break      # stop switch: ends cleanly between 2 frames
     path = f"{out}{f:04d}.png"

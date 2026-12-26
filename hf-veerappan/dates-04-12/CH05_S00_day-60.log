@@ -1,0 +1,235 @@
+
+◆  Rendering CH05_S00_day-60 → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\dates-04-12\CH05_S00_day-60\CH05_S00_day-60.mov
+   24fps · high · 1 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"26953d1e-3d68-4f0a-b2f8-6f393439aa61","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mov","workerCount":1,"durationSeconds":21,"maxDurationSeconds":240}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/504
+@hf-progress {"code":"capture","done":1,"total":504,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Streaming frame 6/504
+@hf-progress {"code":"capture","done":6,"total":504,"pct":26}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Streaming frame 11/504
+@hf-progress {"code":"capture","done":11,"total":504,"pct":26}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Streaming frame 16/504
+@hf-progress {"code":"capture","done":16,"total":504,"pct":27}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Streaming frame 21/504
+@hf-progress {"code":"capture","done":21,"total":504,"pct":28}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Streaming frame 27/504
+@hf-progress {"code":"capture","done":27,"total":504,"pct":28}
+  ███████░░░░░░░░░░░░░░░░░░  29%  Streaming frame 33/504
+@hf-progress {"code":"capture","done":33,"total":504,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 38/504
+@hf-progress {"code":"capture","done":38,"total":504,"pct":30}
+  ███████░░░░░░░░░░░░░░░░░░  31%  Streaming frame 43/504
+@hf-progress {"code":"capture","done":43,"total":504,"pct":31}
+  ███████░░░░░░░░░░░░░░░░░░  31%  Streaming frame 48/504
+@hf-progress {"code":"capture","done":48,"total":504,"pct":31}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 53/504
+@hf-progress {"code":"capture","done":53,"total":504,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 58/504
+@hf-progress {"code":"capture","done":58,"total":504,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  33%  Streaming frame 64/504
+@hf-progress {"code":"capture","done":64,"total":504,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 69/504
+@hf-progress {"code":"capture","done":69,"total":504,"pct":34}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 74/504
+@hf-progress {"code":"capture","done":74,"total":504,"pct":35}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 79/504
+@hf-progress {"code":"capture","done":79,"total":504,"pct":35}
+  █████████░░░░░░░░░░░░░░░░  36%  Streaming frame 84/504
+@hf-progress {"code":"capture","done":84,"total":504,"pct":36}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 90/504
+@hf-progress {"code":"capture","done":90,"total":504,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 95/504
+@hf-progress {"code":"capture","done":95,"total":504,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 101/504
+@hf-progress {"code":"capture","done":101,"total":504,"pct":38}
+  █████████░░░░░░░░░░░░░░░░  39%  Streaming frame 106/504
+@hf-progress {"code":"capture","done":106,"total":504,"pct":39}
+  █████████░░░░░░░░░░░░░░░░  39%  Streaming frame 111/504
+@hf-progress {"code":"capture","done":111,"total":504,"pct":39}
+  ██████████░░░░░░░░░░░░░░░  40%  Streaming frame 116/504
+@hf-progress {"code":"capture","done":116,"total":504,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 121/504
+@hf-progress {"code":"capture","done":121,"total":504,"pct":41}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 124/504
+@hf-progress {"code":"capture","done":124,"total":504,"pct":41}
+  ██████████░░░░░░░░░░░░░░░  42%  Streaming frame 129/504
+@hf-progress {"code":"capture","done":129,"total":504,"pct":42}
+  ██████████░░░░░░░░░░░░░░░  42%  Streaming frame 134/504
+@hf-progress {"code":"capture","done":134,"total":504,"pct":42}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 139/504
+@hf-progress {"code":"capture","done":139,"total":504,"pct":43}
+  ███████████░░░░░░░░░░░░░░  44%  Streaming frame 144/504
+@hf-progress {"code":"capture","done":144,"total":504,"pct":44}
+  ███████████░░░░░░░░░░░░░░  44%  Streaming frame 149/504
+@hf-progress {"code":"capture","done":149,"total":504,"pct":44}
+  ███████████░░░░░░░░░░░░░░  45%  Streaming frame 154/504
+@hf-progress {"code":"capture","done":154,"total":504,"pct":45}
+  ███████████░░░░░░░░░░░░░░  46%  Streaming frame 160/504
+@hf-progress {"code":"capture","done":160,"total":504,"pct":46}
+  ███████████░░░░░░░░░░░░░░  46%  Streaming frame 165/504
+@hf-progress {"code":"capture","done":165,"total":504,"pct":46}
+  ███████████░░░░░░░░░░░░░░  47%  Streaming frame 170/504
+@hf-progress {"code":"capture","done":170,"total":504,"pct":47}
+  ████████████░░░░░░░░░░░░░  48%  Streaming frame 175/504
+@hf-progress {"code":"capture","done":175,"total":504,"pct":48}
+  ████████████░░░░░░░░░░░░░  48%  Streaming frame 180/504
+@hf-progress {"code":"capture","done":180,"total":504,"pct":48}
+  ████████████░░░░░░░░░░░░░  49%  Streaming frame 185/504
+@hf-progress {"code":"capture","done":185,"total":504,"pct":49}
+  ████████████░░░░░░░░░░░░░  50%  Streaming frame 191/504
+@hf-progress {"code":"capture","done":191,"total":504,"pct":50}
+  ████████████░░░░░░░░░░░░░  50%  Streaming frame 196/504
+@hf-progress {"code":"capture","done":196,"total":504,"pct":50}
+  ████████████░░░░░░░░░░░░░  51%  Streaming frame 201/504
+@hf-progress {"code":"capture","done":201,"total":504,"pct":51}
+  █████████████░░░░░░░░░░░░  52%  Streaming frame 207/504
+@hf-progress {"code":"capture","done":207,"total":504,"pct":52}
+  █████████████░░░░░░░░░░░░  52%  Streaming frame 212/504
+@hf-progress {"code":"capture","done":212,"total":504,"pct":52}
+  █████████████░░░░░░░░░░░░  53%  Streaming frame 217/504
+@hf-progress {"code":"capture","done":217,"total":504,"pct":53}
+  █████████████░░░░░░░░░░░░  54%  Streaming frame 223/504
+@hf-progress {"code":"capture","done":223,"total":504,"pct":54}
+  █████████████░░░░░░░░░░░░  54%  Streaming frame 227/504
+@hf-progress {"code":"capture","done":227,"total":504,"pct":54}
+  █████████████░░░░░░░░░░░░  55%  Streaming frame 232/504
+@hf-progress {"code":"capture","done":232,"total":504,"pct":55}
+  ██████████████░░░░░░░░░░░  56%  Streaming frame 237/504
+@hf-progress {"code":"capture","done":237,"total":504,"pct":56}
+  ██████████████░░░░░░░░░░░  56%  Streaming frame 242/504
+@hf-progress {"code":"capture","done":242,"total":504,"pct":56}
+  ██████████████░░░░░░░░░░░  57%  Streaming frame 247/504
+@hf-progress {"code":"capture","done":247,"total":504,"pct":57}
+  ██████████████░░░░░░░░░░░  58%  Streaming frame 252/504
+@hf-progress {"code":"capture","done":252,"total":504,"pct":58}
+  ██████████████░░░░░░░░░░░  58%  Streaming frame 257/504
+@hf-progress {"code":"capture","done":257,"total":504,"pct":58}
+  ██████████████░░░░░░░░░░░  59%  Streaming frame 262/504
+@hf-progress {"code":"capture","done":262,"total":504,"pct":59}
+  ██████████████░░░░░░░░░░░  59%  Streaming frame 267/504
+@hf-progress {"code":"capture","done":267,"total":504,"pct":59}
+  ███████████████░░░░░░░░░░  60%  Streaming frame 272/504
+@hf-progress {"code":"capture","done":272,"total":504,"pct":60}
+  ███████████████░░░░░░░░░░  61%  Streaming frame 278/504
+@hf-progress {"code":"capture","done":278,"total":504,"pct":61}
+  ███████████████░░░░░░░░░░  61%  Streaming frame 283/504
+@hf-progress {"code":"capture","done":283,"total":504,"pct":61}
+  ███████████████░░░░░░░░░░  62%  Streaming frame 288/504
+@hf-progress {"code":"capture","done":288,"total":504,"pct":62}
+  ███████████████░░░░░░░░░░  63%  Streaming frame 293/504
+@hf-progress {"code":"capture","done":293,"total":504,"pct":63}
+  ███████████████░░░░░░░░░░  63%  Streaming frame 298/504
+@hf-progress {"code":"capture","done":298,"total":504,"pct":63}
+  ████████████████░░░░░░░░░  64%  Streaming frame 303/504
+@hf-progress {"code":"capture","done":303,"total":504,"pct":64}
+  ████████████████░░░░░░░░░  65%  Streaming frame 308/504
+@hf-progress {"code":"capture","done":308,"total":504,"pct":65}
+  ████████████████░░░░░░░░░  65%  Streaming frame 313/504
+@hf-progress {"code":"capture","done":313,"total":504,"pct":65}
+  ████████████████░░░░░░░░░  66%  Streaming frame 318/504
+@hf-progress {"code":"capture","done":318,"total":504,"pct":66}
+  ████████████████░░░░░░░░░  67%  Streaming frame 324/504
+@hf-progress {"code":"capture","done":324,"total":504,"pct":67}
+  ████████████████░░░░░░░░░  67%  Streaming frame 329/504
+@hf-progress {"code":"capture","done":329,"total":504,"pct":67}
+  █████████████████░░░░░░░░  68%  Streaming frame 335/504
+@hf-progress {"code":"capture","done":335,"total":504,"pct":68}
+  █████████████████░░░░░░░░  69%  Streaming frame 340/504
+@hf-progress {"code":"capture","done":340,"total":504,"pct":69}
+  █████████████████░░░░░░░░  69%  Streaming frame 345/504
+@hf-progress {"code":"capture","done":345,"total":504,"pct":69}
+  █████████████████░░░░░░░░  70%  Streaming frame 350/504
+@hf-progress {"code":"capture","done":350,"total":504,"pct":70}
+  █████████████████░░░░░░░░  71%  Streaming frame 355/504
+@hf-progress {"code":"capture","done":355,"total":504,"pct":71}
+  ██████████████████░░░░░░░  72%  Streaming frame 361/504
+@hf-progress {"code":"capture","done":361,"total":504,"pct":72}
+  ██████████████████░░░░░░░  72%  Streaming frame 367/504
+@hf-progress {"code":"capture","done":367,"total":504,"pct":72}
+  ██████████████████░░░░░░░  73%  Streaming frame 373/504
+@hf-progress {"code":"capture","done":373,"total":504,"pct":73}
+  ██████████████████░░░░░░░  74%  Streaming frame 378/504
+@hf-progress {"code":"capture","done":378,"total":504,"pct":74}
+  ██████████████████░░░░░░░  74%  Streaming frame 383/504
+@hf-progress {"code":"capture","done":383,"total":504,"pct":74}
+  ██████████████████░░░░░░░  75%  Streaming frame 389/504
+@hf-progress {"code":"capture","done":389,"total":504,"pct":75}
+  ███████████████████░░░░░░  76%  Streaming frame 394/504
+@hf-progress {"code":"capture","done":394,"total":504,"pct":76}
+  ███████████████████░░░░░░  76%  Streaming frame 399/504
+@hf-progress {"code":"capture","done":399,"total":504,"pct":76}
+  ███████████████████░░░░░░  77%  Streaming frame 405/504
+@hf-progress {"code":"capture","done":405,"total":504,"pct":77}
+  ███████████████████░░░░░░  78%  Streaming frame 410/504
+@hf-progress {"code":"capture","done":410,"total":504,"pct":78}
+  ███████████████████░░░░░░  79%  Streaming frame 416/504
+@hf-progress {"code":"capture","done":416,"total":504,"pct":79}
+  ███████████████████░░░░░░  79%  Streaming frame 421/504
+@hf-progress {"code":"capture","done":421,"total":504,"pct":79}
+  ████████████████████░░░░░  80%  Streaming frame 426/504
+@hf-progress {"code":"capture","done":426,"total":504,"pct":80}
+  ████████████████████░░░░░  81%  Streaming frame 431/504
+@hf-progress {"code":"capture","done":431,"total":504,"pct":81}
+  ████████████████████░░░░░  81%  Streaming frame 437/504
+@hf-progress {"code":"capture","done":437,"total":504,"pct":81}
+  ████████████████████░░░░░  82%  Streaming frame 442/504
+@hf-progress {"code":"capture","done":442,"total":504,"pct":82}
+  ████████████████████░░░░░  83%  Streaming frame 448/504
+@hf-progress {"code":"capture","done":448,"total":504,"pct":83}
+  ████████████████████░░░░░  83%  Streaming frame 453/504
+@hf-progress {"code":"capture","done":453,"total":504,"pct":83}
+  █████████████████████░░░░  84%  Streaming frame 458/504
+@hf-progress {"code":"capture","done":458,"total":504,"pct":84}
+  █████████████████████░░░░  85%  Streaming frame 463/504
+@hf-progress {"code":"capture","done":463,"total":504,"pct":85}
+  █████████████████████░░░░  85%  Streaming frame 469/504
+@hf-progress {"code":"capture","done":469,"total":504,"pct":85}
+  █████████████████████░░░░  86%  Streaming frame 475/504
+@hf-progress {"code":"capture","done":475,"total":504,"pct":86}
+  █████████████████████░░░░  87%  Streaming frame 480/504
+@hf-progress {"code":"capture","done":480,"total":504,"pct":87}
+  ██████████████████████░░░  88%  Streaming frame 486/504
+@hf-progress {"code":"capture","done":486,"total":504,"pct":88}
+  ██████████████████████░░░  88%  Streaming frame 491/504
+@hf-progress {"code":"capture","done":491,"total":504,"pct":88}
+  ██████████████████████░░░  89%  Streaming frame 496/504
+@hf-progress {"code":"capture","done":496,"total":504,"pct":89}
+  ██████████████████████░░░  90%  Streaming frame 501/504
+@hf-progress {"code":"capture","done":501,"total":504,"pct":90}
+  ██████████████████████░░░  90%  Streaming frame 504/504
+@hf-progress {"code":"capture","done":504,"total":504,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 456/504
+@hf-progress {"code":"encode","done":456,"total":504,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 504/504
+@hf-progress {"code":"encode","done":504,"total":504,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":21,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":21,"total":21,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\dates-04-12\CH05_S00_day-60\CH05_S00_day-60.mov
+   48.6 MB · 21.0s video · rendered in 29.0s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 0.6s · capture 27.9s · encode (during capture) 27.9s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unknown"}}

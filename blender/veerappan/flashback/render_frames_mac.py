@@ -16,6 +16,8 @@ if os.environ.get("DN_RGB") == "1": s.cycles.denoising_input_passes = "RGB"     
 if os.environ.get("DUAL"): sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import dual_denoise; dual_denoise.setup(s, *map(int, os.environ["DUAL"].split()))      # "y0 y1": clean blur above, texture below
 s.cycles.denoising_use_gpu = os.environ.get("GPU_DN") != "0"      # noise cleaning on the GPU: 2 s a frame less, same picture (0.04 of 255 levels, Mac, 25 Dec). GPU_DN=0 = the old way
 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+bl = os.environ.get("VEER_BLUR") or (open(bpy.data.filepath + ".blur").read().strip() if os.path.exists(bpy.data.filepath + ".blur") else "")      # motion blur: VEER_BLUR=.5, or a small file <name>.blend.blur beside the scene with .5 in it (PC, 27 Dec)
+if bl: s.render.use_motion_blur = float(bl) > 0; s.render.motion_blur_shutter = float(bl) or .5; s.render.motion_blur_position = "START"; print("BLUR", bl, flush=True)      # START: a thing that jumps on a frame isn't smeared
 for f in range(f0, f1 + 1, step):
     path = f"{out}{f:04d}.png"
     if os.path.exists(path) and os.path.getsize(path) > 0: continue

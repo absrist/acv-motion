@@ -24,9 +24,17 @@ def path(keys, u):
     return p[i] * (2 * s ** 3 - 3 * s ** 2 + 1) + m[i] * h * (s ** 3 - 2 * s ** 2 + s) + p[i + 1] * (3 * s ** 2 - 2 * s ** 3) + m[i + 1] * h * (s ** 3 - s ** 2)
 
 
-def fly(keys, lens, fstop=8.0, frames=None, warp=None, roll=None, r=.28, shake=None):
+def evened(keys, r=.22, amount=1.0):
+    """a warp for fly(): the picture moves at an even speed along the whole path (turning + travelling, measured at the focus point), with a soft start and end. amount 0..1 mixes it with the plain ease"""
+    n = 400; us = np.linspace(0, 1, n + 1); g = lambda i, u: path([(k[0], k[i]) for k in keys], u); P, A = [g(1, u) for u in us], [g(2, u) for u in us]; Fo = [g(3, u) for u in us] if keys[0][3] is not None else A; v = []
+    for i in range(n): d0, d1 = (A[i] - P[i]).normalized(), (A[i + 1] - P[i + 1]).normalized(); t = P[i + 1] - P[i]; v.append(math.hypot(d0.angle(d1), .8 * t.length / max(.35, (Fo[i] - P[i]).length)))
+    v = np.array(v); k = np.hanning(43); k /= k.sum(); v = np.convolve(np.pad(v, 21, "edge"), k, "valid"); v = np.maximum(v, v.mean() * .12); s = np.concatenate([[0], np.cumsum(v)]); s /= s[-1]
+    return lambda x: (1 - amount) * ease(x, r) + amount * float(np.interp(ease(x, r), s, us))
+
+
+def fly(keys, lens, fstop=8.0, frames=None, warp=None, roll=None, r=.28, shake=None, even=None):
     """the camera: keys = [(t, place, looks at, focus point or None)]. warp(x 0..1) -> 0..1 along the path (default: one soft ease). roll(x) in degrees. shake(f) -> Vector added to place and aim"""
-    n = frames or FRAMES; sc = bpy.context.scene; cd = bpy.data.cameras.new("cam"); cd.lens = lens; cd.sensor_width = 36; cd.clip_start = .02; cd.clip_end = 6000; cam = bpy.data.objects.new("cam", cd); C.col().objects.link(cam); cam.rotation_mode = "QUATERNION"; warp = warp or (lambda x: ease(x, r)); fo = None; qp = None
+    n = frames or FRAMES; sc = bpy.context.scene; cd = bpy.data.cameras.new("cam"); cd.lens = lens; cd.sensor_width = 36; cd.clip_start = .02; cd.clip_end = 6000; cam = bpy.data.objects.new("cam", cd); C.col().objects.link(cam); cam.rotation_mode = "QUATERNION"; warp = warp or (evened(keys, r, float(even)) if even else (lambda x: ease(x, r))); fo = None; qp = None
     if keys[0][3] is not None: fo = bpy.data.objects.new("cam_focus", None); C.col().objects.link(fo); cd.dof.use_dof = True; cd.dof.focus_object = fo; cd.dof.aperture_fstop = fstop
     still = len(keys) == 1 and not roll and not shake
     for f in range(1, 2 if still else n + 1):

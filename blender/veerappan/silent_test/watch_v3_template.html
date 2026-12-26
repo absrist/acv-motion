@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Veerappan: silent test v3, watch once</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#d8d7d1;font:15px/1.45 "Segoe UI",sans-serif}
+body{display:grid;grid-template-rows:1fr auto}
+#v{width:100%;height:100%;min-height:0;background:#000}
+#wrap{min-height:0;position:relative}
+#bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#0b1110}
+button{font:inherit;padding:8px 16px;border:1px solid #397f78;border-radius:4px;background:#12201e;color:#f2f0e9;cursor:pointer}
+button.main{border-color:#ffa238;color:#ffd49a}
+button:focus-visible{outline:2px solid #ffd49a;outline-offset:2px}
+#last{min-width:15em}
+#out{flex:1 1 260px;height:44px;resize:vertical;background:#071c1a;color:#e5e3dc;border:1px solid #303532;border-radius:4px;padding:6px;font:13px/1.4 Consolas,monospace}
+#hint{position:absolute;left:0;right:0;top:32%;text-align:center;font-size:19px;pointer-events:none;text-shadow:0 0 12px #000}
+#hint b{color:#ffd49a}
+#toast{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:4px;background:#12201eee;color:#ffd49a;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+</style></head><body>
+<div id="wrap"><video id="v" src="@@FILE@@" controls controlslist="nofullscreen" preload="metadata"></video><div id="toast" role="status"></div>
+<div id="hint">Watch it once, in one go. It starts again where you stopped.<br>Press <b>M</b> the moment you get bored or want your phone.<br>Press <b>Q</b> if you didn't understand something.<br>Press <b>X</b> if you don't like a picture, or how the camera moves.<br>Space starts and stops it. <b>F</b> is full screen.<br><br><span style="font-size:15px">"test" on the right: a small, rough preview. The real one will be sharp.<br>"sketch": only a drawing, not built yet.</span></div></div>
+<div id="bar"><button class="main" id="m">Bored here (M)</button><button id="q">Didn't understand (Q)</button><button id="x">Picture no (X)</button><button id="f">Full screen (F)</button><button id="u">Undo last</button><span id="last" role="status">No marks yet</span><textarea id="out" readonly aria-label="Your marks"></textarea><button id="c">Copy the list</button></div>
+<script>
+const P=[[0,"Cold open"],[161.1,"I The cassette"],[545.1,"II The hut"],[1066.8,"III The jail"],[1529.7,"IV The petition"],[1889.0,"V The new moon"],[2258.1,"VI The moustache"],[2820.3,"VII The medallion"],[3137.9,"VIII The verdict"],[3575.5,"IX The minister"],[3904.2,"X The northern star"],[4148.1,"XI The cataract"],[4409.7,"XII The ambulance"],[4846.0,"The Ending"]];
+const S=@@PICS@@;
+const v=document.getElementById('v'),out=document.getElementById('out'),last=document.getElementById('last'),K='veerappan-silent-test-v3';
+let marks=[],pos=0;try{const s=JSON.parse(localStorage.getItem(K)||'{}');marks=s.marks||[];pos=s.pos||0}catch(e){}
+const f=t=>{t=Math.floor(t);return Math.floor(t/3600)+':'+String(Math.floor(t/60)%60).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const part=t=>P.filter(p=>p[0]<=t).pop()[1];const pic=t=>S.filter(p=>p[0]<=t+.05).pop()[1];
+function save(){try{localStorage.setItem(K,JSON.stringify({marks,pos:v.currentTime||pos}))}catch(e){}}
+function show(){out.value=marks.map(m=>f(m.t)+'  '+m.k+'  ('+part(m.t)+(pic(m.t)?', picture '+pic(m.t):'')+')').join('\n');out.scrollTop=1e6;save()}
+let tt;function toast(x){const e=document.getElementById('toast');e.textContent=x;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1400)}
+function full(){document.fullscreenElement?document.exitFullscreen():document.getElementById('wrap').requestFullscreen()}
+document.getElementById('f').onclick=full;
+function add(k){marks.push({t:v.currentTime,k,n:Date.now()});toast(k+' at '+f(v.currentTime));marks.sort((a,b)=>a.t-b.t);last.textContent=k+' at '+f(v.currentTime);show()}
+document.getElementById('m').onclick=()=>add('bored');document.getElementById('q').onclick=()=>add("didn't understand");document.getElementById('x').onclick=()=>add("don't like the picture");
+document.getElementById('u').onclick=()=>{const m=[...marks].sort((a,b)=>b.n-a.n)[0];marks=marks.filter(x=>x!==m);last.textContent=m?'Removed '+f(m.t):'No marks yet';show()};
+document.getElementById('c').onclick=()=>{const t=out.value||'No marks: I watched it to the end.';out.select();if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>last.textContent='Copied. Paste it in the chat.',()=>{document.execCommand('copy');last.textContent='Copied. Paste it in the chat.'});else{document.execCommand('copy');last.textContent='Copied. Paste it in the chat.'}};
+v.addEventListener('loadedmetadata',()=>{if(pos>5&&pos<v.duration-5)v.currentTime=pos});
+v.addEventListener('play',()=>document.getElementById('hint').hidden=true);setInterval(()=>{if(!v.paused)save()},5000);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;const k=e.key.toLowerCase();if(k==='m'){e.preventDefault();add('bored')}else if(k==='q'){e.preventDefault();add("didn't understand")}else if(k==='x'){e.preventDefault();add("don't like the picture")}else if(k==='f'){e.preventDefault();full()}else if(k===' '){e.preventDefault();v.paused?v.play():v.pause()}},true);
+show();
+</script></body></html>

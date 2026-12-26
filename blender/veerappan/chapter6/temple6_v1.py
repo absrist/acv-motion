@@ -10,7 +10,7 @@ bpy.ops.wm.open_mainfile(filepath=os.environ["VILLAGE_BLEND"])
 from wood6 import *
 ARGS = K.args(); log = lambda *a: print("[temple]", *a, flush=True); sc = bpy.context.scene; rs = random.Random(5)
 LIT, DAY0, DAY1, STOP, OUT = (int(E(k, v)) for k, v in (("LIT", "271"), ("DAY0", "590"), ("DAY1", "712"), ("STOP", "838"), ("OUT", "976"))); PER = E("PER", "70")
-cam = sc.camera or next(o for o in bpy.data.objects if o.type == "CAMERA"); sc.camera = cam; sc.frame_set(int(E("CAMF", "1"))); MW, fo = cam.matrix_world.copy(), bpy.data.objects.get("cam_focus"); fl_ = fo.matrix_world.translation.copy() if fo else None
+cam = sc.camera or next(o for o in bpy.data.objects if o.type == "CAMERA"); sc.camera = cam; sc.frame_set(int(E("CAMF", "384"))); MW, fo = cam.matrix_world.copy(), bpy.data.objects.get("cam_focus"); fl_ = fo.matrix_world.translation.copy() if fo else None
 for o in (cam, fo):
     if o: o.animation_data_clear(); [o.constraints.remove(c) for c in list(o.constraints)]
 cam.parent = None; cam.matrix_world = MW
@@ -34,5 +34,5 @@ fm.visible_shadow = pl.visible_shadow = False
 for f in range(max(1, LIT - 2), FRAMES + 1):
     on = float(SS((f - LIT) / 16) * (1 - SS((f - OUT) / 9))); fk = flick(f * .62, 1.0); t0 = LIT + 34; run = max(0.0, min(f, STOP) - t0); tot = STOP - t0; nr = round(tot / PER); u = run / tot; s_ = u + .0 if u >= 1 else u; ang = 2 * math.pi * nr * (s_ - .018 * math.sin(2 * math.pi * s_)); ez = float(SS((f - t0) / 50)) * float(1 - SS((f - STOP + 24) / 24) * 0)
     root.location = (CX_ - R_ * math.sin(ang) * ez, CY_, CZ_ - R_ * math.cos(ang) * ez * 1.0); root.keyframe_insert("location", frame=f); fm.scale = (max(.001, on * (.94 + .06 * fk)),) * 2 + (max(.001, on * (.80 + .20 * fk)),); fm.keyframe_insert("scale", frame=f); fm.rotation_euler = (0, math.radians(9) * math.cos(ang) * ez * (1 if t0 < f < STOP else 0), 0); fm.keyframe_insert("rotation_euler", frame=f)
-    lp.data.energy = E("LAMP", "26") * on * fk; lp.data.keyframe_insert("energy", frame=f); n1.inputs[1].default_value = E("GLOW", ".30") * on * fk; n1.inputs[1].keyframe_insert("default_value", frame=f); n2.inputs[1].default_value = E("GLOW2", ".9") * on * fk; n2.inputs[1].keyframe_insert("default_value", frame=f)
+    lp.data.energy = E("LAMP", "26") * on * fk * (1 - .86 * float(SS((f - DAY1 - 24) / 90))); lp.data.keyframe_insert("energy", frame=f); n1.inputs[1].default_value = E("GLOW", ".30") * on * fk; n1.inputs[1].keyframe_insert("default_value", frame=f); n2.inputs[1].default_value = E("GLOW2", ".9") * on * fk; n2.inputs[1].keyframe_insert("default_value", frame=f)
 face(cam); sc["hold"] = LIT - 4; sc.frame_start, sc.frame_end = 1, FRAMES; OUTB, STILL, SMP, FR = ARGS; Q.finish(OUTB, STILL, SMP, FR or "1", E("EXP", ".50"), log)

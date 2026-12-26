@@ -24,7 +24,7 @@ JM = jeep(); LM_ = lorry(); [put(me, n, x, y, grd(x, y) - .01, r) for me, n, x, 
 for f in range(1, FRAMES + 1):
     for l, em, hs, on, e in LA:
         k = 0.0 if f < on else (.55 if f == on else .12 if f == on + 1 else .75 if f == on + 2 else .35 if f == on + 3 else 1.0)      # a tube flickers when it starts
-        l.data.energy = E("LAMP", "235") * k * e; l.data.keyframe_insert("energy", frame=f); em.inputs[1].default_value = 14 * k; em.inputs[1].keyframe_insert("default_value", frame=f); hs.inputs[1].default_value = E("HALO", ".20") * k; hs.inputs[1].keyframe_insert("default_value", frame=f)
+        l.data.energy = E("LAMP", "150") * k * e; l.data.keyframe_insert("energy", frame=f); em.inputs[1].default_value = 14 * k; em.inputs[1].keyframe_insert("default_value", frame=f); hs.inputs[1].default_value = E("HALO", ".20") * k; hs.inputs[1].keyframe_insert("default_value", frame=f)
 for i, (x, y, sd) in enumerate((HS[2], HS[7], HS[3])):      # the village itself: 3 warm windows
     wx_ = x + (2.3 if sd < 0 else -2.3); z = grd(x + (4.4 if sd < 0 else -4.4), y); l = K.lamp(f"ACV_bulb_{i}", "POINT", (wx_ + (1.15 if sd < 0 else -1.15), y + 1.2, z + 1.9), E("WARM", "90"), (1, .58, .24), shadow_soft_size=.15)
 CZ, CX, CY = E("CZ", "40"), 0.0, 8.0; A0, A1 = E("A0R", "-24"), E("A1R", "30"); ks = [(0, (CX, CY, CZ), (CX, CY + .0001, 0), None)]

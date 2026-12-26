@@ -71,7 +71,7 @@ def eat():
         l = K.lamp(f"ACV_sweep_{s}", "SPOT", (-30, -11.5, .85), 1, (1.0, .86, .62), None, spot_size=math.radians(74), spot_blend=.8, shadow_soft_size=.09); l.visible_camera = False
         for f in list(range(f0, f1 + 1, 3)):
             u = (f - f0) / (f1 - f0); x = -34 + 52 * u - 1.3 * s; l.location = (x, -11.5, .85); d = Vector((math.cos(math.radians(24)), math.sin(math.radians(24)), -.01)); l.rotation_euler = d.to_track_quat("-Z", "Y").to_euler(); l.data.energy = E("SWEEP", "1500") * math.sin(math.pi * u) ** 1.3; l.keyframe_insert("location", frame=f); l.keyframe_insert("rotation_euler", frame=f); l.data.keyframe_insert("energy", frame=f)
-    fly([(0, (-10.2, -6.9, 1.45), (-5.4, 5.0, 1.65), (.8, 6.4, 1.3)), (.42, (-4.6, -6.5, 1.42), (-1.0, 6.0, 1.65), (1.2, 6.5, 1.3)), (.70, (-.6, -4.6, 1.50), (1.1, 6.4, 1.60), (1.5, 6.5, 1.3)), (1, (1.22, 3.35, 2.03), (1.70, 6.6, 1.58), (1.65, 6.55, 1.28))], 32, 4.0, r=.24)
+    fly([(0, (-10.2, -6.9, 1.45), (-5.4, 5.0, 1.65), (.8, 6.4, 1.3)), (.42, (-4.6, -6.5, 1.42), (-1.0, 6.0, 1.65), (1.2, 6.5, 1.3)), (.70, (-.6, -4.6, 1.50), (1.1, 6.4, 1.60), (1.5, 6.5, 1.3)), (1, (1.22, 3.35, 2.03), (1.70, 6.6, 1.58), (1.65, 6.55, 1.28))], 32, 4.0, r=.20, even=1)
     wrap(["ACV_eat_wood", "ACV_eat_post", "ACV_eat_floor", "ACV_steel", "ACV_plate"], ["ACV_bulb"], KEEP + ["ACV_eat_wall", "ACV_eat_dado"], E("EXP", ".95"), ARGS, log, sat=.10, ssat=.5, sup=.88, warm_emit=["ACV_bulb"])
 
 
