@@ -51,6 +51,9 @@ for y_, lit in ((38, False), (134, NIGHT)):      # left of the road seen from he
     px = -4.4; C.box("ACV_pole", (px, y_, 4.2), (.20, .20, 8.6), pole, .02); C.box("ACV_pole_arm", (px, y_, 8.1), (1.5, .10, .10), pole, .01); C.box("ACV_lamp_bracket", (px + .85, y_, 7.38), (1.7, .07, .07), pole, .01); C.box("ACV_lamp_fitting", (px + 1.7, y_, 7.26), (1.22, .13, .07), pole, .01)
     if lit:
         C.box("ACV_tube_light", (px + 1.7, y_, 7.20), (1.16, .06, .06), tube_m, .015); ld = bpy.data.lights.new("ACV_tube", "AREA"); ld.shape = "RECTANGLE"; ld.size = 1.16; ld.size_y = .06; ld.energy = 420; ld.color = (.42, 1.0, .90); lo = bpy.data.objects.new("ACV_tube", ld); C.col().objects.link(lo); lo.location = (px + 1.7, y_, 7.17)
+if not NIGHT:      # the same worn edge line as in S16 v2
+    y_ = -20.0
+    while y_ < 320: l_ = rd.uniform(1.2, 5.5); w_ = rd.uniform(.042, .052); C.plane("ACV_dash_edge", RW - .34 - w_, RW - .34 + w_, y_, y_ + l_, .003, dash, 1, 1); y_ += l_ + rd.choice((.03, .06, .10, .35))
 # ---------------------------------------------------------------- few big trees in 2 rows, white bands on the near ones
 TP = C.tree_protos(); LF = T.tidy(TP)
 near = [(-6.8, 24, 0, 10.5), (7.6, 36, 2, 11.5), (-6.6, 55, 1, 12), (7.0, 88, 0, 12), (-6.6, 100, 2, 12.5), (6.6, 128, 1, 13), (-7.2, 150, 0, 13), (7.0, 172, 2, 13)]
@@ -81,7 +84,7 @@ for m_ in [m for m in bpy.data.materials if m.name.startswith("ACV_mist_")]:    
 log("recolour", RC.recolour(subjects=["ACV_ambulance", "ACV_player"], warm=["ACV_ambulance"], warm_emit=["ACV_ambulance"], subject_sat=.2, keep=["ACV_tube", "ACV_beam_haze", "ACV_mist", "ACV_key", "ACV_sky"])); P.grey_leaves()
 if os.environ.get("MOVE") == "2" and not NIGHT:      # 27 Dec, the livelier move: down the empty road first, standing; then the camera sinks to the edge of the road and the open player rises into the picture
     sys.path.insert(0, os.path.join(VEER, "chapter7")); import ch07_cam as MV
-    MV.path(FRAMES, [(0, (.75, -.70, 1.62), (.55, 60, 5.2), (.5, 40, 1), 0, 32), (.36, (1.25, .75, 1.40), (1.15, 30, 3.0), (1.2, 20, 1), 0, 32), (.72, (2.28, 2.85, .56), (2.62, 6.2, .22), (PX, PY, .06), 0, 34), (1, (2.60, 3.62, .235), (2.80, 4.62, .070), (PX, PY - .04, .06), 0, 36)], fstop=4.0, a=.20, clip=.03, hold=96)
+    MV.path(FRAMES, [(0, (.75, -.70, 1.62), (.55, 60, 5.2), (.5, 40, 1), 0, 32), (.36, (1.25, .75, 1.40), (1.15, 30, 3.0), (1.2, 20, 1), 0, 32), (.72, (2.28, 2.85, .56), (2.62, 6.2, .22), (PX, PY, .06), 0, 34), (1, (2.60, 3.62, .235), (2.80, 4.62, .070), (PX, PY - .04, .06), 0, 36)], fstop=4.0, a=.20, clip=.03, hold=72, even=E("EVEN", ".6"))
 else: C.camera_move("camA", CAM, CAM1, LOOK, LOOK1, LENS, focus=(1.15, VY, 1.2) if NIGHT else (PX, PY, .08), fstop=8.0 if NIGHT else 4.0, frames=FRAMES); bpy.context.scene.camera.data.clip_start = .03
 if NIGHT:      # the van and its lights are not there before frame 230; the lights grow out of the mist over 100 frames
     vs = [o for o in bpy.data.objects if o.name.startswith("ACV_ambulance")] + list(van.children_recursive); SS = lambda t: min(1, max(0, t)) ** 2 * (3 - 2 * min(1, max(0, t)))

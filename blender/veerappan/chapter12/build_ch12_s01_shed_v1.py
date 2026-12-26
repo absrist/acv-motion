@@ -41,11 +41,11 @@ C.cyl("ACV_lamp_wire", (LX, LY, LZ + .12), (LX, LY, 4.4), .0035, sh, 8); C.cyl("
 ld = bpy.data.lights.new("ACV_lantern_lamp", "SPOT"); ld.energy = E("LAMP", "430" if ONE else "420"); ld.color = (1.0, .66, .36); ld.spot_size = math.radians(152); ld.spot_blend = .55; ld.shadow_soft_size = .035; lo = bpy.data.objects.new("ACV_lantern_lamp", ld); C.col().objects.link(lo); lo.location = (LX, LY, LZ - .02)
 if ONE:
     # -------------------------------------------------------- the move first: the boards go exactly where they cover the thing that comes next
-    LK = (.0, -2.2, 1.34); keys = [(0, (2.75, -7.05, 1.62), (.25, -2.2, 1.30), (0, -2.4, 1.3), 0, 31), (.5, (.95, -7.45, 1.66), (.02, -2.0, 1.33), (0, -2.0, 1.3), 0, 32), (1, (-.62, -6.45, 1.74), (.05, -1.4, 1.42), (.0, -1.5, 1.3), 0, 32)]
-    cam = MV.path(FRAMES, keys, fstop=4.0, a=.14); sc = bpy.context.scene; YR = -6.62; I = v["items"]
+    LK = (.0, -2.2, 1.34); keys = [(0, (2.55, -7.85, 1.62), (.25, -2.2, 1.30), (0, -2.4, 1.3), 0, 36), (.5, (.92, -8.20, 1.66), (.02, -2.0, 1.33), (0, -2.0, 1.3), 0, 37), (1, (-1.02, -7.30, 1.74), (.05, -1.4, 1.42), (.0, -1.5, 1.3), 0, 37)]
+    cam = MV.path(FRAMES, keys, fstop=4.0, a=.13, even=E("EVEN", "1")); sc = bpy.context.scene; YR = -6.62; I = v["items"]
     who = [("bed", 104, W(-1.3, .54, 1.02)), ("stretcher", 178, W(-1.75, -.16, 1.10)), ("oxygen", 252, W(-.30, -.52, 1.25)), ("bottles", 318, W(-1.5, .30, 1.98))]; wd = grain(Y.grain_wood("ACV_rack_board", "#1d1a16", "#4d463b", "z", rough=(.6, .85), fine=60, long_=1.2), 300, .1, .0004); xs = []
     for n_, f_, q in who:
-        sc.frame_set(f_); p = cam.matrix_world.translation.copy(); t = (YR - p.y) / (q.y - p.y); x = p.x + (q.x - p.x) * t; b_w = .30; xs.append(x); C.box("ACV_rack_board", (x, YR, 1.5), (b_w, .035, 3.0), wd, .006)
+        sc.frame_set(f_); p = cam.matrix_world.translation.copy(); t = (YR - p.y) / (q.y - p.y); x = p.x + (q.x - p.x) * t; b_w = .24; xs.append(x); C.box("ACV_rack_board", (x, YR, 1.5), (b_w, .035, 3.0), wd, .006)
         for o in I[n_]:
             for k, h in ((1, True), (f_ - 1, True), (f_, False)): o.hide_render = h; o.keyframe_insert("hide_render", frame=k)
         log("board", n_, f_, round(x, 2), "distance", round(YR - p.y, 2))
@@ -89,7 +89,7 @@ else:
     irn = grain(solid("ACV_tin_iron", "#6b7270", .35, metal=.8), 200, .15, .0003); pnt = solid("ACV_tin_paint", "#27343a", .06); P.lathe("ACV_tin", [(0, 0), (.055, 0), (.055, .120), (.058, .123), (.055, .126), (.051, .123), (.051, .02), (0, .02)], irn, (SX, SY, SZt), 48); C.cyl("ACV_tin_paint", (SX, SY, SZt + .04), (SX, SY, SZt + .108), .0508, pnt, 48)
     K.tube("ACV_brush_handle", [(SX - .10, SY - .02, SZt + .131), (SX - .02, SY - .004, SZt + .1325), (SX + .05, SY + .010, SZt + .130)], .0062, post, 6, kind="POLY"); C.box("ACV_brush_ferrule", (SX + .069, SY + .0135, SZt + .1305), (.038, .030, .011), irn, .003, math.radians(11)); C.box("ACV_brush_hair", (SX + .107, SY + .021, SZt + .1300), (.044, .031, .010), pnt, .004, math.radians(11))
     # the move: past the tin, along the side while the letters come, then back and square: the whole word. the van's side is at x = -.979
-    MID = (.50 + pen + .085) / 2; MV.path(FRAMES, [(0, (-2.16, 1.52, 1.30), (-1.50, .72, 1.18), (-1.86, 1.12, 1.12), 0, 40), (.30, (-2.10, .92, 1.33), (-.98, .22, 1.24), (-.98, .30, 1.25), 0, 34), (.68, (-2.30, -.35, 1.36), (-.98, -.62, 1.27), (-.98, -.6, 1.26), 0, 32), (1, (-3.02, MID + .06, 1.40), (-.98, MID, 1.285), (-.98, MID, 1.27), 0, 34)], fstop=2.8, a=.12); sc = bpy.context.scene
+    MID = (.50 + pen + .085) / 2; MV.path(FRAMES, [(0, (-2.16, 1.52, 1.30), (-1.50, .72, 1.18), (-1.86, 1.12, 1.12), 0, 40), (.30, (-2.10, .92, 1.33), (-.98, .22, 1.24), (-.98, .30, 1.25), 0, 34), (.68, (-2.30, -.35, 1.36), (-.98, -.62, 1.27), (-.98, -.6, 1.26), 0, 32), (1, (-3.02, MID + .06, 1.40), (-.98, MID, 1.285), (-.98, MID, 1.27), 0, 34)], fstop=2.8, a=.20, even=E("EVEN", "1")); sc = bpy.context.scene
 RC.recolour(subjects=["ACV_ambulance"], warm=["ACV_lantern"], warm_emit=["ACV_lantern"], subject_sat=.18, sat=.14, keep=["ACV_lantern", "ACV_van_glass", "ACV_letterpaint"]); P.grey_leaves(.2, .95); ld.color = (1.0, .77, .53); v["dome"].color = (1.0, .74, .46)
 for m in bpy.data.materials:
     if m.node_tree and m.name.startswith(("ACV_shed", "ACV_rack", "ACV_tool_handle", "ACV_van_canvas", "ACV_van_mattress")):

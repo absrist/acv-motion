@@ -1,9 +1,9 @@
 """CH12 S09, S12 (and S10 later): the press room before sunrise (Mac, 27 Dec 2026), from Chapter VII's press table v2. The same table, 1 microphone, 1 tumbler, rows of empty chairs, 1 window with grey light. Env SHOT:
   P09 the camera slides along the last row, the chair backs close to the lens, and rises over the empty chairs until the table with its 1 microphone stands in the middle, 528 frames
-  P12 as he would see them: behind the empty chair's cane, past it to the microphone, focus from its small lamp to the empty rows; the lamp goes out (env LAMP, frame 330), 528 frames; the window a bit brighter
+  P12 as he would see them: behind the empty chair's cane, past it to the microphone, focus from its small lamp to the empty rows; the lamp goes out (env LAMP, frame 480, on the word "imagination"), 552 frames; the window a bit brighter
 Nobody, no logo, nothing readable, nothing red (the small lamp is pale amber)."""
 import os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); SHOT = os.environ.get("SHOT", "P09"); os.environ.setdefault("FB1_FRAMES", "528"); sys.path[:0] = [HERE, os.path.join(VEER, "chapter7"), os.path.join(VEER, "chapter3")]
+HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); SHOT = os.environ.get("SHOT", "P09"); os.environ.setdefault("FB1_FRAMES", "528" if SHOT == "P09" else "552"); sys.path[:0] = [HERE, os.path.join(VEER, "chapter7"), os.path.join(VEER, "chapter3")]
 import ch03_common as Q, ch03_yard as Y
 from ch03_common import *
 import ch07_cam as MV
@@ -129,9 +129,9 @@ if not DAY2:
 else:      # before sunrise: the window is the light, a little of it comes back from the room
     a = P.area("ACV_sun_window", (XW + .16, WY, WZ + .1), (.2, -.6, .55), (WW * .95, WH * .95), E("WIN", "230" if SHOT == "P09" else "340"), (.80, .92, .92)); a.data.color = (.80, .92, .92); a.visible_camera = False; a.data.spread = math.radians(125); a.visible_glossy = False; d = P.area("ACV_press_back", (2.6, -5.8, 3.2), (0, -1.0, .7), (3, 2), E("BACK", "70"), (.70, .90, .92)); d.data.color = (.70, .90, .92); d.visible_camera = False; d.visible_glossy = False
     if SHOT == "P12":
-        lf = int(E("LAMP", "330")); em = next(n for n in LMP.node_tree.nodes if n.type == "EMISSION"); v0, e0 = em.inputs[1].default_value, lg.data.energy
+        lf = int(E("LAMP", "480")); em = next(n for n in LMP.node_tree.nodes if n.type == "EMISSION"); v0, e0 = em.inputs[1].default_value, lg.data.energy
         for f, u in ((lf - 1, 1), (lf, .25), (lf + 1, 0)): em.inputs[1].default_value = v0 * u; em.inputs[1].keyframe_insert("default_value", frame=f); lg.data.energy = e0 * u; lg.data.keyframe_insert("energy", frame=f)
 sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False
 if SHOT == "P09": MV.path(FRAMES, [(0, (2.35, -5.62, 1.16), (-1.9, -1.75, 1.12), (1.3, -4.7, 1.0), 0, 30), (.42, (1.15, -5.80, 1.42), (-.85, -.9, .92), (.2, -3.6, .95), 0, 31), (1, (-.10, -5.45, 2.10), (-.02, .20, .74), (-.36, .27, .90), 0, 36)], fstop=E("FST", "4.5"), a=.14, hold=72)
-else: MV.path(FRAMES, [(0, (.10, 1.92, 1.05), (-.25, .10, .84), (.05, 1.40, 1.02), 0, 32), (.36, (-.44, 1.72, 1.10), (-.34, -.2, .80), (-.36, .30, .82), 0, 32), (.70, (-.62, 1.32, 1.12), (-.30, -1.2, .78), (-.36, .30, .84), 0, 32), (1, (-.62, 1.20, 1.17), (-.20, -2.4, .60), (0, -2.4, .9), 0, 32)], fstop=E("FST", "4.0"), a=.14, hold=72)
+else: MV.path(FRAMES, [(0, (.10, 1.92, 1.05), (-.25, .10, .84), (.05, 1.40, 1.02), 0, 32), (.36, (-.44, 1.72, 1.10), (-.34, -.2, .80), (-.36, .30, .82), 0, 32), (.70, (-.62, 1.32, 1.12), (-.30, -1.2, .78), (-.36, .30, .84), 0, 32), (1, (-.62, 1.20, 1.17), (-.20, -2.4, .60), (0, -2.4, .9), 0, 32)], fstop=E("FST", "4.0"), a=.14, hold=96, even=.6)
 sc.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or "1,262,528", E("EXP", ".35"), log)

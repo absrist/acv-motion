@@ -47,11 +47,12 @@ if SHOT != "S04":
     if SHOT == "S03":      # 2 dips: somebody steps in, twice
         VN.doors(v, .84, .90); tail([(1, 0)]); dim([(1, 1), (318, 1), (330, .34), (344, .42), (362, 1), (402, 1), (413, .30), (428, .40), (448, 1), (FRAMES, 1)])
     else:
-        dim([(1, 1), (96, 1), (110, .26), (124, .42), (FRAMES, .40)]); VN.doors(v, .84, .90, 1); SHUT = 318
-        for k in range(0, 45, 3): u = float(SS(k / 38)); w = float(SS((k - 9) / 33)); VN.doors(v, .84 * (1 - u) + .004, .90 * (1 - w) + .004, SHUT + k)
-        tail([(1, 0), (396, 0), (402, 1), (FRAMES, 1)]); G0 = 436; wh = [o for o in bpy.data.objects if o.parent is R_ and any(k in o.name for k in ("_tyre_", "_rim_", "_hub_"))]; z0 = R_.location.z
+        # v2 (PC, 27 Dec: on the words): 4 men get in at 425, 440, 455, 470; the doors close 492 to 516; tail lights 530; it drives off from 540
+        dim([(1, 1), (96, 1), (110, .26), (124, .42), (418, .42)] + [q for g in (425, 440, 455, 470) for q in ((g - 5, .42), (g, .27), (g + 6, .42))] + [(FRAMES, .40)]); VN.doors(v, .84, .90, 1); SHUT = 488
+        for k in range(0, 31, 2): u = float(SS(k / 22)); w = float(SS((k - 6) / 22)); VN.doors(v, .84 * (1 - u) + .004, .90 * (1 - w) + .004, SHUT + k)
+        tail([(1, 0), (526, 0), (531, 1), (FRAMES, 1)]); G0 = 540; wh = [o for o in bpy.data.objects if o.parent is R_ and any(k in o.name for k in ("_tyre_", "_rim_", "_hub_"))]; z0 = R_.location.z
         for f in range(G0, FRAMES + 1, 2):
-            t = (f - G0) / 24; s = .70 * t * t if t < 3.6 else .70 * 3.6 ** 2 + 5.04 * (t - 3.6); x, y, th = along(s, VX); R_.location = (x, y, z0 + .006 * math.sin(s * 2.1) * min(1, s)); R_.rotation_euler.z = ROT - th; R_.keyframe_insert("location", frame=f); R_.keyframe_insert("rotation_euler", index=2, frame=f)
+            t = (f - G0) / 24; s = 1.15 * t * t if t < 3.6 else 1.15 * 3.6 ** 2 + 8.28 * (t - 3.6); x, y, th = along(s, VX); R_.location = (x, y, z0 + .006 * math.sin(s * 2.1) * min(1, s)); R_.rotation_euler.z = ROT - th; R_.keyframe_insert("location", frame=f); R_.keyframe_insert("rotation_euler", index=2, frame=f)
             for o in wh: o.rotation_euler.y = s / .42; o.keyframe_insert("rotation_euler", index=1, frame=f)
         END = Vector((x, y, 1.3)); log("the van ends at", tuple(round(c, 1) for c in END))
     log("van")
@@ -101,6 +102,6 @@ if SHOT == "S05":      # mist at the wheels: 6 soft sheets, they fade in above t
 # ---------------------------------------------------------------- the moves
 g = lambda x, y: gz(x, y)
 if SHOT == "S03": MV.path(FRAMES, [(0, (2.42, -12.5, 4.55), (1.55, -2.0, 3.55), (0, -2.5, 1.5), 0, 34), (.46, (2.18, -11.9, 1.75), (.25, -2.0, 1.62), (0, -2.5, 1.5), 0, 34), (1, (1.35, -9.9, 1.58), (-.05, -2.0, 1.55), (VX, -2.5, 1.5), 0, 34)], fstop=2.8, a=.12)
-elif SHOT == "S05": A = (1.85, -8.3, 1.62); MV.path(FRAMES, [(0, A, (.25, -1.0, 1.42), (VX, -2.5, 1.4), 0, 34), (.4, A, (.9, 3.0, 1.42), (VX, 1, 1.4), 0, 34), (1, A, (END.x * .92, END.y, 1.55), tuple(END), 0, 38)], fstop=4.0, a=.30, f0=440)
+elif SHOT == "S05": A = (1.85, -8.3, 1.62); MV.path(FRAMES, [(0, A, (.25, -1.0, 1.42), (VX, -2.5, 1.4), 0, 34), (.4, A, (.9, 3.0, 1.42), (VX, 1, 1.4), 0, 34), (1, A, (END.x * .92, END.y, 1.55), tuple(END), 0, 38)], fstop=4.0, a=.34, f0=520)
 else: CZ = 1.93; MV.path(FRAMES, [(0, W(-.02, .74, CZ - .02), W(2.6, .30, 1.60), W(1.6, 0, 1.4), 0, 27), (.5, W(-.10, .28, CZ), W(2.6, .06, 1.58), W(1.6, 0, 1.4), 0, 26), (1, W(-.22, -.06, CZ + .02), W(2.6, -.08, 1.57), W(1.6, 0, 1.4), 0, 25)], fstop=5.6, a=.14, clip=.02)
 sc.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or "1", E("EXP", "1.0"), log)

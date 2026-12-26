@@ -51,6 +51,9 @@ for y_, lit in ((38, False), (134, NIGHT)):      # left of the road seen from he
     px = -4.4; C.box("ACV_pole", (px, y_, 4.2), (.20, .20, 8.6), pole, .02); C.box("ACV_pole_arm", (px, y_, 8.1), (1.5, .10, .10), pole, .01); C.box("ACV_lamp_bracket", (px + .85, y_, 7.38), (1.7, .07, .07), pole, .01); C.box("ACV_lamp_fitting", (px + 1.7, y_, 7.26), (1.22, .13, .07), pole, .01)
     if lit:
         C.box("ACV_tube_light", (px + 1.7, y_, 7.20), (1.16, .06, .06), tube_m, .015); ld = bpy.data.lights.new("ACV_tube", "AREA"); ld.shape = "RECTANGLE"; ld.size = 1.16; ld.size_y = .06; ld.energy = 420; ld.color = (.42, 1.0, .90); lo = bpy.data.objects.new("ACV_tube", ld); C.col().objects.link(lo); lo.location = (px + 1.7, y_, 7.17)
+if not NIGHT:      # v2: a worn white line along the tar's edge, up to the horizon: it reads as a road
+    y_ = -20.0
+    while y_ < 320: l_ = rd.uniform(1.2, 5.5); w_ = rd.uniform(.042, .052); C.plane("ACV_dash_edge", RW - .34 - w_, RW - .34 + w_, y_, y_ + l_, .003, dash, 1, 1); y_ += l_ + rd.choice((.03, .06, .10, .35))
 # ---------------------------------------------------------------- few big trees in 2 rows, white bands on the near ones
 TP = C.tree_protos(); LF = T.tidy(TP)
 near = [(-6.8, 24, 0, 10.5), (7.6, 36, 2, 11.5), (-6.6, 55, 1, 12), (7.0, 88, 0, 12), (-6.6, 100, 2, 12.5), (6.6, 128, 1, 13), (-7.2, 150, 0, 13), (7.0, 172, 2, 13)]
@@ -85,7 +88,7 @@ else:
     for f in range(1, FRAMES + 1, 2):      # the motor runs without a tape, then runs down: 1 turn in 1.5 s, still from about frame 200
         u = min(1, f / 200); an = 2 * math.pi * (200 / 36) * (u - u ** 4 / 4)
         for k, h_ in enumerate(SPIN): h_.rotation_euler.z = -an + k * .7; h_.keyframe_insert("rotation_euler", frame=f)
-    MV.path(FRAMES, [(0, (PX + .012, PY - .055, .235), (PX + .004, PY + .004, .05), (PX, PY, .05), 0, 45), (.30, (PX - .01, PY - .12, .28), (PX, PY + .02, .05), (PX, PY, .05), 0, 42), (.70, (PX - .20, PY - .62, .29), (PX - .02, PY + .22, .085), (PX, PY, .07), 0, 36), (1, (PX - .28, PY - .96, .27), (PX - .06, PY + .80, .115), (PX, PY, .07), 0, 35)], fstop=3.2, a=.18, clip=.01, hold=96)
+    MV.path(FRAMES, [(0, (PX + .012, PY - .055, .235), (PX + .004, PY + .004, .05), (PX, PY, .05), 0, 45), (.30, (PX - .01, PY - .12, .28), (PX, PY + .02, .05), (PX, PY, .05), 0, 42), (.70, (PX - .20, PY - .62, .29), (PX - .02, PY + .22, .085), (PX, PY, .07), 0, 36), (1, (PX - .28, PY - .96, .27), (PX - .06, PY + .80, .115), (PX, PY, .07), 0, 35)], fstop=3.2, a=.24, clip=.01, hold=96, even=E("EVEN", "1"))
 if False:      # the van and its lights are not there before frame 230; the lights grow out of the mist over 100 frames
     vs = [o for o in bpy.data.objects if o.name.startswith("ACV_ambulance")] + list(van.children_recursive); SS = lambda t: min(1, max(0, t)) ** 2 * (3 - 2 * min(1, max(0, t)))
     for o in set(vs):
