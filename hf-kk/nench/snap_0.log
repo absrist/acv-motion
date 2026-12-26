@@ -1,12 +1,15 @@
-◆  Capturing 2 frames at [131.5s, 160.5s] from nench
+◆  Capturing 4 frames at [14.5s, 28.95s, 46.7s, 91.8s] from nench
+   ⚠ Snapshots were not recorded: EPERM: operation not permitted, rename 'C:\Users\ACV\.cache\hyperframes\history\f88bde5b-3d2b-4ea1-a439-97ce660b6a19\owner.pid-33512-6f30922ce0013f466870a167' -> 'C:\Users\ACV\.cache\hyperframes\history\f88bde5b-3d2b-4ea1-a439-97ce660b6a19\owner.claim'
 
    Fonts: 3 loaded
-[hyperframes] snapshot: frame 1/2 at 131.5s
-[hyperframes] snapshot: frame 2/2 at 160.5s
-   Revision: none (inputs-changed)
-   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\.hyperframes\video-state.json
+[hyperframes] snapshot: frame 1/4 at 14.5s
+[hyperframes] snapshot: frame 2/4 at 28.95s
+[hyperframes] snapshot: frame 3/4 at 46.7s
+[hyperframes] snapshot: frame 4/4 at 91.8s
 
-◇  2 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_0
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_0\frame-00-at-131.5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_0\frame-01-at-160.5s.png
+◇  4 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_0\frame-00-at-14.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_0\frame-01-at-28.95s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_0\frame-02-at-46.7s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_0\frame-03-at-91.8s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_0\contact-sheet.jpg (grid view for AI review)

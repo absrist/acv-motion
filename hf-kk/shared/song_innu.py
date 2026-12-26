@@ -60,11 +60,11 @@ def T(k, x, y, size, cls="cr", css="", **kw):
     return dict(lines=W[k], x=x, y=y, size=size, cls=cls, css=css, t=W[k][0][0][1], lead=.05, style=RISE, **kw)
 
 
-def board(p, a, b, box, rows, size, n="10", drop=False, z=20, head=True, red=False, first=None):
+def board(p, a, b, box, rows, size, n="10", drop=False, z=20, head=True, red=False, first=None, lo=0):
     """rows: list of lists of (word, time, 'b'); n: minutes left on the clock"""
     x, y, w, h = box; v = p.vis(a, b)
     if not v: return
-    i = p.uid("bd"); out = []; top = 62 if head else 0; rh = (h - top - 14) / len(rows)
+    i = p.uid("bd"); out = []; top = 62 + lo if head else 0; rh = (h - top - 14) / len(rows)
     for r, row in enumerate(rows):
         ws = []
         for wd in row:
@@ -77,7 +77,7 @@ def board(p, a, b, box, rows, size, n="10", drop=False, z=20, head=True, red=Fal
             p.js.append(f'tl.fromTo("#{j} .f",{{opacity:0}},{{opacity:1,duration:.001,stagger:{st:.3f}}},{t + .14:.3f});')
             p.js.append(f'tl.fromTo("#{j} .t",{{scaleY:.72}},{{scaleY:1,duration:.1,stagger:{st:.3f},ease:"steps(3)"}},{t + .02:.3f});')
         out.append(f'<div class="rw" style="top:{top + r * rh + (rh - size * 1.5) / 2:.0f}px;font-size:{size}px">{"".join(ws)}</div>')
-    hd = "" if not head else (f'<div class="hd"><span>{PLANE}ನಿರ್ಗಮನ &nbsp;TORONTO</span><span class="{"red" if red else ""}">GATE <b>{n}</b> ನಿಮಿಷ</span></div>' if n else f'<div class="hd"><span>{PLANE}ನಿರ್ಗಮನ &nbsp;TORONTO</span><span class="red">GATE <b>ಮುಚ್ಚಿದೆ</b></span></div>')
+    hd = "" if not head else (f'<div class="hd" style="top:{12 + lo}px"><span>{PLANE}ನಿರ್ಗಮನ &nbsp;TORONTO</span><span class="{"red" if red else ""}">GATE <b>{n}</b> ನಿಮಿಷ</span></div>' if n else f'<div class="hd" style="top:{12 + lo}px"><span>{PLANE}ನಿರ್ಗಮನ &nbsp;TORONTO</span><span class="red">GATE <b>ಮುಚ್ಚಿದೆ</b></span></div>')
     p.html.append(f'<div class="clip layer" id="{i}" data-start="{v[0]}" data-duration="{v[1]}" data-track-index="6" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;z-index:{z};overflow:visible"><div class="in"><div class="bd">'
                   f'{ROD if y < 400 else ""}<div class="box">{hd}{"".join(out)}</div></div></div></div>')
     if drop and y < 400:
@@ -124,10 +124,10 @@ def full():
     s("mirror", (1.0, 1.08, 50, 45, 0, 0))
     s("ceiling", (1.0, 1.12, 50, 60, 0, 0), extra='<div class="sh" style="background:#0005"></div>')
     a, b = c("ceiling")
-    board(p, a, b, (260, 330, 1400, 420), [[("ಇನ್ನೂ", 21.15), ("time-u", 21.6, "b"), ("ಇದೆ", 22.2)]], 150, n="10", drop=True)
+    board(p, a, b, (150, 330, 1620, 420), [[("ಇನ್ನೂ", 21.15), ("time-u", 21.6, "b"), ("ಇದೆ", 22.2)]], 150, n="10", drop=True)
     s("kerb", (1.0, 1.06, 45, 60, 0, 0), [T("a1", 80, 800, 96)], GB)
     p.shot("xbag.jpg", *c("xbag"), cam=(1, 1, 50, 50, 0, 0), keys=BELT(*c("xbag")), texts=[T("a2f", 150, 900, 104, "ink")])
-    s("scale", (1.0, 1.06, 72, 90, 0, 0), [T("a3", 60, 22, 88)], '<div class="sh" style="background:radial-gradient(1300px 420px at 20% 0,#000c,transparent)"></div>')
+    s("scale", (1.0, 1.06, 72, 90, 0, 0), [T("a3", 64, 44, 84)], '<div class="sh" style="background:radial-gradient(1300px 420px at 20% 0,#000c,transparent)"></div>')
     s("jar", (1.0, 1.08, 75, 35, 0, 0), [T("a4", 80, 800, 96)], GB)
     s("tears", (1.0, 1.08, 40, 35, 0, 0), [T("a5f", 80, 910, 104)], GB)
     s("clock", (1.06, 1.0, 50, 20, 0, 0), [T("a6", 80, 910, 104)], GB)
@@ -169,7 +169,8 @@ def full():
     i = p.uid("l"); p.html.append(f'<div class="clip layer" id="{i}" data-start="178.2" data-duration="{D - 178.2:.2f}" data-track-index="9" style="inset:0;z-index:50"><div class="in fade"></div></div>')
     p.tw(f"#{i} .in", {"opacity": 0}, {"opacity": 1}, 178.5, 1.1, "power1.in")
     p.html.insert(0, "")
-    p.css += ".cam img[src*='/x']{box-shadow:0 0 0 1500px #fff;outline:8px solid #fff;outline-offset:-5px}"
+    p.html = [h.replace('<img src="assets/img/x', '<img class="xr" src="assets/img/x') for h in p.html]  # only the X-ray pictures get white around them
+    p.css += ".xr{box-shadow:0 0 0 1500px #fff;outline:8px solid #fff;outline-offset:-5px}"
     p.write(os.path.join(K, "innu"))
 
 
@@ -184,16 +185,18 @@ def short():
         else: miss.append(n)
     def X(k, y, size, cls="cr"):
         return dict(lines=W[k], x=0, y=y, size=size, cls=cls, css="width:1080px;text-align:center;", t=W[k][0][0][1], lead=.05, style=RISE)
-    s("v_bag", 30.15, 39.08, (1.0, 1.08, 50, 45, 0, 0), [dict(X("a2", 1240, 116), out=34.75), X("a3", 1240, 108)], G)
+    GU = '<div class="sh" style="background:linear-gradient(180deg,#000b,#0009 22%,transparent 36%)"></div>'
+    s("v_bag", 30.15, 39.08, (1.0, 1.08, 50, 45, 0, 0), [dict(X("a2", 215, 116), out=34.75), X("a3", 235, 96)], GU)  # words on top: the scale must stay readable
     s("v_jar", 39.08, 45.15, (1.0, 1.08, 55, 35, 0, 0), [X("a4", 1240, 104)], G)
     s("v_clock", 45.15, 53.88, (1.08, 1.0, 50, 30, 0, 0), [dict(X("a5", 1240, 116), out=49.4), dict(X("a6", 1240, 104), lines=[W["a6"][0][:2], W["a6"][0][2:]])], G)
-    BX = (40, 190, 1000, 330); BY = (40, 190, 1000, 420)
+    BX = (-14, -30, 1108, 490); BY = (-14, -30, 1108, 550)  # one big board along the top edge, pictures pushed down under it
+    LO = lambda px: dict(imgcss=f"translate:0 {px}px")
     INV = lambda a, b, c: [[("ಇನ್ನೂ", a), ("time-u", b, "b"), ("ಇದೆ", c)]]
-    s("v_eat", 53.88, 59.75, (1.0, 1.08, 50, 60, 0, 0))
-    board(p, 53.88, 56.62, BX, INV(53.99, 55.43, 56.06), 90, drop=True); board(p, 56.62, 59.75, BX, INV(56.85, 57.94, 58.58), 90)
-    s("v_share", 59.75, 64.7, (1.08, 1.0, 50, 60, 0, 0)); board(p, 59.75, 64.7, BY, GATE(59.91, 60.61, 62.0, 62.9, 63.58), 88)
-    s("v_drum", 64.7, 69.3, (1.0, 1.08, 50, 60, 0, 0)); board(p, 64.7, 69.3, BY, HADU(64.83, 65.47, 66.08, 66.85, 67.95), 88, n="7")
-    s("v_hug", 69.3, z0, (1.0, 1.08, 50, 60, 0, 0)); board(p, 69.3, z0, BX, INV(69.39, 71.2, 72.92), 90, n="7")
+    s("v_eat", 53.88, 59.75, (1.0, 1.06, 50, 30, 0, 0), **LO(150))
+    board(p, 53.88, 56.62, BX, INV(53.99, 55.43, 56.06), 96, lo=150); board(p, 56.62, 59.75, BX, INV(56.85, 57.94, 58.58), 96, lo=150)
+    s("v_share", 59.75, 64.7, (1.06, 1.0, 50, 30, 0, 0), **LO(225)); board(p, 59.75, 64.7, BY, GATE(59.91, 60.61, 62.0, 62.9, 63.58), 88, lo=150)
+    s("v_drum", 64.7, 69.3, (1.0, 1.06, 50, 30, 0, 0), **LO(150)); board(p, 64.7, 69.3, BY, HADU(64.83, 65.47, 66.08, 66.85, 67.95), 88, n="7", lo=150)
+    s("v_hug", 69.3, z0, (1.0, 1.06, 50, 30, 0, 0), **LO(160)); board(p, 69.3, z0, BX, INV(69.39, 71.2, 72.92), 96, n="7", lo=150)
     curtain(p, 39.08, 1080, 1920); curtain(p, 53.88, 1080, 1920)
     p.write(os.path.join(K, "innu-short")); print("missing", miss)
 
