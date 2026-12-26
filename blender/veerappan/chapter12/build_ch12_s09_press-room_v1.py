@@ -1,9 +1,11 @@
 """CH12 S09, S12 (and S10 later): the press room before sunrise (Mac, 27 Dec 2026), from Chapter VII's press table v2. The same table, 1 microphone, 1 tumbler, rows of empty chairs, 1 window with grey light. Env SHOT:
   P09 the camera slides along the last row, the chair backs close to the lens, and rises over the empty chairs until the table with its 1 microphone stands in the middle, 528 frames
   P12 as he would see them: behind the empty chair's cane, past it to the microphone, focus from its small lamp to the empty rows; the lamp goes out (env LAMP, frame 480, on the word "imagination"), 552 frames; the window a bit brighter
+  P10 the camera stands, only the focus travels: the glass, the microphone (338 to 368), the empty chair (562 to 592); the window gets a little brighter, the water trembles once at about 200; from 592 the camera sinks very slowly; 816 frames (PC, 27 Dec)
+27 Dec: the tumbler is a clear glass of water now in all 3 (it was steel).
 Nobody, no logo, nothing readable, nothing red (the small lamp is pale amber)."""
 import os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); SHOT = os.environ.get("SHOT", "P09"); os.environ.setdefault("FB1_FRAMES", "528" if SHOT == "P09" else "552"); sys.path[:0] = [HERE, os.path.join(VEER, "chapter7"), os.path.join(VEER, "chapter3")]
+HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); SHOT = os.environ.get("SHOT", "P09"); os.environ.setdefault("FB1_FRAMES", {"P09": "528", "P10": "816"}.get(SHOT, "552")); sys.path[:0] = [HERE, os.path.join(VEER, "chapter7"), os.path.join(VEER, "chapter3")]
 import ch03_common as Q, ch03_yard as Y
 from ch03_common import *
 import ch07_cam as MV
@@ -49,7 +51,8 @@ def chair(x, y, yaw):
     C.box("ACV_chair_seat", W(0, 0, .455), (.47, .46, .035), solid("ACV_chair_seatwood", "#4a4238", .5), .012, z_); C.box("ACV_chair_top", W(0, .318, 1.115), (.49, .028, .085), chairm, .013, z_); C.box("ACV_chair_low", W(0, .262, .74), (.44, .024, .045), chairm, .008, z_)
     for i in range(19): a = -.198 + i * .022; C.cyl(f"ACV_cane_v{i}", W(a, .268, .755), W(a, .312, 1.08), .0020, cane, 8)
     for j in range(14): h = .772 + j * .0225; yy = .268 + (h - .755) / .325 * .044; C.cyl(f"ACV_cane_h{j}", W(-.207, yy, h), W(.207, yy, h), .0020, cane, 8)
-CX = 0.0; chair(.04, 1.12, -7); P.tumbler(0, .30, .43, M, T_ + .0035); w_ = bpy.data.materials.new("ACV_press_water"); w_.use_nodes = True; B = w_.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.02, .03, .03, 1); B.inputs["Roughness"].default_value = .02; bm = bmesh.new(); bm.faces.new([bm.verts.new((.30 + .0355 * math.cos(a), .43 + .0355 * math.sin(a), T_ + (.092 if not DAY2 else .040))) for a in np.linspace(0, 2 * math.pi, 49)[:-1]]); FB.new_obj("ACV_press_water", bm, [w_])
+P10 = SHOT == "P10"; GX, GY, MX_, MY_ = (E("GX", ".15"), E("GY", ".14"), E("MX", "-.16"), E("MY", ".42")) if P10 else (.30, .43, -.36, .27); CX = 0.0; chair(.04, 1.12, -7)
+if not DAY2: P.tumbler(0, .30, .43, M, T_ + .0035); w_ = bpy.data.materials.new("ACV_press_water"); w_.use_nodes = True; B = w_.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.02, .03, .03, 1); B.inputs["Roughness"].default_value = .02; bm = bmesh.new(); bm.faces.new([bm.verts.new((.30 + .0355 * math.cos(a), .43 + .0355 * math.sin(a), T_ + (.092 if not DAY2 else .040))) for a in np.linspace(0, 2 * math.pi, 49)[:-1]]); FB.new_obj("ACV_press_water", bm, [w_])
 # ---------------------------------------------------------------- the microphones: 4 kinds, no logo on any
 blk = solid("ACV_mic_black", "#16191a", .42); grm = grain(solid("ACV_mic_grey", "#5d6463", .38, metal=.5), 500, .08, .0002); chrome = FB.flat("ACV_mic_chrome", FB.srgb("#aab0af"), rough=.24, metal=1.0, coat=(0, .3)); foam = solid("ACV_mic_foam", "#24282a", .98); grain(foam, 420, .9, .0016); foam2 = solid("ACV_mic_foam2", "#4e5655", .98); grain(foam2, 420, .9, .0016); flag = solid("ACV_mic_flag", "#8b928f", .5); cab = solid("ACV_mic_cable", "#1b1e1f", .55)
 gril = bpy.data.materials.new("ACV_mic_grille"); gril.use_nodes = True; N, L = gril.node_tree.nodes, gril.node_tree.links; B = N["Principled BSDF"]; B.inputs["Metallic"].default_value = 1; B.inputs["Roughness"].default_value = .34; B.inputs["Base Color"].default_value = (.32, .34, .34, 1); tc = N.new("ShaderNodeUVMap"); ck = N.new("ShaderNodeTexBrick"); ck.inputs["Scale"].default_value = 1; ck.inputs["Mortar Size"].default_value = .10; ck.inputs["Brick Width"].default_value = .5; ck.inputs["Row Height"].default_value = .5; mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (46, 24, 1); L.new(tc.outputs[0], mp.inputs[0]); L.new(mp.outputs[0], ck.inputs["Vector"]); bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .9; bp.inputs["Distance"].default_value = .0012; bp.invert = True; L.new(ck.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs[0], B.inputs["Normal"])
@@ -77,7 +80,7 @@ def mic(kind, x, y, yaw, tilt, h=.13, seed=0):
     for o in parts: o.matrix_world = H_ @ o.matrix_world
     tail = H_ @ Vector((0, 0, -.155)); K.tube("ACV_mic_tail", [tuple(p) for p in Q.spline([tuple(tail), tuple(H_ @ Vector((0, 0, -.19))), (tail.x, tail.y - .055, (tail.z + T_) / 2), (x, y - .10, T_ + .012), (x + .01, y - .10, T_ + .008)], 30)], .0030, cab, 3); cable(x + .01, y - .10, T_ + .008, 1, seed)
 ROW = [("foam", -2.18, .30, -6, 30, .11), ("ball", -1.93, .24, 5, 34, .13), ("tripod", -1.66, .31, -4, 38, .16), ("neck", -1.44, .25, 0, 52, .24), ("foam", -1.20, .30, 6, 32, .12), ("gray", -.98, .23, -5, 34, .14), ("ball", -.77, .31, -10, 36, .12), ("foam", -.57, .24, -12, 36, .15), ("neck", -.41, .33, -8, 55, .23), ("tripod", -.27, .23, -10, 38, .13), ("foam", -.12, .29, -3, 36, .10), ("ball", .02, .23, 2, 38, .12), ("gray", .16, .30, 10, 36, .15), ("foam", .52, .27, 14, 34, .12), ("ball", .75, .30, 10, 34, .13), ("neck", .98, .25, 6, 52, .24), ("foam", 1.24, .30, -4, 32, .12), ("tripod", 1.52, .26, 5, 36, .15)]
-if DAY2: ROW = [("ball", -.36, .27, 38, 20, .12)]
+if DAY2: ROW = [("ball", MX_, MY_, 38, 20, .12)]
 for i, (k, x, y, yaw, tl, h) in enumerate(ROW): mic(k, x, y, yaw, tl, h, i)
 log("microphones", len(ROW))
 # ---------------------------------------------------------------- the rows of empty chairs: 1 chair, joined, then copies
@@ -95,9 +98,9 @@ for y0, y1, z0, z1 in ((-8, WY - WW / 2, 0, 3.6), (WY + WW / 2, 2.4, 0, 3.6), (W
 for y0, y1 in ((-8, WY - WW / 2 - .001), (WY - WW / 2, WY + WW / 2), (WY + WW / 2 + .001, 2.4)): C.box("ACV_press_dado", (XW + .012, (y0 + y1) / 2, .5), (.024, y1 - y0, 1.0), dado, 0); C.box("ACV_press_rail", (XW + .02, (y0 + y1) / 2, 1.02), (.045, y1 - y0, .045), rail, .004)
 for c, s_ in (((WY - WW / 2 + .03, WZ), (.06, WH)), ((WY + WW / 2 - .03, WZ), (.06, WH)), ((WY, WZ + WH / 2 - .03), (WW, .06)), ((WY, WZ - WH / 2 + .03), (WW, .06)), ((WY, WZ), (.05, WH)), ((WY, WZ + .30), (WW, .045))): C.box("ACV_press_frame", (XW - .05, c[0], c[1]), (.10, s_[0], s_[1]), fr, .004)
 C.box("ACV_press_sill", (XW + .05, WY, WZ - WH / 2 - .02), (.22, WW + .16, .045), fr, .006); [C.cyl("ACV_press_bar", (XW - .15, WY - WW / 2 + .16 + k * .176, WZ - WH / 2), (XW - .15, WY - WW / 2 + .16 + k * .176, WZ + WH / 2), .008, iron, 10) for k in range(10)]
-skm = emit("ACV_sun_sky", "#8fa6a5", E("WSKY", ".62" if SHOT == "P09" else ".95")); sk_ = C.box("ACV_sun_sky", (XW - 2.2, WY, 2.0), (.02, 9, 7), skm, 0); sk_.visible_diffuse = False; sk_.visible_shadow = False; log("chairs, window")
+skm = emit("ACV_sun_sky", "#8fa6a5", E("WSKY", ".95" if SHOT == "P12" else ".62")); sk_ = C.box("ACV_sun_sky", (XW - 2.2, WY, 2.0), (.02, 9, 7), skm, 0); sk_.visible_diffuse = False; sk_.visible_shadow = False; log("chairs, window")
 # ---------------------------------------------------------------- the microphone's small lamp, on its foot, towards the empty chair
-LMP = emit("ACV_lantern_micled", "#ffd08a", 30.0); lx, ly = -.36 + .012, .27 + .040; Y.ell("ACV_lantern_micled", (lx, ly, T_ + .0185), (.0034, .0034, .0024), LMP); lg = P.point("ACV_lantern_micglow", (lx, ly + .004, T_ + .030), E("LED", ".018"), .003); lg.data.color = (1, .74, .40); lg.visible_glossy = False
+LMP = emit("ACV_lantern_micled", "#ffd08a", 30.0); lx, ly = (MX_ + .012, MY_ + .040) if not P10 else (MX_ + .020, MY_ - .036); Y.ell("ACV_lantern_micled", (lx, ly, T_ + .0185), (.0034, .0034, .0024), LMP); lg = P.point("ACV_lantern_micglow", (lx, ly + .004, T_ + .030), E("LED", ".018"), .003); lg.data.color = (1, .74, .40); lg.visible_glossy = False
 if False:      # 1 typed sheet: rows of small grey marks, no letters
     pm = bpy.data.materials.new("ACV_press_sheet"); pm.use_nodes = True; N, L = pm.node_tree.nodes, pm.node_tree.links; B = N["Principled BSDF"]; B.inputs["Roughness"].default_value = .85; W_, H_ = 620, 877; im = np.ones((H_, W_)) * .80; r = np.random.default_rng(8); y = 96
     for ln in range(27):
@@ -116,6 +119,21 @@ RC.recolour(subjects=["ACV_mic", "ACV_tumbler", "ACV_press_cloth", "ACV_press_sh
 for m in bpy.data.materials:
     for q in (m.node_tree.nodes if m.node_tree else []):
         if q.type == "BSDF_PRINCIPLED" and m.name.startswith(("ACV_press", "ACV_mic_foam", "ACV_chair", "ACV_mic_flag")): q.inputs["Coat Weight"].default_value = 0
+if DAY2:      # a clear glass, 2/3 full; built after the recolour. Its shadow is light, as a real one's (no caustics in the render)
+    def clear(n, ior, tint):
+        m = bpy.data.materials.new(n); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; B = N["Principled BSDF"]; B.inputs["Base Color"].default_value = (*tint, 1); B.inputs["Roughness"].default_value = .015; B.inputs["IOR"].default_value = ior; B.inputs["Transmission Weight"].default_value = 1; B.inputs["Coat Weight"].default_value = E("GCOAT", ".6"); B.inputs["Coat Roughness"].default_value = .02; o_ = next(q for q in N if q.type == "OUTPUT_MATERIAL"); mx = N.new("ShaderNodeMixShader"); tr = N.new("ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (.72, .76, .75, 1); lp = N.new("ShaderNodeLightPath"); L.new(lp.outputs["Is Shadow Ray"], mx.inputs[0]); L.new(B.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o_.inputs[0]); return m
+    z0 = T_ + .0035; gl = clear("ACV_clear_glass", E("IORG", "1.14"), (.93, .97, .96)); wa = clear("ACV_clear_water", 1.33, (.95, .98, .97)); P.lathe("ACV_clear_tumbler", [(.0001, 0), (.0285, 0), (.0305, .0025), (.0372, .1155), (.0366, .1170), (.0356, .1160), (.0292, .0110), (.0270, .0085), (.0001, .0085)], gl, (GX, GY, z0), 96)
+    WL = .076; RI = lambda z: .0292 + (.0356 - .0292) * (z - .011) / .105 + .0006; NR, NA = 60, 96; V, F_ = [(0, 0, WL)], []; rr = [RI(WL) * (j + 1) / NR for j in range(NR)]; [V.append((q * math.cos(2 * math.pi * i / NA), q * math.sin(2 * math.pi * i / NA), WL)) for q in rr for i in range(NA)]; prof = [(RI(.045), .045), (RI(.012), .012), (.0274, .0080), (.0001, .0080)]; [V.append((q * math.cos(2 * math.pi * i / NA), q * math.sin(2 * math.pi * i / NA), z)) for q, z in prof for i in range(NA)]
+    F_ += [(0, 1 + i, 1 + (i + 1) % NA) for i in range(NA)]; F_ += [(1 + j * NA + i, 1 + (j + 1) * NA + i, 1 + (j + 1) * NA + (i + 1) % NA, 1 + j * NA + (i + 1) % NA) for j in range(NR + len(prof) - 1) for i in range(NA)]; wo = K.mesh("ACV_clear_waterbody", V, F_, [wa]); [setattr(p, "use_smooth", True) for p in wo.data.polygons]; wo.location = (GX, GY, z0)
+    if P10:      # it trembles once: rings from the edge, less than half a millimetre, gone after 2 seconds
+        wo.shape_key_add(name="Basis"); ks = [wo.shape_key_add(name=n) for n in ("a", "b")]; kk = 2 * math.pi / .0125
+        for k_, fn in zip(ks, (math.cos, math.sin)):
+            k_.slider_min, k_.slider_max = -1, 1
+            for i in range(1 + NR * NA): x, y, z = V[i]; q = math.hypot(x, y); k_.data[i].co.z = z + E("RIP", ".00045") * fn(kk * q) * (.35 + .65 * q / rr[-1])
+        for f in range(190, 262):
+            u = f - 196; e_ = 0 if u < 0 else min(1, u / 4) * math.exp(-u / 15) * (1 - max(0, (u - 45) / 20) if u < 65 else 0)
+            for k_, v in zip(ks, (math.cos(u * 1.05), math.sin(u * 1.05))): k_.value = e_ * v; k_.keyframe_insert("value", frame=f)
+    log("glass")
 # ---------------------------------------------------------------- light
 Q.sky((.010, .018, .020), (.030, .050, .050), .4, .5); sc = bpy.context.scene
 if not DAY2:
@@ -127,11 +145,18 @@ if not DAY2:
         for fc in l.data.animation_data.action.layers[0].strips[0].channelbags[0].fcurves: [setattr(k, "interpolation", "CONSTANT") for k in fc.keyframe_points]
         for g, h in ((1, True), (f, False), (f + 3, True)): l.hide_render = h; l.keyframe_insert("hide_render", frame=g)
 else:      # before sunrise: the window is the light, a little of it comes back from the room
-    a = P.area("ACV_sun_window", (XW + .16, WY, WZ + .1), (.2, -.6, .55), (WW * .95, WH * .95), E("WIN", "230" if SHOT == "P09" else "340"), (.80, .92, .92)); a.data.color = (.80, .92, .92); a.visible_camera = False; a.data.spread = math.radians(125); a.visible_glossy = False; d = P.area("ACV_press_back", (2.6, -5.8, 3.2), (0, -1.0, .7), (3, 2), E("BACK", "70"), (.70, .90, .92)); d.data.color = (.70, .90, .92); d.visible_camera = False; d.visible_glossy = False
+    a = P.area("ACV_sun_window", (XW + .16, WY, WZ + .1), (.2, -.6, .55), (WW * .95, WH * .95), E("WIN", "340" if SHOT == "P12" else "230"), (.80, .92, .92)); a.data.color = (.80, .92, .92); a.visible_camera = False; a.data.spread = math.radians(125); a.visible_glossy = False; d = P.area("ACV_press_back", (2.6, -5.8, 3.2), (0, -1.0, .7), (3, 2), E("BACK", "26" if P10 else "70"), (.70, .90, .92)); d.data.color = (.70, .90, .92); d.visible_camera = False; d.visible_glossy = False
+    if P10:      # the morning comes: the window a little brighter through the whole shot
+        em = next(n for n in skm.node_tree.nodes if n.type == "EMISSION")
+        for f, u in ((1, E("U0", ".50")), (FRAMES, E("U1", "1.05"))): a.data.energy = E("WIN", "230") * u; a.data.keyframe_insert("energy", frame=f); em.inputs[1].default_value = E("WSKY", ".62") * u; em.inputs[1].keyframe_insert("default_value", frame=f)
     if SHOT == "P12":
         lf = int(E("LAMP", "480")); em = next(n for n in LMP.node_tree.nodes if n.type == "EMISSION"); v0, e0 = em.inputs[1].default_value, lg.data.energy
         for f, u in ((lf - 1, 1), (lf, .25), (lf + 1, 0)): em.inputs[1].default_value = v0 * u; em.inputs[1].keyframe_insert("default_value", frame=f); lg.data.energy = e0 * u; lg.data.keyframe_insert("energy", frame=f)
 sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False
 if SHOT == "P09": MV.path(FRAMES, [(0, (2.35, -5.62, 1.16), (-1.9, -1.75, 1.12), (1.3, -4.7, 1.0), 0, 30), (.42, (1.15, -5.80, 1.42), (-.85, -.9, .92), (.2, -3.6, .95), 0, 31), (1, (-.10, -5.45, 2.10), (-.02, .20, .74), (-.36, .27, .90), 0, 36)], fstop=E("FST", "4.5"), a=.14, hold=72)
+elif P10:
+    CA, LK = Vector((0, E("CY", "-.60"), E("CZ", ".965"))), Vector((.0, 1.0, E("LZ", ".886"))); cam = MV.path(FRAMES, [(0, tuple(CA), tuple(LK), (0, .4, .9), 0, 45), (1, (0, CA.y, CA.z - .055), (0, 1.0, LK.z - .008), (0, .4, .9), 0, 45)], fstop=E("FST", "2.0"), a=.30, clip=.02, f0=592)
+    D = [(q - CA).dot((LK - CA).normalized()) for q in (Vector((GX, GY - .034, .85)), Vector((MX_, MY_ + .02, .92)), Vector((.04, 1.42, .95)))]; log("focus", [round(d, 3) for d in D])
+    for f in range(1, FRAMES + 1): u, v = float(SS((f - 338) / 30)), float(SS((f - 562) / 30)); cam.data.dof.focus_distance = 1 / ((1 - u) / D[0] + u * (1 - v) / D[1] + u * v / D[2]); cam.data.dof.keyframe_insert("focus_distance", frame=f)
 else: MV.path(FRAMES, [(0, (.10, 1.92, 1.05), (-.25, .10, .84), (.05, 1.40, 1.02), 0, 32), (.36, (-.44, 1.72, 1.10), (-.34, -.2, .80), (-.36, .30, .82), 0, 32), (.70, (-.62, 1.32, 1.12), (-.30, -1.2, .78), (-.36, .30, .84), 0, 32), (1, (-.62, 1.20, 1.17), (-.20, -2.4, .60), (0, -2.4, .9), 0, 32)], fstop=E("FST", "4.0"), a=.14, hold=96, even=.6)
-sc.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or "1,262,528", E("EXP", ".35"), log)
+sc.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or ("1,400,700" if P10 else "1,262,528"), E("EXP", ".35"), log)
