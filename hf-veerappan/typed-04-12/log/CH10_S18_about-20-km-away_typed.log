@@ -1,0 +1,85 @@
+
+◆  Rendering CH10_S18_about-20-km-away_typed → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH10_S18_about-20-km-away_typed.mov
+   24fps · high · 1 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  Waiting for another render to finish (pid 31476, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH10_S17_firewood-police_typed, running 10s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 26476, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH09_S06_changadi-forest_typed, running 29s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 29156, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH10_S22_northern-star_typed, running 6s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 22784, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH11_S06_police-x4_typed, running 6s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 3132, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH11_S13_his-eyes_typed, running 12s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 26584, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH11_S13_salem_typed, running 6s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"9e0554ab-6cdc-47b5-8e08-3945e1c37364","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mov","workerCount":1,"durationSeconds":8,"maxDurationSeconds":240}
+[engine] fast capture falls back to screenshot capture: mix-blend-mode detected (drawElementImage cannot reproduce it; see fast-capture-limitations.md)
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/192
+@hf-progress {"code":"capture","done":1,"total":192,"pct":25}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 16/192
+@hf-progress {"code":"capture","done":16,"total":192,"pct":30}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 21/192
+@hf-progress {"code":"capture","done":21,"total":192,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 27/192
+@hf-progress {"code":"capture","done":27,"total":192,"pct":34}
+  █████████░░░░░░░░░░░░░░░░  36%  Streaming frame 32/192
+@hf-progress {"code":"capture","done":32,"total":192,"pct":36}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 38/192
+@hf-progress {"code":"capture","done":38,"total":192,"pct":38}
+  █████████░░░░░░░░░░░░░░░░  39%  Streaming frame 41/192
+@hf-progress {"code":"capture","done":41,"total":192,"pct":39}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 46/192
+@hf-progress {"code":"capture","done":46,"total":192,"pct":41}
+  ██████████░░░░░░░░░░░░░░░  42%  Streaming frame 51/192
+@hf-progress {"code":"capture","done":51,"total":192,"pct":42}
+  ███████████░░░░░░░░░░░░░░  44%  Streaming frame 56/192
+@hf-progress {"code":"capture","done":56,"total":192,"pct":44}
+  ███████████░░░░░░░░░░░░░░  45%  Streaming frame 60/192
+@hf-progress {"code":"capture","done":60,"total":192,"pct":45}
+  ████████████░░░░░░░░░░░░░  48%  Streaming frame 69/192
+@hf-progress {"code":"capture","done":69,"total":192,"pct":48}
+  █████████████░░░░░░░░░░░░  55%  Streaming frame 90/192
+@hf-progress {"code":"capture","done":90,"total":192,"pct":55}
+  ███████████████░░░░░░░░░░  63%  Streaming frame 111/192
+@hf-progress {"code":"capture","done":111,"total":192,"pct":63}
+  ████████████████░░░░░░░░░  67%  Streaming frame 125/192
+@hf-progress {"code":"capture","done":125,"total":192,"pct":67}
+  ██████████████████████░░░  90%  Streaming frame 192/192
+@hf-progress {"code":"capture","done":192,"total":192,"pct":90}
+[static-dedup] reused 127/192 frame(s) (66%), est. ~7874ms saved (avg 62ms/frame)
+  ██████████████████████░░░  90%  Encoding frame 144/192
+@hf-progress {"code":"encode","done":144,"total":192,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 192/192
+@hf-progress {"code":"encode","done":192,"total":192,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":8,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":8,"total":8,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH10_S18_about-20-km-away_typed.mov
+   12.1 MB · 8.0s video · rendered in 8.5s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 1.0s · capture 7.0s · encode (during capture) 7.0s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unknown"}}

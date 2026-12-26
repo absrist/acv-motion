@@ -1,0 +1,53 @@
+
+◆  Rendering CH08_S25_1_denied-16-crore_typed → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH08_S25_1_denied-16-crore_typed.mov
+   24fps · high · 1 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"955af389-fe37-4388-ba2e-5cfb8b35faf4","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mov","workerCount":1,"durationSeconds":6,"maxDurationSeconds":240}
+[engine] fast capture falls back to screenshot capture: filter:blur detected (drawElementImage cannot reproduce it; see fast-capture-limitations.md)
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/144
+@hf-progress {"code":"capture","done":1,"total":144,"pct":25}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 15/144
+@hf-progress {"code":"capture","done":15,"total":144,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 20/144
+@hf-progress {"code":"capture","done":20,"total":144,"pct":34}
+  █████████░░░░░░░░░░░░░░░░  36%  Streaming frame 25/144
+@hf-progress {"code":"capture","done":25,"total":144,"pct":36}
+  ████████████████████░░░░░  82%  Streaming frame 126/144
+@hf-progress {"code":"capture","done":126,"total":144,"pct":82}
+  ██████████████████████░░░  90%  Streaming frame 144/144
+@hf-progress {"code":"capture","done":144,"total":144,"pct":90}
+[static-dedup] reused 124/144 frame(s) (86%), est. ~6200ms saved (avg 50ms/frame)
+  ██████████████████████░░░  90%  Encoding frame 99/144
+@hf-progress {"code":"encode","done":99,"total":144,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 144/144
+@hf-progress {"code":"encode","done":144,"total":144,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":6,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":6,"total":6,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH08_S25_1_denied-16-crore_typed.mov
+   7.4 MB · 6.0s video · rendered in 5.0s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 0.7s · capture 3.9s · encode (during capture) 3.9s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unknown"}}

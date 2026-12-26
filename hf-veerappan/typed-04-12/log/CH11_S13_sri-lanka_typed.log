@@ -1,0 +1,75 @@
+
+◆  Rendering CH11_S13_sri-lanka_typed → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH11_S13_sri-lanka_typed.mov
+   24fps · high · 1 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  Waiting for another render to finish (pid 26584, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH11_S13_salem_typed, running 9s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 1304, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH10_S18_about-20-km-away_typed, running 1m 0s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 26184, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH12_S04_the-officers-account_typed, running 7s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"bce67bc3-3f32-4a41-9f1b-3b51d1372a49","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mov","workerCount":1,"durationSeconds":8,"maxDurationSeconds":240}
+[engine] fast capture falls back to screenshot capture: mix-blend-mode detected (drawElementImage cannot reproduce it; see fast-capture-limitations.md)
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/192
+@hf-progress {"code":"capture","done":1,"total":192,"pct":25}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 15/192
+@hf-progress {"code":"capture","done":15,"total":192,"pct":30}
+  ███████░░░░░░░░░░░░░░░░░░  31%  Streaming frame 17/192
+@hf-progress {"code":"capture","done":17,"total":192,"pct":31}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 21/192
+@hf-progress {"code":"capture","done":21,"total":192,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 26/192
+@hf-progress {"code":"capture","done":26,"total":192,"pct":34}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 31/192
+@hf-progress {"code":"capture","done":31,"total":192,"pct":35}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 36/192
+@hf-progress {"code":"capture","done":36,"total":192,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 38/192
+@hf-progress {"code":"capture","done":38,"total":192,"pct":38}
+  ███████████░░░░░░░░░░░░░░  45%  Streaming frame 58/192
+@hf-progress {"code":"capture","done":58,"total":192,"pct":45}
+  ████████████░░░░░░░░░░░░░  49%  Streaming frame 70/192
+@hf-progress {"code":"capture","done":70,"total":192,"pct":49}
+  ██████████████░░░░░░░░░░░  56%  Streaming frame 92/192
+@hf-progress {"code":"capture","done":92,"total":192,"pct":56}
+  █████████████████░░░░░░░░  68%  Streaming frame 126/192
+@hf-progress {"code":"capture","done":126,"total":192,"pct":68}
+  ██████████████████████░░░  88%  Streaming frame 186/192
+@hf-progress {"code":"capture","done":186,"total":192,"pct":88}
+  ██████████████████████░░░  90%  Streaming frame 192/192
+@hf-progress {"code":"capture","done":192,"total":192,"pct":90}
+[static-dedup] reused 146/192 frame(s) (76%), est. ~9636ms saved (avg 66ms/frame)
+  ██████████████████████░░░  90%  Encoding frame 144/192
+@hf-progress {"code":"encode","done":144,"total":192,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 192/192
+@hf-progress {"code":"encode","done":192,"total":192,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":8,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":8,"total":8,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH11_S13_sri-lanka_typed.mov
+   10.5 MB · 8.0s video · rendered in 7.7s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 0.9s · capture 6.4s · encode (during capture) 6.4s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unknown"}}

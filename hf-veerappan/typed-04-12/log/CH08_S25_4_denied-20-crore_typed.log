@@ -1,0 +1,57 @@
+
+◆  Rendering CH08_S25_4_denied-20-crore_typed → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH08_S25_4_denied-20-crore_typed.mov
+   24fps · high · 1 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  Waiting for another render to finish (pid 31984, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH08_S25_3_denied-30-crore_typed, running 9s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 32952, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH08_S25_2_denied-40-crore_typed, running 12s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"00f46bbb-2bf4-4f93-824a-5377a2f0a978","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mov","workerCount":1,"durationSeconds":6,"maxDurationSeconds":240}
+[engine] fast capture falls back to screenshot capture: filter:blur detected (drawElementImage cannot reproduce it; see fast-capture-limitations.md)
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/144
+@hf-progress {"code":"capture","done":1,"total":144,"pct":25}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 16/144
+@hf-progress {"code":"capture","done":16,"total":144,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 22/144
+@hf-progress {"code":"capture","done":22,"total":144,"pct":35}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 27/144
+@hf-progress {"code":"capture","done":27,"total":144,"pct":37}
+  ████████████████████░░░░░  82%  Streaming frame 126/144
+@hf-progress {"code":"capture","done":126,"total":144,"pct":82}
+  ██████████████████████░░░  90%  Streaming frame 144/144
+@hf-progress {"code":"capture","done":144,"total":144,"pct":90}
+[static-dedup] reused 122/144 frame(s) (85%), est. ~6100ms saved (avg 50ms/frame)
+  ██████████████████████░░░  90%  Encoding frame 96/144
+@hf-progress {"code":"encode","done":96,"total":144,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 144/144
+@hf-progress {"code":"encode","done":144,"total":144,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":6,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":6,"total":6,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH08_S25_4_denied-20-crore_typed.mov
+   7.4 MB · 6.0s video · rendered in 5.2s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 0.6s · capture 4.1s · encode (during capture) 4.0s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unknown"}}

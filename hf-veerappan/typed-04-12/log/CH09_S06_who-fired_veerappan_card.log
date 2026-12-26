@@ -1,0 +1,79 @@
+
+◆  Rendering CH09_S06_who-fired_veerappan_card → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH09_S06_who-fired_veerappan_card.mov
+   24fps · high · 1 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  Waiting for another render to finish (pid 27080, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH08_S25_1_denied-16-crore_typed, running 1m 18s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 31244, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH08_S25_4_denied-20-crore_typed, running 11s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"f7451983-a65a-4fc4-9573-cccb3f8b0b53","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mov","workerCount":1,"durationSeconds":10,"maxDurationSeconds":240}
+[engine] fast capture falls back to screenshot capture: mix-blend-mode detected (drawElementImage cannot reproduce it; see fast-capture-limitations.md)
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/240
+@hf-progress {"code":"capture","done":1,"total":240,"pct":25}
+  ███████░░░░░░░░░░░░░░░░░░  29%  Streaming frame 15/240
+@hf-progress {"code":"capture","done":15,"total":240,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 20/240
+@hf-progress {"code":"capture","done":20,"total":240,"pct":30}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 24/240
+@hf-progress {"code":"capture","done":24,"total":240,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 32/240
+@hf-progress {"code":"capture","done":32,"total":240,"pct":34}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 37/240
+@hf-progress {"code":"capture","done":37,"total":240,"pct":35}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 43/240
+@hf-progress {"code":"capture","done":43,"total":240,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 48/240
+@hf-progress {"code":"capture","done":48,"total":240,"pct":38}
+  █████████░░░░░░░░░░░░░░░░  39%  Streaming frame 52/240
+@hf-progress {"code":"capture","done":52,"total":240,"pct":39}
+  ██████████░░░░░░░░░░░░░░░  40%  Streaming frame 56/240
+@hf-progress {"code":"capture","done":56,"total":240,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  42%  Streaming frame 61/240
+@hf-progress {"code":"capture","done":61,"total":240,"pct":42}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 67/240
+@hf-progress {"code":"capture","done":67,"total":240,"pct":43}
+  ███████████░░░░░░░░░░░░░░  45%  Streaming frame 73/240
+@hf-progress {"code":"capture","done":73,"total":240,"pct":45}
+  ███████████░░░░░░░░░░░░░░  46%  Streaming frame 78/240
+@hf-progress {"code":"capture","done":78,"total":240,"pct":46}
+  ██████████████░░░░░░░░░░░  59%  Streaming frame 125/240
+@hf-progress {"code":"capture","done":125,"total":240,"pct":59}
+  ██████████████████████░░░  88%  Streaming frame 232/240
+@hf-progress {"code":"capture","done":232,"total":240,"pct":88}
+  ██████████████████████░░░  90%  Streaming frame 240/240
+@hf-progress {"code":"capture","done":240,"total":240,"pct":90}
+[static-dedup] reused 171/240 frame(s) (71%), est. ~10773ms saved (avg 63ms/frame)
+  ██████████████████████░░░  90%  Encoding frame 192/240
+@hf-progress {"code":"encode","done":192,"total":240,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 240/240
+@hf-progress {"code":"encode","done":240,"total":240,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":10,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":10,"total":10,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH09_S06_who-fired_veerappan_card.mov
+   23.3 MB · 10.0s video · rendered in 9.6s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 0.8s · capture 8.3s · encode (during capture) 8.3s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unknown"}}

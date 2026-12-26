@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><!-- Veerappan CH06_S01_pazha-nedumaran_card (build_ch04-12_typed_v1.py) --><style>@font-face { font-family: "Special Elite"; src: url("assets/fonts/SpecialElite-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; src: url("assets/fonts/CourierPrime-Regular.ttf"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; src: url("assets/fonts/CourierPrime-Bold.ttf"); }
+@font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-latin-var.woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: transparent; } #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; } .layer { position: absolute; inset: 0; }
+.gr { position: absolute; inset: 0; background: url("assets/grain.png"); opacity: .045; mix-blend-mode: screen; } .c { opacity: 0; } .cr { opacity: 0; }
+.cd { position: absolute; left: 960px; top: 540px; width: 1010px; height: 236px; margin: -118px 0 0 -505px; transform-origin: 50% 50%; opacity: 0; }
+.pp { position: absolute; inset: 0; background: url("assets/media/news_paper.jpg") 50% 42%/1500px auto; filter: url(#torn) brightness(1.02) saturate(.55); box-shadow: 0 2px 3px rgba(0,0,0,.55), 0 26px 60px rgba(0,0,0,.75); } .lt { position: absolute; inset: 0; background: radial-gradient(ellipse 72% 120% at 42% 30%, rgba(255,226,180,.20), rgba(20,16,10,.34) 100%); mix-blend-mode: multiply; }
+.nm { position: absolute; left: 0; right: 0; top: 50%; text-align: center; transform: translateY(-44%); white-space: pre; font-family: "Special Elite"; font-size: 78px; line-height: 1; letter-spacing: .06em; color: #1e1b17; text-shadow: 0 0 1px rgba(30,27,23,.55); } .bar { position: absolute; top: 74px; height: 88px; background: #0b0d0c; transform-origin: 0 50%; }</style></head><body><svg width="0" height="0" style="position:absolute">
+  <filter id="rough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+  <filter id="torn"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.55" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+</svg><div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="12.0" data-layout-allow-overlap><div id="s0" class="layer clip" data-start="0" data-duration="12.0" data-track-index="1"><div class="cd" id="cd"><div class="pp"></div><div class="nm"><span class="c" id="a0">P</span><span class="c" id="a1">A</span><span class="c" id="a2">Z</span><span class="c" id="a3">H</span><span class="c" id="a4">A</span><span class="c" id="a5"> </span><span class="c" id="a6">N</span><span class="c" id="a7">E</span><span class="c" id="a8">D</span><span class="c" id="a9">U</span><span class="c" id="a10">M</span><span class="c" id="a11">A</span><span class="c" id="a12">R</span><span class="c" id="a13">A</span><span class="c" id="a14">N</span></div><div class="lt"></div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><script>
+window.__timelines = window.__timelines || {}; const tl = gsap.timeline({ paused: true });
+tl.set("#a0", {opacity: 1}, 0.550); tl.set("#a1", {opacity: 1}, 0.615); tl.set("#a2", {opacity: 1}, 0.682); tl.set("#a3", {opacity: 1}, 0.759); tl.set("#a4", {opacity: 1}, 0.817); tl.set("#a5", {opacity: 1}, 0.875); tl.set("#a6", {opacity: 1}, 1.018); tl.set("#a7", {opacity: 1}, 1.082); tl.set("#a8", {opacity: 1}, 1.142); tl.set("#a9", {opacity: 1}, 1.203); tl.set("#a10", {opacity: 1}, 1.261); tl.set("#a11", {opacity: 1}, 1.313); tl.set("#a12", {opacity: 1}, 1.383); tl.set("#a13", {opacity: 1}, 1.464); tl.set("#a14", {opacity: 1}, 1.536); tl.to("#cd", {opacity: 1, duration: .45, ease: "power1.out"}, .1); tl.fromTo("#cd", {scale: 1.0, rotation: -.7}, {scale: 1.035, rotation: -.35, duration: 12.0, ease: "sine.inOut"}, 0);
+
+tl.set({}, {}, 12.0); window.__timelines["main"] = tl;
+</script></body></html>

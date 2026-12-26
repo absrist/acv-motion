@@ -1,0 +1,69 @@
+
+◆  Rendering CH07_S09_1_an-act_typed → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH07_S09_1_an-act_typed.mov
+   24fps · high · 1 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  Waiting for another render to finish (pid 28120, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH12_S13_his-wife_typed, running 40s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 27424, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH12_S13_the-court_typed, running 16s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  Waiting for another render to finish (pid 25212, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH07_S09_2_a-promise_typed, running 7s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"6e448fba-e759-4642-aaaf-bdfebd7c340d","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mov","workerCount":1,"durationSeconds":8,"maxDurationSeconds":240}
+[engine] fast capture falls back to screenshot capture: mix-blend-mode detected (drawElementImage cannot reproduce it; see fast-capture-limitations.md)
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/192
+@hf-progress {"code":"capture","done":1,"total":192,"pct":25}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 16/192
+@hf-progress {"code":"capture","done":16,"total":192,"pct":30}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 20/192
+@hf-progress {"code":"capture","done":20,"total":192,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  33%  Streaming frame 24/192
+@hf-progress {"code":"capture","done":24,"total":192,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 26/192
+@hf-progress {"code":"capture","done":26,"total":192,"pct":34}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 30/192
+@hf-progress {"code":"capture","done":30,"total":192,"pct":35}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 34/192
+@hf-progress {"code":"capture","done":34,"total":192,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 38/192
+@hf-progress {"code":"capture","done":38,"total":192,"pct":38}
+  ████████████████░░░░░░░░░  67%  Streaming frame 124/192
+@hf-progress {"code":"capture","done":124,"total":192,"pct":67}
+  ████████████████████░░░░░  83%  Streaming frame 170/192
+@hf-progress {"code":"capture","done":170,"total":192,"pct":83}
+  ██████████████████████░░░  90%  Streaming frame 192/192
+@hf-progress {"code":"capture","done":192,"total":192,"pct":90}
+[static-dedup] reused 163/192 frame(s) (85%), est. ~11736ms saved (avg 72ms/frame)
+  ██████████████████████░░░  90%  Encoding frame 147/192
+@hf-progress {"code":"encode","done":147,"total":192,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 192/192
+@hf-progress {"code":"encode","done":192,"total":192,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":8,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":8,"total":8,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH07_S09_1_an-act_typed.mov
+   19.1 MB · 8.0s video · rendered in 8.1s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 0.9s · capture 6.7s · encode (during capture) 6.7s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unknown"}}

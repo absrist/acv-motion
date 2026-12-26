@@ -1,0 +1,75 @@
+
+◆  Rendering CH10_S17_firewood-police_typed → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH10_S17_firewood-police_typed.mov
+   24fps · high · 1 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  Waiting for another render to finish (pid 27788, project C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\CH09_S03_10-km_typed, running 12s). Renders run one at a time per user account; pass --no-wait to stop instead.
+  Lock: C:\Users\ACV\.cache\hyperframes\locks\render.lock
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"517ec482-1efa-4524-ae9c-19586a7c2bb7","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mov","workerCount":1,"durationSeconds":8,"maxDurationSeconds":240}
+[engine] fast capture falls back to screenshot capture: mix-blend-mode detected (drawElementImage cannot reproduce it; see fast-capture-limitations.md)
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/192
+@hf-progress {"code":"capture","done":1,"total":192,"pct":25}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 15/192
+@hf-progress {"code":"capture","done":15,"total":192,"pct":30}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 16/192
+@hf-progress {"code":"capture","done":16,"total":192,"pct":30}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 20/192
+@hf-progress {"code":"capture","done":20,"total":192,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  33%  Streaming frame 25/192
+@hf-progress {"code":"capture","done":25,"total":192,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 30/192
+@hf-progress {"code":"capture","done":30,"total":192,"pct":35}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 35/192
+@hf-progress {"code":"capture","done":35,"total":192,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 37/192
+@hf-progress {"code":"capture","done":37,"total":192,"pct":38}
+  ██████████░░░░░░░░░░░░░░░  40%  Streaming frame 43/192
+@hf-progress {"code":"capture","done":43,"total":192,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 48/192
+@hf-progress {"code":"capture","done":48,"total":192,"pct":41}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 53/192
+@hf-progress {"code":"capture","done":53,"total":192,"pct":43}
+  ████████████░░░░░░░░░░░░░  50%  Streaming frame 73/192
+@hf-progress {"code":"capture","done":73,"total":192,"pct":50}
+  █████████████░░░░░░░░░░░░  53%  Streaming frame 84/192
+@hf-progress {"code":"capture","done":84,"total":192,"pct":53}
+  ███████████████░░░░░░░░░░  61%  Streaming frame 106/192
+@hf-progress {"code":"capture","done":106,"total":192,"pct":61}
+  ████████████████░░░░░░░░░  67%  Streaming frame 125/192
+@hf-progress {"code":"capture","done":125,"total":192,"pct":67}
+  ██████████████████████░░░  90%  Streaming frame 192/192
+@hf-progress {"code":"capture","done":192,"total":192,"pct":90}
+[static-dedup] reused 132/192 frame(s) (69%), est. ~8448ms saved (avg 64ms/frame)
+  ██████████████████████░░░  90%  Encoding frame 144/192
+@hf-progress {"code":"encode","done":144,"total":192,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 192/192
+@hf-progress {"code":"encode","done":192,"total":192,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":8,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":8,"total":8,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH10_S17_firewood-police_typed.mov
+   12.7 MB · 8.0s video · rendered in 8.2s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 0.9s · capture 7.0s · encode (during capture) 6.9s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unknown"}}
