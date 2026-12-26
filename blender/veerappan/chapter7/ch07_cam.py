@@ -41,15 +41,15 @@ def evened(keys, lens, even=1.0, n=400):
 LAST = []      # the place on the path at every frame of the last camera, for things that go with it
 
 
-def path(frames, keys, lens=35, fstop=5.6, a=.16, name="cam", clip=.01, f0=1, hold=0, even=0.0):
-    """f0 = first frame of the move, hold = frames that stand still at the end"""
+def path(frames, keys, lens=35, fstop=5.6, a=.16, name="cam", clip=.01, f0=1, hold=0, even=0.0, at=None):
+    """at = your own function frame -> place on the path (0..1), instead of the soft start, stop and even. f0 = first frame of the move, hold = frames that stand still at the end"""
     cd = bpy.data.cameras.new(name); cam = bpy.data.objects.new(name, cd); C.col().objects.link(cam); sc = bpy.context.scene; sc.camera = cam; sc.frame_start, sc.frame_end, sc.render.fps = 1, frames, 24; cd.clip_start = clip; cd.clip_end = 6000; cd.dof.use_dof = fstop is not None
     if fstop: cd.dof.aperture_fstop = fstop
     cam.rotation_mode = "QUATERNION"; ts = [k[0] for k in keys]; A = [k[1] for k in keys]; B = [k[2] for k in keys]; Fo = [k[3] for k in keys]; R = [[k[4] if len(k) > 4 else 0] for k in keys]; Ln = [[k[5] if len(k) > 5 else lens] for k in keys]; last = None; LAST.clear(); warp = lambda t: t
     if len(keys) > 1:
         warp, cs, us = evened(keys, lens, even); warp = warp if even else (lambda t: t); w_ = [warp(ease((f - f0) / max(1, frames - f0 - hold), a)) for f in range(1, frames + 1)]; px = np.diff(np.interp(w_, us, cs)); mx = np.convolve(px, np.ones(24) / 24, "valid"); print(f"[cam] at the focus distance: mean {px.mean():.1f} pixels per frame, fastest second {mx.max():.1f} from frame {int(mx.argmax()) + 1}, even {even}", flush=True)
     for f in range(1, frames + 1):
-        t = warp(ease((f - f0) / max(1, frames - f0 - hold), a)); LAST.append(t); p, q, fo = (Vector(curve(ts, X, t)) for X in (A, B, Fo)); r = float(curve(ts, R, t)[0]); d = (q - p).normalized(); rot = d.to_track_quat("-Z", "Y") @ Quaternion((0, 0, 1), math.radians(r))
+        t = at(f) if at else warp(ease((f - f0) / max(1, frames - f0 - hold), a)); LAST.append(t); p, q, fo = (Vector(curve(ts, X, t)) for X in (A, B, Fo)); r = float(curve(ts, R, t)[0]); d = (q - p).normalized(); rot = d.to_track_quat("-Z", "Y") @ Quaternion((0, 0, 1), math.radians(r))
         if last and rot.dot(last) < 0: rot.negate()
         last = rot.copy(); cam.location = p; cam.rotation_quaternion = rot; cd.dof.focus_distance = max(.02, (fo - p).dot(d)); cd.lens = float(curve(ts, Ln, t)[0])
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_quaternion", frame=f); cd.dof.keyframe_insert("focus_distance", frame=f); cd.keyframe_insert("lens", frame=f)
