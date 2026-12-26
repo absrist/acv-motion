@@ -1,0 +1,17 @@
+◆  Capturing 5 frames at [106.5s, 119.5s, 126.6s, 168.5s, 180.5s] from nench
+   ⚠ Snapshots were not recorded: EPERM: operation not permitted, rename 'C:\Users\ACV\.cache\hyperframes\history\f88bde5b-3d2b-4ea1-a439-97ce660b6a19\owner.pid-28056-eab286566554ac72bd64a50f' -> 'C:\Users\ACV\.cache\hyperframes\history\f88bde5b-3d2b-4ea1-a439-97ce660b6a19\owner.claim'
+
+   Fonts: 3 loaded
+[hyperframes] snapshot: frame 1/5 at 106.5s
+[hyperframes] snapshot: frame 2/5 at 119.5s
+[hyperframes] snapshot: frame 3/5 at 126.6s
+[hyperframes] snapshot: frame 4/5 at 168.5s
+[hyperframes] snapshot: frame 5/5 at 180.5s
+
+◇  5 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_1
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_1\frame-00-at-106.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_1\frame-01-at-119.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_1\frame-02-at-126.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_1\frame-03-at-168.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_1\frame-04-at-180.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\nench\snap_1\contact-sheet.jpg (grid view for AI review)
