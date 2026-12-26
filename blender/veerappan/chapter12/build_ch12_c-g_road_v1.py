@@ -77,7 +77,10 @@ for o in [o for o in bpy.data.objects if o.name.startswith("ACV_mist_")]: o.loca
 for m_ in [m for m in bpy.data.materials if m.name.startswith("ACV_mist_")]:      # fades in above the ground: no steps
     N, L_ = m_.node_tree.nodes, m_.node_tree.links; mx = next(q for q in N if q.type == "MIX_SHADER"); src_ = mx.inputs[0].links[0].from_socket; ge = N.new("ShaderNodeNewGeometry"); sp = N.new("ShaderNodeSeparateXYZ"); L_.new(ge.outputs["Position"], sp.inputs[0]); mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHERSTEP"; mr.inputs[1].default_value = -.1; mr.inputs[2].default_value = 1.6; L_.new(sp.outputs[2], mr.inputs[0]); mu = N.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; L_.new(src_, mu.inputs[0]); L_.new(mr.outputs[0], mu.inputs[1]); L_.new(mu.outputs[0], mx.inputs[0])
 log("recolour", RC.recolour(subjects=["ACV_ambulance", "ACV_player"], warm=["ACV_ambulance"], warm_emit=["ACV_ambulance"], subject_sat=.2, keep=["ACV_tube", "ACV_beam_haze", "ACV_mist", "ACV_key", "ACV_sky"])); P.grey_leaves()
-C.camera_move("camA", CAM, CAM1, LOOK, LOOK1, LENS, focus=(1.15, VY, 1.2) if NIGHT else (PX, PY, .08), fstop=8.0 if NIGHT else 4.0, frames=FRAMES); bpy.context.scene.camera.data.clip_start = .03
+if os.environ.get("MOVE") == "2" and not NIGHT:      # 27 Dec, the livelier move: down the empty road first, standing; then the camera sinks to the edge of the road and the open player rises into the picture
+    sys.path.insert(0, os.path.join(VEER, "chapter7")); import ch07_cam as MV
+    MV.path(FRAMES, [(0, (.75, -.70, 1.62), (.55, 60, 5.2), (.5, 40, 1), 0, 32), (.36, (1.25, .75, 1.40), (1.15, 30, 3.0), (1.2, 20, 1), 0, 32), (.72, (2.28, 2.85, .56), (2.62, 6.2, .22), (PX, PY, .06), 0, 34), (1, (2.60, 3.62, .235), (2.80, 4.62, .070), (PX, PY - .04, .06), 0, 36)], fstop=4.0, a=.20, clip=.03, hold=96)
+else: C.camera_move("camA", CAM, CAM1, LOOK, LOOK1, LENS, focus=(1.15, VY, 1.2) if NIGHT else (PX, PY, .08), fstop=8.0 if NIGHT else 4.0, frames=FRAMES); bpy.context.scene.camera.data.clip_start = .03
 if NIGHT:      # the van and its lights are not there before frame 230; the lights grow out of the mist over 100 frames
     vs = [o for o in bpy.data.objects if o.name.startswith("ACV_ambulance")] + list(van.children_recursive); SS = lambda t: min(1, max(0, t)) ** 2 * (3 - 2 * min(1, max(0, t)))
     for o in set(vs):

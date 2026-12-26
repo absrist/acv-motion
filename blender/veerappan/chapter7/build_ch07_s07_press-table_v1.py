@@ -1,0 +1,122 @@
+"""CH07 S07, S08, S09 (and XII E later): the press table (Mac, 26 Dec 2026). A long table under a white cloth, a row of microphones, 1 empty chair, a tumbler of water. Env SHOT:
+  S07 the camera travels along the row, close to the microphones, until the empty chair stands there; camera flashes throw the microphones' shadows on the wall | S08 a day later, the frame S07 stopped in: dark, 1 microphone left,
+  a typed sheet (only marks), light from a door grows on it; stands still | S09 the same, the camera pulls up and away into the dark, room for 4 typed lines on the left
+Nobody, no logos, nothing readable, no name on the chair. Flashes: never more than 2 in 1 second.
+  SHOT=S07 FB1_RES=1920x1080 blender -b --factory-startup -y --python build_ch07_s07_press-table_v1.py -- <out.blend> <still.png> <samples> <frames>"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); SHOT = os.environ.get("SHOT", "S07"); os.environ.setdefault("FB1_FRAMES", {"S07": "528", "S08": "384", "S09": "720"}[SHOT]); sys.path[:0] = [HERE, os.path.join(VEER, "chapter3")]
+import ch03_common as Q, ch03_yard as Y
+from ch03_common import *
+import ch07_cam as MV
+OUTB, STILL, SMP, FR = K.args(); log = lambda *a: print("[press]", *a, flush=True); E = lambda k, d: float(os.environ.get(k, d)); rn = random.Random(16); random.seed(16); C.reset(); M = P.materials(); SS = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1)); T_ = .76; DAY2 = SHOT != "S07"
+# ---------------------------------------------------------------- the room
+wall = photo_grey("ACV_press_wall", "beige_wall_001", "#565c58", "#868c86", (.88, .97), .8, nstr=.7); dado = photo_grey("ACV_press_dado", "painted_plaster_wall", "#343c39", "#59625d", (.7, .9), .8, nstr=.5); flo = photo_grey("ACV_press_floor", "concrete_wall_006", "#2b302e", "#565c58", (.30, .55), .5, nstr=.3); rail = solid("ACV_press_rail", "#454c48", .6)
+YW = 2.25; C.box("ACV_press_floor", (0, -1, -.02), (16, 14, .04), flo, 0); C.box("ACV_press_wall", (0, YW + .1, 1.8), (16, .2, 3.6), wall, 0); C.box("ACV_press_dado", (0, YW - .012, .55), (16, .024, 1.1), dado, 0); C.box("ACV_press_rail", (0, YW - .02, 1.12), (16, .045, .045), rail, .006); C.box("ACV_press_skirt", (0, YW - .018, .06), (16, .036, .12), rail, .004)
+for x in (-4.6, 4.6): C.box("ACV_press_pillar", (x, YW - .10, 1.8), (.42, .22, 3.6), wall, .01)
+# ---------------------------------------------------------------- the cloth: flat on top, long soft folds where it hangs
+def cotton():
+    m = photo_grey("ACV_press_cloth", "painted_plaster_wall", "#bfc4be", "#ced2cb", (.86, .98), 1.0, nstr=.10); return m
+cl = cotton(); TW, TD, TY = 5.2, .82, .41; n = 1500; per = []; RR = .05
+hw, hd = TW / 2, TD / 2; tot = 2 * (TW + TD)
+for i in range(n):
+    s = i / n * tot
+    if s < TW: p = (-hw + s, -hd); nm = (0, -1)
+    elif s < TW + TD: p = (hw, -hd + s - TW); nm = (1, 0)
+    elif s < 2 * TW + TD: p = (hw - (s - TW - TD), hd); nm = (0, 1)
+    else: p = (-hw, hd - (s - 2 * TW - TD)); nm = (-1, 0)
+    cx, cy = max(-hw + RR, min(hw - RR, p[0])), max(-hd + RR, min(hd - RR, p[1])); d = Vector((p[0] - cx, p[1] - cy)); d = d.normalized() if d.length > 1e-6 else Vector(nm); per.append((cx + d.x * RR, cy + d.y * RR, d.x, d.y, s))
+rf = np.random.default_rng(4); FO = [(rf.uniform(.10, .42), rf.uniform(0, 6.28), rf.uniform(.3, 1)) for _ in range(7)]; cen = np.cumsum(rf.uniform(.16, .52, 60)); wid = rf.uniform(.030, .075, 60); dep_ = rf.uniform(.35, 1.0, 60)
+def fold(s, t):      # t 0 at the table's edge .. 1 at the floor: soft pipes that grow downwards and drift a little sideways
+    v = 0.0
+    for c, w, a in zip(cen, wid, dep_):
+        q = (s + .05 * t * math.sin(c * 9) - c) / (w * (1 + .7 * t))
+        if abs(q) < 3: v += a * math.exp(-q * q)
+    return v * .062 * float(SS((t - .02) / .75)) + .006 * math.sin(s * 5.1 + 2 * t) * t
+bm = bmesh.new(); ul = bm.loops.layers.uv.new("UVMap"); rows = []; NZ = 46
+for q in np.linspace(0, math.pi / 2, 7)[0:]: rows.append([(px - dx * .012 * (1 - math.sin(q)), py - dy * .012 * (1 - math.sin(q)), T_ + .003 - .012 * (1 - math.cos(q))) for px, py, dx, dy, s in per])
+for j in range(1, NZ + 1): t = j / NZ; rows.append([(px + dx * (fold(s, t) + .015 * t), py + dy * (fold(s, t) + .015 * t), (T_ - .009) * (1 - t) + .018 + .006 * math.sin(s * 3) * t) for px, py, dx, dy, s in per])
+vs = [[bm.verts.new((x, y + TY, z)) for x, y, z in r] for r in rows]; top_ = bm.faces.new(vs[0]); bm.faces.ensure_lookup_table()
+for a, b in zip(vs, vs[1:]):
+    for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+bm.normal_update()
+for f in bm.faces:
+    for lp in f.loops: v = lp.vert.co; lp[ul].uv = (v.x + v.y, v.y - v.z)
+tc_ = FB.new_obj("ACV_press_cloth", bm, [cl], smooth=True); me_ = tc_.data; me_.polygons[0].use_smooth = False; [setattr(e_, "use_edge_sharp", True) for e_ in me_.edges if set(e_.vertices) <= set(range(n))]; log("cloth")
+# ---------------------------------------------------------------- the empty chair: plain wood, cane back
+chairm = Y.grain_wood("ACV_chair_wood", "#2a241d", "#66594a", "z", rough=(.35, .55), fine=40, long_=3); cane = grain(solid("ACV_chair_cane", "#8f8468", .8), 200, .5, .001)
+def chair(x, y, yaw):
+    R = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(yaw), 4, "Z"); W = lambda a, b, c: tuple(R @ Vector((a, b, c))); z_ = math.radians(yaw)
+    for s_ in (-1, 1): K.tube(f"ACV_chair_post{s_}", [W(s_ * .215, .22, 0), W(s_ * .215, .23, .45), W(s_ * .222, .27, .84), W(s_ * .228, .33, 1.16)], .018, chairm, 6, kind="NURBS"); C.cyl(f"ACV_chair_leg{s_}", W(s_ * .21, -.20, 0), W(s_ * .21, -.20, .44), .018, chairm, 14)
+    C.box("ACV_chair_seat", W(0, 0, .455), (.47, .46, .035), chairm, .012, z_); C.box("ACV_chair_top", W(0, .318, 1.115), (.49, .028, .085), chairm, .013, z_); C.box("ACV_chair_low", W(0, .262, .74), (.44, .024, .045), chairm, .008, z_)
+    for i in range(19): a = -.198 + i * .022; C.cyl(f"ACV_cane_v{i}", W(a, .268, .755), W(a, .312, 1.08), .0020, cane, 8)
+    for j in range(14): h = .772 + j * .0225; yy = .268 + (h - .755) / .325 * .044; C.cyl(f"ACV_cane_h{j}", W(-.207, yy, h), W(.207, yy, h), .0020, cane, 8)
+CX = 0.0; chair(CX + (.0 if not DAY2 else .04), 1.12, 0 if not DAY2 else -11); P.tumbler(0, .30, .43, M, T_ + .0035); w_ = bpy.data.materials.new("ACV_press_water"); w_.use_nodes = True; B = w_.node_tree.nodes["Principled BSDF"]; B.inputs["Base Color"].default_value = (.02, .03, .03, 1); B.inputs["Roughness"].default_value = .02; bm = bmesh.new(); bm.faces.new([bm.verts.new((.30 + .0355 * math.cos(a), .43 + .0355 * math.sin(a), T_ + (.092 if not DAY2 else .040))) for a in np.linspace(0, 2 * math.pi, 49)[:-1]]); FB.new_obj("ACV_press_water", bm, [w_])
+# ---------------------------------------------------------------- the microphones: 4 kinds, no logo on any
+blk = solid("ACV_mic_black", "#16191a", .42); grm = grain(solid("ACV_mic_grey", "#5d6463", .38, metal=.5), 500, .08, .0002); chrome = FB.flat("ACV_mic_chrome", FB.srgb("#aab0af"), rough=.24, metal=1.0, coat=(0, .3)); foam = solid("ACV_mic_foam", "#24282a", .98); grain(foam, 420, .9, .0016); foam2 = solid("ACV_mic_foam2", "#4e5655", .98); grain(foam2, 420, .9, .0016); flag = solid("ACV_mic_flag", "#8b928f", .5); cab = solid("ACV_mic_cable", "#1b1e1f", .55)
+gril = bpy.data.materials.new("ACV_mic_grille"); gril.use_nodes = True; N, L = gril.node_tree.nodes, gril.node_tree.links; B = N["Principled BSDF"]; B.inputs["Metallic"].default_value = 1; B.inputs["Roughness"].default_value = .34; B.inputs["Base Color"].default_value = (.32, .34, .34, 1); tc = N.new("ShaderNodeUVMap"); ck = N.new("ShaderNodeTexBrick"); ck.inputs["Scale"].default_value = 1; ck.inputs["Mortar Size"].default_value = .10; ck.inputs["Brick Width"].default_value = .5; ck.inputs["Row Height"].default_value = .5; mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (46, 24, 1); L.new(tc.outputs[0], mp.inputs[0]); L.new(mp.outputs[0], ck.inputs["Vector"]); bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .9; bp.inputs["Distance"].default_value = .0012; bp.invert = True; L.new(ck.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs[0], B.inputs["Normal"])
+def ball(name, r, sz, mat):
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=28, radius=r, calc_uvs=True); [setattr(v, "co", Vector((v.co.x, v.co.y, v.co.z * sz))) for v in bm.verts]; o = FB.new_obj(name, bm, [mat], smooth=True)
+    if not o.data.uv_layers: o.data.uv_layers.new(name="UVMap")
+    return o
+def cable(x, y, z, out, seed):      # from the stand over the table's edge and down the cloth to the floor
+    r = random.Random(seed); ex = x + r.uniform(-.10, .14); yy = [y, y - .05, .10, .012, -.030]; pts = [(x, y, z), (x + r.uniform(-.03, .03), y - .05, T_ + .008), (x + (ex - x) * .5 + r.uniform(-.03, .03), max(.04, y * .5), T_ + .0075), (ex, .012, T_ + .0072), (ex, -.018, T_ - .012), (ex + .01, -.075, T_ - .20), (ex + .02, -.098, T_ - .45), (ex + .03, -.115, .05), (ex + .10, -.22, .008), (ex + .10 + r.uniform(-.3, .5), -.9, .006), (ex + r.uniform(-.8, .8), -2.6, .006)]
+    K.tube("ACV_mic_cable", [tuple(p) for p in Q.spline(pts, 90)], .0030, cab, 3)
+def mic(kind, x, y, yaw, tilt, h=.13, seed=0):
+    """its head points to the chair (+y) and up; yaw 0 = straight to the back"""
+    parts = []; base = [P.lathe("ACV_mic_base", [(.0001, .018), (.012, .018), (.015, .014), (.052, .011), (.060, .006), (.061, 0), (.0001, 0)], blk if kind != "gray" else grm, (0, 0, 0), 56), C.cyl("ACV_mic_stem", (0, 0, .012), (0, 0, h), .0055, chrome, 18)] if kind != "tripod" else [C.cyl(f"ACV_mic_leg{i}", (0, 0, .055), (.075 * math.cos(a), .075 * math.sin(a), .004), .0036, chrome, 12) for i, a in enumerate((.6, 2.7, 4.75))] + [C.cyl("ACV_mic_stem", (0, 0, .05), (0, 0, h), .0055, chrome, 18)]
+    if kind in ("ball", "gray", "tripod"):
+        parts += [P.lathe("ACV_mic_body", [(.0001, -.150), (.0088, -.150), (.0100, -.146), (.0112, -.05), (.0150, .0), (.0190, .030), (.0205, .036), (.0205, .042), (.0001, .042)], blk if kind != "gray" else grm, (0, 0, 0), 44)]; b = ball("ACV_mic_grille", .0255, 1.06, gril); b.location.z = .062; parts += [b, C.cyl("ACV_mic_band", (0, 0, .058), (0, 0, .066), .0262, chrome, 44), C.cyl("ACV_mic_switch", (0, .0112, -.045), (0, .0140, -.045), .004, grm, 14)]
+    elif kind == "foam":
+        parts += [P.lathe("ACV_mic_body", [(.0001, -.165), (.0098, -.165), (.0105, -.160), (.0125, .0), (.0001, .0)], blk, (0, 0, 0), 40)]; b = ball("ACV_mic_foam", .034, 1.28, foam if seed % 2 else foam2); b.location.z = .045; q = C.box("ACV_mic_flag", (0, 0, -.018), (.058, .058, .050), flag, .004); parts += [b, q]
+    elif kind == "neck":      # a thin bent neck that grows out of its foot
+        bpy.data.objects.remove(base.pop()); base.append(K.tube("ACV_mic_neck", Q.spline([(0, 0, .012), (0, -.012, h * .45), (0, .004, h * .82), (0, .050, h * 1.05)], 40), .0036, chrome, 3)); b = ball("ACV_mic_foam", .0135, 1.8, foam); b.location = (0, .066, h * 1.10); b.rotation_euler.x = math.radians(-62); base.append(b); A = Matrix.Translation((x, y, T_ + .0035)) @ Matrix.Rotation(math.radians(yaw), 4, "Z"); bpy.context.view_layer.update()
+        for o in base: o.matrix_world = A @ o.matrix_world
+        cable(x, y - .055, T_ + .008, 1, seed); return
+    clip = C.cyl("ACV_mic_clip", (0, 0, -.062), (0, 0, -.030), .0148, blk, 28); parts.append(clip)
+    A = Matrix.Translation((x, y, T_ + .0035)) @ Matrix.Rotation(math.radians(yaw), 4, "Z"); H_ = A @ Matrix.Translation((0, 0, h)) @ Matrix.Rotation(math.radians(-(90 - tilt)), 4, "X") @ Matrix.Translation((0, 0, .046)); bpy.context.view_layer.update()
+    for o in base: o.matrix_world = A @ o.matrix_world
+    for o in parts: o.matrix_world = H_ @ o.matrix_world
+    tail = H_ @ Vector((0, 0, -.155)); K.tube("ACV_mic_tail", [tuple(p) for p in Q.spline([tuple(tail), tuple(H_ @ Vector((0, 0, -.19))), (tail.x, tail.y - .055, (tail.z + T_) / 2), (x, y - .10, T_ + .012), (x + .01, y - .10, T_ + .008)], 30)], .0030, cab, 3); cable(x + .01, y - .10, T_ + .008, 1, seed)
+ROW = [("foam", -2.18, .30, -6, 30, .11), ("ball", -1.93, .24, 5, 34, .13), ("tripod", -1.66, .31, -4, 38, .16), ("neck", -1.44, .25, 0, 52, .24), ("foam", -1.20, .30, 6, 32, .12), ("gray", -.98, .23, -5, 34, .14), ("ball", -.77, .31, -10, 36, .12), ("foam", -.57, .24, -12, 36, .15), ("neck", -.41, .33, -8, 55, .23), ("tripod", -.27, .23, -10, 38, .13), ("foam", -.12, .29, -3, 36, .10), ("ball", .02, .23, 2, 38, .12), ("gray", .16, .30, 10, 36, .15), ("foam", .52, .27, 14, 34, .12), ("ball", .75, .30, 10, 34, .13), ("neck", .98, .25, 6, 52, .24), ("foam", 1.24, .30, -4, 32, .12), ("tripod", 1.52, .26, 5, 36, .15)]
+if DAY2: ROW = [("ball", -.36, .27, 38, 20, .12)]
+for i, (k, x, y, yaw, tl, h) in enumerate(ROW): mic(k, x, y, yaw, tl, h, i)
+log("microphones", len(ROW))
+if DAY2:      # 1 typed sheet: rows of small grey marks, no letters
+    pm = bpy.data.materials.new("ACV_press_sheet"); pm.use_nodes = True; N, L = pm.node_tree.nodes, pm.node_tree.links; B = N["Principled BSDF"]; B.inputs["Roughness"].default_value = .85; W_, H_ = 620, 877; im = np.ones((H_, W_)) * .80; r = np.random.default_rng(8); y = 96
+    for ln in range(27):
+        x = 78 + (40 if ln in (0, 8, 17) else 0); end = W_ - r.integers(70, 120) if ln not in (7, 16, 26) else r.integers(220, 420)
+        if ln in (2,): y += 22
+        while x < end:
+            for _ in range(int(r.integers(2, 9))):
+                a_ = r.uniform(.30, .52); hh = int(r.choice((6, 6, 6, 9))); im[y - hh:y, x:x + 4] = a_; im[y - hh + 2:y - 1, x + 1:x + 3] = r.uniform(.45, .8); x += 6
+            x += 7
+        y += 26 if ln not in (7, 16) else 40
+    img = bpy.data.images.new("ACV_press_sheet", W_, H_); a_ = np.ones((H_, W_, 4), np.float32); a_[..., :3] = im[::-1, :, None] * np.array([1, .985, .94]); img.pixels.foreach_set(a_.ravel()); img.pack(); t = N.new("ShaderNodeTexImage"); t.image = img; L.new(t.outputs[0], B.inputs["Base Color"]); nu, nv = 40, 56; V, F_ = [], []
+    for j in range(nv + 1):
+        for i in range(nu + 1): u, v = i / nu * 2 - 1, j / nv * 2 - 1; V.append((u * .105, v * .1485, .0008 + .010 * max(0, u * .6 + v * .8 - .55) ** 2 * 2.2 + .0014 * (1 - abs(v)) * (1 + math.sin(u * 2.4)) + .006 * abs(u) ** 6 * (v < 0) * abs(v) ** 3))
+    o = K.mesh("ACV_press_sheet", V, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], pm); uv = o.data.uv_layers.new(name="UVMap"); [setattr(uv.data[lp], "uv", ((o.data.loops[lp].vertex_index % (nu + 1)) / nu, (o.data.loops[lp].vertex_index // (nu + 1)) / nv)) for p in o.data.polygons for lp in p.loop_indices]; o.location = (.03, .40, T_ + .0045); o.rotation_euler.z = math.radians(-7); s = o.modifiers.new("t", "SOLIDIFY"); s.thickness = .0002; s.offset = 1
+RC.recolour(subjects=["ACV_mic", "ACV_tumbler", "ACV_press_cloth", "ACV_press_sheet"], warm=[], warm_emit=[], subject_sat=.35, sat=.14, keep=["ACV_sun", "ACV_press_sheet", "ACV_mic_grille"])
+for m in bpy.data.materials:
+    for q in (m.node_tree.nodes if m.node_tree else []):
+        if q.type == "BSDF_PRINCIPLED" and m.name.startswith(("ACV_press", "ACV_mic_foam", "ACV_chair", "ACV_mic_flag")): q.inputs["Coat Weight"].default_value = 0
+# ---------------------------------------------------------------- light
+Q.sky((.010, .018, .020), (.030, .050, .050), .4, .5); sc = bpy.context.scene
+if not DAY2:
+    a = P.area("ACV_press_warm", (.35, .10, 2.9), (.05, .75, .8), (.55, .35), E("WARM", "34"), (1.0, .66, .36)); a.data.color = (1.0, .64, .34); a.visible_glossy = True; b = P.area("ACV_press_cool", (-3.6, -3.2, 2.6), (0, .6, .8), (2.4, 1.6), E("COOL", "42"), (.72, .92, .92)); b.data.color = (.70, .92, .92)
+    FL = [(26, -2.6, 1.0), (49, -.9, .7), (88, -1.7, 1.0), (106, .5, .55), (131, -2.2, .9), (168, -.6, 1.0), (184, .9, .7), (212, -1.5, 1.0), (246, .3, .9), (262, -1.0, .6), (296, 1.1, 1.0), (322, -.5, 1.0), (338, .6, .6), (372, -1.2, 1.0), (398, .8, .9), (431, -.2, 1.0)]
+    for i, (f, x, e) in enumerate(FL):      # a flash is 1 bright frame, a weak one after it, then dark; its light is small, so the shadows on the wall are sharp
+        l = P.point(f"ACV_flash_{i}", (x, -1.35 - .35 * (i % 3), .86 + .07 * (i % 3)), 0, .022); l.data.color = (.90, .97, 1.0); l.visible_glossy = True; en = E("FLASH", "330") * e
+        for g, v in ((f - 1, 0), (f, en), (f + 1, en * .30), (f + 2, en * .05), (f + 3, 0)): l.data.energy = v; l.data.keyframe_insert("energy", frame=g)
+        for fc in l.data.animation_data.action.layers[0].strips[0].channelbags[0].fcurves: [setattr(k, "interpolation", "CONSTANT") for k in fc.keyframe_points]
+        for g, h in ((1, True), (f, False), (f + 3, True)): l.hide_render = h; l.keyframe_insert("hide_render", frame=g)
+else:
+    a = P.area("ACV_press_night", (-3.4, -3.0, 2.8), (0, .6, .8), (2.4, 1.6), E("COOL", "10"), (.70, .92, .92)); d = P.area("ACV_press_door", (4.4, -.9, 1.35), (.0, .42, .74), (.10, 2.0), 1, (.86, .96, .93)); d.data.color = (.84, .95, .92); d.data.spread = math.radians(70)
+    for f in range(1, FRAMES + 1, 4):      # a door opens slowly: the strip of light gets wider and brighter, then it holds
+        t = float(SS((f - 30) / 210)) if SHOT == "S08" else 1.0 - .62 * float(SS((f - 90) / 520));      # S09: the door closes slowly while the camera leaves
+        d.data.size = .05 + .62 * t; d.data.energy = E("DOOR", "46") * (.10 + .90 * t); d.data.keyframe_insert("size", frame=f); d.data.keyframe_insert("energy", frame=f)
+sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False
+END = ((.02, -.86, 1.235), (.02, 1.10, .905))
+if SHOT == "S07": MV.path(FRAMES, [(0, (-2.52, -.26, .985), (-1.62, .62, .905), (-2.18, .30, .92), 0, 30), (.42, (-1.32, -.30, 1.02), (-.42, .74, .915), (-.98, .26, .94), 0, 30), (.74, (-.42, -.50, 1.10), (.02, 1.02, .92), (-.12, .30, .92), 0, 31), (1, *END, (0, 1.30, .95), 0, 32)], fstop=E("FST", "5.6"), a=.10, hold=66)
+elif SHOT == "S08": MV.path(FRAMES, [(0, *END, (0, .42, .80), 0, 32), (1, *END, (0, .42, .80), 0, 32)], fstop=E("FST", "5.6"))
+else: MV.path(FRAMES, [(0, *END, (0, .42, .80), 0, 32), (1, (-.95, -4.6, 3.15), (-.95, .70, .95), (0, .42, .80), 0, 30)], fstop=E("FST", "5.6"), a=.22, hold=96)
+sc.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or "1,262,528", E("EXP", ".15"), log)
