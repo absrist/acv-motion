@@ -187,9 +187,16 @@ def lamp(n, x, y, z, power=40, halo=1.1):
 LAMPS = []; LIN = lambda ob: [setattr(k, "interpolation", "LINEAR") for c in __import__("walk3d").curves(ob.animation_data.action) for k in c.keyframe_points]
 sys.path.insert(0, os.path.join(VEER, "figures"))
 if SHOT == "S08":
-    q = lamp("lampA", 0, 0, 0, E("LAMPW", "55"), 1.7); LAMPS.append(q)
-    for f in range(1, FRAMES + 3, 3):      # it stands still; then somebody lifts it and it goes, deeper into the trees
-        t = max(0.0, (f - E("GO", "205")) / 24); s = .62 * max(0, t - .6) ** 1.0 * min(1, t / 2.2); x = 4.55 + .42 * s; y = 13.4 + 1.02 * s; q.location = (x, y, gf(x, y) + .16 + .52 * float(SS(t / .9)) + .035 * math.sin(s * 8.2) * min(1, s)); q.rotation_euler = (.10 * math.sin(s * 4.1) * min(1, s), 0, 0); q.keyframe_insert("location", frame=f); q.keyframe_insert("rotation_euler", frame=f)
+    # 26 Dec: a lantern alone hung in the air, so a man holds it. He stands still with it, then he walks off, deeper into the trees
+    import people3d as PP, walk3d as W3
+    q = lamp("lampA", 0, 0, 0, E("LAMPW", "55"), 1.7); LAMPS.append(q); GO = int(E("GO", "205")); x0, y0, sl, Hh, SPD = E("MX", "4.75"), E("MY", "12.6"), E("MSL", ".20"), 1.70, E("MSPD", "1.0"); pth = lambda y: x0 + sl * (y - y0)
+    col = bpy.data.collections.get("ACV_people") or bpy.data.collections.new("ACV_people"); col.name in C.col().children or C.col().children.link(col)
+    fg = PP.person("ACV_fig_0", "man-trousers", Hh, False, col); fg.location = (x0, y0, gf(x0, y0) - .012); PP.look(fg, "guard"); W3.walk(fg, frames=(GO, FRAMES + 2), phase=0.0, speed=SPD, ground=lambda x, y: gf(x, y), path=pth); bo = next(c for c in fg.children if c.name.endswith("_body")); ids = None
+    for f in [1] + list(range(GO, FRAMES + 3, 2)):      # the lantern hangs in his right hand: we follow that hand
+        bpy.context.scene.frame_set(f); ev = bo.evaluated_get(bpy.context.evaluated_depsgraph_get()); me_ = ev.data; co = np.empty(len(me_.vertices) * 3, np.float32); me_.vertices.foreach_get("co", co); mw = np.array(ev.matrix_world); co = co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3]
+        if ids is None:
+            rel = co - np.array([x0, y0, gf(x0, y0)]); ok = np.where((rel[:, 2] > .36 * Hh) & (rel[:, 2] < .52 * Hh) & (rel[:, 0] > .11 * Hh))[0]; ok = ok[np.argsort(rel[ok, 2])]; ids = ok[:max(20, len(ok) // 6)]; print("[camp] hand", len(ok), rel[ids].mean(0).round(3))
+        h_ = co[ids].mean(0); a_ = max(0, f - GO) / 24 * 5.2; sw = min(1, max(0, f - GO) / 24); q.location = (h_[0] + .03, h_[1] + .02, h_[2] - .215); q.rotation_euler = (.09 * math.sin(a_) * sw, .03 * math.sin(a_ * .5) * sw, 0); q.keyframe_insert("location", frame=f); q.keyframe_insert("rotation_euler", frame=f)
 if SHOT == "S09":
     for i, (x0, y0, vx, vy, ph) in enumerate(((-1.9, 4.4, -.02, 1.55, 0), (.7, 6.4, .26, 1.70, 2.1), (3.9, 3.8, .52, 1.62, 4.0))):
         import people3d as PP, walk3d as W3
