@@ -24,10 +24,10 @@ def path(keys, u):
     return p[i] * (2 * s ** 3 - 3 * s ** 2 + 1) + m[i] * h * (s ** 3 - 2 * s ** 2 + s) + p[i + 1] * (3 * s ** 2 - 2 * s ** 3) + m[i + 1] * h * (s ** 3 - s ** 2)
 
 
-def evened(keys, r=.22, amount=1.0):
-    """a warp for fly(): the picture moves at an even speed along the whole path (turning + travelling, measured at the focus point), with a soft start and end. amount 0..1 mixes it with the plain ease"""
+def evened(keys, r=.22, amount=1.0, near=.35):
+    """a warp for fly(): the picture moves at an even speed along the whole path (turning + travelling, measured at the focus point), with a soft start and end. amount 0..1 mixes it with the plain ease. near = below this distance (m) it stops counting; smaller for a camera that goes along paper or a cup"""
     n = 400; us = np.linspace(0, 1, n + 1); g = lambda i, u: path([(k[0], k[i]) for k in keys], u); P, A = [g(1, u) for u in us], [g(2, u) for u in us]; Fo = [g(3, u) for u in us] if keys[0][3] is not None else A; v = []
-    for i in range(n): d0, d1 = (A[i] - P[i]).normalized(), (A[i + 1] - P[i + 1]).normalized(); t = P[i + 1] - P[i]; v.append(math.hypot(d0.angle(d1), .8 * t.length / max(.35, (Fo[i] - P[i]).length)))
+    for i in range(n): d0, d1 = (A[i] - P[i]).normalized(), (A[i + 1] - P[i + 1]).normalized(); t = P[i + 1] - P[i]; v.append(math.hypot(d0.angle(d1), .8 * t.length / max(near, (Fo[i] - P[i]).length)))
     v = np.array(v); k = np.hanning(43); k /= k.sum(); v = np.convolve(np.pad(v, 21, "edge"), k, "valid"); v = np.maximum(v, v.mean() * .12); s = np.concatenate([[0], np.cumsum(v)]); s /= s[-1]
     return lambda x: (1 - amount) * ease(x, r) + amount * float(np.interp(ease(x, r), s, us))
 

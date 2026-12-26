@@ -1,0 +1,8 @@
+EAT near=35
+NEG2 near=30 end=.93
+NINE from=.15 near=30
+STAGE 
+YARD 
+
+mist and sky the same colour at the horizon (air_match_v1.py, SAVE=<out.blend>; test with air_check_v1.py):
+KOV both | KOV2 both | GATEOUT both | SHUT mist | SHUTUP mist

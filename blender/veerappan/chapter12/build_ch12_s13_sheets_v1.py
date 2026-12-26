@@ -40,8 +40,8 @@ LAND = tuple(int(E(f"L{i}", d)) for i, d in ((1, "150"), (2, "290"), (3, "430"))
 if SHOT != "S13OUT":
     for i, (f, rot, dx, dy) in enumerate(zip(LAND, (2.6, -1.4, .9), (.004, -.003, .001), (-.004, .003, 0))): paper(i, f, rot, dx, dy, S_)
     # up past the edges of the sheets, over the top, and round to the front corner
-    ks = [(0, m(.052, -.135, T0 + .030), m(.205, .062, T0 + .036), m(.205, .062, T0 + .036)), (.24, m(.047, -.150, T0 + .095), m(.208, .062, T0 + .100), m(.205, .062, T0 + .1)), (.52, m(.034, -.215, T0 + .255), m(.262, .085, T0 + .160), m(.25, .05, TOPZ)), (.78, m(.120, -.330, T0 + .400), m(.300, .100, T0 + .150), m(.30, .08, TOPZ)), (1, m(.215, -.375, T0 + .455), m(.312, .108, T0 + .150), m(.31, .1, TOPZ))]
-    ev = evened(ks, E("R", ".20")); fly(ks, E("LENS", "42"), E("FST", "6.3"), warp=lambda x: ev(min(1, x / .93)))
+    Z0 = E("Z0", ".055"); ks = [(0, m(.052, -.135 - E("BACK", "0"), T0 + Z0), m(.205, .062, T0 + Z0 + .006), m(.205, .062, T0 + Z0 + .006)), (.24, m(.047, -.150, T0 + .095), m(.208, .062, T0 + .100), m(.205, .062, T0 + .1)), (.52, m(.034, -.215, T0 + .255), m(.262, .085, T0 + .160), m(.25, .05, TOPZ)), (.78, m(.120, -.330, T0 + .400), m(.300, .100, T0 + .150), m(.30, .08, TOPZ)), (1, m(.215, -.375, T0 + .455), m(.312, .108, T0 + .150), m(.31, .1, TOPZ))]
+    ev = evened(ks, E("R", ".20"), near=E("NEAR", ".10")); fly(ks, E("LENS", "42"), E("FST", "6.3"), warp=lambda x: ev(min(1, x / E("UP", ".93"))))
 else:      # the last picture: nothing lands any more. 3 sheets more on each side, so both stay the same height
     for side in (-1, 1):
         for i, (rot, dx, dy) in enumerate(zip((2.6, -1.4, .9), (.004, -.003, .001), (-.004, .003, 0))): o = paper(i, -40, rot, dx, dy, side)
