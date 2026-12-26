@@ -4,7 +4,7 @@
   SHOT=S01 FB1_RES=1920x1080 blender -b --factory-startup -y --python build_ch12_s01_shed_v1.py -- <out.blend> <still.png> <samples> <frames>"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); SHOT = os.environ.get("SHOT", "S01"); os.environ.setdefault("FB1_FRAMES", {"S01": "408", "S02": "336"}[SHOT]); sys.path[:0] = [HERE, os.path.join(VEER, "chapter7"), os.path.join(VEER, "chapter3")]
-import ch03_common as Q, ch03_yard as Y
+import ch03_common as Q, ch03_yard as Y, ch03_trees as T
 from ch03_common import *
 import ch07_cam as MV, van12 as VN
 OUTB, STILL, SMP, FR = K.args(); log = lambda *a: print("[shed]", *a, flush=True); E = lambda k, d: float(os.environ.get(k, d)); rn = random.Random(9); random.seed(9); C.reset(); M = P.materials(); FRAMES = int(os.environ["FB1_FRAMES"]); ONE = SHOT == "S01"
@@ -31,7 +31,7 @@ C.box("ACV_shed_yard", (0, 60, -.08), (160, 98, .10), dirt, 0); TP = C.tree_prot
 while len(tr) < 26:
     y = 24 + 50 * q_.random(); x = q_.uniform(-.8, .8) * y
     if all(math.hypot(x - a, y - b) > 5 for a, b, *_ in tr): tr.append((x, y, -.2, q_.choice((0, 1, 2)), q_.uniform(9, 13)))
-Q.put("ACV_shed_trees", TP, tr, 3); log("shed")
+T.FADE = True; LF = T.tidy(TP); T.plant("ACV_shed_trees", LF, [(x, y, k, s) for x, y, z, k, s in tr], lambda x, y: -.03, .3, .03, seed=3); log("shed")
 # ---------------------------------------------------------------- the van stands with its back to us (its x = the world's y)
 v = VN.van(M, dome=E("DOME", "3.0")); R_ = v["root"]; R_.rotation_euler.z = math.radians(90); VN.doors(v, .93 if ONE else 0.0, .97 if ONE else 0.0); bpy.context.view_layer.update(); W = lambda x, y, z: Vector((-y, x, z)); log("van")
 # ---------------------------------------------------------------- the lamp: an enamel shade on a wire, over the back doors
@@ -95,6 +95,6 @@ for m in bpy.data.materials:
     if m.node_tree and m.name.startswith(("ACV_shed", "ACV_rack", "ACV_tool_handle", "ACV_van_canvas", "ACV_van_mattress")):
         for q in m.node_tree.nodes:
             if q.type == "BSDF_PRINCIPLED": q.inputs["Coat Weight"].default_value = 0
-SK = E("SKY", ".40"); Q.sky((.10, .165, .17), (.20, .29, .29), SK, .4); Q.air([m for m in bpy.data.materials if m.name.startswith(("ACV_shed_dirt", "ACV_leaf", "ACV_bark", "ACV_t_"))], 9, 52, .93, (.185, .27, .27), SK)
+SK = E("SKY", ".40"); Q.sky((.10, .165, .17), (.20, .29, .29), SK, .4); Q.air([m for m in bpy.data.materials if m.name.startswith("ACV_shed_dirt")], 24, 84, .95, (.185, .27, .27), SK); Q.air([m for m in bpy.data.materials if m.name.startswith(("ACV_leaf", "ACV_trunk", "ACV_foot", "ACV_bark"))], 24, 84, .95, (.185, .27, .27), SK)
 dl = P.area("ACV_doorlight", (0, YB + .3, 1.7), (0, 0, 1.0), (2 * DOOR, 3.3), E("DOORL", "150"), (.55, .78, .80)); dl.visible_camera = False; fl_ = P.area("ACV_fill", (-3.5, -9.0, 3.6), (0, -2, 1), (5, 3), E("FILL", "300"), (.55, .78, .80)); fl_.visible_camera = False; fl_.visible_glossy = False
 sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; sc.cycles.transparent_max_bounces = 16; sc.frame_set(1); Q.finish(OUTB, STILL, SMP, FR or "1", E("EXP", ".5"), log)
