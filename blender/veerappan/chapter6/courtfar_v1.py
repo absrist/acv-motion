@@ -20,6 +20,11 @@ for o in bpy.data.objects:
     if o.name.startswith(("ACV_wood_nearest", "ACV_wood_near")):
         for q in o.material_slots:
             if q.material and q.material not in have: old = bpy.data.materials.get(q.material.name.rsplit(".", 1)[0]); q.material = old if old and old in have else q.material
-bm = bmesh.new(); GP = tuft_protos(("#5f6a49", "#7c7f58"), 1, (.05, .16)); xy = [(X0 + rs * (2 + d * .8), Y0 + 1.2 + d) for rs, d in ((random.uniform(-1, 1), 26 * random.random() ** 1.7) for _ in range(16000))]; tufts("ACV_grass", GP, xy, gz, 12, (.5, 1.1)); hz_ = Q.air([m_ for m_ in bpy.data.materials if m_.name.startswith("ACV_leaf_grass") or m_.name.startswith("ACV_tuft")], 20, 170, .8, L0, E("SKY", ".95"))
+
+for o in bpy.data.objects:
+    if o.name.startswith("ACV_wood_nearest"):
+        for q in o.material_slots:
+            if q.material: nm = "ACV_near_" + q.material.name; q.material = bpy.data.materials.get(nm) or q.material.copy(); q.material.name = nm
+dim(("ACV_near_",), .30); GP = tuft_protos((os.environ.get("GR1", "#3d5046"), os.environ.get("GR2", "#50614f")), 1, (.035, .10)); xy = [(X0 + rs * (2 + d * .8), Y0 + 1.2 + d) for rs, d in ((random.uniform(-1, 1), 46 * random.random() ** 1.5) for _ in range(34000)) if random.random() < 1.15 - d / 40]; tufts("ACV_grass", GP, xy, gz, 12, (.5, 1.1)); hz_ = Q.air([m_ for m_ in bpy.data.materials if m_.name.startswith("ACV_leaf_grass") or m_.name.startswith("ACV_tuft")], 20, 170, .8, L0, E("SKY", ".95"))
 SL = E("SLIDE", "1.75"); aim = Vector((3.5, 0, 10.5)); ks = [(t, (X0 + .02 + SL * t, Y0, 1.72), tuple(aim + Vector((SL * t * .35, 0, 0))), (0, -8, 6)) for t in np.linspace(0, 1, 7)]
 fly(ks, E("LENS", "44"), 2.8, warp=lambda x: ease(min(1, x / .60), .34)); sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; OUTB, STILL, SMP, FR = ARGS; Q.finish(OUTB, STILL, SMP, FR or "1", E("EXP", ".10"), log)
