@@ -19,7 +19,7 @@ def road(X, Y_):
     return d
 RW = 1.95
 def H(X, Y_): d = road(X, Y_); r = 1 - SS((d - RW) / 1.3); rut = np.exp(-((d - .78) / .24) ** 2); return .20 * Q.fbm(X, Y_, 8, 3, 3) * (1 - r) + .028 * Q.fbm(X, Y_, 1.2, 3, 6) - .06 * r - .035 * rut * r + .16 * np.exp(-((d - RW - 1.5) / .8) ** 2)
-earth = photo_grey("ACV_gh_earth", "dry_ground_01", "#4e4c44", "#8a8474", (.86, .98), .32, nstr=.8); HS.ground_mix(earth, "road", .36); FL_ = lambda X, Y_: 1 - SS((road(X, Y_) + .5 * Q.fbm(X, Y_, 1.6, 3, 5) - RW) / .9)
+earth = photo_grey("ACV_gh_earth", "gravelly_sand", "#4e4c44", "#8a8474", (.86, .98), .32, nstr=.8); HS.ground_mix(earth, "road", .36); FL_ = lambda X, Y_: 1 - SS((road(X, Y_) + .5 * Q.fbm(X, Y_, 1.6, 3, 5) - RW) / .9)
 land, FLa = C.terrain("ACV_ve_land", -110, 130, -40, 150, (420, 380), lambda X, Y_: H(X, Y_) - .03, earth); near, FN = C.terrain("ACV_ve_near", -14, 18, -20, 30, (520, 800), H, earth); gz = lambda x, y: float(C.ground_z(FN if -13.9 < x < 17.9 and -19.9 < y < 29.9 else FLa, np.array([x]), np.array([y]))[0]); [HS.set_attr(o, "road", FL_) for o in (land, near)]; log("land")
 # ---------------------------------------------------------------- big trees; low houses as shapes in the mist
 TP = C.tree_protos(); LF = T.tidy(TP); BIG = [(3.62, -10.6, 0, 14.5), (-5.6, 5.5, 2, 14), (6.4, 6.5, 1, 14), (-6.4, 17.5, 0, 14.5), (5.4, 24, 2, 14), (-1.8, 34, 1, 14), (-7.6, -7.5, 1, 14)]
@@ -35,15 +35,15 @@ gm = FB.flat("ACV_gh_grassmat", FB.srgb("#59614f"), rough=.88); GP = Y.grass_pro
 # ---------------------------------------------------------------- the van, or its cab from inside
 VX = -.35; ROT = math.radians(90)
 if SHOT != "S04":
-    v = VN.van(M, dome=1.0, tail=1.0, items=True); R_ = v["root"]; R_.location = (VX, 0, gz(VX, 0) + .02); R_.rotation_euler.z = ROT; DOME = E("DOME", "46"); dm = v["dome"]; ln = next(n for n in v["lens"].node_tree.nodes if n.type == "EMISSION"); dm.color = (1.0, .70, .40)
+    v = VN.van(M, dome=1.0, tail=1.0, items=True); R_ = v["root"]; R_.location = (VX, 0, gz(VX, 0) + .02); R_.rotation_euler.z = ROT; [setattr(o, "location", o.location + Vector((.46, 0, 0))) for o in v["items"]["stretcher"]]; DOME = E("DOME", "46"); dm = v["dome"]; ln = next(n for n in v["lens"].node_tree.nodes if n.type == "EMISSION"); dm.color = (1.0, .70, .40)
     tails = [n for m in bpy.data.materials if m.name.startswith("ACV_lantern_tail") for n in m.node_tree.nodes if n.type == "EMISSION"]; tl_l = []
-    for s in (-1, 1): d = bpy.data.lights.new("ACV_lantern_tailglow", "POINT"); d.color = (1.0, .42, .12); d.shadow_soft_size = .06; o = bpy.data.objects.new("ACV_lantern_tailglow", d); C.col().objects.link(o); o.parent = R_; o.location = (-2.72, s * .86, 1.15); tl_l.append(d)
+    for s in (-1, 1): d = bpy.data.lights.new("ACV_lantern_tailglow", "POINT"); d.color = (1.0, .42, .12); d.shadow_soft_size = .06; o = bpy.data.objects.new("ACV_lantern_tailglow", d); C.col().objects.link(o); o.parent = R_; o.visible_glossy = False; o.location = (-3.0, s * .84, 1.12); tl_l.append(d)
     def dim(keys):
         for f, k in keys: dm.energy = DOME * k; dm.keyframe_insert("energy", frame=f); ln.inputs[1].default_value = 7.0 * k; ln.inputs[1].keyframe_insert("default_value", frame=f)
     def tail(keys):
         for f, k in keys:
             for n in tails: n.inputs[1].default_value = 16 * k; n.inputs[1].keyframe_insert("default_value", frame=f)
-            for d in tl_l: d.energy = 5.0 * k; d.keyframe_insert("energy", frame=f)
+            for d in tl_l: d.energy = 2.2 * k; d.keyframe_insert("energy", frame=f)
     if SHOT == "S03":      # 2 dips: somebody steps in, twice
         VN.doors(v, .84, .90); tail([(1, 0)]); dim([(1, 1), (318, 1), (330, .34), (344, .42), (362, 1), (402, 1), (413, .30), (428, .40), (448, 1), (FRAMES, 1)])
     else:
@@ -61,7 +61,7 @@ else:
     def bx(n, c, s, m, r=.02): x, y, z = W(*c); return C.box(n, (x, y, z), (s[1], s[0], s[2]), m, r)
     for b in (.42, -.42):      # 2 plain seats: a cushion, a back that leans, a head piece on 2 rods, 1 seam
         bx("ACV_cab_cushion", (.98, b, 1.02), (.52, .52, .16), seat, .06); bk = bx("ACV_cab_back", (.72, b, 1.36), (.13, .50, .66), seat, .055); bk.rotation_euler.x = math.radians(9); hd = bx("ACV_cab_head", (.655, b, 1.815), (.10, .29, .17), seat, .045); hd.rotation_euler.x = math.radians(7); [C.cyl("ACV_cab_rod", W(.685, b + s * .07, 1.62), W(.660, b + s * .07, 1.76), .006, met, 10) for s in (-1, 1)]
-    da = bx("ACV_cab_dash", (1.83, 0, 1.24), (.46, 1.72, .30), blk, .06); bx("ACV_cab_dashtop", (1.92, 0, 1.40), (.36, 1.74, .05), blk, .02); bx("ACV_cab_hood", (1.66, -.42, 1.43), (.22, .40, .035), blk, .015)
+    da = bx("ACV_cab_dash", (1.83, 0, 1.24), (.46, 1.72, .30), blk, .06); bx("ACV_cab_dashtop", (1.92, 0, 1.40), (.36, 1.74, .05), blk, .02); bx("ACV_cab_hood", (1.72, -.42, 1.462), (.22, .40, .035), blk, .015)
     pan = bx("ACV_cab_cluster", (1.665, -.42, 1.345), (.05, .36, .13), blk, .012)
     def dial(b, r, ang):
         em_ = emit("ACV_lantern_dial", "#ffb268", E("DIAL", "1.5")); n = 27; a0, a1 = math.radians(215), math.radians(-35)
@@ -74,7 +74,7 @@ else:
     for s in (-1, 1):      # pillars, doors, the frame of the side windows
         K.tube("ACV_cab_pillar", [W(2.10, s * .86, 1.42), W(1.86, s * .845, 1.80), W(1.55, s * .82, 2.25)], .038, lin_, 6); bx("ACV_cab_door", (1.35, s * .92, 1.14), (1.5, .06, .74), lin_, .03); bx("ACV_cab_post", (.66, s * .90, 1.75), (.11, .07, 1.25), lin_, .03); K.tube("ACV_cab_sill", [W(2.05, s * .885, 1.515), W(.70, s * .885, 1.515)], .020, blk, 4); K.tube("ACV_cab_sidetop", [W(1.56, s * .83, 2.25), W(.60, s * .86, 2.28)], .034, lin_, 5)
     bx("ACV_cab_header", (1.52, 0, 2.29), (.12, 1.72, .09), lin_, .03); bx("ACV_cab_roof", (.45, 0, 2.38), (2.3, 1.95, .04), lin_, 0); bx("ACV_cab_floor", (1.0, 0, .87), (2.4, 1.95, .04), blk, 0); mr_ = bx("ACV_cab_mirror", (1.50, .02, 2.13), (.022, .23, .065), blk, .012); [C.cyl("ACV_cab_wiper", W(2.075, b, 1.50), W(1.90, b + .30, 1.735), .005, blk, 8) for b in (-.55, .08)]
-    d = bpy.data.lights.new("ACV_lantern_dials", "AREA"); d.shape = "RECTANGLE"; d.size, d.size_y = .30, .08; d.energy = E("DIALW", "1.6"); d.color = (1.0, .66, .36); o = bpy.data.objects.new("ACV_lantern_dials", d); C.col().objects.link(o); o.location = W(1.60, -.42, 1.35); o.rotation_euler = (Vector(W(.6, -.25, 1.6)) - Vector(W(1.60, -.42, 1.35))).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = False; log("cab")
+    d = bpy.data.lights.new("ACV_lantern_dials", "AREA"); d.shape = "RECTANGLE"; d.size, d.size_y = .30, .08; d.energy = E("DIALW", "1.6"); d.color = (1.0, .66, .36); o = bpy.data.objects.new("ACV_lantern_dials", d); C.col().objects.link(o); o.location = W(1.60, -.42, 1.35); o.rotation_euler = (Vector(W(.6, -.25, 1.6)) - Vector(W(1.60, -.42, 1.35))).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = False; q_ = P.area("ACV_cab_soft", W(-.35, .55, 2.15), W(1.0, -.1, 1.45), (1.0, .5), E("CABF", "2.2"), (.66, .86, .90)); q_.visible_glossy = False; q_.visible_camera = False; q2 = P.area("ACV_cab_sky", W(1.75, .2, 2.15), W(.9, 0, 1.4), (1.2, .25), E("CABS", "3"), (.66, .86, .90)); q2.visible_camera = False; q2.visible_glossy = False; log("cab")
 # ---------------------------------------------------------------- night: a sky a little lighter than the trees, mist, no moon
 RC.recolour(subjects=["ACV_ambulance"], warm=["ACV_lantern"], warm_emit=["ACV_lantern"], subject_sat=.18, sat=.14, keep=["ACV_lantern", "ACV_van_glass", "ACV_sun"]); P.grey_leaves(.15, .9)
 for m in bpy.data.materials:
@@ -95,8 +95,8 @@ if SHOT == "S05":      # mist at the wheels: 6 soft sheets, they fade in above t
     mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (.35, .9, 1.1); L.new(ge.outputs["Position"], mp.inputs[0]); nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1; nz.inputs["Detail"].default_value = 3; L.new(mp.outputs[0], nz.inputs["Vector"]); tc = N.new("ShaderNodeTexCoord"); sx = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sx.inputs[0])
     for f, x in ((1, 0.0), (FRAMES, 2.2)): mp.inputs["Location"].default_value = (x, 0, x * .12); mp.inputs["Location"].keyframe_insert("default_value", frame=f)
     if mp.id_data.animation_data: [setattr(k, "interpolation", "LINEAR") for c in K.C.fcurves(mp.id_data) for k in c.keyframe_points] if hasattr(K.C, "fcurves") else None
-    al = mul(mul(mul(ramp(.0, .30, sp.outputs[2]), ramp(1.35, .35, sp.outputs[2])), ramp(.30, .72, nz.outputs["Fac"])), mul(ramp(0, .16, sx.outputs[0]), ramp(1, .84, sx.outputs[0]))); al = mul(al, E("LOWM", ".42")); L.new(al, mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o_.inputs[0]); m.cycles.emission_sampling = "NONE"
-    for i, y in enumerate((-3.6, -2.95, -1.4, .4, 2.6, 6.0)): w = 7 + i * 1.5; p_ = K.mesh(f"ACV_mist_low{i}", [(-w, y, -.05), (w, y, -.05), (w, y, 1.4), (-w, y, 1.4)], [(0, 1, 2, 3)], [m]); p_.visible_shadow = False; p_.visible_diffuse = False; p_.visible_glossy = False
+    al = mul(mul(mul(ramp(.0, .30, sp.outputs[2]), ramp(1.35, .35, sp.outputs[2])), ramp(.30, .72, nz.outputs["Fac"])), mul(ramp(0, .16, sx.outputs[0]), ramp(1, .84, sx.outputs[0]))); oi = N.new("ShaderNodeObjectInfo"); dv = N.new("ShaderNodeMath"); dv.operation = "MULTIPLY"; dv.inputs[1].default_value = .01; L.new(oi.outputs["Object Index"], dv.inputs[0]); al = mul(al, dv.outputs[0]); L.new(al, mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o_.inputs[0]); m.cycles.emission_sampling = "NONE"
+    for i, y in enumerate((-3.6, -2.95, -1.4, .4, 2.6, 6.0)): w = 7 + i * 1.5; p_ = K.mesh(f"ACV_mist_low{i}", [(-w, y, -.05), (w, y, -.05), (w, y, 1.4), (-w, y, 1.4)], [(0, 1, 2, 3)], [m]); p_.pass_index = (5, 11, 26, 34, 38, 42)[i]; p_.visible_shadow = False; p_.visible_diffuse = False; p_.visible_glossy = False
     sc.cycles.transparent_max_bounces = 24
 # ---------------------------------------------------------------- the moves
 g = lambda x, y: gz(x, y)
