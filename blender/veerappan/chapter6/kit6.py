@@ -140,6 +140,29 @@ def clear(name, tint=(.93, .97, .96), edge=.55, rough=.03, amt=1.0):
     m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); o = N.new("ShaderNodeOutputMaterial"); lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .30; t = N.new("ShaderNodeBsdfTransparent"); mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs[6].default_value = (*tint, 1); mx.inputs[7].default_value = (*[edge * v for v in tint], 1); L.new(lw.outputs["Facing"], mx.inputs[0]); L.new(mx.outputs[2], t.inputs[0]); g = N.new("ShaderNodeBsdfGlossy"); g.inputs["Roughness"].default_value = rough; g.inputs[0].default_value = (1, 1, 1, 1); fr = N.new("ShaderNodeMath"); fr.operation = "POWER"; fr.inputs[1].default_value = 3.5; L.new(lw.outputs["Facing"], fr.inputs[0]); q = N.new("ShaderNodeMath"); q.operation = "MULTIPLY_ADD"; q.inputs[1].default_value = .55 * amt; q.inputs[2].default_value = .035 * amt; q.use_clamp = True; L.new(fr.outputs[0], q.inputs[0]); ms = N.new("ShaderNodeMixShader"); L.new(q.outputs[0], ms.inputs[0]); L.new(t.outputs[0], ms.inputs[1]); L.new(g.outputs[0], ms.inputs[2]); L.new(ms.outputs[0], o.inputs[0]); return m
 
 
+def weave(m, pitch=.0013, depth=.00035, mix=.30):
+    """a plain woven cloth seen close: threads over and under, from the UV map (metres x .5 as in camp6.folded)"""
+    N, L = m.node_tree.nodes, m.node_tree.links; B = next(n for n in N if n.type == "BSDF_PRINCIPLED"); tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); ns = N.new("ShaderNodeTexNoise"); ns.inputs["Scale"].default_value = 60; va = N.new("ShaderNodeVectorMath"); va.operation = "MULTIPLY_ADD"; va.inputs[1].default_value = (.0009,) * 3; L.new(tc.outputs["UV"], va.inputs[2]); L.new(ns.outputs[1], va.inputs[0]); L.new(tc.outputs["UV"], ns.inputs["Vector"]); L.new(va.outputs[0], sp.inputs[0]); sn = []
+    for a in (0, 1): s = N.new("ShaderNodeMath"); s.operation = "MULTIPLY"; s.inputs[1].default_value = 2 / pitch * math.pi; L.new(sp.outputs[a], s.inputs[0]); q = N.new("ShaderNodeMath"); q.operation = "SINE"; L.new(s.outputs[0], q.inputs[0]); sn.append(q)
+    p = N.new("ShaderNodeMath"); p.operation = "MULTIPLY"; L.new(sn[0].outputs[0], p.inputs[0]); L.new(sn[1].outputs[0], p.inputs[1]); b = N.new("ShaderNodeBump"); b.inputs["Strength"].default_value = .8; b.inputs["Distance"].default_value = depth; L.new(p.outputs[0], b.inputs["Height"]); L.new(b.outputs[0], B.inputs["Normal"]); mr = N.new("ShaderNodeMapRange"); mr.inputs[1].default_value = -1; mr.inputs[3].default_value = 1 - mix; mr.inputs[4].default_value = 1 + mix * .4; L.new(p.outputs[0], mr.inputs[0]); s = B.inputs["Base Color"]; mx = N.new("ShaderNodeVectorMath"); mx.operation = "SCALE"; L.new(mr.outputs[0], mx.inputs["Scale"])
+    if s.links: L.new(s.links[0].from_socket, mx.inputs[0])
+    else: mx.inputs[0].default_value = tuple(s.default_value)[:3]
+    L.new(mx.outputs[0], s); return m
+
+
+def stripes(m, colour, bands, w):
+    """plain stripes across a cloth, from its UV map (x in metres x .5, as in camp6.folded): bands = [(from, to)] in metres from the left edge. Straight edges, whatever the mesh does"""
+    N, L = m.node_tree.nodes, m.node_tree.links; B = next(n for n in N if n.type == "BSDF_PRINCIPLED"); s = B.inputs["Base Color"]; tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["UV"], sp.inputs[0]); x = N.new("ShaderNodeMath"); x.operation = "MULTIPLY_ADD"; x.inputs[1].default_value = 2; x.inputs[2].default_value = w / 2; L.new(sp.outputs[0], x.inputs[0]); tot = None
+    for a, b in bands:
+        c = N.new("ShaderNodeMath"); c.operation = "COMPARE"; c.inputs[1].default_value = (a + b) / 2; c.inputs[2].default_value = (b - a) / 2; L.new(x.outputs[0], c.inputs[0])
+        if tot is None: tot = c
+        else: q = N.new("ShaderNodeMath"); L.new(tot.outputs[0], q.inputs[0]); L.new(c.outputs[0], q.inputs[1]); tot = q
+    mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L.new(tot.outputs[0], mx.inputs[0]); mx.inputs[7].default_value = (*lin(colour), 1)
+    if s.links: L.new(s.links[0].from_socket, mx.inputs[6])
+    else: mx.inputs[6].default_value = s.default_value
+    L.new(mx.outputs[2], s); return m
+
+
 def gz_of(F): return lambda x, y: float(C.ground_z(F, np.array([x]), np.array([y]))[0])
 
 

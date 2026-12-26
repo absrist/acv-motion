@@ -27,7 +27,7 @@ class Camp:
         for v in bm.verts: v.co *= rs.uniform(.74, 1.18); v.co.z *= .6
         o = FB.new_obj(n, bm, [mat]); o.location = (x, y, z); o.rotation_euler = [rs.uniform(0, 6) for _ in range(3)]; return o
 
-    def folded(s, n, x, y, rot, k, w=.62, l=.46, h=.135, folds=4, z=None, share=None):
+    def folded(s, n, x, y, rot, k, w=.62, l=.46, h=.135, folds=4, z=None, share=None, mats=None):
         """a wool blanket folded to a soft thick square. share = a name: later ones with this name use the same mesh"""
         rs = s.rs; g = s.gz(x, y) - .004 if z is None else z
         if share and share in s.proto: o = bpy.data.objects.new(n, s.proto[share]); C.col().objects.link(o); o.location = (x, y, g); o.rotation_euler = (rs.uniform(-.02, .02), rs.uniform(-.02, .02), rot); return o
@@ -51,7 +51,7 @@ class Camp:
         for f in bm.faces:
             c = f.calc_center_median(); f.material_index = int(.075 < c.x + w / 2 < .115 or .135 < c.x + w / 2 < .150)
             for lp in f.loops: v = lp.vert.co; lp[uv].uv = (v.x * .5, (v.y + (v.z if abs(f.normal.z) < .6 else h)) * .5)
-        o = FB.new_obj(n, bm, [s.WOOL[k], s.BAND[k]], smooth=True); o.location = (x, y, g); o.rotation_euler = (rs.uniform(-.02, .02), rs.uniform(-.02, .02), rot)
+        o = FB.new_obj(n, bm, list(mats or (s.WOOL[k], s.BAND[k])), smooth=True); o.location = (x, y, g); o.rotation_euler = (rs.uniform(-.02, .02), rs.uniform(-.02, .02), rot)
         if share: s.proto[share] = o.data
         return o
 
