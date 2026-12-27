@@ -340,7 +340,7 @@
 {
 "name": "CH10_S18_path-with-a-torch_v1",
 "frames": 456,
-"w": 65,
+"w": 34,
 "who": "any",
 "folder": "CH10 v1"
 },
@@ -523,15 +523,15 @@
 },
 {
 "name": "ENDING_S13_temple-flame_v1",
-"frames": 267,
-"w": 116,
+"frames": 719,
+"w": 75,
 "who": "PC",
 "folder": "ENDING v1",
 "why": "day still and flame as 2 layers",
 "byhand": 1
 },
 {
-"name": "CH07_S01_path-at-night_v2",
+"name": "CH07_S01_path-at-night_v3",
 "frames": 528,
 "w": 50,
 "who": "Mac",
@@ -714,7 +714,7 @@
 },
 {
 "name": "CH12_S07_van-far_v2",
-"frames": 438,
+"frames": 437,
 "w": 50,
 "who": "Mac",
 "folder": "CH12 v1"
