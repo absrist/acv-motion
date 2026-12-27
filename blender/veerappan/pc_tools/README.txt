@@ -59,3 +59,5 @@ region.py -- PREFIX x0 y0 x1 y1 f,f,f   a part of the picture at real full quali
 flickvar.py -- PREFIX x0 y0 x1 y1 f,f,f base,noglow,onlymine,dry,smp384,sampnone   which light makes the noise? the same pictures, each time with something switched off
 glow_scan.py   which glowing shapes does Blender treat as lamps in a packed scene?
 glow_ab.py -- PREFIX f,f,f base,none 50   old and new setting for them, then glow_measure.py PREFIX f,f,f; the fix is ../glow_not_a_lamp_v1.py
+seed.py -- PREFIX FRAME [50] [sss0,coat0,matt,nomoon,nokeys]   the same picture with 3 seeds: what differs is pure noise; with a list: which lamp or material makes it; one.py PREFIX 1,2,3 NAME measures it
+patch_nightpath.sh   next start: the men in pictures 1 to 350 of the night path

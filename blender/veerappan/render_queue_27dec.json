@@ -896,6 +896,15 @@
 "noise": ".05"
 },
 {
+"name": "CH09_S01_field-house_v5",
+"frames": 1056,
+"w": 50.0,
+"who": "any",
+"folder": "CH09 v1",
+"first": 7,
+"noise": ".05"
+},
+{
 "name": "CH09_S03_guest-house_v6",
 "frames": 528,
 "w": 50.0,

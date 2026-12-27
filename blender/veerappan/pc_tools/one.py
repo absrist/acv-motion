@@ -1,0 +1,5 @@
+import cv2, numpy as np, sys
+sys.path.insert(0, "C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/pc_tools"); from blink_check import blink
+P, F, n = sys.argv[1], [int(q) for q in sys.argv[2].split(",")], sys.argv[3]; I = [cv2.imread(f"{P}_base_{f:04d}.png") for f in F]
+if any(i is None for i in I): print("missing"); sys.exit()
+g = [cv2.cvtColor(i, cv2.COLOR_BGR2GRAY).astype(np.float32) for i in I]; q = blink(*g); a = cv2.resize(I[1], (640, 360), interpolation=cv2.INTER_AREA); a = np.clip((a / 255.) ** .8 * 255, 0, 255).astype(np.uint8); h = cv2.applyColorMap(np.clip(cv2.resize(q, (640, 360), interpolation=cv2.INTER_AREA) * 20, 0, 255).astype(np.uint8), cv2.COLORMAP_INFERNO); r = np.hstack([a, h]); v = 100 * float((q > 8).mean()); cv2.putText(r, f"{n}  {v:.3f} %", (6, 352), 0, .5, (0, 255, 255), 1, cv2.LINE_AA); cv2.imwrite(f"C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/glow/fl/{n}.jpg", r, [cv2.IMWRITE_JPEG_QUALITY, 85]); print(f"over 4: {100 * float((q > 4).mean()):.3f} %, over 8: {v:.3f} %, light {g[1].mean():.1f}")
