@@ -36,7 +36,7 @@ def cmd(a):
             if len(got) >= k: break
             if e.get("byhand"): continue
             if os.path.isdir(D(e["name"])):
-                if not os.path.exists(D(e["name"]) + "/who.txt") and time.time() - os.path.getmtime(D(e["name"])) > 60: wr(D(e["name"]) + "/who.txt", f"{m} {now()}"); got.append(e)      # claimed, then the power went
+                if not os.path.exists(D(e["name"]) + "/who.txt") and not os.path.exists(D(e["name"]) + "/skip.txt") and time.time() - os.path.getmtime(D(e["name"])) > 60: wr(D(e["name"]) + "/who.txt", f"{m} {now()}"); got.append(e)      # claimed, then the power went
                 continue
             try: os.mkdir(D(e["name"]))
             except FileExistsError: continue

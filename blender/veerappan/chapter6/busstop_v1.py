@@ -85,7 +85,8 @@ for o in bpy.data.objects:
 m = mood("dawn", low=(.56, .60, .56), top=(.21, .29, .31), soft=E("SOFT", ".32"), sky=E("SKY", ".66" if not PASS else ".34"), sun=E("SUN", "1.5" if not PASS else ".55"), el=24, az=E("AZ", "28"), ang=26, a0=E("A0", "8"), a1=E("A1", "70"), am=.93, mist=.97, exp=E("EXP", ".74" if not PASS else ".95")); subj = ["ACV_thing", "ACV_brass", "ACV_steel"]; keep = ["ACV_thing", "ACV_brass", "ACV_steel", "ACV_fillsoft"]
 if SHOT == "BUSWIDE": fly([(0, (E("CX", "-1.55"), E("CY", "-4.6"), z0 + 1.42), (.35, 1.0, z0 + 1.12), (0, -.1, .5))], E("LENS", "28"), 5.6)
 elif SHOT == "BUSSTOP":
-    ST = [(1, 0), (62, 0), (76, 1), (112, 1), (126, 2), (162, 2), (176, 3), (FRAMES, 3)]; AIM = [(X_[0] + .035, zt + .100), (X_[1] + .02, zt + .105), (X_[2] + .015, zt + .150), (X_[3] + .02, zt + .060)]; UPC = (.115, .150, .115, .330); YO = (0, 0, 0, E("YO", ".20")); FD = (0, 0, E("FBELL", ".225"), 0); YC = E("YC", "-.98"); ks = []
+    ST = [(1, 0), (62, 0), (76, 1), (112, 1), (126, 2), (162, 2), (176, 3), (FRAMES, 3)] if not E("QUICK", "0") else [(1, 0), (22, 0), (30, 1), (51, 1), (59, 2), (80, 2), (88, 3), (FRAMES, 3)];      # QUICK=1 with FB1_FRAMES=120: 1 thing on each of the 4 words
+    AIM = [(X_[0] + .035, zt + .100), (X_[1] + .02, zt + .105), (X_[2] + .015, zt + .150), (X_[3] + .02, zt + .060)]; UPC = (.115, .150, .115, .330); YO = (0, 0, 0, E("YO", ".20")); FD = (0, 0, E("FBELL", ".225"), 0); YC = E("YC", "-.98"); ks = []
     def pos(f):
         for (a, i), (b_, j) in zip(ST[:-1], ST[1:]):
             if a <= f <= b_: u = 0 if i == j else (lambda q: q * q * q * (q * (6 * q - 15) + 10))((f - a) / (b_ - a)); return i + (j - i) * u

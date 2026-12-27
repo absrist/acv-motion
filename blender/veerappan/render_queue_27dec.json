@@ -23,7 +23,7 @@
 },
 {
 "name": "CH06_S07_negatives_v1",
-"frames": 240,
+"frames": 192,
 "w": 52,
 "who": "any",
 "folder": "CH06 v1"
@@ -73,7 +73,7 @@
 },
 {
 "name": "CH06_S23_government-office_v1",
-"frames": 384,
+"frames": 252,
 "w": 46,
 "who": "any",
 "folder": "CH06 v1"
@@ -129,7 +129,7 @@
 },
 {
 "name": "CH06_S43_shut-street-from-above_v1",
-"frames": 384,
+"frames": 336,
 "w": 49,
 "who": "any",
 "folder": "CH06 v1"
@@ -164,7 +164,7 @@
 },
 {
 "name": "CH06_S53_telephone-in-delhi_v1",
-"frames": 336,
+"frames": 300,
 "w": 18,
 "who": "any",
 "folder": "CH06 v1"
@@ -199,7 +199,7 @@
 },
 {
 "name": "CH08_S12_court-gate_v1",
-"frames": 384,
+"frames": 324,
 "w": 99,
 "who": "any",
 "folder": "CH08 v1"
@@ -310,6 +310,13 @@
 "folder": "CH10 v1"
 },
 {
+"name": "CH10_S05_slate_v2",
+"frames": 192,
+"w": 44,
+"who": "any",
+"folder": "CH10 v1"
+},
+{
 "name": "CH10_S06_tiny-farm_v1",
 "frames": 240,
 "w": 80,
@@ -318,7 +325,7 @@
 },
 {
 "name": "CH10_S10_house-in-coimbatore_v1",
-"frames": 384,
+"frames": 324,
 "w": 37,
 "who": "any",
 "folder": "CH10 v1"
@@ -390,6 +397,13 @@
 {
 "name": "CH11_S06_bus-stop_v1",
 "frames": 240,
+"w": 41,
+"who": "any",
+"folder": "CH11 v1"
+},
+{
+"name": "CH11_S06_bus-stop_v2",
+"frames": 120,
 "w": 41,
 "who": "any",
 "folder": "CH11 v1"
@@ -595,7 +609,7 @@
 },
 {
 "name": "CH09_S02_force-camp_v3",
-"frames": 1152,
+"frames": 840,
 "w": 50,
 "who": "Mac",
 "folder": "CH09 v1"
@@ -609,7 +623,7 @@
 },
 {
 "name": "CH09_S04_camp-waits_v2",
-"frames": 480,
+"frames": 324,
 "w": 50,
 "who": "Mac",
 "folder": "CH09 v1"
@@ -630,7 +644,7 @@
 },
 {
 "name": "CH09_S07_courtroom_v1",
-"frames": 480,
+"frames": 432,
 "w": 50,
 "who": "Mac",
 "folder": "CH09 v1"
@@ -644,7 +658,7 @@
 },
 {
 "name": "CH10_S01_camp-by-day_v5",
-"frames": 480,
+"frames": 276,
 "w": 50,
 "who": "Mac",
 "folder": "CH10 v1"
@@ -665,7 +679,7 @@
 },
 {
 "name": "CH10_S21_lamp-out_v1",
-"frames": 312,
+"frames": 276,
 "w": 50,
 "who": "Mac",
 "folder": "CH10 v1"
@@ -686,7 +700,7 @@
 },
 {
 "name": "CH12_S03_village-edge_v2",
-"frames": 576,
+"frames": 240,
 "w": 50,
 "who": "Mac",
 "folder": "CH12 v1"
@@ -728,7 +742,7 @@
 },
 {
 "name": "CH12_S10_microphone_v1",
-"frames": 816,
+"frames": 684,
 "w": 50,
 "who": "Mac",
 "folder": "CH12 v1"
@@ -749,7 +763,7 @@
 },
 {
 "name": "CH12_G_road-before-sunrise_v3",
-"frames": 528,
+"frames": 336,
 "w": 50,
 "who": "Mac",
 "folder": "CH12 v1"
@@ -927,7 +941,7 @@
 },
 {
 "name": "CH06_S55_car-behind-the-gate_v2",
-"frames": 384,
+"frames": 336,
 "w": 100,
 "who": "any",
 "folder": "CH06 v1",
@@ -1188,7 +1202,7 @@
 },
 {
 "name": "CH10_S16_tea-hill_v3",
-"frames": 432,
+"frames": 348,
 "w": 50,
 "who": "Mac",
 "folder": "CH10 v1"
@@ -1224,5 +1238,15 @@
 "folder": "CH07 v1",
 "first": 7,
 "noise": ".05"
+},
+{
+"name": "CH09_S05b_letters-in-the-dust_v1",
+"frames": 132,
+"w": 18.0,
+"who": "any",
+"folder": "CH09 v1",
+"first": 0,
+"late": 1,
+"prefer": "PC"
 }
 ]
