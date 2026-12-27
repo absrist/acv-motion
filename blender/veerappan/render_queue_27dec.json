@@ -906,5 +906,14 @@
 "folder": "CH02 v1",
 "first": 7,
 "noise": ".05"
+},
+{
+"name": "CH06_S06_camera-on-a-rock_v4",
+"frames": 240,
+"w": 35.0,
+"who": "any",
+"folder": "CH06 v1",
+"first": 7,
+"noise": ".05"
 }
 ]
