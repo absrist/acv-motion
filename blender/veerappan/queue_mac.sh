@@ -8,7 +8,7 @@
 C=~/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; F="$HOME/ACViO/Veerappan - The Man The Forest Hid"; V="$F/05 Videos/Blender"; B="05 Videos/Blender/${VEER_DIR:-Queue VI to the Ending}"; Q="$B"; G="05 Videos/Graphics"
 [ -n "$VEER_DIR" ] && [ -z "$VEER_QUEUE" ] && VEER_QUEUE="S:/ACViO/Veerappan - The Man The Forest Hid/$B"
 [ -n "$VEER_TEST" ] && { SC="$F/$Q/scenes"; Q="$Q/test"; G="$Q/Graphics"; } || SC="$F/$Q/scenes"
-ST="$F/$Q/state Mac"; mkdir -p "$ST/sheets" "$ST/logs"; touch "$ST/claims.txt" "$ST/ready.txt" "$ST/done.txt" "$ST/failed.txt"; cd "$F" || exit 1; MINGB=${MINGB:-25}
+ST="$F/$Q/state Mac"; MS="05 Videos/Masters 10-bit"; mkdir -p "$ST/sheets" "$ST/logs"; touch "$ST/claims.txt" "$ST/ready.txt" "$ST/done.txt" "$ST/failed.txt"; cd "$F" || exit 1; MINGB=${MINGB:-25}
 mkdir "$ST/lock" 2>/dev/null || { p=$(cat "$ST/lock/pid" 2>/dev/null); [ -n "$p" ] && kill -0 "$p" 2>/dev/null && { echo "already running ($p)"; exit 1; }; }; echo $$ > "$ST/lock/pid"; trap 'rm -f "$ST/lock/pid"; rmdir "$ST/lock" 2>/dev/null' EXIT
 say(){ echo "$(date +%H:%M) $*"; }
 q(){ ssh -o ConnectTimeout=10 -o BatchMode=yes "${VEER_HOST:-acv-pc}" "${VEER_QUEUE:+\$env:VEER_QUEUE='$VEER_QUEUE'; }${VEER_LIST:+\$env:VEER_LIST='$VEER_LIST'; }python -I C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/render_queue_v1.py $*" </dev/null 2>/dev/null | tr -d '\r'; }
@@ -24,7 +24,7 @@ while true; do
   if echo "$a" | grep -q "^CLOSED"; then say "CLOSED: no full renders before the user's yes"; break; fi
   if echo "$a" | grep -qE '^(CH[0-9]+|ENDING)_[^ ]+ [0-9]+ [^ ]+ [^ ]+$'; then echo "$a" > "$ST/claims.txt"; elif echo "$a" | grep -q "^NOTHING LEFT"; then : > "$ST/claims.txt"; else on=0; fi
   j=$(while read -r n fr nz d; do grep -q "^$n " "$ST/done.txt" "$ST/ready.txt" "$ST/failed.txt" || { echo "$n $fr $nz $d"; break; }; done < "$ST/claims.txt")
-  if [ -z "$j" ]; then [ $on = 1 ] && [ ! -s "$ST/ready.txt" ] && { say "DONE, nothing left ($(wc -l < "$ST/done.txt" | tr -d ' ') clips, $(wc -l < "$ST/failed.txt" | tr -d ' ') failed)"; break; }; sleep 60; continue; fi
+  if [ -z "$j" ]; then [ $on = 1 ] && [ ! -s "$ST/ready.txt" ] && { [ -n "$VEER_TEST" ] || bash "$C/move_frames_mac.sh" "$ST" "$F/$Q/frames Mac"; say "DONE, nothing left ($(wc -l < "$ST/done.txt" | tr -d ' ') clips, $(wc -l < "$ST/failed.txt" | tr -d ' ') failed)"; break; }; sleep 60; continue; fi
   read -r n fr nz d <<< "$j"; X="$F/$Q/frames Mac/$n"; L="$ST/logs/$n.log"; smp=96; [ "$nz" = own ] && smp=0
   gb=$(df -g "$HOME" | awk 'NR==2{print $4}'); [ "$gb" -lt "$MINGB" ] && { say "error: only $gb GB free on the Mac, stopped"; break; }
   if [ -f "$SC/$n.blend" ]; then b="$SC/$n.blend"; bl=file; [ -s "$b.blur" ] && bl=$(tr -dc 0-9. < "$b.blur"); else b=$(find "$V" -maxdepth 2 -name "$n.blend" | head -1); bl=.5; fi; [ -f "$b" ] || { say "error: no file for $n"; echo "$n nofile" >> "$ST/failed.txt"; continue; }
@@ -41,7 +41,7 @@ while true; do
   c=$(uv run --offline -q --with numpy --with pillow python -I "$C/clip_jumps_v1.py" "$M" "$ST/sheets/$n.png" </dev/null); say "$c"; echo "$c" >> "$ST/jumps.txt"
   echo "$c" | grep -q "| $fr | .*| empty 0 " || { say "error $n: check failed"; echo "$n check" >> "$ST/failed.txt"; continue; }
   echo "$n $d $s" >> "$ST/ready.txt"
-  # clean master without grain (10 bit, ProRes 4444), about 1/4 of the pictures' size. The pictures are only thrown away when the file FRAMES_MAY_GO lies in the state folder: that needs the user's yes
-  R="$F/$Q/masters Mac/$n.mov"; mkdir -p "$F/$Q/masters Mac"; [ -f "$R" ] || { ffmpeg -v error -y -framerate 24 -i "$X/f_%04d.png" -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv444p10le" -c:v prores_ks -profile:v 4444 -qscale:v 4 -vendor apl0 -color_primaries bt709 -color_trc bt709 -colorspace bt709 "$R.part.mov" </dev/null && mv "$R.part.mov" "$R"; }
-  if [ -f "$ST/FRAMES_MAY_GO" ] && [ "$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 "$R")" = "$fr" ]; then find "$X" -name 'f_*.png' -maxdepth 1 -delete; rmdir "$X" 2>/dev/null; say "$n: pictures gone, the clean master stays"; fi
+  # clean master without grain (10 bit, ProRes 4444, 0.45 MB a frame, 59 dB), then the pictures move to the PC beside the next render: move_frames_mac.sh
+  R="$F/$MS/${d//_/ }/$n.mov"; mkdir -p "$(dirname "$R")"; [ -f "$R" ] || { ffmpeg -v error -y -framerate 24 -i "$X/f_%04d.png" -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv444p10le" -c:v prores_ks -profile:v 4444 -qscale:v 4 -vendor apl0 -color_primaries bt709 -color_trc bt709 -colorspace bt709 "$R.part.mov" </dev/null && mv "$R.part.mov" "$R"; }
+  if [ "$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 "$R")" = "$fr" ]; then grep -q "^$n " "$ST/tomove.txt" 2>/dev/null || echo "$n $fr $d" >> "$ST/tomove.txt"; [ -n "$VEER_TEST" ] && [ -z "$VEER_FRAMES_PC" ] || bash "$C/move_frames_mac.sh" "$ST" "$F/$Q/frames Mac" & else say "error $n: the clean master is not complete, the pictures stay"; fi
 done
