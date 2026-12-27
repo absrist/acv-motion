@@ -12,7 +12,7 @@ import sys, os, json, time
 Q = os.environ.get("VEER_QUEUE") or "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/Queue VI to the Ending"
 HERE = os.path.dirname(os.path.abspath(__file__)); L = json.load(open(os.environ.get("VEER_LIST") or HERE + "/render_queue_27dec.json", encoding="utf8")); CH = ["CH04", "CH06", "CH07", "CH08", "CH09", "CH10", "CH11", "CH12", "ENDING"]
 sys.stdout.reconfigure(encoding="utf8"); now = lambda: time.strftime("%d %b %H:%M"); os.makedirs(Q + "/claims", exist_ok=True)
-ch = lambda e: CH.index(e["name"].split("_")[0]); D = lambda n: f"{Q}/claims/{n}"
+ch = lambda e: {"INTRO": 0, "ENDING": 99}.get(e["name"].split("_")[0]) if not e["name"].startswith("CH") else int(e["name"][2:4]); D = lambda n: f"{Q}/claims/{n}"
 def rd(p): return open(p, encoding="utf8").read().strip() if os.path.exists(p) else ""
 def wr(p, t): open(p, "w", encoding="utf8").write(t + "\n")
 def state(n):

@@ -1,0 +1,44 @@
+[
+{
+"name": "CH05_S04_farm-day_v2",
+"frames": 384,
+"w": 15,
+"who": "any",
+"folder": "CH05 v1"
+},
+{
+"name": "CH05_S08_lantern_v4",
+"frames": 384,
+"w": 20,
+"who": "any",
+"folder": "CH05 v1"
+},
+{
+"name": "CH05_S09_search_v3",
+"frames": 384,
+"w": 50,
+"who": "any",
+"folder": "CH05 v1"
+},
+{
+"name": "CH05_S13_tap_v5",
+"frames": 384,
+"w": 11,
+"who": "any",
+"folder": "CH05 v1"
+},
+{
+"name": "CH06_A_desk_v2",
+"frames": 384,
+"w": 6,
+"who": "PC",
+"folder": "CH06 v1"
+},
+{
+"name": "CH12_F_two-stacks_v2",
+"frames": 480,
+"w": 6,
+"who": "any",
+"folder": "CH12 v1"
+}
+]
