@@ -4,8 +4,9 @@
     PP.look(f, "gold")                                                 looks: gold, red, teal, pale, guard
     PP.rifle(f)                                                        the old rifle on the right shoulder, with its sling"""
 import bpy, os, math, random
-import numpy as np
+import numpy as np, sys
 from mathutils import Vector, Matrix
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import clean_folds_v1 as CF
 LIB = os.environ.get("ACV_PEOPLE", "S:/ACViO/Assets/_Channel Assets/Library/06 3D/People from behind (ChatGPT + TRELLIS, ours)")
 LOOKS = {  # colour, how much of it, light of the cloth, glow at the edges, how far down it goes (share left at the feet)
     "gold": ((1.0, .57, .22), .84, .90, .06, .72), "red": ((.50, .026, .020), .92, .82, .08, .40), "red_bright": ((.66, .040, .028), .94, 1.25, .20, .55), "teal": ((.14, .56, .47), .90, 1.0, .10, .50),
@@ -92,6 +93,7 @@ def look(root, name, amount=None):
             B.inputs["Metallic"].default_value = 0; B.inputs["Coat Weight"].default_value = .05; B.inputs["Coat Roughness"].default_value = .4; wet = N.new("ShaderNodeMapRange"); wet.inputs[1].default_value = .66; wet.inputs[2].default_value = .90; wet.inputs[3].default_value = .88; wet.inputs[4].default_value = .52 if root["kind"] not in BLACK_HAIR else .34; L.new(sp.outputs[2], wet.inputs[0]); L.new(wet.outputs[0], B.inputs["Roughness"])      # wet hair and shoulders
             if edge:
                 lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .30; pw = N.new("ShaderNodeMath"); pw.operation = "MULTIPLY"; L.new(lw.outputs["Facing"], pw.inputs[0]); L.new(f.outputs[0], pw.inputs[1]); q = N.new("ShaderNodeMath"); q.operation = "MULTIPLY"; q.inputs[1].default_value = edge; L.new(pw.outputs[0], q.inputs[0]); mc = max(col); B.inputs["Emission Color"].default_value = (*(c / mc for c in col), 1); L.new(q.outputs[0], B.inputs["Emission Strength"])
+            CF.clean(m)      # 28 Dec 2026: no black patches where arm and body touch (the model's own fold picture points the wrong way there)
 
 
 def mirror_twin(root, colour, strength, coll=None):

@@ -58,3 +58,8 @@ if __name__ == "__main__":
         with ThreadPoolExecutor(3) as ex: bad = [k for k, r in zip(CHANGED, ex.map(lambda k: subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "part", k]).returncode, CHANGED)) if r]
         print("PARTS DONE, failed:", bad)
     else: T3.main()
+    if c == "page":      # 28 Dec: the page of v3 is the pattern, so its title, its memory (place and marks) and its words are made right for this version
+        p = sys.argv[2]; t = open(p, encoding="utf8").read(); drawn = any(T3.label(s[2]) == "sketch" for k in B.X.PIC for s in T3.segs(k))
+        for x, y in [("Veerappan: silent test v3, watch once", "Veerappan: silent test v6, watch once"), ("K='veerappan-silent-test-v3'", "K='veerappan-silent-test-v6'")] + ([] if drawn else [('<br>"sketch": only a drawing, not built yet.', "")]):
+            assert x in t, x; t = t.replace(x, y)
+        open(p, "w", encoding="utf8", newline="\n").write(t); print("page made right, sketches left:", drawn)
