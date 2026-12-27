@@ -964,6 +964,16 @@
 "late": 1
 },
 {
+"name": "CH06_S24_march-1982_v2",
+"frames": 482,
+"w": 55,
+"who": "any",
+"folder": "CH06 v1",
+"noise": ".05",
+"why": "new: S24 and S25 in 1 shot; replaces the empty stage and the first use of the cinema",
+"late": 1
+},
+{
 "name": "CH06_S48_tape-on-her-shawl_v1",
 "frames": 228,
 "w": 80,
@@ -995,6 +1005,16 @@
 },
 {
 "name": "CH09_S02b_bus-stop_v1",
+"frames": 282,
+"w": 60,
+"who": "any",
+"folder": "CH09 v1",
+"noise": ".05",
+"why": "new: he stops a bus",
+"late": 1
+},
+{
+"name": "CH09_S02b_bus-stop_v2",
 "frames": 282,
 "w": 60,
 "who": "any",
@@ -1114,6 +1134,16 @@
 "late": 1
 },
 {
+"name": "CH06_S46_rings-in-his-tumbler_v3",
+"frames": 288,
+"w": 56.0,
+"who": "any",
+"folder": "CH06 v1",
+"first": 0,
+"noise": ".05",
+"late": 1
+},
+{
 "name": "CH12_S05_mirror_v2",
 "frames": 288,
 "w": 25.0,
@@ -1124,6 +1154,15 @@
 },
 {
 "name": "CH06_S39_path-last-light_v4",
+"frames": 432,
+"w": 92.0,
+"who": "any",
+"folder": "CH06 v1",
+"first": 7,
+"noise": ".05"
+},
+{
+"name": "CH06_S39_path-last-light_v5",
 "frames": 432,
 "w": 92.0,
 "who": "any",
@@ -1167,5 +1206,23 @@
 "w": 50,
 "who": "Mac",
 "folder": "CH12 v1"
+},
+{
+"name": "CH07_S01_path-at-night_v8",
+"frames": 528,
+"w": 50.0,
+"who": "any",
+"folder": "CH07 v1",
+"first": 7,
+"noise": ".05"
+},
+{
+"name": "CH07_S01_path-at-night_v9",
+"frames": 528,
+"w": 50.0,
+"who": "any",
+"folder": "CH07 v1",
+"first": 7,
+"noise": ".05"
 }
 ]

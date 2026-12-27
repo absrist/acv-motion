@@ -4,7 +4,7 @@
     W.walk(f, start=(0, 0), frames=(1, 240), phase=.3)        walks along its own +Y, the feet stay where they are put down
     W.walk(f, start=(x, y), frames=(1, 240), phase=.3, speed=.80, ground=gz)      everybody equally fast, on ground that goes up and down; gz = a function z(x, y)
 How: each model is 1 frozen step. A walk is worked out for the leg bones (hip, knee, ankle), 24 poses for 1 cycle (2 steps), and stored as shape keys.
-    way "cloth"   for a long dhoti or lungi: bare feet follow the bones; cloth never belongs to 1 leg: at each height it is stretched from the leg behind to the leg in front
+    way "cloth"   (old; walk() now takes dhoti3d.py for these men) for a long dhoti or lungi: bare feet follow the bones; cloth never belongs to 1 leg: at each height it is stretched from the leg behind to the leg in front
     way "bones"   for bare legs, a short lungi or trousers: an ordinary skeleton with Blender's automatic weights (a long cloth is torn to pieces by it)
     way "sway"    no leg movement, only a small sway and bob: only for men far off, whose feet can't be seen
 MEN says which way fits which man; a new model needs a new line there.
@@ -161,10 +161,10 @@ def bake(kind, me, way="cloth", stride=None):
     if "bag" in M: x0, x1, z0, z1 = M["bag"]["box"]; c = colour(me).mean(1); g = spread(((c > M["bag"]["light"]) & (x > x0) & (x < x1) & (z > z0) & (z < z1)).astype(np.float64), E, 10) > .45; w = np.maximum(w, spread(g.astype(np.float64), E, 3)); print("BAG", int(g.sum()), "points")
     if way == "bones":
         W = auto_weights(kind, me)
-        if kind != "gang-lungi":      # trousers: a point belongs to 1 leg, never to both; where the 2 legs touch in the frozen step the skin is cut open, so nothing stretches from knee to knee
+        if kind != "gang-lungi":      # trousers: a point belongs to 1 leg, never to both; where the 2 legs touch in the frozen step the skin is cut open, so nothing stretches from knee to knee (28 Dec 2026: for the man whose shirt hangs outside only under the shirt's hem, or the hem gets a notch in the middle)
             l, r = W[:, :3].sum(1), W[:, 3:6].sum(1); sh = l / np.maximum(l + r, 1e-6); one = 1 / (1 + np.exp(-(sh - .5) * 40)); one = np.where(spread(one, E, 12) > .5, 1., 0.); low_ = ease(.455, .425, z); sh2 = sh * (1 - low_) + one * low_; tot = l + r
             for j0, a_, b_ in ((0, l, sh2), (3, r, 1 - sh2)): own = W[:, j0:j0 + 3] / np.maximum(a_, 1e-6)[:, None]; near_ = np.eye(3)[np.where(z > .285, 0, np.where(z > .075, 1, 2))]; own = np.where((a_ > .02)[:, None], own, near_); W[:, j0:j0 + 3] = own * (b_ * tot)[:, None]
-            bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bad = [f for f in bm.faces if f.calc_center_median().z < .425 and 0 < sum(one[v.index] > .5 for v in f.verts) < len(f.verts)]; cut = {e for f in bad for e in f.edges}; bmesh.ops.delete(bm, geom=bad, context="FACES_ONLY"); shut = close_legs(bm, [e for e in cut if e.is_valid and len(e.link_faces) == 1], one); bm.to_mesh(me); bm.free(); print("LEGS parted:", len(bad), "faces, closed with", shut)
+            bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); lim = {"man-trousers": float(os.environ.get("ACV_PART", ".398"))}.get(kind, .425); bad = [f for f in bm.faces if f.calc_center_median().z < lim and 0 < sum(one[v.index] > .5 for v in f.verts) < len(f.verts)]; cut = {e for f in bad for e in f.edges}; bmesh.ops.delete(bm, geom=bad, context="FACES_ONLY"); shut = close_legs(bm, [e for e in cut if e.is_valid and len(e.link_faces) == 1], one); bm.to_mesh(me); bm.free(); print("LEGS parted:", len(bad), "faces, closed with", shut)
         hand = np.maximum(ease(.44, .53, z), np.clip(w * 3, 0, 1))[:, None]; W = W * (1 - hand); W[:, 6] += hand[:, 0]; W /= W.sum(1, keepdims=True)
     else:
         cl, isL = np.empty(n, np.float32), np.empty(n, np.float32); me.attributes["cloth"].data.foreach_get("value", cl); me.attributes["leg"].data.foreach_get("value", isL); isL = 1 - isL
@@ -239,12 +239,15 @@ def walk(root, start=None, frames=(1, 48), phase=0.0, cycle=30, way=None, stride
     speed = metres a second, the same for everybody in 1 line, so nobody catches up (.80 is a slow walk); the stride follows from it; without it each man has his own
     path = a function x(y): he follows this line and turns with it, at the side step he starts with; without it he goes straight ahead
     ground = a function z(x, y): the foot that stands stays on it, sunk in by `sink` metres. Returns metres a second at 24 frames a second"""
-    kind, H, sg = root["kind"], root["height"], -1 if root["mirror"] else 1; way = way or MEN[kind]["way"]; stride = stride or MEN[kind]["stride"]
+    kind, H, sg = root["kind"], root["height"], -1 if root["mirror"] else 1
+    if way is None and MEN[kind]["way"] == "cloth" and os.environ.get("ACV_LONGCLOTH", "1") == "1": import dhoti3d; return dhoti3d.walk(root, start=start, frames=frames, phase=phase, speed=speed or .55, ground=ground, sink=sink, path=path)      # long cloth: real shins and simulated cloth (28 Dec 2026: with the way "cloth" the ankles ended in the air)
+    way = way or MEN[kind]["way"]; stride = stride or MEN[kind]["stride"]
     if speed: stride = round(GH.stride_for(speed, H) * float(np.clip(1 + (cycle - 34) / 34 * .6, .96, 1.05) if cycle != 30 else 1), 2); cycle = stride * H * 24 / speed      # a slow man takes shorter and slower steps, as people do
     o = next(c for c in root.children if c.name.endswith("_body")); twins = [c for c in root.children if c.name.endswith("_mirror")]; src = ready(kind, o.data, way == "cloth"); P = bake(kind, src, way, stride); me = src.copy(); o.data = me
     for c in twins: c.data = me      # the man in the wet ground walks with him
     o.shape_key_add(name="rest", from_mix=False)
     for i in range(POSES + 1): o.shape_key_add(name=f"p{i:02d}", from_mix=False).data.foreach_set("co", P[i % POSES].ravel())
+    if way == "bones" and kind == "man-trousers" and os.environ.get("ACV_HEM", "1") == "1": import shirt_hem_v1; shirt_hem_v1.fix(root, stride)      # his shirt hangs over the trousers: 1 hem, not 1 half for each leg (28 Dec 2026)
     K = me.shape_keys; K.use_relative = False
     for kb in K.key_blocks: kb.interpolation = "KEY_LINEAR"
     t = [kb.frame for kb in K.key_blocks]; t0, t1 = t[1], t[-1]; f0, f1 = frames; n = math.ceil((f1 - f0) / cycle) + 1; s = f0 - phase * cycle

@@ -1,6 +1,7 @@
 """A real walk for the men in a long dhoti or lungi (PC, 25 Dec 2026). User: "I saw Rajkumar's walk a bit weird without actual left and right limbs moving... Keep the motion realistic please."
 2 legs walk like a man's legs (heel, flat foot, toe, swing; hips turn and tip, the weight goes from foot to foot) and REAL CLOTH (Blender's cloth simulation) hangs over them. Above the shirt's hem it stays the detailed model.
     blender -b --factory-startup -y --python dhoti_sim.py -- <kind> <out.npz>          e.g. elder-white-dhoti
+    env STRIDE=.64 (2 steps, as a share of his height) WIDE=.022 (more cloth at the hem) CYC=50 TS=.5 (finer time): the quicker walk, about 1 m/s, saved as <kind>_walk-fast_v1.npz (28 Dec 2026)
 The result (1 cycle = 2 steps, 24 poses) is used by dhoti3d.py. Lengths are shares of the man's height; x = right, y = forward, z = up."""
 import sys, os, bpy, bmesh, math
 import numpy as np
@@ -8,7 +9,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import people3d as PP, walk3d as W, gait_human as GH
 kind, OUT, *MORE = sys.argv[sys.argv.index("--") + 1:]; HH = 1.68; N = 24; pi = math.pi
 SET = {"elder-white-dhoti": dict(hem=.092, foot="L", colour=(.66, .635, .60), stride=.48), "man-dhoti": dict(hem=.085, foot="R", colour=(.50, .485, .44), stride=.50), "man-lungi": dict(hem=.085, foot="R", colour=(.30, .30, .30), stride=.50)}[kind]
-D = SET["stride"]; LEG = dict(ankle=(0, 0, .046), ball=(0, .073, .012), heel=(0, -.032, .010), pitch=0); L1, L2, LANE, HIPX = .245, .236, .043, .052
+D = float(os.environ.get("STRIDE", SET["stride"])); WIDE = float(os.environ.get("WIDE", "0")); TS = float(os.environ.get("TS", "1")); LEG = dict(ankle=(0, 0, .046), ball=(0, .073, .012), heel=(0, -.032, .010), pitch=0); L1, L2, LANE, HIPX = .245, .236, .043, .052
 ease = W.ease
 
 
@@ -51,7 +52,7 @@ TH = [(.012, .030), (0, .046), (-.05, .0485), (-.12, .0425), (-.19, .0345), (-.2
 parts = {k: (lathe(k + "_thigh", TH), lathe(k + "_shin", SH)) for k in "LR"}; bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=16); pel = bpy.context.object; pel.name = "pelvis"; pel.scale = (.098 * HH, .072 * HH, .075 * HH); pel.modifiers.new("c", "COLLISION"); pel.collision.thickness_outer = .006; pel.collision.cloth_friction = 2; pel.rotation_mode = "XYZ"
 def aim(o, a, b, f):
     d = Vector(b) - Vector(a); q = d.to_track_quat("-Z", "Y"); o.location = Vector(a) * HH; o.rotation_quaternion = q; o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_quaternion", frame=f)
-CYC = 36; WARM, CYCLES = 30, 4; END = WARM + CYC * CYCLES + 1
+CYC = int(os.environ.get("CYC", "36")); WARM, CYCLES = int(30 / TS), 4; END = WARM + CYC * CYCLES + 1
 for f in range(1, END + 1):
     am = float(ease(4, WARM, f)); L, g = legs((f - 1 - WARM) / CYC, am)
     for k in "LR": aim(parts[k][0], L[k][0], L[k][1], f); aim(parts[k][1], L[k][1], L[k][2], f)
@@ -59,12 +60,12 @@ for f in range(1, END + 1):
 # ---------------------------------------------------------------- the cloth: a wrapped sheet, gathered at the waist, wider at the hem
 RINGS, SEG = 74, 150; top, hem = HZ + .035, SET["hem"]; V, F = [], []
 for j in range(RINGS):
-    t = j / (RINGS - 1); z = top + (hem - top) * t; rx, ry = .106 + .012 * t ** .7, .080 + .034 * t ** .8
+    t = j / (RINGS - 1); z = top + (hem - top) * t; rx, ry = .106 + (.012 + WIDE * .36) * t ** .7, .080 + (.034 + WIDE) * t ** .8
     for i in range(SEG):
         th = 2 * pi * i / SEG; front = .5 + .5 * math.cos(th - pi / 2); pl = (.0030 + .0055 * front ** 3 + .0035 * t) * math.cos(13 * th + 1.3 * math.sin(3 * th)) + .0022 * math.sin(29 * th + 2.0 * t); r = 1 + pl / .09; V.append((rx * math.cos(th) * r * HH, (ry * math.sin(th) * r + .004) * HH, z * HH))
 for j in range(RINGS - 1): F += [(j * SEG + i, j * SEG + (i + 1) % SEG, (j + 1) * SEG + (i + 1) % SEG, (j + 1) * SEG + i) for i in range(SEG)]
 me = bpy.data.meshes.new("dhoti"); me.from_pydata(V, [], F); me.update(); cl = bpy.data.objects.new("dhoti", me); sc.collection.objects.link(cl); vg = cl.vertex_groups.new(name="pin"); vg.add(list(range(SEG * 3)), 1, "REPLACE"); hk = cl.modifiers.new("waist", "HOOK"); hk.object = pel; hk.vertex_group = "pin"; hk.matrix_inverse = (Matrix.Translation((0, -.004 * HH, (HZ + .012) * HH))).inverted()
-m = cl.modifiers.new("cloth", "CLOTH"); s = m.settings; s.quality = 9; s.mass = .24; s.air_damping = 1.2; s.tension_stiffness = s.compression_stiffness = 18; s.shear_stiffness = 6; s.bending_stiffness = .35; s.tension_damping = s.compression_damping = 8; s.shear_damping = 6; s.bending_damping = .6; s.vertex_group_mass = "pin"; s.pin_stiffness = 1; m.collision_settings.collision_quality = 3; m.collision_settings.distance_min = .006; m.collision_settings.use_self_collision = "self" in MORE; m.collision_settings.self_distance_min = .007; m.point_cache.frame_start, m.point_cache.frame_end = 1, END; sc.frame_start, sc.frame_end = 1, END
+m = cl.modifiers.new("cloth", "CLOTH"); s = m.settings; s.quality = 9; s.time_scale = TS; s.mass = float(os.environ.get("MASS", ".24")); s.air_damping = float(os.environ.get("AIR", "1.2")); s.tension_stiffness = s.compression_stiffness = 18; s.shear_stiffness = 6; s.bending_stiffness = float(os.environ.get("BEND", ".35")); s.tension_damping = s.compression_damping = 8; s.shear_damping = 6; s.bending_damping = .6; s.vertex_group_mass = "pin"; s.pin_stiffness = 1; m.collision_settings.collision_quality = 3; m.collision_settings.distance_min = .006; m.collision_settings.use_self_collision = "self" in MORE; m.collision_settings.self_distance_min = .007; m.point_cache.frame_start, m.point_cache.frame_end = 1, END; sc.frame_start, sc.frame_end = 1, END
 bpy.context.view_layer.update(); keep = {}
 for f in range(1, END + 1):
     sc.frame_set(f)
