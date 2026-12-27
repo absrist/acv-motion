@@ -1,5 +1,5 @@
-"""The 11 pictures changed early on 27 Dec 2026 (PC, night) as 1 small film in the frame of the silent test, every line typed under its picture. User, 19:22: "Go ahead and render, but consider how I might ask you to change things. So you do them early."
-  python new_pictures_27dec_v1.py plan | part <N1 ... N11> | film <out.mp4>          first: python silent_test_v5.py clips
+"""The pictures changed early on 27 Dec 2026 (PC, night) as 1 small film in the frame of the silent test, every line typed under its picture. User, 19:22: "Go ahead and render, but consider how I might ask you to change things. So you do them early."
+  python new_pictures_27dec_v1.py plan | part <N1 ...> | film <out.mp4>          first: python silent_test_v5.py clips
 The pictures are the small previews of silent_test_v5.py (640x360). Nothing here is a full render."""
 import os, re, sys, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); os.chdir(HERE)
@@ -10,14 +10,19 @@ T3, B, N = V5.T3, V5.B, V5.N; OUTD = V5.O5 + "new/"; os.makedirs(OUTD, exist_ok=
 P = {"N1": ("VI", "1 evening", "1 evening", "1 OF 11, CHAPTER VI", "He dances", [("1 evening", "M:dance@1!")], []),
      "N2": ("VI", "By then", "Other men are", "2 OF 11, CHAPTER VI", "Old guns in the camp", [("By then", "M:campv2@0.0*.03"), ("But in December", "M:campv2@0*1.3")], []),
      "N3": ("VI", "That's not a small", "It got huge", "3 OF 11, CHAPTER VI", "1982, the streets", [("That's not a small", "M:march@1!")], [("In 1982", 0, None, "D:CH06_S24_1982")]),
+     "N3b": ("VI", "She answers", "It was music", "0 OF 11, CHAPTER VI", "Her voice", [("She answers", "M:voice@0.8!")], []),
      "N4": ("VI", "She asks Veer", "But he gives", "4 OF 11, CHAPTER VI", "The tape for Nedumaran", [("She asks", "M:HUTMAT@9.8"), ("But he gives", "M:tape@0!")], []),
      "N5": ("VI", "Rajkumar's sons", "He leaves that", "5 OF 11, CHAPTER VI", "Somebody is in the car", [("Rajkumar's sons", "M:carv2@0"), ("11 November", "M:deskday@0"), ("He leaves", "M:cargov2@0!")], []),
      "N6": ("VII", "Fans light", "Fans light", "6 OF 11, CHAPTER VII", "The firecrackers burn", [("Fans light", "M:fire7@1!"), ("His wife sends", "M:boxes7@1!")], []),
+     "N6b": ("IX", "About 80 kilo", "About 80 kilo", "0 OF 11, CHAPTER IX", "The map, in our colours", [("About 80 kilo", "M:m1map2@13.5!")], []),
      "N7": ("IX", "Veerappan's walk", "Keep your lights", "7 OF 11, CHAPTER IX", "He stops a bus", [("Veerappan's walk", "M:bstop@1!"), ("A member of the", "M:bin@1!"), ("Keep your lights", "M:bpass@1!")], []),
      "N8": ("IX", "Then it's cass", "Then it's cass", "8 OF 11, CHAPTER IX", "6 cassettes", [("Then it's cass", "M:sixa@1!")], []),
      "N9": ("IX", "4 of them ask", "4 of them ask", "9 OF 11, CHAPTER IX", "4 of the 6", [("4 of them ask", "M:fourb@1!")], []),
      "N10": ("IX", "Sunday, 8 Dec", "The police fired at us", "10 OF 11, CHAPTER IX", "The 6th", [("Sunday, 8", "M:sixthc@1!")], []),
+     "N10b": ("XI", "First, they try", "He learns to talk", "0 OF 11, CHAPTER XI", "He leaves his uniform behind", [("First, they", "M:mirror2@0")], []),
+     "N10c": ("XI", "13 October", "There's a new plan", "0 OF 11, CHAPTER XI", "The torch from the forest path", [("13 October", "M:mobile2@0!")], []),
      "N11": ("End", "At the grave", "Nothing, they said", "11 OF 11, THE ENDING", "Earth in a cloth", [("At the grave", "S:cloth~.64,.60,.66>.50,.49,.92"), ("An old woman", "M:prints7@0"), ("Nothing, they", "S:cloth0~.50,.49,.92>.50,.49,.92")], [])}
+P = {k: (v[0], v[1], v[2], f"{i + 1} OF {len(P)}, " + v[3].split(", ", 1)[1], *v[4:]) for i, (k, v) in enumerate(P.items())}      # numbered in film order
 def timed(k):
     ch, a, b = P[k][:3]; T = T0(ch); i = next(j for j, x in enumerate(T) if x[2] and x[2].startswith(a)); j = next(q for q, x in enumerate(T) if q >= i and x[2] and x[2].startswith(b)); j += 1 if j + 1 < len(T) and T[j + 1][2] is None else 0
     s0 = T[i][0] - CARD; out = [(0, CARD, None, "K")]

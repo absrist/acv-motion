@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 B, N = T3.B, T3.N; F, G, S = B.F, N.G, N.S; AM = S + "am/"; O5 = S + "v5/"; CL = O5 + "clips/"; wc0 = T3.wc; REN = N.REN
 for d in (CL, O5 + "parts", O5 + "sheets"): os.makedirs(d, exist_ok=True)
 # ---- small previews: folder with f_XXXX.png (the numbers are the scene's own frames), frames at which the picture jumps
-NEWF = {"prints7": S + "prints/mv", "dance": S + "dance/mv3", "campv2": S + "guns/mv", "march": S + "march/mv", "tape": S + "tape/mv", "carv2": S + "car/mvC", "cargov2": S + "car/mvG", "fire7": S + "crk/F", "boxes7": S + "crk/B",
+NEWF = {"prints7": S + "prints/mv4", "damf": S + "damf/mv", "voice": S + "voice/mv", "m1plate": S + "m9/mv", "mirror2": S + "shirt/mvR", "mobile2": S + "shirt/mvP", "dance": S + "dance/mv3", "campv2": S + "guns/mv", "march": S + "march/mv", "tape": S + "tape/mv", "carv2": S + "car/mvC", "cargov2": S + "car/mvG", "fire7": S + "crk/F", "boxes7": S + "crk/B",
         "bstop": S + "bus/mvS2", "bin": S + "bus/mvI2", "bpass": S + "bus/mvP2", "sixa": S + "six/A", "fourb": S + "six/B", "sixthc": S + "six/C"}
 OLDF = {**{k: AM + f"film2/{k}.mp4" for k in ("xcab", "xin", "xcomes", "xmirror", "xwait", "xshuta", "xleaveb", "xfar", "xroad", "xfire")}, **{k: AM + f"film7/{k}.mp4" for k in ("ycamera", "yout", "ygroup", "ycrop", "yguest", "ytorch")}}
 T3.wc = lambda n: CL + n + ".mp4" if n in NEWF else OLDF[n] if n in OLDF else wc0(n)
@@ -19,6 +19,7 @@ N.TEST.update(set(NEWF) | set(OLDF))
 ROAD = REN + "INTRO_S07_road_v2/INTRO_S07_v2_final.mp4"; road = os.path.exists(ROAD)
 N.MOV.update({"farmpush": [G + "Cold open v1/INTRO_S02_gajanur_farm_push_v1.mp4"], "tvblue": [G + "CH06 v1/CH06_S11_street-in-blue_v1.mp4"], "xlookf": [G + "CH12 v1/CH12_S03B_men-look-inside_v1.mp4"], "mapoct": [G + "CH10 final v2/Plates/CH10_S11a_govindaraj-freed_plate_v2.mp4", G + "CH06 v1/Overlays/CH06_S38_sathyamangalam_places_v1.mov"]})
 if road: N.MOV["roadf"] = [ROAD]
+N.MOV["m1map2"] = [CL + "m1plate.mp4"] + [G + f"CH09 v1/Overlays/CH09_M1_{x}_v1.mov" for x in ("map-gajanur-kamagere_routes", "map-gajanur-kamagere_places", "25-august-2002_dates")]      # the teal map: plate and its 3 layers
 B.X.STILL.update({"stop4": G + "CH11 v1/CH11_S06_bus-stop-wide_4K_v1.png", "vandark": G + "CH12 v1/CH12_S08_when-its-quiet_4K_v1.png", "cloth": G + "ENDING v1/ENDING_S05_earth-in-a-cloth_4K_v2.png", "cloth0": G + "ENDING v1/ENDING_S06b_cloth-empty_4K_v2.png"})
 # ---- lines whose sentences get their own picture
 L12 = F.P["XII"]; a12 = next(i for i, x in enumerate(L12) if x[1] and x[1].startswith("Monday, 18")); b12 = next(i for i, x in enumerate(L12) if x[1] and x[1].startswith("And Veerappan.")); T0 = B.timed
@@ -39,9 +40,11 @@ rep("VI", "Then a mag", ("Then a mag", "M:ycamera@0!", "6")); rep("VI", "He like
 rep("VI", "By then", ("By then", "M:campv2@0.0*.03", "18")); rep("VI", "But in December", ("But in December", "M:campv2@0", "19")); rep("VI", "That's not a small", ("That's not a small", "M:march@1!", "24")); rep("VI", "It got huge")
 rep("VI", "14 October", ("14 October", "M:mapoct@.5!", "38")); rep("VI", "2 days later", ("2 days later", "M:yout@0!", "39")); rep("VI", "The governments did", ("The governments did", "M:camp6km@20", "42")); rep("VI", "But he gives", ("But he gives", "M:tape@0!", "48"))
 rep("VI", "Rajkumar's sons", ("Rajkumar's sons", "M:carv2@0", "55")); rep("VI", "He leaves", ("He leaves", "M:cargov2@0!", "57")); rep("VI", "And still", ("And still", "M:cargov2@10!", "59"))
+rep("VI", "She answers", ("She answers", "M:voice@0.8!", "46"))      # her voice makes rings on the water in his tumbler
 NEW["VII"][0] = ("", "M:ygroup@0!", "1"); rep("VII", "Fans light", ("Fans light", "M:fire7@1!", "6"), ("His wife sends", "M:boxes7@1!", "6")); rep("VII", "She warned", ("She warned", "M:lamp@0")); rep("VII", "But 1 of the", ("But 1 of the", "M:ygroup@4", "1"))
 rep("VIII", "So here's", ("So here's", "M:farmpush@12", "11")); rep("VIII", "The local")      # the farm and the village round it, without the labels of that night
 rep("IX", "H. Nag", ("H. Nag", "M:ycrop@0!", "1")); rep("IX", "He's been warn"); rep("IX", "He's just"); rep("IX", "He stops", ("Veerappan's walk", "M:bstop@1!", "2b"), ("A member of the", "M:bin@1!", "2c"), ("Keep your lights", "M:bpass@1!", "2d")); rep("IX", "He'd come to B", ("He'd come to B", "M:yguest@0!", "3"))
+rep("IX", "Sunday, 25", ("Sunday, 25", "M:m1map2@0", "M1")); rep("XI", "First, they", ("First, they", "M:mirror2@0", "10")); rep("XI", "13 October", ("13 October", "M:mobile2@0!", "16")); rep("End", "It's Moolakadu", ("It's Moolakadu", "M:damf@0", "2"))      # the map in teal, his uniform, his torch, the lake mud
 rep("IX", "Then it's", ("Then it's", "M:sixa@1!", "4b")); rep("IX", "4 of them", ("4 of them", "M:fourb@1!", "4c")); rep("IX", "Sunday, 8", ("Sunday, 8", "M:sixthc@1!", "4d"))
 rep("X", "And he comes", ("And he comes", "M:ytorch@0!", "18")); rep("XI", "Around the", ("Around the", "M:BUSSTOP@0!", "6")); rep("XI", "Bus cond", ("Bus cond", "S:stop4=", "6"))
 rep("End", "At the", ("At the", "S:cloth~.64,.60,.66>.50,.49,.92", "5")); rep("End", "An old", ("An old", "M:prints7@0", "6")); rep("End", "Nothing, they", ("Nothing, they", "S:cloth0~.50,.49,.92>.50,.49,.92", "5"))      # the same frame, empty

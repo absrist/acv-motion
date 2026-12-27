@@ -1102,5 +1102,70 @@
 "who": "any",
 "folder": "CH11 v1",
 "first": 0
+},
+{
+"name": "CH06_S46_rings-in-his-tumbler_v2",
+"frames": 288,
+"w": 56.0,
+"who": "any",
+"folder": "CH06 v1",
+"first": 0,
+"noise": ".05",
+"late": 1
+},
+{
+"name": "CH12_S05_mirror_v2",
+"frames": 288,
+"w": 25.0,
+"who": "PC",
+"folder": "CH12 v1",
+"first": 4,
+"noise": ".05"
+},
+{
+"name": "CH06_S39_path-last-light_v4",
+"frames": 432,
+"w": 92.0,
+"who": "any",
+"folder": "CH06 v1",
+"first": 7,
+"noise": ".05"
+},
+{
+"name": "CH07_S01_path-at-night_v7",
+"frames": 528,
+"w": 50.0,
+"who": "any",
+"folder": "CH07 v1",
+"first": 7,
+"noise": ".05"
+},
+{
+"name": "CH09_S06_ridge_v3",
+"frames": 864,
+"w": 50,
+"who": "Mac",
+"folder": "CH09 v1"
+},
+{
+"name": "CH10_S16_tea-hill_v3",
+"frames": 432,
+"w": 50,
+"who": "Mac",
+"folder": "CH10 v1"
+},
+{
+"name": "CH12_S01_shed_v5",
+"frames": 408,
+"w": 50,
+"who": "Mac",
+"folder": "CH12 v1"
+},
+{
+"name": "CH12_S16_player_v3",
+"frames": 336,
+"w": 50,
+"who": "Mac",
+"folder": "CH12 v1"
 }
 ]
