@@ -2,6 +2,7 @@
     import people3d as PP, pose3d as PO
     f = PO.cop("ACV_cop_1", "stand_aim", height=1.72)          a man in the olive uniform, cap, rifle in his hands; feet on z = 0, he looks along +Y; f.location / f.rotation_euler.z put him anywhere
     f["muzzle"]                                                 the end of his rifle, in his own metres (for the flash)
+    f, to = PO.mover("ACV_cop_1", "ready", "stand_aim", 1.72)   the same man, but he can move from one pose to the other: to(frame, u) sets a key, u = 0 (first pose) to 1 (second)
 How: a skeleton with arms, legs, spine and head goes into a clean copy of the model (Blender's automatic weights), and the new places of the joints move the skin. All lengths are shares of his height; x = right, y = forward, z = up"""
 import bpy, bmesh, os, sys, math
 import numpy as np
@@ -75,6 +76,20 @@ POSES = {
 }
 for k in ("kneel_aim",):      # what he holds goes down with him
     p = POSES[k]; d = Vector(p["drop"]); p["Rhand"], p["Lhand"], p["gun"] = p["Rhand"] + d, p["Lhand"] + d, (p["gun"][0] + d, p["gun"][1])
+_b, _d = Vector((.108, .050, .700)) + Vector(POSES["kneel_aim"]["drop"]), Vector((-.44, .80, -.16)).normalized()      # on 1 knee, the rifle low before him
+POSES["kneel_ready"] = dict(POSES["kneel_aim"], turn=-16, lean=4, head=(16, 0, 3), gun=(_b, _d), Rhand=_b + _d * .175, Relbow=(.8, -.8, -.4), Rgrip=(-.4, .5, -.6), Lhand=_b + _d * .345, Lelbow=(-.8, -.3, -.6), Lgrip=(.4, .4, -.2), Rlift=(0, 0, 0), Llift=(0, 0, 0))
+
+
+def mix(a, b, u):
+    """a pose between 2 poses: every joint, angle and the rifle go a part of the way"""
+    out = {}
+    for k in set(a) | set(b):
+        p, q = a.get(k), b.get(k)
+        if k == "gun": out[k] = (Vector(p[0]).lerp(Vector(q[0]), u), Vector(p[1]).normalized().slerp(Vector(q[1]).normalized(), u))
+        elif k == "cap": out[k] = p or q
+        elif isinstance(p if p is not None else q, (int, float)): out[k] = (p or 0) * (1 - u) + (q or 0) * u
+        else: z = (0, 1, 0) if k.endswith("knee") else (0, 0, 0); out[k] = Vector(p if p is not None else z).lerp(Vector(q if q is not None else z), u)
+    return out
 
 
 def torn(me, Q):
@@ -115,3 +130,24 @@ def cop(name, how="stand_aim", height=1.72, look="police", coll=None, gun=True, 
             sl.link = "OBJECT"; sl.material = m
         mz = Rz @ ((bt + d * (ln + .012)) * height); f["muzzle"] = tuple(mz)
     return f
+
+
+def mover(name, a="ready", b="stand_aim", height=1.72, look="police", coll=None, hat=True, n=10):
+    """a man who goes from 1 pose to another. n steps in between are worked out with the skeleton and kept as shape keys, so his arms don't shrink on the way. Gives the man and to(frame, u)"""
+    kind = "leader-olive"; coll = coll or bpy.context.scene.collection; T = [dict(mix(POSES[a], POSES[b], i / n), cap=hat) for i in range(n + 1)]; f = cop(name, b, height, look, coll, True, hat); body = bpy.data.objects[name + "_body"]; piv = bpy.data.objects[name + "_turn"]; rf = bpy.data.objects[name + "_rifle"]; cp = bpy.data.objects.get(name + "_cap"); mats = [m for m in body.data.materials]
+    me = PP.load(kind).copy(); me.name = name + "_moves"; P = [pose(kind, t) for t in T]; shade(me); N = len(me.vertices); a0 = np.empty(N * 3, np.float32); me.vertices.foreach_get("co", a0); a0 = a0.reshape(-1, 3); E = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get("vertices", E); E = E.reshape(-1, 2); l0 = np.linalg.norm(a0[E[:, 0]] - a0[E[:, 1]], axis=1); bad = np.zeros(len(E), bool)
+    for Q, _, _ in P: l1 = np.linalg.norm(Q[E[:, 0]] - Q[E[:, 1]], axis=1); bad |= (l1 > .022) & (l1 > 3.2 * l0)
+    m = bmesh.new(); m.from_mesh(me); ix = m.verts.layers.int.new("ix"); [v.__setitem__(ix, v.index) for v in m.verts]; m.edges.ensure_lookup_table(); fs = {q for i in np.nonzero(bad)[0] for q in m.edges[i].link_faces}; bmesh.ops.delete(m, geom=list(fs), context="FACES"); m.to_mesh(me); m.free(); at_ = np.empty(len(me.vertices), np.int32); me.attributes["ix"].data.foreach_get("value", at_)
+    slots = [(s.link, s.material) for s in body.material_slots]; body.data = me
+    for i, (l, mt) in enumerate(slots): body.material_slots[i].link = l; body.material_slots[i].material = mt
+    for i, (Q, _, _) in enumerate(P): body.shape_key_add(name=f"p{i:02d}", from_mix=False).data.foreach_set("co", Q[at_].ravel())
+    K = me.shape_keys; K.use_relative = False; t_ = [k.frame for k in K.key_blocks]; [setattr(k, "interpolation", "KEY_LINEAR") for k in K.key_blocks]
+    def gm(t): bt, d = Vector(t["gun"][0]), Vector(t["gun"][1]).normalized(); ln = 1.08 / 1.70; x = -d; z = Vector((0, 0, 1)); z = (z - x * z.dot(x)).normalized(); y = z.cross(x); return Matrix.Scale(height, 4) @ Matrix.Translation(bt + d * ln / 2 - z * .070 * ln) @ Matrix((x, y, z)).transposed().to_4x4() @ Matrix.Scale(ln, 4)
+    G = [gm(t) for t in T]; H = [Matrix.Scale(height, 4) @ p[1]["head"] @ Matrix.Translation((0, .046, .944)) for p in P]
+    for o in (rf, cp):
+        if o: o.rotation_mode = "QUATERNION"
+    def to(frame, u):
+        u = min(1, max(0, u)); q = u * n; i = min(n - 1, int(q)); w = q - i; K.eval_time = t_[i] * (1 - w) + t_[i + 1] * w; K.keyframe_insert("eval_time", frame=frame); piv.rotation_euler.z = math.radians(T[i].get("turn", 0) * (1 - w) + T[i + 1].get("turn", 0) * w); piv.keyframe_insert("rotation_euler", index=2, frame=frame)
+        for o, L_ in ((rf, G), (cp, H)):
+            if o: last = o.rotation_quaternion.copy(); o.matrix_basis = L_[i].lerp(L_[i + 1], w); (o.rotation_quaternion.negate() if last.dot(o.rotation_quaternion) < 0 else None); o.keyframe_insert("location", frame=frame); o.keyframe_insert("rotation_quaternion", frame=frame); o.keyframe_insert("scale", frame=frame)
+    return f, to
