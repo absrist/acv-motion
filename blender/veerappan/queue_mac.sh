@@ -3,12 +3,13 @@
 #   bash queue_mac.sh            next scene, render, check, encode with grain, copy to S:, done; until nothing is left. Can be stopped and started again at any time.
 #   touch "<state>/STOP"         stops after the clip that is running
 # CLOSED (no yes from the user yet) = it renders nothing and ends. PC off = it goes on with the 3 scenes it has, copies and reports later.
+# hold.txt in the state folder: one name a line = leave this scene alone for now (its claim stays). A scene file that is only on S: is fetched.
 # Another list: VEER_DIR="Queue approved 26 Dec" (the folder under 05 Videos/Blender, here and on S:) and VEER_LIST=<its json on the PC>.
 # A test: VEER_QUEUE and VEER_LIST = a throwaway folder and list ON THE PC, VEER_TEST=1 = own folders here and on S:.
 C=~/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; F="$HOME/ACViO/Veerappan - The Man The Forest Hid"; V="$F/05 Videos/Blender"; B="05 Videos/Blender/${VEER_DIR:-Queue VI to the Ending}"; Q="$B"; G="05 Videos/Graphics"
 [ -n "$VEER_DIR" ] && [ -z "$VEER_QUEUE" ] && VEER_QUEUE="S:/ACViO/Veerappan - The Man The Forest Hid/$B"
 [ -n "$VEER_TEST" ] && { SC="$F/$Q/scenes"; Q="$Q/test"; G="$Q/Graphics"; } || SC="$F/$Q/scenes"
-ST="$F/$Q/state Mac"; MS="05 Videos/Masters 10-bit"; mkdir -p "$ST/sheets" "$ST/logs"; touch "$ST/claims.txt" "$ST/ready.txt" "$ST/done.txt" "$ST/failed.txt"; cd "$F" || exit 1; MINGB=${MINGB:-25}
+ST="$F/$Q/state Mac"; MS="05 Videos/Masters 10-bit"; mkdir -p "$ST/sheets" "$ST/logs"; touch "$ST/hold.txt" "$ST/claims.txt" "$ST/ready.txt" "$ST/done.txt" "$ST/failed.txt"; cd "$F" || exit 1; MINGB=${MINGB:-25}
 mkdir "$ST/lock" 2>/dev/null || { p=$(cat "$ST/lock/pid" 2>/dev/null); [ -n "$p" ] && kill -0 "$p" 2>/dev/null && { echo "already running ($p)"; exit 1; }; }; echo $$ > "$ST/lock/pid"; trap 'rm -f "$ST/lock/pid"; rmdir "$ST/lock" 2>/dev/null' EXIT
 say(){ echo "$(date +%H:%M) $*"; }
 q(){ ssh -o ConnectTimeout=10 -o BatchMode=yes "${VEER_HOST:-acv-pc}" "${VEER_QUEUE:+\$env:VEER_QUEUE='$VEER_QUEUE'; }${VEER_LIST:+\$env:VEER_LIST='$VEER_LIST'; }python -I C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/render_queue_v1.py $*" </dev/null 2>/dev/null | tr -d '\r'; }
@@ -20,13 +21,17 @@ hand(){      # finished clips: copy to S: (sizes compared), then tell the list
   done 3< <(cat "$ST/ready.txt"); }
 while true; do
   [ -f "$ST/STOP" ] && { hand; say "DONE, stopped by the file STOP"; break; }
-  hand; k=$((3 + $(wc -l < "$ST/ready.txt") + $(wc -l < "$ST/failed.txt"))); a=$(q "next Mac $k"); on=1
+  hand; k=$((3 + $(wc -l < "$ST/hold.txt") + $(wc -l < "$ST/ready.txt") + $(wc -l < "$ST/failed.txt"))); a=$(q "next Mac $k"); on=1
   if echo "$a" | grep -q "^CLOSED"; then say "CLOSED: no full renders before the user's yes"; break; fi
   if echo "$a" | grep -qE '^(CH[0-9]+|ENDING)_[^ ]+ [0-9]+ [^ ]+ [^ ]+$'; then echo "$a" > "$ST/claims.txt"; elif echo "$a" | grep -q "^NOTHING LEFT"; then : > "$ST/claims.txt"; else on=0; fi
-  j=$(while read -r n fr nz d; do grep -q "^$n " "$ST/done.txt" "$ST/ready.txt" "$ST/failed.txt" || { echo "$n $fr $nz $d"; break; }; done < "$ST/claims.txt")
+  j=$(while read -r n fr nz d; do grep -q "^$n " "$ST/done.txt" "$ST/ready.txt" "$ST/failed.txt" "$ST/hold.txt" || { echo "$n $fr $nz $d"; break; }; done < "$ST/claims.txt")
   if [ -z "$j" ]; then [ $on = 1 ] && [ ! -s "$ST/ready.txt" ] && { [ -n "$VEER_TEST" ] || bash "$C/move_frames_mac.sh" "$ST" "$F/$Q/frames Mac"; say "DONE, nothing left ($(wc -l < "$ST/done.txt" | tr -d ' ') clips, $(wc -l < "$ST/failed.txt" | tr -d ' ') failed)"; break; }; sleep 60; continue; fi
   read -r n fr nz d <<< "$j"; X="$F/$Q/frames Mac/$n"; L="$ST/logs/$n.log"; smp=96; [ "$nz" = own ] && smp=0
   gb=$(df -g "$HOME" | awk 'NR==2{print $4}'); [ "$gb" -lt "$MINGB" ] && { say "error: only $gb GB free on the Mac, stopped"; break; }
+  if [ ! -f "$SC/$n.blend" ] && [ -z "$(find "$V" -maxdepth 2 -name "$n.blend" | head -1)" ]; then R0="S:/ACViO/Veerappan - The Man The Forest Hid/$B/scenes/$n.blend"      # a scene the PC added later: fetch it from S:
+    w=$(ssh -o ConnectTimeout=10 -o BatchMode=yes acv-pc "(Get-Item '$R0').Length" </dev/null 2>/dev/null | tr -dc 0-9)
+    if [ -n "$w" ]; then scp -q "acv-pc:$R0.blur" "$SC/$n.blend.blur" </dev/null 2>/dev/null; scp -q "acv-pc:$R0" "$SC/$n.blend.new" </dev/null && [ "$w" = "$(stat -f %z "$SC/$n.blend.new")" ] && mv -f "$SC/$n.blend.new" "$SC/$n.blend" && say "$n: scene file fetched"
+    else ssh -o ConnectTimeout=10 -o BatchMode=yes acv-pc hostname </dev/null >/dev/null 2>&1 || { say "$n: the PC is off, waiting for its scene file"; sleep 300; continue; }; fi; fi
   if [ -f "$SC/$n.blend" ]; then b="$SC/$n.blend"; bl=file; [ -s "$b.blur" ] && bl=$(tr -dc 0-9. < "$b.blur"); else b=$(find "$V" -maxdepth 2 -name "$n.blend" | head -1); bl=.5; fi; [ -f "$b" ] || { say "error: no file for $n"; echo "$n nofile" >> "$ST/failed.txt"; continue; }
   if [ "$b" = "$SC/$n.blend" ] && [ "$(nf "$X")" = 0 ]; then w=$(ssh -o ConnectTimeout=10 -o BatchMode=yes acv-pc "(Get-Item 'S:/ACViO/Veerappan - The Man The Forest Hid/$B/scenes/$n.blend').Length" </dev/null 2>/dev/null | tr -dc 0-9)      # the PC changed its scene since the copy: fetch it again
     [ -n "$w" ] && [ "$w" != "$(stat -f %z "$b")" ] && scp -q "acv-pc:S:/ACViO/Veerappan - The Man The Forest Hid/$B/scenes/$n.blend" "$b.new" </dev/null && [ "$w" = "$(stat -f %z "$b.new")" ] && mv -f "$b.new" "$b" && say "$n: newer scene file fetched"; fi
