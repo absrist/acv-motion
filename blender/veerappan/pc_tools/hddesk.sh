@@ -1,0 +1,2 @@
+cd /c/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/st; export RES=1920x1080 SMP=96; D=desk/build_desk_v1.py
+bash r.sh $D hd/DVI_A "1,384" SHOT=VI_A; bash r.sh $D hd/DVI_G "240" SHOT=VI_G; bash r.sh $D hd/DVIII_A "12,98" SHOT=VIII_A; bash r.sh $D hd/DVIII_B "1,384" SHOT=VIII_B; bash r.sh $D hd/DVIII_C "384" SHOT=VIII_C; bash r.sh $D hd/DVIII_G "1,48" SHOT=VIII_G; bash r.sh $D hd/DXII_F "1,480" SHOT=XII_F

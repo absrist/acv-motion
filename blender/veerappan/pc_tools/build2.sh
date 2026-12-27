@@ -1,0 +1,4 @@
+M=C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; O=C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/pv; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+( cd $M/chapter7; FB1_FRAMES=240 FB1_RES=1920x1080 "$B" -t 7 -b --factory-startup -y --python build_ch07_s02_day-108_walk_v1.py -- $O/day108_h.blend $O/day108_h_still.png 1 1 < /dev/null > $O/day108_h.log 2>&1; "$B" -t 7 -b $O/day108_h.blend -y --python $O/headcrop.py -- $O/hd_ ACV_fig_rajkumar 48 .25 1,150 < /dev/null > $O/hd_log.txt 2>&1 ) &
+( cd $M/figures; FB1_FRAMES=432 FB1_RES=1920x1080 FIG_LEAD=red "$B" -t 7 -b --factory-startup -y --python intro_S05b_night-walk_v1.py -- $O/night_h.blend $O/night_h_still.png 1 1 < /dev/null > $O/night_h.log 2>&1; "$B" -t 7 -b $O/night_h.blend -y --python $O/headcrop.py -- $O/hn_ ACV_fig_rajkumar 48 .25 1,300 < /dev/null > $O/hn_log.txt 2>&1 ) &
+wait; grep -h "BOX\|Error" $O/hd_log.txt $O/hn_log.txt; ls $O/*_h.blend; date +%T

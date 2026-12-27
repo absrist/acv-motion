@@ -1,0 +1,4 @@
+# the PC's queue for 26 Dec, after Amora Amora: tent, then day 108 (1 graphics card job at a time). Finished frames are skipped, so it can be paused and started again. Stop switch: the file STOP_PC in this folder (ends after the current frame)
+O=C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/pv; M=C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; R=$M/renders; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; P=$M/flashback/render_frames_pc.py; export VEER_GPU=1 VEER_GPUDENOISE=1 VEER_DEPTH=16 VEER_STOP=$O/STOP_PC
+run() { [ -e "$VEER_STOP" ] && return; mkdir -p $R/${1}_frames; "$B" -b $R/$1.blend -y --python $P -- $R/${1}_frames/f_ $2 $3 96 100 1 < /dev/null >> $R/logs/$1.log 2>&1; echo "$(date +%T) $1: $(ls $R/${1}_frames | grep -c png) frames on disk"; }
+for a in "$@"; do run $(echo $a | tr ':' ' '); done

@@ -1,0 +1,2 @@
+M=C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; O=C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/pv
+VEER_GPU=0 "/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -t 8 -b $O/day108.blend -y --python $M/flashback/render_frames_pc.py -- $O/day108_c/f_ 1 240 12 45 2 < /dev/null > $M/renders/logs/CH07_S02_day-108_preview_v2.log 2>&1; echo day108 done $(ls $O/day108_c | wc -l)

@@ -1,0 +1,4 @@
+# full-size stills out of a small preview scene: blender -b <scene.blend> -y --python big.py -- <out prefix> <samples> frame,frame
+import bpy, sys
+a = sys.argv[sys.argv.index("--") + 1:]; sc = bpy.context.scene; sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1920, 1080, 100; sc.render.engine = "CYCLES"; sc.cycles.samples = int(a[1]); sc.cycles.use_denoising = True; sc.cycles.denoising_use_gpu = True; p = bpy.context.preferences.addons["cycles"].preferences; p.compute_device_type = "OPTIX"; p.get_devices(); [setattr(d, "use", d.type == "OPTIX") for d in p.devices]; sc.cycles.device = "GPU"; sc.render.use_motion_blur = False; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
+for f in a[2].split(","): sc.frame_set(int(f)); sc.render.filepath = f"{a[0]}_{f}.png"; bpy.ops.render.render(write_still=True); print("[big]", sc.render.filepath, flush=True)

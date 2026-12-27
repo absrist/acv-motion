@@ -1,0 +1,2 @@
+M=C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; O=C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/pv
+VEER_GPU=0 "/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -t 16 -b $O/s18.blend -y --python $M/flashback/render_frames_pc.py -- $O/s18_p/f_ 1 600 12 45 2 < /dev/null > $M/renders/logs/CH05_S18_track_preview_v2.log 2>&1; echo s18 done $(ls $O/s18_p | wc -l)

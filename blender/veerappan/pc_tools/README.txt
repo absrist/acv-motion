@@ -1,0 +1,1 @@
+Copies (27 Dec 2026) of the small tools of the PC chat "VEERAPPAN DOC": the render loop (queue_pc.sh, guard.sh), clip finishing (fin.sh, master.sh), checks (th.py, seqcheck.py), previews (few.py, quick.py, strip7.sh, run.sh). They still point to the chat's scratch folder; the originals live there. If that folder is gone, change S= at the top of each script.

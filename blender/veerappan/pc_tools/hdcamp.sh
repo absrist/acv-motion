@@ -1,0 +1,2 @@
+cd /c/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/st; mkdir -p hd; export RES=1920x1080 SMP=96; CP=chapter5/build_ch05_camp_v1.py
+bash r.sh $CP hd/C01 "1,200,384" SHOT=S01; bash r.sh $CP hd/C09 "1,100,384" SHOT=S09; bash r.sh $CP hd/C02 "1,384" SHOT=S02; bash r.sh $CP hd/C08 "1,384" SHOT=S08; bash r.sh $CP hd/C10t "384" SHOT=S10 ROPE=tied; bash r.sh $CP hd/C10o "384" SHOT=S10 ROPE=open; bash r.sh $CP hd/C21 "384" SHOT=S21; bash r.sh chapter4/build_ch04_s12_stream_v1.py hd/S12 "1,384"

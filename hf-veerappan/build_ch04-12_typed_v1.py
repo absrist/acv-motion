@@ -53,6 +53,7 @@ label("CH09_S03_10-km_typed", [("10 KM TO GAJANUR", .062, .885, "l", .6, None)])
 label("CH10_S17_cook-police_typed", [("COOK: POLICE", .42, .76, "m", .5, None)]); label("CH10_S17_firewood-police_typed", [("FIREWOOD: POLICE", .83, .78, "m", .5, None)])
 label("CH10_S18_about-20-km-away_typed", [("ABOUT 20 KM AWAY", .062, .885, "l", .6, None)]); label("CH10_S22_northern-star_typed", [("NORTHERN STAR", .5, .80, "m", .6, None)])
 label("CH11_S06_police-x4_typed", [("POLICE", .76, .84, "m", a / 24, z / 24 if z < 240 else None) for a, z in ((12, 62), (80, 114), (130, 164), (180, 240))], 10.0)      # lies on CH11_S06_bus-stop frame for frame: 1 label at each thing
+label("CH11_S06_police-x2_typed", [("POLICE", 545 / 1920, 352 / 1080, "m", .5, None), ("POLICE", 1013 / 1920, 352 / 1080, "m", 1.7, None)])      # lies on the 4K still with the 4 men (CH11_S06_bus-stop-wide): 2 of them are policemen (27 Dec)
 label("CH11_S13_his-eyes_typed", [("HIS EYES", .13, .66, "m", .5, None)]); label("CH11_S13_salem_typed", [("SALEM", .547, .66, "m", .5, None)]); label("CH11_S13_sri-lanka_typed", [("SRI LANKA", .875, .66, "m", .5, None)])
 label("CH12_S04_the-officers-account_typed", [("THE OFFICER&rsquo;S ACCOUNT, A WEEK LATER".replace("&rsquo;", "\u2019"), .062, .885, "l", .6, None)])
 for n, tx, x, y in (("his-wife", "HIS WIFE", .335, .83), ("a-reporter", "A REPORTER", .335, .90), ("the-police", "THE POLICE", .665, .83), ("the-court", "THE COURT", .665, .90)): label(f"CH12_S13_{n}_typed", [(tx, x, y, "m", .5, None)])

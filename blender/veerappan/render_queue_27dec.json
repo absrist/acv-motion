@@ -753,5 +753,68 @@
 "w": 50,
 "who": "Mac",
 "folder": "CH12 v1"
+},
+{
+"name": "CH12_S04_cab-with-men_v1",
+"frames": 528,
+"w": 25.0,
+"who": "any",
+"folder": "CH12 v1",
+"first": 3,
+"prefer": "Mac"
+},
+{
+"name": "CH12_S03B_men-check-the-van_v1",
+"frames": 168,
+"w": 24.0,
+"who": "any",
+"folder": "CH12 v1",
+"first": 3,
+"prefer": "Mac"
+},
+{
+"name": "CH12_S05_he-comes_v2",
+"frames": 216,
+"w": 25.0,
+"who": "any",
+"folder": "CH12 v1",
+"first": 3,
+"prefer": "PC"
+},
+{
+"name": "CH12_S03B_men-look-inside_v1",
+"frames": 216,
+"w": 15.0,
+"who": "any",
+"folder": "CH12 v1",
+"first": 3,
+"prefer": "PC"
+},
+{
+"name": "CH12_S05_mirror_v1",
+"frames": 288,
+"w": 25.0,
+"who": "PC",
+"folder": "CH12 v1",
+"first": 4,
+"noise": ".05"
+},
+{
+"name": "CH12_S05_drive-off-with-men_v1",
+"frames": 228,
+"w": 25.0,
+"who": "any",
+"folder": "CH12 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH12_S06_police-wait_v2",
+"frames": 888,
+"w": 25.0,
+"who": "any",
+"folder": "CH12 v1",
+"first": 6,
+"noise": ".05"
 }
 ]

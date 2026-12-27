@@ -1,0 +1,3 @@
+# 4K stills (200% of 1080p, 96 samples, 16 bit): NAME:BLEND:FRAME
+S=C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad; M=C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; O="$S/st/4k"; mkdir -p $O; export VEER_GPU=1 VEER_GPUDENOISE=1 VEER_DEPTH=16
+for a in CH05_S02_blanket_4K_v1:C02:1 CH05_S10_rope-tied_4K_v1:C10t:384 CH05_S10_rope-open_4K_v1:C10o:384 CH05_S21_camp-day_4K_v1:C21:384 CH05_S14_temple_4K_v1:G14:384; do set -- $(echo $a | tr ':' ' '); "/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b $S/st/hd/$2.blend -y --python $M/flashback/render_frames_pc.py -- $O/$1_f $3 $3 96 200 < /dev/null > $M/renders/logs/$1.log 2>&1; echo "$(date +%T) $1 $(ls $O | grep -c $1)"; done; echo 4K DONE

@@ -5,6 +5,7 @@ CH10_S17_firewood-police_typed 192 ov
 CH10_S18_about-20-km-away_typed 192 ov
 CH10_S22_northern-star_typed 192 ov
 CH11_S06_police-x4_typed 240 ov
+CH11_S06_police-x2_typed 192 ov
 CH11_S13_his-eyes_typed 192 ov
 CH11_S13_salem_typed 192 ov
 CH11_S13_sri-lanka_typed 192 ov

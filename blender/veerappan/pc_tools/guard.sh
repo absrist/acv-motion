@@ -1,0 +1,5 @@
+#!/bin/bash
+# guard.sh LOG command ... : a long render beside the big list, with the same manners: it is stopped when FL Studio, Premiere, Audacity, After Effects or Photoshop opens, and starts again when they have been closed for 10 minutes (the command must skip finished frames). Stop switch: STOP_PC
+S=C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad; APPS=${APPS:-'^FL64\|^FL\.exe\|^Adobe Premiere\|^Audacity\|^AfterFX\|^Photoshop'}; busy(){ tasklist 2>/dev/null | grep -i -o "$APPS" | head -1 | grep .; }
+free_wait(){ local a t=0; a=$(busy) || return 0; echo "$(date +%T) PAUSED: $a is open"; while [ $t -lt ${REST:-600} ]; do sleep 10; if busy > /dev/null; then t=0; else t=$((t + 10)); fi; [ -e $S/pv/STOP_PC ] && return 1; done; echo "$(date +%T) goes on"; }
+log=$1; shift; while :; do free_wait || exit 1; [ -e $S/pv/STOP_PC ] && exit 1; hit=; "$@" < /dev/null >> "$log" 2>&1 & p=$!; while kill -0 $p 2>/dev/null; do a=$(busy) && { kill -9 $p; hit=1; echo "$(date +%T) stopped: $a opened"; }; sleep 3; done; wait $p 2>/dev/null; [ -z "$hit" ] && exit 0; done

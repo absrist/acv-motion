@@ -1,0 +1,16 @@
+#!/bin/bash
+# stills4k_pc.sh [part of a name ...]: the 22 + 2 still pictures of VI to the Ending in 4K (3840x2160, 96 samples, 16 bit), only after the user's yes. Copies to 05 Videos/Graphics/<CHxx v1>/<name>_4K_v1.png, never over an existing file.
+# NOT="name name" leaves stills out (the ones the user said no to). TEST=1 = 10% size into b/st4/t, no copy. Stop switch: STOP_PC
+S=C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad; V=C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; G="/s/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics"; F=$V/renders/final/stills
+export VEER_GPU=1 VEER_GPUDENOISE=1 VEER_DEPTH=16; O=$S/st/4k; P=200; [ -n "$TEST" ] && { O=$S/b/st4/t; P=10; }; mkdir -p $O
+if [ -z "$TEST" ] && ! ls "/s/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/Queue VI to the Ending" | grep -q -i open; then echo "CLOSED: no 4K stills before the user's yes"; exit; fi
+APPS=${APPS:-'^FL64\|^FL\.exe\|^Adobe Premiere\|^Audacity\|^AfterFX\|^Photoshop'}; busy(){ tasklist 2>/dev/null | grep -i -o "$APPS" | head -1 | grep .; }
+free_wait(){ local a t=0; a=$(busy) || return 0; echo "$(date +%T) PAUSED: $a is open"; while [ $t -lt ${REST:-600} ]; do sleep 10; if busy > /dev/null; then t=0; else t=$((t + 10)); fi; [ -e $S/pv/STOP_PC ] && return 1; done; echo "$(date +%T) goes on"; }
+# guard LOG command...: runs it, kills it when the user opens a music or editing app, waits, and runs it again
+guard(){ local log=$1 a p hit; shift; while :; do free_wait || return 1; hit=; "$@" < /dev/null > $log 2>&1 & p=$!; while kill -0 $p 2>/dev/null; do a=$(busy) && { kill -9 $p; hit=1; echo "$(date +%T) stopped: $a opened"; }; sleep 2; done; wait $p 2>/dev/null; [ -z "$hit" ] && return 0; done; }
+whole(){ [ -s "$1" ] && [ "$(tail -c 8 "$1" | head -c 4)" = IEND ]; }
+put(){ case $1 in ENDING*) d="ENDING v1";; *) d="${1%%_*} v1";; esac; [ -n "$TEST" ] && return; mkdir -p "$G/$d"; [ -e "$G/$d/$1_4K_v1.png" ] && { echo "  there already: $d/$1"; return; }; cp $2 "$G/$d/$1_4K_v1.png" && echo "  on S: $d/$1_4K_v1.png"; }
+for f in $F/*.blend; do n=$(basename $f .blend); [ -e $S/pv/STOP_PC ] && { echo STOPPED; break; }; [ $# -gt 0 ] && { ok=; for a in "$@"; do [[ $n == *$a* ]] && ok=1; done; [ -z "$ok" ] && continue; }; [[ " $NOT " == *" $n "* ]] && { echo "left out: $n"; continue; }
+  fr=1; [[ $n == *three-ways* ]] && fr=288; p=$O/${n}_f$(printf %04d $fr).png; t0=$(date +%s); whole $p || { rm -f $p; guard $V/renders/logs/4K_$n.log "$B" -b $f -y --python $V/flashback/render_frames_pc.py -- $O/${n}_f $fr $fr 96 $P; }
+  whole $p && { echo "$(date +%T) $n $(( $(date +%s) - t0 )) s"; put $n $p; } || echo "$(date +%T) $n FAILED, see renders/logs/4K_$n.log"; done
+if [ $# -eq 0 ] && [ ! -e $S/pv/STOP_PC ] && [[ " $NOT " != *" CH08_S21 "* ]]; then w=3840 h=2160; [ -n "$TEST" ] && { w=384 h=216; }; guard $V/renders/logs/4K_CH08_S21.log "$B" -b $V/renders/INTRO_S04b_farm-people_v1.blend -y --python $V/chapter6/farm2_v1.py -- $O/CH08_S21_farm 361 $w $h 96; for k in with without; do whole $O/CH08_S21_farm_$k.png && { echo "$(date +%T) CH08_S21 $k"; put CH08_S21_farm-${k}-rifles $O/CH08_S21_farm_$k.png; }; done; fi; echo "4K STILLS DONE"
