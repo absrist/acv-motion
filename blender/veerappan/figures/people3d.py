@@ -45,6 +45,8 @@ def load(kind):
         elif kind == "elder-kneeling":      # his face is on the ground; his hair goes as dark as on the other models
             q = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", q); q = q.reshape(-1, 3); d = np.linalg.norm((q - np.array([0, .577, .347])) / np.array([.21, .20, .215]), axis=1); at = me.attributes.get("noface") or me.attributes.new("noface", "FLOAT", "POINT"); at.data.foreach_set("value", np.clip((1.06 - d) / .10, 0, 1).astype(np.float32))
         else: no_face(me)
+        if kind == "elder-namaste":      # his fingertips are as high as his chin: they are no face
+            q = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", q); q = q.reshape(-1, 3); at = me.attributes["noface"]; w = np.empty(n, np.float32); at.data.foreach_get("value", w); w[(q[:, 1] > float(q[q[:, 2] > .955, 1].mean()) + .066) & (q[:, 2] < .878)] = 0; at.data.foreach_set("value", w)
     else: me.transform(Matrix.Rotation(math.pi, 4, "Z"))      # muzzle to -X
     for p in me.polygons: p.use_smooth = True
     me.name = "PPL_" + kind; bpy.data.objects.remove(o); _mesh[kind] = me; return me
@@ -52,6 +54,14 @@ def load(kind):
 
 def person(name, kind, height=1.70, mirror=False, coll=None):
     root = bpy.data.objects.new(name, None); root.empty_display_size = .2; (coll or bpy.context.scene.collection).objects.link(root); o = bpy.data.objects.new(name + "_body", load(kind)); (coll or bpy.context.scene.collection).objects.link(o); o.parent = root; o.scale = (-height if mirror else height, height, height); root["height"] = height; root["mirror"] = mirror; root["kind"] = kind; return root
+
+
+def head_turn(root, turn=0.0, nod=0.0):
+    """a STANDING man's head is turned for good: turn = degrees to his left (seen from above), nod = degrees down. Hands and rifle beside the head stay where they are. For men who sit: seat3d.man(turn=)"""
+    o = root.children[0]; me = o.data.copy(); me.name = o.data.name + "_head"; o.data = me; n = len(me.vertices); a = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", a); a = a.reshape(-1, 3); s = -1 if root["mirror"] else 1; top = a[a[:, 2] > .955]; N = np.array([float(top[:, 0].mean()), float(top[:, 1].mean()) - .01, .845]); E = lambda p, q, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - p) / (q - p), 0, 1)); h = E(.812, .868, a[:, 2]) * E(.128, .104, np.hypot(a[:, 0] - N[0], a[:, 1] - N[1])) * ~((a[:, 1] - N[1] > .076) & (a[:, 2] < .878))      # palms in front of the chin stay out of it
+    for ax, deg in (("x", -nod), ("z", turn * s)):
+        t = np.radians(deg) * h; q = a - N; c, k = np.cos(t), np.sin(t); i, j = {"x": (1, 2), "z": (0, 1)}[ax]; a = a.copy(); a[:, i], a[:, j] = N[i] + q[:, i] * c - q[:, j] * k, N[j] + q[:, i] * k + q[:, j] * c
+    me.vertices.foreach_set("co", a.astype(np.float32).ravel()); me.update()
 
 
 def look(root, name, amount=None):

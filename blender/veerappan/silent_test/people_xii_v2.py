@@ -22,7 +22,7 @@ def timed(k):
         for z, n in zip(p, w): u = t + (e - q) * n / sum(w); out.append((t, u, NEWWORDS.get(z, z), s)); t = u
     return out
 B.timed = timed; B.start = lambda k: START
-ROWS = [("", "M:village@0", "3"), ("The driver", "M:xcab@0", "4"), ("2 men come", "M:xin@1.7!", "3"), ("They get in", "M:xlook@0", "3"), ("Then Veer", "M:xcomes@1.0!", "5"), ("But he doesn", "M:xmirror@0", "5"), ("4 men get in", "M:xshuta@0!", "5"), ("On the way", "M:xleaveb@0!", "5"), ("You've seen", "M:xroad@0!"), ("Now we know", "M:xwait@0!", "6"), ("This is what", "M:xfar@0!", "7"), ("Then the men", "M:xfire@0!", "8"), ("When it's quiet", "S:vandark~.50,.50,1>.50,.51,.95", "7")]
+ROWS = [("", "M:village@0", "3"), ("The driver", "M:xcab@0", "4"), ("2 men come", "M:xin@1.7!", "3"), ("They get in", "M:xlook@0", "3"), ("Then Veer", "M:xcomes@1.0!", "5"), ("But he doesn", "M:xmirror@0", "5"), ("4 men get in", "M:xshuta@0.5!", "5"), ("On the way", "M:xleaveb@0!", "5"), ("You've seen", "M:xroad@0!"), ("Now we know", "M:xwait@0!", "6"), ("This is what", "M:xfar@0!", "7"), ("Then the men", "M:xfire@0!", "8"), ("When it's quiet", "S:vandark~.50,.50,1>.50,.51,.95", "7")]
 B.X.STILL["vandark"] = AM + "far/quiet_look.jpg"
 B.X.PIC["XII"] = [r[:2] for r in ROWS]; N.NUM["XII"] = [r[2] if len(r) > 2 else None for r in ROWS]
 q_ = {x[2]: x[0] for x in timed("XII") if x[2]}; at = lambda s: next(v for k, v in q_.items() if k.startswith(s)); quiet = at("When it's quiet")
