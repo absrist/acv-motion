@@ -42,7 +42,12 @@ if SHOT == "PATHNIGHT":      # grass round the feet of the 2 trunks beside the p
         for i in range(90):
             w = rr.uniform(0, 2 * math.pi); r = rr.uniform(.36, .72); x, y = a + r * math.cos(w), b + r * math.sin(w)
             if abs(x - float(px(y))) > .24 + .34 * rr.random(): ft.append((x, y))
-    tufts("ACV_grass_foot", GP, ft, gf, 14, (.30, .85)); log("feet", len(ft))
+    near = [(q[0], q[1]) for q in ROW + GATE if abs(q[0] - float(px(q[1]))) < 4.6 and 2.0 < q[1] < RY - 2.4 and min((q[0] - a) ** 2 + (q[1] - b) ** 2 for a, b in ((float(px(8.0)) - .80, 8.0), (float(px(8.7)) + .80, 8.7))) > .01]      # and every other trunk the torch can reach: the 3rd one had the same hard edge
+    for a, b in near:
+        for i in range(110):
+            w = rr.uniform(0, 2 * math.pi); r = rr.uniform(.36, .80); x, y = a + r * math.cos(w), b + r * math.sin(w)
+            if abs(x - float(px(y))) > .34 + .34 * rr.random(): ft.append((x, y))
+    tufts("ACV_grass_foot", GP, ft, gf, 14, (.30, .85)); log("feet", len(near) + 2, "trunks", len(ft))
 for o in bpy.data.objects:
     if o.name.startswith(("ACV_wood_row", "ACV_wood_in", "ACV_foot_ACV_wood")) and SHOT != "PATHDAY": o.visible_shadow = False
 at_ = lambda y, h, dx=0.0: Vector((float(px(y)) + dx, y, gz(float(px(y)), y) + h)); bob = lambda f, w: Vector((.011 * math.sin(f * .118 * 2 * math.pi * .5), 0, .013 * math.sin(f * .118 * 2 * math.pi))) * w
