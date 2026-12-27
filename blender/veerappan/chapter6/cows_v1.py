@@ -25,8 +25,9 @@ else:
     for nm, c, s_ in (("door", (-.55, -1.31, .98), (.80, .04, 1.92)), ("win", (.75, -1.31, 1.30), (.72, .04, .66))): p_ = Mh @ Vector(c); C.box("ACV_hut_" + nm, tuple(p_), s_, dk, 0, rot_z=math.radians(90)); it = [((-s_[0] / 2 - .04, 0, 0), (.08, .09, s_[2] + .14)), ((s_[0] / 2 + .04, 0, 0), (.08, .09, s_[2] + .14)), ((0, 0, s_[2] / 2 + .04), (s_[0], .09, .08))]; fr = Y.boxes("ACV_hut_fr_" + nm, it, wd, .003); fr.matrix_world = Mh @ at(*c)
     log("post")
     # ------------------------------------------------------------ the cows: 5, in a loose line, on the left part of the road, then off it to the left behind the post
+    def FOOT(x, y): a, b = np.array([[float(x)]]), np.array([[float(y)]]); return float(H(a, b)[0, 0]) + .016 * float(SS(2 * inside(a, b))[0, 0])      # the road lies 16 mm over the forest floor
     TURN = lambda y0, v: (lambda f: math.radians(9) * float(SS((f - 60) / 120)))
-    for i, (dx, y, sc_, h, k, ph) in enumerate(((-.55, 8.2, 1.02, 4, 0, .10), (.25, 5.6, .96, 9, 1, .62), (-.80, 3.0, 1.0, 1, 2, .33), (.10, .2, .78, 3, 0, .85), (-.60, -1.9, 1.04, 12, 1, .47))): cow(f"ACV_cow_{i}", SK_[k], horn, hoof, float(RX(y)) + dx, y, math.radians(90 + 2.5 * math.sin(i)), gf, FRAMES, E("V", ".80"), ph, sc_, i + 1, h, TURN(y, i))
+    for i, (dx, y, sc_, h, k, ph) in enumerate(((-.55, 8.2, 1.02, 4, 0, .10), (.25, 5.6, .96, 9, 1, .62), (-.80, 3.0, 1.0, 1, 2, .33), (.10, .2, .78, 3, 0, .85), (-.60, -1.9, 1.04, 12, 1, .47))): cow(f"ACV_cow_{i}", SK_[k], horn, hoof, float(RX(y)) + dx, y, math.radians(90 + 2.5 * math.sin(i)), gf, FRAMES, E("V", ".80"), ph, sc_, i + 1, h, TURN(y, i), foot=FOOT)
     log("cows")
     TP, LF = woods(.60); RW = []
     for y in range(-6, 92, 5): RW += [(float(RX(y)) + s * (5.6 + rs.random() * 3.4 + (2.6 if s < 0 and 4 < y < 18 else 0)), y + rs.uniform(-1.4, 1.4), rs.choice((0, 1, 2)), rs.uniform(9.5, 12.5)) for s in (-1, 1)]

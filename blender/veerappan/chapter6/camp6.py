@@ -99,7 +99,7 @@ class Camp:
 
 
 def player(loc, rot_z, scale=1.0):
-    """the film's cassette player (chapter1/s10_play_v1.blend), open or closed as it stands there. Returns the Recorder object"""
+    """the film's cassette player (chapter1/s10_play_v1.blend), open or closed as it stands there. Its origin is the TOP of the body: it needs .052 m (x scale) over what it stands on. Returns the Recorder object"""
     src = os.path.join(VEER, "chapter1", "s10_play_v1.blend")
     with bpy.data.libraries.load(src) as (a, b): b.objects = [n for n in a.objects if n == "Recorder" or n.startswith(("cut_well", "Knob", "Lid_", "Rec_", "Grille", "Key_"))]
     for o in b.objects: C.col().objects.link(o)
