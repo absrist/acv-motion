@@ -12,6 +12,15 @@ Copies (27 Dec 2026) of the small tools of the PC chat "VEERAPPAN DOC": the rend
   rows.py       CHAPTER [from] [to]: each picture with the exact words said over it, in seconds
   addq.py       puts scenes on the shared render list
 
+MEN AND THEIR CLOTHES (27 and 28 Dec, night)
+walkers.py     who walks in the open scene and how large he gets (pixels of his height)
+man_crop.py    -- <prefix> <root> <frames 5,9,13> [samples]: cuts 1 man out of the picture at 1080p ("Image too small" = he's outside the picture then)
+zoomin.py      -- OUT.png FRAME x0 y0 x1 y1 SCALE [samples]: a small part of 1 picture, much larger; CPU=1 for the processor
+heads.sh, headsheet.py   every near head of a scene, cut out, on 1 sheet
+view.py        -- <glb> <out.png>: a model from 4 sides
+sheet.py       <folder> <prefix> <out.png> <brightness> [cols]: cut-outs on 1 sheet
+whatchanged.py -- <out.json>: a scene as numbers; wcdiff.py OLD.json NEW.json: only what differs
+
 THE FULL-SIZE PASS (27 Dec, night): look at every waiting scene twice, big, before it costs hours
 full_two.py    -- <out prefix> <frame> <frame>: 1280x720, 40 samples, 2 frames of the scene that is open
 full_run.py    goes through every free scene of the render list with full_two.py (20% and 80% of its length); waits while the graphics card is full or a music or editing app is open
