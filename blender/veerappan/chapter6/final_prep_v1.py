@@ -3,7 +3,7 @@
 Prints one line: READY <name> <frames> <MB> LEFT [textures that couldn't be packed]"""
 import bpy, os, sys
 a = sys.argv[sys.argv.index("--") + 1:]; out = a[0]; sh = float(a[1]) if len(a) > 1 else .5; s = bpy.context.scene
-s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = 1920, 1080, 100; s.cycles.samples = 96; s.cycles.use_denoising = True; s.render.use_persistent_data = True; s.render.fps = 24
+s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = 1920, 1080, 100; s.cycles.samples = int(os.environ.get("SMP", "96")); s.cycles.use_denoising = True; s.render.use_persistent_data = True; s.render.fps = 24
 s.render.use_motion_blur = sh > 0; s.render.motion_blur_shutter = sh or .5; s.render.motion_blur_position = "START"      # START: a thing that jumps on a frame is not smeared
 s.render.image_settings.file_format = "PNG"; s.render.image_settings.color_depth = "16"; s.frame_set(1); bpy.data.orphans_purge(do_recursive=True); bpy.ops.file.pack_all()
 fire = [v for v in bpy.data.volumes if v.filepath]      # the real fire lives in VDB files beside the scene: FIRE=128 takes the finer ones; such a scene renders only where those files are (the PC)

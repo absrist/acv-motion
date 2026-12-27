@@ -10,14 +10,14 @@ fld = Q.photo_grey("ACV_field", "gravelly_sand", "#77704d", "#b3a778", (.9, 1), 
 # ---------------------------------------------------------------- the farm: 1 small house, 1 round tree, a low fence, a track that leads there
 wall = Q.photo_grey("ACV_farm_wall", "painted_plaster_wall", "#b4ad9c", "#d9d3c2", (.8, .95), .5, nstr=.4); wood = Y.grain_wood("ACV_farm_wood", "#4b463d", "#8b8374", "z", rough=(.6, .9)); tile = Q.tiles(); hz = gz(HX, HY); Q.tiled_range("ACV_farm_house", HX, HY, math.radians(8), 7.6, 4.8, 2.6, 1.5, wall, tile, z=hz - .02, over=.55, openings=[(1.9, .85, 1.0, .9), (-1.2, .95, .0, 2.0)], wood=wood, verandah=1.6)
 TP, LF = woods(.56); C.scatter("ACV_farm_tree", TP, [HX - 9.4], [HY + 3.0], [1], [1.0], [1.2], [gz(HX - 9.4, HY + 3) - .2]) if False else T.plant("ACV_wood_farm", LF, [(HX - 9.0, HY + 2.6, 1, 8.2)], gz, .15, .03, seed=4, feet=False)
-trk = earth_mat("ACV_farm_track", dark="#7a7156", light="#a79c7d"); tx = lambda y: .35 + (HX - 1.4) * SS((y - 6) / 46) + 2.6 * np.sin(np.asarray(y, float) * .085) * SS((y - 3) / 10) * SS((HY - 3 - y) / 12); patch("ACV_farm_track", (-6, 9, .5, HY - 3.2), (220, 820), H, trk, lambda X, Y_: 1 - SS((np.abs(X - tx(Y_)) - .55 + .3 * Q.fbm(X, Y_, 1.6, 3, 5)) / .4), up=.02)
+trk = earth_mat("ACV_farm_track", dark="#7a7156", light="#a79c7d"); tx = lambda y: .35 + (HX - 1.4) * SS((y - 6) / 46) + 2.6 * np.sin(np.asarray(y, float) * .085) * SS((y - 3) / 10) * SS((HY - 3 - y) / 12); patch("ACV_farm_track", (-6, 9, -17, HY - 3.2), (220, 1080), H, trk, lambda X, Y_: 1 - SS((np.abs(X - tx(Y_)) - .55 + .12 * SS((2 - Y_) / 4) + (.3 + .25 * SS((2 - Y_) / 4)) * Q.fbm(X, Y_, 1.6, 3, 5)) / .4), up=.026)      # it runs on under our feet into the forest: no edge where the field begins
 for x in np.arange(-15, 17, 2.4): z = gz(x, HY - 9); C.cyl("ACV_farm_post", (x, HY - 9, z - .2), (x + rs.uniform(-.05, .05), HY - 9, z + 1.0), .045, wood, seg=8)
 for h in (.45, .85): K.tube("ACV_farm_rail", [(x, HY - 9, gz(x, HY - 9) + h + rs.uniform(-.03, .03)) for x in np.arange(-15, 17, 2.4)], .02, wood, 2)
 GP = tuft_protos(("#a39c66", "#c2b67c"), 1, (.12, .40)); xy = []
 for _ in range(95000):
     y = 1.0 + 70 * rs.random() ** 1.9; x = rs.uniform(-1, 1) * (6 + y * .75)
     if abs(x - float(tx(y))) > .7 + .3 * rs.random() and rs.random() < .55 + .45 * float(Q.fbm(x, y, 3.0, 2, 8)) and not (abs(x - HX) < 5.5 and abs(y - HY) < 5): xy.append((x, y))
-tufts("ACV_grass", GP, xy, gz, 12, (.6, 1.4)); far_woods(TP, gz, 420, (-165, 165, 112, 250), lambda x, y: True, big=(8, 13), small=(2, 3.4))
+xy += [(x, y) for x, y in ((rs.uniform(-9, 9), rs.uniform(-.5, 1.7)) for _ in range(2600)) if abs(x - .35) > .75 + .35 * rs.random()]; tufts("ACV_grass", GP, xy, gz, 12, (.6, 1.4)); far_woods(TP, gz, 420, (-165, 165, 112, 250), lambda x, y: True, big=(8, 13), small=(2, 3.4))
 # ---------------------------------------------------------------- the forest we back into: rows of trunks on both sides of our way, dark
 ROW = []; y = -.6; k = 0
 while y > -25:

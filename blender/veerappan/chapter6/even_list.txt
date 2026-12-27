@@ -5,4 +5,5 @@ STAGE
 YARD 
 
 mist and sky the same colour at the horizon (air_match_v1.py, SAVE=<out.blend>; test with air_check_v1.py):
-KOV both | KOV2 both | GATEOUT both | SHUT mist | SHUTUP mist
+KOV both | KOV2 both | GATEOUT both | GATE both M=.90 | SHUT mist | SHUTUP mist
+TOWN mist K=1.0 MOST=1 (no line across an empty horizon)

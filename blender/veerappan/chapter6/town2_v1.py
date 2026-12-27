@@ -157,6 +157,8 @@ def chennai():
             t = max(0, (f - 26) / 24); x = CX + (1.05 * t * t if t < 5 else 26.25 + 10.5 * (t - 5)); xs_.append(x); yy = CY - 1.35 * float(SS((x - CX) / 11)); yy2 = CY - 1.35 * float(SS((x + .4 - CX) / 11)); root.location = (x, yy, 0); root.rotation_euler.z = math.atan2(yy2 - yy, .4); root.keyframe_insert("location", frame=f); root.keyframe_insert("rotation_euler", frame=f)
         for s in (-1, 1): l = K.lamp(f"ACV_lit_beam{s}", "SPOT", (2.2, s * .58, .80), E("BEAM", "900"), (1.0, .88, .66), (14, s * .8, 0), spot_size=math.radians(52), spot_blend=.7, shadow_soft_size=.06); l.parent = root; l.visible_camera = False
         cam = lambda f: xs_[min(n - 1, max(0, f - 1))]; stop = E("FOLLOW", "9.5"); px = [min(stop, (cam(f - 10) - CX)) for f in range(1, n + 1)]; ker = np.hanning(61); ker /= ker.sum(); px = np.convolve(np.pad(px, 30, "edge"), ker, "valid"); fly([(0, (-7.3, 5.75, 1.18), (0, 6.75, .92), (-2.4, 7.3, .9)), (.5, (-6.3, 5.6, 1.22), (12, 6.1, 1.15), (12, 6, 1)), (1, (-5.9, 5.45, 1.28), (30, 5.7, 1.6), (40, 6, 1.2))], 38, 4.5, warp=lambda x: ease(x, .2), shake=lambda f: Vector((float(px[f - 1]), 0, 0)))
+        fo_ = bpy.data.objects["cam_focus"]; ca_ = bpy.context.scene.camera      # the focus goes with the car (the camera moves 9.5 m on its own: a fixed point would end up behind the lens), from 12 m on the whole street is sharp
+        for f in range(1, n + 1): bpy.context.scene.frame_set(f); fo_.location = (min(xs_[f - 1] - 2.15, ca_.matrix_world.translation.x + 12), CY - 1.35 * float(SS((xs_[f - 1] - CX) / 11)), .95); fo_.keyframe_insert("location", frame=f)
     wrap(["ACV_car"], ["ACV_lit"], KEEP, E("EXP", ".95"), ARGS, log, sat=.10, ssat=.5, sup=.9, warm_emit=["ACV_lit"])
 
 
@@ -199,7 +201,8 @@ def arcade(name, x0, n, bay, a, zs, zt, y, th, mat, trim):
             if abs(xb - xa) < 1e-6: continue
             b = len(V); V += [(xa, y, l0), (xb, y, l1), (xb, y, zt), (xa, y, zt), (xa, y + th, l0), (xb, y + th, l1), (xb, y + th, zt), (xa, y + th, zt)]; F += [(b, b + 1, b + 2, b + 3), (b + 5, b + 4, b + 7, b + 6), (b, b + 4, b + 5, b + 1)]
         for xx, s in ((c - a, 1), (c + a, -1)): b = len(V); V += [(xx, y, 0), (xx, y + th, 0), (xx, y + th, zs), (xx, y, zs)]; F.append((b, b + 1, b + 2, b + 3)[::s])
-        rr = [([(c - a - .03, y - .03, 0), (c - a - .03, y - .03, zs)] + [(c - (a + .03) * math.cos(math.pi * i / seg), y - .03, zs + (a + .03) * math.sin(math.pi * i / seg)) for i in range(seg + 1)] + [(c + a + .03, y - .03, zs), (c + a + .03, y - .03, 0)], .075, .075, 6)]; Q.tubes(f"{name}_ring{k}", rr, trim)
+        P = [(c - a - .03, 0, -1, 0), (c - a - .03, zs, -1, 0)] + [(c - (a + .03) * math.cos(math.pi * i / 28), zs + (a + .03) * math.sin(math.pi * i / 28), -math.cos(math.pi * i / 28), math.sin(math.pi * i / 28)) for i in range(1, 28)] + [(c + a + .03, zs, 1, 0), (c + a + .03, 0, 1, 0)]
+        q = [(px + nx * s, y_, pz + nz * s) for px, pz, nx, nz in P for s, y_ in ((-.068, y + .03), (-.068, y - .09), (.068, y - .09), (.068, y + .03))]; K.mesh(f"{name}_ring{k}", q, [(4 * j + e, 4 * j + (e + 1) % 4, 4 * j + 4 + (e + 1) % 4, 4 * j + 4 + e) for j in range(len(P) - 1) for e in range(4)], trim, smooth=False)      # a flat band: a tube would twist where the arch runs level
     return K.mesh(name, V, F, mat, smooth=False)
 
 

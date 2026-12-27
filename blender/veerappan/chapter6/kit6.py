@@ -186,15 +186,18 @@ def woods(slim=.62):
     return TP, LF
 
 
-def tuft_protos(cols=("#7a7d52", "#a0966a"), seed=1, h=(.08, .26)):
+def tuft_protos(cols=("#7a7d52", "#a0966a"), seed=1, h=(.08, .26), root=0):
+    """root=.07: dark down to the ground over 7 cm, for close grass in a torch or headlight (without it the blades look like cut straw)"""
     rs = random.Random(seed); gm = [solid(f"ACV_leaf_grass{i}", c, .85) for i, c in enumerate(cols)]; G = bpy.data.collections.new("ACV_grass_protos"); C.col().children.link(G)
+    for m in gm if root else ():
+        N, L = m.node_tree.nodes, m.node_tree.links; b = next(n for n in N if n.type == "BSDF_PRINCIPLED"); at_z = N.new("ShaderNodeAttribute"); at_z.attribute_name = "blade_z"; mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs[1].default_value = .004; mr.inputs[2].default_value = root; mr.inputs[3].default_value = .10; mr.inputs[4].default_value = 1; L.new(at_z.outputs["Fac"], mr.inputs[0]); mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1; mx.inputs[6].default_value = b.inputs["Base Color"].default_value; L.new(mr.outputs[0], mx.inputs[7]); L.new(mx.outputs[2], b.inputs["Base Color"])
     for k in range(4):
         V, F_, mi = [], [], []
         for i in range(26):
             a = rs.uniform(0, 6.283); hh = rs.uniform(*h); w = rs.uniform(.0035, .007); bx, by = rs.gauss(0, .05), rs.gauss(0, .05); lean = rs.uniform(.15, .8); dx, dy = math.cos(a), math.sin(a); b_ = len(V)
             for q in range(5): t = q / 4; o_ = hh * lean * t * t; z = hh * (t - .22 * lean * t * t); ww = w * (1 - t ** 1.6) + .0004; V += [(bx + dx * o_ - dy * ww, by + dy * o_ + dx * ww, z), (bx + dx * o_ + dy * ww, by + dy * o_ - dx * ww, z)]
             F_ += [(b_ + 2 * q, b_ + 2 * q + 1, b_ + 2 * q + 3, b_ + 2 * q + 2) for q in range(4)]; mi += [int(rs.random() < .4)] * 4
-        o = K.mesh(f"ACV_grass_{k}", V, F_, gm, smooth=False); [setattr(p, "material_index", m) for p, m in zip(o.data.polygons, mi)]; C.col().objects.unlink(o); G.objects.link(o)
+        o = K.mesh(f"ACV_grass_{k}", V, F_, gm, smooth=False); o.data.attributes.new("blade_z", "FLOAT", "POINT").data.foreach_set("value", [v[2] for v in V]); [setattr(p, "material_index", m) for p, m in zip(o.data.polygons, mi)]; C.col().objects.unlink(o); G.objects.link(o)
     bpy.context.view_layer.layer_collection.children[G.name].exclude = True; return G
 
 
