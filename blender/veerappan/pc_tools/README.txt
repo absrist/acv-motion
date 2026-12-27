@@ -51,3 +51,11 @@ FASTER? (28 Dec: tested, nothing to gain without changing the picture)
 ab.py          -- <out prefix> <frame> "name:attr=val,..." ...: the same picture with other render settings, timed
 ab_cmp.py      A.png B.png ...: how far those pictures are apart
 scan_queue.py  -- k n: what is in every open scene of the list (mist, leaves, lamps)
+swap_repaired.sh NAME ...   a repaired scene (renders/final/_new) takes the old one's place, here and on S:; the old file goes to renders/final/before_folds
+figure_alone.py -- OUT FRAME ROOT x0 y0 x1 y1 SCALE   1 figure alone in even light: before and after clean_folds (28 Dec)
+scene_same.py -- NAME a|b   is a repaired scene file the same as the old one? settings, small picture, biggest man
+blink_check.py OUT.jpg STEP FOLDER|master.mov ...   does something blink from picture to picture? The movement is taken out first; under 0.05 % over 8 = calm (28 Dec)
+region.py -- PREFIX x0 y0 x1 y1 f,f,f   a part of the picture at real full quality, for many pictures in a row: seconds instead of minutes
+flickvar.py -- PREFIX x0 y0 x1 y1 f,f,f base,noglow,onlymine,dry,smp384,sampnone   which light makes the noise? the same pictures, each time with something switched off
+glow_scan.py   which glowing shapes does Blender treat as lamps in a packed scene?
+glow_ab.py -- PREFIX f,f,f base,none 50   old and new setting for them, then glow_measure.py PREFIX f,f,f; the fix is ../glow_not_a_lamp_v1.py

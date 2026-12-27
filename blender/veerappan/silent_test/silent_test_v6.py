@@ -8,7 +8,7 @@ import silent_test_v5 as V5
 from concurrent.futures import ThreadPoolExecutor
 T3, B, N, S = V5.T3, V5.B, V5.N, V5.S; O6 = S + "v6/"; CL6 = O6 + "clips/"
 for d in (CL6, O6 + "parts", O6 + "sheets"): os.makedirs(d, exist_ok=True)
-NEW6 = {k: O6 + k for k in ("march", "bstop", "voice", "ygroup", "yout", "dust")}; NEW6.update(damf=O6 + "dam", fivewalk=O6 + "fivewalk3", fivesit=O6 + "fivesit4", sheet7=O6 + "sheet7"); wc5 = T3.wc
+NEW6 = {k: O6 + k for k in ("march", "bstop", "voice", "ygroup", "yout", "dust")}; NEW6.update(damf=O6 + "dam", fivewalk=O6 + "fivewalk5", fivesit=O6 + "fivesit5", sheet7=O6 + "sheet7"); wc5 = T3.wc
 T3.wc = lambda n: CL6 + n + ".mp4" if n in NEW6 else wc5(n)
 V5.NEWF.update(NEW6); [V5.OLDF.pop(k, None) for k in NEW6]; N.MOV.update({k: ["2:" + d] for k, d in NEW6.items()})
 # ---- passages that were longer than their clip (the picture would have crawled or stood still) get a 2nd picture that we already have; 2 maps say the right day now
