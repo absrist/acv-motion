@@ -2,6 +2,7 @@
   EAT     VI S40    a roadside eating house at night, 1 bulb, a banana leaf on a table: along the road behind dark trunks; headlights go by behind us and move the trunks' shadows
   CAR     VI S55    a street in Chennai after rain, through the bars of a gate: a white car waits with its inside light on
   CARGO   VI S57    the car drives off; we follow, then let it go (its last frames are S59, the empty street)
+                    MEN=1 (version 2 of both, 27 Dec): 2 dark outlines sit in the lit car. CAR: the sons, 1 in front, 1 in the back. CARGO: a driver on the right and 1 man in the back
   KOV     X S10     a plain 2-floor house at dusk, 1 window lit, watched from a dark room across the street
   KOV2    X S15     the same house, a 2nd window lights up; the camera stands
   GATE    VIII S12  the court's gate in the morning: through it, under the arch
@@ -100,6 +101,24 @@ def grille(name, w, h, mat, step=.125, r=.0105, z0=.10):
     runs = [([(step * .5 + step * k, 0, z0), (step * .5 + step * k, 0, h + .10 + .10 * math.sin(math.pi * (step * k) / w))], r, r * .8, 7) for k in range(int(w / step))]; o = Q.tubes(name + "_bars", runs, mat); q = Y.boxes(name + "_rails", [((w / 2, 0, z0), (w, .035, .05)), ((w / 2, 0, h * .55), (w, .03, .045)), ((w / 2, 0, h), (w, .03, .045)), ((.02, 0, h / 2), (.045, .045, h)), ((w - .02, 0, h / 2), (.045, .045, h))], mat, .004); e = bpy.data.objects.new(name, None); C.col().objects.link(e); o.parent = q.parent = e; return e
 
 
+def sitting_(kind, view, size, hip, top, turn=0, nod=0):
+    """a man of the figures folder, sitting, as a flat outline: the points (along the car, up) or (across the car, up) that his body covers"""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "figures")); import people3d as PP
+    me = PP.load(kind); a = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", a); a = a.reshape(-1, 3).astype(np.float64); hd = a[:, 2] > .86; c = a[hd].mean(0)
+    for ax, d in ((2, turn), (0, -nod)):
+        if d: t = math.radians(d); i, j = ((1, 2), (2, 0), (0, 1))[ax]; w = SS((a[:, 2] - .82) / .05) * (np.hypot(a[:, 0] - c[0], a[:, 1] - c[1]) < .14); q = a - c; r = q.copy(); r[:, i] = q[:, i] * math.cos(t) - q[:, j] * math.sin(t); r[:, j] = q[:, i] * math.sin(t) + q[:, j] * math.cos(t); a = a + (r - q) * w[:, None]
+    f = np.array([p.vertices[:3] for p in me.polygons]); u = (a[:, 1] - c[1]) if view == "side" else -(a[:, 0] - c[0]); P_ = np.stack([hip + u * size, top - (a[:, 2].max() - a[:, 2]) * size], 1); return P_[f]
+
+
+def fill_(T_, X, Z):
+    """triangles -> 0..1 on the grid of the window picture (drawn 2 times finer, then made smaller: soft edges)"""
+    h, w = X.shape; W2, H2 = w * 2, h * 2; m = np.zeros((H2, W2), bool); x0, x1, z0, z1 = X[0, 0], X[0, -1], Z[0, 0], Z[-1, 0]; px = (T_[..., 0] - x0) / (x1 - x0) * (W2 - 1); py = (T_[..., 1] - z0) / (z1 - z0) * (H2 - 1); ok = (px.max(1) > 0) & (px.min(1) < W2) & (py.max(1) > 0) & (py.min(1) < H2)
+    for a in np.linspace(0, 1, 7):      # the triangles are smaller than 7 points: points on them are enough
+        for b in np.linspace(0, 1 - a, 7): x_ = (px[ok] @ np.array([a, b, 1 - a - b])).round().astype(int); y_ = (py[ok] @ np.array([a, b, 1 - a - b])).round().astype(int); g = (x_ >= 0) & (x_ < W2) & (y_ >= 0) & (y_ < H2); m[y_[g], x_[g]] = True
+    for _ in range(3): m[1:-1, 1:-1] |= (m[:-2, 1:-1] & m[2:, 1:-1]) | (m[1:-1, :-2] & m[1:-1, 2:])      # small holes
+    return m.reshape(h, 2, w, 2).mean((1, 3))
+
+
 def car_():
     """the white car, its middle on 0,0, forward = +x, with a small lamp on inside"""
     wh = solid("ACV_car_white", "#cfd0ca", .32); gl = bpy.data.materials.new("ACV_lit_carglass"); gl.use_nodes = True; N, L = gl.node_tree.nodes, gl.node_tree.links; N.clear(); o = N.new("ShaderNodeOutputMaterial"); ad = N.new("ShaderNodeAddShader"); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = (1.0, .66, .32, 1); gs = N.new("ShaderNodeBsdfGlossy"); gs.inputs["Roughness"].default_value = .06; gs.inputs[0].default_value = (.10, .11, .11, 1); tc = N.new("ShaderNodeTexCoord"); d = N.new("ShaderNodeVectorMath"); d.operation = "DISTANCE"; d.inputs[1].default_value = (-.15, 0, 1.52); L.new(tc.outputs["Object"], d.inputs[0]); mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs[1].default_value = .55; mr.inputs[2].default_value = 1.25; mr.inputs[3].default_value = 1; mr.inputs[4].default_value = .10; L.new(d.outputs["Value"], mr.inputs[0]); mu = N.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = E("CABIN", ".24" if SHOT == "CARGO" else ".50"); mu.label = "ACV_strength"; L.new(mr.outputs[0], mu.inputs[0]); L.new(mu.outputs[0], em.inputs[1]); L.new(em.outputs[0], ad.inputs[0]); L.new(gs.outputs[0], ad.inputs[1])
@@ -109,13 +128,19 @@ def car_():
     W_, H_ = 1536, 384; X, Z = np.meshgrid((np.arange(W_) + .5) / W_ * 2.4 - 1.2, (np.arange(H_) + .5) / H_ * .6 + .98)
     def pane(xb0, xb1, xt0, xt1, r, z0=1.094, z1=1.424, X=X): t = (Z - z0) / (z1 - z0); l, q = xb0 + (xt0 - xb0) * t, xb1 + (xt1 - xb1) * t; qx, qz = np.abs(X - (l + q) / 2) - (q - l) / 2 + r, np.abs(Z - (z0 + z1) / 2) - (z1 - z0) / 2 + r; return np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(qx, qz), 0) - r
     def bar(x0, z0, x1, z1, r, X=X): t = np.clip(((X - x0) * (x1 - x0) + (Z - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2), 0, 1); return np.hypot(X - x0 - t * (x1 - x0), Z - z0 - t * (z1 - z0)) - r
-    D_ = np.minimum(pane(-.785, -.115, -.690, -.115, .062), pane(-.005, .565, -.005, .425, .050)); seat = np.minimum.reduce([bar(.13, .98, .055, 1.225, .058), bar(-.62, .98, -.71, 1.215, .062), bar(.385, 1.13, .445, 1.275, .007), bar(.52, 1.02, .62, 1.10, .060)]); dark_ = np.clip(.5 - seat / .016, 0, 1); fall = .22 + .78 * np.exp(-((X + .12) / .52) ** 2 - ((Z - 1.47) / .30) ** 2)
+    D_ = np.minimum(pane(-.785, -.115, -.690, -.115, .062), pane(-.005, .565, -.005, .425, .050)); seat = np.minimum.reduce([bar(.13, .98, .055, 1.225, .058), bar(-.62, .98, -.71, 1.215, .062), bar(.385, 1.13, .445, 1.275, .007), bar(.52, 1.02, .62, 1.10, .060)]); dark_ = np.clip(.5 - seat / .016, 0, 1)
+    if E("MEN", "0"):      # version 2: who sits in it. From the side they look forward: only the black outline of forehead, nose and chin
+        for kind, x_, top_, size_, tn, nd in (("man-lungi-sitting", E("M1X", ".215"), E("M1Z", "1.408"), 1.62, 0, 2), ("leader-tall-sitting", E("M2X", "-.455"), E("M2Z", "1.398"), 1.60, 0, 6)): dark_ = np.maximum(dark_, fill_(sitting_(kind, "side", size_, x_, top_, tn, nd), X, Z))
+    fall = .22 + .78 * np.exp(-((X + .12) / .52) ** 2 - ((Z - 1.47) / .30) ** 2)
     # the back window and the windscreen the same way, in (y, z): the top of the back seat and 2 front seats stand dark in it
-    Y2 = X / 1.5; D2 = pane(-.455, .455, -.355, .355, .085, 1.115, 1.405, Y2); seat2 = np.minimum.reduce([bar(-.36, 1.05, .36, 1.05, .125, Y2), bar(-.33, 1.05, -.25, 1.05, .185, Y2), bar(.25, 1.05, .33, 1.05, .185, Y2)]); dark2 = np.clip(.5 - seat2 / .022, 0, 1); fall2 = .30 + .70 * np.exp(-(Y2 / .42) ** 2 - ((Z - 1.42) / .24) ** 2)
+    Y2 = X / 1.5; D2 = pane(-.455, .455, -.355, .355, .085, 1.115, 1.405, Y2); seat2 = np.minimum.reduce([bar(-.36, 1.05, .36, 1.05, .125, Y2), bar(-.33, 1.05, -.25, 1.05, .185, Y2), bar(.25, 1.05, .33, 1.05, .185, Y2)]); dark2 = np.clip(.5 - seat2 / .022, 0, 1)
+    if E("MEN", "0"):      # from behind: the driver on the right (-y), 1 man in the back on the left, nearer and so a little bigger
+        for kind, y_, top_, size_ in (("man-lungi-sitting", E("B1Y", "-.255"), E("B1Z", "1.352"), 1.30), ("leader-tall-sitting", E("B2Y", ".215"), E("B2Z", "1.392"), 1.62)): dark2 = np.maximum(dark2, fill_(sitting_(kind, "back", size_, y_, top_), Y2, Z))
+    fall2 = .30 + .70 * np.exp(-(Y2 / .42) ** 2 - ((Z - 1.42) / .24) ** 2)
     def tex(nm, D, br, axis, kx):
         im_ = bpy.data.images.new(nm, W_, H_, alpha=True, is_data=True); im_.pixels.foreach_set(np.dstack([np.clip(.5 - D / .003, 0, 1), np.clip(1.6 - np.abs(D - .0065) / .0042, 0, 1), br, np.ones_like(X)]).astype(np.float32).ravel()); im_.pack()
         cb = N.new("ShaderNodeCombineXYZ"); L.new(sp.outputs[axis], cb.inputs[0]); L.new(sp.outputs[2], cb.inputs[1]); mp_ = N.new("ShaderNodeMapping"); mp_.inputs["Location"].default_value = (.5, -.98 / .6, 0); mp_.inputs["Scale"].default_value = (kx / 2.4, 1 / .6, 1); L.new(cb.outputs[0], mp_.inputs["Vector"]); tx = N.new("ShaderNodeTexImage"); tx.image = im_; tx.extension = "EXTEND"; L.new(mp_.outputs[0], tx.inputs[0]); q = N.new("ShaderNodeSeparateColor"); L.new(tx.outputs[0], q.inputs[0]); return q
-    rgb = tex("ACV_carwindow", D_, fall * (1 - .90 * dark_), 0, 1.0); rg2 = tex("ACV_carwindow_back", D2, fall2 * (1 - .82 * dark2), 1, 1.5)
+    rgb = tex("ACV_carwindow", D_, fall * (1 - (.97 if E("MEN", "0") else .90) * dark_), 0, 1.0); rg2 = tex("ACV_carwindow_back", D2, fall2 * (1 - (.95 if E("MEN", "0") else .82) * dark2), 1, 1.5)
     sn = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Normal"], sn.inputs[0]); ab_ = N.new("ShaderNodeMath"); ab_.operation = "ABSOLUTE"; L.new(sn.outputs[1], ab_.inputs[0]); sd = N.new("ShaderNodeMath"); sd.operation = "GREATER_THAN"; sd.inputs[1].default_value = .62; L.new(ab_.outputs[0], sd.inputs[0])
     def mixf(a_, b_): m_ = N.new("ShaderNodeMix"); m_.data_type = "FLOAT"; L.new(sd.outputs[0], m_.inputs[0]); L.new(a_, m_.inputs[2]); L.new(b_, m_.inputs[3]); return m_.outputs[0]
     L.new(mixf(rg2.outputs[0], rgb.outputs[0]), ms.inputs[0]); m5 = N.new("ShaderNodeMath"); m5.operation = "MULTIPLY"; L.new(mu.outputs[0], m5.inputs[0]); L.new(mixf(rg2.outputs[2], rgb.outputs[2]), m5.inputs[1]); L.new(m5.outputs[0], em.inputs[1])

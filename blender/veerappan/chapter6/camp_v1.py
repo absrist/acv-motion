@@ -1,7 +1,7 @@
 """Chapter VI: the camp (PC, 26 Dec 2026). SHOT picks the picture:
   CAMPDUSK  VI S04       behind a big stone: first only a glow on the trees, then we rise over it: an empty camp, a fire just lit, a cloth shelter, a cassette player
   PLAYER    VI S13       close round the player, its keys in the fire's light, until the fire stands behind it
-  DAWNUP    VI S18, S19  before dawn from straight above, the fire out, 5 empty blankets; then straight up, and there are more, and more, and a small radio (after a new build: bark_quiet_v1.py -- <out.blend> .38, else 1 lit trunk in the corner of the last picture is too bright)
+  DAWNUP    VI S18, S19  before dawn from straight above, the fire out, 5 empty blankets; then straight up, and there are more, and more, and a small radio (after a new build: bark_quiet_v1.py -- <out.blend> .38, else 1 lit trunk in the corner of the last picture is too bright). GUNS=1: old rifles beside the blankets (S19, version 2)
 Nobody. Where this camp was isn't known, and the number of blankets is our reading.
   SHOT=CAMPDUSK FB1_RES=1920x1080 blender -b --factory-startup -y --python camp_v1.py -- <out.blend> <still.png> <samples> <frames>"""
 import os, sys
@@ -22,6 +22,15 @@ if UP:
         t = math.radians(a); ex = 1.12; x, y = r * math.cos(t) * ex, r * math.sin(t); ro = math.atan2(y, x) - math.pi / 2 + tw; cp.spread(f"ACV_blanket_{i}", x, y, ro, k, seed=3 + i % 6, share=f"sp{i % 6}{k}"); hx, hy = x - math.sin(ro) * 1.02, y + math.cos(ro) * 1.02      # the head lies outside
         cp.folded(f"ACV_pillow_{i}", hx, hy, ro + rs.uniform(-.2, .2), (k + 1) % 4, .40, .25, .085, 3, share=f"pi{(k + 1) % 4}")
         if i in (0, 2, 3, 6, 9, 12, 15): sx, sy = x + math.cos(ro) * .62, y + math.sin(ro) * .62; P.slippers(i, sx, sy, ro + rs.uniform(-.5, .5), M, gz(sx, sy) + .004)
+    if E("GUNS", "0"):      # version 2 (27 Dec): "A handful of men, a few old guns." 3 old rifles beside the first blankets, 8 beside the ones that come into the picture
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "figures")); import people3d as PP; gm = PP.load("rifle"); gv = np.empty(len(gm.vertices) * 3, np.float32); gm.vertices.foreach_get("co", gv); gv = gv.reshape(-1, 3); lo, hi_ = gv.min(0), gv.max(0); k = 1.10 / float(hi_[0] - lo[0]); wood = None
+        for i, (a, r, tw, _) in enumerate(BL + BM):
+            if i not in (0, 2, 4, 6, 7, 8, 10, 12, 13, 15, 17): continue
+            t = math.radians(a); x, y = r * math.cos(t) * 1.12, r * math.sin(t); ro = math.atan2(y, x) - math.pi / 2 + tw; d = E("GD", ".66") + rs.uniform(-.03, .05); u = rs.uniform(-.05, .22); gx, gy = x - math.cos(ro) * d - math.sin(ro) * u, y - math.sin(ro) * d + math.cos(ro) * u; o = bpy.data.objects.new(f"ACV_rifle_{i}", gm); C.col().objects.link(o); o.matrix_world = Matrix.Translation((gx, gy, gz(gx, gy) + float(hi_[1] - lo[1]) / 2 * k + .004)) @ Matrix.Rotation(ro + math.pi / 2 + rs.uniform(-.13, .13), 4, "Z") @ Matrix.Rotation(math.radians(90 if i % 3 else -90) + rs.uniform(-.04, .04), 4, "X") @ Matrix.Scale(k, 4) @ Matrix.Translation([-float(v) / 2 for v in lo + hi_])      # flat on its side
+            for sl in o.material_slots:      # old dark wood, as in the hands of the figures
+                if not wood: wood = sl.material.copy(); wood.name = "ACV_rifle_wood"; N, L = wood.node_tree.nodes, wood.node_tree.links; B = next(n for n in N if n.type == "BSDF_PRINCIPLED"); bc = B.inputs["Base Color"]; hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = .55; hs.inputs["Value"].default_value = E("GV", ".75"); L.new(bc.links[0].from_socket, hs.inputs["Color"]); L.new(hs.outputs[0], bc)
+                sl.link = "OBJECT"; sl.material = wood
+        log("rifles", sum(o.name.startswith("ACV_rifle_") for o in bpy.data.objects), "scale", round(k, 3))
     sx, sy = E("RX", "3.35"), E("RY", ".62"); cp.round_stone("ACV_radiostone", sx, sy, gz(sx, sy) + .01, .20, 71, .40); zt, _ = drop(sx, sy); radio(sx, sy, zt - .002, .5, M, dial=E("DIAL", "7")); P.pot("ACV_camp_pot", -.95, .30, M, 1.0, gz(-.95, .30)); [P.tumbler(i, x, y, M, gz(x, y)) for i, (x, y) in enumerate(((.82, .70), (-.62, -.88), (.98, -.42)))]
     RING = [(-8.9, -2.7, 0, 11.0), (-8.6, 3.7, 1, 10.5), (-5.6, 7.7, 2, 10.0), (.7, 8.3, 0, 10.5), (6.3, 7.3, 1, 11), (9.2, 1.9, 2, 11), (8.7, -4.3, 0, 10.5), (4.7, -8.0, 1, 11), (-1.2, -8.3, 2, 10.5), (-6.4, -7.0, 0, 11), (-13.5, .5, 2, 12), (-13.0, 8.5, 0, 12), (13.6, 6.6, 0, 12), (13.8, -1.8, 1, 12), (13.4, -9.2, 1, 12), (-13.4, -7.4, 1, 11.5)]; BU = [(-11.4, 1.6, 1.6), (11.6, -1.2, 1.5)]
 else:

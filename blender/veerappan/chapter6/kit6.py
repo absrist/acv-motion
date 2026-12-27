@@ -34,7 +34,9 @@ def evened(keys, r=.22, amount=1.0, near=.35):
 
 def rising(keys, ground, r=.2, wait=.08):
     """a warp for fly() when the camera goes up from close to the ground: its height grows by the same factor every second, so the ground in front never rushes. wait = part of the time it stands still first"""
-    us = np.linspace(0, 1, 401); z = np.log([max(.05, path([(k[0], k[1]) for k in keys], u).z - ground) for u in us]); s = np.maximum.accumulate((z - z[0]) / (z[-1] - z[0])) + us * 1e-6; s /= s[-1]
+    us = np.linspace(0, 1, 2001); z = np.log([max(.05, path([(k[0], k[1]) for k in keys], u).z - ground) for u in us])
+    lo, hi = int(np.nonzero(z <= z[0])[0][-1]), int(np.nonzero(z >= z[-1])[0][0])      # the smooth curve dips under its first key and shoots over its last one (27 Dec: the camera of 2 scenes dropped in 1 frame there): the ride goes from the last point at the first height to the first point at the last height
+    us, z = us[lo:hi + 1], z[lo:hi + 1]; s = np.maximum.accumulate((z - z[0]) / (z[-1] - z[0])) + (us - us[0]) * 1e-6; s /= s[-1]
     return lambda x: float(np.interp(ease(max(0, (x - wait) / (1 - wait)), r), s, us))
 
 def fly(keys, lens, fstop=8.0, frames=None, warp=None, roll=None, r=.28, shake=None, even=None):
@@ -140,6 +142,17 @@ def puddle_land(name, x0, x1, y0, y1, n, H, pud, mat, WL, seed=3):
 def damp(mat, k=.34, rough=.16):
     N, L = mat.node_tree.nodes, mat.node_tree.links; B = next(n for n in N if n.type == "BSDF_PRINCIPLED"); a = N.new("ShaderNodeAttribute"); a.attribute_name = "damp"; m = N.new("ShaderNodeMix"); m.data_type = "RGBA"; m.blend_type = "MULTIPLY"; m.inputs[7].default_value = (k, k * 1.03, k * 1.03, 1); s = B.inputs["Base Color"].links[0].from_socket; L.new(a.outputs["Fac"], m.inputs[0]); L.new(s, m.inputs[6]); L.new(m.outputs[2], B.inputs["Base Color"])
     r = N.new("ShaderNodeMix"); s = B.inputs["Roughness"].links[0].from_socket; L.new(a.outputs["Fac"], r.inputs[0]); L.new(s, r.inputs[2]); r.inputs[3].default_value = rough; L.new(r.outputs[0], B.inputs["Roughness"])
+
+
+def two_ways(mat, close=0.0, patch=1.25):
+    """the same scan a second time, turned, mixed by soft patches (no pattern that repeats when the camera is high up); close > 0: where the attribute "press" is 1, the cracks close (a foot pressed there)"""
+    N, L = mat.node_tree.nodes, mat.node_tree.links; g = N.new("ShaderNodeNewGeometry"); nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = patch; nz.inputs["Detail"].default_value = 3; L.new(g.outputs["Position"], nz.inputs["Vector"]); mk = N.new("ShaderNodeMapRange"); mk.interpolation_type = "SMOOTHSTEP"; mk.inputs[1].default_value = .485; mk.inputs[2].default_value = .525; L.new(nz.outputs["Fac"], mk.inputs[0])
+    at_ = N.new("ShaderNodeAttribute"); at_.attribute_name = "press"
+    for im in [n for n in N if n.type == "TEX_IMAGE"]:
+        outs = [l.to_socket for l in im.outputs["Color"].links]; src = im.inputs["Vector"].links[0].from_socket; mp = N.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, math.radians(67)); mp.inputs["Location"].default_value = (.37, .61, 0); mp.inputs["Scale"].default_value = (.88, .88, 1); L.new(src, mp.inputs[0]); i2 = N.new("ShaderNodeTexImage"); i2.image = im.image; L.new(mp.outputs[0], i2.inputs["Vector"])
+        mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L.new(mk.outputs[0], mx.inputs[0]); L.new(im.outputs["Color"], mx.inputs[6]); L.new(i2.outputs["Color"], mx.inputs[7]); px = np.empty(im.image.size[0] * im.image.size[1] * im.image.channels, np.float32); im.image.pixels.foreach_get(px); av = px.reshape(-1, im.image.channels)[::97, :3].mean(0); av = np.where(av <= .04045, av / 12.92, ((av + .055) / 1.055) ** 2.4) if im.image.colorspace_settings.name.startswith("sRGB") else av
+        m2 = N.new("ShaderNodeMix"); m2.data_type = "RGBA"; ml = N.new("ShaderNodeMath"); ml.operation = "MULTIPLY"; ml.inputs[1].default_value = close; L.new(at_.outputs["Fac"], ml.inputs[0]); L.new(ml.outputs[0], m2.inputs[0]); L.new(mx.outputs[2], m2.inputs[6]); m2.inputs[7].default_value = (*map(float, av), 1)
+        for s in outs: L.new(m2.outputs[2], s)
 
 
 def side_dust(mat, x0, x1, col, wob=.55, axis=0):

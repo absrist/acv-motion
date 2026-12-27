@@ -915,5 +915,192 @@
 "folder": "CH06 v1",
 "first": 7,
 "noise": ".05"
+},
+{
+"name": "CH06_S19_camp-before-dawn_v2",
+"frames": 528,
+"w": 74,
+"who": "any",
+"folder": "CH06 v1",
+"noise": ".05",
+"why": "old rifles beside the blankets; replaces v1"
+},
+{
+"name": "CH06_S55_car-behind-the-gate_v2",
+"frames": 384,
+"w": 100,
+"who": "any",
+"folder": "CH06 v1",
+"noise": ".05",
+"why": "2 dark outlines in the car; replaces v1"
+},
+{
+"name": "CH06_S57_car-drives-off_v2",
+"frames": 432,
+"w": 126,
+"who": "any",
+"folder": "CH06 v1",
+"noise": ".05",
+"why": "somebody is at the wheel; replaces v1"
+},
+{
+"name": "CH06_S13_shadow-that-dances_v2",
+"frames": 252,
+"w": 45,
+"who": "any",
+"folder": "CH06 v1",
+"noise": ".05",
+"why": "new idea: only his shadow; v1 (player by the fire) stays for X S08 and as the fallback",
+"late": 1
+},
+{
+"name": "CH06_S24_march-1982_v1",
+"frames": 482,
+"w": 55,
+"who": "any",
+"folder": "CH06 v1",
+"noise": ".05",
+"why": "new: S24 and S25 in 1 shot; replaces the empty stage and the first use of the cinema",
+"late": 1
+},
+{
+"name": "CH06_S48_tape-on-her-shawl_v1",
+"frames": 228,
+"w": 80,
+"who": "any",
+"folder": "CH06 v1",
+"noise": ".05",
+"why": "new: joins S47 (frames 1-24 = 361-384 of S47)",
+"late": 1
+},
+{
+"name": "CH07_S06a_firecrackers_v3",
+"frames": 152,
+"w": 50,
+"who": "any",
+"folder": "CH07 v1",
+"noise": ".05",
+"why": "new: replaces street-from-above v2",
+"late": 1
+},
+{
+"name": "CH07_S06b_boxes-of-sweets_v3",
+"frames": 164,
+"w": 45,
+"who": "any",
+"folder": "CH07 v1",
+"noise": ".05",
+"why": "new: replaces street-from-above v2",
+"late": 1
+},
+{
+"name": "CH09_S02b_bus-stop_v1",
+"frames": 282,
+"w": 60,
+"who": "any",
+"folder": "CH09 v1",
+"noise": ".05",
+"why": "new: he stops a bus",
+"late": 1
+},
+{
+"name": "CH09_S02c_in-the-bus_v1",
+"frames": 276,
+"w": 75,
+"who": "any",
+"folder": "CH09 v1",
+"noise": ".05",
+"why": "new: inside the bus",
+"late": 1
+},
+{
+"name": "CH09_S02d_past-the-inspector_v1",
+"frames": 164,
+"w": 80,
+"who": "any",
+"folder": "CH09 v1",
+"noise": ".05",
+"why": "new: past the inspector",
+"late": 1
+},
+{
+"name": "CH09_S04b_six-cassettes_v1",
+"frames": 168,
+"w": 20,
+"who": "any",
+"folder": "CH09 v1",
+"noise": ".05",
+"why": "new: 6 cassettes",
+"late": 1
+},
+{
+"name": "CH09_S04c_four-of-six_v1",
+"frames": 234,
+"w": 20,
+"who": "any",
+"folder": "CH09 v1",
+"noise": ".05",
+"why": "new: 4 of them",
+"late": 1
+},
+{
+"name": "CH09_S04d_the-6th-cassette_v1",
+"frames": 336,
+"w": 20,
+"who": "any",
+"folder": "CH09 v1",
+"noise": ".05",
+"why": "new: the 6th",
+"late": 1
+},
+{
+"name": "ENDING_S06_footprints_v2",
+"frames": 384,
+"w": 22.0,
+"who": "any",
+"folder": "ENDING v1",
+"first": 0
+},
+{
+"name": "ENDING_S02_mound-and-dam_v2",
+"frames": 552,
+"w": 20.0,
+"who": "any",
+"folder": "ENDING v1",
+"first": 0
+},
+{
+"name": "CH06_S25_cinema_v2",
+"frames": 384,
+"w": 92.0,
+"who": "any",
+"folder": "CH06 v1",
+"first": 0
+},
+{
+"name": "CH09_M1_map-gajanur-kamagere_v2",
+"frames": 648,
+"w": 16.0,
+"who": "any",
+"folder": "CH09 v1",
+"first": 0,
+"noise": ".05"
+},
+{
+"name": "CH11_S16_mobile-phone_v2",
+"frames": 264,
+"w": 125.0,
+"who": "any",
+"folder": "CH11 v1",
+"first": 0,
+"noise": "own"
+},
+{
+"name": "CH11_S10_room-in-the-mirror_v2",
+"frames": 504,
+"w": 36.0,
+"who": "any",
+"folder": "CH11 v1",
+"first": 0
 }
 ]

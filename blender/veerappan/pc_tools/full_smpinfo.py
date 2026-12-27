@@ -1,0 +1,2 @@
+import bpy
+sc = bpy.context.scene; c = sc.cycles; print("[smp]", bpy.path.basename(bpy.data.filepath), sc.frame_end, sc.render.resolution_x, sc.render.resolution_percentage, "samples", c.samples, "noise", c.use_adaptive_sampling, round(c.adaptive_threshold, 4), "blur", sc.render.use_motion_blur, sc.render.motion_blur_shutter, "den", c.use_denoising, "imgs", [(i.name, i.packed_file is not None, tuple(i.size)) for i in bpy.data.images if i.source != "VIEWER"], flush=True)

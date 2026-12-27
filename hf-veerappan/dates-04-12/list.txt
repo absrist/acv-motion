@@ -10,6 +10,8 @@ CH05_S18_10-november-1991 192
 CH05_S22_day-63 432
 CH06_S24_1982 288
 CH06_S27_december-1991 264
+CH06_S38_14-october 240
+CH06_S39_16-october 240
 CH06_S49_7-november 264
 CH07_S00_12-november 264
 CH07_S02_14-november 384

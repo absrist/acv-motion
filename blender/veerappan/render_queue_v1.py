@@ -7,7 +7,7 @@
   python -I render_queue_v1.py skip NAME why           the user said no, or it gets a new version: nobody renders it
   python -I render_queue_v1.py open "the user's words" the yes. Before this, `next` gives nothing: no full render without the user's yes
 A claim is a folder made with mkdir, so only 1 machine can get it. The Mac takes the heavy ones (leaves, fire light, mist: 2 to 4 times faster there), the PC the light rooms; both go through the film in order.
-"first": 1 or more in the list = before everything else (27 Dec: the ambulance shots with people).
+"first": 1 or more in the list = before everything else (27 Dec: the ambulance shots with people). "late": 1 = after everything else: new pictures the user hasn't seen yet (27 Dec, night).
 When 1 of them has nothing left, it takes from the other's end. State: S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/Queue VI to the Ending/"""
 import sys, os, json, time
 Q = os.environ.get("VEER_QUEUE") or "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/Queue VI to the Ending"
@@ -25,7 +25,7 @@ for e in ANY: e["pref"] = "Mac" if acc < tot * .48 else "PC"; acc += e["frames"]
 for e in L:
     if e["who"] != "any" or e.get("prefer"): e["pref"] = e.get("prefer") or e["who"]
 def order(m):
-    mine = sorted((e for e in L if e["pref"] == m), key=lambda e: (-e.get("first", 0), ch(e), e["w"] if m == "PC" else 0, e["name"])); other = sorted((e for e in L if e["pref"] != m and e["who"] == "any"), key=lambda e: (e.get("first", 0), ch(e), e["name"]), reverse=True); f = lambda q, k: [e for e in q if bool(e.get("first")) == k]; return f(mine, True) + f(other, True) + f(mine, False) + f(other, False)
+    mine = sorted((e for e in L if e["pref"] == m), key=lambda e: (-e.get("first", 0), ch(e), e["w"] if m == "PC" else 0, e["name"])); other = sorted((e for e in L if e["pref"] != m and e["who"] == "any"), key=lambda e: (e.get("first", 0), ch(e), e["name"]), reverse=True); late = lambda q: [e for e in q if e.get("late")]; f = lambda q, k: [e for e in q if bool(e.get("first")) == k and not e.get("late")]; return f(mine, True) + f(other, True) + f(mine, False) + f(other, False) + late(mine) + late(other)
 def cmd(a):
     if a[0] == "open": wr(Q + "/OPEN.txt", f"{now()}: {a[1]}"); return print("open")
     if a[0] == "next":
