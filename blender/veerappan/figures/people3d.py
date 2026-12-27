@@ -10,19 +10,21 @@ LIB = os.environ.get("ACV_PEOPLE", "S:/ACViO/Assets/_Channel Assets/Library/06 3
 LOOKS = {  # colour, how much of it, light of the cloth, glow at the edges, how far down it goes (share left at the feet)
     "gold": ((1.0, .57, .22), .84, .90, .06, .72), "red": ((.50, .026, .020), .92, .82, .08, .40), "red_bright": ((.66, .040, .028), .94, 1.25, .20, .55), "teal": ((.14, .56, .47), .90, 1.0, .10, .50),
     "white": ((.93, .92, .88), .55, 1.35, .03, .95), "pale": ((.70, .68, .60), .78, .60, .0, .85), "guard": ((.36, .42, .38), .60, .95, .0, .9)}
-CLOTH = {"elder-white-dhoti": (.16, .34), "elder-namaste": (.16, .34), "elder-yoga": (.16, .34), "elder-kneeling": (.16, .34), "man-lungi": (.14, .26), "man-trousers": (.13, .24), "man-dhoti": (.14, .28), "leader-olive": (.022, .055), "leader-tall": (.022, .055), "gang-blanket": (.012, .03), "gang-lungi": (.012, .03)}      # how light the cloth is in each model's own picture (from .. to)
+CLOTH = {"elder-white-dhoti": (.16, .34), "elder-namaste": (.16, .34), "elder-yoga": (.16, .34), "elder-kneeling": (.16, .34), "man-lungi": (.14, .26), "man-trousers": (.13, .24), "man-dhoti": (.14, .28), "leader-olive": (.022, .055), "leader-tall": (.022, .055), "gang-blanket": (.012, .03), "gang-lungi": (.012, .03), "leader-tall-sitting": (.022, .055), "gang-rifle-sitting": (.012, .03), "man-lungi-sitting": (.012, .03)}      # how light the cloth is in each model's own picture (from .. to)
 WHITE = ("elder-white-dhoti", "elder-namaste", "elder-yoga", "elder-kneeling")
 SEATED = {"elder-yoga": 1.87}          # he sits: his own height is only 1 / 1.87 of him standing, so his head is that much bigger in the model
-PLAIN_STRAPS = ("leader-tall",)
-BLACK_HAIR = ("leader-tall",)
+SIT = {"leader-tall-sitting": dict(k=1.40, head=1.0), "gang-rifle-sitting": dict(k=1.36, head=.976, near=(0.0, -.128)), "man-lungi-sitting": dict(k=1.38, head=1.0)}      # men on a bench (27 Dec 2026), see seat3d.py: k = his height standing / sitting, so that head and shoulders lie where they lie in the standing models; head = top of his head as a share of the whole model (a rifle can stand higher)
+PLAIN_STRAPS = ("leader-tall", "leader-tall-sitting")
+BLACK_HAIR = ("leader-tall", "leader-tall-sitting")
 _mesh = {}
 AS_IS = ()          # models that already walk along +Y
+FACE = os.environ.get("ACV_FACE", "outline")      # 27 Dec 2026, 18:19, user: "Or just show the face structure in silhouette, as all I see some rounded face." outline = forehead, nose and chin keep their shape and are pure black; smooth = the plain round front of the scenes before that
 
 
-def no_face(me):
-    """TRELLIS invents a face on the side the picture didn't show. It goes: the front of the head becomes a plain, smooth shape"""
-    n = len(me.vertices); a = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", a); a = a.reshape(-1, 3); top = a[a[:, 2] > .955]; hx, hy = float(top[:, 0].mean()), float(top[:, 1].mean()); hd = (a[:, 2] > .838) & (np.abs(a[:, 0] - hx) < .075) & (np.abs(a[:, 1] - hy) < .11); back = float(a[hd & (a[:, 2] > .92), 1].min()); front = float(a[hd & (a[:, 2] > .93), 1].max()); cy = (back + front) / 2
-    c = np.array([hx, cy, .915], np.float32); r = np.array([.046, (front - back) / 2 + .002, .080], np.float32); d = (a - c) / r; ln = np.linalg.norm(d, axis=1) + 1e-6; on = c + d / ln[:, None] * r; w = np.clip((a[:, 1] - cy - .004) / .014, 0, 1) * np.clip((a[:, 2] - .842) / .010, 0, 1) * np.clip((.985 - a[:, 2]) / .02, 0, 1) * hd * (ln < 1.9); a += (on - a) * w[:, None]; me.vertices.foreach_set("co", a.ravel()); at = me.attributes.get("noface") or me.attributes.new("noface", "FLOAT", "POINT"); at.data.foreach_set("value", w.astype(np.float32)); me.update()
+def no_face(me, near=None):
+    """TRELLIS invents a face on the side the picture didn't show. Nobody sees it: the front of the head is only a black outline (FACE = "outline"), or a plain, smooth shape ("smooth")"""
+    n = len(me.vertices); a = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", a); a = a.reshape(-1, 3); top = a[(a[:, 2] > .955) & ((np.hypot(a[:, 0] - near[0], a[:, 1] - near[1]) < .10) if near else True)]; hx, hy = float(top[:, 0].mean()), float(top[:, 1].mean()); hd = (a[:, 2] > .838) & (np.abs(a[:, 0] - hx) < .075) & (np.abs(a[:, 1] - hy) < .11); back = float(a[hd & (a[:, 2] > .92), 1].min()); front = float(a[hd & (a[:, 2] > .93), 1].max()); cy = (back + front) / 2
+    c = np.array([hx, cy, .915], np.float32); r = np.array([.046, (front - back) / 2 + .002, .080], np.float32); d = (a - c) / r; ln = np.linalg.norm(d, axis=1) + 1e-6; on = c + d / ln[:, None] * r; w = np.clip((a[:, 1] - cy - .004) / .014, 0, 1) * np.clip((a[:, 2] - .842) / .010, 0, 1) * np.clip((.985 - a[:, 2]) / .02, 0, 1) * hd * (ln < 1.9); a += (on - a) * w[:, None] if FACE == "smooth" else 0; me.vertices.foreach_set("co", a.ravel()); at = me.attributes.get("noface") or me.attributes.new("noface", "FLOAT", "POINT"); at.data.foreach_set("value", w.astype(np.float32)); me.update()
 
 
 def load(kind):
@@ -38,7 +40,8 @@ def load(kind):
     n = len(me.vertices); a = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", a); a = a.reshape(-1, 3); me.transform(Matrix.Translation((-(a[:, 0].min() + a[:, 0].max()) / 2, -(a[:, 1].min() + a[:, 1].max()) / 2, -a[:, 2].min()))); h = float(a[:, 2].max() - a[:, 2].min())
     if kind != "rifle":
         me.transform(Matrix.Scale(1 / h, 4)); me.transform(Matrix.Rotation(math.pi, 4, "Z")) if kind not in AS_IS else None      # the model looks at us: turn it, so it walks away along +Y
-        if kind in SEATED: k_ = SEATED[kind]; me.transform(Matrix.Translation((0, 0, 1)) @ Matrix.Scale(1 / k_, 4) @ Matrix.Translation((0, 0, -1))); no_face(me); me.transform(Matrix.Translation((0, 0, 1)) @ Matrix.Scale(k_, 4) @ Matrix.Translation((0, 0, -1)))
+        if kind in SIT: s_ = SIT[kind]; me.transform(Matrix.Scale(1 / s_["head"], 4)); me.transform(Matrix.Translation((0, 0, 1)) @ Matrix.Scale(1 / s_["k"], 4) @ Matrix.Translation((0, 0, -1))); no_face(me, s_.get("near"))
+        elif kind in SEATED: k_ = SEATED[kind]; me.transform(Matrix.Translation((0, 0, 1)) @ Matrix.Scale(1 / k_, 4) @ Matrix.Translation((0, 0, -1))); no_face(me); me.transform(Matrix.Translation((0, 0, 1)) @ Matrix.Scale(k_, 4) @ Matrix.Translation((0, 0, -1)))
         elif kind == "elder-kneeling":      # his face is on the ground; his hair goes as dark as on the other models
             q = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", q); q = q.reshape(-1, 3); d = np.linalg.norm((q - np.array([0, .577, .347])) / np.array([.21, .20, .215]), axis=1); at = me.attributes.get("noface") or me.attributes.new("noface", "FLOAT", "POINT"); at.data.foreach_set("value", np.clip((1.06 - d) / .10, 0, 1).astype(np.float32))
         else: no_face(me)
@@ -58,7 +61,7 @@ def look(root, name, amount=None):
         for sl in o.material_slots:
             m = sl.material.copy(); m.name = f"PPL_{name}_{root.name}_{o.name[-5:]}"; sl.link = "OBJECT"; sl.material = m; N, L = m.node_tree.nodes, m.node_tree.links; B = next(n for n in N if n.type == "BSDF_PRINCIPLED"); bc = B.inputs["Base Color"]; bw = N.new("ShaderNodeRGBToBW")
             src = bc.links[0].from_socket if bc.links else None
-            if src: fa = N.new("ShaderNodeAttribute"); fa.attribute_name = "noface"; pl = N.new("ShaderNodeMix"); pl.data_type = "RGBA"; L.new(fa.outputs["Fac"], pl.inputs[0]); L.new(src, pl.inputs[6]); pl.inputs[7].default_value = (.045, .028, .020, 1); src = pl.outputs[2]
+            if src: fa = N.new("ShaderNodeAttribute"); fa.attribute_name = "noface"; pl = N.new("ShaderNodeMix"); pl.data_type = "RGBA"; L.new(fa.outputs["Fac"], pl.inputs[0]); L.new(src, pl.inputs[6]); pl.inputs[7].default_value = (.045, .028, .020, 1) if FACE == "smooth" else (.003, .003, .003, 1); src = pl.outputs[2]
             if src and root["kind"] in PLAIN_STRAPS: hs = N.new("ShaderNodeSeparateColor"); hs.mode = "HSV"; L.new(src, hs.inputs[0]); s1 = N.new("ShaderNodeMapRange"); s1.inputs[1].default_value = .20; s1.inputs[2].default_value = .34; s1.inputs[3].default_value = 1; s1.inputs[4].default_value = 0; L.new(hs.outputs[1], s1.inputs[0]); v1 = N.new("ShaderNodeMapRange"); v1.inputs[1].default_value = .07; v1.inputs[2].default_value = .14; L.new(hs.outputs[2], v1.inputs[0]); wm = N.new("ShaderNodeMath"); wm.operation = "MULTIPLY"; L.new(s1.outputs[0], wm.inputs[0]); L.new(v1.outputs[0], wm.inputs[1]); fx = N.new("ShaderNodeMix"); fx.data_type = "RGBA"; L.new(wm.outputs[0], fx.inputs[0]); L.new(src, fx.inputs[6]); fx.inputs[7].default_value = (.062, .055, .030, 1); src = fx.outputs[2]      # TRELLIS left the shoulder straps white: they get the shirt's olive
             if src: L.new(src, bw.inputs[0])
             else: bw.inputs[0].default_value = bc.default_value
@@ -70,6 +73,9 @@ def look(root, name, amount=None):
             L.new(cm, hc.inputs[1])      # hair and skin are darker than the cloth: they keep their own colour
             f = N.new("ShaderNodeMath"); f.operation = "MULTIPLY"; f.inputs[1].default_value = mix; L.new(hc.outputs[0], f.inputs[0]); mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L.new(f.outputs[0], mx.inputs[0]); L.new(dk.outputs[2], mx.inputs[6]); L.new(g.outputs[2], mx.inputs[7]); out = mx.outputs[2]
             if src and root["kind"] in BLACK_HAIR: kv = N.new("ShaderNodeSeparateColor"); kv.mode = "HSV"; L.new(src, kv.inputs[0]); k1 = N.new("ShaderNodeMapRange"); k1.inputs[1].default_value = .10; k1.inputs[2].default_value = .16; k1.inputs[3].default_value = 1; k1.inputs[4].default_value = 0; L.new(kv.outputs[2], k1.inputs[0]); k2 = N.new("ShaderNodeMapRange"); k2.inputs[1].default_value = .838; k2.inputs[2].default_value = .850; L.new(sp.outputs[2], k2.inputs[0]); km = N.new("ShaderNodeMath"); km.operation = "MULTIPLY"; L.new(k1.outputs[0], km.inputs[0]); L.new(k2.outputs[0], km.inputs[1]); hb = N.new("ShaderNodeMix"); hb.data_type = "RGBA"; L.new(km.outputs[0], hb.inputs[0]); L.new(out, hb.inputs[6]); hb.inputs[7].default_value = (.0100, .0100, .0108, 1); out = hb.outputs[2]; iv = N.new("ShaderNodeMath"); iv.operation = "SUBTRACT"; iv.inputs[0].default_value = 1; L.new(km.outputs[0], iv.inputs[1]); fh = N.new("ShaderNodeMath"); fh.operation = "MULTIPLY"; L.new(f.outputs[0], fh.inputs[0]); L.new(iv.outputs[0], fh.inputs[1]); f = fh      # his hair stays black: no colour and no edge glow on it
+            if src and FACE != "smooth":      # nothing in the face may catch light: no eyes, no lips, only the outline
+                kf = N.new("ShaderNodeMix"); kf.data_type = "RGBA"; L.new(fa.outputs["Fac"], kf.inputs[0]); L.new(out, kf.inputs[6]); kf.inputs[7].default_value = (.003, .003, .003, 1); out = kf.outputs[2]
+                for s, v_ in (("Specular IOR Level", .5), ("Coat Weight", .05)): mz = N.new("ShaderNodeMapRange"); mz.inputs[3].default_value = v_; mz.inputs[4].default_value = 0; L.new(fa.outputs["Fac"], mz.inputs[0]); L.new(mz.outputs[0], B.inputs[s])
             L.new(out, bc)
             for s in ("Metallic", "Roughness"):
                 for k in list(B.inputs[s].links): L.remove(k)

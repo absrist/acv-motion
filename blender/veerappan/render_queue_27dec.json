@@ -816,5 +816,50 @@
 "folder": "CH12 v1",
 "first": 6,
 "noise": ".05"
+},
+{
+"name": "CH06_S06_camera-on-a-rock_v3",
+"frames": 240,
+"w": 57.0,
+"who": "any",
+"folder": "CH06 v1",
+"first": 7,
+"noise": ".05"
+},
+{
+"name": "CH06_S39_path-last-light_v3",
+"frames": 432,
+"w": 92.0,
+"who": "any",
+"folder": "CH06 v1",
+"first": 7,
+"noise": ".05"
+},
+{
+"name": "CH09_S01_field-house_v4",
+"frames": 1056,
+"w": 50.0,
+"who": "any",
+"folder": "CH09 v1",
+"first": 7,
+"noise": ".05"
+},
+{
+"name": "CH09_S03_guest-house_v6",
+"frames": 528,
+"w": 50.0,
+"who": "any",
+"folder": "CH09 v1",
+"first": 7,
+"noise": ".05"
+},
+{
+"name": "CH10_S18_path-with-a-torch_v3",
+"frames": 456,
+"w": 34.0,
+"who": "any",
+"folder": "CH10 v1",
+"first": 7,
+"noise": ".05"
 }
 ]
