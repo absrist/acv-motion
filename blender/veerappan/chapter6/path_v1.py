@@ -36,6 +36,13 @@ for _ in range(26000):
     if rs.random() < float(SS((d - .62) / .9)) * (.22 + .62 * float(Q.fbm(x, y, 1.7, 2, 8))): xy.append((x, y))
 over = [(rs.uniform(-30, 30), RY + rs.uniform(2.5, 9) ** 1.0) for _ in range(6000)]; xy += over if SHOT != "PATHNIGHT" else []      # beyond the road: in torch light it would be a floating strip
 tufts("ACV_grass", GP, xy, gf, 12, (.5, 1.25)); log("woods", len(ROW), len(IN), len(xy))
+if SHOT == "PATHNIGHT":      # grass round the feet of the 2 trunks beside the path (27 Dec): in the torch's light their bare feet looked like lampshades standing on the ground
+    rr = random.Random(77); ft = []
+    for a, b in ((float(px(8.0)) - .80, 8.0), (float(px(8.7)) + .80, 8.7)):
+        for i in range(90):
+            w = rr.uniform(0, 2 * math.pi); r = rr.uniform(.36, .72); x, y = a + r * math.cos(w), b + r * math.sin(w)
+            if abs(x - float(px(y))) > .24 + .34 * rr.random(): ft.append((x, y))
+    tufts("ACV_grass_foot", GP, ft, gf, 14, (.30, .85)); log("feet", len(ft))
 for o in bpy.data.objects:
     if o.name.startswith(("ACV_wood_row", "ACV_wood_in", "ACV_foot_ACV_wood")) and SHOT != "PATHDAY": o.visible_shadow = False
 at_ = lambda y, h, dx=0.0: Vector((float(px(y)) + dx, y, gz(float(px(y)), y) + h)); bob = lambda f, w: Vector((.011 * math.sin(f * .118 * 2 * math.pi * .5), 0, .013 * math.sin(f * .118 * 2 * math.pi))) * w

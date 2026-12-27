@@ -1,7 +1,7 @@
 """Chapter VI: the camp (PC, 26 Dec 2026). SHOT picks the picture:
   CAMPDUSK  VI S04       behind a big stone: first only a glow on the trees, then we rise over it: an empty camp, a fire just lit, a cloth shelter, a cassette player
   PLAYER    VI S13       close round the player, its keys in the fire's light, until the fire stands behind it
-  DAWNUP    VI S18, S19  before dawn from straight above, the fire out, 5 empty blankets; then straight up, and there are more, and more, and a small radio
+  DAWNUP    VI S18, S19  before dawn from straight above, the fire out, 5 empty blankets; then straight up, and there are more, and more, and a small radio (after a new build: bark_quiet_v1.py -- <out.blend> .38, else 1 lit trunk in the corner of the last picture is too bright)
 Nobody. Where this camp was isn't known, and the number of blankets is our reading.
   SHOT=CAMPDUSK FB1_RES=1920x1080 blender -b --factory-startup -y --python camp_v1.py -- <out.blend> <still.png> <samples> <frames>"""
 import os, sys
