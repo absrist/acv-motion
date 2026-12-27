@@ -17,7 +17,7 @@ def flat(o, f0, f1):      # what lies on top presses the sheet below flat
     k = o.shape_key_add(name="flat")
     for i, v in enumerate(o.data.vertices): k.data[i].co = (v.co.x, v.co.y, .0002)
     for f, q in ((f0, 0), (f1, 1)): k.value = q; k.keyframe_insert("value", frame=f)
-img = bpy.data.images.load(os.path.join(HERE_, "tex", "statement.png")); pm = bpy.data.materials["ACV_page_edges"].copy(); pm.name = "ACV_page_typed"; nt = pm.node_tree; bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"); ti = nt.nodes.new("ShaderNodeTexImage"); ti.image = img; mu = nt.nodes.new("ShaderNodeVectorMath"); mu.operation = "MULTIPLY"; old = bs.inputs["Base Color"].links
+img = bpy.data.images.load(os.path.join(HERE_, "tex", os.environ.get("PAGE", "statement_v2.png"))); pm = bpy.data.materials["ACV_page_edges"].copy(); pm.name = "ACV_page_typed"; nt = pm.node_tree; bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"); ti = nt.nodes.new("ShaderNodeTexImage"); ti.image = img; mu = nt.nodes.new("ShaderNodeVectorMath"); mu.operation = "MULTIPLY"; old = bs.inputs["Base Color"].links
 if old: nt.links.new(old[0].from_socket, mu.inputs[0])
 else: mu.inputs[0].default_value = bs.inputs["Base Color"].default_value[:3]
 nt.links.new(ti.outputs[0], mu.inputs[1]); nt.links.new(mu.outputs[0], bs.inputs["Base Color"])

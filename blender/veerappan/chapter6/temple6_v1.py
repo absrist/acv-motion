@@ -17,6 +17,10 @@ cam.parent = None; cam.matrix_world = MW
 if fo: fo.location = fl_
 bell = bpy.data.objects["ACV_brass_bell"].location; X0, Y0, TF = bell.x, bell.y + 2.95, bell.z - 1.98; log("door sill", round(TF, 2))
 dk = bpy.data.materials["ACV_temple_dark"]; next(n for n in dk.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*AV.lin("#2a2621"), 1)
+d2 = dk.copy(); d2.name = "ACV_temple_dark_back"; [setattr(next(n for n in d2.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs[k_], "default_value", v_) for k_, v_ in (("Coat Weight", 0.0), ("Roughness", .97), ("Specular IOR Level", .08))]; bpy.data.objects["ACV_temple_room_in"].data.materials[0] = d2      # no gloss on the wall behind the flame: a 2nd small flame stood in it
+for s_ in ("1", "-1"):      # the side walls end exactly in the face of the front wall: 2 surfaces in 1 place give black strips. 2 cm back
+    o_ = bpy.data.objects.get("ACV_temple_room_side" + s_)
+    if o_: o_.location.y += .02
 # ---------------------------------------------------------------- the day: sun, sky and the gold air go down together
 day = lambda f: 1 - float(SS((f - DAY0) / (DAY1 - DAY0))); SUN = [o for o in bpy.data.objects if o.type == "LIGHT"]; EM = []
 for m_ in bpy.data.materials:

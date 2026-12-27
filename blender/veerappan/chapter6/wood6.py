@@ -106,10 +106,31 @@ def flat_stone(n, x, y, rx, ry, top, seed, stone, h=.42, bump=.06):
     o = FB.new_obj(n, bm, [stone]); o.scale = (rx, ry, h); o.location = (x, y, top - h * .42); o.rotation_euler = (0, 0, r.uniform(-.5, .5)); C.uv_metres(o); [setattr(p, "use_smooth", True) for p in o.data.polygons]; tx = bpy.data.textures.new(n, "CLOUDS"); tx.noise_scale = .22; d = o.modifiers.new("d", "DISPLACE"); d.texture = tx; d.strength = bump; d.mid_level = .5; return o
 
 
+def lamp_body(name, c, s=1.25, stone=None, seed=1, ground=0.0):
+    """the dark frame of a hurricane lantern round a far flame at c (tank, 2 side tubes, cap, handle), on a flat stone. Only the tank throws a shadow: it keeps the stone from burning out, as in a real lantern"""
+    pm = bpy.data.materials.get("ACV_lampframe") or FB.flat("ACV_lampframe", FB.srgb("#1d2224"), rough=.45, metal=.5); c = Vector(c); z0 = -.17
+    def part(nm, prims, shadow):
+        bm = bmesh.new()
+        for (x, z, r1, r2, h, n) in prims: q = bmesh.ops.create_cone(bm, cap_ends=True, segments=n, radius1=r1, radius2=r2, depth=h); bmesh.ops.translate(bm, vec=(x, 0, z + z0), verts=q["verts"])
+        o = FB.new_obj(f"ACV_lampframe_{nm}_{name}", bm, [pm], smooth=True); o.location = c; o.scale = (s,) * 3; o.rotation_euler = (0, 0, (seed * 1.7) % 1.0 - .5); o.visible_shadow = shadow; return o
+    part("tank", [(0, .035, .085, .080, .07, 24)], True); part("top", [(0, .088, .045, .036, .034, 16), (0, .262, .066, .076, .012, 24), (0, .290, .074, .030, .050, 24), (0, .322, .026, .022, .022, 16), (-.080, .165, .0085, .0085, .21, 8), (.080, .165, .0085, .0085, .21, 8), (-.040, .268, .008, .008, .012, 8), (.040, .268, .008, .008, .012, 8)], False)
+    h_ = K.tube(f"ACV_lampframe_handle_{name}", [(.080 * math.cos(a), 0, .285 + .105 * math.sin(a) + z0) for a in np.linspace(0, math.pi, 14)], .0042, pm, 6); h_.location = c; h_.scale = (s,) * 3; h_.rotation_euler = (0, 0, (seed * 1.7) % 1.0 - .5); h_.visible_shadow = False
+    if stone: flat_stone(f"ACV_lampstone_{name}", c.x, c.y, .27, .21, c.z + z0 * s + .004, 60 + seed, stone, h=max(.30, (c.z + z0 * s - ground) * 2.2), bump=.014)
+
+
 def halo(name, loc, r, strength, colour=(1, .50, .18), power=2.4):
     """the glow of a light in the mist: a soft round card that always faces the camera (put face(cam) after the camera is made)"""
     m = bpy.data.materials.new("ACV_lantern_halo_" + name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); ou = N.new("ShaderNodeOutputMaterial"); ad = N.new("ShaderNodeAddShader"); t = N.new("ShaderNodeBsdfTransparent"); em_ = N.new("ShaderNodeEmission"); em_.inputs[0].default_value = (*colour, 1); tc = N.new("ShaderNodeTexCoord"); gr = N.new("ShaderNodeVectorMath"); gr.operation = "LENGTH"; L.new(tc.outputs["Object"], gr.inputs[0]); mr = N.new("ShaderNodeMapRange"); mr.inputs[3].default_value = 1; mr.inputs[4].default_value = 0; L.new(gr.outputs["Value"], mr.inputs[0]); pw = N.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = power; L.new(mr.outputs[0], pw.inputs[0]); mu = N.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = strength; L.new(pw.outputs[0], mu.inputs[0]); L.new(mu.outputs[0], em_.inputs[1]); L.new(t.outputs[0], ad.inputs[0]); L.new(em_.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], ou.inputs[0]); m.cycles.emission_sampling = "NONE"
     bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=64, radius=1); o = FB.new_obj("ACV_lantern_halo_" + name, bm, [m]); o.scale = (r,) * 3; o.location = loc; o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; o["halo"] = 1; return o, mu
+
+
+def soft_foot(part):
+    """glow domes over far towns rise softly from the ground, instead of being cut by it in a straight line (call it after the halos are made)"""
+    for o in bpy.data.objects:
+        if "halo" not in o or part not in o.name: continue
+        N, L = o.data.materials[0].node_tree.nodes, o.data.materials[0].node_tree.links; em = next(x for x in N if x.type == "EMISSION"); src = em.inputs["Strength"].links[0].from_socket
+        sp = N.new("ShaderNodeSeparateXYZ"); L.new(next(x for x in N if x.type == "TEX_COORD").outputs["Object"], sp.inputs[0]); mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs[1].default_value = -.08; mr.inputs[2].default_value = .14; mr.inputs[3].default_value = 0; mr.inputs[4].default_value = 1; L.new(sp.outputs["Y"], mr.inputs[0])
+        mu = N.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; L.new(src, mu.inputs[0]); L.new(mr.outputs[0], mu.inputs[1]); L.new(mu.outputs[0], em.inputs["Strength"]); o.location.z += .08 * o.scale.x
 
 
 def face(cam):

@@ -35,6 +35,9 @@ def light_(i, p, on, off):
     for f in range(1, FRAMES + 1, st):
         v = (1.0 if not on else float(SS((f - on) / 40))) * (1.0 if not off else float(1 - SS((f - off) / 14))) * flick(f * .5, SD); l.data.energy = pw * v; l.data.keyframe_insert("energy", frame=f); em_.inputs[1].default_value = E("HOT", "30") * v; em_.inputs[1].keyframe_insert("default_value", frame=f); n1.inputs[1].default_value = G1 * v; n1.inputs[1].keyframe_insert("default_value", frame=f); n2.inputs[1].default_value = G2 * v; n2.inputs[1].keyframe_insert("default_value", frame=f)
 for i, (p, on, off) in enumerate(LT): light_(i, p, on, off)
+if not UP:      # each one is a lantern on a flat stone: a light never hangs in the air
+    lst = Q.photo_grey("ACV_lampstone_rock", "concrete_wall_006", "#23251f", "#55554b", (.62, .92), .9, nstr=.8)
+    for i, (p, on, off) in enumerate(LT): z = gf(*p); lamp_body(str(i), (p[0], p[1], z + .42), 1.25, lst, i, z)
 log("lights", len(LT))
 # ---------------------------------------------------------------- the trees: never in the way of a counted light where it has to be seen
 TP, LF = woods(.56); SEE = [q[0] for q in LT[:len(LT) - len(MORE)]] if UP else [q[0] for q in LT]
@@ -63,7 +66,7 @@ else:
     far_woods(TP, gf, 5200, (-300, 300, 100, 560), lambda x, y: rs.random() < .85 and not any(math.hypot(x - a, y - b) < 3.2 or blocks(x, y, 9, 2.0, eye[-1:], [(a, b)]) for a, b in EV if abs(a - x) < 14 and -40 < b - y < 40), 31, big=(8, 12), small=(3, 6), name="ACV_wood_far"); far_woods(TP, gf, 300, (-160, 160, 0, 100), lambda x, y: abs(x) > 68, 7, big=(8, 12), small=(3, 6), name="ACV_wood_side")
 T.plant("ACV_wood_bush", LF, [(x, y, 5, rs.uniform(.7, 1.6)) for x, y in ((rs.uniform(bx[0], bx[1]), rs.uniform(max(bx[2], 4), 48)) for _ in range(70 if not UP else 120)) if all(math.hypot(x - q[0], y - q[1]) > 2.4 for q in SEE) and (SHOT != "OTHERS" or abs(x + 14.9) > 1.8) and not (SHOT == "HIDE" and y < 7)], gf, .18, .05, .85, seed=3, feet=False); log("trees", len(IN))
 if not UP:
-    GP = tuft_protos(("#6a6f50", "#968b66"), 1, (.14, .42)); xy = [(rs.uniform(bx[0], bx[1]), rs.uniform(1.5, 40)) for _ in range(9000)]; xy = [q for q in xy if rs.random() < float(Q.fbm(np.array([q[0]]), np.array([q[1]]), 3.0, 2, 8)[0]) + .35]; tufts("ACV_grass", GP, xy, gf, 12, (.5, 1.2))
+    GP = tuft_protos(("#6a6f50", "#968b66"), 1, (.14, .42)); xy = [(rs.uniform(bx[0], bx[1]), rs.uniform(1.5, 40)) for _ in range(9000)]; xy = [q for q in xy if rs.random() < float(Q.fbm(np.array([q[0]]), np.array([q[1]]), 3.0, 2, 8)[0]) + .35 and all(math.hypot(q[0] - l_[0][0], q[1] - l_[0][1]) > .42 for l_ in LT)]; tufts("ACV_grass", GP, xy, gf, 12, (.5, 1.2))
 for o in bpy.data.objects:
     if UP and o.name.startswith(("ACV_wood_bush", "ACV_foot_ACV_wood")): o.visible_shadow = False
 m = mood("night", low=(.030, .050, .053), top=(.0070, .0125, .0150), soft=.26, sky=E("SKY", ".72"), sun=E("SUN", ".34" if not UP else ".62"), el=48, az=30 if not UP else 20, ang=8, a0=E("A0", "7" if not UP else "40"), a1=E("A1", "62" if not UP else "420"), am=E("AM", ".93"), mist=E("MIST", ".80" if not UP else ".86"), exp=E("EXP", "1.15"))

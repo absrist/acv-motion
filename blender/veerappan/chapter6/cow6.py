@@ -42,9 +42,9 @@ def _body(name, col):
 
 
 def _tube(pts, rad, n=10):
-    V, F = [], []
+    V, F = [], []; a = None      # the ring's own x axis is carried along the curve: a fresh orthogonal() for every ring flips on a bend and pinches the horn in two
     for i, p in enumerate(pts):
-        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); a = d.orthogonal().normalized(); b = d.cross(a); V += [p + (a * math.cos(2 * math.pi * k / n) + b * math.sin(2 * math.pi * k / n)) * rad[i] for k in range(n)]
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); a = d.orthogonal().normalized() if a is None else (a - d * a.dot(d)).normalized(); b = d.cross(a); V += [p + (a * math.cos(2 * math.pi * k / n) + b * math.sin(2 * math.pi * k / n)) * rad[i] for k in range(n)]
     F = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(pts) - 1) for k in range(n)] + [tuple(range(n))[::-1], tuple((len(pts) - 1) * n + k for k in range(n))]; return V, F
 
 
@@ -85,7 +85,7 @@ def cow(name, skin, horn, hoof, x0, y0, yaw, zfun, frames=300, speed=.85, phase=
             u = i / n1; w = .042 * math.sin(math.pi * min(1, .15 + .85 * u)) ** .7 * (1 - u ** 6)
             for k in range(n2 + 1): e = k / n2 * 2 - 1; V.append((.985 - .05 * u + e * w * .8, s * (.075 + .165 * u), 1.222 - .035 * u + e * w * .45 - .02 * (1 - e * e)))
         F = [(i * (n2 + 1) + k, i * (n2 + 1) + k + 1, (i + 1) * (n2 + 1) + k + 1, (i + 1) * (n2 + 1) + k) for i in range(n1) for k in range(n2)]; e_ = part(f"{name}_ear{t}", V, F, skin, "ear" + t); e_.modifiers.new("t", "SOLIDIFY").thickness = .008
-        for b_, x in (("ff", FRONT + .018), ("hf", HIND - .018)): part(f"{name}_hoof{b_}{t}", *_tube([Vector((x, s * .137, z)) for z in (.052, .03, .0)], [.044, .050, .056], 14), hoof, b_ + t)
+        for b_, x in (("ff", FRONT + .018), ("hf", HIND - .018)): part(f"{name}_hoof{b_}{t}", *_tube([Vector((x, s * .137, z)) for z in (.105, .080, .055, .03, .0)], [.030, .038, .045, .050, .056], 14), hoof, b_ + t)
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=8, radius=.016); bmesh.ops.translate(bm, vec=(1.105, s * .090, 1.165), verts=bm.verts); q = bpy.data.meshes.new(f"{name}_eye{t}"); bm.to_mesh(q); bm.free(); q.materials.append(hoof); o = bpy.data.objects.new(f"{name}_eye{t}", q); col.objects.link(o); rig(o, ["head"])
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=10, radius=1); bmesh.ops.scale(bm, vec=(.036, .054, .044), verts=bm.verts); bmesh.ops.translate(bm, vec=(1.366, 0, .934), verts=bm.verts); q = bpy.data.meshes.new(f"{name}_nose"); bm.to_mesh(q); bm.free(); q.materials.append(hoof); o = bpy.data.objects.new(f"{name}_nose", q); col.objects.link(o); rig(o, ["head"])
     TP_ = [Vector(tl[i]).lerp(Vector(tl[i + 1]), u) for i in range(5) for u in (0, .33, .66)] + [Vector(tl[5])]; rad = [.022 * (1 - i / 15) + .008 + (.024 * math.sin(math.pi * (i - 10.5) / 5.5) if i > 10 else 0) for i in range(16)]; V, F = _tube(TP_, rad, 8); q = bpy.data.meshes.new(name + "_tail"); q.from_pydata([tuple(v) for v in V], [], F); q.materials.append(skin); q.materials.append(hoof); [setattr(p, "use_smooth", True) for p in q.polygons]; o = bpy.data.objects.new(name + "_tail", q); col.objects.link(o)

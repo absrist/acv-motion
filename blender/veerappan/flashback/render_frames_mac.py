@@ -10,6 +10,7 @@ for d in p.devices: d.use = d.type != "CPU"
 s.cycles.device = "GPU"; s.render.resolution_percentage = pct; s.render.use_persistent_data = True
 s.render.image_settings.color_depth = "8"
 if smp: s.cycles.samples = smp
+if os.environ.get("VEER_NOISE"): s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = float(os.environ["VEER_NOISE"])      # .05 instead of .02 = 28% less time on average (21 to 39%), same flicker, no difference to the eye (5 scenes tested 27 Dec)
 if os.environ.get("VOL_BIASED") == "1": s.cycles.volume_biased = True      # faster mist (PC, 23 Dec: 66 s -> 28 s a frame); compare 1 frame first
 if os.environ.get("TMAX"): s.cycles.transparent_max_bounces = int(os.environ["TMAX"])      # leaves: 12 looks like 32 and is faster (Mac, 23 Dec)
 if os.environ.get("DN_RGB") == "1": s.cycles.denoising_input_passes = "RGB"      # no grain in strong blur (out of focus), but less texture where it is sharp

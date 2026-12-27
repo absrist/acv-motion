@@ -89,7 +89,7 @@ def tiled_range(name, x, y, yaw, L, D, h, rise, wall, tile, z=0.0, over=.9, open
     for s in (-1, 1):
         ye = s * (D / 2 + over); ze = h - rise * over / (D / 2); sl = math.hypot(D / 2 + over, rise + h - ze) * 1.0
         quad(f"{name}_roof{s}", [W(-x1, 0, h + rise), W(x1, 0, h + rise), W(x1, ye, ze), W(-x1, ye, ze)], [(0, 0), (2 * x1, 0), (2 * x1, sl), (0, sl)], tile, .07)
-        g = quad(f"{name}_gable{s}", [W(s * L / 2, -D / 2, h), W(s * L / 2, D / 2, h), W(s * L / 2, 0, h + rise - .04)], [(0, 0), (D, 0), (D / 2, rise)], wall)
+        g = quad(f"{name}_gable{s}", [W(s * (L / 2 + .003), -D / 2 + .03, h - .05), W(s * (L / 2 + .003), D / 2 - .03, h - .05), W(s * (L / 2 + .003), 0, h + rise - .04)], [(0, 0), (D, 0), (D / 2, rise)], wall)      # 5 cm over the wall's soft top edge, else a black line stays there
     C.cyl(name + "_ridge", W(-x1, 0, h + rise + .02), W(x1, 0, h + rise + .02), .11, tile, seg=8)
     if verandah:
         ya, yb = -D / 2, -D / 2 - verandah; za, zb = h - .25, h - .25 - verandah * .32
