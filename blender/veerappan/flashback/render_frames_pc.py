@@ -32,9 +32,12 @@ if os.environ.get("VEER_FASTMIST") == "1": s.cycles.volume_biased = True; s.cycl
 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 bl = os.environ.get("VEER_BLUR") or (open(bpy.data.filepath + ".blur").read().strip() if os.path.exists(bpy.data.filepath + ".blur") else "")      # motion blur: VEER_BLUR=.5, or a small file <name>.blend.blur beside the scene with .5 in it (27 Dec)
 if bl: s.render.use_motion_blur = float(bl) > 0; s.render.motion_blur_shutter = float(bl) or .5; s.render.motion_blur_position = "START"; print("BLUR", bl, flush=True)      # START: a thing that jumps on a frame isn't smeared
+def whole(p):      # a power cut leaves half a picture: a PNG that doesn't end with IEND is rendered again (27 Dec)
+    if not os.path.exists(p) or os.path.getsize(p) < 100: return False
+    with open(p, "rb") as h: h.seek(-8, 2); return h.read(4) == b"IEND"
 for f in (range(f0, f1 + 1, step) if step > 0 else range(f1, f0 - 1, step)):      # step -1 = from the last frame backwards, to meet the other machine
     if os.environ.get("VEER_STOP") and os.path.exists(os.environ["VEER_STOP"]): print("STOPPED before", f, flush=True); break      # stop switch: ends cleanly between 2 frames
     path = f"{out}{f:04d}.png"
-    if os.path.exists(path) and os.path.getsize(path) > 0: continue
+    if whole(path): continue
     s.frame_set(f); s.render.filepath = path; bpy.ops.render.render(write_still=True); print("FRAME", f, flush=True)
 print("DONE", flush=True)
