@@ -55,8 +55,11 @@ def _tube(pts, r, n, V, F, U):
     b = len(V); pts = np.asarray(pts, float); d = np.gradient(pts, axis=0); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9
     up = np.array([0, 0, 1.0]) if abs(d[0][2]) < 0.8 else np.array([1.0, 0, 0])
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
+    A = np.cross(d, up); L = np.linalg.norm(A, axis=1); carry = L.min() < .25      # the curve runs along `up` somewhere (top and bottom of a wheel): there the ring would flip over and pinch the tube, so it carries its own axis along (27 Dec 2026)
+    if carry: q = A[0] if L[0] > .25 else np.cross(d[0], (0, 1.0, 0) if abs(d[0][1]) < .8 else (0, 0, 1.0)); q = q / np.linalg.norm(q)
     for i, p in enumerate(pts):
-        a = np.cross(d[i], up); a /= np.linalg.norm(a) + 1e-9; c = np.cross(a, d[i])
+        if carry: q = q - d[i] * np.dot(q, d[i]); q = q / (np.linalg.norm(q) + 1e-9); a = q; c = np.cross(a, d[i])
+        else: a = np.cross(d[i], up); a /= np.linalg.norm(a) + 1e-9; c = np.cross(a, d[i])
         for k in range(n):
             t = 2 * math.pi * k / n; V.append(tuple(p + r * (math.cos(t) * a + math.sin(t) * c)))
     for i in range(len(pts) - 1):

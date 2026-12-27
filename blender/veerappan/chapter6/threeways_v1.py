@@ -17,11 +17,21 @@ def dist_(X, Y_, line):
     for a, b in zip(line[:-1], line[1:]): vx, vy = b.x - a.x, b.y - a.y; t = np.clip(((X - a.x) * vx + (Y_ - a.y) * vy) / (vx * vx + vy * vy + 1e-9), 0, 1); d = np.minimum(d, np.hypot(X - a.x - t * vx, Y_ - a.y - t * vy))
     return d
 def dw(X, Y_): return np.minimum.reduce([dist_(X, Y_, w) for w in WAY + [TRUNK]])
+# behind the lamps the 3 paths run on, thinner and thinner, and get lost in the open land: a path never stops at an edge
+def on_(k):
+    e = Vector(ENDS[k]); d = (WAY[k][-1] - WAY[k][-5]).normalized(); q = Vector(((-34.5, 41.0), (-.6, 56.0), (34.5, 40.0))[k]); n = (q - e).length * .5
+    return [(1 - u) ** 2 * e + 2 * u * (1 - u) * (e + d * n) + u * u * q for u in (i / 39 for i in range(40))]
+ON = [on_(k) for k in range(3)]
+def dwx(X, Y_):
+    d = dw(X, Y_)
+    for w in ON:
+        for i, (a, b) in enumerate(zip(w[:-1], w[1:])): d = np.minimum(d, dist_(X, Y_, [a, b]) + .85 * (i / (len(w) - 1)) ** 1.3)
+    return d
 EDGE = lambda x: 1.0 + 2.2 * np.sin(np.asarray(x, float) * .17 + .6) + 1.2 * np.sin(np.asarray(x, float) * .43)      # the forest ends about here
 def base(X, Y_): o = SS((Y_ - EDGE(X)) / 8); return .10 * Q.fbm(X, Y_, 5, 3, 4) + .6 * Q.fbm(X, Y_, 24, 2, 6) * SS((np.abs(Y_) + np.abs(X) * .5 - 6) / 12) - 1.4 * SS((Y_ - 4) / 46) + 14 * SS((Y_ - 95) / 190) * (.4 + 1.2 * Q.fbm(X, Y_, 90, 2, 9))
-def H(X, Y_): d = dw(X, Y_); return base(X, Y_) - .10 * (1 - SS((d - .5) / 1.0)) + .02 * Q.fbm(X, Y_, .8, 3, 8)
+def H(X, Y_): d = dwx(X, Y_); return base(X, Y_) - .10 * (1 - SS((d - .5) / 1.0)) + .02 * Q.fbm(X, Y_, .8, 3, 8)
 fl = leaf_floor(dark="#36382d", light="#746f58"); _, FL = C.terrain("ACV_forest_floor", -62, 62, -96 if NIGHT else -34, 76, (900, 800), H, fl); _, FF = C.terrain("ACV_far_land", -420, 420, 70, 520, (300, 200), lambda X, Y_: base(X, Y_) - .04, leaf_floor("ACV_ground_far", "#36382d", "#746f58")); gfl, gff = gz_of(FL), gz_of(FF); gf = lambda x, y: gfl(x, y) if abs(x) < 61.5 and y < 75.5 else gff(x, y)
-inside = lambda X, Y_: 1 - SS((dw(X, Y_) + .42 * Q.fbm(X, Y_, 1.9, 3, 21) - .62) / .50); patch("ACV_path_ground", (-36, 36, -26, 57), (620, 1000), H, earth_mat("ACV_path_earth", dark="#5a5345", light="#a3987f"), inside, up=.016); log("land")
+inside = lambda X, Y_: 1 - SS((dwx(X, Y_) + .42 * Q.fbm(X, Y_, 1.9, 3, 21) - .62) / .50); patch("ACV_path_ground", (-36, 36, -26, 57), (620, 1000), H, earth_mat("ACV_path_earth", dark="#5a5345", light="#a3987f"), inside, up=.016); log("land")
 # ---------------------------------------------------------------- the forest: tall trunks to both sides of the path, a dark wall behind; the last 2 trunks are a gate
 TP, LF = woods(.56); RW = []; DOWN = SHOT == "WAYSDOWN"
 for y in (-22.5, -19.6, -17.0, -14.2, -11.6, -8.8, -6.0): RW += [(s * ((5.6 if DOWN and y > -16 else 2.3) + rs.random() * 1.5), y + rs.uniform(-.8, .8), rs.choice((0, 1, 2)), rs.uniform(10.5, 12.5)) for s in (-1, 1)]
@@ -30,12 +40,12 @@ for i in range(6000):
     x, y = rs.uniform(-34, 34), rs.uniform(-30, 3)
     if y < float(EDGE(x)) - .8 and abs(x) > (7.5 if DOWN else 5.0) and all((x - a) ** 2 + (y - b_) ** 2 > 2.9 ** 2 for a, b_, *_ in IN): IN.append((x, y, rs.choice((0, 1, 2)), rs.uniform(9.5, 13)))
     if len(IN) >= 130: break
-T.plant("ACV_wood_in", LF, IN, gf, .15, .10, seed=5); BU = [(rs.uniform(-33, 33), 0, 5, rs.uniform(1.0, 2.1)) for _ in range(64)]; BU = [(x, float(EDGE(x)) + rs.uniform(-2.4, 1.6), k, h) for x, _, k, h in BU if abs(x) > 3.6]; BU += [(x, y, 5, rs.uniform(.7, 1.5)) for x, y in ((rs.uniform(-55, 55), rs.uniform(7, 70)) for _ in range(190)) if float(dw(np.array([x]), np.array([y]))[0]) > 2.6]; T.plant("ACV_wood_bush", LF, BU, gf, .18, .05, .85, seed=3, feet=False)
+T.plant("ACV_wood_in", LF, IN, gf, .15, .10, seed=5); BU = [(rs.uniform(-33, 33), 0, 5, rs.uniform(1.0, 2.1)) for _ in range(64)]; BU = [(x, float(EDGE(x)) + rs.uniform(-2.4, 1.6), k, h) for x, _, k, h in BU if abs(x) > 3.6]; BU += [(x, y, 5, rs.uniform(.7, 1.5)) for x, y in ((rs.uniform(-55, 55), rs.uniform(7, 70)) for _ in range(190)) if float(dw(np.array([x]), np.array([y]))[0]) > 2.6]; BU = [q for q in BU if q[1] < 20 or float(dwx(np.array([q[0]]), np.array([q[1]]))[0]) > 1.3 + .5 * q[3]]; T.plant("ACV_wood_bush", LF, BU, gf, .18, .05, .85, seed=3, feet=False)
 far_woods(TP, gf, 900, (-400, 400, 96, 500), lambda x, y: rs.random() < .8, big=(8, 12), small=(4, 8)); far_woods(TP, gf, 200, (-60, 60, -33, -6), lambda x, y: abs(x) > 12, name="ACV_wood_side"); NIGHT and far_woods(TP, gf, 520, (-60, 60, -95, -24), lambda x, y: True, 41, big=(9, 13), name="ACV_wood_deep"); GP = tuft_protos(("#6a6f50", "#968b66"), 1, (.16, .46)); xy = []
 for _ in range(60000):
     x, y = rs.uniform(-46, 46), -6 + 70 * rs.random() ** 1.7
     xy.append((x, y))
-A_ = np.array(xy); dd = dw(A_[:, 0], A_[:, 1]); kq = Q.fbm(A_[:, 0], A_[:, 1], 3.0, 2, 8); ok = (dd > .75 + .5 * rs.random()) & (np.random.default_rng(2).random(len(A_)) < SS((dd - .6) / 1.2) * (.25 + .75 * kq) * SS((A_[:, 1] + 6) / 8)); tufts("ACV_grass", GP, [tuple(v) for v in A_[ok]], gf, 12, (.55, 1.35)); log("woods", len(IN), int(ok.sum()))
+A_ = np.array(xy); dd = dwx(A_[:, 0], A_[:, 1]); kq = Q.fbm(A_[:, 0], A_[:, 1], 3.0, 2, 8); ok = (dd > .75 + .5 * rs.random()) & (np.random.default_rng(2).random(len(A_)) < SS((dd - .6) / 1.2) * (.25 + .75 * kq) * SS((A_[:, 1] + 6) / 8)); tufts("ACV_grass", GP, [tuple(v) for v in A_[ok]], gf, 12, (.55, 1.35)); log("woods", len(IN), int(ok.sum()))
 for o in bpy.data.objects:
     if o.name.startswith(("ACV_wood_", "ACV_foot_ACV_wood")): o.visible_shadow = False
 # ---------------------------------------------------------------- 3 posts, 3 lamps, all alike

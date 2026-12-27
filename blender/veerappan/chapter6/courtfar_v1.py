@@ -8,6 +8,11 @@ bpy.ops.wm.open_mainfile(filepath=os.environ["COURT_BLEND"])
 from wood6 import *
 ARGS = K.args(); log = lambda *a: print("[courtfar]", *a, flush=True); random.seed(49); sc = bpy.context.scene
 for o in [o for o in bpy.data.objects if o.type == "CAMERA" or o.name.startswith("ACV_door_")]: bpy.data.objects.remove(o, do_unlink=True)
+for n_ in ("ACV_path", "ACV_kerb", "ACV_kerb.001"):      # from this far away we would see the path stop in the lawn: it runs on, out of the picture
+    o = bpy.data.objects[n_]; Mi = o.matrix_world.inverted()
+    for v in o.data.vertices:
+        w = o.matrix_world @ v.co
+        if w.y < -80: w.y = -128; v.co = Mi @ w
 sc.world.node_tree.nodes["Background"].inputs[1].default_value = E("SKY", ".95"); mx = next(n for n in sc.world.node_tree.nodes if n.type == "MIX"); L0, T0 = (E("LR", ".56"), E("LG", ".53"), E("LB", ".455")), (.150, .222, .235); mx.inputs[6].default_value = (*L0, 1); mx.inputs[7].default_value = (*T0, 1)
 for m_ in bpy.data.materials:
     if m_.use_nodes:
@@ -25,6 +30,6 @@ for o in bpy.data.objects:
     if o.name.startswith("ACV_wood_nearest"):
         for q in o.material_slots:
             if q.material: nm = "ACV_near_" + q.material.name; q.material = bpy.data.materials.get(nm) or q.material.copy(); q.material.name = nm
-dim(("ACV_near_",), .30); GP = tuft_protos((os.environ.get("GR1", "#3d5046"), os.environ.get("GR2", "#50614f")), 1, (.035, .10)); xy = [(X0 + rs * (2 + d * .8), Y0 + 1.2 + d) for rs, d in ((random.uniform(-1, 1), 46 * random.random() ** 1.5) for _ in range(34000)) if random.random() < 1.15 - d / 40]; tufts("ACV_grass", GP, xy, gz, 12, (.5, 1.1)); hz_ = Q.air([m_ for m_ in bpy.data.materials if m_.name.startswith("ACV_leaf_grass") or m_.name.startswith("ACV_tuft")], 20, 170, .8, L0, E("SKY", ".95"))
+dim(("ACV_near_",), .30); GP = tuft_protos((os.environ.get("GR1", "#3d5046"), os.environ.get("GR2", "#50614f")), 1, (.035, .10)); xy = [(X0 + rs * (2 + d * .8), Y0 + 1.2 + d) for rs, d in ((random.uniform(-1, 1), 46 * random.random() ** 1.5) for _ in range(34000)) if random.random() < 1.15 - d / 40]; xy = [p for p in xy if abs(p[0]) > 2.0]; tufts("ACV_grass", GP, xy, gz, 12, (.5, 1.1)); hz_ = Q.air([m_ for m_ in bpy.data.materials if m_.name.startswith("ACV_leaf_grass") or m_.name.startswith("ACV_tuft")], 20, 170, .8, L0, E("SKY", ".95"))
 SL = E("SLIDE", "1.75"); aim = Vector((3.5, 0, 10.5)); ks = [(t, (X0 + .02 + SL * t, Y0, 1.72), tuple(aim + Vector((SL * t * .35, 0, 0))), (0, -8, 6)) for t in np.linspace(0, 1, 7)]
 fly(ks, E("LENS", "44"), 2.8, warp=lambda x: ease(min(1, x / .60), .34)); sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; OUTB, STILL, SMP, FR = ARGS; Q.finish(OUTB, STILL, SMP, FR or "1", E("EXP", ".10"), log)

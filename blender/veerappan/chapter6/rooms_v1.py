@@ -129,6 +129,9 @@ elif SHOT == "PHONE":
     src = os.path.join(VEER, "chapter2", "ch02_s01_telephone_v1.blend")
     with bpy.data.libraries.load(src) as (a, b): b.objects = [n for n in a.objects if n.startswith(("ACV_phone", "ACV_digit", "ACV_lamp")) and n != "ACV_phone_line"]
     for o in b.objects: C.col().objects.link(o)
+    for o in b.objects:      # seen close: the 2 cradle plates are bigger than the handset and stick out over the edge of the body
+        if o.name.startswith("ACV_phone_well"): o.scale = (o.scale.x * .66, o.scale.y * .66, o.scale.z * .5)
+        if o.name.startswith("ACV_phone_hook"): o.scale = (o.scale.x * .8, o.scale.y * .8, o.scale.z * .45)
     TZ = .76; top = Y.grain_wood("ACV_rm_desktop", "#150f0b", "#3d2c20", "x", rough=(.10, .24)); B_("desk", [((-2.05, .10, TZ - .03), (6.1, 1.65, .06))], top, .012); B_("deskside", [((-2.05, -.66, .40), (5.7, .05, .66)), ((-2.05, .86, .40), (5.7, .05, .66)), ((.86, .1, .40), (.05, 1.5, .66))], wx, .006); fl = solid("ACV_rm_carpet", "#1d2524", .95); B_("floor", [((-1, 0, -.05), (14, 12, .1))], fl, 0); wall = solid("ACV_rm_wall", "#4c5551", .9)
     # the room ends in 3 tall windows; far below them the city: a long building with a dome, street lamps, small windows
     WX = 3.4; B_("wallw", [((WX, y, 1.8), (.16, w, 3.6)) for y, w in ((-3.55, 3.3), (-.90, .5), (.90, .5), (3.55, 3.3))] + [((WX, 0, 3.35), (.16, 10, .7)), ((WX, 0, .22), (.16, 10, .44))], wall, 0); B_("wfr", [((WX - .02, y, 1.72), (.06, .05, 2.6)) for y in (-1.92, -1.52, -1.14, -.66, 0, .66, 1.14, 1.52, 1.92)] + [((WX - .02, 0, z), (.06, 4.0, .05)) for z in (.46, 2.30, 2.98)], wz, .004)
