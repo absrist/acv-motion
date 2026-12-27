@@ -3,8 +3,10 @@
 #   bash queue_mac.sh            next scene, render, check, encode with grain, copy to S:, done; until nothing is left. Can be stopped and started again at any time.
 #   touch "<state>/STOP"         stops after the clip that is running
 # CLOSED (no yes from the user yet) = it renders nothing and ends. PC off = it goes on with the 3 scenes it has, copies and reports later.
+# Another list: VEER_DIR="Queue approved 26 Dec" (the folder under 05 Videos/Blender, here and on S:) and VEER_LIST=<its json on the PC>.
 # A test: VEER_QUEUE and VEER_LIST = a throwaway folder and list ON THE PC, VEER_TEST=1 = own folders here and on S:.
-C=~/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; F="$HOME/ACViO/Veerappan - The Man The Forest Hid"; V="$F/05 Videos/Blender"; Q="05 Videos/Blender/Queue VI to the Ending"; G="05 Videos/Graphics"
+C=~/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; F="$HOME/ACViO/Veerappan - The Man The Forest Hid"; V="$F/05 Videos/Blender"; B="05 Videos/Blender/${VEER_DIR:-Queue VI to the Ending}"; Q="$B"; G="05 Videos/Graphics"
+[ -n "$VEER_DIR" ] && [ -z "$VEER_QUEUE" ] && VEER_QUEUE="S:/ACViO/Veerappan - The Man The Forest Hid/$B"
 [ -n "$VEER_TEST" ] && { SC="$F/$Q/scenes"; Q="$Q/test"; G="$Q/Graphics"; } || SC="$F/$Q/scenes"
 ST="$F/$Q/state Mac"; mkdir -p "$ST/sheets" "$ST/logs"; touch "$ST/claims.txt" "$ST/ready.txt" "$ST/done.txt" "$ST/failed.txt"; cd "$F" || exit 1; MINGB=${MINGB:-25}
 mkdir "$ST/lock" 2>/dev/null || { p=$(cat "$ST/lock/pid" 2>/dev/null); [ -n "$p" ] && kill -0 "$p" 2>/dev/null && { echo "already running ($p)"; exit 1; }; }; echo $$ > "$ST/lock/pid"; trap 'rm -f "$ST/lock/pid"; rmdir "$ST/lock" 2>/dev/null' EXIT
@@ -25,9 +27,9 @@ while true; do
   if [ -z "$j" ]; then [ $on = 1 ] && [ ! -s "$ST/ready.txt" ] && { say "DONE, nothing left ($(wc -l < "$ST/done.txt" | tr -d ' ') clips, $(wc -l < "$ST/failed.txt" | tr -d ' ') failed)"; break; }; sleep 60; continue; fi
   read -r n fr nz d <<< "$j"; X="$F/$Q/frames Mac/$n"; L="$ST/logs/$n.log"; smp=96; [ "$nz" = own ] && smp=0
   gb=$(df -g "$HOME" | awk 'NR==2{print $4}'); [ "$gb" -lt "$MINGB" ] && { say "error: only $gb GB free on the Mac, stopped"; break; }
-  if [ -f "$SC/$n.blend" ]; then b="$SC/$n.blend"; bl=file; else b=$(find "$V" -maxdepth 2 -name "$n.blend" | head -1); bl=.5; fi; [ -f "$b" ] || { say "error: no file for $n"; echo "$n nofile" >> "$ST/failed.txt"; continue; }
-  if [ "$bl" = file ] && [ "$(nf "$X")" = 0 ]; then w=$(ssh -o ConnectTimeout=10 -o BatchMode=yes acv-pc "(Get-Item 'S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/Queue VI to the Ending/scenes/$n.blend').Length" </dev/null 2>/dev/null | tr -dc 0-9)      # the PC changed its scene since the copy: fetch it again
-    [ -n "$w" ] && [ "$w" != "$(stat -f %z "$b")" ] && scp -q "acv-pc:S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Blender/Queue VI to the Ending/scenes/$n.blend" "$b.new" </dev/null && [ "$w" = "$(stat -f %z "$b.new")" ] && mv -f "$b.new" "$b" && say "$n: newer scene file fetched"; fi
+  if [ -f "$SC/$n.blend" ]; then b="$SC/$n.blend"; bl=file; [ -s "$b.blur" ] && bl=$(tr -dc 0-9. < "$b.blur"); else b=$(find "$V" -maxdepth 2 -name "$n.blend" | head -1); bl=.5; fi; [ -f "$b" ] || { say "error: no file for $n"; echo "$n nofile" >> "$ST/failed.txt"; continue; }
+  if [ "$b" = "$SC/$n.blend" ] && [ "$(nf "$X")" = 0 ]; then w=$(ssh -o ConnectTimeout=10 -o BatchMode=yes acv-pc "(Get-Item 'S:/ACViO/Veerappan - The Man The Forest Hid/$B/scenes/$n.blend').Length" </dev/null 2>/dev/null | tr -dc 0-9)      # the PC changed its scene since the copy: fetch it again
+    [ -n "$w" ] && [ "$w" != "$(stat -f %z "$b")" ] && scp -q "acv-pc:S:/ACViO/Veerappan - The Man The Forest Hid/$B/scenes/$n.blend" "$b.new" </dev/null && [ "$w" = "$(stat -f %z "$b.new")" ] && mv -f "$b.new" "$b" && say "$n: newer scene file fetched"; fi
   say "$n starts, $fr frames ($(nf "$X") there)"
   for try in 1 2 3 4 5; do [ "$(nf "$X")" = "$fr" ] && break; [ $try -gt 1 ] && sleep 30
     while pmset -g batt | grep -q "Battery Power" && [ "$(pmset -g batt | grep -oE '[0-9]+%' | tr -d %)" -lt 15 ]; do sleep 60; done      # wall power gone and nearly empty: wait

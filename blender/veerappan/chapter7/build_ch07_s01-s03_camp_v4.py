@@ -61,7 +61,7 @@ if W == "S01":
     gl_ = gf(LX_, LY_); flat_stone("ACV_lampstone", LX_, LY_, .42, .34, gl_ + E("STONEZ", ".34"), 63, photo_grey("ACV_lamprock", "concrete_wall_006", "#3a3f3c", "#80847d", (.62, .9), .9, nstr=.9), h=1.5, bump=.03)
     an_ = [(n, m_) for m_ in bpy.data.materials if m_.node_tree for n in m_.node_tree.nodes if n.label == "ACV_air"]; e0_, m0_ = an_[0]; mr_ = next(n for n in m0_.node_tree.nodes if n.type == "MAP_RANGE" and n.outputs[0].links and n.outputs[0].links[0].to_node.type == "MIX_SHADER"); log("haze of", m0_.name, [round(mr_.inputs[k_].default_value, 3) for k_ in (1, 2, 4)])
     Q.air([bpy.data.materials["ACV_lamprock"]], mr_.inputs[1].default_value, mr_.inputs[2].default_value, mr_.inputs[4].default_value * .97, tuple(e0_.inputs[0].default_value)[:3], e0_.inputs[1].default_value)
-    lp = lamp("camp", LX_, LY_, gl_ + E("STONEZ", ".34") + .212, E("LAMPW", "90"), E("HALO_R", "1.5")); yy = lambda y, h: (float(PX(y)), y, gn(float(PX(y)), y) + h); L_ = (LX_, LY_, gl_ + .47)
+    lp = lamp("camp", LX_, LY_, gl_ + E("STONEZ", ".34") + .212, E("LAMPW", "90"), E("HALO_R", "2.7")); yy = lambda y, h: (float(PX(y)), y, gn(float(PX(y)), y) + h); L_ = (LX_, LY_, gl_ + .47)
     KEYS = [(0, yy(-6.6, 1.42), yy(-2.2, 1.25), yy(-3.2, 1.0)), (.22, yy(-4.2, 1.42), yy(-.2, 1.30), yy(-1.1, 1.0)), (.46, yy(-1.4, 1.42), yy(2.6, 1.32), yy(1.9, 1.0)), (.72, yy(2.3, 1.42), (.62, 7.2, gn(.5, 7) + 1.35), (.5, 8, 1.2)), (.88, (.62, 5.0, gn(.6, 5) + 1.43), (.80, 9.6, gn(.6, 8) + 1.40), (.5, 8, 1.2)), (1, (1.36, 6.5, gn(1.3, 6.5) + 1.45), (1.36 + (LX_ - 1.36) * .12 - .10, 6.5 + 57.5 * .12, gn(1.3, 6.5) + 1.45 + (L_[2] - gn(1.3, 6.5) - 1.45) * .12), (1.7, 24, 1.4))]
     cam = MV.path(FRAMES, KEYS, lens=E("LENS", "28"), fstop=E("FST", "4.0"), a=.12, hold=60)
     ld = bpy.data.lights.new("ACV_torch", "SPOT"); ld.energy = E("TORCH", "420"); ld.color = (1.0, .84, .62); ld.spot_size = math.radians(46); ld.spot_blend = .75; ld.shadow_soft_size = .035; to = bpy.data.objects.new("ACV_torch", ld); C.col().objects.link(to); to.visible_glossy = False; to.rotation_mode = "QUATERNION"; pq = None
@@ -70,6 +70,7 @@ if W == "S01":
         d = mw.to_3x3() @ Vector((math.sin(yaw) * (1 - u) + .10 * u, math.sin(pit) * (1 - u) - .36 * u, -1)); q = d.to_track_quat("-Z", "Y")      # at the end the torch sinks to the ground: the far light stands alone
         if pq and q.dot(pq) < 0: q.negate()
         pq = q.copy(); to.rotation_quaternion = q; ld.energy = E("TORCH", "420") * (1 - .30 * u) * (1 - .55 * float(SS((f - 250) / 110))); to.keyframe_insert("location", frame=f); to.keyframe_insert("rotation_quaternion", frame=f); ld.keyframe_insert("energy", frame=f)
+    import glow_soft_v1 as GL; GL.soft(bpy.data.materials["ACV_lantern_halo"], E("HALO_K", ".32"), E("HALO_A", ".045"), E("HALO_E", ".7"))      # v4: bright only at the flame, then a long weak tail: no ball, no rim (PC, 27 Dec)
     for q in [lp] + list(lp.children):      # the far light is only there from the moment the big trunk hides its place
         for f, h_ in ((1, True), (int(E("SHOWF", "392")), False)): q.hide_render = h_; q.keyframe_insert("hide_render", frame=f)
     for q in bpy.data.objects:
