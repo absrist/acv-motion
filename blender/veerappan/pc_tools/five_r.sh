@@ -1,0 +1,4 @@
+# r.sh SHOT frames [VAR=VAL ...] : build + stills + post -> five/<shot>.jpg
+S=C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; PY=/d/Comfy-Desktop/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/Scripts/python.exe; V=C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; SH=$1 FR=$2; shift 2; n=${SH,,}; RES=${RES:-"960 540"}; cd $V || exit 1
+env "$@" SHOT=$SH nice -n 10 "$B" -b kidnap/farm/farm_v1.blend -y --python chapter6/five_men_v1.py -- $S/five/$n.blend $S/five/$n.png ${SMP:-24} $RES $FR < /dev/null > $S/five/$n.log 2>&1; grep "\[five\|Error\|Traceback" $S/five/$n.log | grep -v "HIPEW" | tail -${T:-14}
+L=""; for f in ${FR//,/ }; do L="$L $S/five/${n}_$(printf %04d $f).png"; done; $PY -I $S/five/post.py $S/five/$n.jpg ${COLS:-2} $L; date +%T

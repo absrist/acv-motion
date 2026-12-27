@@ -1,5 +1,5 @@
 #!/bin/bash
-# queue_pc_v2.sh (28 Dec: as queue_pc.sh, and the temple flame, the 1 scene marked "byhand", is its last job: flame_pc.sh): the PC's part of the shared render list (motion/blender/veerappan/render_queue_v1.py), 1 scene after the other. Each finished one is checked, encoded, copied to S: and marked as done.
+# queue_pc_v2.sh (28 Dec: as queue_pc.sh, and the temple flame, the 1 scene marked "byhand", is its last job: flame_pc.sh; scenes with a .post file get their rain: post.sh): the PC's part of the shared render list (motion/blender/veerappan/render_queue_v1.py), 1 scene after the other. Each finished one is checked, encoded, copied to S: and marked as done.
 # Nothing happens before the user's yes (render_queue_v1.py open). Stop switch: STOP_PC in this folder (ends after the current frame). After a power cut: start it again, finished frames are skipped
 # THE USER COMES FIRST (27 Dec): when FL Studio, Premiere, Audacity, After Effects or Photoshop opens, the render is stopped within about 5 seconds; it goes on by itself when they have been closed for 10 minutes (REST)
 S=C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad; V=C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan; R=$V/renders; B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"
@@ -18,5 +18,6 @@ while [ ! -e "$VEER_STOP" ]; do
   free_wait || break
   [ "$n1" = "$2" ] || continue
   [ -n "$NOFIN" ] && { $Q done PC $1 $s; continue; }
+  bash $S/pv/post.sh $1 $2 || { echo "$(date +%T) STOPS: post of $1"; break; }      # 28 Dec: the farm's night shots get their 2 tones and rain here
   bash $S/st/fin.sh $1 $2 "${4/_/ }" > $R/logs/fin_$1.txt 2>&1; grep -h "on S:\|not complete\|Error\|JUMP\|jump" $R/logs/fin_$1.txt | tail -3; grep -q "on S:" $R/logs/fin_$1.txt && $Q done PC $1 $s && bash $S/st/master.sh $1 "${4/_/ }"
 done; echo "$(date +%T) QUEUE STOPS"; $Q list | tail -1

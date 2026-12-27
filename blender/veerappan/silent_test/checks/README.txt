@@ -11,3 +11,6 @@ Checks for the silent film (28 Dec 2026, PC). Run them from the folder silent_te
   look.py OUT.jpg COLS clip@s,s,s    pictures out of clips (film codes or paths); W=360 = width
   moments.py                 exact seconds of the moments the music plays to
   quotes.py <music sheet>    are the quotes on the music sheet still at the times it says?
+  fresh.py                   is every working copy newer than the picture or clip it was made from? (28 Dec: 7 stills and 4 clips were old copies) Run it before every join
+  dates.py [CH]              every date, clock and label on screen beside the words around it
+  onblack.py [CH]            labels that stand on a black picture

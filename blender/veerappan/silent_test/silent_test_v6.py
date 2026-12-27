@@ -8,7 +8,7 @@ import silent_test_v5 as V5
 from concurrent.futures import ThreadPoolExecutor
 T3, B, N, S = V5.T3, V5.B, V5.N, V5.S; O6 = S + "v6/"; CL6 = O6 + "clips/"
 for d in (CL6, O6 + "parts", O6 + "sheets"): os.makedirs(d, exist_ok=True)
-NEW6 = {k: O6 + k for k in ("march", "bstop", "voice", "ygroup", "yout", "dust")}; wc5 = T3.wc
+NEW6 = {k: O6 + k for k in ("march", "bstop", "voice", "ygroup", "yout", "dust")}; NEW6.update(damf=O6 + "dam", fivewalk=O6 + "fivewalk3", fivesit=O6 + "fivesit4", sheet7=O6 + "sheet7"); wc5 = T3.wc
 T3.wc = lambda n: CL6 + n + ".mp4" if n in NEW6 else wc5(n)
 V5.NEWF.update(NEW6); [V5.OLDF.pop(k, None) for k in NEW6]; N.MOV.update({k: ["2:" + d] for k, d in NEW6.items()})
 # ---- passages that were longer than their clip (the picture would have crawled or stood still) get a 2nd picture that we already have; 2 maps say the right day now
@@ -18,8 +18,11 @@ rep = V5.rep
 rep("IV", "Gopal's hoping", ("The next day, 12", "M:radio@0", 15), ("The Supreme Court has stopped", "M:supreme@15.5"), ("There's a word", "M:radio@10.4", 15))      # the hut stays over "Gopal's hoping"; on the news itself we see the court
 rep("V", "Veerappan and", ("Veerappan and", "M:campn2@0", 1)); rep("V", "By one account, his", ("By one account, his", "M:desk@8"), ("He stays.", "M:lamp@0", 17))      # the lamp burns when he's praying
 rep("VII", "Before they", ("Before they", "M:gift@4", 4), ("They parted", "M:firstlight@6", 3)); rep("VII", "Veerappan had", ("Veerappan had", "M:m_heli@0")); rep("VII", "16 November", ("16 November", "M:m_heli@14.6"))      # the medallion comes up on the goddess's name; then the 2 blankets
-rep("VII", "He's thinner", ("He's thinner", "M:m_heli3@0.8*.7")); rep("VII", "Then Jakkur", ("Then Jakkur", "M:m_heli3@10")); rep("VII", "But his son", ("But his son", "M:nextday@0", 8), ("He was misunder", "S:sheet8~.40,.74,.34>.56,.80,.30", "8b"))
-rep("VIII", "It's a little", ("It's a little", "M:farmn@0"), ("5 men step", "M:farmpeople@0", 3))
+rep("VII", "He's thinner", ("He's thinner", "M:m_heli3@0.8*.7")); rep("VII", "Then Jakkur", ("Then Jakkur", "M:m_heli3@10")); rep("VII", "But his son", ("But his son", "M:nextday@0", 8), ("He was misunder", "M:sheet7@0!", "8b"))
+rep("II", "So he'll", ("So he'll", "phone@.7"), ("He was too", "M:states@0")); rep("II", "Then his phone", ("Then his phone", "M:phoneh@0")); rep("II", "He calls"); N.MOV.update({"phoneh": [os.path.dirname(N.MOV["hut"][0]) + "/CH02_S01_telephone_hold_v2.mp4", G + "CH02 v1/Overlays/CH02_S01_calls_v1.mov"]})      # as in the approved timing draft: the 2 police forces on the map while he says it, then the phone with its counter
+rep("III", "So who was", ("So who was", "M:p_pun@1")); rep("III", "And in 2012", ("And in 2012", "M:p_pun@11.3"))      # the 2007 page stays until the voice is in 2012
+rep("IV", "Gopal has the", ("Gopal has the", "hutin@.25")); rep("IV", "31 August"); rep("V", "3 hostages", ("3 hostages", "m_camps0@.1"))      # 28 Dec: 2 maps showed the wrong day: "Gopal's first mission" weeks later, "Govindaraj freed, 16 Oct" on day 63
+rep("VIII", "Let's assume", ("Let's assume", "M:farmpush@25")); N.OVER["VIII"] = [("Let's assume", 0, None, "D:CH08_S02_30-july-2000")] + N.OVER["VIII"]; rep("VIII", "It's a little", ("5 men step", "M:fivewalk@0!", 3)); rep("VIII", "They make the 5", ("They make the 5", "M:fivesit@0!", "3b")); rep("VIII", "Whoever sent", ("Whoever sent", "door@.3"), ('"The old house,"', "M:farmpeople@0!")); rep("VIII", "So, at gun", ("So, at gun", "S:five1", "21")); rep("VIII", "The ruling has it", ("Or by choice?", "S:five0", "21")); [D_.update(five1=O6 + "five1.png", five0=O6 + "five0.png") for D_ in (N.STILL, B.X.STILL)]      # 28 Dec: the 5 men on the road, in the order of the words. The date says ABOUT 8.30 PM, like the voice (the opening's layer said ABOUT 9 PM); "with rifles, without rifles" is now about these 5
 rep("IX", "And in the for", ("And in the for", "M:notebook@0*.7", 5)); rep("IX", "From the next", ("From the next", "M:notebook@13.1*.7", 5), ("And he tries", "M:dust@0!", "5b")); rep("IX", "There was a let", ("There was a let", "M:notebook@30.9*.7", 5)); rep("IX", "The last pr", ("The last pr", "M:notebook@37.2*.65", 5))      # the notebook once, from start to end; a page falls shut on "leave that one closed"
 # ---- every camera move gets to its point before the cut: the shot starts later in its clip, or plays a little faster (then the real scene gets fewer pictures)
 rep("VI", "1993.", ("1993.", "M:BOARD@1.7", "5")); rep("VI", "Even Gopal", ("Even Gopal", "M:NEG2@2.4", "17")); rep("VI", "And number 3", ("And number 3", "M:OFFICE@1.6", "23"))      # the light wipes his photo out; the light goes out after "killer"; inside the office before the cut
@@ -32,8 +35,9 @@ rep("IX", "They find", ("They find", "M:ridge9@0*1.3", "6")); rep("IX", "Who fir
 rep("X", "", ("", "M:campday@3.2", "1")); rep("X", "She'd never", ("She'd never", "M:SLATE@1.2*1.15", "5")); rep("X", "A meeting", ("A meeting", "M:teahill@3.6", "16"))
 rep("XI", "Around the", ("Around the", "S:stop4=", "6")); rep("XI", "Bus cond", ("Bus cond", "M:BUSSTOP@0.3*2.2", "6"), ("Some of them", "S:stop4=", "6"))      # first the 4 men, then their 4 things on the 4 words, then the men again with the label POLICE
 rep("XII", "The police chief didn", ("The police chief didn", "M:mic12@3.5!", "10")); rep("XII", "The police had", ("The police had", "M:sunrise@0", "G"))
+N.OVER["IX"] = [(r[0], r[1], 9.5, r[3]) if "10-km" in r[3] else r for r in N.OVER["IX"]]      # 28 Dec: the label "10 km to Gajanur" stood 6 seconds on black
 HOLD = {"IX": 3.0, "XII": 8.0}; tm_, len_ = B.timed, B.F.length      # 2 endings that need silence: the empty page, and the empty player on the road
-SPLIT = {"VI": ["But Rajkumar was at his farm."]}      # a cut in the middle of a line: the line becomes 2
+SPLIT = {"VI": ["But Rajkumar was at his farm."], "VIII": ["Or by choice?"]}      # a cut in the middle of a line: the line becomes 2
 def timed6(k):
     B.F.length = len_; T = list(tm_(k)); B.F.length = lenh; T += [(T[-1][1], T[-1][1] + HOLD[k], None, T[-1][3])] if k in HOLD else []
     for q in SPLIT.get(k, []):
@@ -42,7 +46,7 @@ def timed6(k):
 lenh = lambda k: len_(k) + HOLD.get(k, 0)
 B.timed = timed6; B.F.length = lenh
 B.X.PIC.update({k: [r[:2] for r in v] for k, v in V5.NEW.items()}); N.NUM.update({k: [r[2] if len(r) > 2 else None for r in v] for k, v in V5.NEW.items()})
-B.PARTS, B.SHEETS = O6 + "parts", O6 + "sheets"; CHANGED = ["IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
+B.PARTS, B.SHEETS = O6 + "parts", O6 + "sheets"; CHANGED = ["II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 if __name__ == "__main__":
     c = sys.argv[1]
     if c == "clips":

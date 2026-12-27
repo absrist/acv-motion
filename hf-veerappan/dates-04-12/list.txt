@@ -15,6 +15,7 @@ CH06_S39_16-october 240
 CH06_S49_7-november 264
 CH07_S00_12-november 264
 CH07_S02_14-november 384
+CH08_S02_30-july-2000 336
 CH08_S12_september-2018 264
 CH09_S00_august-2002 192
 CH09_M1_25-august-2002 384

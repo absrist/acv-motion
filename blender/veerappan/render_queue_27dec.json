@@ -573,6 +573,13 @@
 "folder": "CH07 v1"
 },
 {
+"name": "CH07_S05_razor_v4",
+"frames": 576,
+"w": 50,
+"who": "Mac",
+"folder": "CH07 v1"
+},
+{
 "name": "CH07_S06_street-from-above_v2",
 "frames": 360,
 "w": 50,
@@ -594,8 +601,24 @@
 "folder": "CH07 v1"
 },
 {
+"name": "CH07_S08b_the-sheet_v1",
+"frames": 384,
+"w": 50,
+"who": "Mac",
+"folder": "CH07 v1",
+"late": 1,
+"byhand": 1
+},
+{
 "name": "CH07_S09_ground-for-4-answers_v3",
 "frames": 720,
+"w": 50,
+"who": "Mac",
+"folder": "CH07 v1"
+},
+{
+"name": "CH07_S09_ground-for-4-answers_v4",
+"frames": 1200,
 "w": 50,
 "who": "Mac",
 "folder": "CH07 v1"
@@ -636,6 +659,13 @@
 "folder": "CH09 v1"
 },
 {
+"name": "CH09_S05_notebook_v4",
+"frames": 1344,
+"w": 50,
+"who": "Mac",
+"folder": "CH09 v1"
+},
+{
 "name": "CH09_S06_ridge_v2",
 "frames": 864,
 "w": 50,
@@ -652,6 +682,13 @@
 {
 "name": "CH09_S08_empty-page_v3",
 "frames": 528,
+"w": 50,
+"who": "Mac",
+"folder": "CH09 v1"
+},
+{
+"name": "CH09_S08_empty-page_v4",
+"frames": 324,
 "w": 50,
 "who": "Mac",
 "folder": "CH09 v1"
@@ -1201,6 +1238,13 @@
 "folder": "CH09 v1"
 },
 {
+"name": "CH09_S06_ridge_v4",
+"frames": 690,
+"w": 50,
+"who": "Mac",
+"folder": "CH09 v1"
+},
+{
 "name": "CH10_S16_tea-hill_v3",
 "frames": 348,
 "w": 50,
@@ -1246,6 +1290,28 @@
 "who": "any",
 "folder": "CH09 v1",
 "first": 0,
+"late": 1,
+"prefer": "PC"
+},
+{
+"name": "CH08_S03_5-men-on-the-road_v1",
+"frames": 456,
+"w": 20.0,
+"who": "PC",
+"folder": "CH08 v1",
+"first": 0,
+"noise": ".05",
+"late": 1,
+"prefer": "PC"
+},
+{
+"name": "CH08_S04_made-to-sit_v1",
+"frames": 288,
+"w": 20.0,
+"who": "PC",
+"folder": "CH08 v1",
+"first": 0,
+"noise": ".05",
 "late": 1,
 "prefer": "PC"
 }

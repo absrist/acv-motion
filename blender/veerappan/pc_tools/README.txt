@@ -35,6 +35,18 @@ THE LOOP, VERSION 2 (28 Dec)
 queue_pc_v2.sh  start this one, not queue_pc.sh: the same loop, and the temple flame (Ending S13, "byhand" on the list) is its last job
 flame_pc.sh    the flame: day still + 718 flame pictures as 2 layers of light, mixed to 1000 pictures, then clip, master and "done" like every scene. Can be started again at any time
 
+post.sh        <name> <frames>: the step after Blender for scenes with a <name>.post file beside the packed scene (the farm at night: 2 tones, rain). The loop calls it by itself
+fin.sh         new on 28 Dec: no extra grain when there is a .post file
+
+THE 5 MEN ON THE ROAD (28 Dec)
+five_r.sh      SHOT frames [VAR=VAL ...]: builds WALK or SIT, stills, the 2-tone step, 1 sheet
+five_look.py   -- <prefix> w h samples name:px,py,pz:lx,ly,lz:lens ...: the open scene from any side
+five_post.py   OUT.jpg COLS raw.png ...: the 2-tone step for a few stills, on 1 sheet
+five_pre.sh    FOLDER NAME FRAMES: a small preview with every 3rd picture gets all of them, then the 2-tone step
+five_sh.py     OUT COLS WIDTH pictures ...: contact sheet
+feet_on_ground.py   -- 20,200: how far every figure's soles are above or in the ground, at these frames (farm scenes)
+feet_heel.py   is a shoe flat? lowest point from heel to toe
+
 FASTER? (28 Dec: tested, nothing to gain without changing the picture)
 ab.py          -- <out prefix> <frame> "name:attr=val,..." ...: the same picture with other render settings, timed
 ab_cmp.py      A.png B.png ...: how far those pictures are apart
