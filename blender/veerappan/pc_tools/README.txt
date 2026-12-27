@@ -30,3 +30,12 @@ full_strip.py  <clip.mp4> <out.png>: 6 pictures of a clip and how much changes b
 full_grab.py   <out.png> <clip.mp4>@<frame> ...: frames of finished clips side by side
 full_smpinfo.py  samples, noise limit, blur, textures of the scene that is open (compare version 2 with version 1 before it goes on the list)
 cpu1080.py     like cpu1.py, at 1920x1080
+
+THE LOOP, VERSION 2 (28 Dec)
+queue_pc_v2.sh  start this one, not queue_pc.sh: the same loop, and the temple flame (Ending S13, "byhand" on the list) is its last job
+flame_pc.sh    the flame: day still + 718 flame pictures as 2 layers of light, mixed to 1000 pictures, then clip, master and "done" like every scene. Can be started again at any time
+
+FASTER? (28 Dec: tested, nothing to gain without changing the picture)
+ab.py          -- <out prefix> <frame> "name:attr=val,..." ...: the same picture with other render settings, timed
+ab_cmp.py      A.png B.png ...: how far those pictures are apart
+scan_queue.py  -- k n: what is in every open scene of the list (mist, leaves, lamps)
