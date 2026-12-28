@@ -18,12 +18,12 @@ def toks(t):
 def words(files):
     for s in ("cublas", "cudnn"):      # the graphics card's libraries lie in the environment itself
         b = os.path.join(sys.prefix, "Lib", "site-packages", "nvidia", s, "bin"); os.path.isdir(b) and (os.add_dll_directory(b), os.environ.__setitem__("PATH", b + os.pathsep + os.environ["PATH"]))
-    from faster_whisper import WhisperModel; import numpy as np
+    from faster_whisper import WhisperModel, BatchedInferencePipeline; import numpy as np
     m = None
     for f in files:
         o = f + ".words.json"
         if os.path.exists(o) and os.path.getmtime(o) > os.path.getmtime(f): print("there", o); continue
-        m = m or WhisperModel("large-v3", device="cuda", compute_type="int8_float16"); x = np.frombuffer(subprocess.run([FF, "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True).stdout, np.float32); S, _ = m.transcribe(x, language="en", word_timestamps=True, vad_filter=True, vad_parameters=dict(min_silence_duration_ms=600), condition_on_previous_text=False, beam_size=5)
+        m = m or WhisperModel("large-v3", device="cuda", compute_type="int8_float16"); x = np.frombuffer(subprocess.run([FF, "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True).stdout, np.float32); S, _ = BatchedInferencePipeline(m).transcribe(x, language="en", word_timestamps=True, vad_filter=True, vad_parameters=dict(min_silence_duration_ms=600, speech_pad_ms=250), batch_size=int(os.environ.get("BATCH", 6)), beam_size=5)
         W = [[round(w.start, 3), round(w.end, 3), w.word.strip()] for s in S for w in s.words]; json.dump(W, open(o, "w", encoding="utf8")); print(o, len(W), "words", flush=True)
 def lines():
     sys.path.insert(0, HERE); os.chdir(HERE); a, sys.argv = sys.argv, ["x", "none"]; import silent_test_v7 as V7; sys.argv = a; B = V7.B; L = []
