@@ -38,5 +38,6 @@ document.getElementById('c').onclick=()=>{const t=out.value||'No marks: I watche
 v.addEventListener('loadedmetadata',()=>{if(pos>5&&pos<v.duration-5)v.currentTime=pos});
 v.addEventListener('play',()=>document.getElementById('hint').hidden=true);setInterval(()=>{if(!v.paused)save()},5000);
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;const k=e.key.toLowerCase();if(k==='m'){e.preventDefault();add('bored')}else if(k==='q'){e.preventDefault();add("didn't understand")}else if(k==='x'){e.preventDefault();add("don't like the picture")}else if(k==='f'){e.preventDefault();full()}else if(k===' '){e.preventDefault();v.paused?v.play():v.pause()}},true);
+const TT=document.title;v.addEventListener('play',()=>document.title='PLAYING '+TT);for(const e of ['pause','ended'])v.addEventListener(e,()=>document.title=TT);/* the PC's renders pause while this title says PLAYING */
 show();
 </script></body></html>

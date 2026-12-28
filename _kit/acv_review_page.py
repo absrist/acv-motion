@@ -62,4 +62,5 @@ $('c').onclick=()=>{const k=P.map((p,i)=>i).filter(i=>id(i) in no);const t=k.len
 v.addEventListener('timeupdate',()=>tick());v.addEventListener('play',()=>$('hint').hidden=true);setInterval(()=>{if(!v.paused)save()},4000);
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();const a={x:mark,arrowright:$('n').onclick,arrowleft:$('b').onclick,f:full,l:()=>V.length>1&&src(1-w),' ':()=>v.paused?v.play():v.pause()}[k];if(a&&!(e.repeat&&k!=='arrowright'&&k!=='arrowleft')){e.preventDefault();a()}},true);
 src(w);rows();
+const TT=document.title;v.addEventListener('play',()=>document.title='PLAYING '+TT);for(const e of ['pause','ended'])v.addEventListener(e,()=>document.title=TT);/* the PC's renders pause while this title says PLAYING */
 </script></body></html>'''
