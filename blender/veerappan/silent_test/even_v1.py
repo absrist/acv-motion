@@ -2,11 +2,20 @@
   even(): such a run of the same clip gets 1 even speed from its first to its last picture. Only for clips in MOVE: the camera moves and nothing in them belongs to a single word. Typed pages and counts stay on their words.
   opening(): the opening from its own plates and layers instead of the joined review cut of 22 Dec (whose card says "55 km"; 33 is right, places v4). The flight ends at the village; the farm is 1 piece, the name comes
              right after it's said and the small map on "about 3 km from the border"; Dimbam's card comes right after "about 33 km away", the 2nd card on "Was that tip planted?".
-  apply(T3, N, B, k, segs) does both.
+  place(): another scene where the finished one has people in it who don't belong to the line (PLACE).
+  apply(T3, N, B, k, segs) does all 3.
   OWN = {clip put together here: [("P" picture | "L" layer, file, from, to (seconds of the shot), second of the file at "from", speed, order)]}: premiere_timeline_v1.py takes the single files from it."""
 import os, json, hashlib, subprocess
 MOVE = set("city m_camps hutin tent view eletrick ver road m_vill mmh jail4 jd crt bench m_nagappa ridge9".split()); OWN, FILES = {}, {}
 TMP = "C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/v9/own"
+PLACE = {("IX", "M:fieldhouse@38"): "M:emptyhouse@.6!"}      # 28 Dec: the finished house of IX S01 has the gang in front of it; "His family turns down the state funeral" needs nobody there (scene CH09_S06b_empty-house)
+def place(T3, k, S):
+    o = []
+    for z in S:
+        z = list(z); n = next((b for (c, a), b in PLACE.items() if c == k and z[2].startswith(a)), None)
+        if n: z[2] = n; r = T3.make(T3.parse(n)[0])[1]; assert not r, r
+        o.append(z)
+    return o
 def even(T3, S):
     S = [list(z) for z in S]; prev = None; R = []
     for z in S:
@@ -52,4 +61,4 @@ def opening(T3, N, B, S):
         if k is None: o.append(list(z))
         elif k not in done: done.add(k); a, b = {"fly": (0., D), "farm": (D, F1), "dim": (Z0, Z2)}[k]; o.append([a, b, f"M:op{k}@0*1!", z[3], z[4]])
     return o
-def apply(T3, N, B, k, S): return even(T3, opening(T3, N, B, S) if k == "Open" else S)
+def apply(T3, N, B, k, S): S = place(T3, k, S); return even(T3, opening(T3, N, B, S) if k == "Open" else S)

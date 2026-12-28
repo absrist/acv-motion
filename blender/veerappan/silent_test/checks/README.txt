@@ -19,6 +19,8 @@ word_at.py CH "word" ...    when exactly a word is spoken (chapter, film, second
 marks.py <marks.txt> [V8|V7]   (28 Dec) reads the marks the user copied from the watching page: words and picture at each one, and if it was expected (my_weak_spots_28dec.md, moved to V8's times)
 their_reading_28dec.md, their_reading_differences_28dec.txt   (28 Dec) what the user's own reading showed: words they change, speed, the heavy lines they read too fast
 
+two_chapters.py <timeline> <film> <out prefix>    every scene that stands in 2 chapters: 3 pictures of each use with the words spoken there. After every newly finished scene with people
+people_uses.py  <timeline> <film> <out prefix>    the same for every scene with people
 timeline_pairs.py OUT.jpg COLS second ...   film (left) and Premiere timeline (right) at these seconds; reads ../timeline_every_shot_v1.py
 
 WHEN THE USER'S MARKS ARRIVE (28 Dec, V8 = the film at their own pace, 1:02:55):

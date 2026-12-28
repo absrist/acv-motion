@@ -1339,5 +1339,26 @@
 "noise": ".05",
 "prefer": "PC"
 },
-{"name": "CH04_S16_empty-path_v1", "frames": 384, "w": 92.0, "who": "any", "folder": "CH04 v1", "first": 8, "noise": ".05", "prefer": "Mac", "why": "IV, 6 September: Gopal comes home alone, nobody on the path. The man of VI S39 (last light v5) is somebody else, so IV keeps the empty path"}
+{
+"name": "CH04_S16_empty-path_v1",
+"frames": 384,
+"w": 92.0,
+"who": "any",
+"folder": "CH04 v1",
+"first": 8,
+"noise": ".05",
+"prefer": "Mac",
+"why": "IV, 6 September: Gopal comes home alone, nobody on the path. The man of VI S39 (last light v5) is somebody else, so IV keeps the empty path"
+},
+{
+"name": "CH09_S06b_empty-house_v1",
+"frames": 168,
+"w": 16.0,
+"who": "any",
+"folder": "CH09 v1",
+"first": 4,
+"noise": ".05",
+"prefer": "PC",
+"why": "IX, His family turns down the state funeral: the house on a grey morning, nobody there. The finished house of S01 has the gang in front of it"
+}
 ]

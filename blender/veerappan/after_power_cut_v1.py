@@ -1,7 +1,7 @@
-"""After a power cut: every file written in the last hour before it. Text with NUL bytes or empty, pictures that don't open, .blend files whose head or tail is zero."""
+"""After a power cut: python -I after_power_cut_v1.py HH:MM HH:MM <folder> ... (today, or env DAY=2026-12-28): every file written in the last hour before it. Text with NUL bytes or empty, pictures that don't open, .blend files whose head or tail is zero."""
 import os, sys, time, datetime as D, concurrent.futures as cf
 import cv2, numpy as np
-sys.stdout.reconfigure(encoding="utf8"); a = sys.argv; t0, t1 = [D.datetime(2026, 12, 27, *map(int, x.split(":"))).timestamp() for x in a[1:3]]
+sys.stdout.reconfigure(encoding="utf8"); a = sys.argv; DAY = D.date.fromisoformat(os.environ["DAY"]) if os.environ.get("DAY") else D.date.today(); t0, t1 = [D.datetime(DAY.year, DAY.month, DAY.day, *map(int, x.split(":"))).timestamp() for x in a[1:3]]; print("day", DAY, a[1], "to", a[2])
 S = "C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/"; M = "C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/"; F = "S:/ACViO/Veerappan - The Man The Forest Hid/"
 roots = a[3:]
 L = []
