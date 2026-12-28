@@ -67,6 +67,18 @@ def match(L, W):
             a = o[i - 1][1] + 1 if i else 0; b = o[i + 1][0] - 1 if i + 1 < len(o) else len(W) - 1; n = len(toks(L[i]["text"])) or 1
             if a <= b and (b - a + 1) <= 2.5 * n + 2 and (i or i + 1 < len(o)): o[i] = (a, b, .5)
     return o
+def trim(x, sr, last=False):
+    """(from, to) in samples: where the voice really starts and ends. Whisper's first word often swallows the silence before it. last = only what comes after the last silence of 0.7 s (a line found by its neighbours)"""
+    import numpy as np; h = int(.02 * sr); n = len(x) // h
+    if n < 6: return 0, len(x)
+    e = 20 * np.log10(np.sqrt((x[:n * h].reshape(n, h).astype(np.float64) ** 2).mean(1)) + 1e-7); loud = np.where(e > max(np.percentile(e, 10) + 9, e.max() - 34))[0]
+    if len(loud) < 4: return 0, len(x)
+    a, b = loud[0], loud[-1]
+    if last:
+        g = np.where(np.diff(loud) > .7 / .02)[0]
+        for q in g[::-1]:
+            if (b - loud[q + 1]) * .02 >= .35: a = loud[q + 1]; break
+    return max(0, a * h - int(.08 * sr)), min(len(x), (b + 1) * h + int(.14 * sr))
 def place(out, pairs):
     import numpy as np, cv2; L, D = lines(); sr = 48000; used = [None] * len(L); au = {}
     def load(p): r = subprocess.run([FF, "-v", "error", "-i", p, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True); return np.frombuffer(r.stdout, np.float32)
@@ -78,7 +90,7 @@ def place(out, pairs):
     for i, l in enumerate(L):
         r = rep.setdefault(l["k"], [0, 0, 0., 0., 0.]); r[1] += 1; r[3] += l["b"] - l["a"]
         if not used[i]: print("NOT FOUND", l["k"], "%d:%05.2f" % (l["a"] // 60, l["a"] % 60), l["text"]); continue
-        c, a, b, s = used[i]; w = au[c][int(a * sr):int(b * sr)].copy(); n = int(.03 * sr); w[:n] *= np.linspace(0, 1, n); w[-n:] *= np.linspace(1, 0, n); at = max(l["a"], t); q = int(at * sr); o[q:q + len(w)] += w[:max(0, len(o) - q)]; t = at + len(w) / sr - .12; r[0] += 1; r[2] += b - a - .30; r[4] = max(r[4], at - l["a"])
+        c, a, b, s = used[i]; w = au[c][int(a * sr):int(b * sr)].copy(); p, q = trim(w, sr, s == .5); w = w[p:q]; a, b = a + p / sr, a + q / sr; n = int(.03 * sr); w[:n] *= np.linspace(0, 1, n); w[-n:] *= np.linspace(1, 0, n); at = max(l["a"], t); q = int(at * sr); o[q:q + len(w)] += w[:max(0, len(o) - q)]; t = at + len(w) / sr - .10; r[0] += 1; r[2] += b - a - .22; r[4] = max(r[4], at - l["a"])
     subprocess.run([FF, "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-c:a", "pcm_s24le", out], input=o.tobytes(), check=True)
     for k, r in rep.items(): print(f"{k:5} lines {r[0]:3} of {r[1]:3} | spoken {r[2]:6.1f} s, planned {r[3]:6.1f} s ({r[2] / r[3] * 100 if r[3] else 0:.0f} %) | latest start {r[4]:.1f} s behind its picture")
 def film(v, f, o): subprocess.run([FF, "-v", "error", "-y", "-i", f, "-i", v, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", o], check=True); print("film", o)
