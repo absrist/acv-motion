@@ -14,3 +14,4 @@ Checks for the silent film (28 Dec 2026, PC). Run them from the folder silent_te
   fresh.py                   is every working copy newer than the picture or clip it was made from? (28 Dec: 7 stills and 4 clips were old copies) Run it before every join
   dates.py [CH]              every date, clock and label on screen beside the words around it
   onblack.py [CH]            labels that stand on a black picture
+  final_share.py             how much of every chapter is finished (its scene isn't open on the render list any more); LIST=1 names the open scenes with their seconds
