@@ -36,6 +36,7 @@ rep("X", "", ("", "M:campday@3.2", "1")); rep("X", "She'd never", ("She'd never"
 rep("XI", "Around the", ("Around the", "S:stop4=", "6")); rep("XI", "Bus cond", ("Bus cond", "M:BUSSTOP@0.3*2.2", "6"), ("Some of them", "S:stop4=", "6"))      # first the 4 men, then their 4 things on the 4 words, then the men again with the label POLICE
 rep("XII", "The police chief didn", ("The police chief didn", "M:mic12@3.5!", "10")); rep("XII", "The police had", ("The police had", "M:sunrise@0", "G"))
 N.OVER["IX"] = [(r[0], r[1], 9.5, r[3]) if "10-km" in r[3] else r for r in N.OVER["IX"]]      # 28 Dec: the label "10 km to Gajanur" stood 6 seconds on black
+rep("VI", "1 evening", ("1 evening", "M:PLAYER@0!", "13"))      # 28 Dec, noon, the user about the dancing shadow: "Does it add any weight to the story?" It doesn't: the voice tells it, the player and the fire stay
 HOLD = {"IX": 3.0, "XII": 8.0}; tm_, len_ = B.timed, B.F.length      # 2 endings that need silence: the empty page, and the empty player on the road
 SPLIT = {"VI": ["But Rajkumar was at his farm."], "VIII": ["Or by choice?"]}      # a cut in the middle of a line: the line becomes 2
 def timed6(k):
