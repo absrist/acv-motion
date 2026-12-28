@@ -49,14 +49,18 @@ def match(L, W):
             if not bl: continue
             hit = sum(b.size for b in bl); r = hit / n; f, e = a + bl[0].b, a + bl[-1].b + bl[-1].size - 1
             if r >= (.99 if n < 3 else .62): best[f] = max(best.get(f, (0, 0)), (r, e))
-        C.append([(f, e, r) for f, (r, e) in sorted(best.items())])
+        g = []      # starts that end at the same words are 1 take: its best start counts (of 2 equal ones the later, that drops a stutter)
+        for f, (r, e) in sorted(best.items(), key=lambda q: q[1][1]):
+            if g and e - g[-1][-1][1] <= max(2, n // 3): g[-1].append((f, e, r))
+            else: g.append([(f, e, r)])
+        C.append(sorted(max(q, key=lambda c: (round(c[2], 2), c[0])) for q in g))
     # best chain through all lines: more words found is better, a later take a little better
     S = [(0.0, -1, None)]      # (score, last word used, way back)
     for i, c in enumerate(C):
         N = list(S); n = len(toks(L[i]["text"]))
         for f, e, r in c:
             p = max((s for s in S if s[1] < f), key=lambda s: s[0], default=None)
-            if p: N.append((p[0] + r * n + 1e-4 * f / max(1, len(R)) * n, e, (i, f, e, r, p)))
+            if p: N.append((p[0] + min(r, .7) * n + .02 * f / max(1, len(R)), e, (i, f, e, r, p)))
         N.sort(key=lambda s: (s[1], -s[0])); S = []; m = -1
         for s in N:
             if s[0] > m: S.append(s); m = s[0]
@@ -65,7 +69,9 @@ def match(L, W):
     for i in range(len(o)):
         if o[i] is None and (i == 0 or o[i - 1]) and (i + 1 == len(o) or o[i + 1]) and any(o):
             a = o[i - 1][1] + 1 if i else 0; b = o[i + 1][0] - 1 if i + 1 < len(o) else len(W) - 1; n = len(toks(L[i]["text"])) or 1
-            if a <= b and (b - a + 1) <= 2.5 * n + 2 and (i or i + 1 < len(o)): o[i] = (a, b, .5)
+            if a <= b and (b - a + 1) <= 2.5 * n + 2:
+                z = lambda q: "".join(toks(q)); w = [W[j][2] for j in range(a, b + 1)]; q = max(((difflib.SequenceMatcher(None, z(L[i]["text"]), z(" ".join(w[g:])), autojunk=False).ratio(), g) for g in range(len(w))), default=(0, 0))
+                if q[0] >= .55: o[i] = (a + q[1], b, .5)
     return o
 def trim(x, sr, last=False):
     """(from, to) in samples: where the voice really starts and ends. Whisper's first word often swallows the silence before it. last = only what comes after the last silence of 0.7 s (a line found by its neighbours)"""
