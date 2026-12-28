@@ -1,0 +1,77 @@
+
+◆  Rendering CH12_S08_officer_grenade-came-first_typed → C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH12_S08_officer_grenade-came-first_typed.mov
+   24fps · high · 1 workers
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint warnings. Use --strict-all to block warnings.
+
+Checking browser...
+Browser: cache
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] streaming-encode gate {"renderJobId":"4e926d4e-4a3d-46af-bfc3-f23206fdd516","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mov","workerCount":1,"durationSeconds":10,"maxDurationSeconds":240}
+[engine] fast capture falls back to screenshot capture: mix-blend-mode detected (drawElementImage cannot reproduce it; see fast-capture-limitations.md)
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/240
+@hf-progress {"code":"capture","done":1,"total":240,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Streaming frame 6/240
+@hf-progress {"code":"capture","done":6,"total":240,"pct":27}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Streaming frame 10/240
+@hf-progress {"code":"capture","done":10,"total":240,"pct":28}
+  ███████░░░░░░░░░░░░░░░░░░  29%  Streaming frame 14/240
+@hf-progress {"code":"capture","done":14,"total":240,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 19/240
+@hf-progress {"code":"capture","done":19,"total":240,"pct":30}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 24/240
+@hf-progress {"code":"capture","done":24,"total":240,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  33%  Streaming frame 29/240
+@hf-progress {"code":"capture","done":29,"total":240,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 34/240
+@hf-progress {"code":"capture","done":34,"total":240,"pct":34}
+  █████████░░░░░░░░░░░░░░░░  36%  Streaming frame 39/240
+@hf-progress {"code":"capture","done":39,"total":240,"pct":36}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 44/240
+@hf-progress {"code":"capture","done":44,"total":240,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 49/240
+@hf-progress {"code":"capture","done":49,"total":240,"pct":38}
+  ██████████░░░░░░░░░░░░░░░  40%  Streaming frame 54/240
+@hf-progress {"code":"capture","done":54,"total":240,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 58/240
+@hf-progress {"code":"capture","done":58,"total":240,"pct":41}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 66/240
+@hf-progress {"code":"capture","done":66,"total":240,"pct":43}
+  ██████████████████░░░░░░░  72%  Streaming frame 175/240
+@hf-progress {"code":"capture","done":175,"total":240,"pct":72}
+  ██████████████████████░░░  90%  Streaming frame 240/240
+@hf-progress {"code":"capture","done":240,"total":240,"pct":90}
+[static-dedup] reused 179/240 frame(s) (75%), est. ~10024ms saved (avg 56ms/frame)
+  ██████████████████████░░░  90%  Encoding frame 192/240
+@hf-progress {"code":"encode","done":192,"total":240,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 240/240
+@hf-progress {"code":"encode","done":240,"total":240,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":10,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":10,"total":10,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-veerappan\typed-04-12\out\_CH12_S08_officer_grenade-came-first_typed.mov
+   64.4 MB · 10.0s video · rendered in 8.4s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 1.0s · capture 6.6s · encode (during capture) 6.6s · assemble 0.0s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"unknown"}}
+
+  2 HyperFrames skills out of date or missing.
+  For the user: npx hyperframes skills update refreshes them.
+

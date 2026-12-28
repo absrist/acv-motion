@@ -3,6 +3,7 @@
   python -I premiere_timeline_v1.py plan                          what it uses: finished clips, scenes still rendering, moves over stills
   python -I premiere_timeline_v1.py media                         makes what's missing: a small preview of every scene still rendering (same file name and length as the final one), moves over the 4K stills, held pictures (JOBS=3)
   python -I premiere_timeline_v1.py xml <name> <film-long voice.wav on S:> [film.mp4 on S:]   08 Premiere Pro/Project Files/<name>.xml, <name>_MAC.xml, <name>.srt (subs), <name>_cut-list.csv
+  python -I timeline_every_shot_v1.py <name> <film.mp4> <out folder>         every shot once, for small differences (a missing caption, a man too many): run it after every xml
   python -I premiere_timeline_v1.py check <name> <film.mp4> [how many]       reads the XML back, puts random pictures together from its files and compares them with the film (FROM=0 TO=120 = only these seconds)
 The opening and Chapter I are in the silent film as joined review cuts; joined_cuts_v1.py takes them apart. even_v1.py takes the small jumps out of the camera moves (EVEN=0 = exactly as version 8 shows them); compare such a timeline with a film made by silent_test_v9.py without cuts.
 Tracks: V1 pictures, V2 and up layers (map lines, places, dates, typed letters), the top one the rough film itself (switched off, to compare), A1 the voice, cut line by line. Colours: green = finished, rose = still rendering, blue = move over a still, orange = held picture.
@@ -25,6 +26,16 @@ K4 = {"VI37": "CH06 v1/CH06_S37_magazines_4K_v1", "VIII18": "CH08 v1/CH08_S18_ti
 PART = {"temple": ("CH05 v1/CH05_S14_temple_crop-8K_v1", .25, .36, .75, .90), "pressend": ("CH12 v1/CH12_S10_press-end_crop_v1", .32, .18, .72, .58)}      # a fine part of the picture (left, top, right, bottom), for a slow push that ends close
 LAST = {"hillsend": "C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/renders/from_mac/CH10_S02_hills-at-night_v1_frames/f_0360.png"}      # the last picture of a finished scene, held
 AS = {"M:JUDGE@": "S:judge="}      # rough moving pictures whose final is a still
+# ---- what lies over the picture and isn't a film clip of its own (28 Dec, evening: they were missing or went too early)
+ST = OUT + f"Timeline {TAG}/Captions that stand longer/"      # typed words and dates that stand longer than their file: the same file, its last picture held to the end of the shot
+TYPED = {"THE POLICE CHIEF": "CH12_S08_police-chief_gang-fired-first_typed", "THE OFFICER IN THE VAN": "CH12_S08_officer_grenade-came-first_typed", "The gang fired first.": "", "The grenade came first.": ""}      # words the silent film writes itself -> their finished layer ("" = it's in the other one)
+TITLE = {"II": 3.04, "III": 3.21, "IV": 3.75, "V": 4.04, "VI": 4.0, "VII": 3.79, "VIII": 3.62, "IX": 3.75, "X": 4.75, "XI": 3.83, "XII": 3.96}      # the finished chapter titles: second of the last letter; they stand until 8.17 and are gone at 9.12. Chapter I's title is on the cassette itself
+FLASH = {("III", "19 May 1992"): (2, "in", 1, "2000 to 1992"), ("III", "But this is August"): (2, "back", 1, "to August 2000"), ("IV", "August 1992."): (3, "in", 1, "2000 to 1992"), ("IV", "8 months later"): (3, "back", 2, "1999 to 2000"), ("V", "Gopinatham."): (4, "in", 1, "2000 to 1991"), ("V", "Same man."): (4, "back", 1, "1991 to 2000"), ("VI", "1993."): (5, "in", 1, "2000 to 1993"), ("VI", "Now he's got men"): (5, "back", 2, "1998 to 2000"),
+         ("IX", "Once. In 1986."): (6, "in", 1, "2002 to 1986"), ("IX", "At 2 in the morning"): (6, "back", 1, "1986 to 2002"), ("X", "1989."): (7, "in", 2, "2004 to 1989"), ("X", "2004. Coimbatore."): (7, "back", 2, "2000 to 2004")}      # where the film winds back or forward: a marker, the switch itself is made in the edit
+def title(k): n = "CH%02d" % B.ORDER.index(k) if k in TITLE else ""; q = [f for f in (G + f"Chapter cards v1/{n}_S00_chapter-card_v1.mov", G + f"{n} v1/Overlays/{n}_S00_chapter-card_v1.mov") if n and os.path.exists(f)]; return q[0] if q else None
+def lit(f):
+    """does something still stand in the layer's last picture? (some fade out by themselves)"""
+    o = subprocess.run([FF, "-v", "error", "-ss", f"{max(0, frames(f)[0] - 1.4) / 24:.4f}", "-i", f, "-frames:v", "1", "-vf", "scale=480:270,format=rgba", "-f", "rawvideo", "-"], capture_output=True).stdout; a = np.frombuffer(o, np.uint8).reshape(-1, 4).astype(np.float32) if len(o) == 480 * 270 * 4 else np.zeros((1, 4)); return float((a[:, :3].max(1) * a[:, 3]).mean()) / 255 > .06
 CUT = JC.table(G, F); live = need.live; _n = {}; FASTER = ("CH10_S05_slate", "CH11_S06_bus-stop"); LEN = {e["name"]: e["frames"] for e in need.L}
 def frames(f):
     if f not in _n: v = cv2.VideoCapture(f); _n[f] = (int(v.get(7)), int(v.get(3)), int(v.get(4))); v.release()
@@ -87,7 +98,7 @@ def collect():
                 for w, x, u0, u1, s, v, j in EV.OWN[m[0]]:
                     x0 = f0 + round(u0 * 24); x1 = f1 if u1 > L - .06 else min(f1, f0 + round(u1 * 24)); x1 = min(x1, x0 + int((frames(x)[0] / 24 - s) / v * 24 + 1e-6)) if w == "L" else x1
                     if x1 > x0: (P if w == "P" else O).append((k, nr, x0, x1, x, s, v, "Forest" if w == "P" else "Lavender", l, c if w == "P" else j))
-            elif m:
+            elif m:      # its layers run on to the end of the shot; standing() holds or shortens them afterwards
                 q = T3.Mov(p, b - a, prev); prev = q; kind, f, L, r = source(m[0]); n = f1 - f0; run = n if q.a + n / 24 * q.sp <= q.D + .3 else max(0, min(n, int((q.D - q.a) / q.sp * 24)))
                 if kind == "waits": do[f] = ("wait", m[0], r)
                 if m[0] in CUT:      # a joined review cut: its single plates and layers
@@ -97,25 +108,50 @@ def collect():
                     L = []
                 elif run: P.append((k, nr, f0, f0 + run, f, q.a * r, q.sp * r, "Forest" if kind == "final" else "Rose", l, c))
                 if n - run > 1: h = f"{MV}{base}_{m[0]}_hold-{int(q.D * 24)}.mp4"; do[h] = ("hold", m[0], q.D, n - run); P.append((k, nr, f0 + run, f1, h, 1., 1., "Mango", l, c))
-                for j, x in enumerate(L):
-                    e = min(run, int((frames(x)[0] / 24 - q.a) / q.sp * 24))
-                    if e > 0: O.append((k, nr, f0, f0 + e, x, q.a, q.sp, "Lavender", l, j))
+                for j, x in enumerate(L): run and O.append((k, nr, f0, f0 + run, x, q.a, q.sp, "Lavender", l, j))
             else: prev = None; n = re.split(r"[~^=]", c[2:])[0]; h = f"{MV}{base}_{re.sub('[^A-Za-z0-9]', '', n)}_move.mp4"; h = h if h not in do else h[:-4] + f"_{i + 1}.mp4"; do[h] = ("move", c, b - a, i); P.append((k, nr, f0, f1, h, 1., 1., "Cerulean", l, c))
-        T = [x for x in B.timed(k) if x[2]]
+        T = [x for x in B.timed(k) if x[2]]; c = title(k)
+        if k == "VI" and c: MK.append((fr(0), "TITLE GOES HERE: VI, THE MOUSTACHE", "About 6 s of black in front of this line, with " + os.path.basename(c) + ". The chapter opens on a name card in the middle of the picture, so the title can't lie over it"))
+        elif c:      # the chapter's title: from the second its number comes. In a short first shot it stands 1.6 s after its last letter and then fades: 2 pieces of the same file, the cut between them can't be seen
+            z = S[0][1] - S[0][0]; u = TITLE[k] + 1.6
+            if z >= 8: O.append((k, None, fr(0), fr(0) + 197, c, .9, 1., "Lavender", "chapter title", 8))
+            else: n = round((u - .9) * 24); O += [(k, None, fr(0), fr(0) + n, c, .9, 1., "Lavender", "chapter title", 8), (k, None, fr(0) + n, fr(0) + n + 26, c, 8.08, 1., "Lavender", "chapter title", 8)]
+        for (k2, l), (no, d, v, y) in FLASH.items():
+            if k2 != k: continue
+            a = next((x[0] for x in T if x[2].startswith(l)), None)
+            if a is None: continue      # the line is cut
+            f = f"SWITCH_FB{no}_{d}_counter_v{v}.mov"; assert os.path.exists(G + "Flashback switch/Flashback 2 to 7/" + f), f; MK.append((fr(a), ("FLASHBACK, the film winds back: " if d == "in" else "FLASHBACK ends, the film winds forward: ") + y, f"{f} + SWITCH_tape-lines_{'rewind-short' if d == 'in' else 'forward'}_v1.mov + its sound, in Graphics/Flashback switch (README.md)"))
         for l, off, dur, w in N.OVER.get(k, []):
             a = next(x[0] for x in T if x[2].startswith(l)); e = next(z[1] for z in S if z[0] - .01 <= a < z[1] - .01); s = a + off; z = min(e, s + dur) if dur and w[:2] != "Y:" else s + dur if dur else e
-            if w[:2] == "Y:": MK.append((fr(s), "TYPE: " + w[2:].split("|")[0], w[2:])); continue
+            if w[:2] == "Y:":
+                y = w[2:].split("|")[0]; f = typed(TYPED[y]) if TYPED.get(y) else None
+                if f: O.append((k, None, fr(s), fr(z), f, 0., 1., "Lavender", l, 9))
+                elif y not in TYPED: MK.append((fr(s), "TYPE: " + y, w[2:]))
+                continue
             n, _, sp = w[2:].partition("*"); sp = float(sp or 1); f = T3.lay(n) if w[:2] == "D:" else typed(n)
             if not f or not os.path.exists(f): print("LAYER MISSING", k, w); continue
-            e = min(fr(z), fr(s) + int(frames(f)[0] / sp)); O.append((k, None, fr(s), e, f, 0., sp, "Lavender", l, 9)) if e > fr(s) else None
+            O.append((k, None, fr(s), fr(z), f, 0., sp, "Lavender", l, 9)) if fr(z) > fr(s) else None
         for a, b, x, _ in B.timed(k):
             if not x and b - a > 2.5: MK.append((fr(a), f"silence {b - a:.0f} s", ""))
-    P, O = joined(P, O); return P, O, sorted(MK), do
+    O = standing(O, do); P, O = joined(P, O); return P, O, sorted(MK), do
+def standing(O, do):
+    """a caption that is needed longer than its file: a longer file with the last picture held (only if something still stands in it), else it ends with its file"""
+    mx, long = {}, {}; [mx.__setitem__(r[4], max(mx.get(r[4], 0), r[5] + (r[3] - r[2]) / 24 * r[6])) for r in O if r[8] != "chapter title"]
+    for x, t in mx.items():
+        if t > frames(x)[0] / 24 + .1 and lit(x): h = ST + os.path.basename(x)[:-4] + "_stands.mov"; long[x] = h; do[h] = ("stand", x, math.ceil(t + 2)); _n[h] = (math.ceil(t + 2) * 24, W, H)
+    o = []
+    for r in O: r = list(r); r[4] = long.get(r[4], r[4]); r[3] = min(r[3], r[2] + int((frames(r[4])[0] / 24 - r[5]) / r[6] * 24 + 1e-6)); r[3] > r[2] and o.append(tuple(r))
+    return o
 def pipe(o, fps=24): os.makedirs(os.path.dirname(o), exist_ok=True); return subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "24", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-threads", "3", "-movflags", "+faststart", o + ".tmp.mp4"], stdin=subprocess.PIPE)
 def slide(im, k, u):               # the same path as the silent film's Slide, in full size
     r = .16; u = u * u / (2 * r * (1 - r)) if u < r else (u - r / 2) / (1 - r) if u < 1 - r else 1 - (1 - u) ** 2 / (2 * r * (1 - r)); a, b = k[:3], k[3:]; w = a[2] * (b[2] / a[2]) ** u; h, w_ = im.shape[:2]; cx, cy = [a[i] + (b[i] - a[i]) * u for i in (0, 1)]; z = W / (w * w_); hh = H / (z * h)
     cx = min(max(cx, w / 2), 1 - w / 2); cy = min(max(cy, hh / 2), 1 - hh / 2) if hh < 1 else .5; return cv2.warpAffine(im, np.float32([[z, 0, W / 2 - cx * w_ * z], [0, z, H / 2 - cy * h * z]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 def make(o, d):
+    if d[0] == "stand":
+        j = o + ".txt"; st = json.dumps(d)
+        if os.path.exists(o) and os.path.exists(j) and open(j).read() == st and os.path.getmtime(o) > os.path.getmtime(d[1]): return None
+        os.makedirs(os.path.dirname(o), exist_ok=True); r = subprocess.run([FF, "-v", "error", "-y", "-i", d[1], "-vf", "tpad=stop_mode=clone:stop=-1", "-frames:v", str(d[2] * 24), "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-alpha_bits", "8", "-qscale:v", "9", "-vendor", "apl0", "-threads", "4", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", o + ".tmp.mov"], capture_output=True, text=True); assert not r.returncode, r.stderr[:300]
+        os.replace(o + ".tmp.mov", o); open(j, "w").write(st); _n.pop(o, None); return o
     big = source(d[1]) if d[0] == "hold" and d[1] not in CUT else None; big = big[1] if big and big[0] == "final" and not big[2] and abs(frames(big[1])[0] - frames(T3.wc(d[1]))[0]) < 2 else None      # a held picture comes from the finished file, in full size
     st = hashlib.md5(json.dumps([d, big or "2" if d[0] == "wait" or big else "1"] + ([os.path.basename(part(d[1])[0])] if d[0] == "move" and part(d[1]) else [])).encode()).hexdigest(); src = big or T3.wc(d[1]) if d[0] != "move" else None
     if d[0] == "move": n = re.split(r"[~^=]", d[1][2:])[0]; fine = part(d[1]); src = d[1][2:] if d[1][:2] == "F:" else fine[0] if fine else still(n) if d[1][:2] == "S:" else None
@@ -216,7 +252,7 @@ if __name__ == "__main__":
     elif c == "media":
         do = collect()[3]
         with ThreadPoolExecutor(int(os.environ.get("JOBS", "3"))) as ex: r = [x for x in ex.map(lambda f: make(f, do[f]), do) if x]
-        old = [f for d in (MV,) for r_, _, fs in os.walk(d) for f in (os.path.join(r_, x).replace("\\", "/") for x in fs) if f.replace(".txt", "") not in do]; [os.remove(f) for f in old]      # moves of an earlier run that nothing uses any more
+        old = [f for d in (MV, ST) for r_, _, fs in os.walk(d) for f in (os.path.join(r_, x).replace("\\", "/") for x in fs) if f.replace(".txt", "") not in do]; [os.remove(f) for f in old]      # moves of an earlier run that nothing uses any more
         print("MEDIA DONE, made", len(r), "of", len(do), "| old ones removed:", len(old))
     elif c == "xml": write(A[1], A[2], A[3] if len(A) > 3 else None)
     elif c == "check": check(A[1], A[2], int(A[3]) if len(A) > 3 else 60)

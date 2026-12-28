@@ -32,6 +32,8 @@ CH09_S06_who-fired_veerappan_card 240 ov
 CH09_S06_who-fired_chief-minister_card 240 ov
 CH12_S09_10-50-pm_police-chief_clock 240 ov
 CH12_S09_11-45-pm_karnatakas-chief_clock 240 ov
+CH12_S08_police-chief_gang-fired-first_typed 240 ov
+CH12_S08_officer_grenade-came-first_typed 240 ov
 CH04_S07_7-lights 408 black
 CH05_S15_40-lights 312 black
 CH06_S16_119-lights 408 black

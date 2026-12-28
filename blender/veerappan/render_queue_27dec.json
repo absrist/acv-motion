@@ -1338,5 +1338,6 @@
 "first": 0,
 "noise": ".05",
 "prefer": "PC"
-}
+},
+{"name": "CH04_S16_empty-path_v1", "frames": 384, "w": 92.0, "who": "any", "folder": "CH04 v1", "first": 8, "noise": ".05", "prefer": "Mac", "why": "IV, 6 September: Gopal comes home alone, nobody on the path. The man of VI S39 (last light v5) is somebody else, so IV keeps the empty path"}
 ]
