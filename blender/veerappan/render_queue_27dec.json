@@ -49,7 +49,8 @@
 "w": 100,
 "who": "PC",
 "folder": "CH06 v1",
-"why": "the real fire is only on the PC"
+"why": "the real fire is only on the PC",
+"first": 2
 },
 {
 "name": "CH06_S15_blue-street-goes-dark_v1",
@@ -154,7 +155,8 @@
 "frames": 384,
 "w": 83,
 "who": "any",
-"folder": "CH06 v1"
+"folder": "CH06 v1",
+"first": 2
 },
 {
 "name": "CH06_S49_supreme-court-from-far_v1",
@@ -168,14 +170,16 @@
 "frames": 300,
 "w": 18,
 "who": "any",
-"folder": "CH06 v1"
+"folder": "CH06 v1",
+"first": 2
 },
 {
 "name": "CH06_S54_five-lorries_v1",
 "frames": 264,
 "w": 75,
 "who": "any",
-"folder": "CH06 v1"
+"folder": "CH06 v1",
+"first": 2
 },
 {
 "name": "CH06_S55_car-behind-the-gate_v1",
@@ -210,7 +214,8 @@
 "frames": 384,
 "w": 70,
 "who": "any",
-"folder": "CH08 v1"
+"folder": "CH08 v1",
+"first": 2
 },
 {
 "name": "CH08_S15_shape-in-the-dust_v1",
@@ -409,14 +414,16 @@
 "frames": 120,
 "w": 41,
 "who": "any",
-"folder": "CH11 v1"
+"folder": "CH11 v1",
+"first": 2
 },
 {
 "name": "CH11_S07_two-tea-glasses_v1",
 "frames": 264,
 "w": 68,
 "who": "any",
-"folder": "CH11 v1"
+"folder": "CH11 v1",
+"first": 2
 },
 {
 "name": "CH11_S08_four-blankets_v1",
@@ -559,7 +566,8 @@
 "frames": 504,
 "w": 50,
 "who": "Mac",
-"folder": "CH07 v1"
+"folder": "CH07 v1",
+"first": 2
 },
 {
 "name": "CH07_S04_gift_v4",
@@ -594,7 +602,8 @@
 "frames": 528,
 "w": 50,
 "who": "Mac",
-"folder": "CH07 v1"
+"folder": "CH07 v1",
+"first": 2
 },
 {
 "name": "CH07_S08_next-day_v3",
@@ -636,7 +645,8 @@
 "frames": 840,
 "w": 50,
 "who": "Mac",
-"folder": "CH09 v1"
+"folder": "CH09 v1",
+"first": 2
 },
 {
 "name": "CH09_S03_guest-house_v4",
@@ -673,7 +683,8 @@
 "frames": 1344,
 "w": 50,
 "who": "Mac",
-"folder": "CH09 v1"
+"folder": "CH09 v1",
+"first": 2
 },
 {
 "name": "CH09_S06_ridge_v2",
@@ -687,7 +698,8 @@
 "frames": 432,
 "w": 50,
 "who": "Mac",
-"folder": "CH09 v1"
+"folder": "CH09 v1",
+"first": 2
 },
 {
 "name": "CH09_S08_empty-page_v3",
@@ -701,7 +713,8 @@
 "frames": 324,
 "w": 50,
 "who": "Mac",
-"folder": "CH09 v1"
+"folder": "CH09 v1",
+"first": 2
 },
 {
 "name": "CH10_S01_camp-by-day_v5",
@@ -729,7 +742,8 @@
 "frames": 408,
 "w": 50,
 "who": "Mac",
-"folder": "CH10 v1"
+"folder": "CH10 v1",
+"first": 2
 },
 {
 "name": "CH10_S21_lamp-out_v1",
@@ -1014,7 +1028,8 @@
 "who": "any",
 "folder": "CH06 v1",
 "noise": ".05",
-"why": "old rifles beside the blankets; replaces v1"
+"why": "old rifles beside the blankets; replaces v1",
+"first": 2
 },
 {
 "name": "CH06_S55_car-behind-the-gate_v2",
@@ -1032,7 +1047,8 @@
 "who": "any",
 "folder": "CH06 v1",
 "noise": ".05",
-"why": "somebody is at the wheel; replaces v1"
+"why": "somebody is at the wheel; replaces v1",
+"first": 2
 },
 {
 "name": "CH06_S13_shadow-that-dances_v2",
@@ -1141,7 +1157,8 @@
 "who": "any",
 "folder": "CH09 v1",
 "noise": ".05",
-"why": "new: 4 of them"
+"why": "new: 4 of them",
+"first": 2
 },
 {
 "name": "CH09_S04d_the-6th-cassette_v1",
@@ -1174,7 +1191,7 @@
 "w": 92.0,
 "who": "any",
 "folder": "CH06 v1",
-"first": 0
+"first": 2
 },
 {
 "name": "CH09_M1_map-gajanur-kamagere_v2",
@@ -1269,7 +1286,8 @@
 "frames": 690,
 "w": 50,
 "who": "Mac",
-"folder": "CH09 v1"
+"folder": "CH09 v1",
+"first": 2
 },
 {
 "name": "CH10_S16_tea-hill_v3",
@@ -1290,7 +1308,8 @@
 "frames": 336,
 "w": 50,
 "who": "Mac",
-"folder": "CH12 v1"
+"folder": "CH12 v1",
+"first": 2
 },
 {
 "name": "CH07_S01_path-at-night_v8",
@@ -1316,7 +1335,7 @@
 "w": 18.0,
 "who": "any",
 "folder": "CH09 v1",
-"first": 0,
+"first": 2,
 "prefer": "PC"
 },
 {
@@ -1325,7 +1344,7 @@
 "w": 20.0,
 "who": "PC",
 "folder": "CH08 v1",
-"first": 0,
+"first": 2,
 "noise": ".05",
 "prefer": "PC"
 },
@@ -1335,7 +1354,7 @@
 "w": 20.0,
 "who": "PC",
 "folder": "CH08 v1",
-"first": 0,
+"first": 2,
 "noise": ".05",
 "prefer": "PC"
 },
