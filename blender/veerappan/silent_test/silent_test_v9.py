@@ -65,8 +65,12 @@ def over9():
             a1 = at(k, e[0]); e0 = next((z[1] for z in S0 if z[0] - .01 <= e[0] < z[1] - .01), None); e1 = next((z[1] for z in S1 if z[0] - .01 <= a1 < z[1] - .01), None); q = min(1, (e1 - a1) / (e0 - e[0])) if e0 and e1 else 1
             r.append((l, off * q, dur * q if dur else dur, w))
         N.OVER[k] = r
-[s8(k) for k in B.ORDER]; B.timed = timed9; T3.segs = segs9; over9(); f = lambda t: "%d:%02d:%02d" % (t // 3600, t // 60 % 60, t % 60)
-B.start = lambda k: sum(timed9(q)[-1][1] for q in B.ORDER[:B.ORDER.index(k)]); stamp = lambda k: hashlib.md5(json.dumps(["v9.1", V8.V7.SUBS_V, timed9(k), [s[:3] for s in segs9(k)], [list(o) for o in N.OVER.get(k, [])], round(B.start(k), 2)]).encode()).hexdigest()
+import even_v1 as EV      # no jumps inside 1 camera move, and the opening from its own layers (EVEN=0 = as in V8)
+@functools.lru_cache(None)
+def segs9e(k): S = segs9(k); return [tuple(z) for z in EV.apply(T3, N, B, k, S)] if os.environ.get("EVEN", "1") != "0" else S
+[s8(k) for k in B.ORDER]; B.timed = timed9; T3.segs = segs9e; segs9e("Open"); over9(); f = lambda t: "%d:%02d:%02d" % (t // 3600, t // 60 % 60, t % 60)
+B.start = lambda k: sum(timed9(q)[-1][1] for q in B.ORDER[:B.ORDER.index(k)]); stamp = lambda k: hashlib.md5(json.dumps(["v9.1", V8.V7.SUBS_V, timed9(k), [s[:3] for s in segs9e(k)], [list(o) for o in N.OVER.get(k, [])], round(B.start(k), 2)]).encode()).hexdigest()
+KEPT = [e[4] for k in B.ORDER for e in table(k) if e[4] is not None and e[5] > 0]      # numbers of the lines that stay, in the film's order (for premiere_timeline_v1.py)
 def voice(src, out, shift=2.6):
     import numpy as np; FF = B.FF; sr = 48000; x = np.frombuffer(subprocess.run([FF, "-v", "error", "-i", src, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True).stdout, np.float32); D = B.start("End") + timed9("End")[-1][1]; o = np.zeros(int(D * sr) + 1, np.float32); n = 0
     for k in B.ORDER:
@@ -83,7 +87,7 @@ if __name__ == "__main__":
         for k in B.ORDER: d = timed9(k)[-1][1]; d0 = t8(k)[-1][1]; print(f"{k:5} from {f(t)} | {f(d)} (V8 {f(d0)})" + (f" | {d0 - d:.0f} s shorter, pictures {len(segs9(k))} (V8 {len(s8(k))})" if d0 - d > .1 else "")); t += d; t0 += d0
         print("film", f(t), "V8", f(t0), "| lines cut:", len(CUT))
     elif c == "read":
-        for k in sys.argv[2:]: [print("%5.1f %4.1f %s" % (a, b - a, B.clean(x) if x else "[pause]")) for a, b, x, s in timed9(k)]; [print("   %5.1f to %5.1f %s" % (q[0], q[1], q[2])) for q in segs9(k)]
+        for k in sys.argv[2:]: [print("%5.1f %4.1f %s" % (a, b - a, B.clean(x) if x else "[pause]")) for a, b, x, s in timed9(k)]; [print("   %5.1f to %5.1f %s" % (q[0], q[1], q[2])) for q in segs9e(k)]
     elif c == "part": k = sys.argv[2]; T3.render(k); open(B.PARTS + f"/{k}.txt", "w").write(stamp(k))
     elif c == "parts":
         todo = [k for k in B.ORDER if not os.path.exists(f"{B.PARTS}/{k}.mp4") or not os.path.exists(f"{B.PARTS}/{k}.txt") or open(f"{B.PARTS}/{k}.txt").read() != stamp(k)]
@@ -91,7 +95,7 @@ if __name__ == "__main__":
         print("PARTS DONE, built:", todo, "failed:", bad)
     elif c == "voice": voice(sys.argv[2], sys.argv[3])
     elif c == "page":
-        src, out, mp4, title, key = sys.argv[2:]; t = open(src, encoding="utf8").read(); P = [[round(B.start(k), 1), " ".join(x for x in B.NAME[k] if x)] for k in B.ORDER]; Q = [[round(B.start(k) + s[0], 1), (T3.parse(s[2]) or [re.split(r"[@~^=]", s[2].split(":")[-1])[0]])[0]] for k in B.ORDER for s in segs9(k)]; D = B.start("End") + timed9("End")[-1][1]; n = []
+        src, out, mp4, title, key = sys.argv[2:]; t = open(src, encoding="utf8").read(); P = [[round(B.start(k), 1), " ".join(x for x in B.NAME[k] if x)] for k in B.ORDER]; Q = [[round(B.start(k) + s[0], 1), (T3.parse(s[2]) or [re.split(r"[@~^=]", s[2].split(":")[-1])[0]])[0]] for k in B.ORDER for s in segs9e(k)]; D = B.start("End") + timed9("End")[-1][1]; n = []
         for a, b in ((r"(?m)^const P=\[.*\];$", "const P=" + json.dumps(P) + ";"), (r"(?m)^const S=\[.*\];$", "const S=" + json.dumps(Q) + ";"), (r"<title>.*?</title>", f"<title>{title}</title>"), (r'src="[^"]+\.mp4"', f'src="{mp4}"'), (r"K='[^']+'", f"K='{key}'"), (r'type="range" min="0" max="\d+"', f'type="range" min="0" max="{int(D)}"'), (r"<b>This is the film at your own pace: [^<]*</b>", f"<b>The shorter cut: {int(D // 3600)} hour and {round(D % 3600 / 60)} minutes.</b>")): t, q = re.subn(a, lambda m: b, t); n.append(q)
         assert n == [1] * 7, n; open(out, "w", encoding="utf8", newline="\n").write(t); print("page", out)
     else: T3.main()

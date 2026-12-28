@@ -8,6 +8,7 @@ Checks for the silent film (28 Dec 2026, PC). Run them from the folder silent_te
   perline.py CH [from to]    1 picture for every spoken line, with its words (PARTS=folder of the finished chapters)
   rowsof.py CH:from:to       which picture stands on which words, with times
   lines.py CH:from:to        the timed words
+word_at.py CH "word" ...    when exactly a word is spoken (chapter, film, seconds into its line), to put a label on it
   look.py OUT.jpg COLS clip@s,s,s    pictures out of clips (film codes or paths); W=360 = width
   moments.py                 exact seconds of the moments the music plays to
   quotes.py <music sheet>    are the quotes on the music sheet still at the times it says?
