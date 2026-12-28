@@ -9,8 +9,10 @@ if os.path.exists(G):
         m = re.match(r"(\S+) \|.*\[([\d., ]+)\]", l)
         if m: v = [float(x) for x in m[2].split(",")]; half[m[1]] = sum(v) / len(v)
 FIRE = ("fire", "camp-at-dusk", "firecrackers", "flame"); mac = [float(R.rd(R.D(e["name"]) + "/done.txt").split()[-1]) for e in R.L if R.state(e["name"]) == ("Mac", "done")]; MA = sum(mac) / len(mac)
+OWN = json.load(open(R.HERE + "/mac_seconds_28dec.json")) if os.path.exists(R.HERE + "/mac_seconds_28dec.json") else {}      # what the Mac measured for its own scenes
 def sec(e, m):
     n = e["name"]
+    if m == "Mac" and n in OWN: return OWN[n] * 1.1
     if e["who"] == "Mac": return MA
     p = max(8, 1.1 * half[n]) if n in half else 10 + .13 * e["w"]
     if any(f in n for f in FIRE) and n not in half: p *= 1.5
