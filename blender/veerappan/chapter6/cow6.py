@@ -13,6 +13,9 @@ NECK = [(.42, 1.030, .235, .165), (.60, 1.075, .205, .128), (.76, 1.130, .170, .
 FOLD = [(.985, 1.165, 1.075, .032), (.91, 1.12, .975, .028), (.82, 1.06, .870, .026), (.72, .99, .765, .028), (.61, .90, .675, .034), (.51, .80, .620, .048), (.42, .75, .615, .050)]      # the deep fold under the neck: x, top, bottom, half the thickness
 SKULL = [(.00, .075, .068, 0), (.06, .104, .090, -.004), (.14, .117, .100, -.012), (.22, .110, .086, -.016), (.30, .088, .067, -.010), (.38, .069, .057, -.004), (.44, .063, .061, 0), (.485, .054, .058, 0), (.512, .032, .038, 0)]; HA, HD, HU = Vector((.98, 0, 1.235)), Vector((.788, 0, -.616)), Vector((.616, 0, .788))      # along the head from the poll to the nose
 HUMP = ((.385, 0, 1.235), (.150, .082, .130))
+FLANK = []; SKIN = (.5, 12)      # FLANK: more volumes of the body, as ((x, y, z), (rx, ry, rz)); SKIN: the smoothing after the bones
+LEG = {"h": [(.40, -.63, .05), (.52, -.635, .052), (.66, -.57, .090), (.82, -.53, .150), (1.02, -.54, .175)], "f": [(.40, .444, .046), (.45, .44, .050), (.62, .44, .066), (.80, .45, .105), (1.02, .46, .130)]}      # height, middle, half the width of a leg seen from the side
+EDGE = dict(hf=(-.02, .06), hb=(.10, .10), ff=(-.02, .06), fb=(-.02, .06))      # the skin goes along with the leg only as far as the leg itself reaches: (from, over) outside its front and its back edge. (29 Dec: before, 15 cm of belly turned up with the thigh at every step and left a dark arch)
 
 
 def _limb(bm, pts):
@@ -34,6 +37,8 @@ def _body(name, col):
     bm = bmesh.new(); Z = Vector((0, 0, 1)); fine = lambda rows, m: [tuple(np.interp(t, range(len(rows)), [r[j] for r in rows]) for j in range(len(rows[0]))) for t in np.linspace(0, len(rows) - 1, m)]
     _loft(bm, [(Vector((x, 0, (t + b) / 2)), Z, (t - b) / 2, w) for x, t, b, w in fine(BODY, 34)]); _loft(bm, [(Vector((x, 0, (t + b) / 2)), Z, (t - b) / 2, w) for x, t, b, w in fine(FOLD, 24)]); nk = fine(NECK, 16); _loft(bm, [(Vector((x, 0, z)), (lambda d: Vector((-d.z, 0, d.x)))((Vector((nk[min(i + 1, 15)][0], 0, nk[min(i + 1, 15)][1])) - Vector((nk[max(i - 1, 0)][0], 0, nk[max(i - 1, 0)][1]))).normalized()), hh, hw) for i, (x, z, hh, hw) in enumerate(nk)]); _loft(bm, [(HA + HD * s_ + HU * o_, HU, hh, hw) for s_, hh, hw, o_ in fine(SKULL, 24)])
     vs = bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=16, radius=1)["verts"]; bmesh.ops.scale(bm, vec=HUMP[1], verts=vs); bmesh.ops.translate(bm, vec=HUMP[0], verts=vs)
+    for s in (-1, 1):
+        for (x, y, z), r in FLANK: vs = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1)["verts"]; bmesh.ops.scale(bm, vec=r, verts=vs); bmesh.ops.translate(bm, vec=(x, s * y, z), verts=vs)
     for s in (-1, 1):      # front: straight, a knee at .43; hind: a strong thigh, the hock at .50 points back
         _limb(bm, [(FRONT + .02, s * .150, 1.02, .130, .070), (FRONT + .01, s * .150, .80, .105, .066), (FRONT, s * .142, .62, .066, .052), (FRONT, s * .138, .45, .050, .046), (FRONT + .004, s * .137, .40, .046, .043), (FRONT, s * .136, .26, .031, .031), (FRONT, s * .136, .13, .035, .035), (FRONT + .012, s * .136, .085, .043, .042), (FRONT + .016, s * .137, .055, .040, .039), (FRONT + .018, s * .137, .032, .034, .034), (FRONT + .018, s * .137, .012, .026, .026)])
         _limb(bm, [(HIND + .02, s * .150, 1.02, .175, .085), (HIND + .03, s * .160, .82, .150, .078), (HIND - .01, s * .150, .66, .090, .058), (HIND - .075, s * .142, .52, .052, .042), (HIND - .085, s * .140, .46, .046, .038), (HIND - .060, s * .138, .30, .034, .033), (HIND - .040, s * .138, .13, .037, .037), (HIND - .024, s * .138, .085, .044, .043), (HIND - .019, s * .137, .055, .040, .039), (HIND - .018, s * .137, .032, .034, .034), (HIND - .018, s * .137, .012, .026, .026)])
@@ -69,14 +74,15 @@ def cow(name, skin, horn, hoof, x0, y0, yaw, zfun, frames=300, speed=.85, phase=
         c = v.co; W = {}
         if c.x > .50 and c.z > .64: a = st((c.x - .50) / .24) * st((c.z - .64) / .12); h = st((c.x - .90) / .14); W = {"body": 1 - a, "neck": a * (1 - h), "head": a * h}
         else:
-            t = "L" if c.y > 0 else "R"; fr = abs(c.x - FRONT) < abs(c.x - HIND); u, l, f_, (kz, top) = ("fu", "fl", "ff", (.43, .86)) if fr else ("hu", "hl", "hf", (.49, .94)); cx = FRONT if fr else HIND; near = 1 - st((abs(c.x - cx) - (.12 if fr else .19)) / .10); leg = near * (1 - st((c.z - (top - .30)) / .26)) * st((abs(c.y) - .03) / .05 + (1 if c.z < .55 else 0))
+            t = "L" if c.y > 0 else "R"; fr = abs(c.x - FRONT) < abs(c.x - HIND); u, l, f_, (kz, top) = ("fu", "fl", "ff", (.43, .86)) if fr else ("hu", "hl", "hf", (.49, .94)); cx = FRONT if fr else HIND; dx_ = c.x - cx; pr = LEG["f" if fr else "h"]; lx, lw = (float(np.interp(c.z, [q[0] for q in pr], [q[n_] for q in pr])) for n_ in (1, 2)); (f0, f1), (b0, b1) = (EDGE["ff"], EDGE["fb"]) if fr else (EDGE["hf"], EDGE["hb"]); near = 1 - (st((c.x - lx - lw - f0) / f1) if c.x > lx else st((lx - lw - c.x - b0) / b1)) if c.z > .55 else 1.0      # under the belly there is only leg
+            leg = near * (1 - st((c.z - (top - .30)) / .26)) * st((abs(c.y) - .03) / .05 + (1 if c.z < .55 else 0))
             k = 1 - st((c.z - (kz - .045)) / .09); fo = 1 - st((c.z - .07) / .06); W = {"body": 1 - leg, u + t: leg * (1 - k), l + t: leg * k * (1 - fo), f_ + t: leg * k * fo}
         for g, w in W.items():
             if w > .001: G[g].add([v.index], w, "REPLACE")
     def rig(o, groups=None):
         for g in groups or (): o.vertex_groups.new(name=g).add(list(range(len(o.data.vertices))), 1, "REPLACE")
         m = o.modifiers.new("rig", "ARMATURE"); m.object = arm; o.parent = arm
-    rig(ob); cs = ob.modifiers.new("skin", "CORRECTIVE_SMOOTH"); cs.factor = .5; cs.iterations = 12; cs.use_only_smooth = False
+    rig(ob); cs = ob.modifiers.new("skin", "CORRECTIVE_SMOOTH"); cs.factor, cs.iterations = SKIN; cs.use_only_smooth = False
     def part(nm, V, F, mat, bone_, smooth=True): q = bpy.data.meshes.new(nm); q.from_pydata([tuple(v) for v in V], [], F); q.materials.append(mat); [setattr(p, "use_smooth", smooth) for p in q.polygons]; o = bpy.data.objects.new(nm, q); col.objects.link(o); rig(o, [bone_]); return o
     for s, t in ((1, "L"), (-1, "R")):
         ln = .40 + rr.uniform(-.06, .08); hp = [Vector((.985, s * .050, 1.285)) + Vector((-.10 * u - .20 * u * u, s * (.10 * u + .05 * math.sin(u * math.pi)), ln * u + .02 * math.sin(u * 3))) for u in np.linspace(0, 1, 14)]; part(f"{name}_horn{t}", *_tube(hp, [.028 * (1 - u) ** .7 + .004 for u in np.linspace(0, 1, 14)]), horn, "head")

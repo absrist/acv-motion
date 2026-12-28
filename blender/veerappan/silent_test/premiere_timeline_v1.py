@@ -37,6 +37,7 @@ def lit(f):
     """does something still stand in the layer's last picture? (some fade out by themselves)"""
     o = subprocess.run([FF, "-v", "error", "-ss", f"{max(0, frames(f)[0] - 1.4) / 24:.4f}", "-i", f, "-frames:v", "1", "-vf", "scale=480:270,format=rgba", "-f", "rawvideo", "-"], capture_output=True).stdout; a = np.frombuffer(o, np.uint8).reshape(-1, 4).astype(np.float32) if len(o) == 480 * 270 * 4 else np.zeros((1, 4)); return float((a[:, :3].max(1) * a[:, 3]).mean()) / 255 > .06
 CUT = JC.table(G, F); live = need.live; _n = {}; FASTER = ("CH10_S05_slate", "CH11_S06_bus-stop"); LEN = {e["name"]: e["frames"] for e in need.L}
+TAIL = {"LAMP"}      # the film's last picture runs on after the last word, as long as its clip is
 def frames(f):
     if f not in _n: v = cv2.VideoCapture(f); _n[f] = (int(v.get(7)), int(v.get(3)), int(v.get(4))); v.release()
     return _n[f]
@@ -91,7 +92,7 @@ def collect():
     for k in B.ORDER:
         t0 = B.start(k); S = T3.segs(k); prev = None; fr = lambda t: math.ceil((t0 + t) * 24 - 1e-6); nm = " ".join(x for x in B.NAME[k] if x) or k; MK.append((fr(0), nm, "chapter")); ch = "ENDING" if k == "End" else "OPEN" if k == "Open" else "CH%02d" % B.ORDER.index(k)
         for i, (a, b, p, l, nr) in enumerate(S):
-            p = next((v for q, v in AS.items() if p.startswith(q)), p); f0, f1 = fr(a), fr(b); m = T3.parse(p); c = p.rstrip("^"); base = f"{ch}_S{nr or i + 1:02}" if isinstance(nr or i, int) else f"{ch}_S{nr}"
+            p = next((v for q, v in AS.items() if p.startswith(q)), p); m = T3.parse(p); b = a + frames(T3.wc(m[0]))[0] / 24 if m and m[0] in TAIL and i == len(S) - 1 else b; f0, f1 = fr(a), fr(b); c = p.rstrip("^"); base = f"{ch}_S{nr or i + 1:02}" if isinstance(nr or i, int) else f"{ch}_S{nr}"
             if c == "K": prev = None; continue
             if m and m[0] in EV.OWN:      # a shot put together by even_v1.py: its single plates and layers
                 prev = None; L = b - a
@@ -184,7 +185,7 @@ def voice_lines():
     return o
 RAWIN = os.environ.get("RAWIN") == "1"      # in and out of a sped clip counted in the file's own pictures. Normal: counted after the speed change (Apple's xmeml pages: a speed change alters the clip item's duration; media positions stand in other fields)
 def write(name, wav, film=None):
-    P, O, MK, do = collect(); miss = [f for f in do if not os.path.exists(f)]; assert not miss, ("run media first", len(miss), miss[:3]); files = {}; END = round((B.start("End") + B.timed("End")[-1][1]) * 24); RT = "<rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>"; c_ = [0]
+    P, O, MK, do = collect(); miss = [f for f in do if not os.path.exists(f)]; assert not miss, ("run media first", len(miss), miss[:3]); files = {}; END = round((B.start("End") + B.timed("End")[-1][1]) * 24); ENDV = max(END, max(r[3] for r in P)); RT = "<rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>"; c_ = [0]
     url = lambda p: "file://localhost/" + urllib.parse.quote(p, safe="/:")
     def fel(f):
         if f in files: return f'<file id="{files[f]}"/>'
@@ -208,7 +209,7 @@ def write(name, wav, film=None):
     if film: tr.append([f'<clipitem id="ref-1"><name>{X(os.path.basename(film))}</name><enabled>FALSE</enabled><duration>{frames(film)[0]}</duration>{RT}<start>0</start><end>{min(END, frames(film)[0])}</end><in>0</in><out>{min(END, frames(film)[0])}</out>{fel(film)}<filter><effect><name>Basic Motion</name><effectid>basic</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>{par("scale", round(100 * W / frames(film)[1], 2), 0, 1000)}</effect></filter><labels><label2>Violet</label2></labels><comments><mastercomment1>The rough film, switched off. Switch it on (Shift+E) to compare.</mastercomment1></comments></clipitem>'])
     au = [f'<clipitem id="vo-{i + 1}"><name>{X(t[:60])}</name><enabled>TRUE</enabled><duration>{END}</duration>{RT}<start>{max(0, a)}</start><end>{min(b, END)}</end><in>{max(0, a)}</in><out>{min(b, END)}</out>{fel(wav)}<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack></clipitem>' for i, (a, b, t) in enumerate(voice_lines())]
     mk = "".join(f"<marker><name>{X(n)}</name><comment>{X(c)}</comment><in>{f}</in><out>-1</out></marker>" for f, n, c in MK)
-    x = f'<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4"><project><name>{X(name)}</name><children><sequence id="seq-1"><name>{X(name)}</name><duration>{END}</duration>{RT}<timecode>{RT}<string>00:00:00:00</string><frame>0</frame><displayformat>NDF</displayformat></timecode><media><video><format><samplecharacteristics>{RT}<width>{W}</width><height>{H}</height><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></format>' + "".join("<track>" + "".join(t) + "</track>" for t in tr) + "</video><audio><numOutputChannels>2</numOutputChannels><format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format><track>" + "".join(au) + "</track></audio></media>" + mk + "</sequence></children></project></xmeml>\n"
+    x = f'<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4"><project><name>{X(name)}</name><children><sequence id="seq-1"><name>{X(name)}</name><duration>{ENDV}</duration>{RT}<timecode>{RT}<string>00:00:00:00</string><frame>0</frame><displayformat>NDF</displayformat></timecode><media><video><format><samplecharacteristics>{RT}<width>{W}</width><height>{H}</height><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></format>' + "".join("<track>" + "".join(t) + "</track>" for t in tr) + "</video><audio><numOutputChannels>2</numOutputChannels><format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format><track>" + "".join(au) + "</track></audio></media>" + mk + "</sequence></children></project></xmeml>\n"
     ET.fromstring(x.split("<!DOCTYPE xmeml>\n")[1]); os.makedirs(PRJ, exist_ok=True)
     for e, t in ((".xml", x), ("_MAC.xml", x.replace("file://localhost/S:/ACViO/", "file://localhost/Users/abhishek/ACViO/"))): assert not os.path.exists(PRJ + name + e) or os.environ.get("AGAIN"), "exists: " + name + e; open(PRJ + name + e, "w", encoding="utf8", newline="\n").write(t)
     ts = lambda t: "%02d:%02d:%02d,%03d" % (t // 3600, t // 60 % 60, t % 60, round(t % 1 * 1000) % 1000); q = [(B.start(k) + a, B.start(k) + b, w) for k in B.ORDER for a, b, w in V7.subtimes(k)]; open(PRJ + name + ".srt", "w", encoding="utf8", newline="\n").write("".join(f"{i + 1}\n{ts(a)} --> {ts(b - .04)}\n{w}\n\n" for i, (a, b, w) in enumerate(q)))
@@ -226,7 +227,7 @@ def check(name, film, n=60):
         L = []
         for c in tr.findall("clipitem"): sp = c.find("filter/effect/parameter[parameterid='speed']/value"); L.append((int(c.find("start").text), int(c.find("end").text), int(c.find("in").text), float(sp.text) / 100 if sp is not None else 1., fl[c.find("file").get("id")], c.find("labels/label2").text))
         assert all(a[1] <= b[0] for a, b in zip(L, L[1:])), "overlap"; TR.append(L)
-    random.seed(int(os.environ.get("SEED", "1"))); END = int(seq.find("duration").text); vf = cv2.VideoCapture(film); cut = {b for L in TR for a, b, *_ in L} | {a for L in TR for a, *_ in L}; Q = sorted(random.sample([i for i in range(max(24, int(float(os.environ.get("FROM", "0")) * 24)), min(END - 24, int(float(os.environ.get("TO", "1e6")) * 24))) if not any(i - j in cut for j in range(-1, 9))], n)); bad = []; al = []; sh = []
+    random.seed(int(os.environ.get("SEED", "1"))); vf = cv2.VideoCapture(film); END = min(int(seq.find("duration").text), int(vf.get(7))); cut = {b for L in TR for a, b, *_ in L} | {a for L in TR for a, *_ in L}; Q = sorted(random.sample([i for i in range(max(24, int(float(os.environ.get("FROM", "0")) * 24)), min(END - 24, int(float(os.environ.get("TO", "1e6")) * 24))) if not any(i - j in cut for j in range(-1, 9))], n)); bad = []; al = []; sh = []
     def grab(p, k, a=False):
         o = subprocess.run([FF, "-v", "error", "-ss", f"{max(0, k - .4) / 24:.5f}", "-i", p, "-frames:v", "1", "-vf", "scale=1040:586:flags=bicubic,format=" + ("rgba" if a else "rgb24"), "-f", "rawvideo", "-"], capture_output=True).stdout; c = 4 if a else 3; return np.frombuffer(o, np.uint8).reshape(586, 1040, c).astype(np.float32) if len(o) == 586 * 1040 * c else None
     def at(n):

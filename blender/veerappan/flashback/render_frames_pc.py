@@ -28,6 +28,7 @@ s.render.image_settings.color_depth = os.environ.get("VEER_DEPTH", "8")      # 1
 if os.environ.get("VEER_GPUDENOISE") == "1": s.cycles.use_denoising = True; s.cycles.denoising_use_gpu = True
 if smp: s.cycles.samples = smp
 if os.environ.get("VEER_NOISE"): s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = float(os.environ["VEER_NOISE"])      # .05 instead of .02 = 28% less time on average (21 to 39%), same flicker, no difference to the eye (5 scenes tested 27 Dec)
+s.cycles.transparent_max_bounces = int(os.environ.get("TMAX", max(128, s.cycles.transparent_max_bounces)))      # 32 ends black behind many leaves and mist sheets: tiny black specks in misty trees (found by the Mac, 29 Dec). Same speed
 if os.environ.get("VEER_FASTMIST") == "1": s.cycles.volume_biased = True; s.cycles.denoising_use_gpu = True; s.cycles.volume_step_rate = float(os.environ.get("VEER_STEP", s.cycles.volume_step_rate))      # dam v5: same picture in under half the time (tested 23 Dec)
 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 bl = os.environ.get("VEER_BLUR") or (open(bpy.data.filepath + ".blur").read().strip() if os.path.exists(bpy.data.filepath + ".blur") else "")      # motion blur: VEER_BLUR=.5, or a small file <name>.blend.blur beside the scene with .5 in it (27 Dec)

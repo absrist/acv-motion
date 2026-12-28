@@ -16,6 +16,9 @@ MEN AND THEIR CLOTHES (27 and 28 Dec, night)
 walkers.py     who walks in the open scene and how large he gets (pixels of his height)
 man_crop.py    -- <prefix> <root> <frames 5,9,13> [samples]: cuts 1 man out of the picture at 1080p ("Image too small" = he's outside the picture then)
 zoomin.py      -- OUT.png FRAME x0 y0 x1 y1 SCALE [samples]: a small part of 1 picture, much larger; CPU=1 for the processor
+what_is_there.py  -- FRAME x y [x y ...]: which object and material fills a spot of the picture (0 to 1, y from the top) (29 Dec)
+joinpv.sh        FOLDER PICTURES OUT.mp4 SHEET.jpg "sec sec ...": every-2nd-picture preview (640x360) -> a smooth 24 fps clip in Review sheets + a sheet of moments; paths inside (29 Dec)
+cow_dent.py      -- OUT_PREFIX: how deep is the dent in front of a cow's hind leg over 1 step; cow_hooves.py: does every hoof stay on its leg (29 Dec)
 heads.sh, headsheet.py   every near head of a scene, cut out, on 1 sheet
 view.py        -- <glb> <out.png>: a model from 4 sides
 sheet.py       <folder> <prefix> <out.png> <brightness> [cols]: cut-outs on 1 sheet
@@ -64,3 +67,11 @@ glow_scan.py   which glowing shapes does Blender treat as lamps in a packed scen
 glow_ab.py -- PREFIX f,f,f base,none 50   old and new setting for them, then glow_measure.py PREFIX f,f,f; the fix is ../glow_not_a_lamp_v1.py
 seed.py -- PREFIX FRAME [50] [sss0,coat0,matt,nomoon,nokeys]   the same picture with 3 seeds: what differs is pure noise; with a list: which lamp or material makes it; one.py PREFIX 1,2,3 NAME measures it
 patch_nightpath.sh   next start: the men in pictures 1 to 350 of the night path
+
+29 Dec, night:
+  flat_bed.py     -- <out.blend | -> <stone> <box> [margin .010] [soft edge .10]: a rounded stone gets a flat bed under a box
+  what_is_there.py -- FRAME x y [x y ...]: which object and material stands at this point of the picture
+  joinpv.sh       small preview from every 2nd picture; its in-between pictures are computed (ghosts there aren't in the scene)
+  tmax_test.py    -- OUT_FOLDER picture ...: does this scene have black specks from too few transparent bounces? The same picture with 32 and 128
+  flame_pc.sh     the film's last picture, version 2 (brass lamp that stands on its stone): 1 day still, 124 pictures of the lamp, mix by flame_standing_v1.py, clip. Last job of the loop. Tested from start to end in small on 29 Dec
+  flame_pc_v2-circles.sh   the same with the lamp moved in circles (594 pictures, flame_comp_v2.py): only if the user prefers it

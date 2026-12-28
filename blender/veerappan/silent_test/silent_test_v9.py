@@ -1,5 +1,6 @@
 """Version 9 of the silent test (PC, 28 Dec 2026): version 8 (the user's own pace and voice) with lines cut out. No new words, no new recording: it takes minutes. Pauses beside a cut melt into 1. Pictures without words left go; a clip whose action belongs to words jumps on, every other camera move only gets shorter.
 CUTS = names from cuts_v1.json ("VI,VIII", or "all"), CUT = extra line numbers ("425,443"), KEEP = numbers that stay after all, SKIP = seconds to leave out at the start of a line, for a loose "And" ("231:0.3").
+ENDTAIL = seconds the last picture runs on after the last word. Without CUTS it's version 8 again, with all new pictures (Veerappan_V8_at-your-pace_v2, 29 Dec).
   python silent_test_v9.py plan | parts | part <chapter> | sheets <chapter> ... | join <out.mp4> | voice <clean.wav> <out.wav> | page <page of V8.html> <out.html> <mp4 name> <title> <memory key> | read <chapter>"""
 import os, sys, json, re, functools, subprocess, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); os.chdir(HERE); ARG = sys.argv; sys.argv = ["x", "none"]
@@ -20,6 +21,7 @@ def table(k):
     for e in o:
         if e[4] in CUT: e[5] = 0.
         elif e[4] in SKIP: e[5] -= SKIP[e[4]]
+    if k == "End": o[-1][5] += float(os.environ.get("ENDTAIL", "0"))      # the film's last picture runs on after the last word (29 Dec: 6.58 s, the lamp burns on alone)
     last = None; gone = False                          # pauses that now stand side by side: only the longest stays
     for e in o:
         if e[4] is not None and e[5] == 0: gone = True
@@ -69,7 +71,16 @@ import even_v1 as EV      # no jumps inside 1 camera move, and the opening from 
 @functools.lru_cache(None)
 def segs9e(k): S = segs9(k); return [tuple(z) for z in EV.apply(T3, N, B, k, S)] if os.environ.get("EVEN", "1") != "0" else S
 [s8(k) for k in B.ORDER]; B.timed = timed9; T3.segs = segs9e; segs9e("Open"); over9(); f = lambda t: "%d:%02d:%02d" % (t // 3600, t // 60 % 60, t % 60)
-B.start = lambda k: sum(timed9(q)[-1][1] for q in B.ORDER[:B.ORDER.index(k)]); stamp = lambda k: hashlib.md5(json.dumps(["v9.1", V8.V7.SUBS_V, timed9(k), [s[:3] for s in segs9e(k)], [list(o) for o in N.OVER.get(k, [])], round(B.start(k), 2)]).encode()).hexdigest()
+B.start = lambda k: sum(timed9(q)[-1][1] for q in B.ORDER[:B.ORDER.index(k)]); V5 = V8.V7.V5; clipcode = lambda k: sorted({(T3.parse(s[2]) or [""])[0] for s in segs9e(k)} - {""})
+def fresh(k):
+    """every working clip of this chapter is made again if its finished scene or its map label is newer (29 Dec: a man still walked under "Alone." because the old clip was taken); then its date goes into the stamp, so the chapter is built again too"""
+    o = []
+    for c in clipcode(k):
+        if c in V5.NEWF: r = V5.clip(c); assert "NO FRAMES" not in r, r      # folders of preview pictures with their own step (1, 2, 3 or 4): T3.make counts every picture as 2 and would play them at the wrong speed
+        elif c in N.MOV and c not in V5.OLDF: r = T3.make(c)[1]; assert not r or r.startswith("ok"), (c, r)
+        w = T3.wc(c); o.append((c, round(os.path.getmtime(w)) if os.path.exists(w) else 0))
+    return o
+stamp = lambda k: hashlib.md5(json.dumps(["v9.2", V8.V7.SUBS_V, timed9(k), [s[:3] for s in segs9e(k)], [list(o) for o in N.OVER.get(k, [])], round(B.start(k), 2), fresh(k)]).encode()).hexdigest()
 KEPT = [e[4] for k in B.ORDER for e in table(k) if e[4] is not None and e[5] > 0]      # numbers of the lines that stay, in the film's order (for premiere_timeline_v1.py)
 def voice(src, out, shift=2.6):
     import numpy as np; FF = B.FF; sr = 48000; x = np.frombuffer(subprocess.run([FF, "-v", "error", "-i", src, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True).stdout, np.float32); D = B.start("End") + timed9("End")[-1][1]; o = np.zeros(int(D * sr) + 1, np.float32); n = 0

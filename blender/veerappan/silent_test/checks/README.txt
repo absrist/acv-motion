@@ -22,7 +22,17 @@ their_reading_28dec.md, their_reading_differences_28dec.txt   (28 Dec) what the 
 two_chapters.py <timeline> <film> <out prefix>    every scene that stands in 2 chapters: 3 pictures of each use with the words spoken there. After every newly finished scene with people
 people_uses.py  <timeline> <film> <out prefix>    the same for every scene with people
 blind_sheet.py OUTFOLDER    (29 Dec) 1 numbered picture of every waiting scene, no words, for somebody who knows nothing about the film. Where 2 strangers can't say what it is: look again
+shots_with_words.py <timeline> <film> OUTFOLDER [CH,CH]   (29 Dec) every shot beside exactly its own words, 20 a sheet: for a stranger who only looks for contradictions
+typed_in_time.py <timeline> [least seconds=.6]    (29 Dec) is the last typed word of every text layer there long enough before its cut? About 3 minutes the first time. Run it again after the final voice
+motion_sheets.py OUTFOLDER    (29 Dec) 9 moments of the movement of every waiting scene, for a stranger who looks for things that hang, sink or tear
+cut_off_end.py OUT.jpg [least seconds left=1] [least difference=9]    (29 Dec, env MOD, default silent_test_v8) does the film leave a scene before its planned last moment? Left = the last picture shown, right = the clip's own last picture. Also names newspaper pages whose marker comes after the cut. Run it again after the final voice; repairs go into even_v1.py (PLACE, WHOLE) and, for the film's very last picture, TAIL in premiere_timeline_v1.py
 timeline_pairs.py OUT.jpg COLS second ...   film (left) and Premiere timeline (right) at these seconds; reads ../timeline_every_shot_v1.py
+two_films.py OLD.mp4 NEW.mp4    (29 Dec) where 2 versions of the test film differ, picture and sound; two_films_sheet.py OUT.jpg COLS OLD NEW 1:20 7:18 ... = the same moments side by side
+../changed_film_v1.py OUT.mp4 SHEET.jpg    (29 Dec) a small film of only the changed passages, with their voice and a label
+
+After every rebuild of the test film: two_films.py old new, then two_films_sheet.py with a moment out of EVERY place it names, and look at each pair with its line. On 29 Dec a man walked under "Alone." because the working clip was older than the finished scene; silent_test_v9.py now makes such clips again by itself (its function fresh()). Folders of preview pictures have their own step (1, 2, 3 or 4 pictures): only silent_test_v5.clip() reads it, T3.make() counts every picture as 2 and plays them at the wrong speed.
+
+Version 8 exists twice (29 Dec): v1 = silent_test_v8.py; v2 = silent_test_v9.py without CUTS, ENDTAIL=6.58, OUT=S/v9c. Same lines, same times, so marks and tools with V8 fit both.
 
 WHEN THE USER'S MARKS ARRIVE (28 Dec, V8 = the film at their own pace, 1:02:55):
 1. paste them into a text file, checks/marks.py <file> V8          words and picture at every mark, expected or not

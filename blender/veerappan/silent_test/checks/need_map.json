@@ -75,6 +75,7 @@
 "ABOVE": "ENDING_S11_lights-from-above",
 "COWS": "ENDING_S12_checkpost-with-cows",
 "FLAME": "ENDING_S13_temple-flame",
+"LAMP": "ENDING_S13_temple-flame",
 "dance": "CH06_S13_shadow-that-dances",
 "campv2": "CH06_S19_camp-before-dawn",
 "march": "CH06_S24_march-1982",
@@ -111,5 +112,7 @@
 "fieldhouse": "CH09_S01_field-house",
 "bungalow": "CH09_S03_guest-house",
 "emptyhouse": "CH09_S06b_empty-house",
-"emptytag": "CH08_S15_empty-tag"
+"emptytag": "CH08_S15_empty-tag",
+"letter": "CH09_S05c_letter-closed",
+"COWS2": "ENDING_S12_checkpost-with-cows"
 }

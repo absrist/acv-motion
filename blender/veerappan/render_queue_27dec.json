@@ -53,6 +53,15 @@
 "first": 2
 },
 {
+"name": "CH06_S13_player-by-the-fire_v2",
+"frames": 240,
+"w": 100,
+"who": "PC",
+"folder": "CH06 v1",
+"why": "the real fire is only on the PC",
+"first": 2
+},
+{
 "name": "CH06_S15_blue-street-goes-dark_v1",
 "frames": 240,
 "w": 125,
@@ -561,12 +570,28 @@
 "folder": "ENDING v1"
 },
 {
+"name": "ENDING_S12_checkpost-with-cows_v2",
+"frames": 300,
+"w": 91,
+"who": "any",
+"folder": "ENDING v1"
+},
+{
 "name": "ENDING_S13_temple-flame_v1",
 "frames": 719,
 "w": 75,
 "who": "PC",
 "folder": "ENDING v1",
 "why": "day still and flame as 2 layers",
+"byhand": 1
+},
+{
+"name": "ENDING_S13_temple-flame_v2",
+"frames": 125,
+"w": 75,
+"who": "PC",
+"folder": "ENDING v1",
+"why": "day still and 124 pictures of the lamp; flame_standing_v1.py makes the 544 pictures of the clip",
 "byhand": 1
 },
 {
@@ -586,6 +611,13 @@
 },
 {
 "name": "CH07_S04_gift_v4",
+"frames": 384,
+"w": 50,
+"who": "Mac",
+"folder": "CH07 v1"
+},
+{
+"name": "CH07_S04_gift_v5",
 "frames": 384,
 "w": 50,
 "who": "Mac",
@@ -1139,6 +1171,15 @@
 "why": "new: he stops a bus"
 },
 {
+"name": "CH09_S02b_bus-stop_v3",
+"frames": 282,
+"w": 60,
+"who": "any",
+"folder": "CH09 v1",
+"noise": ".05",
+"why": "new: he stops a bus"
+},
+{
 "name": "CH09_S02c_in-the-bus_v1",
 "frames": 276,
 "w": 75,
@@ -1361,6 +1402,14 @@
 "folder": "CH09 v1",
 "first": 2,
 "prefer": "PC"
+},
+{
+"name": "CH09_S05c_letter-closed_v1",
+"frames": 240,
+"w": 20.0,
+"who": "any",
+"folder": "CH09 v1",
+"why": "IX, 'We'll leave that one closed.': a folded letter, not the open notebook. The user sees the still first (29 Dec)"
 },
 {
 "name": "CH08_S03_5-men-on-the-road_v1",

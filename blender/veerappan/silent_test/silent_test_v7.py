@@ -24,9 +24,13 @@ for e in R.L:
     if os.path.exists(f):
         for c, s in MAP.items():
             if s == base(e["name"]): FIN[c] = [f] + [x for x in LAY.get(c, []) if os.path.exists(x)]
-FIN["TRACKHILLS"] = [G + "CH05 v1/CH05_S16_track-hills_v2.mp4"]; USED = set(T3.used(B.ORDER)) | {"emptyhouse", "emptytag"}      # emptyhouse, emptytag: only V9 and the timeline use it (even_v1.PLACE)
+FIN["TRACKHILLS"] = [G + "CH05 v1/CH05_S16_track-hills_v2.mp4"]; USED = set(T3.used(B.ORDER)) | {"emptyhouse", "emptytag", "letter", "COWS2", "LAMP"}      # only V9 and the timeline use these (even_v1.PLACE)
 FIN = {c: L for c, L in FIN.items() if c in USED and [str(x) for x in N.MOV.get(c, [])] != L}
-wc6 = T3.wc; T3.wc = lambda n: CL7 + (n if n.islower() else "T_" + n) + ".mp4" if n in FIN else wc6(n)
+PV = "S:/ACViO/Veerappan - The Man The Forest Hid/03 Storyboard/Review sheets/"; NEWPV = {"voice": PV + "CH06_S46_rings-in-his-tumbler_move_preview_v4.mp4"}      # newer previews of scenes that still wait
+NEWPV = {c: f for c, f in NEWPV.items() if c not in FIN and os.path.exists(f)}
+wc6 = T3.wc; T3.wc = lambda n: CL7 + (n if n.islower() else "T_" + n) + ".mp4" if n in FIN or n in NEWPV else wc6(n)
+for c, f in NEWPV.items(): N.MOV[c] = [f]; V5.OLDF.pop(c, None); V5.NEWF.pop(c, None)
+for c in NEWPV: r = T3.make(c)[1]; r and print("new preview", c, r, flush=True)
 for c, L in FIN.items(): N.MOV[c] = L; N.TEST.discard(c); V5.OLDF.pop(c, None); V5.NEWF.pop(c, None)
 CHANGED = [k for k in B.ORDER if any(c in FIN for c in T3.used([k]))]; B.PARTS, B.SHEETS = O7 + "parts", O7 + "sheets"
 # ---- normal subs (user, 28 Dec, 12:28: "instead of using the type writer style of showing the subs, just make a fade in and fade out. Just like normal subs. I will record with it"): the whole line at once, under the picture,

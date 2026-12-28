@@ -19,13 +19,15 @@ W = []
 for r in open("checks/my_weak_spots_28dec.md", encoding="utf8"):
     m = re.match(r"\| *(\d+)? *\|? *([^|]*?)(\d+:\d\d)(?: to (\d+:\d\d))?[^|]*\| *([^|]*)\|", r)
     if m: a = sec(m[3]); b = sec(m[4]) if m[4] else a + 30; W.append(((move(a), move(b)) if film == "V8" else (a, b)) + (m[2].strip(" ,"), m[5].strip()[:110]))
+TXT = open(A[0], encoding="utf8").read(); PIC = {}; [PIC.setdefault(sec(m[1]), m[2]) for m in re.finditer(r"(\d+:\d\d:\d\d)[^\n]*?picture (\w+)\)", TXT)]
 M = sorted((sec(m[1]), m[2].strip()) for m in re.finditer(r"(\d+:\d\d:\d\d)\s+(bored|didn't understand|don't like the picture|line sounds wrong)", open(A[0], encoding="utf8").read())); G = []
 for t, k in M:
     if G and t - G[-1][-1][0] < 40: G[-1].append((t, k))
     else: G.append([(t, k)])
+odd = [r for r in TXT.splitlines() if re.search(r"\d+:\d\d:\d\d", r) and not re.search(r"bored|didn't understand|don't like the picture|line sounds wrong", r)]; odd and print("NOT READ:", odd)
 print(f"{len(M)} marks in {len(G)} places, film {film}; per kind:", {k: sum(q == k for _, q in M) for k in sorted({q for _, q in M})}); hit = set()
 for g in G:
-    t0, t1 = g[0][0], g[-1][0]; w = [i for i, x in enumerate(W) if x[0] - 5 <= t1 and t0 <= x[1] + 15]; hit |= set(w); print(f"\n== {f(t0)}" + (f" to {f(t1)}" if t1 > t0 else "") + "  " + ", ".join(k for _, k in g) + ("   (expected: " + "; ".join(W[i][3] for i in w) + ")" if w else "   (not expected)"))
+    t0, t1 = g[0][0], g[-1][0]; w = [i for i, x in enumerate(W) if x[0] - 5 <= t1 and t0 <= x[1] + 15]; hit |= set(w); print(f"\n== {f(t0)}" + (f" to {f(t1)}" if t1 > t0 else "") + "  " + ", ".join(k + (f" [{PIC[t]}]" if t in PIC else "") for t, k in g) + ("   (expected: " + "; ".join(W[i][3] for i in w) + ")" if w else "   (not expected)"))
     for a, b, k, x, p, nr in L:
         if b > t0 - 15 and a <= t1 + .5: print(f"   {f(a)} {k} {nr or '':>3} {p[:34]:34} {x[:110]}")
 print("\nexpected, but no mark:"); [print(f"   {f(x[0])} to {f(x[1])} {x[2]}: {x[3]}") for i, x in enumerate(W) if i not in hit]

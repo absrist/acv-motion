@@ -8,12 +8,29 @@
 import os, json, hashlib, subprocess
 MOVE = set("city m_camps hutin tent view eletrick ver road m_vill mmh jail4 jd crt bench m_nagappa ridge9".split()); OWN, FILES = {}, {}
 TMP = "C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/v9/own"
-PLACE = {("IX", "M:fieldhouse@38"): "M:emptyhouse@.6!", ("VIII", "M:DUST@2.9"): "M:emptytag@2.9*1.4!"}      # 29 Dec: "It never reached the court": a clean shape in the dust says the opposite (it lay there and was taken), so an evidence tag tied to nothing. 28 Dec: the finished house of IX S01 has the gang in front of it; "His family turns down the state funeral" needs nobody there (scene CH09_S06b_empty-house)
+PLACE = {("IX", "M:fieldhouse@38"): "M:emptyhouse@.6!", ("VIII", "M:DUST@2.9"): "M:emptytag@2.9*1.4!", ("IX", "M:notebook@30.9"): "M:letter@1.8*1!", ("End", "M:COWS@0"): "M:COWS2@0*1.3!", ("V", "M:srini@13"): "M:srini@6!", ("End", "M:FLAME@8!"): "M:LAMP@0*1!", ("IX", "M:bpass@1!"): "M:bpass@1.5*1.3!", ("XII", "M:sunrise@0"): "M:sunrise@6.2*1.3!", ("XII", "M:S13OUT@0!"): "M:S13OUT@3.3!", ("V", "M:p_but@0"): "M:p_but@8.2!"}      # 29 Dec: "It never reached the court": a clean shape in the dust says the opposite (it lay there and was taken), so an evidence tag tied to nothing. 28 Dec: the finished house of IX S01 has the gang in front of it; "His family turns down the state funeral" needs nobody there (scene CH09_S06b_empty-house)
+# 29 Dec, after 2 strangers compared all 442 pictures with their words: "We'll leave that one closed" stood over an open book whose page turns (now a folded letter); "the police posts were gone" over a post that still stood (now it's gone); on "4 men are walking with him" a bush hid 2 of the 5
+# The last picture, timed to the user's own reading: the lamp is lit on "the first prayer", the day goes on "Not for the man the forest hid", the lamp is set down on "without a gun" and burns on alone for 6 s. (Version 8 ended before the day went out: its preview was timed for a slower voice.)
+# checks/cut_off_end.py found 2 more scenes that the fast voice cut off before their last moment: the bus is past and the inspector stands there alone, he noticed nothing; the camera comes down to the empty tape player that the next shot shows; the lamp goes out for both stacks right after "We won't pick for you."; the marker comes on "But for the escape"
+WHOLE = {("Open", "M:title@0!"): 1.5}      # this clip must run to its very end (the title's fade-out): it starts at this second, and its speed is set so that the end of the clip is the end of the shot
+# a cut that moves: (chapter, picture that starts later) -> (the line it starts with, the picture before it, its new code). "40 of them, for people who don't have one. A temple." stood over a brass pot; the flight over the roofs ends on houses and temple, so it stays until the next line
+MOVED = {("V", "M:tap@0"): ("He uses his own salary", "M:roofs@0", "M:tap@6*1.3!")}
+def moved(T3, B, k, S):
+    S = [list(z) for z in S]
+    for i in range(1, len(S)):
+        r = next((v for (c, a), v in MOVED.items() if c == k and S[i][2].startswith(a)), None)
+        if not r or not S[i - 1][2].startswith(r[1]): continue
+        x = next((x for x in B.timed(k) if x[2] and B.clean(x[2]).startswith(r[0])), None)
+        if x is None or not S[i][0] + .5 < x[0] < S[i][1] - 2: continue      # the line is cut, or the voice runs another way
+        t = x[0] - .4; L = t - S[i - 1][0]; sp = min(1.3, (T3.Mov(r[1] + "!", 1, None).D - .9) / L); S[i - 1][1] = S[i][0] = t; S[i - 1][2] = f"{r[1]}*{sp:.4f}!"; S[i][2], S[i][3] = r[2], x[2]
+    return S
 def place(T3, k, S):
     o = []
     for z in S:
-        z = list(z); n = next((b for (c, a), b in PLACE.items() if c == k and z[2].startswith(a)), None)
-        if n: z[2] = n; r = T3.make(T3.parse(n)[0])[1]; assert not r, r
+        z = list(z); w = next(((a, v) for (c, a), v in WHOLE.items() if c == k and z[2].startswith(a)), None)
+        if w: n = T3.parse(z[2])[0]; D = T3.Mov(z[2], 1, None).D; L = z[1] - z[0]; sp = (D - .04 - w[1]) / L; z[2] = f"M:{n}@{w[1]}*{sp:.4f}!" if .85 < sp < 1.35 else z[2]
+        n = next((b for (c, a), b in PLACE.items() if c == k and z[2].startswith(a)), None)
+        if n: z[2] = n; r = T3.make(T3.parse(n)[0])[1]; assert not r or r.startswith("ok"), r      # "ok 16.0 s" = just made
         o.append(z)
     return o
 def even(T3, S):
@@ -61,4 +78,4 @@ def opening(T3, N, B, S):
         if k is None: o.append(list(z))
         elif k not in done: done.add(k); a, b = {"fly": (0., D), "farm": (D, F1), "dim": (Z0, Z2)}[k]; o.append([a, b, f"M:op{k}@0*1!", z[3], z[4]])
     return o
-def apply(T3, N, B, k, S): S = place(T3, k, S); return even(T3, opening(T3, N, B, S) if k == "Open" else S)
+def apply(T3, N, B, k, S): S = moved(T3, B, k, place(T3, k, S)); return even(T3, opening(T3, N, B, S) if k == "Open" else S)
