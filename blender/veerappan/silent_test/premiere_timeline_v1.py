@@ -6,7 +6,8 @@
   python -I premiere_timeline_v1.py check <name> <film.mp4> [how many]       reads the XML back, puts random pictures together from its files and compares them with the film (FROM=0 TO=120 = only these seconds)
 The opening and Chapter I are in the silent film as joined review cuts; joined_cuts_v1.py takes them apart. even_v1.py takes the small jumps out of the camera moves (EVEN=0 = exactly as version 8 shows them); compare such a timeline with a film made by silent_test_v9.py without cuts.
 Tracks: V1 pictures, V2 and up layers (map lines, places, dates, typed letters), the top one the rough film itself (switched off, to compare), A1 the voice, cut line by line. Colours: green = finished, rose = still rendering, blue = move over a still, orange = held picture.
-When a scene is finished: Premiere, right click on its clip, Link Media (or Replace Footage) -> the file with the same name in 05 Videos/Graphics/<chapter>. Or write a new XML."""
+When a scene is finished: Premiere, right click on its clip, Link Media (or Replace Footage) -> the file with the same name in 05 Videos/Graphics/<chapter>. Or write a new XML.
+Not tested in Premiere yet: if a sped-up clip starts at the wrong place there, write the XML again with RAWIN=1."""
 import os, sys, re, json, math, csv, random, hashlib, subprocess, importlib, urllib.parse, xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as X
 from concurrent.futures import ThreadPoolExecutor
@@ -145,6 +146,7 @@ def voice_lines():
         l = L[i]; s = B.start(k) + a; o.append([math.floor((s - .13) * 24), math.ceil((s + l["b"] - l["a"] - getattr(M, "SKIP", {}).get(i, 0) + .22) * 24), l["text"]])
     for a, b in zip(o, o[1:]): a[1] = min(a[1], b[0])
     return o
+RAWIN = os.environ.get("RAWIN") == "1"      # in and out of a sped clip counted in the file's own pictures. Normal: counted after the speed change (Apple's xmeml pages: a speed change alters the clip item's duration; media positions stand in other fields)
 def write(name, wav, film=None):
     P, O, MK, do = collect(); miss = [f for f in do if not os.path.exists(f)]; assert not miss, ("run media first", len(miss), miss[:3]); files = {}; END = round((B.start("End") + B.timed("End")[-1][1]) * 24); RT = "<rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>"; c_ = [0]
     url = lambda p: "file://localhost/" + urllib.parse.quote(p, safe="/:")
@@ -155,10 +157,12 @@ def write(name, wav, film=None):
         n, w, q = frames(f); return h + f"<duration>{n}</duration><media><video><samplecharacteristics>{RT}<width>{w}</width><height>{q}</height><pixelaspectratio>square</pixelaspectratio></samplecharacteristics></video></media></file>"
     par = lambda i, v, lo=None, hi=None: f'<parameter authoringApp="PremierePro"><parameterid>{i}</parameterid><name>{i}</name>' + (f"<valuemin>{lo}</valuemin><valuemax>{hi}</valuemax>" if hi is not None else "") + f"<value>{v}</value></parameter>"
     def clip(r):
-        k, nr, f0, f1, f, a, sp, col, l = r[:9]; c_[0] += 1; n = frames(f)[0]; one = abs(sp - 1) < .004; s_ = 1 if one else sp; i0 = int(a * 24 + 1e-6) if one else round(a * 24 / s_); d = int(n / s_)
+        k, nr, f0, f1, f, a, sp, col, l = r[:9]; c_[0] += 1; n = frames(f)[0]; one = abs(sp - 1) < .004; s_ = 1 if one else min(sp, (n - a * 24) / (f1 - f0 + .5)) if sp > .2 else sp; i0 = int(a * 24 + 1e-6) if one else round(a * 24 / s_); d = int(n / s_)
         if i0 + f1 - f0 > d: i0 = max(0, d - (f1 - f0))
+        i1 = i0 + f1 - f0
+        if RAWIN and not one: i0, i1, d = round(i0 * s_), round(i1 * s_), n
         flt = "" if one else "<filter><effect><name>Time Remap</name><effectid>timeremap</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>" + par("variablespeed", 0, 0, 1) + par("speed", round(s_ * 100, 3), -100000, 100000) + par("reverse", "FALSE") + par("frameblending", "FALSE") + "</effect></filter>"
-        return f'<clipitem id="ci-{c_[0]}"><name>{X(os.path.basename(f))}</name><enabled>TRUE</enabled><duration>{d}</duration>{RT}<start>{f0}</start><end>{f1}</end><in>{i0}</in><out>{i0 + f1 - f0}</out>{fel(f)}{flt}<labels><label2>{col}</label2></labels><comments><mastercomment1>{X((str(k) + " " + str(nr or "") + " | " + l)[:120])}</mastercomment1></comments></clipitem>'
+        return f'<clipitem id="ci-{c_[0]}"><name>{X(os.path.basename(f))}</name><enabled>TRUE</enabled><duration>{d}</duration>{RT}<start>{f0}</start><end>{f1}</end><in>{i0}</in><out>{i1}</out>{fel(f)}{flt}<labels><label2>{col}</label2></labels><comments><mastercomment1>{X((str(k) + " " + str(nr or "") + " | " + l)[:120])}</mastercomment1></comments></clipitem>'
     tr = [[]]; ends = [0]
     for r in sorted(P, key=lambda r: r[2]): tr[0].append(clip(r))
     for r in sorted(O, key=lambda r: (r[2], r[9])):
