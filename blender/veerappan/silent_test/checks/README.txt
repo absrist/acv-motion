@@ -15,3 +15,5 @@ Checks for the silent film (28 Dec 2026, PC). Run them from the folder silent_te
   dates.py [CH]              every date, clock and label on screen beside the words around it
   onblack.py [CH]            labels that stand on a black picture
   final_share.py             how much of every chapter is finished (its scene isn't open on the render list any more); LIST=1 names the open scenes with their seconds
+marks.py <marks.txt> [V8|V7]   (28 Dec) reads the marks the user copied from the watching page: words and picture at each one, and if it was expected (my_weak_spots_28dec.md, moved to V8's times)
+their_reading_28dec.md, their_reading_differences_28dec.txt   (28 Dec) what the user's own reading showed: words they change, speed, the heavy lines they read too fast
