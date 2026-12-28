@@ -9,6 +9,7 @@ import os, sys, json, hashlib, subprocess, functools, re
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); os.chdir(HERE)
 import silent_test_v7 as V7
 from concurrent.futures import ThreadPoolExecutor
+[print("new clip", *V7.T3.make(n), flush=True) for n in sorted(V7.FIN) if not os.path.exists(V7.T3.wc(n))]      # a scene finished a moment ago: its working clip first
 T3, B, N, S = V7.T3, V7.B, V7.N, V7.S; O8 = S + "v8/"; [os.makedirs(O8 + d, exist_ok=True) for d in ("parts", "sheets")]; B.PARTS, B.SHEETS = O8 + "parts", O8 + "sheets"
 LINES = json.load(open(HERE + "/voice_v7_lines.json", encoding="utf8")); BY = {}; [BY.setdefault(l["k"], []).append(l) for l in LINES]
 LEAD, TAIL = 1.4, 1.8            # seconds before the first line and after the last line of a chapter

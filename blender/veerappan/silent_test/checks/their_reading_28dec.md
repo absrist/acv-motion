@@ -1,13 +1,13 @@
 # What the user's reading of 28 December shows (Claude, PC)
 
-Written 28 Dec 2026, 15:30, before their marks. For the review, together with `my_weak_spots_28dec.md`. Don't show it before they have watched V8. Source: the raw take (1:25:11), Whisper large-v3 and loudness. Whisper mishears names, so only what repeats counts.
+Written 28 Dec 2026, 15:28, before their marks. For the review, together with `my_weak_spots_28dec.md`. Don't show it before they have watched V8. Source: the raw take (1:25:11), Whisper large-v3 and loudness. Whisper mishears names, so only what repeats counts.
 
 **The script fits their mouth.** 884 lines in one go, no restart. 663 lines word for word, 221 with a word or 2 changed, nothing left out.
 
 **What they change by themselves (so write it that way next time):**
 - Dates: "14 October" is read "14th of October" (18 of 29) or "14th October" (11).
 - "they're" becomes "they are" (8 of 10). After a name or noun the short form is often read in full: "Bengaluru's about 200 km away", "the family's with him", "Gopal's hoping". Write "is" after a name or noun. "he's", "it's", "there's" are fine (106 of 143 kept).
-- An "And" at the start of a line is often dropped. Fewer lines should begin with it.
+- 96 lines begin with "And"; they left it out in 20 of them. Fewer lines should begin with it.
 - "Rs 16 crore" is read "16 crore rupees".
 - 1 line was hard to say: XII "1 report has a truck across the road. Another has it parked at the side." It gets new words anyway (part H of the 1:20 plan).
 

@@ -17,3 +17,11 @@ Checks for the silent film (28 Dec 2026, PC). Run them from the folder silent_te
   final_share.py             how much of every chapter is finished (its scene isn't open on the render list any more); LIST=1 names the open scenes with their seconds
 marks.py <marks.txt> [V8|V7]   (28 Dec) reads the marks the user copied from the watching page: words and picture at each one, and if it was expected (my_weak_spots_28dec.md, moved to V8's times)
 their_reading_28dec.md, their_reading_differences_28dec.txt   (28 Dec) what the user's own reading showed: words they change, speed, the heavy lines they read too fast
+
+WHEN THE USER'S MARKS ARRIVE (28 Dec, V8 = the film at their own pace, 1:02:55):
+1. paste them into a text file, checks/marks.py <file> V8          words and picture at every mark, expected or not
+2. compare with my_weak_spots_28dec.md and their_reading_28dec.md, talk about it
+3. shorter without a new recording: cuts_v1.json holds 9 tested groups of lines that can go (I, III, IV, VI, VII, VIII, X, XI, XII; all but IV = 1:00:28).
+   CUTS=VI,XII OUT=<folder> silent_test_v9.py plan | parts (JOBS=4, about 7 minutes) | join <mp4> | voice <cleaned wav> <wav> | page <V8's page> <out> <mp4> <title> <key>
+   then voice_on_film_v1.py film <wav> <mp4> <out>. Extra lines: CUT=425,443. Leave a loose "And" out: SKIP=231:0.3. Line numbers: voice_tools_28dec/num.py VI
+   The cleaned voice: 04 Voiceover/Cleaned/Rough reading 28 Dec_Silent V7_cleaned_v1.wav
