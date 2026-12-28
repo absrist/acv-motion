@@ -15,6 +15,8 @@ sc.frame_start, sc.frame_end = 1, FRAMES; sc.render.fps = 24; col = bpy.data.col
 floor = [bpy.data.objects[n] for n in ("ACV_roads", "ACV_ground", "ACV_field_plots") if n in bpy.data.objects]
 # the roads are thin plates that float 2 to 7 cm over the ground: seen from this close, the gap under each edge was a sharp black line. Here (only here) they lie almost flat
 _r = bpy.data.objects["ACV_roads"].data; _a = np.empty(len(_r.vertices) * 3, np.float32); _r.vertices.foreach_get("co", _a); _a = _a.reshape(-1, 3); _a[:, 2] = .022 + (_a[:, 2] - .022) * .10; _r.vertices.foreach_set("co", _a.ravel()); _r.update(); bpy.data.objects["ACV_ground"].location.z = .0195; bpy.context.view_layer.update()
+if os.environ.get("SOFT", "1") == "1":      # 28 Dec: the tar and the mud beside it ended like cut tiles; now their edges crumble
+    import importlib.util; _s = importlib.util.spec_from_file_location("soft_road_v1", os.path.join(HERE, "soft_road_v1.py")); SR = importlib.util.module_from_spec(_s); _s.loader.exec_module(SR); floor += SR.soften((2, 30, -4, 12), coll=col)
 def gz(x, y):
     z = [(o.matrix_world @ p).z for o in floor for ok, p, _, _ in [o.ray_cast(o.matrix_world.inverted() @ Vector((x, y, 2)), Vector((0, 0, -1)))] if ok]; return max(z) if z else 0.0
 yaw = lambda dx, dy: math.atan2(-dx, dy)
