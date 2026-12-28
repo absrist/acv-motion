@@ -21,6 +21,7 @@ their_reading_28dec.md, their_reading_differences_28dec.txt   (28 Dec) what the 
 
 two_chapters.py <timeline> <film> <out prefix>    every scene that stands in 2 chapters: 3 pictures of each use with the words spoken there. After every newly finished scene with people
 people_uses.py  <timeline> <film> <out prefix>    the same for every scene with people
+blind_sheet.py OUTFOLDER    (29 Dec) 1 numbered picture of every waiting scene, no words, for somebody who knows nothing about the film. Where 2 strangers can't say what it is: look again
 timeline_pairs.py OUT.jpg COLS second ...   film (left) and Premiere timeline (right) at these seconds; reads ../timeline_every_shot_v1.py
 
 WHEN THE USER'S MARKS ARRIVE (28 Dec, V8 = the film at their own pace, 1:02:55):

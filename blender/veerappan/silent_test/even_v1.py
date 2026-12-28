@@ -8,7 +8,7 @@
 import os, json, hashlib, subprocess
 MOVE = set("city m_camps hutin tent view eletrick ver road m_vill mmh jail4 jd crt bench m_nagappa ridge9".split()); OWN, FILES = {}, {}
 TMP = "C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/v9/own"
-PLACE = {("IX", "M:fieldhouse@38"): "M:emptyhouse@.6!"}      # 28 Dec: the finished house of IX S01 has the gang in front of it; "His family turns down the state funeral" needs nobody there (scene CH09_S06b_empty-house)
+PLACE = {("IX", "M:fieldhouse@38"): "M:emptyhouse@.6!", ("VIII", "M:DUST@2.9"): "M:emptytag@2.9*1.4!"}      # 29 Dec: "It never reached the court": a clean shape in the dust says the opposite (it lay there and was taken), so an evidence tag tied to nothing. 28 Dec: the finished house of IX S01 has the gang in front of it; "His family turns down the state funeral" needs nobody there (scene CH09_S06b_empty-house)
 def place(T3, k, S):
     o = []
     for z in S:

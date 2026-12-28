@@ -24,7 +24,7 @@ for e in R.L:
     if os.path.exists(f):
         for c, s in MAP.items():
             if s == base(e["name"]): FIN[c] = [f] + [x for x in LAY.get(c, []) if os.path.exists(x)]
-FIN["TRACKHILLS"] = [G + "CH05 v1/CH05_S16_track-hills_v2.mp4"]; USED = set(T3.used(B.ORDER)) | {"emptyhouse"}      # emptyhouse: only V9 and the timeline use it (even_v1.PLACE)
+FIN["TRACKHILLS"] = [G + "CH05 v1/CH05_S16_track-hills_v2.mp4"]; USED = set(T3.used(B.ORDER)) | {"emptyhouse", "emptytag"}      # emptyhouse, emptytag: only V9 and the timeline use it (even_v1.PLACE)
 FIN = {c: L for c, L in FIN.items() if c in USED and [str(x) for x in N.MOV.get(c, [])] != L}
 wc6 = T3.wc; T3.wc = lambda n: CL7 + (n if n.islower() else "T_" + n) + ".mp4" if n in FIN else wc6(n)
 for c, L in FIN.items(): N.MOV[c] = L; N.TEST.discard(c); V5.OLDF.pop(c, None); V5.NEWF.pop(c, None)

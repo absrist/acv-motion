@@ -2,6 +2,7 @@
   JUDGE  VIII S10  the empty room from the judge's chair (still, 3 s)
   NINE   VIII S13  along the rail with 9 empty places, 1 by 1; its last frame (all 9) is S17
   DUST   VIII S15  the table for the evidence from straight above: dust, and in it 1 clean shape the size of a cassette
+         TAG=1 (29 Dec): the dust is untouched, and an evidence tag with an empty string lies on it: "It never reached the court." (a clean shape says the thing lay there)
   WITNESS VIII S16 the witness box; the camera stands, the sun's windows cross it and leave it
   DOOR   VIII S27  the double door swings shut: a strip of light, thinner, gone
 Our own room, not a copy of the real one: no emblem, no flag, no portrait, no names. Nobody in it.
@@ -36,7 +37,7 @@ def chair(nm, x, y, z, yaw, hb=.98, w=.44, ms=None):
     return o1, o2, o3
 JC = at(5.95, 0, DZ, math.radians(-90)); it = [((s * .30, .27, .72), (.06, .06, 1.44)) for s in (-1, 1)] + [((s * .30, -.27, .36), (.06, .06, .72)) for s in (-1, 1)] + [((s * .30, 0, .72), (.075, .60, .045)) for s in (-1, 1)] + [((0, 0, .47), (.60, .58, .07)), ((0, .27, 1.40), (.60, .05, .14)), ((0, .275, .92), (.52, .035, .80))]; q = B_("judgechair", it, dz, .012); q.matrix_world = JC; q = B_("judgepad", [((0, -.01, .52), (.50, .50, .06)), ((0, .245, .93), (.46, .04, .70))], solid("ACV_ct_leather", "#2a1f1b", .42), .02); q.matrix_world = JC
 # the table for the evidence, at the foot of the desk
-TX, TY, TH = 3.02, .75, .78; TW, TL = .86, 1.52
+TX, TY, TH = 3.02, .75, .78; TW, TL = .86, 1.52; TAGV = os.environ.get("TAG") == "1"
 def table(nm, x, y, w, l, h, m=(None,) * 3, top=None): a, b, c = [q or r for q, r in zip(m, (wx, wy, wz))]; Y.boxes(f"ACV_ct_{nm}_leg", [((x + sx * (w / 2 - .06), y + sy * (l / 2 - .06), (h - .035) / 2), (.065, .065, h - .035)) for sx in (-1, 1) for sy in (-1, 1)], c, .006); Y.boxes(f"ACV_ct_{nm}_rail", [((x + s * (w / 2 - .06), y, h - .10), (.03, l - .14, .12)) for s in (-1, 1)], b, .004); Y.boxes(f"ACV_ct_{nm}_rail2", [((x, y + s * (l / 2 - .06), h - .10), (w - .14, .03, .12)) for s in (-1, 1)], a, .004); return Y.boxes(f"ACV_ct_{nm}_top", [((x, y, h - .018), (w, l, .036))], top or b, .004)
 def dust_wood():      # dark polished wood under years of dust; where something lay, the wood is clean
     m = Y.grain_wood("ACV_dusttop", "#1d1512", "#5a4330", "y", rough=(.20, .38), fine=95); N, L = m.node_tree.nodes, m.node_tree.links; B = N["Principled BSDF"]; g = N.new("ShaderNodeTexCoord"); mp = N.new("ShaderNodeMapping"); mp.vector_type = "TEXTURE"; mp.inputs["Location"].default_value = (TX, TY, TH); mp.inputs["Rotation"].default_value = (0, 0, math.radians(E("CASS", "17"))); L.new(g.outputs["Object"], mp.inputs[0]); sp = N.new("ShaderNodeSeparateXYZ"); L.new(mp.outputs[0], sp.inputs[0])
@@ -48,8 +49,8 @@ def dust_wood():      # dark polished wood under years of dust; where something 
             (L.new(v, q.inputs[i]) if hasattr(v, "links") else setattr(q.inputs[i], "default_value", v))
         return q.outputs[0]
     def mrg(v, a, b, c=0.0, d=1.0): r = N.new("ShaderNodeMapRange"); r.interpolation_type = "SMOOTHSTEP"; L.new(v, r.inputs[0]); [setattr(r.inputs[i + 1], "default_value", q) for i, q in enumerate((a, b, c, d))]; return r.outputs[0]
-    hx, hy, cr = .0545, .0345, .004; wob = mth("MULTIPLY", mth("SUBTRACT", nz(420, 4), .5), .0011); ax = mth("SUBTRACT", mth("ABSOLUTE", sp.outputs[0], None), hx - cr); ay = mth("SUBTRACT", mth("ABSOLUTE", sp.outputs[1], None), hy - cr); d_ = mth("SUBTRACT", mth("SQRT", mth("ADD", mth("POWER", mth("MAXIMUM", ax, 0.0), 2.0), mth("POWER", mth("MAXIMUM", ay, 0.0), 2.0)), None), cr); d_ = mth("ADD", d_, wob); out_ = mrg(d_, -.0002, .0009)
-    rim = mth("MULTIPLY", mrg(d_, .0008, .0060, 1.0, 0.0), .16); cov = mth("MINIMUM", mth("ADD", mth("MULTIPLY", mrg(nz(4.5, 8, .66), .25, .70, .52, .92), mrg(nz(1500, 4, .75), .30, .66, .55, 1.0)), rim), .97); spk = mrg(nz(260, 2, .5), .70, .78, 0.0, .55); inside = mth("MULTIPLY", mrg(nz(520, 3), .62, .74), .22); cov = mth("MAXIMUM", mth("MULTIPLY", mth("MAXIMUM", cov, spk), out_), mth("MULTIPLY", inside, mth("SUBTRACT", 1.0, out_)))
+    hx, hy, cr = (-.5, -.5, .004) if TAGV else (.0545, .0345, .004); wob = mth("MULTIPLY", mth("SUBTRACT", nz(420, 4), .5), .0011); ax = mth("SUBTRACT", mth("ABSOLUTE", sp.outputs[0], None), hx - cr); ay = mth("SUBTRACT", mth("ABSOLUTE", sp.outputs[1], None), hy - cr); d_ = mth("SUBTRACT", mth("SQRT", mth("ADD", mth("POWER", mth("MAXIMUM", ax, 0.0), 2.0), mth("POWER", mth("MAXIMUM", ay, 0.0), 2.0)), None), cr); d_ = mth("ADD", d_, wob); out_ = mrg(d_, -.0002, .0009)
+    rim = mth("MULTIPLY", mrg(d_, .0008, .0060, 1.0, 0.0), .16); cov = mth("MINIMUM", mth("ADD", mth("MULTIPLY", mrg(nz(4.5, 8, .66), .25, .70, E("COV0", ".34") if TAGV else .52, E("COV1", ".78") if TAGV else .92), mrg(nz(1500, 4, .75), .30, .66, .55, 1.0)), rim), .97); spk = mrg(nz(260, 2, .5), .70, .78, 0.0, .55); inside = mth("MULTIPLY", mrg(nz(520, 3), .62, .74), .22); cov = mth("MAXIMUM", mth("MULTIPLY", mth("MAXIMUM", cov, spk), out_), mth("MULTIPLY", inside, mth("SUBTRACT", 1.0, out_)))
     col = N.new("ShaderNodeMix"); col.data_type = "RGBA"; s = B.inputs["Base Color"].links[0].from_socket; du = N.new("ShaderNodeMix"); du.data_type = "RGBA"; du.inputs[6].default_value = (*lin("#8d8879"), 1); du.inputs[7].default_value = (*lin("#b9b4a3"), 1); L.new(nz(60, 8, .7), du.inputs[0]); L.new(cov, col.inputs[0]); L.new(s, col.inputs[6]); L.new(du.outputs[2], col.inputs[7]); L.new(col.outputs[2], B.inputs["Base Color"])
     ro = N.new("ShaderNodeMix"); s = B.inputs["Roughness"].links[0].from_socket; L.new(cov, ro.inputs[0]); L.new(s, ro.inputs[2]); ro.inputs[3].default_value = .96; L.new(ro.outputs[0], B.inputs["Roughness"]); bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = E("DBUMP", ".45"); bp.inputs["Distance"].default_value = .0005; L.new(mth("MULTIPLY", cov, mrg(nz(2600, 3, .8), .25, .75, .4, 1.0)), bp.inputs["Height"]); L.new(B.inputs["Normal"].links[0].from_socket, bp.inputs["Normal"]); L.new(bp.outputs[0], B.inputs["Normal"]); return m
 def lint():      # a few threads and crumbs in the dust, none where the thing lay
@@ -57,12 +58,12 @@ def lint():      # a few threads and crumbs in the dust, none where the thing la
     for i in range(150):
         x, y = TX + rl.uniform(-TW / 2 + .02, TW / 2 - .02), TY + rl.uniform(-TL / 2 + .02, TL / 2 - .02); near = i < 26
         if near: x, y = TX + rl.uniform(-.11, .11), TY + rl.uniform(-.075, .075)
-        if math.hypot(x - TX, y - TY) < .068: continue
+        if math.hypot(x - TX, y - TY) < (.100 if TAGV else .068): continue
         a, l = rl.uniform(0, 6.28), rl.uniform(.004, .016); pts = []
         for k in range(8): pts.append((x, y, TH + .0004 + .0010 * math.sin(math.pi * k / 7))); a += rl.gauss(0, .55); x += math.cos(a) * l / 7; y += math.sin(a) * l / 7
         runs.append((pts, .00011, .00008, 5))
     Q.tubes("ACV_dust_lint", runs, lm)
-top = table("evidence", TX, TY, TW, TL, TH, top=dust_wood()); lint(); b_ = top.modifiers.get("b"); lawt = table("law", .35, 1.35, 1.15, 2.1, .77)
+top = table("evidence", TX, TY, TW, TL, TH, top=dust_wood()); lint(); (__import__("tag6").tag(TX, TY, TH, math.radians(E("CASS", "17")), "tag_cassette.png") if TAGV and SHOT == "DUST" else None); b_ = top.modifiers.get("b"); lawt = table("law", .35, 1.35, 1.15, 2.1, .77)
 for i, (x, y, a) in enumerate(((-.62, .85, -86), (-.66, 1.75, -97), (1.30, .95, 93), (1.36, 1.85, 82))): chair(f"ACV_ct_lawchair{i}", x, y, 0, math.radians(a + 180), ms=(wx, wy, wz))
 for i, x in enumerate((-5.65, -4.45)):
     for s in (-1, 1): Y.boxes(f"ACV_ct_bench{i}{s}", [((x + d, s * 2.35 + (.55 if s < 0 else 0), .44), (.095, 2.6, .03)) for d in (-.17, -.06, .05, .16)] + [((x - .24, s * 2.35 + (.55 if s < 0 else 0), z), (.026, 2.6, .10)) for z in (.70, .88)], wy, .005); Y.boxes(f"ACV_ct_benchleg{i}{s}", [((x + d, s * 2.35 + (.55 if s < 0 else 0) + t * 1.15, h_ / 2), (.055, .055, h_)) for d, h_ in ((.16, .43), (-.22, .93)) for t in (-1, 1)], wz, .005)
@@ -108,10 +109,10 @@ K.haze((0, 0, HH / 2), (X1 - X0 - .1, 2 * W2 - .1, HH - .1), E("HAZE", ".010"), 
 if SHOT == "JUDGE": fly([(0, (5.92, .0, DZ + 1.36), (-6, 0, 1.02), None)], 24)
 elif SHOT == "NINE": fly([(0, (-5.0, -1.92, 1.36), (-3.85, -4.1, .74), (-3.35, YC, .6)), (.40, (-1.75, -1.66, 1.46), (-1.05, -4.1, .68), (-1.2, YC, .6)), (.68, (.95, -1.02, 1.66), (.05, -4.1, .66), (.0, YC, .6)), (1, (.05, 1.75, 2.42), (-.70, -3.9, .72), (-.7, YC, .6))], 32, 4.0, r=.20, even=1)
 elif SHOT == "DUST":
-    z0, z1 = TH + E("D0", "1.75"), TH + E("D1", ".235"); n = FRAMES; cd = bpy.data.cameras.new("cam"); cd.lens = 50; cd.sensor_width = 36; cd.clip_start = .02; cam = bpy.data.objects.new("cam", cd); C.col().objects.link(cam); cam.rotation_mode = "XYZ"
+    z0, z1 = TH + E("D0", "1.75"), TH + E("D1", ".295" if TAGV else ".235"); n = FRAMES; cd = bpy.data.cameras.new("cam"); cd.lens = 50; cd.sensor_width = 36; cd.clip_start = .02; cam = bpy.data.objects.new("cam", cd); C.col().objects.link(cam); cam.rotation_mode = "XYZ"
     for f in range(1, n + 1): u = ease((f - 1) / (n - 1), .30); z = math.exp(math.log(z0 - TH) * (1 - u) + math.log(z1 - TH) * u) + TH; cam.location = (TX + .16 * (1 - u) ** 2, TY - .22 * (1 - u) ** 2, z); cam.rotation_euler = (0, 0, math.radians(E("CASS", "17") + 28 * (1 - u) + 1.5)); cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
     sc = bpy.context.scene; sc.camera = cam; sc.frame_start, sc.frame_end = 1, n; sc.render.fps = 24; sc.frame_set(1)
 elif SHOT == "WITNESS": fly([(0, (1.72, -.35, 1.70), (3.02, -2.06, 1.08), (BX - .10, BY + h2, 1.34))], 38, 3.2)
 elif SHOT == "DOOR": fly([(0, (-1.6, .62, 1.50), (-7, -.02, 1.30), (-7, 0, 1.3))], 40, 5.6)
-subj = {"NINE": ["ACV_ct_chair"], "WITNESS": ["ACV_ct_wood"], "DUST": ["ACV_dusttop"], "DOOR": ["ACV_ct_dark", "ACV_ct_wood"], "JUDGE": ["ACV_ct_chair", "ACV_ct_wood"]}[SHOT]
-wrap(subj, warm, keep, E("EXP", {"DOOR": "1.0", "WITNESS": ".95", "NINE": ".75", "JUDGE": ".75", "DUST": ".5"}.get(SHOT, ".55")), ARGS, log, sat=.16, ssat=.6, sup=.95)
+subj = {"NINE": ["ACV_ct_chair"], "WITNESS": ["ACV_ct_wood"], "DUST": ["ACV_dusttop"] + ["ACV_tag"] * TAGV, "DOOR": ["ACV_ct_dark", "ACV_ct_wood"], "JUDGE": ["ACV_ct_chair", "ACV_ct_wood"]}[SHOT]
+wrap(subj, warm, keep, E("EXP", {"DOOR": "1.0", "WITNESS": ".95", "NINE": ".75", "JUDGE": ".75", "DUST": ".5"}.get(SHOT, ".55")), ARGS, log, sat=.16, ssat=E("SSAT", ".6"), sup=.95)

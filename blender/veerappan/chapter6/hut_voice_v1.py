@@ -32,9 +32,10 @@ def slopes(X, Y_, f):
     for (f0, a), (mx_, my_) in zip(beats, mids):
         ta = f - f0
         if ta <= 0 or ta > 130: continue
-        on = min(1, ta / 5) * math.exp(-ta / 46) * a; prof = on * ((g1(rl - c_ * ta) + g1(rl + c_ * ta)) / np.sqrt(1 + rl / .012) - .55 * g1(rl + c_ * ta - 2 * RW)) * np.clip(rl / .0012, 0, 1); dx, dy = X - mx_, Y_ - my_; r = np.hypot(dx, dy) + 1e-9; v = np.interp(r, rl, prof); sx += v * dx / r; sy += v * dy / r
+        on = min(1, ta / 5) * math.exp(-ta / 46) * a; prof = on * ((g1(rl - c_ * ta) + g1(rl + c_ * ta)) / np.sqrt(1 + rl / .012) - E("BACK", ".55") * g1(rl + c_ * ta - 2 * RW)) * np.clip(rl / .0012, 0, 1); dx, dy = X - mx_, Y_ - my_; r = np.hypot(dx, dy) + 1e-9; v = np.interp(r, rl, prof); sx += v * dx / r; sy += v * dy / r
     t = f / 24; lv_ = E("UNREST", ".26") * talk(f)
     for an, kk, ph, w in small: q = np.sin((X * math.cos(an) + Y_ * math.sin(an)) * k_ * .55 * kk - t * 3.1 * w + ph) * lv_; sx += q * math.cos(an); sy += q * math.sin(an)
+    if E("WIN", "0"): q = np.clip((1 - np.hypot(X, Y_) / RW) / E("WIN", "0"), 0, 1); q = q * q * (3 - 2 * q); sx, sy = sx * q, sy * q      # 29 Dec: calm at the rim, so the light keeps a round, soft edge (v4: WIN=.22 BACK=.12 UNREST=.08 OFF=.005 SOFTPX=1.5; before that it looked like cracked glass to 2 strangers)
     return sx * E("SLOPE", ".155"), sy * E("SLOPE", ".155")
 atlas = np.zeros((NT * TP, NT * TP, 4), np.float32); atlas[..., 3] = 1; bl = np.exp(-.5 * (np.arange(-4, 5) / E("SOFTPX", "1.15")) ** 2); bl /= bl.sum(); flat_ = (TP / (2 * SPAN)) ** 2 * 4 / ng ** 2; DEFF = E("DEFF", ".0105")
 for f in range(1, N + 1):

@@ -225,6 +225,13 @@
 "folder": "CH08 v1"
 },
 {
+"name": "CH08_S15_empty-tag_v1",
+"frames": 384,
+"w": 143,
+"who": "any",
+"folder": "CH08 v1"
+},
+{
 "name": "CH08_S16_witness-box_v1",
 "frames": 312,
 "w": 68,
@@ -419,6 +426,14 @@
 },
 {
 "name": "CH11_S07_two-tea-glasses_v1",
+"frames": 264,
+"w": 68,
+"who": "any",
+"folder": "CH11 v1",
+"first": 2
+},
+{
+"name": "CH11_S07_two-tea-glasses_v2",
 "frames": 264,
 "w": 68,
 "who": "any",
@@ -1230,6 +1245,15 @@
 },
 {
 "name": "CH06_S46_rings-in-his-tumbler_v3",
+"frames": 288,
+"w": 56.0,
+"who": "any",
+"folder": "CH06 v1",
+"first": 0,
+"noise": ".05"
+},
+{
+"name": "CH06_S46_rings-in-his-tumbler_v4",
 "frames": 288,
 "w": 56.0,
 "who": "any",
