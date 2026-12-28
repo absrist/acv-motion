@@ -1,7 +1,7 @@
-"""Version 7 of the silent test (PC, 28 Dec 2026): version 6, and every scene that is finished plays from its final clip, by itself. Same words, same length, same page.
+"""Version 7 of the silent test (PC, 28 Dec 2026): version 6, and every scene that is finished plays from its final clip, by itself. Same words, same length, normal subs (whole line, soft fade).
 Start it again whenever scenes are finished: it asks the render list what's done, takes those clips, and builds only the chapters that change.
   python silent_test_v7.py what                       which pictures would now come from final clips, and in which chapters
-  python silent_test_v7.py parts                      the clips and the chapters that changed (the others are copied from version 6)
+  python silent_test_v7.py parts                      the clips, and every chapter that changed (JOBS=6: 6 at the same time)
   python silent_test_v7.py join <out.mp4> | page <out.html> <name of the mp4 next to it> | sheets VI ..."""
 import os, sys, json, shutil, subprocess, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); os.chdir(HERE)
@@ -28,7 +28,43 @@ FIN["TRACKHILLS"] = [G + "CH05 v1/CH05_S16_track-hills_v2.mp4"]; USED = set(T3.u
 wc6 = T3.wc; T3.wc = lambda n: CL7 + (n if n.islower() else "T_" + n) + ".mp4" if n in FIN else wc6(n)
 for c, L in FIN.items(): N.MOV[c] = L; N.TEST.discard(c); V5.OLDF.pop(c, None); V5.NEWF.pop(c, None)
 CHANGED = [k for k in B.ORDER if any(c in FIN for c in T3.used([k]))]; B.PARTS, B.SHEETS = O7 + "parts", O7 + "sheets"
-def stamp(k): return hashlib.md5(json.dumps([[s[:3] for s in T3.segs(k)], sorted((c, FIN[c], [os.path.getmtime(x) for x in FIN[c]]) for c in T3.used([k]) if c in FIN)]).encode()).hexdigest()
+# ---- normal subs (user, 28 Dec, 12:28: "instead of using the type writer style of showing the subs, just make a fade in and fade out. Just like normal subs. I will record with it"): the whole line at once, under the picture,
+# up to half a second before it's spoken (a reader needs that), 0.2 s in and 0.2 s out
+SUBFONT, SUBSIZE, FADE, LEAD, SUBS_V = "C:/Windows/Fonts/seguisb.ttf", 36, .20, .25, "subs 1"
+def rows(x, f, w):
+    """1 row if it fits, else 2 even rows, broken after a comma or a full stop where that's nearly as even; else 3"""
+    if f.getlength(x) <= w: return [x]
+    q = x.split(" "); C = []
+    for i in range(1, len(q)):
+        a, b = " ".join(q[:i]), " ".join(q[i:]); m = max(f.getlength(a), f.getlength(b))
+        if m <= w: C.append((m - (260 if a[-1] in ".!?:" else 160 if a[-1] == "," else 0), a, b))
+    return list(min(C)[1:]) if C else B.wrap(x, f, w)
+def subtimes(k):
+    """[(comes, is gone, words)] in seconds of the chapter"""
+    X = B.timed(k); D = X[-1][1]; o = []; come = {}
+    for i, x in enumerate(X):
+        if x[2]: g = 0 if i and X[i - 1][2] else x[0] - (X[i - 1][0] if i else 0); come[i] = max(0, x[0] - (LEAD if i and X[i - 1][2] else min(.55, .6 * g)))
+    for i, x in enumerate(X):
+        if x[2]: n = X[i + 1] if i + 1 < len(X) else None; o.append((come[i], come[i + 1] if n and n[2] else min(D, x[1] + (min(.6, .4 * (n[1] - n[0])) if n else 0)), B.clean(x[2])))
+    return o
+def subs7(k):
+    import numpy as np; from PIL import Image, ImageDraw
+    L = subtimes(k); im = {}; h = B.HH - B.PH
+    def pic(i):
+        if i not in im:
+            f = B.ImageFont.truetype(SUBFONT, SUBSIZE); R = rows(L[i][2], f, 1180); st = 46
+            if len(R) > 2: f = B.ImageFont.truetype(SUBFONT, 31); R = rows(L[i][2], f, 1200); st = 40
+            p = Image.new("L", (B.W, h), 0); d = ImageDraw.Draw(p); y = h / 2 - (len(R) - 1) * st / 2
+            for r in R: d.text((B.W / 2, y), r, font=f, fill=255, anchor="mm"); y += st
+            im.clear(); im[i] = np.asarray(p).astype(np.float32)[..., None] / 255 * np.float32([238, 243, 244])
+        return im[i]
+    c = [0]
+    def put(fr, t):
+        while c[0] < len(L) and t >= L[c[0]][1]: c[0] += 1
+        if c[0] < len(L) and t >= L[c[0]][0]: a, b, _ = L[c[0]]; q = min(1, (t - a) / FADE + .1, (b - t) / FADE); q = q * q * (3 - 2 * q); fr[B.PH:] = np.maximum(fr[B.PH:], (pic(c[0]) * q).astype(np.uint8))
+    return put
+import inspect; src = inspect.getsource(T3.render); a = src.index("        while j > 0 and T[j][2] is None: j -= 1\n"); b = src.index("        s = int(n / FPS)\n"); src = src[:a] + "        SUBS(fr_, t)\n" + src[b:]; src = src.replace("def render(k):\n", "def render(k):\n    SUBS = subs7(k)\n", 1); T3.subs7 = subs7; exec(compile(src, "render with normal subs", "exec"), T3.__dict__)
+def stamp(k): return hashlib.md5(json.dumps([SUBS_V, [s[:3] for s in T3.segs(k)], sorted((c, FIN[c], [os.path.getmtime(x) for x in FIN[c]]) for c in T3.used([k]) if c in FIN)]).encode()).hexdigest()
 if __name__ == "__main__":
     c = sys.argv[1]
     if c == "what":
@@ -40,15 +76,23 @@ if __name__ == "__main__":
             for n, r in ex.map(T3.make, sorted(FIN)): r and print(n, r, flush=True)
         todo = []
         for k in B.ORDER:
-            p, q = f"{B.PARTS}/{k}.mp4", f"{V6.O6}parts/{k}.mp4"
-            if k not in CHANGED:
-                if not os.path.exists(p) or os.path.getmtime(p) < os.path.getmtime(q): shutil.copy2(q, p); print(k, "copied from version 6")
-            elif not os.path.exists(p) or not os.path.exists(f"{B.PARTS}/{k}.txt") or open(f"{B.PARTS}/{k}.txt").read() != stamp(k): todo.append(k)
-        with ThreadPoolExecutor(3) as ex: bad = [k for k, r in zip(todo, ex.map(lambda k: subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "part", k]).returncode, todo)) if r]
+            p = f"{B.PARTS}/{k}.mp4"
+            if not os.path.exists(p) or not os.path.exists(f"{B.PARTS}/{k}.txt") or open(f"{B.PARTS}/{k}.txt").read() != stamp(k): todo.append(k)
+        with ThreadPoolExecutor(int(os.environ.get("JOBS", "3"))) as ex: bad = [k for k, r in zip(todo, ex.map(lambda k: subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "part", k]).returncode, todo)) if r]
         print("PARTS DONE, built:", todo, "failed:", bad)
     else: T3.main()
-    if c == "page":
+    if c == "page":      # its own memory (place and marks), a jump to every chapter, and a countdown for recording: 3, 2, 1, then it plays
         p = sys.argv[2]; t = open(p, encoding="utf8").read(); drawn = any(T3.label(s[2]) == "sketch" for k in B.X.PIC for s in T3.segs(k))
-        for x, y in [("Veerappan: silent test v3, watch once", "Veerappan: silent test v7, watch once"), ("K='veerappan-silent-test-v3'", "K='veerappan-silent-test-v6'")] + ([] if drawn else [('<br>"sketch": only a drawing, not built yet.', "")]):      # the marks of version 6 stay: same words, same length
-            assert x in t, x; t = t.replace(x, y)
+        for x, y in [("Veerappan: silent test v3, watch once", "Veerappan: silent film V7"), ("K='veerappan-silent-test-v3'", "K='veerappan-silent-test-v7'"),
+            ("Watch it once, in one go. It starts again where you stopped.<br>", "<b>To record:</b> start Audacity, then click <b>Record</b> below (or press <b>R</b>). It counts 3, 2, 1 and plays.<br><b>To watch:</b> Space starts and stops it. It starts again where you stopped.<br><br>"),
+            ("Space starts and stops it. <b>F</b> is full screen.", "<b>F</b> is full screen."),
+            ('<div id="bar">', '<div id="count" aria-live="assertive"></div>\n<div id="bar"><button class="main" id="r">Record: 3, 2, 1 (R)</button><select id="ch" aria-label="Jump to a chapter"></select>'),
+            ("#toast.on{opacity:1}", "#toast.on{opacity:1}\n#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:600 150px/1 'Segoe UI',sans-serif;color:#ffd49a;background:#000a;pointer-events:none}\nselect{font:inherit;padding:8px 10px;border:1px solid #397f78;border-radius:4px;background:#12201e;color:#f2f0e9}"),
+            ("\nshow();\n", """
+const ch=document.getElementById('ch');ch.innerHTML='<option value="">Go to chapter</option>'+P.map((p,i)=>'<option value="'+i+'">'+f(p[0])+'  '+p[1]+'</option>').join('');ch.onchange=()=>{if(ch.value!==''){v.pause();v.currentTime=P[+ch.value][0];toast(P[+ch.value][1]);ch.value='';ch.blur();save()}};
+let ct=0,rc=false;v.addEventListener('pause',()=>{if(!rc)v.controls=true});function rec(){rc=true;v.controls=false;const e=document.getElementById('count');document.getElementById('wrap').appendChild(e);clearInterval(ct);v.pause();document.getElementById('hint').hidden=true;document.getElementById('r').blur();let n=3;e.textContent=n;e.style.display='flex';marks.push({t:v.currentTime,k:'RECORDED from here',n:Date.now()});marks.sort((a,b)=>a.t-b.t);show();ct=setInterval(()=>{n--;if(n>0)e.textContent=n;else{clearInterval(ct);e.style.display='none';v.play();rc=false}},1000)}
+document.getElementById('r').onclick=rec;addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;if(e.key.toLowerCase()==='r'){e.preventDefault();rec()}},true);
+show();
+""")] + ([] if drawn else [('<br>"sketch": only a drawing, not built yet.', "")]):
+            assert t.count(x) == 1, (t.count(x), x[:60]); t = t.replace(x, y)
         open(p, "w", encoding="utf8", newline="\n").write(t); print("page made right, sketches left:", drawn)
