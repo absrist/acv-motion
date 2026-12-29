@@ -1,0 +1,3 @@
+import bpy,sys
+a=sys.argv[sys.argv.index("--")+1:]; sc=bpy.context.scene; r=sc.render; r.resolution_x,r.resolution_y,r.resolution_percentage=1920,1080,100; r.use_border=True; r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=0,1,.40,.72; sc.cycles.samples=4; sc.cycles.use_adaptive_sampling=False; sc.cycles.device="CPU"; r.threads_mode="FIXED"; r.threads=6; r.use_motion_blur=False; r.image_settings.file_format="PNG"; r.use_persistent_data=True; sc.cycles.use_denoising=False
+for f in eval(a[1]): sc.frame_set(f); r.filepath=f"{a[0]}/b_{f:04d}.png"; bpy.ops.render.render(write_still=True)
