@@ -397,6 +397,13 @@
 "folder": "CH10 v1"
 },
 {
+"name": "CH10_S22_one-star_v3",
+"frames": 648,
+"w": 5,
+"who": "any",
+"folder": "CH10 v1"
+},
+{
 "name": "CH11_S01_line-of-lights_v1",
 "frames": 312,
 "w": 210,
@@ -412,6 +419,13 @@
 },
 {
 "name": "CH11_S03_light-crosses-the-river_v1",
+"frames": 480,
+"w": 44,
+"who": "any",
+"folder": "CH11 v1"
+},
+{
+"name": "CH11_S03_light-crosses-the-river_v2",
 "frames": 480,
 "w": 44,
 "who": "any",
@@ -923,6 +937,13 @@
 },
 {
 "name": "CH12_G_road-before-sunrise_v3",
+"frames": 336,
+"w": 50,
+"who": "Mac",
+"folder": "CH12 v1"
+},
+{
+"name": "CH12_G_road-before-sunrise_v4",
 "frames": 336,
 "w": 50,
 "who": "Mac",
