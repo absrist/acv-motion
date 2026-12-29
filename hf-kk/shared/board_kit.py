@@ -86,14 +86,15 @@ class Board(Page):
             out.append(f'<div class="road" style="top:{q * (h + round(cw * .5))}px">{"".join(x[1] for x in c[m:m + len(r)])}</div>'); m += len(r)
         self.html.append(f'<div class="clip layer" id="{j}" data-start="{v[0]}" data-duration="{v[1]}" data-track-index="9" style="left:{xl}px;right:{xr}px;top:{y}px;height:{h}px;z-index:{z};overflow:visible;--h:{h}px;--cw:{cw}px;font-size:{size}px"><div class="in">{"".join(out)}</div></div>')
         self.js.append(f'tl.fromTo("#{j} .in",{{y:{self.H - y + cw}}},{{y:0,duration:.24,ease:"back.out(1.3)"}},{n(a):.3f});tl.fromTo("#{j} .in",{{y:0}},{{y:{self.H - y + cw},duration:.14,ease:"power2.in",immediateRender:false}},{n(b - .15):.3f});')
+        up = 74 if len(rows) == 1 else 20      # two rows: a low hop, or the car would cover the word above
         for e, (k, t) in enumerate(hop):
             g = min(.1, (hop[e + 1][1] - t) / 2.2) if e + 1 < len(hop) else .1
             pre = min(.1, (t - hop[e - 1][1]) / 2.2) if e else .16
             sel = f"#{k} .car"
-            self.js.append(f'tl.fromTo("{sel}",{{x:-120,y:-74,rotation:-13,opacity:1}},{{x:0,y:0,rotation:0,opacity:1,duration:{pre:.3f},ease:"power2.in",immediateRender:false}},{n(t - pre):.3f});')
+            self.js.append(f'tl.fromTo("{sel}",{{x:-120,y:{-up},rotation:-13,opacity:1}},{{x:0,y:0,rotation:0,opacity:1,duration:{pre:.3f},ease:"power2.in",immediateRender:false}},{n(t - pre):.3f});')
             if e + 1 < len(hop):
                 g = min(.1, (hop[e + 1][1] - t) / 2.2); t2 = hop[e + 1][1] - 2 * g
-                self.js.append(f'tl.fromTo("{sel}",{{x:0,y:0,rotation:0}},{{x:120,y:-74,rotation:-13,duration:{g:.3f},ease:"power2.out",immediateRender:false}},{n(t2):.3f});tl.set("{sel}",{{opacity:0}},{n(t2 + g):.3f});')
+                self.js.append(f'tl.fromTo("{sel}",{{x:0,y:0,rotation:0}},{{x:120,y:{-up},rotation:-13,duration:{g:.3f},ease:"power2.out",immediateRender:false}},{n(t2):.3f});tl.set("{sel}",{{opacity:0}},{n(t2 + g):.3f});')
             stuck = [w for w in flat if len(w) > 2 and w[2] == "stay" and w[1] > t]
             if e + 1 == len(hop) and stuck:   # engine runs, wheels don't
                 r = max(1, int((b - .3 - stuck[0][1]) / .06)); r -= 1 - r % 2

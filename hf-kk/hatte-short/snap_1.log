@@ -1,20 +1,24 @@
-◆  Capturing 5 frames at [13.6s, 16.2s, 19.6s, 21.5s, 23.7s] from hatte-short
+◆  Capturing 7 frames at [21.6s, 22.9s, 23.8s, 25.2s, 26.8s, 28.2s, 29.1s] from hatte-short
 [HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 
    Fonts: 4 loaded
-[hyperframes] snapshot: frame 1/5 at 13.6s
-[hyperframes] snapshot: frame 2/5 at 16.2s
-[hyperframes] snapshot: frame 3/5 at 19.6s
-[hyperframes] snapshot: frame 4/5 at 21.5s
-[hyperframes] snapshot: frame 5/5 at 23.7s
+[hyperframes] snapshot: frame 1/7 at 21.6s
+[hyperframes] snapshot: frame 2/7 at 22.9s
+[hyperframes] snapshot: frame 3/7 at 23.8s
+[hyperframes] snapshot: frame 4/7 at 25.2s
+[hyperframes] snapshot: frame 5/7 at 26.8s
+[hyperframes] snapshot: frame 6/7 at 28.2s
+[hyperframes] snapshot: frame 7/7 at 29.1s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\.hyperframes\video-state.json
 
-◇  5 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-00-at-13.6s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-01-at-16.2s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-02-at-19.6s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-03-at-21.5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-04-at-23.7s.png
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-00-at-21.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-01-at-22.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-02-at-23.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-03-at-25.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-04-at-26.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-05-at-28.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\frame-06-at-29.1s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_1\contact-sheet.jpg (grid view for AI review)

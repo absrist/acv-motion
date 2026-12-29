@@ -1,0 +1,29 @@
+◆  Capturing 7 frames at [103.6s, 107.9s, 112.2s, 116.1s, 120.8s, 125.4s, 131.3s] from hatte
+[HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 4 loaded
+[hyperframes] snapshot: frame 1/7 at 103.6s
+[hyperframes] snapshot: frame 2/7 at 107.9s
+[hyperframes] snapshot: frame 3/7 at 112.2s
+[hyperframes] snapshot: frame 4/7 at 116.1s
+[hyperframes] snapshot: frame 5/7 at 120.8s
+[hyperframes] snapshot: frame 6/7 at 125.4s
+[hyperframes] snapshot: frame 7/7 at 131.3s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte\.hyperframes\video-state.json
+
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte\snap_3
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte\snap_3\frame-00-at-103.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte\snap_3\frame-01-at-107.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte\snap_3\frame-02-at-112.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte\snap_3\frame-03-at-116.1s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte\snap_3\frame-04-at-120.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte\snap_3\frame-05-at-125.4s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte\snap_3\frame-06-at-131.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte\snap_3\contact-sheet.jpg (grid view for AI review)

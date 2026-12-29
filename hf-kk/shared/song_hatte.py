@@ -47,7 +47,7 @@ SC = [
  ("bars", 108.69, "turn", (1.0, 1.1, 50, 50), {}, [["ಬಾಗ್ಲು@109.0|ಮುಚ್ಚಿದ್ವು@109.7|ಊರಿನ್@110.55|ಎಲ್ಲಾ@111.3|bar-u@111.8", 112.65]]),
  ("envy", 112.76, "fold", (1.0, 1.12, 50, 50), {}, [["ಈಗ@112.95|stock-u@113.66|ಇರೋದು@114.38|ನಮ್ದೊಂದೇ@114.93|car-u!@115.81", 116.7]]),
  ("terrace2", 116.83, "dice", (1.75, 1.0, 38, 42), {}, [["ರೋಹನ್@117.24|phone-ಅಲ್ಲಿ@118.1|ಮತ್ತೆ@119.1|ಅಳ್ತಾನೆ@120.37", 121.2], ["Soda-ನೂ@121.45|ಖಾಲಿ@122.13|ಈಗ@122.95|ನೀರ್@123.96|ಕುಡೀತಾನೆ!@124.45", 126.0]]),
- ("back2", 128.8, "dice", (1.0, 1.1, 50, 50), {}, [[C2[0], 133.0]]),
+ ("back2", 126.25, "dice", (1.0, 1.1, 50, 50), {}, [[C2[0], 133.0]]),
  ("cricket", 133.1, "vfold", (1.0, 1.1, 50, 50), {}, [[C2[1], 137.0]]),
  ("cat", 137.17, "fold", (1.0, 1.1, 50, 45), {}, [[C2[2], 140.95]]),
  ("clap", 141.0, "fold", (1.0, 1.1, 50, 45), {}, [[C2[3], 142.2], [C2[4], 145.2]]),
@@ -63,9 +63,9 @@ SC = [
  ("family", 177.3, "cut", (1.0, 1.1, 60, 40), {}, [["ಮಗಾ...@177.36|ಐದೇ@177.9|ನಿಮಿಷ.@178.4", 180.0]]),
  ("one", 184.72, "dice", (1.0, 1.14, 45, 55), {}, []),
 ]
-SH = [(60.93, 70, 60), (62.83, 960, 60), (69.07, 60, 70), (71.1, 1330, 110), (130.08, 90, 90), (131.97, 880, 60), (138.21, 90, 90), (140.48, 960, 60), (158.9, 1330, 110), (160.8, 90, 90), (166.7, 90, 90), (168.7, 1330, 110)]
+SH = [(60.93, 70, 60), (62.83, 960, 60), (69.07, 60, 70), (71.1, 1330, 110), (130.08, 90, 90), (131.97, 880, 60), (138.21, 760, 50), (140.48, 780, 50), (158.9, 1330, 110), (160.8, 90, 90), (166.7, 90, 90), (168.7, 1330, 110)]
 CARDS = [("MISS<br>A TURN", "ಒಂದು ಸುತ್ತು<br>ಕಾಯಿರಿ", 60.0, 63.2, 1500, 110, 5), ("YOU ARE<br>HERE.<br>STILL.", "ಇನ್ನೂ<br>ಇಲ್ಲೇ", 77.1, 79.8, 70, 90, -5), ("LUNCH<br>FOR ALL", "ಎಲ್ರಿಗೂ<br>ಚಿತ್ರಾನ್ನ", 97.1, 100.0, 1530, 60, 6), ("STOCK 8<br>OPENED 0", "ಸ್ಟಾಕ್ ಇದೆ,<br>ಪಾರ್ಟಿ ಇಲ್ಲ", 113.4, 116.5, 1500, 90, 5),
-         ("GO BACK<br>2 SQUARES", "ಎರಡು ಮನೆ<br>ಹಿಂದಕ್ಕೆ", 129.3, 132.8, 1500, 110, 6), ("CAT ON<br>FLYOVER", "ಎದ್ದೇಳೋವರ್ಗೂ<br>ಕಾಯಿರಿ", 137.8, 140.7, 1500, 90, -5), ("EVERYBODY<br>WINS", "ಎಲ್ರೂ<br>ಗೆದ್ರು!", 162.4, 165.2, 1500, 90, 5)]
+         ("GO BACK<br>2 SQUARES", "ಎರಡು ಮನೆ<br>ಹಿಂದಕ್ಕೆ", 129.3, 132.8, 1500, 110, 6), ("CAT ON<br>FLYOVER", "ಎದ್ದೇಳೋವರ್ಗೂ<br>ಕಾಯಿರಿ", 137.8, 140.7, 60, 70, -5), ("EVERYBODY<br>WINS", "ಎಲ್ರೂ<br>ಗೆದ್ರು!", 162.4, 165.2, 1500, 90, 5)]
 have = lambda F, f: os.path.exists(os.path.join(F, f))
 OLD = {}
 
@@ -91,9 +91,9 @@ def full():
             w = L(s); st = max(g + (.12 if g == a else .0), w[0][1] - .5) if w[0][1] - g > .3 else w[0][1] - .24
             p.road([w], st, min(e, b - .02), size=78 if sum(len(q[0]) for q in w) < 34 else 70, y=900); g = e
     for t, x, y in SH: p.shout(SU, t, x, y, rot=-8 if x < 900 else 7)
-    for en, kn, a, b, x, y, r in CARDS: p.card(en, kn, a, b, x, y, rot=r, es=50 if len(max(en.split("<br>"), key=len)) < 9 else 41)
+    for en, kn, a, b, x, y, r in CARDS: p.card(en, kn, a, b, x, y, rot=r, es=50 if len(max(en.split("<br>"), key=len)) < 9 else 41, ks=38 if len(max(kn.split("<br>"), key=len)) < 11 else 31)
     lid(p, 12.5, near(16.42), 1230, 580, .98, 290, 235)
-    for t, w, x in ((150.62, "ಮೂರು!", 300), (151.0, "ಎರಡು!", 800), (151.48, "ಒಂದು!", 1300)): p.shout(w, t, x, 90, size=130, rot=-4, hold=153.9 - t, col="y")
+    for t, w, x in ((150.62, "ಮೂರು!", 110), (151.0, "ಎರಡು!", 700), (151.48, "ಒಂದು!", 1270)): p.shout(w, t, x, 90, size=130, rot=-4, hold=153.9 - t, col="y")
     p.write(os.path.join(K, "hatte")); print(len(SC), "scenes; missing:", miss)
 
 
@@ -103,7 +103,7 @@ def short():
     F = os.path.join(K, "hatte-short", "assets", "img"); miss = []; by = {s[0]: s for s in SC}
     # picture, words from, start, how, words: top edge, size, words a row (0 = all in one)
     S = [("s_back2", "back2", a0, "first", 1170, 74, 2), ("s_shout", "cricket", 133.1, "vfold", 1140, 74, 3), ("s_cat", "cat", 137.17, "fold", 1395, 56, 0), ("s_clap", "clap", 141.0, "vfold", 1330, 66, 0),
-         ("s_shake", "shake", 145.3, "fold", 1185, 74, 3), ("s_midnight", "midnight", 150.5, "cut", 850, 74, 0), ("s_green", "green", 154.2, "cut", 480, 74, 2)]
+         ("s_shake", "shake", 145.3, "fold", 1185, 74, 3), ("s_midnight", "midnight", 150.5, "cut", 850, 74, 0), ("s_green", "green", 154.2, "cut", 470, 74, 3)]
     cut = [near(s[2]) if s[3] not in ("first", "cut") else s[2] for s in S] + [b0]
     for n, (k, o, _, tin, y, z, per) in enumerate(S):
         a, b = cut[n], cut[n + 1]; im = k + ".jpg"; wide = k in ("s_midnight", "s_green")
@@ -117,7 +117,7 @@ def short():
             if len(w) == 2 and per: r = [w[:1], w[1:]]
             p.road(r, max(w[0][1] - .3, a), min(e, b - .02), size=z, y=y, cw=round(z * 2.45), xl=40, xr=130)
     for t, x, y in SH:
-        if a0 < t < b0: p.shout(SU, t, 90 if x < 900 else 440, 300, size=120, rot=-8 if x < 900 else 7)
+        if a0 < t < b0: p.shout(SU, t, 90 if t < 137 else 440, 300 if t < 137 else 260, size=120, rot=-8 if t < 137 else 7)
     for en, kn, a, b, x, y, r in CARDS:
         if a0 < a < b0: p.card(en, kn, a, b, 590 if r > 0 else 80, 290, w=320, rot=r, es=44, ks=33)
     for t, w, x in ((150.62, "ಮೂರು!", 90), (151.0, "ಎರಡು!", 265), (151.48, "ಒಂದು!", 440)): p.shout(w, t, x, 300 + (x - 90), size=105, rot=-4, hold=153.9 - t, col="y")
