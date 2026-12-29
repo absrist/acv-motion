@@ -4,7 +4,7 @@ Prints per scene: picture, x, y (1080p), size in pixels, distance, object, polyg
 import bpy, sys, os, time, numpy as np
 from mathutils import Vector
 a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []; NAME = a[0] if a else os.path.basename(bpy.data.filepath)[:-6]; NP = int(a[1]) if len(a) > 1 else 5; LEAST = float(a[2]) if len(a) > 2 else 34
-sc = bpy.context.scene; cam = sc.camera; f0, f1 = sc.frame_start, sc.frame_end; F = sorted({round(f0 + (f1 - f0) * k / max(1, NP - 1)) for k in range(NP)}); T0 = time.time(); K = {}; found = {}; CELL = 24; RAD = 3
+sc = bpy.context.scene; cam = sc.camera; f0, f1 = sc.frame_start, sc.frame_end; F = sorted({round(f0 + (f1 - f0) * k / max(1, NP - 1)) for k in range(NP)}); T0 = time.time(); K = {}; found = {}; CELL = 24
 def leafy(n): n = n.lower(); return any(w in n for w in ("leaf", "leaves", "foliage", "frond", "twig", "needle")) and not any(w in n for w in ("floor", "litter", "ground", "fallen"))
 def mesh(ob):
     me = ob.data; k = (me.name, len(me.polygons))
@@ -27,9 +27,10 @@ for f in F:
         if not ok.any(): continue
         s = abs(np.linalg.det(T[:3, :3])) ** (1 / 3); j = np.nonzero(ok)[0]; X.append(x[j] * 960 + 960); Y.append(540 - y[j] * 540); Z.append(z[j]); SZ.append(np.sqrt(q[1][j]) * s / z[j] / zx * 960); WHO.append(np.full(len(j), len(names))); IDX.append(q[2][j]); names.append((ob.name, q[3]))
     if not X: continue
-    X, Y, Z, SZ, WHO, IDX = map(np.concatenate, (X, Y, Z, SZ, WHO, IDX)); gx = ((X + 120) // CELL).astype(int); gy = ((Y + 120) // CELL).astype(int); H = np.zeros((60, 95), np.float32); big = SZ > 5; np.add.at(H, (np.clip(gy[big], 0, 59), np.clip(gx[big], 0, 94)), 1)
-    P = np.pad(H, RAD); B = sum(P[RAD + dy:RAD + dy + 60, RAD + dx:RAD + dx + 95] for dy in range(-RAD, RAD + 1) for dx in range(-RAD, RAD + 1)); n = B[np.clip(gy, 0, 59), np.clip(gx, 0, 94)]
-    for k in np.nonzero((n <= 3) & (SZ > LEAST) & (X > 0) & (X < 1920) & (Y > 0) & (Y < 1080))[0][:60]:
+    X, Y, Z, SZ, WHO, IDX = map(np.concatenate, (X, Y, Z, SZ, WHO, IDX)); gx = ((X + 120) // CELL).astype(int); gy = ((Y + 120) // CELL).astype(int); gz = np.clip((np.log(np.maximum(Z, .3) / .3) / np.log(1.22)).astype(int), 0, 39); gy = np.clip(gy, 0, 59); gx = np.clip(gx, 0, 94); H = np.zeros((40, 60, 95), np.float32); np.add.at(H, (gz, gy, gx), 1)      # only leaves at a similar distance count as neighbours: a near twig in front of a far tree is loose too
+    def box(R): P = np.pad(H, ((1, 1), (R, R), (R, R))); return sum(P[1 + dz:41 + dz, R + dy:R + dy + 60, R + dx:R + dx + 95] for dz in (-1, 0, 1) for dy in range(-R, R + 1) for dx in range(-R, R + 1))
+    n = np.where(SZ < 70, box(3)[gz, gy, gx], box(5)[gz, gy, gx]); A = H.sum(0); Q = np.pad(A, 3); N3 = sum(Q[3 + dy:63 + dy, 3 + dx:98 + dx] for dy in range(-3, 4) for dx in range(-3, 4))[gy, gx]      # N3 = every leaf within 70 pixels, near or far
+    for k in np.nonzero(((n <= 2) | (N3 <= 3)) & (SZ > LEAST) & (X > 0) & (X < 1920) & (Y > 0) & (Y < 1080))[0][:60]:
         o = C.translation; t = C @ Vector(((X[k] - 960) / 960 * zx * Z[k], (540 - Y[k]) / 540 * zy * Z[k], -Z[k])); d = (t - o); L = d.length; d.normalize(); h = sc.ray_cast(dg, o + d * .02, d, distance=L * .97)
         if h[0]: continue
         b = sc.ray_cast(dg, t + d * .05 * max(.2, L / 10), d); found.setdefault((names[WHO[k]], int(IDX[k])), []).append((f, round(float(X[k])), round(float(Y[k])), round(float(SZ[k])), round(float(Z[k]), 1), int(n[k]), b[4].name if b[0] else "sky"))
