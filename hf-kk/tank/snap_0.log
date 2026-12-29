@@ -1,4 +1,4 @@
-◆  Capturing 3 frames at [37.26s, 50.46s, 142.5s] from tank
+◆  Capturing 7 frames at [1s, 16.5s, 21s, 25.3s, 27s, 32s, 77.5s] from tank
 [HyperFrames] Not inlining "assets/img/w_banyan.png" (3.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/w_lorry.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/w_banyan.png" (3.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
@@ -13,14 +13,22 @@
 [HyperFrames] Not inlining "assets/img/w_lorry.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 
    Fonts: 4 loaded
-[hyperframes] snapshot: frame 1/3 at 37.26s
-[hyperframes] snapshot: frame 2/3 at 50.46s
-[hyperframes] snapshot: frame 3/3 at 142.5s
+[hyperframes] snapshot: frame 1/7 at 1s
+[hyperframes] snapshot: frame 2/7 at 16.5s
+[hyperframes] snapshot: frame 3/7 at 21s
+[hyperframes] snapshot: frame 4/7 at 25.3s
+[hyperframes] snapshot: frame 5/7 at 27s
+[hyperframes] snapshot: frame 6/7 at 32s
+[hyperframes] snapshot: frame 7/7 at 77.5s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\.hyperframes\video-state.json
 
-◇  3 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\frame-00-at-37.26s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\frame-01-at-50.46s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\frame-02-at-142.5s.png
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\frame-00-at-1s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\frame-01-at-16.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\frame-02-at-21s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\frame-03-at-25.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\frame-04-at-27s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\frame-05-at-32s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\frame-06-at-77.5s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_0\contact-sheet.jpg (grid view for AI review)
