@@ -20,7 +20,7 @@ ROAD = REN + "INTRO_S07_road_v2/INTRO_S07_v2_final.mp4"; road = os.path.exists(R
 N.MOV.update({"farmpush": [G + "Cold open v1/INTRO_S02_gajanur_farm_push_v1.mp4"], "tvblue": [G + "CH06 v1/CH06_S11_street-in-blue_v1.mp4"], "xlookf": [G + "CH12 v1/CH12_S03B_men-look-inside_v1.mp4"], "mapoct": [G + "CH10 final v2/Plates/CH10_S11a_govindaraj-freed_plate_v2.mp4", G + "CH06 v1/Overlays/CH06_S38_sathyamangalam_places_v1.mov"]})
 if road: N.MOV["roadf"] = [ROAD]
 N.MOV["m1map2"] = [CL + "m1plate.mp4"] + [G + f"CH09 v1/Overlays/CH09_M1_{x}_v1.mov" for x in ("map-gajanur-kamagere_routes", "map-gajanur-kamagere_places", "25-august-2002_dates")]      # the teal map: plate and its 3 layers
-B.X.STILL.update({"stop4": G + "CH11 v1/CH11_S06_bus-stop-wide_4K_v1.png", "vandark": G + "CH12 v1/CH12_S08_when-its-quiet_4K_v1.png", "cloth": G + "ENDING v1/ENDING_S05_earth-in-a-cloth_4K_v2.png", "cloth0": G + "ENDING v1/ENDING_S06b_cloth-empty_4K_v2.png"})
+B.X.STILL.update({"stop4": G + "CH11 v1/CH11_S06_bus-stop-wide_4K_v2.png", "vandark": G + "CH12 v1/CH12_S08_when-its-quiet_4K_v1.png", "cloth": G + "ENDING v1/ENDING_S05_earth-in-a-cloth_4K_v2.png", "cloth0": G + "ENDING v1/ENDING_S06b_cloth-empty_4K_v2.png"})
 # ---- lines whose sentences get their own picture
 L12 = F.P["XII"]; a12 = next(i for i, x in enumerate(L12) if x[1] and x[1].startswith("Monday, 18")); b12 = next(i for i, x in enumerate(L12) if x[1] and x[1].startswith("And Veerappan.")); T0 = B.timed
 NEWWORDS = {"2 reports have a truck across the road.": "1 report has a truck across the road. Another has it parked at the side."}      # the old line was wrong (27 Dec, 16:30); in its time, the script itself is corrected at the rewrite
