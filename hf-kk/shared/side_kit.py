@@ -52,8 +52,7 @@ class Side(Page):
         if not v or t - q / 2 < self.t0: return
         i = self.uid("w"); W = self.W
         self.html.append(f'<div class="clip layer" id="{i}" data-start="{v[0]}" data-duration="{v[1]}" data-track-index="7" style="inset:0;z-index:{z}"><div class="in"><img class="wp" src="assets/img/{img}" style="left:{-w / 2:.0f}px;width:{w}px;height:112%;top:-6%;object-fit:fill"></div></div>')
-        a, b = (-w * .1, W + w * .1) if dr > 0 else (W + w * .1, -w * .1)
-        a, b = (0, W) if dr > 0 else (W, 0)
+        a, b = (-w * .5, W + w * .5) if dr > 0 else (W + w * .5, -w * .5)  # comes in and goes out whole; the join stays behind it all the way
         self.tw(f"#{i} .in", {"x": a}, {"x": b}, t - q / 2, q, E)
 
     def boards(self, groups, h=40, top=0, gap=14, left=0, right=0):

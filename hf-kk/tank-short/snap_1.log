@@ -1,0 +1,13 @@
+◆  Capturing 1 frames at [33.5s] from tank-short
+[HyperFrames] Not inlining "assets/img/w_lorry.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/w_banyan.png" (3.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/w_boat.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 4 loaded
+[hyperframes] snapshot: frame 1/1 at 33.5s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\.hyperframes\video-state.json
+
+◇  1 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_1
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_1\frame-00-at-33.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_1\contact-sheet.jpg (grid view for AI review)

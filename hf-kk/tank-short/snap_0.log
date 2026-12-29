@@ -1,18 +1,25 @@
-◆  Capturing 1 frames at [51.5s] from tank-short
+◆  Capturing 7 frames at [2.6s, 7.3s, 9.5s, 15.9s, 19.3s, 24s, 29.95s] from tank-short
 [HyperFrames] Not inlining "assets/img/w_lorry.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/w_banyan.png" (3.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/w_boat.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
-[HyperFrames] Not inlining "assets/img/w_boat.png" (2.3 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 
    Fonts: 4 loaded
-[hyperframes] snapshot: frame 1/1 at 51.5s
+[hyperframes] snapshot: frame 1/7 at 2.6s
+[hyperframes] snapshot: frame 2/7 at 7.3s
+[hyperframes] snapshot: frame 3/7 at 9.5s
+[hyperframes] snapshot: frame 4/7 at 15.9s
+[hyperframes] snapshot: frame 5/7 at 19.3s
+[hyperframes] snapshot: frame 6/7 at 24s
+[hyperframes] snapshot: frame 7/7 at 29.95s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\.hyperframes\video-state.json
 
-◇  1 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0\frame-00-at-51.5s.png
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0\frame-00-at-2.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0\frame-01-at-7.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0\frame-02-at-9.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0\frame-03-at-15.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0\frame-04-at-19.3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0\frame-05-at-24s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0\frame-06-at-29.95s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank-short\snap_0\contact-sheet.jpg (grid view for AI review)
-
-  2 HyperFrames skills out of date or missing.
-  For the user: npx hyperframes skills update refreshes them.
-

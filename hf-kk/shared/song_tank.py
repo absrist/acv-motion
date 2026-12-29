@@ -12,7 +12,7 @@ FT = lambda a, b, s=128: (s, [[("FULL", a, "y"), ("TANK!", b, "y")]])
 def chorus(o, last=("ಕಡಲು", "ಗಾಡಿ")):
     """the three scenes of a chorus; o = seconds after the first one"""
     t = lambda x: round(x + o, 2)
-    return ([FT(t(59.16), t(59.5)), FT(t(60.57), t(60.89)), (100, [[("ಟೆನ್ಷನ್", t(61.93)), ("ಖಾಲಿ!", t(62.5), "r")]])],
+    return ([FT(t(59.16), t(59.5)), FT(t(60.57), t(60.89)), (100, [[("tension", t(61.93)), ("ಖಾಲಿ!", t(62.5), "r")]])],
             [FT(t(63.3), t(63.63)), (92, [[("ಹಾಡು", t(64.66), "b"), ("ಹಾಕು,", t(65.36), "b"), ("sound-u", t(66.05), "y"), ("ಇರ್ಲಿ", t(66.66), "b")]])],
             [(84, [[(last[0], t(67.4)), ("ಸಿಗೋವರ್ಗೂ", t(67.94)), (last[1], t(68.7)), ("ಓಡ್ಲಿ", t(69.35))]]), FT(t(70.15), t(70.46))])
 
@@ -92,7 +92,7 @@ def short():
     p = Side("tank-short", 1080, 1920, round(b0 - a0, 3), t0=a0, bg="#0d1420", title="Full Tank | Short", beat=.68572)
     F = os.path.join(K, "tank-short", "assets", "img"); miss = []
     two = lambda g, s: [(s if len(r[0][1]) > 1 else z, [r[0][i:i + 2] for i in range(0, len(r[0]), 2)]) for z, r in g]
-    tall = lambda g: [(150, [[w] for w in r[0]]) if r[0][0][0] == "FULL" else (112, [r[0][i:i + 2] for i in range(0, len(r[0]), 2)]) for z, r in g]
+    tall = lambda g: [(130, [[w] for w in r[0]]) if r[0][0][0] == "FULL" else (90 if any(len(w[0]) > 8 for w in r[0]) else 112, [r[0][i:i + 2] for i in range(0, len(r[0]), 2)]) for z, r in g]
     by = {s[0]: s[3] for s in SC}
     S = [("v_fog", 50.3, dict(jolt=5, pan=40), tall(by["fog"]) + tall(by["lemon"])), ("v_falls", 58.1, dict(jolt=6, pan=40), tall(C1[0])), ("v_tea", 63.15, dict(pan=40), tall(C1[1])),
          ("v_shelter", 67.26, dict(jolt=5, pan=40), tall(C1[2])), ("v_road", 72.2, dict(jolt=6, pan=40), []), ("v_net", 76.8, dict(jolt=5, pan=40), [(190, [[("ಹೇ!", 80.12, "y")]])]),
@@ -101,8 +101,8 @@ def short():
     for n, (k, _, o, gr) in enumerate(S):
         im = k + ".jpg"
         if not have(F, im): miss.append(k); im = "push.jpg"
-        p.scene(im, cut[n], cut[n + 1], first=n == 0, last=n == len(S) - 1, inner=p.boards(gr, h=46, top=150) if gr else "", **o); p.flush()
-        w, ww = WIPE[(2, 1, 2, 0, 0, 3, 3)[n]]
+        p.scene(im, cut[n], cut[n + 1], first=n == 0, last=n == len(S) - 1, inner=p.boards(gr, h=46, top=240) if gr else "", **o); p.flush()
+        w, ww = WIPE[(2, 1, 2, 0, 0, 3, 0)[n]]
         if n and have(F, w + ".png"): p.wipe(w + ".png", cut[n], ww, q=T)
     p.write(os.path.join(K, "tank-short")); print("short", p.dur, "missing", miss)
 

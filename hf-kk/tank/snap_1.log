@@ -1,4 +1,4 @@
-◆  Capturing 1 frames at [84.5s] from tank
+◆  Capturing 5 frames at [105.5s, 119s, 143s, 184.8s, 210s] from tank
 [HyperFrames] Not inlining "assets/img/w_banyan.png" (3.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/w_lorry.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 [HyperFrames] Not inlining "assets/img/w_banyan.png" (3.1 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
@@ -13,10 +13,18 @@
 [HyperFrames] Not inlining "assets/img/w_lorry.png" (2.8 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
 
    Fonts: 4 loaded
-[hyperframes] snapshot: frame 1/1 at 84.5s
+[hyperframes] snapshot: frame 1/5 at 105.5s
+[hyperframes] snapshot: frame 2/5 at 119s
+[hyperframes] snapshot: frame 3/5 at 143s
+[hyperframes] snapshot: frame 4/5 at 184.8s
+[hyperframes] snapshot: frame 5/5 at 210s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\.hyperframes\video-state.json
 
-◇  1 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_1
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_1\frame-00-at-84.5s.png
+◇  5 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_1
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_1\frame-00-at-105.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_1\frame-01-at-119s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_1\frame-02-at-143s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_1\frame-03-at-184.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_1\frame-04-at-210s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tank\snap_1\contact-sheet.jpg (grid view for AI review)
