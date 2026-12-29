@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="kn"><head><meta charset="UTF-8"><title>Full Tank | Short</title>
+<meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>@font-face{font-family:"AK";src:url("assets/fonts/AnekKannada.ttf");font-weight:100 800;font-stretch:75% 125%}
+@font-face{font-family:"UB";src:url("assets/fonts/Unbounded.ttf");font-weight:200 900}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#0d1420}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0d1420}
+.shot,.layer{position:absolute;overflow:hidden}.shot .in,.shot .cam,.layer .in{position:absolute;inset:0}.shot .in{overflow:hidden}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tx{position:absolute;white-space:nowrap}.tx .w{display:inline-block;white-space:pre}
+@font-face{font-family:NK;src:url("assets/fonts/NotoSansKannada.ttf");font-weight:100 900;font-stretch:62.5% 100%}
+@font-face{font-family:OV;src:url("assets/fonts/Overpass.ttf");font-weight:100 900}
+.gan{position:absolute;left:-60px;right:-60px;height:var(--h);background:repeating-linear-gradient(60deg,#0000 0 26px,#8d979c 26px 31px,#0000 31px 52px),repeating-linear-gradient(-60deg,#0000 0 26px,#737d82 26px 31px,#0000 31px 52px);border-top:9px solid #aab3b7;border-bottom:9px solid #858f94;filter:drop-shadow(0 6px 6px #0007)}
+.row{position:absolute;left:0;right:0;display:flex;align-items:flex-start;justify-content:center;gap:16px;perspective:1100px}
+.bd{position:relative;transform-origin:50% -14px;font-family:OV,NK;font-weight:800;line-height:1.18;white-space:nowrap;color:#fff;background:linear-gradient(180deg,#0f7a4b,#0a6a3f);border-radius:12px;padding:.24em .42em .2em;box-shadow:inset 0 0 0 5px #0a6a3f,inset 0 0 0 9px #fff,0 14px 20px #0009}
+.bd:before,.bd:after{content:"";position:absolute;top:-16px;width:7px;height:18px;background:#8a9499}.bd:before{left:16%}.bd:after{right:16%}
+.bd.b{background:linear-gradient(180deg,#1b56b8,#14469c);box-shadow:inset 0 0 0 5px #14469c,inset 0 0 0 9px #fff,0 14px 20px #0009}
+.bd.y{background:linear-gradient(180deg,#ffd21f,#f3b900);color:#17130a;box-shadow:inset 0 0 0 5px #f3b900,inset 0 0 0 9px #17130a,0 14px 20px #0009}
+.bd.r{background:linear-gradient(180deg,#d3262a,#b3171d);box-shadow:inset 0 0 0 5px #b3171d,inset 0 0 0 9px #fff,0 14px 20px #0009}
+.rs{position:absolute;border-radius:50%;background:#fbfaf5;display:flex;align-items:center;justify-content:center;text-align:center;font-family:OV,NK;font-weight:900;color:#16130f;line-height:.98;box-shadow:0 16px 26px #000a}
+.rs:before{content:"";position:absolute;inset:0;border-radius:50%;border:var(--b) solid #d0161c}
+.pole{position:absolute;left:50%;width:18px;margin-left:-9px;background:linear-gradient(90deg,#6f787c,#c9d0d3 45%,#7d868a)}
+.wp{position:absolute;top:0;height:100%;filter:blur(5px)}
+.ga text{font-family:OV;font-weight:800}
+.ms{position:absolute;text-align:center;font-family:OV,NK;font-weight:800;color:#15130f;background:linear-gradient(180deg,#f2b600 0 34%,#f6f3ea 34%);box-shadow:inset 0 0 0 2px #0003,0 10px 16px #0009}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="35.657" data-width="1080" data-height="1920">
+<audio id="song" class="clip" src="assets/song.mp3" data-start="0" data-duration="35.657" data-track-index="0" data-volume="1" data-media-start="50.287"></audio>
+<div class="clip shot" id="s13" data-start="0.0" data-duration="8.116" data-track-index="2" style="inset:0;z-index:3"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 50%"><img src="assets/img/push.jpg" style="object-position:50% 50%"></div></div><div class="gan" style="--h:46px;top:150px"></div><div id="r1" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd b" id="b2" style="font-size:112px">ಶಿರಾಡಿ</div><div class="bd b" id="b3" style="font-size:112px">ಘಾಟು,</div></div><div class="row" style="top:195px"><div class="bd " id="b4" style="font-size:112px">ಮಂಜೇ</div><div class="bd " id="b5" style="font-size:112px">ಮಂಜು</div></div></div><div id="r6" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd " id="b7" style="font-size:112px">ಹಿಂದಿನ</div><div class="bd " id="b8" style="font-size:112px">ಸೀಟಲ್ಲಿ</div></div></div><div id="r9" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd r" id="b10" style="font-size:112px">ವಾಂತಿ</div><div class="bd " id="b11" style="font-size:112px">ಅಂತಾಳೆ</div></div><div class="row" style="top:195px"><div class="bd y" id="b12" style="font-size:112px">ಅಂಜು!</div></div></div></div></div>
+<div class="clip shot" id="s23" data-start="7.656" data-duration="5.431" data-track-index="3" style="inset:0;z-index:2"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 50%"><img src="assets/img/push.jpg" style="object-position:50% 50%"></div></div><div class="gan" style="--h:46px;top:150px"></div><div id="r14" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd y" id="b15" style="font-size:150px">FULL</div></div><div class="row" style="top:257px"><div class="bd y" id="b16" style="font-size:150px">TANK!</div></div></div><div id="r17" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd y" id="b18" style="font-size:150px">FULL</div></div><div class="row" style="top:257px"><div class="bd y" id="b19" style="font-size:150px">TANK!</div></div></div><div id="r20" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd " id="b21" style="font-size:112px">ಟೆನ್ಷನ್</div><div class="bd r" id="b22" style="font-size:112px">ಖಾಲಿ!</div></div></div></div></div>
+<div class="clip shot" id="s32" data-start="12.627" data-duration="4.574" data-track-index="1" style="inset:0;z-index:3"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 50%"><img src="assets/img/push.jpg" style="object-position:50% 50%"></div></div><div class="gan" style="--h:46px;top:150px"></div><div id="r24" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd y" id="b25" style="font-size:150px">FULL</div></div><div class="row" style="top:257px"><div class="bd y" id="b26" style="font-size:150px">TANK!</div></div></div><div id="r27" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd b" id="b28" style="font-size:112px">ಹಾಡು</div><div class="bd b" id="b29" style="font-size:112px">ಹಾಕು,</div></div><div class="row" style="top:195px"><div class="bd y" id="b30" style="font-size:112px">sound-u</div><div class="bd b" id="b31" style="font-size:112px">ಇರ್ಲಿ</div></div></div></div></div>
+<div class="clip shot" id="s41" data-start="16.741" data-duration="5.432" data-track-index="2" style="inset:0;z-index:2"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 50%"><img src="assets/img/push.jpg" style="object-position:50% 50%"></div></div><div class="gan" style="--h:46px;top:150px"></div><div id="r33" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd " id="b34" style="font-size:112px">ಕಡಲು</div><div class="bd " id="b35" style="font-size:112px">ಸಿಗೋವರ್ಗೂ</div></div><div class="row" style="top:195px"><div class="bd " id="b36" style="font-size:112px">ಗಾಡಿ</div><div class="bd " id="b37" style="font-size:112px">ಓಡ್ಲಿ</div></div></div><div id="r38" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd y" id="b39" style="font-size:150px">FULL</div></div><div class="row" style="top:257px"><div class="bd y" id="b40" style="font-size:150px">TANK!</div></div></div></div></div>
+<div class="clip shot" id="s42" data-start="21.713" data-duration="5.088" data-track-index="3" style="inset:0;z-index:3"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 50%"><img src="assets/img/push.jpg" style="object-position:50% 50%"></div></div></div></div>
+<div class="clip shot" id="s45" data-start="26.341" data-duration="4.918" data-track-index="1" style="inset:0;z-index:2"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 50%"><img src="assets/img/push.jpg" style="object-position:50% 50%"></div></div><div class="gan" style="--h:46px;top:150px"></div><div id="r43" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd y" id="b44" style="font-size:190px">ಹೇ!</div></div></div></div></div>
+<div class="clip layer" id="w46" data-start="26.341" data-duration="0.46" data-track-index="7" style="inset:0;z-index:9"><div class="in"><img class="wp" src="assets/img/w_palm.png" style="left:-403px;width:806px;height:112%;top:-6%;object-fit:fill"></div></div>
+<div class="clip shot" id="s50" data-start="30.799" data-duration="4.858" data-track-index="2" style="inset:0;z-index:3"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 50%"><img src="assets/img/push.jpg" style="object-position:50% 50%"></div></div><div class="gan" style="--h:46px;top:150px"></div><div id="r47" style="position:absolute;left:0px;right:0px;top:224px;height:10px;transform-origin:50% -20px"><div class="row" style="top:0px"><div class="bd b" id="b48" style="font-size:84px">Full story:</div></div><div class="row" style="top:150px"><div class="bd y" id="b49" style="font-size:84px">Kannada Klub</div></div></div></div></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#s13 .cam",{"scale": 1.12, "x": -40},{...{"scale": 1.12, "x": 40},duration:8.116,ease:"none"},0.000);
+tl.fromTo("#s13 .in",{x:0},{x:1080,duration:0.46,ease:"power2.inOut",immediateRender:false},7.656);
+tl.fromTo("#s13 .jo",{y:0},{y:-5,duration:0.3429,ease:"sine.inOut",repeat:21,yoyo:true},0.000);
+tl.fromTo("#b2",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},0.123);
+tl.fromTo("#b3",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},1.223);
+tl.fromTo("#b4",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},1.743);
+tl.fromTo("#b5",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},2.243);
+tl.fromTo("#b7",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},3.123);
+tl.fromTo("#b8",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},3.673);
+tl.fromTo("#b10",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},4.513);
+tl.fromTo("#b11",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},5.223);
+tl.fromTo("#b12",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},6.553);
+tl.fromTo("#r1",{y:0,opacity:1},{y:-260,opacity:0,duration:.11,ease:"power2.in",immediateRender:false},3.043);
+tl.fromTo("#r6",{y:0,opacity:1},{y:-260,opacity:0,duration:.11,ease:"power2.in",immediateRender:false},4.433);
+tl.fromTo("#s23 .cam",{"scale": 1.12, "x": -40},{...{"scale": 1.12, "x": 40},duration:5.431,ease:"none"},7.656);
+tl.fromTo("#s23 .in",{"x": -1080},{...{"x": 0},duration:0.460,ease:"power2.inOut"},7.656);
+tl.fromTo("#s23 .in",{x:0},{x:1080,duration:0.46,ease:"power2.inOut",immediateRender:false},12.627);
+tl.fromTo("#s23 .jo",{y:0},{y:-6,duration:0.3429,ease:"sine.inOut",repeat:13,yoyo:true},7.886);
+tl.fromTo("#b15",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},8.783);
+tl.fromTo("#b16",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},9.123);
+tl.fromTo("#b18",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},10.193);
+tl.fromTo("#b19",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},10.513);
+tl.fromTo("#b21",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},11.553);
+tl.fromTo("#b22",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},12.123);
+tl.fromTo("#r14",{y:0,opacity:1},{y:-260,opacity:0,duration:.11,ease:"power2.in",immediateRender:false},10.113);
+tl.fromTo("#r17",{y:0,opacity:1},{y:-260,opacity:0,duration:.11,ease:"power2.in",immediateRender:false},11.473);
+tl.fromTo("#s32 .cam",{"scale": 1.12, "x": -40},{...{"scale": 1.12, "x": 40},duration:4.574,ease:"none"},12.627);
+tl.fromTo("#s32 .in",{"x": -1080},{...{"x": 0},duration:0.460,ease:"power2.inOut"},12.627);
+tl.fromTo("#s32 .in",{x:0},{x:1080,duration:0.46,ease:"power2.inOut",immediateRender:false},16.741);
+tl.fromTo("#b25",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},12.923);
+tl.fromTo("#b26",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},13.253);
+tl.fromTo("#b28",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},14.283);
+tl.fromTo("#b29",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},14.983);
+tl.fromTo("#b30",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},15.673);
+tl.fromTo("#b31",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},16.283);
+tl.fromTo("#r24",{y:0,opacity:1},{y:-260,opacity:0,duration:.11,ease:"power2.in",immediateRender:false},14.203);
+tl.fromTo("#s41 .cam",{"scale": 1.12, "x": -40},{...{"scale": 1.12, "x": 40},duration:5.432,ease:"none"},16.741);
+tl.fromTo("#s41 .in",{"x": -1080},{...{"x": 0},duration:0.460,ease:"power2.inOut"},16.741);
+tl.fromTo("#s41 .in",{x:0},{x:1080,duration:0.46,ease:"power2.inOut",immediateRender:false},21.713);
+tl.fromTo("#s41 .jo",{y:0},{y:-5,duration:0.3429,ease:"sine.inOut",repeat:13,yoyo:true},16.971);
+tl.fromTo("#b34",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},17.023);
+tl.fromTo("#b35",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},17.563);
+tl.fromTo("#b36",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},18.323);
+tl.fromTo("#b37",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},18.973);
+tl.fromTo("#b39",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},19.773);
+tl.fromTo("#b40",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},20.083);
+tl.fromTo("#r33",{y:0,opacity:1},{y:-260,opacity:0,duration:.11,ease:"power2.in",immediateRender:false},19.693);
+tl.fromTo("#s42 .cam",{"scale": 1.12, "x": -40},{...{"scale": 1.12, "x": 40},duration:5.088,ease:"none"},21.713);
+tl.fromTo("#s42 .in",{"x": -1080},{...{"x": 0},duration:0.460,ease:"power2.inOut"},21.713);
+tl.fromTo("#s42 .in",{x:0},{x:1080,duration:0.46,ease:"power2.inOut",immediateRender:false},26.341);
+tl.fromTo("#s42 .jo",{y:0},{y:-6,duration:0.3429,ease:"sine.inOut",repeat:11,yoyo:true},21.943);
+tl.fromTo("#s45 .cam",{"scale": 1.12, "x": -40},{...{"scale": 1.12, "x": 40},duration:4.918,ease:"none"},26.341);
+tl.fromTo("#s45 .in",{"x": -1080},{...{"x": 0},duration:0.460,ease:"power2.inOut"},26.341);
+tl.fromTo("#s45 .in",{x:0},{x:1080,duration:0.46,ease:"power2.inOut",immediateRender:false},30.799);
+tl.fromTo("#s45 .jo",{y:0},{y:-5,duration:0.3429,ease:"sine.inOut",repeat:11,yoyo:true},26.571);
+tl.fromTo("#b44",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},29.743);
+tl.fromTo("#w46 .in",{"x": 0},{...{"x": 1080},duration:0.460,ease:"power2.inOut"},26.341);
+tl.fromTo("#s50 .cam",{"scale": 1.12, "x": -30},{...{"scale": 1.12, "x": 30},duration:4.858,ease:"none"},30.799);
+tl.fromTo("#s50 .in",{"x": -1080},{...{"x": 0},duration:0.460,ease:"power2.inOut"},30.799);
+tl.fromTo("#b48",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},31.623);
+tl.fromTo("#b49",{rotationX:-96,opacity:0},{rotationX:0,opacity:1,duration:.34,ease:"back.out(2.4)"},32.123);
+
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+</script></body></html>
