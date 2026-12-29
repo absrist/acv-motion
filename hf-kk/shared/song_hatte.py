@@ -19,7 +19,7 @@ C2 = chorus(69.7, "ಅದೇ@141.19|bus-u@141.5|ಹಿಂದೆ@141.9", "ಮೂ�
 SU = "ಸುಳ್ಳು!"
 # picture, start, how it comes in, camera (from, to, ox, oy), extra, lines of words [text, gone at]
 SC = [
- ("phone", 0, "first", (1.18, 1.04, 40, 60), dict(shake=5), []),
+ ("phone_call", 0, "first", (1.18, 1.04, 40, 60), dict(shake=5), []),
  ("board", 2.95, "fold", (1.02, 1.16, 62, 55), {}, []),
  ("cast", 5.45, "vfold", (1.02, 1.12, 50, 40), {}, [["ಎಲ್ಲಿದೀಯೋ?@5.6", 8.3]]),
  ("lie", 8.7, "cut", (1.0, 1.12, 50, 25), {}, [["ಬಂದ್ಬಿಟ್ಟೆ@8.9|ಮಗಾ...@9.98|ಹತ್ತೇ@10.55|ನಿಮಿಷ!@11.5", 12.25]]),
@@ -40,7 +40,7 @@ SC = [
  ("round", 75.9, "turn", (1.02, 1.12, 50, 50), {}, [["ಹತ್ತೇ!@76.41|ಹತ್ತೇ!@77.68|ಹತ್ತೇ@78.2|ನಿಮಿಷ!@78.7", 79.9]]),
  ("letters", 79.96, "dice", (1.0, 1.1, 55, 60), dict(shake=8), []),   # the title itself stands on the road, no squares needed
  ("wash", 84.03, "fold", (1.0, 1.14, 50, 50), {}, []),
- ("lunch", 88.6, "turn", (1.55, 1.0, 52, 82), {}, [["ಅಮ್ಮ@92.91|ತೆಗೆದ್ರು@93.71|ಚಿತ್ರಾನ್ನದ್@94.55|ಡಬ್ಬ@95.48", 96.35]]),
+ ("lunch", 88.6, "turn", (1.0, 1.16, 50, 62), {}, [["ಅಮ್ಮ@92.91|ತೆಗೆದ್ರು@93.71|ಚಿತ್ರಾನ್ನದ್@94.55|ಡಬ್ಬ@95.48", 96.35]]),
  ("pass", 96.49, "fold", (1.0, 1.08, 50, 50), {}, [["ಪಕ್ಕದ@96.6|ಕಾರಿಗೂ@97.42|ಕೊಟ್ರು@98.2|ಆಯ್ತು@98.9|ಹಬ್ಬ@99.56", 100.2]]),
  ("bajji", 100.3, "fold", (1.0, 1.12, 50, 50), {}, [["Auto@100.35|ಅಣ್ಣ@101.4|ಕೊಟ್ಟ@102.11|ಬಿಸಿ@102.6|ಬಜ್ಜಿ@103.13", 104.0]]),
  ("biker", 104.12, "vfold", (1.0, 1.12, 50, 40), {}, [["Bike@104.28|ಹುಡುಗನ್@105.32|ಜಾತಕ@106.17|ಕೇಳಿದ್ರು@106.79|ಅಜ್ಜಿ!@107.49", 108.4]]),
@@ -63,8 +63,8 @@ SC = [
  ("family", 177.3, "cut", (1.0, 1.1, 60, 40), {}, [["ಮಗಾ...@177.36|ಐದೇ@177.9|ನಿಮಿಷ.@178.4", 180.0]]),
  ("one", 184.72, "dice", (1.0, 1.14, 45, 55), {}, []),
 ]
-SH = [(60.93, 70, 60), (62.83, 960, 60), (69.07, 60, 70), (71.1, 1330, 110), (130.08, 90, 90), (131.97, 960, 60), (138.21, 90, 90), (140.48, 960, 60), (158.9, 1330, 110), (160.8, 90, 90), (166.7, 90, 90), (168.7, 1330, 110)]
-CARDS = [("MISS<br>A TURN", "ಒಂದು ಸುತ್ತು<br>ಕಾಯಿರಿ", 60.0, 63.2, 1500, 110, 5), ("YOU ARE<br>HERE.<br>STILL.", "ಇನ್ನೂ<br>ಇಲ್ಲೇ", 77.1, 79.8, 1500, 90, -5), ("LUNCH<br>FOR ALL", "ಎಲ್ರಿಗೂ<br>ಚಿತ್ರಾನ್ನ", 97.1, 100.0, 70, 80, -6), ("STOCK 8<br>OPENED 0", "ಸ್ಟಾಕ್ ಇದೆ,<br>ಪಾರ್ಟಿ ಇಲ್ಲ", 113.4, 116.5, 1500, 90, 5),
+SH = [(60.93, 70, 60), (62.83, 960, 60), (69.07, 60, 70), (71.1, 1330, 110), (130.08, 90, 90), (131.97, 880, 60), (138.21, 90, 90), (140.48, 960, 60), (158.9, 1330, 110), (160.8, 90, 90), (166.7, 90, 90), (168.7, 1330, 110)]
+CARDS = [("MISS<br>A TURN", "ಒಂದು ಸುತ್ತು<br>ಕಾಯಿರಿ", 60.0, 63.2, 1500, 110, 5), ("YOU ARE<br>HERE.<br>STILL.", "ಇನ್ನೂ<br>ಇಲ್ಲೇ", 77.1, 79.8, 70, 90, -5), ("LUNCH<br>FOR ALL", "ಎಲ್ರಿಗೂ<br>ಚಿತ್ರಾನ್ನ", 97.1, 100.0, 1530, 60, 6), ("STOCK 8<br>OPENED 0", "ಸ್ಟಾಕ್ ಇದೆ,<br>ಪಾರ್ಟಿ ಇಲ್ಲ", 113.4, 116.5, 1500, 90, 5),
          ("GO BACK<br>2 SQUARES", "ಎರಡು ಮನೆ<br>ಹಿಂದಕ್ಕೆ", 129.3, 132.8, 1500, 110, 6), ("CAT ON<br>FLYOVER", "ಎದ್ದೇಳೋವರ್ಗೂ<br>ಕಾಯಿರಿ", 137.8, 140.7, 1500, 90, -5), ("EVERYBODY<br>WINS", "ಎಲ್ರೂ<br>ಗೆದ್ರು!", 162.4, 165.2, 1500, 90, 5)]
 have = lambda F, f: os.path.exists(os.path.join(F, f))
 OLD = {}
@@ -73,8 +73,8 @@ OLD = {}
 def lid(p, a, b, W, H, s=1.0, x=0, y=0):
     """what is painted on the lid of the box"""
     t = f'''<div style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:BR,NK;font-weight:800;color:#a3221a;line-height:1">
-<div class="l1" style="font-size:{178 * s:.0f}px;line-height:1.12;text-shadow:0 5px 0 #e9a21c">ಹತ್ತೇ ನಿಮಿಷ</div><div class="l2" style="font-size:{60 * s:.0f}px;color:#17603a;letter-spacing:.02em;margin-top:{6 * s:.0f}px">HATTE NIMISHA</div>
-<div class="l3" style="font-size:{34 * s:.0f}px;color:#1d120b;margin-top:{30 * s:.0f}px;line-height:1.35">A game for 5 players, 1 bus and 0 progress<br>9 PM to midnight. Silk Board, ಬೆಂಗಳೂರು</div></div>'''
+<div class="l1" style="font-size:{178 * s:.0f}px;line-height:1.12;text-shadow:0 5px 0 #e9a21c">ಹತ್ತೇ ನಿಮಿಷ</div><div class="l2" style="font-size:{60 * s:.0f}px;color:#17603a;letter-spacing:.02em;margin-top:{40 * s:.0f}px">HATTE NIMISHA</div>
+<div class="l3" style="font-size:{34 * s:.0f}px;color:#1d120b;margin-top:{20 * s:.0f}px;line-height:1.35">A game for 5 players, 1 bus and 0 progress<br>9 PM to midnight. Silk Board, ಬೆಂಗಳೂರು</div></div>'''
     f = lambda y: dict(opacity=0, y=y)
     p.layer(t, a, b, (x, y, W, H), z=70, track=12, anim=[(".l1", dict(opacity=0, scale=1.5), dict(opacity=1, scale=1), a + .12, .26, "back.out(1.6)"), (".l2", f(26), f(0) | dict(opacity=1), a + 1.05, .3, "power3.out"), (".l3", f(20), f(0) | dict(opacity=1), a + 2.05, .35, "power3.out")])
 
