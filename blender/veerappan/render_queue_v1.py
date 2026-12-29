@@ -5,6 +5,8 @@
   python -I render_queue_v1.py done PC|Mac NAME [s]    the clip is finished, checked and on S: (s = seconds a frame, for the forecast)
   python -I render_queue_v1.py back NAME               give a claimed scene back
   python -I render_queue_v1.py skip NAME why           the user said no, or it gets a new version: nobody renders it
+  python -I render_queue_v1.py pause "the user's words"  nobody gets a new scene until `resume`; both loops end by themselves after the clip that's running (29 Dec). Then start the loops again
+  python -I render_queue_v1.py resume                  the pause is over
   python -I render_queue_v1.py open "the user's words" the yes. Before this, `next` gives nothing: no full render without the user's yes
 A claim is a folder made with mkdir, so only 1 machine can get it. The Mac takes the heavy ones (leaves, fire light, mist: 2 to 4 times faster there), the PC the light rooms; both go through the film in order.
 "first": 1 or more in the list = before everything else (27 Dec: the ambulance shots with people). "late": 1 = after everything else: new pictures the user hasn't seen yet (27 Dec, night).
@@ -28,9 +30,12 @@ def order(m):
     mine = sorted((e for e in L if e["pref"] == m), key=lambda e: (-e.get("first", 0), ch(e), e["w"] if m == "PC" else 0, e["name"])); other = sorted((e for e in L if e["pref"] != m and e["who"] == "any"), key=lambda e: (e.get("first", 0), ch(e), e["name"]), reverse=True); late = lambda q: [e for e in q if e.get("late")]; f = lambda q, k: [e for e in q if bool(e.get("first")) == k and not e.get("late")]; return f(mine, True) + f(other, True) + f(mine, False) + f(other, False) + late(mine) + late(other)
 def cmd(a):
     if a[0] == "open": wr(Q + "/OPEN.txt", f"{now()}: {a[1]}"); return print("open")
+    if a[0] == "pause": wr(Q + "/PAUSED.txt", f"{now()}: {a[1]}"); return print("paused")
+    if a[0] == "resume": wr(Q + "/PAUSED.txt", ""); return print("goes on")
     if a[0] == "next":
         m, k = a[1], int(a[2]) if len(a) > 2 else 1; assert m in ("PC", "Mac")
         if not rd(Q + "/OPEN.txt"): return print("CLOSED: no full renders before the user's yes")
+        if rd(Q + "/PAUSED.txt"): return print("CLOSED: PAUSED", rd(Q + "/PAUSED.txt"))
         got = [e for e in L if state(e["name"]) == (m, "running")][:k]
         for e in order(m):
             if len(got) >= k: break
@@ -54,5 +59,5 @@ def cmd(a):
         for e in sorted(L, key=lambda e: (ch(e), e["name"])):
             w, s = state(e["name"]); T[w or e["pref"]][0] += e["frames"] * (s != "skip"); T[w or e["pref"]][1] += e["frames"] * (s == "done"); n[0] += s != "skip"; n[1] += s == "done"; n[2] += s == "running"
             print(f"{e['name']:44s} {e['frames']:5d}  {(w + ' ' + s) if s else 'free, first choice ' + e['pref']}  {rd(D(e['name']) + '/done.txt')}")
-        print("OPEN" if rd(Q + "/OPEN.txt") else "CLOSED (waits for the user's yes)", "|", n[0], "scenes,", n[1], "done,", n[2], "running |", ", ".join(f"{m}: {v[1]} of {v[0]} frames" for m, v in T.items()))
+        print("PAUSED " + rd(Q + "/PAUSED.txt") if rd(Q + "/PAUSED.txt") else "OPEN" if rd(Q + "/OPEN.txt") else "CLOSED (waits for the user's yes)", "|", n[0], "scenes,", n[1], "done,", n[2], "running |", ", ".join(f"{m}: {v[1]} of {v[0]} frames" for m, v in T.items()))
 if __name__ == "__main__": cmd(sys.argv[1:] or ["list"])
