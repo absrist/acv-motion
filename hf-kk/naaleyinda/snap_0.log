@@ -1,23 +1,22 @@
-◆  Capturing 7 frames at [61.8s, 85.6s, 90.3s, 121.9s, 124.4s, 110.1s, 66.8s] from naaleyinda
+◆  Capturing 7 frames at [73.9s, 76.4s, 81.1s, 85.4s, 90.1s, 95.2s, 100.6s] from naaleyinda
 
-   Fonts: 2 loaded, 2 failed
-   Fonts FAILED: AK (100 800 normal), UB (200 900 normal)
-[hyperframes] snapshot: frame 1/7 at 61.8s
-[hyperframes] snapshot: frame 2/7 at 85.6s
-[hyperframes] snapshot: frame 3/7 at 90.3s
-[hyperframes] snapshot: frame 4/7 at 121.9s
-[hyperframes] snapshot: frame 5/7 at 124.4s
-[hyperframes] snapshot: frame 6/7 at 110.1s
-[hyperframes] snapshot: frame 7/7 at 66.8s
+   Fonts: 4 loaded
+[hyperframes] snapshot: frame 1/7 at 73.9s
+[hyperframes] snapshot: frame 2/7 at 76.4s
+[hyperframes] snapshot: frame 3/7 at 81.1s
+[hyperframes] snapshot: frame 4/7 at 85.4s
+[hyperframes] snapshot: frame 5/7 at 90.1s
+[hyperframes] snapshot: frame 6/7 at 95.2s
+[hyperframes] snapshot: frame 7/7 at 100.6s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\.hyperframes\video-state.json
 
 ◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-00-at-61.8s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-01-at-85.6s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-02-at-90.3s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-03-at-121.9s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-04-at-124.4s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-05-at-110.1s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-06-at-66.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-00-at-73.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-01-at-76.4s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-02-at-81.1s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-03-at-85.4s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-04-at-90.1s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-05-at-95.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\frame-06-at-100.6s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda\snap_0\contact-sheet.jpg (grid view for AI review)

@@ -1,13 +1,20 @@
-◆  Capturing 2 frames at [28.4s, 33s] from naaleyinda-short
+◆  Capturing 6 frames at [19.4s, 21.5s, 24.1s, 28.4s, 33s, 35.4s] from naaleyinda-short
 
-   Fonts: 2 loaded, 2 failed
-   Fonts FAILED: AK (100 800 normal), UB (200 900 normal)
-[hyperframes] snapshot: frame 1/2 at 28.4s
-[hyperframes] snapshot: frame 2/2 at 33s
+   Fonts: 4 loaded
+[hyperframes] snapshot: frame 1/6 at 19.4s
+[hyperframes] snapshot: frame 2/6 at 21.5s
+[hyperframes] snapshot: frame 3/6 at 24.1s
+[hyperframes] snapshot: frame 4/6 at 28.4s
+[hyperframes] snapshot: frame 5/6 at 33s
+[hyperframes] snapshot: frame 6/6 at 35.4s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\.hyperframes\video-state.json
 
-◇  2 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1\frame-00-at-28.4s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1\frame-01-at-33s.png
+◇  6 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1\frame-00-at-19.4s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1\frame-01-at-21.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1\frame-02-at-24.1s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1\frame-03-at-28.4s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1\frame-04-at-33s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1\frame-05-at-35.4s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\naaleyinda-short\snap_1\contact-sheet.jpg (grid view for AI review)
