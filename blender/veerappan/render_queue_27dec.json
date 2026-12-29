@@ -90,6 +90,13 @@
 "folder": "CH06 v1"
 },
 {
+"name": "CH06_S23_government-office_v2",
+"frames": 252,
+"w": 46,
+"who": "any",
+"folder": "CH06 v1"
+},
+{
 "name": "CH06_S24_empty-stage_v1",
 "frames": 360,
 "w": 17,
@@ -256,6 +263,13 @@
 },
 {
 "name": "CH08_S30_shelf-with-a-gap_v1",
+"frames": 384,
+"w": 37,
+"who": "any",
+"folder": "CH08 v1"
+},
+{
+"name": "CH08_S30_shelf-with-a-gap_v2",
 "frames": 384,
 "w": 37,
 "who": "any",
@@ -544,6 +558,13 @@
 },
 {
 "name": "ENDING_S07_television-from-behind_v1",
+"frames": 552,
+"w": 28,
+"who": "any",
+"folder": "ENDING v1"
+},
+{
+"name": "ENDING_S07_television-from-behind_v2",
 "frames": 552,
 "w": 28,
 "who": "any",

@@ -1,0 +1,6 @@
+"""2 quick pictures of a scene in full size (1920x1080, few samples, no motion blur), to look for faults before the long render: blender -b scene.blend -y --python look.py -- <out prefix> [.25,.8]"""
+import bpy, sys
+A = sys.argv[sys.argv.index("--") + 1:]; sc = bpy.context.scene; U = [float(u) for u in (A[1] if len(A) > 1 else ".25,.8").split(",")]
+pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "OPTIX"; pr.get_devices(); [setattr(d, "use", d.type == "OPTIX") for d in pr.devices]; sc.cycles.device = "GPU"
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1920, 1080, 100; sc.cycles.samples = 28; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .08; sc.cycles.use_denoising = True; sc.cycles.denoising_use_gpu = True; sc.render.use_motion_blur = False; sc.render.use_persistent_data = True; sc.cycles.transparent_max_bounces = max(128, sc.cycles.transparent_max_bounces); sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 93
+for u in U: f = round(sc.frame_start + u * (sc.frame_end - sc.frame_start)); sc.frame_set(f); sc.render.filepath = f"{A[0]}_{f:04d}.jpg"; bpy.ops.render.render(write_still=True); print("LOOK", sc.render.filepath.split("/")[-1], flush=True)
