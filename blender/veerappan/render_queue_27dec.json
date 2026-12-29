@@ -434,6 +434,14 @@
 "first": 2
 },
 {
+"name": "CH11_S06_bus-stop_v3",
+"frames": 120,
+"w": 41,
+"who": "any",
+"folder": "CH11 v1",
+"first": 2
+},
+{
 "name": "CH11_S07_two-tea-glasses_v1",
 "frames": 264,
 "w": 68,
