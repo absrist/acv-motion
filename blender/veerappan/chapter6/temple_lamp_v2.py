@@ -40,7 +40,7 @@ for o in [o for o in D if o.type == "MESH" and any(k in o.name.lower() for k in 
     print("[lamp] matt:", o.name, [m.name for m in o.data.materials if m], flush=True)
 # no 2nd flame mirrored in the top step (in the dark it was as bright as the lamp): floor and steps don't mirror at all. Specular .06 isn't enough, the camera looks along them
 DU = {}
-for o in [o for o in D if o.type == "MESH" and o.name.startswith(("ACV_temple_plat", "ACV_temple_step"))]:
+for o in [o for o in D if o.type == "MESH" and o.name.startswith(("ACV_temple_plat", "ACV_temple_step", "ACV_temple_ps"))]:
     for i, m in enumerate(o.data.materials):
         if not m or not m.use_nodes or m.name.endswith("_dull"): continue
         d = DU.get(m.name) or m.copy(); DU[m.name] = d; d.name = m.name.replace("_matt", "") + "_dull"; o.data.materials[i] = d
