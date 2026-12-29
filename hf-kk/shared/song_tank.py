@@ -45,7 +45,7 @@ SC = [
  ("photo", 113.89, dict(cam=(1.08, 1.16)), [(88, [[("photo", 114.07, "y"), ("ತೆಗ್ಯೋಕೆ", 114.5)]]), (88, [[("ಎಲ್ರೂ", 115.26), ("ರೆಡಿ", 115.9)]])]),
  ("wave", 116.46, dict(), [(88, [[("ಅಲೆ", 116.55, "b"), ("ಬಂತು", 116.8, "b"), ("ನೋಡು,", 117.14, "b"), ("ಓಡಿ", 118.14, "r"), ("ಓಡಿ!", 118.52, "r")]])]),
  ("banana", 120.5, dict(jolt=10), C2[0]), ("coco", 124.86, dict(), C2[1]), ("nets", 128.97, dict(jolt=5), C2[2]),
- ("harbour", 133.95, dict(), []), ("wheel", 139.4, dict(), [(150, [[("ಹೇ!", 141.83, "y")]])]), ("fire", 145.6, dict(jolt=5), []),
+ ("harbour", 133.95, dict(), []), ("wheel", 139.4, dict(zoom=1.05, pan=40, oy=20), [(150, [[("ಹೇ!", 141.83, "y")]])]), ("fire", 145.6, dict(jolt=5), []),
  ("stop", 152.1, dict(pan=14), [(84, [[("ವಾಪಸ್", 152.43, "b"), ("ಬರ್ತಾ", 153.8, "b"), ("ರಾತ್ರಿ", 154.6, "b")]]), (92, [[("ಗಾಡಿ", 155.62), ("ನಿಂತೋಯ್ತು", 156.1, "r")]])]),
  ("empty", 158.6, dict(cam=(1.07, 1.17), pan=10), [(84, [[("full tank", 159.26, "y"), ("ಅಂದಿದ್ದು", 159.99)]]), (92, [[("ಖಾಲಿ", 160.62, "r"), ("ಆಗೋಯ್ತು", 161.38, "r")]])]),
  ("walk", 163.75, dict(pan=40), [(84, [[("ಎರಡು", 164.22), ("ಮೈಲಿ", 164.66), ("ತಳ್ಳಿದ್ವಿ", 165.25, "y"), ("ನಗ್ತಾ", 165.95), ("ನಗ್ತಾ", 166.55)]])]),
@@ -58,14 +58,16 @@ SC = [
  ("bench", 194.3, dict(pan=20), [(92, [[("ಮುಂದಿನ್", 194.75, "b"), ("ಸಲ...", 195.3, "b")]]), (100, [[("bus-ಅಲ್ಲಿ", 196.1, "r"), ("ಹೋಗೋಣ.", 197.25)]])]),
  ("bus", 200.35, dict(cam=(2.5, 1.0), ox=40, oy=64, pan=0), []),
 ]
-HANG = {"photo": dict(right=1130)}  # signs beside the heads
+HANG = {"photo": dict(right=1130), "wheel": dict(right=1150)}  # signs beside the heads
+BY = dict(market="pillar", cow="banyan", loud="pillar", toll="lorry", fog="banyan", falls="lorry", train="banyan", areca="lorry", kids="palm", idli="palm", ferry="boat", fish="palm",
+          pocket="boat", wave="palm", coco="palm", harbour="boat", fire="palm", lorry="lorry", rain="banyan", pump="lorry", bus="palm")  # what passes at the join, right for the place
 WIPE = [("w_palm", 806), ("w_lorry", 1500), ("w_banyan", 900), ("w_boat", 1500), ("w_pillar", 700)]
 have = lambda F, f: os.path.exists(os.path.join(F, f))
 
 
 def full():
     p = Side("tank", 1920, 1080, D, bg="#0d1420", title="Full Tank | ಫುಲ್ ಟ್ಯಾಂಕ್", beat=.68572)
-    F = os.path.join(K, "tank", "assets", "img"); miss = []; N = len(SC); wn = 0
+    F = os.path.join(K, "tank", "assets", "img"); miss = []; N = len(SC)
     cut = [near(s[1]) for s in SC] + [D]; hb = [k for k, *_ in SC].index("stop")
     q = lambda n: 1.5 if n == hb else T     # the brakes: the world runs out and stands still
     e = lambda n: "power3.out" if n == hb else "power2.inOut"
@@ -75,8 +77,8 @@ def full():
         im = k + ".jpg"
         if not have(F, im): miss.append(k); im = "push.jpg" if n < hb else "walk.jpg"
         p.scene(im, a, b, d(n), d(n + 1), q(n), q(n + 1), e(n), e(n + 1), first=n == 0, last=n == N - 1, inner=p.boards(gr, **HANG.get(k, {})) if gr else "", **o); p.flush()
-        if n and n != hb and n % 2 == 0:
-            w, ww = WIPE[wn % len(WIPE)]; wn += 1
+        if k in BY:
+            w = "w_" + BY[k]; ww = dict(WIPE)[w]
             if have(F, w + ".png"): p.wipe(w + ".png", a, ww, dr=d(n))
     at = {s[0]: c for s, c in zip(SC, cut)}
     gauge(p, 14.6, 152, [(14.6, .1), (20.2, .1), (24.6, 1), (58, .8), (97, .55), (133, .3), (151, .04)],
@@ -100,7 +102,7 @@ def short():
         im = k + ".jpg"
         if not have(F, im): miss.append(k); im = "push.jpg"
         p.scene(im, cut[n], cut[n + 1], first=n == 0, last=n == len(S) - 1, inner=p.boards(gr, h=46, top=150) if gr else "", **o); p.flush()
-        w, ww = WIPE[n % 5]
+        w, ww = WIPE[(2, 1, 2, 0, 0, 3, 3)[n]]
         if n and have(F, w + ".png"): p.wipe(w + ".png", cut[n], ww, q=T)
     p.write(os.path.join(K, "tank-short")); print("short", p.dur, "missing", miss)
 
