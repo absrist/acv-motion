@@ -44,3 +44,5 @@ WHEN THE USER'S MARKS ARRIVE (28 Dec, V8 = the film at their own pace, 1:02:55):
    CUTS=VI,XII OUT=<folder> silent_test_v9.py plan | parts (JOBS=4, about 7 minutes) | join <mp4> | voice <cleaned wav> <wav> | page <V8's page> <out> <mp4> <title> <key>
    then voice_on_film_v1.py film <wav> <mp4> <out>. Extra lines: CUT=425,443. Leave a loose "And" out: SKIP=231:0.3. Line numbers: voice_tools_28dec/num.py VI
    The cleaned voice: 04 Voiceover/Cleaned/Rough reading 28 Dec_Silent V7_cleaned_v1.wav
+
+path_kept_render.sh + path_kept_match.py (30 Dec): scenes that were made longer or shorter: 9 small pictures of the final scene file against the approved preview. Is the whole camera path still there? About 2 minutes for 7 scenes.

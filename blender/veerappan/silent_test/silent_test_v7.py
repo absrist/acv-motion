@@ -38,6 +38,8 @@ EVEN = {"notebook": 984, "answers": 720, "razor": 384, "emptypage": 528}
 for c, w in EVEN.items():
     if c not in FIN: continue
     q = CL7 + "even_" + c + ".mp4"; f = FIN[c][0]
+    old = CL7 + c + ".mp4"      # a working clip from before the scene stood in EVEN (it has the final's own pace): away with it, or the timeline stops too early (30 Dec, the empty page)
+    if os.path.exists(old) and int(__import__("cv2").VideoCapture(old).get(7)) != w: os.replace(old, old[:-4] + "_before-even.mp4")
     if not os.path.exists(q) or os.path.getmtime(q) < os.path.getmtime(f):
         import cv2; n = int(cv2.VideoCapture(f).get(7)); o = CL7 + f"even_{c}_{os.getpid()}.mp4"; r = subprocess.run([B.FF, "-v", "error", "-y", "-i", f, "-an", "-vf", f"setpts=PTS*{w}/{n},fps=24,scale=1280:720", "-frames:v", str(w), "-c:v", "libx264", "-crf", "14", "-preset", "veryfast", "-pix_fmt", "yuv420p", o], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-300:]; os.replace(o, q); print("even pace", c, n, "->", w, flush=True)
     N.MOV[c] = [q] + FIN[c][1:]
