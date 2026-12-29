@@ -45,10 +45,12 @@ class Cal(Page):
         ww = f"width:{w}px;text-align:{align};" if w else ""
         return f'<div class="ly" id="{i}" style="left:{x}px;top:{y}px;font-size:{size}px;{ww}">{"<br>".join(L)}</div>'
 
-    def date(self, d, tag, x, y, w, no, col, wk=40, tagcol=RED):
+    def date(self, d, tag, x, y, w, no, col, wk=40, tagcol=RED, small=False):
         n = f'<span class="no" style="font-size:{no}px;color:{col}">{d.day}</span>'
-        return (f'<div class="dt" style="left:{x}px;top:{y}px;width:{w}px"><div class="wk" style="font-size:{wk}px;color:{col};margin-bottom:{wk * .55:.0f}px"><span>{DAY[d.weekday()]}</span>'
-                f'<span class="tg" style="background:{tagcol};font-size:{wk * 1.05:.0f}px">{tag}</span></div>{n}<div class="wk" style="font-size:{wk * 1.15:.0f}px;color:{col};margin-top:{wk * .5:.0f}px"><span>{MON[d.month - 1]}</span></div></div>')
+        t = f'<span class="tg" style="background:{tagcol};font-size:{wk * (1.0 if small else 1.05):.0f}px">{tag}</span>'
+        mon = f'<span>{MON[d.month - 1]}</span>'
+        return (f'<div class="dt" style="left:{x}px;top:{y}px;width:{w}px"><div class="wk" style="font-size:{wk}px;color:{col};margin-bottom:{wk * .55:.0f}px"><span>{DAY[d.weekday()]}</span>{"" if small else t}</div>{n}'
+                f'<div class="wk" style="font-size:{wk * (1 if small else 1.15):.0f}px;color:{col};margin-top:{wk * .5:.0f}px">{mon}{t if small else ""}</div></div>')
 
     def page(self, img, a, b, inner, photo, cam=(1, 1.07, 50, 50, 0, 0), pos="50% 50%", tear=.5, last=False, first=False, side=1, quiet=False):
         """photo=(x,y,w,h) where the picture lies on the page; inner = paper panels, date, words"""

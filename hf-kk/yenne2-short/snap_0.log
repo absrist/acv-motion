@@ -1,0 +1,23 @@
+◆  Capturing 7 frames at [7.2s, 14.8s, 17.6s, 21.1s, 28.9s, 25.4s, 38.8s] from yenne2-short
+
+   Fonts: 1 loaded, 2 failed
+   Fonts FAILED: AK (100 800 normal), UB (200 900 normal)
+[hyperframes] snapshot: frame 1/7 at 7.2s
+[hyperframes] snapshot: frame 2/7 at 14.8s
+[hyperframes] snapshot: frame 3/7 at 17.6s
+[hyperframes] snapshot: frame 4/7 at 21.1s
+[hyperframes] snapshot: frame 5/7 at 28.9s
+[hyperframes] snapshot: frame 6/7 at 25.4s
+[hyperframes] snapshot: frame 7/7 at 38.8s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne2-short\.hyperframes\video-state.json
+
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne2-short\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne2-short\snap_0\frame-00-at-7.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne2-short\snap_0\frame-01-at-14.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne2-short\snap_0\frame-02-at-17.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne2-short\snap_0\frame-03-at-21.1s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne2-short\snap_0\frame-04-at-28.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne2-short\snap_0\frame-05-at-25.4s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne2-short\snap_0\frame-06-at-38.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\yenne2-short\snap_0\contact-sheet.jpg (grid view for AI review)

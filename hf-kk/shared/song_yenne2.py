@@ -28,7 +28,7 @@ def stamp(txt, h=54):
         elif c == "'": o.append(f'<rect x="{x}" y="2" width="5" height="13"/>'); x += 14
         elif c == ":": o.append(f'<rect x="{x}" y="15" width="6" height="6"/><rect x="{x}" y="34" width="6" height="6"/>'); x += 16
         else: x += 24
-    return f'<svg viewBox="-2 -2 {x} 58" height="{h}" style="filter:drop-shadow(0 0 7px #ff5a00) drop-shadow(0 0 2px #ff7a1a)" fill="#ff9a2e">{"".join(o)}</svg>'
+    return f'<svg viewBox="-2 -2 {x} 58" height="{h}" style="filter:drop-shadow(0 0 5px #000c) drop-shadow(0 0 7px #ff5a00) drop-shadow(0 0 2px #ff7a1a)" fill="#ff9a2e">{"".join(o)}</svg>'
 
 
 # picture, start, clock, who, words top (px), size, rows, camera
@@ -37,7 +37,7 @@ S = [
  ("y2_hug", 117.42, "22:37", "ಬಾಮೈದ", 300, 122, [[("ತಬ್ಕೊಂಡು", 117.49), ("ಅತ್ತು", 118.5, "y")], [("ನನ್", 119.44), ("shirt-ಏ", 119.7)], [("ಒದ್ದೆ", 120.25, "y"), ("ಮಾಡ್ದ", 120.7)]], (1.08, 1.0, 50, 60, 0, 0)),
  ("y3_ex", 121.2, "23:05", "ಕುಮಾರ", 300, 128, [[("ex-ಗೆ", 121.27, "r"), ("phone", 122.0)], [("ಮಾಡೋಕೆ", 122.9)], [("ಹೊರಟ", 123.55), ("ಕುಮಾರ", 124.15, "y")]], (1.0, 1.08, 50, 55, 0, 0)),
  ("y4_grab", 125.18, "23:06", "ಕುಮಾರ", 300, 128, [[("phone", 125.27), ("ಕಿತ್ಕೊಂಡ್ವಿ", 125.9, "r")], [("ಉಳೀತು", 127.02), ("ಸಂಸಾರ", 127.75, "y")]], (1.1, 1.0, 50, 50, 0, 0)),
- ("y5_story", 128.72, "00:48", "auto ಅಣ್ಣ", 300, 128, [[("auto", 128.79, "y"), ("ಅಣ್ಣಂಗೂ", 129.25)], [("ಹೇಳ್ದ", 130.06)], [("love story", 130.55, "r")]], (1.0, 1.07, 50, 55, 0, 0)),
+ ("y5_story", 128.72, "00:48", "auto ಅಣ್ಣ", 300, 128, [[("auto", 128.79, "y"), ("ಅಣ್ಣಂಗೂ", 129.25), ("ಹೇಳ್ದ", 130.06)], [("love story", 130.55, "r")]], (1.0, 1.07, 50, 55, 0, 0)),
  ("y6_cry", 131.68, "01:20", "auto ಅಣ್ಣ", 300, 128, [[("meter-u", 131.75, "y"), ("off ಮಾಡಿ", 132.4)], [("ಅವ್ನೂ", 133.58), ("ಅತ್ತ ರೀ", 134.1, "y")]], (1.08, 1.0, 50, 45, 0, 0)),
  ("y7_shy", 135.12, "21:30", "ರವಿ", 300, 122, [[("ಕುಡಿಯೋಕ್", 135.2), ("ಮುಂಚೆ", 136.0, "y")], [("ಪಾಪ,", 137.08)], [("ಬಾಯೇ", 137.6), ("ಬಿಡಲ್ಲ", 138.2)]], (1.0, 1.07, 50, 60, 0, 0)),
  ("y8_mic", 139.42, "01:52", "ರವಿ", 300, 128, [[("ಕುಡಿದ್ಮೇಲೆ", 139.5, "y")], [("mic-ಏ", 141.08, "r"), ("ಕೊಡಲ್ಲ!", 141.7)]], (1.09, 1.0, 50, 40, 0, 0)),
@@ -61,6 +61,8 @@ def build():
         b = S[n + 1][1] if n + 1 < len(S) else B; o = OV.get(im, {}); y = o.get("y", y); size = o.get("size", size)
         if not os.path.exists(os.path.join(F, im + ".jpg")): miss.append(im); src = "y1_silent.jpg"
         else: src = im + ".jpg"
+        from song_naaleyinda import fit
+        size = min(size, fit(rows, 930, 460, 128))
         lines = [[(w[0], w[1], w[2] if len(w) > 2 else "") for w in r] for r in rows]
         tx = [dict(x=60, y=y, size=size, lines=lines, t=a)] if rows else []
         day = "31 12 '26" if clk > "12" else "01 01 '27"
