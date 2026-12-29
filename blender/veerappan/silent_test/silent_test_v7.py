@@ -32,6 +32,15 @@ wc6 = T3.wc; T3.wc = lambda n: CL7 + (n if n.islower() else "T_" + n) + ".mp4" i
 for c, f in NEWPV.items(): N.MOV[c] = [f]; V5.OLDF.pop(c, None); V5.NEWF.pop(c, None)
 for c in NEWPV: r = T3.make(c)[1]; r and print("new preview", c, r, flush=True)
 for c, L in FIN.items(): N.MOV[c] = L; N.TEST.discard(c); V5.OLDF.pop(c, None); V5.NEWF.pop(c, None)
+# finals that are the same scene, but evenly slower than the preview the film was cut with (the Mac made them as long as their words, 28 Dec): pictures of that preview. The rough film plays them at the preview's pace, so that
+# every second in a film code still means the same moment; the Premiere timeline takes the final itself and counts with the factor (premiere_timeline_v1.source)
+EVEN = {"notebook": 984, "answers": 720, "razor": 384}
+for c, w in EVEN.items():
+    if c not in FIN: continue
+    q = CL7 + "even_" + c + ".mp4"; f = FIN[c][0]
+    if not os.path.exists(q) or os.path.getmtime(q) < os.path.getmtime(f):
+        import cv2; n = int(cv2.VideoCapture(f).get(7)); o = CL7 + f"even_{c}_{os.getpid()}.mp4"; r = subprocess.run([B.FF, "-v", "error", "-y", "-i", f, "-an", "-vf", f"setpts=PTS*{w}/{n},fps=24,scale=1280:720", "-frames:v", str(w), "-c:v", "libx264", "-crf", "14", "-preset", "veryfast", "-pix_fmt", "yuv420p", o], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-300:]; os.replace(o, q); print("even pace", c, n, "->", w, flush=True)
+    N.MOV[c] = [q] + FIN[c][1:]
 CHANGED = [k for k in B.ORDER if any(c in FIN for c in T3.used([k]))]; B.PARTS, B.SHEETS = O7 + "parts", O7 + "sheets"
 # ---- normal subs (user, 28 Dec, 12:28: "instead of using the type writer style of showing the subs, just make a fade in and fade out. Just like normal subs. I will record with it"): the whole line at once, under the picture,
 # up to half a second before it's spoken (a reader needs that), 0.2 s in and 0.2 s out

@@ -49,6 +49,7 @@ def typed(n):                      # a typed page, card or layer: its finished f
     return None
 def source(n):
     """film code -> (kind, plate, [layers], factor its length changes by)"""
+    if n in V7.EVEN and n in V7.FIN: f = V7.FIN[n][0]; return "final", f, V7.FIN[n][1:], frames(f)[0] / V7.EVEN[n]      # a final that is evenly slower than its preview
     L = [str(x) for x in N.MOV[n]]; f = FULL.get(n) or L[0]
     if f.startswith(F) and "preview" not in os.path.basename(f): return "final", f, [x for x in L[1:]], 1.
     if "/typed-04-12/out/" in f:

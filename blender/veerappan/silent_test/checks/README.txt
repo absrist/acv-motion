@@ -34,6 +34,9 @@ After every rebuild of the test film: two_films.py old new, then two_films_sheet
 
 Version 8 exists twice (29 Dec): v1 = silent_test_v8.py; v2 = silent_test_v9.py without CUTS, ENDTAIL=6.58, OUT=S/v9c. Same lines, same times, so marks and tools with V8 fit both.
 
+AFTER A SCENE IS FINISHED (29 Dec): new_in_timeline.py OUT.jpg NAME ... shows every use of it, film V8 v2 beside the Premiere timeline (difference under about 9 = same moment). If it differs and the clip has another length than its preview:
+even_or_cut.py PREVIEW FINISHED says whether it's evenly slower (then its code goes into EVEN in ../silent_test_v7.py) or only cut at the end. In EVEN: notebook (984 -> 1344, tested), answers (720 -> 1200), razor (384 -> 576).
+
 WHEN THE USER'S MARKS ARRIVE (28 Dec, V8 = the film at their own pace, 1:02:55):
 1. paste them into a text file, checks/marks.py <file> V8          words and picture at every mark, expected or not
 2. compare with my_weak_spots_28dec.md and their_reading_28dec.md, talk about it
