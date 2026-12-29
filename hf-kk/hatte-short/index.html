@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="kn"><head><meta charset="UTF-8"><title>Hatte Nimisha | Short</title>
+<meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>@font-face{font-family:"AK";src:url("assets/fonts/AnekKannada.ttf");font-weight:100 800;font-stretch:75% 125%}
+@font-face{font-family:"UB";src:url("assets/fonts/Unbounded.ttf");font-weight:200 900}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#120d0a}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#120d0a}
+.shot,.layer{position:absolute;overflow:hidden}.shot .in,.shot .cam,.layer .in{position:absolute;inset:0}.shot .in{overflow:hidden}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tx{position:absolute;white-space:nowrap}.tx .w{display:inline-block;white-space:pre}
+@font-face{font-family:NK;src:url("assets/fonts/NotoSansKannada.ttf");font-weight:100 900;font-stretch:62.5% 100%}
+@font-face{font-family:BR;src:url("assets/fonts/BricolageGrotesque.ttf");font-weight:200 800}
+.road{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;height:var(--h);min-width:var(--h);padding:.06em .36em 0;font-family:BR,NK;font-weight:800;line-height:1;white-space:nowrap;background-size:100% 100%;box-shadow:0 0 0 7px #17110c,0 16px 26px #000b}
+.sq.c,.sq.y{color:#1d120b}.sq.g,.sq.r{color:#fff4dc}
+.c{background-image:url("assets/img/sq_c.jpg")}.g{background-image:url("assets/img/sq_g.jpg")}.r{background-image:url("assets/img/sq_r.jpg")}.y{background-image:url("assets/img/sq_y.jpg")}
+.car{position:absolute;left:50%;bottom:calc(var(--h) - 20px);width:var(--cw);margin-left:calc(var(--cw) / -2);filter:drop-shadow(0 9px 7px #000a);opacity:0}
+.sh{position:absolute;display:flex;align-items:center;justify-content:center;font-family:BR,NK;font-weight:900;color:#fff4dc;background-size:100% 100%;line-height:1;padding:.34em .4em .28em;box-shadow:0 0 0 8px #fff4dc,0 22px 30px #000b}
+.cd{position:absolute;perspective:1500px}.cd .t{position:absolute;inset:0;transform-style:preserve-3d}.cd .f{position:absolute;inset:0;backface-visibility:hidden;filter:drop-shadow(0 24px 24px #000b)}
+.cd .f img{position:absolute;inset:0;width:100%;height:100%}.cd .b{transform:rotateY(180deg)}
+.cd .m{position:absolute;left:15%;right:15%;top:16%;bottom:16%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:BR,NK;font-weight:800;color:#a3221a;line-height:1.04;gap:.5em}
+.cd .k{color:#1d120b;line-height:1.25}
+.half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;backface-visibility:hidden}.half img{position:absolute;top:0;height:100%;width:200%;object-fit:cover}
+.vh{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden}.vh img{position:absolute;left:0;width:100%;height:200%;object-fit:cover}
+.tl{position:absolute;backface-visibility:hidden;background-repeat:no-repeat}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="29.465" data-width="1080" data-height="1920">
+<audio id="song" class="clip" src="assets/song.mp3" data-start="0" data-duration="29.465" data-track-index="0" data-volume="1" data-media-start="128.285"></audio>
+<div class="clip shot" id="s1" data-start="0.0" data-duration="5.13" data-track-index="2" style="inset:0;z-index:3;perspective:2200px"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 40%"><img src="assets/img/s_back2.jpg"></div></div></div></div>
+<div class="clip layer" id="r2" data-start="0.735" data-duration="3.98" data-track-index="9" style="left:40px;right:130px;top:1170px;height:118px;z-index:90;overflow:visible;--h:118px;--cw:181px;font-size:74px"><div class="in"><div class="road" style="top:0px"><div class="sq c" id="q3"><span>ಹತ್ತೇ</span><img class="car" src="assets/img/token.png"></div><div class="sq g" id="q4"><span>ನಿಮಿಷ!</span><img class="car" src="assets/img/token.png"></div></div><div class="road" style="top:208px"><div class="sq y" id="q5"><span>ಬಂದ್ಬಿಟ್ಟೆ</span><img class="car" src="assets/img/token.png"></div><div class="sq r" id="q6"><span>ಮಗಾ!</span><img class="car" src="assets/img/token.png"></div></div></div></div>
+<div class="clip shot" id="s7" data-start="4.63" data-duration="4.568" data-track-index="3" style="inset:0;z-index:4;perspective:2200px"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 40%"><img src="assets/img/s_shout.jpg"></div></div></div><div class="vh ha" style="top:0"><img src="assets/img/s_shout.jpg" style="top:0"></div><div class="vh hb" style="bottom:0"><img src="assets/img/s_shout.jpg" style="bottom:0"></div></div>
+<div class="clip layer" id="r8" data-start="4.83" data-duration="3.885" data-track-index="9" style="left:40px;right:130px;top:1140px;height:118px;z-index:90;overflow:visible;--h:118px;--cw:181px;font-size:74px"><div class="in"><div class="road" style="top:0px"><div class="sq c" id="q9"><span>Signal-u</span><img class="car" src="assets/img/token.png"></div><div class="sq g" id="q10"><span>green-u</span><img class="car" src="assets/img/token.png"></div><div class="sq y" id="q11"><span>ಗಾಡಿ</span><img class="car" src="assets/img/token.png"></div></div><div class="road" style="top:208px"><div class="sq r" id="q12"><span>ಮಾತ್ರ</span></div><div class="sq c" id="q13"><span>ಅಲ್ಲೇ</span></div><div class="sq g" id="q14"><span>ಜಾಗ</span></div></div></div></div>
+<div class="clip shot" id="s15" data-start="8.698" data-duration="4.313" data-track-index="1" style="inset:0;z-index:5;perspective:2200px"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 40%"><img src="assets/img/s_cat.jpg"></div></div></div><div class="half ha" style="left:0"><img src="assets/img/s_cat.jpg" style="left:0"></div><div class="half hb" style="right:0"><img src="assets/img/s_cat.jpg" style="right:0"></div></div>
+<div class="clip layer" id="r16" data-start="8.898" data-duration="3.767" data-track-index="9" style="left:40px;right:130px;top:1395px;height:90px;z-index:90;overflow:visible;--h:90px;--cw:137px;font-size:56px"><div class="in"><div class="road" style="top:0px"><div class="sq y" id="q17"><span>ಹತ್ತೇ</span><img class="car" src="assets/img/token.png"></div><div class="sq r" id="q18"><span>ನಿಮಿಷ!</span><img class="car" src="assets/img/token.png"></div><div class="sq c" id="q19"><span>ಹತ್ರಾನೇ</span><img class="car" src="assets/img/token.png"></div><div class="sq g" id="q20"><span>ಇದೀನಿ!</span><img class="car" src="assets/img/token.png"></div></div></div></div>
+<div class="clip shot" id="s21" data-start="12.511" data-duration="4.822" data-track-index="2" style="inset:0;z-index:6;perspective:2200px"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 40%"><img src="assets/img/s_clap.jpg"></div></div></div><div class="vh ha" style="top:0"><img src="assets/img/s_clap.jpg" style="top:0"></div><div class="vh hb" style="bottom:0"><img src="assets/img/s_clap.jpg" style="bottom:0"></div></div>
+<div class="clip layer" id="r22" data-start="12.711" data-duration="1.204" data-track-index="9" style="left:40px;right:130px;top:1330px;height:106px;z-index:90;overflow:visible;--h:106px;--cw:162px;font-size:66px"><div class="in"><div class="road" style="top:0px"><div class="sq y" id="q23"><span>ಅದೇ</span><img class="car" src="assets/img/token.png"></div><div class="sq r" id="q24"><span>bus-u</span><img class="car" src="assets/img/token.png"></div><div class="sq c" id="q25"><span>ಹಿಂದೆ</span><img class="car" src="assets/img/token.png"></div></div></div></div>
+<div class="clip layer" id="r26" data-start="13.715" data-duration="3.2" data-track-index="9" style="left:40px;right:130px;top:1330px;height:106px;z-index:90;overflow:visible;--h:106px;--cw:162px;font-size:66px"><div class="in"><div class="road" style="top:0px"><div class="sq g" id="q27"><span>ಮೂರ್</span><img class="car" src="assets/img/token.png"></div><div class="sq y" id="q28"><span>ಗಂಟೆಯಿಂದ</span></div><div class="sq r" id="q29"><span>ಇದೀನಿ!</span></div></div></div></div>
+<div class="clip shot" id="s30" data-start="16.833" data-duration="5.682" data-track-index="3" style="inset:0;z-index:7;perspective:2200px"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 40%"><img src="assets/img/s_shake.jpg"></div></div></div><div class="half ha" style="left:0"><img src="assets/img/s_shake.jpg" style="left:0"></div><div class="half hb" style="right:0"><img src="assets/img/s_shake.jpg" style="right:0"></div></div>
+<div class="clip layer" id="r31" data-start="17.495" data-duration="2.62" data-track-index="9" style="left:40px;right:130px;top:1185px;height:118px;z-index:90;overflow:visible;--h:118px;--cw:181px;font-size:74px"><div class="in"><div class="road" style="top:0px"><div class="sq c" id="q32"><span>ಕಾರಿಂದ</span><img class="car" src="assets/img/token.png"></div><div class="sq g" id="q33"><span>ಇಳಿದ್ರು</span><img class="car" src="assets/img/token.png"></div><div class="sq y" id="q34"><span>ಅಪ್ಪ</span><img class="car" src="assets/img/token.png"></div></div><div class="road" style="top:208px"><div class="sq r" id="q35"><span>ಕೈ</span><img class="car" src="assets/img/token.png"></div><div class="sq c" id="q36"><span>ಕೊಟ್ರು</span><img class="car" src="assets/img/token.png"></div></div></div></div>
+<div class="clip layer" id="r37" data-start="19.965" data-duration="2.2" data-track-index="9" style="left:40px;right:130px;top:1185px;height:118px;z-index:90;overflow:visible;--h:118px;--cw:181px;font-size:74px"><div class="in"><div class="road" style="top:0px"><div class="sq g" id="q38"><span>ಗೊತ್ತಿಲ್ದೋರೂ</span><img class="car" src="assets/img/token.png"></div></div><div class="road" style="top:208px"><div class="sq y" id="q39"><span>ತಬ್ಕೊಂಡ್ಬಿಟ್ರು</span><img class="car" src="assets/img/token.png"></div></div></div></div>
+<div class="clip shot" id="s40" data-start="22.215" data-duration="4.0" data-track-index="1" style="inset:0;z-index:8;perspective:2200px"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 40%"><img src="assets/img/s_back2.jpg"></div></div></div></div>
+<div class="clip layer" id="r41" data-start="23.395" data-duration="2.32" data-track-index="9" style="left:40px;right:130px;top:850px;height:118px;z-index:90;overflow:visible;--h:118px;--cw:181px;font-size:74px"><div class="in"><div class="road" style="top:0px"><div class="sq r" id="q42"><span>Happy</span><img class="car" src="assets/img/token.png"></div><div class="sq c" id="q43"><span>New</span><img class="car" src="assets/img/token.png"></div><div class="sq g" id="q44"><span>Year!</span><img class="car" src="assets/img/token.png"></div></div></div></div>
+<div class="clip shot" id="s45" data-start="25.915" data-duration="3.55" data-track-index="2" style="inset:0;z-index:9;perspective:2200px"><div class="in"><div class="jo" style="position:absolute;inset:0"><div class="cam" style="transform-origin:50% 40%"><img src="assets/img/s_back2.jpg"></div></div></div></div>
+<div class="clip layer" id="r46" data-start="25.915" data-duration="3.35" data-track-index="9" style="left:40px;right:130px;top:480px;height:118px;z-index:90;overflow:visible;--h:118px;--cw:181px;font-size:74px"><div class="in"><div class="road" style="top:0px"><div class="sq y" id="q47"><span>ಲೋ...</span><img class="car" src="assets/img/token.png"></div><div class="sq r" id="q48"><span>green</span><img class="car" src="assets/img/token.png"></div></div><div class="road" style="top:208px"><div class="sq c" id="q49"><span>ಬಿತ್ತು!</span><img class="car" src="assets/img/token.png"></div><div class="sq g" id="q50"><span>ಗಾಡಿ</span><img class="car" src="assets/img/token.png"></div></div><div class="road" style="top:416px"><div class="sq y" id="q51"><span>ತೆಗಿಯೋ!</span><img class="car" src="assets/img/token.png"></div></div></div></div>
+<div class="clip layer" id="h52" data-start="1.745" data-duration="0.67" data-track-index="10" style="left:0;top:0;width:1080px;height:1920px;z-index:95;overflow:visible"><div class="in"><div class="sh r" style="left:90px;top:300px;font-size:120px;transform-origin:50% 50%">ಸುಳ್ಳು!</div></div></div>
+<div class="clip layer" id="h53" data-start="3.635" data-duration="0.67" data-track-index="10" style="left:0;top:0;width:1080px;height:1920px;z-index:95;overflow:visible"><div class="in"><div class="sh r" style="left:440px;top:300px;font-size:120px;transform-origin:50% 50%">ಸುಳ್ಳು!</div></div></div>
+<div class="clip layer" id="h54" data-start="9.875" data-duration="0.67" data-track-index="10" style="left:0;top:0;width:1080px;height:1920px;z-index:95;overflow:visible"><div class="in"><div class="sh r" style="left:90px;top:300px;font-size:120px;transform-origin:50% 50%">ಸುಳ್ಳು!</div></div></div>
+<div class="clip layer" id="h55" data-start="12.145" data-duration="0.67" data-track-index="10" style="left:0;top:0;width:1080px;height:1920px;z-index:95;overflow:visible"><div class="in"><div class="sh r" style="left:440px;top:300px;font-size:120px;transform-origin:50% 50%">ಸುಳ್ಳು!</div></div></div>
+<div class="clip layer" id="c56" data-start="1.015" data-duration="3.5" data-track-index="11" style="left:590px;top:290px;width:320px;height:480px;z-index:80;overflow:visible"><div class="in" style="overflow:visible"><div class="cd" style="inset:0"><div class="t"><div class="f"><img src="assets/img/card.png"><div class="m"><div style="font-size:44px">GO BACK<br>2 SQUARES</div><div class="k" style="font-size:33px">ಎರಡು ಮನೆ<br>ಹಿಂದಕ್ಕೆ</div></div></div><div class="f b"><img src="assets/img/cardback.png"></div></div></div></div></div>
+<div class="clip layer" id="c57" data-start="9.515" data-duration="2.9" data-track-index="11" style="left:80px;top:290px;width:320px;height:480px;z-index:80;overflow:visible"><div class="in" style="overflow:visible"><div class="cd" style="inset:0"><div class="t"><div class="f"><img src="assets/img/card.png"><div class="m"><div style="font-size:44px">CAT ON<br>FLYOVER</div><div class="k" style="font-size:33px">ಎದ್ದೇಳೋವರ್ಗೂ<br>ಕಾಯಿರಿ</div></div></div><div class="f b"><img src="assets/img/cardback.png"></div></div></div></div></div>
+<div class="clip layer" id="h58" data-start="22.285" data-duration="3.33" data-track-index="10" style="left:0;top:0;width:1080px;height:1920px;z-index:95;overflow:visible"><div class="in"><div class="sh y" style="left:90px;top:300px;font-size:105px;transform-origin:50% 50%">ಮೂರು!</div></div></div>
+<div class="clip layer" id="h59" data-start="22.665" data-duration="2.95" data-track-index="10" style="left:0;top:0;width:1080px;height:1920px;z-index:95;overflow:visible"><div class="in"><div class="sh y" style="left:265px;top:475px;font-size:105px;transform-origin:50% 50%">ಎರಡು!</div></div></div>
+<div class="clip layer" id="h60" data-start="23.145" data-duration="2.47" data-track-index="10" style="left:0;top:0;width:1080px;height:1920px;z-index:95;overflow:visible"><div class="in"><div class="sh y" style="left:440px;top:650px;font-size:105px;transform-origin:50% 50%">ಒಂದು!</div></div></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#s1 .cam",{"scale": 1.0, "x": 0, "y": 0},{...{"scale": 1.08, "x": 0, "y": 0},duration:5.130,ease:"none"},0.000);
+tl.fromTo("#q3 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},0.985);
+tl.fromTo("#q3",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},1.015);
+tl.fromTo("#q4 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},1.745);
+tl.fromTo("#q4",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},1.775);
+tl.fromTo("#q5 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},2.965);
+tl.fromTo("#q5",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},2.995);
+tl.fromTo("#q6 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},3.785);
+tl.fromTo("#q6",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},3.815);
+tl.fromTo("#r2 .in",{y:931},{y:0,duration:.24,ease:"back.out(1.3)"},0.735);tl.fromTo("#r2 .in",{y:0},{y:931,duration:.14,ease:"power2.in",immediateRender:false},4.565);
+tl.fromTo("#q3 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.160,ease:"power2.in",immediateRender:false},0.875);
+tl.fromTo("#q3 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},1.595);tl.set("#q3 .car",{opacity:0},1.695);
+tl.fromTo("#q4 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},1.695);
+tl.fromTo("#q4 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},2.815);tl.set("#q4 .car",{opacity:0},2.915);
+tl.fromTo("#q5 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},2.915);
+tl.fromTo("#q5 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},3.635);tl.set("#q5 .car",{opacity:0},3.735);
+tl.fromTo("#q6 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},3.735);
+tl.fromTo("#s7 .cam",{"scale": 1.0, "x": 0, "y": 0},{...{"scale": 1.08, "x": 0, "y": 0},duration:4.128,ease:"none"},5.070);
+tl.set("#s7 .in",{opacity:0},4.630);tl.set("#s7 .in",{opacity:1},5.070);
+tl.fromTo("#s7 .ha",{rotationX:-88,transformOrigin:"50% 100%"},{rotationX:0,duration:0.44,ease:"power3.out"},4.630);tl.set("#s7 .ha",{opacity:0},5.120);
+tl.fromTo("#s7 .hb",{rotationX:88,transformOrigin:"50% 0%"},{rotationX:0,duration:0.44,ease:"power3.out"},4.630);tl.set("#s7 .hb",{opacity:0},5.120);
+tl.fromTo("#q9 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},4.915);
+tl.fromTo("#q9",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},4.945);
+tl.fromTo("#q10 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},5.815);
+tl.fromTo("#q10",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},5.845);
+tl.fromTo("#q11 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},6.325);
+tl.fromTo("#q11",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},6.355);
+tl.fromTo("#q12 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},6.855);
+tl.fromTo("#q12",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},6.885);
+tl.fromTo("#q13 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},7.325);
+tl.fromTo("#q13",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},7.355);
+tl.fromTo("#q14 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},7.855);
+tl.fromTo("#q14",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},7.885);
+tl.fromTo("#r8 .in",{y:961},{y:0,duration:.24,ease:"back.out(1.3)"},4.830);tl.fromTo("#r8 .in",{y:0},{y:961,duration:.14,ease:"power2.in",immediateRender:false},8.565);
+tl.fromTo("#q9 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.160,ease:"power2.in",immediateRender:false},4.805);
+tl.fromTo("#q9 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},5.665);tl.set("#q9 .car",{opacity:0},5.765);
+tl.fromTo("#q10 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},5.765);
+tl.fromTo("#q10 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},6.175);tl.set("#q10 .car",{opacity:0},6.275);
+tl.fromTo("#q11 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},6.275);
+tl.fromTo("#q11 .car",{x:-3,y:0},{x:4,y:-3,duration:.06,ease:"none",repeat:25,yoyo:true,immediateRender:false},6.905);
+tl.fromTo("#s15 .cam",{"scale": 1.0, "x": 0, "y": 0},{...{"scale": 1.08, "x": 0, "y": 0},duration:3.873,ease:"none"},9.138);
+tl.set("#s15 .in",{opacity:0},8.698);tl.set("#s15 .in",{opacity:1},9.138);
+tl.fromTo("#s15 .ha",{rotationY:88,transformOrigin:"100% 50%"},{rotationY:0,duration:0.44,ease:"power3.out"},8.698);tl.set("#s15 .ha",{opacity:0},9.188);
+tl.fromTo("#s15 .hb",{rotationY:-88,transformOrigin:"0% 50%"},{rotationY:0,duration:0.44,ease:"power3.out"},8.698);tl.set("#s15 .hb",{opacity:0},9.188);
+tl.fromTo("#q17 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},9.105);
+tl.fromTo("#q17",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},9.135);
+tl.fromTo("#q18 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},9.875);
+tl.fromTo("#q18",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},9.905);
+tl.fromTo("#q19 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},11.385);
+tl.fromTo("#q19",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},11.415);
+tl.fromTo("#q20 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},11.935);
+tl.fromTo("#q20",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},11.965);
+tl.fromTo("#r16 .in",{y:662},{y:0,duration:.24,ease:"back.out(1.3)"},8.898);tl.fromTo("#r16 .in",{y:0},{y:662,duration:.14,ease:"power2.in",immediateRender:false},12.515);
+tl.fromTo("#q17 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.160,ease:"power2.in",immediateRender:false},8.995);
+tl.fromTo("#q17 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},9.725);tl.set("#q17 .car",{opacity:0},9.825);
+tl.fromTo("#q18 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},9.825);
+tl.fromTo("#q18 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},11.235);tl.set("#q18 .car",{opacity:0},11.335);
+tl.fromTo("#q19 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},11.335);
+tl.fromTo("#q19 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},11.785);tl.set("#q19 .car",{opacity:0},11.885);
+tl.fromTo("#q20 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},11.885);
+tl.fromTo("#s21 .cam",{"scale": 1.0, "x": 0, "y": 0},{...{"scale": 1.08, "x": 0, "y": 0},duration:4.382,ease:"none"},12.951);
+tl.set("#s21 .in",{opacity:0},12.511);tl.set("#s21 .in",{opacity:1},12.951);
+tl.fromTo("#s21 .ha",{rotationX:-88,transformOrigin:"50% 100%"},{rotationX:0,duration:0.44,ease:"power3.out"},12.511);tl.set("#s21 .ha",{opacity:0},13.001);
+tl.fromTo("#s21 .hb",{rotationX:88,transformOrigin:"50% 0%"},{rotationX:0,duration:0.44,ease:"power3.out"},12.511);tl.set("#s21 .hb",{opacity:0},13.001);
+tl.fromTo("#q23 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},12.855);
+tl.fromTo("#q23",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},12.885);
+tl.fromTo("#q24 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},13.165);
+tl.fromTo("#q24",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},13.195);
+tl.fromTo("#q25 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},13.565);
+tl.fromTo("#q25",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},13.595);
+tl.fromTo("#r22 .in",{y:752},{y:0,duration:.24,ease:"back.out(1.3)"},12.711);tl.fromTo("#r22 .in",{y:0},{y:752,duration:.14,ease:"power2.in",immediateRender:false},13.765);
+tl.fromTo("#q23 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.160,ease:"power2.in",immediateRender:false},12.745);
+tl.fromTo("#q23 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},13.015);tl.set("#q23 .car",{opacity:0},13.115);
+tl.fromTo("#q24 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},13.115);
+tl.fromTo("#q24 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},13.415);tl.set("#q24 .car",{opacity:0},13.515);
+tl.fromTo("#q25 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},13.515);
+tl.fromTo("#q27 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},13.965);
+tl.fromTo("#q27",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},13.995);
+tl.fromTo("#q28 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},14.265);
+tl.fromTo("#q28",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},14.295);
+tl.fromTo("#q29 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},15.165);
+tl.fromTo("#q29",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},15.195);
+tl.fromTo("#r26 .in",{y:752},{y:0,duration:.24,ease:"back.out(1.3)"},13.715);tl.fromTo("#r26 .in",{y:0},{y:752,duration:.14,ease:"power2.in",immediateRender:false},16.765);
+tl.fromTo("#q27 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.160,ease:"power2.in",immediateRender:false},13.855);
+tl.fromTo("#q27 .car",{x:-3,y:0},{x:4,y:-3,duration:.06,ease:"none",repeat:37,yoyo:true,immediateRender:false},14.315);
+tl.fromTo("#s30 .cam",{"scale": 1.0, "x": 0, "y": 0},{...{"scale": 1.08, "x": 0, "y": 0},duration:5.242,ease:"none"},17.273);
+tl.set("#s30 .in",{opacity:0},16.833);tl.set("#s30 .in",{opacity:1},17.273);
+tl.fromTo("#s30 .ha",{rotationY:88,transformOrigin:"100% 50%"},{rotationY:0,duration:0.44,ease:"power3.out"},16.833);tl.set("#s30 .ha",{opacity:0},17.323);
+tl.fromTo("#s30 .hb",{rotationY:-88,transformOrigin:"0% 50%"},{rotationY:0,duration:0.44,ease:"power3.out"},16.833);tl.set("#s30 .hb",{opacity:0},17.323);
+tl.fromTo("#q32 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},17.745);
+tl.fromTo("#q32",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},17.775);
+tl.fromTo("#q33 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},18.265);
+tl.fromTo("#q33",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},18.295);
+tl.fromTo("#q34 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},18.765);
+tl.fromTo("#q34",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},18.795);
+tl.fromTo("#q35 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},19.165);
+tl.fromTo("#q35",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},19.195);
+tl.fromTo("#q36 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},19.545);
+tl.fromTo("#q36",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},19.575);
+tl.fromTo("#r31 .in",{y:916},{y:0,duration:.24,ease:"back.out(1.3)"},17.495);tl.fromTo("#r31 .in",{y:0},{y:916,duration:.14,ease:"power2.in",immediateRender:false},19.965);
+tl.fromTo("#q32 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.160,ease:"power2.in",immediateRender:false},17.635);
+tl.fromTo("#q32 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},18.115);tl.set("#q32 .car",{opacity:0},18.215);
+tl.fromTo("#q33 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},18.215);
+tl.fromTo("#q33 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},18.615);tl.set("#q33 .car",{opacity:0},18.715);
+tl.fromTo("#q34 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},18.715);
+tl.fromTo("#q34 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},19.015);tl.set("#q34 .car",{opacity:0},19.115);
+tl.fromTo("#q35 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},19.115);
+tl.fromTo("#q35 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},19.395);tl.set("#q35 .car",{opacity:0},19.495);
+tl.fromTo("#q36 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},19.495);
+tl.fromTo("#q38 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},20.215);
+tl.fromTo("#q38",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},20.245);
+tl.fromTo("#q39 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},21.325);
+tl.fromTo("#q39",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},21.355);
+tl.fromTo("#r37 .in",{y:916},{y:0,duration:.24,ease:"back.out(1.3)"},19.965);tl.fromTo("#r37 .in",{y:0},{y:916,duration:.14,ease:"power2.in",immediateRender:false},22.015);
+tl.fromTo("#q38 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.160,ease:"power2.in",immediateRender:false},20.105);
+tl.fromTo("#q38 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},21.175);tl.set("#q38 .car",{opacity:0},21.275);
+tl.fromTo("#q39 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},21.275);
+tl.fromTo("#s40 .cam",{"scale": 1.0, "x": 0, "y": 0},{...{"scale": 1.0, "x": 0, "y": 0},duration:4.000,ease:"none"},22.215);
+tl.fromTo("#s40 .cam img",{objectPosition:"0% 50%"},{objectPosition:"100% 50%",duration:3.700,ease:"sine.inOut"},22.215);
+tl.fromTo("#q42 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},23.645);
+tl.fromTo("#q42",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},23.675);
+tl.fromTo("#q43 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},24.125);
+tl.fromTo("#q43",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},24.155);
+tl.fromTo("#q44 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},24.445);
+tl.fromTo("#q44",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},24.475);
+tl.fromTo("#r41 .in",{y:1251},{y:0,duration:.24,ease:"back.out(1.3)"},23.395);tl.fromTo("#r41 .in",{y:0},{y:1251,duration:.14,ease:"power2.in",immediateRender:false},25.565);
+tl.fromTo("#q42 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.160,ease:"power2.in",immediateRender:false},23.535);
+tl.fromTo("#q42 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},23.975);tl.set("#q42 .car",{opacity:0},24.075);
+tl.fromTo("#q43 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},24.075);
+tl.fromTo("#q43 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},24.295);tl.set("#q43 .car",{opacity:0},24.395);
+tl.fromTo("#q44 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},24.395);
+tl.fromTo("#s45 .cam",{"scale": 1.0, "x": 0, "y": 0},{...{"scale": 1.0, "x": 0, "y": 0},duration:3.550,ease:"none"},25.915);
+tl.fromTo("#s45 .jo",{y:0,rotation:0},{y:-5,rotation:0.15,duration:.2542,ease:"sine.inOut",repeat:11,yoyo:true},25.915);
+tl.fromTo("#s45 .cam img",{objectPosition:"97% 50%"},{objectPosition:"9% 50%",duration:.75,ease:"power3.inOut"},27.715);
+tl.fromTo("#q47 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},25.905);
+tl.fromTo("#q47",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},25.935);
+tl.fromTo("#q48 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},26.525);
+tl.fromTo("#q48",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},26.555);
+tl.fromTo("#q49 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},27.325);
+tl.fromTo("#q49",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},27.355);
+tl.fromTo("#q50 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},27.855);
+tl.fromTo("#q50",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},27.885);
+tl.fromTo("#q51 span",{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.16,ease:"power3.out"},28.385);
+tl.fromTo("#q51",{y:0},{y:9,duration:.07,ease:"power2.out",repeat:1,yoyo:true},28.415);
+tl.fromTo("#r46 .in",{y:1621},{y:0,duration:.24,ease:"back.out(1.3)"},25.915);tl.fromTo("#r46 .in",{y:0},{y:1621,duration:.14,ease:"power2.in",immediateRender:false},29.115);
+tl.fromTo("#q47 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.160,ease:"power2.in",immediateRender:false},25.795);
+tl.fromTo("#q47 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},26.375);tl.set("#q47 .car",{opacity:0},26.475);
+tl.fromTo("#q48 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},26.475);
+tl.fromTo("#q48 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},27.175);tl.set("#q48 .car",{opacity:0},27.275);
+tl.fromTo("#q49 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},27.275);
+tl.fromTo("#q49 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},27.705);tl.set("#q49 .car",{opacity:0},27.805);
+tl.fromTo("#q50 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},27.805);
+tl.fromTo("#q50 .car",{x:0,y:0,rotation:0},{x:120,y:-74,rotation:-13,duration:0.100,ease:"power2.out",immediateRender:false},28.235);tl.set("#q50 .car",{opacity:0},28.335);
+tl.fromTo("#q51 .car",{x:-120,y:-74,rotation:-13,opacity:1},{x:0,y:0,rotation:0,opacity:1,duration:0.100,ease:"power2.in",immediateRender:false},28.335);
+tl.fromTo("#h52 .sh",{"scale": 2.1, "opacity": 0, "rotation": -19.2},{...{"scale": 1, "opacity": 1, "rotation": -8},duration:0.130,ease:"power3.out"},1.745);
+tl.fromTo("#h53 .sh",{"scale": 2.1, "opacity": 0, "rotation": 16.8},{...{"scale": 1, "opacity": 1, "rotation": 7},duration:0.130,ease:"power3.out"},3.635);
+tl.fromTo("#h54 .sh",{"scale": 2.1, "opacity": 0, "rotation": -19.2},{...{"scale": 1, "opacity": 1, "rotation": -8},duration:0.130,ease:"power3.out"},9.875);
+tl.fromTo("#h55 .sh",{"scale": 2.1, "opacity": 0, "rotation": 16.8},{...{"scale": 1, "opacity": 1, "rotation": 7},duration:0.130,ease:"power3.out"},12.145);
+tl.fromTo("#c56 .t",{x:550,y:120,rotation:40,rotationY:-180},{x:0,y:0,rotation:6,rotationY:-180,duration:.3,ease:"power3.out"},1.015);tl.to("#c56 .t",{rotationY:0,duration:.3,ease:"back.out(1.5)"},1.355);tl.to("#c56 .t",{y:-850,rotation:-8,duration:.2,ease:"power2.in"},4.305);
+tl.fromTo("#c57 .t",{x:1060,y:120,rotation:40,rotationY:-180},{x:0,y:0,rotation:-5,rotationY:-180,duration:.3,ease:"power3.out"},9.515);tl.to("#c57 .t",{rotationY:0,duration:.3,ease:"back.out(1.5)"},9.855);tl.to("#c57 .t",{y:-850,rotation:-19,duration:.2,ease:"power2.in"},12.205);
+tl.fromTo("#h58 .sh",{"scale": 2.1, "opacity": 0, "rotation": -9.6},{...{"scale": 1, "opacity": 1, "rotation": -4},duration:0.130,ease:"power3.out"},22.285);
+tl.fromTo("#h59 .sh",{"scale": 2.1, "opacity": 0, "rotation": -9.6},{...{"scale": 1, "opacity": 1, "rotation": -4},duration:0.130,ease:"power3.out"},22.665);
+tl.fromTo("#h60 .sh",{"scale": 2.1, "opacity": 0, "rotation": -9.6},{...{"scale": 1, "opacity": 1, "rotation": -4},duration:0.130,ease:"power3.out"},23.145);
+
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+</script></body></html>

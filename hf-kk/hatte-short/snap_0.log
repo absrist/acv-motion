@@ -1,0 +1,24 @@
+◆  Capturing 7 frames at [1s, 1.95s, 3.9s, 5.6s, 8.2s, 9.9s, 11.8s] from hatte-short
+[HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+[HyperFrames] Not inlining "assets/img/cardback.png" (2.0 MB exceeds the 2 MB inline limit). The bundle may not be self-contained.
+
+   Fonts: 4 loaded
+[hyperframes] snapshot: frame 1/7 at 1s
+[hyperframes] snapshot: frame 2/7 at 1.95s
+[hyperframes] snapshot: frame 3/7 at 3.9s
+[hyperframes] snapshot: frame 4/7 at 5.6s
+[hyperframes] snapshot: frame 5/7 at 8.2s
+[hyperframes] snapshot: frame 6/7 at 9.9s
+[hyperframes] snapshot: frame 7/7 at 11.8s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\.hyperframes\video-state.json
+
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_0\frame-00-at-1s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_0\frame-01-at-1.95s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_0\frame-02-at-3.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_0\frame-03-at-5.6s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_0\frame-04-at-8.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_0\frame-05-at-9.9s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_0\frame-06-at-11.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\hatte-short\snap_0\contact-sheet.jpg (grid view for AI review)
