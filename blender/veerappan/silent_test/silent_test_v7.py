@@ -34,7 +34,7 @@ for c in NEWPV: r = T3.make(c)[1]; r and print("new preview", c, r, flush=True)
 for c, L in FIN.items(): N.MOV[c] = L; N.TEST.discard(c); V5.OLDF.pop(c, None); V5.NEWF.pop(c, None)
 # finals that are the same scene, but evenly slower than the preview the film was cut with (the Mac made them as long as their words, 28 Dec): pictures of that preview. The rough film plays them at the preview's pace, so that
 # every second in a film code still means the same moment; the Premiere timeline takes the final itself and counts with the factor (premiere_timeline_v1.source)
-EVEN = {"notebook": 984, "answers": 720, "razor": 384}
+EVEN = {"notebook": 984, "answers": 720, "razor": 384, "emptypage": 528}
 for c, w in EVEN.items():
     if c not in FIN: continue
     q = CL7 + "even_" + c + ".mp4"; f = FIN[c][0]
