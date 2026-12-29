@@ -5,6 +5,8 @@
   python -I render_queue_v1.py done PC|Mac NAME [s]    the clip is finished, checked and on S: (s = seconds a frame, for the forecast)
   python -I render_queue_v1.py back NAME               give a claimed scene back
   python -I render_queue_v1.py skip NAME why           the user said no, or it gets a new version: nobody renders it
+  python -I render_queue_v1.py hold NAME why           a new picture the user hasn't seen: neither machine gets it (HOLD.txt, 29 Dec) ... until
+  python -I render_queue_v1.py yes NAME                the user said yes to it
   python -I render_queue_v1.py pause "the user's words"  nobody gets a new scene until `resume`; both loops end by themselves after the clip that's running (29 Dec). Then start the loops again
   python -I render_queue_v1.py resume                  the pause is over
   python -I render_queue_v1.py open "the user's words" the yes. Before this, `next` gives nothing: no full render without the user's yes
@@ -18,6 +20,7 @@ sys.stdout.reconfigure(encoding="utf8"); now = lambda: time.strftime("%d %b %H:%
 ch = lambda e: {"INTRO": 0, "ENDING": 99}.get(e["name"].split("_")[0]) if not e["name"].startswith("CH") else int(e["name"][2:4]); D = lambda n: f"{Q}/claims/{n}"
 def rd(p): return open(p, encoding="utf8").read().strip() if os.path.exists(p) else ""
 def wr(p, t): open(p, "w", encoding="utf8").write(t + "\n")
+held = lambda: {x.split("|")[0].strip(): x.split("|", 1)[-1].strip() for x in rd(Q + "/HOLD.txt").splitlines() if x.strip()}
 def state(n):
     if not os.path.isdir(D(n)): return "", ""
     who = rd(D(n) + "/who.txt").split(" ")[0]; return who, "skip" if os.path.exists(D(n) + "/skip.txt") else "done" if os.path.exists(D(n) + "/done.txt") else "running"
@@ -32,14 +35,16 @@ def cmd(a):
     if a[0] == "open": wr(Q + "/OPEN.txt", f"{now()}: {a[1]}"); return print("open")
     if a[0] == "pause": wr(Q + "/PAUSED.txt", f"{now()}: {a[1]}"); return print("paused")
     if a[0] == "resume": wr(Q + "/PAUSED.txt", ""); return print("goes on")
+    if a[0] == "hold": assert any(e["name"] == a[1] for e in L), "not on the list: " + a[1]; h = held(); h[a[1]] = f"{now()}: {' '.join(a[2:])}"; wr(Q + "/HOLD.txt", "\n".join(f"{k} | {v}" for k, v in h.items())); return print("on hold:", a[1])
+    if a[0] == "yes": h = held(); assert a[1] in h, "not on hold: " + a[1]; h.pop(a[1]); wr(Q + "/HOLD.txt", "\n".join(f"{k} | {v}" for k, v in h.items())); return print("free:", a[1])
     if a[0] == "next":
         m, k = a[1], int(a[2]) if len(a) > 2 else 1; assert m in ("PC", "Mac")
         if not rd(Q + "/OPEN.txt"): return print("CLOSED: no full renders before the user's yes")
         if rd(Q + "/PAUSED.txt"): return print("CLOSED: PAUSED", rd(Q + "/PAUSED.txt"))
-        got = [e for e in L if state(e["name"]) == (m, "running")][:k]
+        H = held(); got = [e for e in L if state(e["name"]) == (m, "running") and e["name"] not in H][:k]
         for e in order(m):
             if len(got) >= k: break
-            if e.get("byhand"): continue
+            if e.get("byhand") or e["name"] in H: continue
             if os.path.isdir(D(e["name"])):
                 if not os.path.exists(D(e["name"]) + "/who.txt") and not os.path.exists(D(e["name"]) + "/skip.txt") and time.time() - os.path.getmtime(D(e["name"])) > 60: wr(D(e["name"]) + "/who.txt", f"{m} {now()}"); got.append(e)      # claimed, then the power went
                 continue
@@ -58,6 +63,6 @@ def cmd(a):
         T = {"PC": [0, 0, 0], "Mac": [0, 0, 0]}; n = [0, 0, 0]
         for e in sorted(L, key=lambda e: (ch(e), e["name"])):
             w, s = state(e["name"]); T[w or e["pref"]][0] += e["frames"] * (s != "skip"); T[w or e["pref"]][1] += e["frames"] * (s == "done"); n[0] += s != "skip"; n[1] += s == "done"; n[2] += s == "running"
-            print(f"{e['name']:44s} {e['frames']:5d}  {(w + ' ' + s) if s else 'free, first choice ' + e['pref']}  {rd(D(e['name']) + '/done.txt')}")
+            print(f"{e['name']:44s} {e['frames']:5d}  {(w + ' ' + s) if s else 'ON HOLD, waits for the user' if e['name'] in held() else 'free, first choice ' + e['pref']}  {rd(D(e['name']) + '/done.txt')}")
         print("PAUSED " + rd(Q + "/PAUSED.txt") if rd(Q + "/PAUSED.txt") else "OPEN" if rd(Q + "/OPEN.txt") else "CLOSED (waits for the user's yes)", "|", n[0], "scenes,", n[1], "done,", n[2], "running |", ", ".join(f"{m}: {v[1]} of {v[0]} frames" for m, v in T.items()))
 if __name__ == "__main__": cmd(sys.argv[1:] or ["list"])
