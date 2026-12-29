@@ -36,7 +36,7 @@ cpu1080.py     like cpu1.py, at 1920x1080
 
 THE LOOP, VERSION 2 (28 Dec)
 queue_pc_v2.sh  the same loop, and the temple flame (Ending S13, "byhand" on the list) is its last job
-queue_pc_v3.sh  START THIS ONE (28 Dec): v2, and it also gives way while a watching page plays in the browser (title begins with PLAYING)
+queue_pc_v3.sh  START THIS ONE (28 Dec): v2, and it also gives way while a watching page plays in the browser (title begins with PLAYING); 29 Dec: also while VLC or another video player is open
 guard2.sh       guard.sh with the same new rule
 rest2_28dec.sh  new road edge of VIII: packed scene S03, 2 stills of S21 in 4K, newer film parts
 flame_pc.sh    the flame: day still + 718 flame pictures as 2 layers of light, mixed to 1000 pictures, then clip, master and "done" like every scene. Can be started again at any time
