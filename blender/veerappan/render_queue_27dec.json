@@ -255,6 +255,13 @@
 "folder": "CH08 v1"
 },
 {
+"name": "CH08_S16_witness-box_v2",
+"frames": 312,
+"w": 68,
+"who": "any",
+"folder": "CH08 v1"
+},
+{
 "name": "CH08_S27_courtroom-door_v1",
 "frames": 312,
 "w": 64,
@@ -558,6 +565,13 @@
 },
 {
 "name": "ENDING_S04_scrap-of-paper_v1",
+"frames": 360,
+"w": 77,
+"who": "any",
+"folder": "ENDING v1"
+},
+{
+"name": "ENDING_S04_scrap-of-paper_v2",
 "frames": 360,
 "w": 77,
 "who": "any",
