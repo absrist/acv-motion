@@ -24,7 +24,7 @@
 },
 {
 "name": "CH06_S07_negatives_v1",
-"frames": 192,
+"frames": 240,
 "w": 52,
 "who": "any",
 "folder": "CH06 v1"
@@ -97,6 +97,15 @@
 "folder": "CH06 v1"
 },
 {
+"name": "CH06_S23_government-office_v3",
+"frames": 384,
+"w": 46,
+"who": "PC",
+"folder": "CH06 v1",
+"late": 1,
+"why": "the same as CH06_S23_government-office_v2, now to its full length: pictures 1 to 252 are there, only 253 to 384 are rendered"
+},
+{
 "name": "CH06_S24_empty-stage_v1",
 "frames": 360,
 "w": 17,
@@ -153,6 +162,15 @@
 "folder": "CH06 v1"
 },
 {
+"name": "CH06_S43_shut-street-from-above_v2",
+"frames": 384,
+"w": 49,
+"who": "PC",
+"folder": "CH06 v1",
+"late": 1,
+"why": "the same as CH06_S43_shut-street-from-above_v1, now to its full length: pictures 1 to 336 are there, only 337 to 384 are rendered"
+},
+{
 "name": "CH06_S45_three-pairs-of-slippers_v1",
 "frames": 360,
 "w": 67,
@@ -190,6 +208,15 @@
 "first": 2
 },
 {
+"name": "CH06_S53_telephone-in-delhi_v2",
+"frames": 336,
+"w": 18,
+"who": "PC",
+"folder": "CH06 v1",
+"late": 1,
+"why": "the same as CH06_S53_telephone-in-delhi_v1, now to its full length: pictures 1 to 300 are there, only 301 to 336 are rendered"
+},
+{
 "name": "CH06_S54_five-lorries_v1",
 "frames": 264,
 "w": 75,
@@ -224,6 +251,15 @@
 "w": 99,
 "who": "any",
 "folder": "CH08 v1"
+},
+{
+"name": "CH08_S12_court-gate_v2",
+"frames": 384,
+"w": 99,
+"who": "Mac",
+"folder": "CH08 v1",
+"late": 1,
+"why": "the same as CH08_S12_court-gate_v1, now to its full length: pictures 1 to 324 are there, only 325 to 384 are rendered"
 },
 {
 "name": "CH08_S13_nine-places_v1",
@@ -370,7 +406,7 @@
 },
 {
 "name": "CH10_S10_house-in-coimbatore_v1",
-"frames": 324,
+"frames": 384,
 "w": 37,
 "who": "any",
 "folder": "CH10 v1"
@@ -843,6 +879,15 @@
 "folder": "CH10 v1"
 },
 {
+"name": "CH10_S01_camp-by-day_v6",
+"frames": 480,
+"w": 50,
+"who": "Mac",
+"folder": "CH10 v1",
+"late": 1,
+"why": "the same as CH10_S01_camp-by-day_v5, now to its full length: pictures 1 to 276 are there, only 277 to 480 are rendered"
+},
+{
 "name": "CH10_S16_tea-hill_v2",
 "frames": 432,
 "w": 50,
@@ -873,7 +918,7 @@
 },
 {
 "name": "CH10_S21_lamp-out_v2",
-"frames": 276,
+"frames": 312,
 "w": 50,
 "who": "Mac",
 "folder": "CH10 v1"
@@ -937,7 +982,7 @@
 },
 {
 "name": "CH12_S10_microphone_v1",
-"frames": 684,
+"frames": 816,
 "w": 50,
 "who": "Mac",
 "folder": "CH12 v1"
@@ -965,7 +1010,7 @@
 },
 {
 "name": "CH12_G_road-before-sunrise_v4",
-"frames": 336,
+"frames": 528,
 "w": 50,
 "who": "Mac",
 "folder": "CH12 v1"
@@ -1165,6 +1210,16 @@
 "folder": "CH06 v1",
 "noise": ".05",
 "why": "2 dark outlines in the car; replaces v1"
+},
+{
+"name": "CH06_S55_car-behind-the-gate_v3",
+"frames": 384,
+"w": 100,
+"who": "Mac",
+"folder": "CH06 v1",
+"noise": ".05",
+"why": "the same as CH06_S55_car-behind-the-gate_v2, now to its full length: pictures 1 to 336 are there, only 337 to 384 are rendered",
+"late": 1
 },
 {
 "name": "CH06_S57_car-drives-off_v2",
@@ -1435,7 +1490,7 @@
 },
 {
 "name": "CH10_S16_tea-hill_v3",
-"frames": 348,
+"frames": 432,
 "w": 50,
 "who": "Mac",
 "folder": "CH10 v1"
@@ -1520,6 +1575,16 @@
 "noise": ".05",
 "prefer": "Mac",
 "why": "IV, 6 September: Gopal comes home alone, nobody on the path. The man of VI S39 (last light v5) is somebody else, so IV keeps the empty path"
+},
+{
+"name": "CH04_S16_empty-path_v2",
+"frames": 432,
+"w": 92.0,
+"who": "Mac",
+"folder": "CH04 v1",
+"noise": ".05",
+"why": "the same as CH04_S16_empty-path_v1, now to its full length: pictures 1 to 384 are there, only 385 to 432 are rendered",
+"late": 1
 },
 {
 "name": "CH09_S06b_empty-house_v1",
