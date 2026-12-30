@@ -19,7 +19,7 @@ MAP["map4"] = "CH04_S04_map-ramapura-meenyam"
 sys.argv, av = [sys.argv[0]], sys.argv; sys.path.insert(0, V); import render_queue_v1 as R; sys.argv = av; import re
 base = lambda n: re.sub(r"_v\d+$", "", n); FIN = {}
 for e in R.L:
-    if R.state(e["name"])[1] != "done": continue
+    if R.state(e["name"])[1] != "done" or e["name"] in ("CH07_S08b_the-sheet_v1",): continue      # the sheet v1 is too soft: only v2 (31 Dec)
     f = f"{G}{e['folder']}/{FILE.get(e['name'], e['name'])}.mp4"
     if os.path.exists(f):
         for c, s in MAP.items():
