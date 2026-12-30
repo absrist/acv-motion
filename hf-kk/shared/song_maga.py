@@ -17,7 +17,8 @@ def L(s, o=0):
 
 # picture, start, how we get there, camera (from, to, ox, oy), extras
 SC = [
- ("m01_gates", 0, "cut", (1.0, 1.08, 50, 42), dict(to2=(4.7, 1.22, 74, 45))),
+ ("m01_gates", 0, "cut", (1.0, 1.16, 62, 45), {}),
+ ("m00_five", near(4.7), "left", (1.0, 1.12, 38, 35), {}),
  ("m02_shout", 8.85, "left", (1.0, 1.1, 30, 40), {}),
  ("m03_crate", bar(6), "cut", (1.0, 1.08, 30, 42), {}),
  ("m04_surf", bar(9), "over", (1.0, 1.1, 50, 40), dict(kick=.014)),

@@ -1,18 +1,21 @@
-◆  Capturing 5 frames at [209s, 213s, 217s, 221s, 227s] from maga
+◆  Capturing 7 frames at [48.8s, 53.8s, 59.2s, 63s, 68s, 72.5s, 77.7s] from maga
 
    Fonts: 2 loaded
-[hyperframes] snapshot: frame 1/5 at 209s
-[hyperframes] snapshot: frame 2/5 at 213s
-[hyperframes] snapshot: frame 3/5 at 217s
-[hyperframes] snapshot: frame 4/5 at 221s
-[hyperframes] snapshot: frame 5/5 at 227s
-   Revision: none (inputs-changed)
-   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\.hyperframes\video-state.json
+[hyperframes] snapshot: frame 1/7 at 48.8s
+[hyperframes] snapshot: frame 2/7 at 53.8s
+[hyperframes] snapshot: frame 3/7 at 59.2s
+[hyperframes] snapshot: frame 4/7 at 63s
+[hyperframes] snapshot: frame 5/7 at 68s
+[hyperframes] snapshot: frame 6/7 at 72.5s
+[hyperframes] snapshot: frame 7/7 at 77.7s
+   ⚠ Snapshots were not recorded: ENOENT: no such file or directory, open 'C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_0\.capture-MGrRWM\frame-05-at-38.8s.png'
 
-◇  5 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-00-at-209s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-01-at-213s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-02-at-217s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-03-at-221s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-04-at-227s.png
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-00-at-48.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-01-at-53.8s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-02-at-59.2s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-03-at-63s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-04-at-68s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-05-at-72.5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\frame-06-at-77.7s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\maga\snap_1\contact-sheet.jpg (grid view for AI review)
