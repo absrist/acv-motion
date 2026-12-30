@@ -46,3 +46,6 @@ WHEN THE USER'S MARKS ARRIVE (28 Dec, V8 = the film at their own pace, 1:02:55):
    The cleaned voice: 04 Voiceover/Cleaned/Rough reading 28 Dec_Silent V7_cleaned_v1.wav
 
 path_kept_render.sh + path_kept_match.py (30 Dec): scenes that were made longer or shorter: 9 small pictures of the final scene file against the approved preview. Is the whole camera path still there? About 2 minutes for 7 scenes.
+
+cut_only.py (30 Dec): the user's rule: full-length shots, cut in the edit, normal speed. Which shots are too short for their words then, at pace 1, 1.1 and 1.2? Reads the timeline's _cut-list.csv. (ENDING_S13 shows 5.2 s: wrong alarm, the lamp's 544 pictures are put together from 125.)
+THE NEXT TIMELINE (after the final voice): normal speed instead of the *1.2 / *1.3 of V8; the in-point puts the key moment on its word.
