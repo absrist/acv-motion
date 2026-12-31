@@ -343,7 +343,7 @@
 "name": "CH12_S13a_left-stack_v1",
 "frames": 528,
 "w": 26,
-"who": "Mac",
+"who": "PC",
 "folder": "CH12 v1",
 "was": "any"
 },
@@ -351,7 +351,7 @@
 "name": "CH12_S13b_right-stack_v1",
 "frames": 528,
 "w": 29,
-"who": "Mac",
+"who": "PC",
 "folder": "CH12 v1",
 "was": "any"
 },
@@ -359,7 +359,7 @@
 "name": "CH12_S13c_lamp-goes-out-for-both_v1",
 "frames": 408,
 "w": 20,
-"who": "Mac",
+"who": "PC",
 "folder": "CH12 v1",
 "was": "any"
 },
@@ -576,7 +576,7 @@
 "name": "CH11_S14_three-lamps_v1",
 "frames": 456,
 "w": 42,
-"who": "Mac",
+"who": "PC",
 "folder": "CH11 v1",
 "was": "any"
 },
@@ -592,7 +592,7 @@
 "name": "CH11_S18_police-yard_v1",
 "frames": 216,
 "w": 39,
-"who": "Mac",
+"who": "PC",
 "folder": "CH11 v1",
 "was": "any"
 },
@@ -600,7 +600,7 @@
 "name": "ENDING_S01_lake-in-the-mirror_v1",
 "frames": 384,
 "w": 18,
-"who": "Mac",
+"who": "PC",
 "folder": "ENDING v1",
 "was": "any"
 },
@@ -615,7 +615,7 @@
 "name": "ENDING_S03_rope-at-the-gate_v1",
 "frames": 408,
 "w": 58,
-"who": "Mac",
+"who": "PC",
 "folder": "ENDING v1",
 "was": "any"
 },
@@ -630,7 +630,7 @@
 "name": "ENDING_S04_scrap-of-paper_v2",
 "frames": 360,
 "w": 77,
-"who": "Mac",
+"who": "PC",
 "folder": "ENDING v1",
 "was": "any"
 },
@@ -652,7 +652,7 @@
 "name": "ENDING_S07_television-from-behind_v2",
 "frames": 552,
 "w": 28,
-"who": "Mac",
+"who": "PC",
 "folder": "ENDING v1",
 "was": "any"
 },
@@ -660,7 +660,7 @@
 "name": "ENDING_S09_light-in-the-forest_v1",
 "frames": 536,
 "w": 72,
-"who": "Mac",
+"who": "PC",
 "folder": "ENDING v1",
 "was": "any"
 },
@@ -668,7 +668,7 @@
 "name": "ENDING_S10_other-lights_v1",
 "frames": 560,
 "w": 78,
-"who": "Mac",
+"who": "PC",
 "folder": "ENDING v1",
 "was": "any"
 },
@@ -691,7 +691,7 @@
 "name": "ENDING_S12_checkpost-with-cows_v2",
 "frames": 300,
 "w": 91,
-"who": "Mac",
+"who": "PC",
 "folder": "ENDING v1",
 "was": "any"
 },
@@ -1390,7 +1390,7 @@
 "name": "ENDING_S06_footprints_v2",
 "frames": 384,
 "w": 22.0,
-"who": "Mac",
+"who": "PC",
 "folder": "ENDING v1",
 "first": 0,
 "was": "any"
@@ -1399,7 +1399,7 @@
 "name": "ENDING_S02_mound-and-dam_v2",
 "frames": 552,
 "w": 20.0,
-"who": "Mac",
+"who": "PC",
 "folder": "ENDING v1",
 "first": 0,
 "was": "any"
