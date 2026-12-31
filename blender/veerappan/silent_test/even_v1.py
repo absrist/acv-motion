@@ -13,7 +13,8 @@ PLACE = {("IX", "M:fieldhouse@38"): "M:emptyhouse@.6!", ("VIII", "M:DUST@2.9"): 
 # The last picture, timed to the user's own reading: the lamp is lit on "the first prayer", the day goes on "Not for the man the forest hid", the lamp is set down on "without a gun" and burns on alone for 6 s. (Version 8 ended before the day went out: its preview was timed for a slower voice.)
 # checks/cut_off_end.py found 2 more scenes that the fast voice cut off before their last moment: the bus is past and the inspector stands there alone, he noticed nothing; the camera comes down to the empty tape player that the next shot shows; the lamp goes out for both stacks right after "We won't pick for you."; the marker comes on "But for the escape"
 # 1 Jan: XI S08, the 4 blankets round the embers: started at second 1.5 each blanket goes with its line, and at the end only 1 is left (from 0 the cut came just as the 3rd one went)
-WHOLE = {("Open", "M:title@0!"): 1.5}      # this clip must run to its very end (the title's fade-out): it starts at this second, and its speed is set so that the end of the clip is the end of the shot
+WHOLE = {("Open", "M:title@0!"): 1.5, ("XI", "M:WAYSDOWN@0"): 3.25}      # this clip must run to its very end (the title's fade-out): it starts at this second, and its speed is set so that the end of the clip is the end of the shot
+# 1 Jan: XI S13, the camera sinks to the fork and arrives exactly at the picture where the 1st lamp goes on (from 0 it was cut on the way, a small jump)
 # a cut that moves: (chapter, picture that starts later) -> (the line it starts with, the picture before it, its new code). "40 of them, for people who don't have one. A temple." stood over a brass pot; the flight over the roofs ends on houses and temple, so it stays until the next line
 MOVED = {("V", "M:tap@0"): ("He uses his own salary", "M:roofs@0", "M:tap@6*1.3!")}
 def moved(T3, B, k, S):
