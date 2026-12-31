@@ -3,6 +3,7 @@
 #   bash queue_mac.sh            next scene, render, check, encode with grain, copy to S:, done; until nothing is left. Can be stopped and started again at any time.
 #   touch "<state>/STOP"         stops after the clip that is running
 # CLOSED (no yes from the user yet) = it renders nothing and ends. PC off = it goes on with the 3 scenes it has, copies and reports later.
+# AHEAD=60 bash queue_mac.sh = it claims all its scenes at once, so it can work for days while the PC is off (31 Dec). First fetch all scene files.
 # hold.txt in the state folder: one name a line = leave this scene alone for now (its claim stays). A scene file that is only on S: is fetched.
 # Another list: VEER_DIR="Queue approved 26 Dec" (the folder under 05 Videos/Blender, here and on S:) and VEER_LIST=<its json on the PC>.
 # A test: VEER_QUEUE and VEER_LIST = a throwaway folder and list ON THE PC, VEER_TEST=1 = own folders here and on S:.
@@ -21,7 +22,7 @@ hand(){      # finished clips: copy to S: (sizes compared), then tell the list
   done 3< <(cat "$ST/ready.txt"); }
 while true; do
   [ -f "$ST/STOP" ] && { hand; say "DONE, stopped by the file STOP"; break; }
-  hand; k=$((3 + $(wc -l < "$ST/hold.txt") + $(wc -l < "$ST/ready.txt") + $(wc -l < "$ST/failed.txt"))); a=$(q "next Mac $k"); on=1
+  hand; k=$((${AHEAD:-3} + $(wc -l < "$ST/hold.txt") + $(wc -l < "$ST/ready.txt") + $(wc -l < "$ST/failed.txt"))); a=$(q "next Mac $k"); on=1
   if echo "$a" | grep -q "^CLOSED"; then say "CLOSED: no full renders before the user's yes"; break; fi
   if echo "$a" | grep -qE '^(CH[0-9]+|ENDING)_[^ ]+ [0-9]+ [^ ]+ [^ ]+$'; then echo "$a" > "$ST/claims.txt"; elif echo "$a" | grep -q "^NOTHING LEFT"; then : > "$ST/claims.txt"; else on=0; fi
   j=$(while read -r n fr nz d; do grep -q "^$n " "$ST/done.txt" "$ST/ready.txt" "$ST/failed.txt" "$ST/hold.txt" || { echo "$n $fr $nz $d"; break; }; done < "$ST/claims.txt")

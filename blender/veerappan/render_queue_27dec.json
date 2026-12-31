@@ -343,22 +343,25 @@
 "name": "CH12_S13a_left-stack_v1",
 "frames": 528,
 "w": 26,
-"who": "any",
-"folder": "CH12 v1"
+"who": "Mac",
+"folder": "CH12 v1",
+"was": "any"
 },
 {
 "name": "CH12_S13b_right-stack_v1",
 "frames": 528,
 "w": 29,
-"who": "any",
-"folder": "CH12 v1"
+"who": "Mac",
+"folder": "CH12 v1",
+"was": "any"
 },
 {
 "name": "CH12_S13c_lamp-goes-out-for-both_v1",
 "frames": 408,
 "w": 20,
-"who": "any",
-"folder": "CH12 v1"
+"who": "Mac",
+"folder": "CH12 v1",
+"was": "any"
 },
 {
 "name": "CH10_S02_hills-at-night_v1",
@@ -373,8 +376,9 @@
 "name": "CH10_S03_edge-of-the-forest_v1",
 "frames": 408,
 "w": 66,
-"who": "any",
-"folder": "CH10 v1"
+"who": "Mac",
+"folder": "CH10 v1",
+"was": "any"
 },
 {
 "name": "CH10_S04_river-1989_v1",
@@ -394,22 +398,25 @@
 "name": "CH10_S05_slate_v2",
 "frames": 192,
 "w": 44,
-"who": "any",
-"folder": "CH10 v1"
+"who": "Mac",
+"folder": "CH10 v1",
+"was": "any"
 },
 {
 "name": "CH10_S06_tiny-farm_v1",
 "frames": 240,
 "w": 80,
-"who": "any",
-"folder": "CH10 v1"
+"who": "Mac",
+"folder": "CH10 v1",
+"was": "any"
 },
 {
 "name": "CH10_S10_house-in-coimbatore_v1",
 "frames": 384,
 "w": 37,
-"who": "any",
-"folder": "CH10 v1"
+"who": "Mac",
+"folder": "CH10 v1",
+"was": "any"
 },
 {
 "name": "CH10_S11_two-coffees_v1",
@@ -422,8 +429,9 @@
 "name": "CH10_S15_second-window_v1",
 "frames": 240,
 "w": 69,
-"who": "any",
-"folder": "CH10 v1"
+"who": "Mac",
+"folder": "CH10 v1",
+"was": "any"
 },
 {
 "name": "CH10_S18_path-with-a-torch_v1",
@@ -450,15 +458,17 @@
 "name": "CH11_S01_line-of-lights_v1",
 "frames": 312,
 "w": 210,
-"who": "any",
-"folder": "CH11 v1"
+"who": "Mac",
+"folder": "CH11 v1",
+"was": "any"
 },
 {
 "name": "CH11_S02_village-lamp-after-lamp_v1",
 "frames": 264,
 "w": 68,
-"who": "any",
-"folder": "CH11 v1"
+"who": "Mac",
+"folder": "CH11 v1",
+"was": "any"
 },
 {
 "name": "CH11_S03_light-crosses-the-river_v1",
@@ -471,23 +481,26 @@
 "name": "CH11_S03_light-crosses-the-river_v2",
 "frames": 480,
 "w": 44,
-"who": "any",
-"folder": "CH11 v1"
+"who": "Mac",
+"folder": "CH11 v1",
+"was": "any"
 },
 {
 "name": "CH11_S04_town-out-of-focus_v1",
 "frames": 528,
 "w": 20,
-"who": "any",
-"folder": "CH11 v1"
+"who": "Mac",
+"folder": "CH11 v1",
+"was": "any"
 },
 {
 "name": "CH11_S05_eye-doctor_v1",
 "frames": 288,
 "w": 86,
-"who": "any",
+"who": "Mac",
 "folder": "CH11 v1",
-"noise": "own"
+"noise": "own",
+"was": "any"
 },
 {
 "name": "CH11_S06_bus-stop_v1",
@@ -532,8 +545,9 @@
 "name": "CH11_S08_four-blankets_v1",
 "frames": 456,
 "w": 39,
-"who": "any",
-"folder": "CH11 v1"
+"who": "Mac",
+"folder": "CH11 v1",
+"was": "any"
 },
 {
 "name": "CH11_S10_room-in-the-mirror_v1",
@@ -546,22 +560,25 @@
 "name": "CH11_S11_torch-on-the-ground_v1",
 "frames": 240,
 "w": 45,
-"who": "any",
-"folder": "CH11 v1"
+"who": "Mac",
+"folder": "CH11 v1",
+"was": "any"
 },
 {
 "name": "CH11_S13_three-ways_v1",
 "frames": 288,
 "w": 42,
-"who": "any",
-"folder": "CH11 v1"
+"who": "Mac",
+"folder": "CH11 v1",
+"was": "any"
 },
 {
 "name": "CH11_S14_three-lamps_v1",
 "frames": 456,
 "w": 42,
-"who": "any",
-"folder": "CH11 v1"
+"who": "Mac",
+"folder": "CH11 v1",
+"was": "any"
 },
 {
 "name": "CH11_S16_mobile-phone_v1",
@@ -575,15 +592,17 @@
 "name": "CH11_S18_police-yard_v1",
 "frames": 216,
 "w": 39,
-"who": "any",
-"folder": "CH11 v1"
+"who": "Mac",
+"folder": "CH11 v1",
+"was": "any"
 },
 {
 "name": "ENDING_S01_lake-in-the-mirror_v1",
 "frames": 384,
 "w": 18,
-"who": "any",
-"folder": "ENDING v1"
+"who": "Mac",
+"folder": "ENDING v1",
+"was": "any"
 },
 {
 "name": "ENDING_S02_mound-and-dam_v1",
@@ -596,8 +615,9 @@
 "name": "ENDING_S03_rope-at-the-gate_v1",
 "frames": 408,
 "w": 58,
-"who": "any",
-"folder": "ENDING v1"
+"who": "Mac",
+"folder": "ENDING v1",
+"was": "any"
 },
 {
 "name": "ENDING_S04_scrap-of-paper_v1",
@@ -610,8 +630,9 @@
 "name": "ENDING_S04_scrap-of-paper_v2",
 "frames": 360,
 "w": 77,
-"who": "any",
-"folder": "ENDING v1"
+"who": "Mac",
+"folder": "ENDING v1",
+"was": "any"
 },
 {
 "name": "ENDING_S06_footprints_v1",
@@ -631,29 +652,33 @@
 "name": "ENDING_S07_television-from-behind_v2",
 "frames": 552,
 "w": 28,
-"who": "any",
-"folder": "ENDING v1"
+"who": "Mac",
+"folder": "ENDING v1",
+"was": "any"
 },
 {
 "name": "ENDING_S09_light-in-the-forest_v1",
 "frames": 536,
 "w": 72,
-"who": "any",
-"folder": "ENDING v1"
+"who": "Mac",
+"folder": "ENDING v1",
+"was": "any"
 },
 {
 "name": "ENDING_S10_other-lights_v1",
 "frames": 560,
 "w": 78,
-"who": "any",
-"folder": "ENDING v1"
+"who": "Mac",
+"folder": "ENDING v1",
+"was": "any"
 },
 {
 "name": "ENDING_S11_lights-from-above_v1",
 "frames": 808,
 "w": 127,
-"who": "any",
-"folder": "ENDING v1"
+"who": "Mac",
+"folder": "ENDING v1",
+"was": "any"
 },
 {
 "name": "ENDING_S12_checkpost-with-cows_v1",
@@ -666,8 +691,9 @@
 "name": "ENDING_S12_checkpost-with-cows_v2",
 "frames": 300,
 "w": 91,
-"who": "any",
-"folder": "ENDING v1"
+"who": "Mac",
+"folder": "ENDING v1",
+"was": "any"
 },
 {
 "name": "ENDING_S13_temple-flame_v1",
@@ -1326,10 +1352,11 @@
 "name": "CH09_S02d_past-the-inspector_v1",
 "frames": 164,
 "w": 80,
-"who": "any",
+"who": "Mac",
 "folder": "CH09 v1",
 "noise": ".05",
-"why": "new: past the inspector"
+"why": "new: past the inspector",
+"was": "any"
 },
 {
 "name": "CH09_S04b_six-cassettes_v1",
@@ -1363,17 +1390,19 @@
 "name": "ENDING_S06_footprints_v2",
 "frames": 384,
 "w": 22.0,
-"who": "any",
+"who": "Mac",
 "folder": "ENDING v1",
-"first": 0
+"first": 0,
+"was": "any"
 },
 {
 "name": "ENDING_S02_mound-and-dam_v2",
 "frames": 552,
 "w": 20.0,
-"who": "any",
+"who": "Mac",
 "folder": "ENDING v1",
-"first": 0
+"first": 0,
+"was": "any"
 },
 {
 "name": "CH06_S25_cinema_v2",
@@ -1396,18 +1425,20 @@
 "name": "CH11_S16_mobile-phone_v2",
 "frames": 264,
 "w": 125.0,
-"who": "any",
+"who": "Mac",
 "folder": "CH11 v1",
 "first": 0,
-"noise": "own"
+"noise": "own",
+"was": "any"
 },
 {
 "name": "CH11_S10_room-in-the-mirror_v2",
 "frames": 504,
 "w": 36.0,
-"who": "any",
+"who": "Mac",
 "folder": "CH11 v1",
-"first": 0
+"first": 0,
+"was": "any"
 },
 {
 "name": "CH06_S46_rings-in-his-tumbler_v2",
