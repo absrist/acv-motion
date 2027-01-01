@@ -822,6 +822,15 @@
 "first": 2
 },
 {
+"name": "CH09_S02_force-camp_v4",
+"frames": 1152,
+"w": 50,
+"who": "PC",
+"folder": "CH09 v1",
+"late": 1,
+"why": "the same as CH09_S02_force-camp_v3, now to its full length: pictures 1 to 840 are there, only 841 to 1152 are rendered"
+},
+{
 "name": "CH09_S03_guest-house_v4",
 "frames": 528,
 "w": 50,
@@ -873,6 +882,15 @@
 "who": "Mac",
 "folder": "CH09 v1",
 "first": 2
+},
+{
+"name": "CH09_S07_courtroom_v2",
+"frames": 480,
+"w": 50,
+"who": "PC",
+"folder": "CH09 v1",
+"late": 1,
+"why": "the same as CH09_S07_courtroom_v1, now to its full length: pictures 1 to 432 are there, only 433 to 480 are the last one, held (nothing moves there)"
 },
 {
 "name": "CH09_S08_empty-page_v3",
@@ -970,6 +988,15 @@
 "who": "Mac",
 "folder": "CH12 v1",
 "first": 8
+},
+{
+"name": "CH12_S03_village-edge_v3",
+"frames": 576,
+"w": 50,
+"who": "PC",
+"folder": "CH12 v1",
+"late": 1,
+"why": "the same as CH12_S03_village-edge_v2, now to its full length: pictures 1 to 240 are there, only 241 to 576 are rendered"
 },
 {
 "name": "CH12_S03B_village-edge-part-2_v2",
