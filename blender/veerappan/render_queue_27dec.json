@@ -982,6 +982,15 @@
 "folder": "CH12 v1"
 },
 {
+"name": "CH12_S02_selam_v4",
+"frames": 336,
+"w": 50,
+"who": "Mac",
+"folder": "CH12 v1",
+"was": "CH12_S02_selam_v3",
+"why": "v3 with a softer turn of the camera at second 9 (Mac, 1 Jan): pictures 179 to 262 new, the rest as v3"
+},
+{
 "name": "CH12_S03_village-edge_v2",
 "frames": 240,
 "w": 50,
