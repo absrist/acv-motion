@@ -53,3 +53,5 @@ THE NEXT TIMELINE (after the final voice): normal speed instead of the *1.2 / *1
 missed_moments.py OUT.jpg [NAME ...]   (1 Jan 2027) planned moments that the cut loses: sudden changes in a finished clip outside the part the timeline uses (a lamp goes out, a stroke, a sheet lands). About 5 minutes for all: in the background, JOBS=8.
    Passing trees and bars show up too: look at the picture. It doesn't find slow changes. First run: XI S03 and X S05 were real, XII's 2 stacks lose their 3rd sheet on both sides alike (left so). RUN IT AGAIN when all scenes are in, and for the cut with the final recording.
    For slow moments: cut_off_end.py OUT.jpg .6 3.5 (1 minute, 98 pairs, look at all). 1 Jan: 3 real ones (IV S12, VIII S07, XI S04), put right.
+
+BEGINNING AND END OF EVERY SHOT (1 Jan, 23:55): ../timeline_every_shot_v1.py with AT=.07 and AT=.93 (about 70 to 95 s each) shows a shot that begins or ends at another moment than in V8 v2; the middle (AT=.5) alone misses it. timeline_pairs.py compares with V8 v2 (S/v9c/film_silent.mp4) since then; before, it used an older film (28 Dec), where XII G shows no player.

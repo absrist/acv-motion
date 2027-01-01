@@ -1,6 +1,6 @@
 """pairs.py OUT.jpg COLS seconds ...: film left, timeline right"""
 import sys, os, re
-src = open("C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/silent_test/timeline_every_shot_v1.py", encoding="utf8").read(); head = src.split("S = [s for s in TR[0]")[0]; out_, cols, T_ = sys.argv[1], int(sys.argv[2]), [float(x) for x in sys.argv[3:]]; sys.argv = ["x", "Veerappan_V8_timeline_v1", "C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/v9even/film.mp4", "C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/ppro/x"]
+src = open("C:/Users/ACV/Documents/ACV-CLAUDE-Tools/motion/blender/veerappan/silent_test/timeline_every_shot_v1.py", encoding="utf8").read(); head = src.split("S = [s for s in TR[0]")[0]; out_, cols, T_ = sys.argv[1], int(sys.argv[2]), [float(x) for x in sys.argv[3:]]; sys.argv = ["x", "Veerappan_V8_timeline_v1", "C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/v9c/film_silent.mp4", "C:/Users/ACV/AppData/Local/Temp/claude/s/730003595288/scratchpad/ppro/x"]
 exec(head); I = []
 for t_ in T_:
     n = int(t_ * 24); r = shot((n - 1000, n + 1000)) if False else None
