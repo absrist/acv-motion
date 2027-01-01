@@ -49,3 +49,6 @@ path_kept_render.sh + path_kept_match.py (30 Dec): scenes that were made longer 
 
 cut_only.py (30 Dec): the user's rule: full-length shots, cut in the edit, normal speed. Which shots are too short for their words then, at pace 1, 1.1 and 1.2? Reads the timeline's _cut-list.csv. (ENDING_S13 shows 5.2 s: wrong alarm, the lamp's 544 pictures are put together from 125.)
 THE NEXT TIMELINE (after the final voice): normal speed instead of the *1.2 / *1.3 of V8; the in-point puts the key moment on its word.
+
+missed_moments.py OUT.jpg [NAME ...]   (1 Jan 2027) planned moments that the cut loses: sudden changes in a finished clip outside the part the timeline uses (a lamp goes out, a stroke, a sheet lands). About 5 minutes for all: in the background, JOBS=8.
+   Passing trees and bars show up too: look at the picture. It doesn't find slow changes. First run: XI S03 and X S05 were real, XII's 2 stacks lose their 3rd sheet on both sides alike (left so). RUN IT AGAIN when all scenes are in, and for the cut with the final recording.
