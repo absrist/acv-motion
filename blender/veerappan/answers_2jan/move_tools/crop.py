@@ -1,0 +1,3 @@
+# a piece of a picture in full size: blender -b X.blend --python crop.py -- out.png frame x0 y0 x1 y1 (pixels of 1920x1080, from the top left) samples
+import bpy, sys
+a=sys.argv[sys.argv.index("--")+1:]; o,f,x0,y0,x1,y1,s=a[0],*map(int,a[1:8]); sc=bpy.context.scene; sc.frame_set(f); r=sc.render; r.resolution_x,r.resolution_y,r.resolution_percentage=1920,1080,100; r.use_border=True; r.use_crop_to_border=True; r.border_min_x,r.border_max_x=x0/1920,x1/1920; r.border_min_y,r.border_max_y=1-y1/1080,1-y0/1080; sc.cycles.samples=s; sc.cycles.device="CPU"; sc.cycles.use_denoising=True; r.image_settings.file_format="PNG"; r.image_settings.color_depth="8"; r.filepath=o; bpy.ops.render.render(write_still=True); print("CROP",o)

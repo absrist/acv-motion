@@ -143,6 +143,12 @@ def collect():
     if V9F:
         import importlib.util as iu; q = iu.spec_from_file_location("cards_v9", HERE + "/../cards_v9/cards_v9.py"); a_ = sys.argv; sys.path.insert(0, HERE + "/../cards_v9"); CV = iu.module_from_spec(q); q.loader.exec_module(CV); sys.argv = a_
         for c in M.CARDS: O.append((M.where()[c["i"]][0], None, math.ceil(c["a"] * 24 - 1e-6), math.ceil(c["b"] * 24 - 1e-6), CV.file(c), 0., 1., {"T": "Tan", "B": "Teal", "R": "Brown"}.get(c["z"], "Yellow"), "card: " + c["name"], 20 + "0MBTR".index(c["z"]))); c["blur"] and MK.append((math.ceil(c["a"] * 24), "BLUR under the quote", f"The picture below {c['name']} goes out of focus while the quote stands (Gaussian Blur, about 30)"))
+    if V9F:      # what is only a stand-in
+        last = None
+        for r in sorted(P, key=lambda r: r[2]):
+            w = str(r[9]) if len(r) > 9 else ""; n = next((t for q, t in (("v9dinakar", "TEST COVER: C. Dinakar's book|A shop picture of the cover. Before publishing: your own photo or scan of the book you bought"), ("v9kvk", "TEST COVER: K. Vijay Kumar's book|A shop picture of the cover. Before publishing: your own photo or scan of the book you bought"), ("v9saga", "TEST COVER: P. Sivasubramaniam's book|A shop picture of the cover. Before publishing: your own photo or scan of the book you bought"), ("BOARD", "HIS REAL PHOTO GOES HERE|The drawn photo stays until the bought one is in the scene"), ("NEG", "HIS REAL PHOTO GOES HERE|The drawn negative stays until the bought photo is in the scene")) if q in w), None)
+            if n and n != last: MK.append((r[2], *n.split("|")))
+            last = n
     return P, O, sorted(MK), do
 def standing(O, do):
     """a caption that is needed longer than its file: a longer file with the last picture held (only if something still stands in it), else it ends with its file"""

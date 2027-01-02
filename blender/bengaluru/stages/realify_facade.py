@@ -99,10 +99,10 @@ def _plaster(name, fname, scale, rough_dry, streaks=True):
         hs = _nn(nt, "ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 0.0; hs.inputs["Value"].default_value = 1.25; L(t.outputs["Color"], hs.inputs["Color"])
         c = _mul(nt, col, hs.outputs[0], 0.85)
     if streaks:   # rain streaks: noise stretched down the wall, darker and wetter
-        tc = nt.nodes.new("ShaderNodeTexCoord"); mp = _nn(nt, "ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.6, 1.6, 0.09)
-        L(tc.outputs["Object"], mp.inputs[0]); nz = _nn(nt, "ShaderNodeTexNoise", Scale=3.0, Detail=6.0, Roughness=0.62); L(mp.outputs[0], nz.inputs["Vector"])
-        rp = _nn(nt, "ShaderNodeMapRange", **{"From Min": 0.5, "From Max": 0.7}); L(nz.outputs["Fac"], rp.inputs[0])
-        dk = _nn(nt, "ShaderNodeMix", data_type="RGBA"); L(rp.outputs[0], dk.inputs[0]); L(c, dk.inputs[6]); L(_mul(nt, c, (0.58, 0.56, 0.52)), dk.inputs[7]); c = dk.outputs[2]
+        tc = nt.nodes.new("ShaderNodeTexCoord"); mp = _nn(nt, "ShaderNodeMapping"); mp.inputs["Scale"].default_value = (0.55, 0.55, 0.07)
+        L(tc.outputs["Object"], mp.inputs[0]); nz = _nn(nt, "ShaderNodeTexNoise", Scale=2.2, Detail=3.0, Roughness=0.5); L(mp.outputs[0], nz.inputs["Vector"])
+        rp = _nn(nt, "ShaderNodeMapRange", **{"From Min": 0.52, "From Max": 0.78, "To Max": 0.55}); L(nz.outputs["Fac"], rp.inputs[0])
+        dk = _nn(nt, "ShaderNodeMix", data_type="RGBA"); L(rp.outputs[0], dk.inputs[0]); L(c, dk.inputs[6]); L(_mul(nt, c, (0.66, 0.64, 0.6)), dk.inputs[7]); c = dk.outputs[2]
         rr = _nn(nt, "ShaderNodeMapRange", **{"From Min": 0.5, "From Max": 0.7, "To Min": rough_dry, "To Max": (0.32 if _WETF else rough_dry - 0.1)}); L(nz.outputs["Fac"], rr.inputs[0]); L(rr.outputs[0], bs.inputs["Roughness"])
     else:
         bs.inputs["Roughness"].default_value = rough_dry
@@ -169,7 +169,7 @@ def _glow(name, k_day=0.0, k_night=4.0):
 _M = {"wall": _plaster("FAC_wall", "painted_plaster_wall", 0.45, 0.82), "trim": _plaster("FAC_trim", "concrete_wall_006", 0.5, 0.86),
       "frame": _flat("FAC_frame", 0.35, 0.55), "grill": _flat("FAC_grill", 0.45, 0.35), "glass": _glass(), "ac": _flat("FAC_ac", 0.55),
       "dark": _flat("FAC_dark", 0.7), "pipe": _flat("FAC_pipe", 0.4), "cloth": _flat("FAC_cloth", 0.9), "shutter": _shutter(),
-      "shop": _glow("FAC_shopin", 0.0, 3.2), "sign": _glow("FAC_sign", 0.0, 2.2)}
+      "shop": _glow("FAC_shopin", 5.0, 9.0), "sign": _glow("FAC_sign", 0.0, 1.3), "goods": _flat("FAC_goods", 0.6)}
 _B = {k: _Bag() for k in _M}
 
 WALLC = [_hex(h) for h in ("#EFE6D2", "#F3F1EC", "#E6D08A", "#A9D3B0", "#93BEDF", "#E8A47E", "#F0DDA6", "#C9B6DE", "#DDA98F", "#BFD98E", "#D7D5CF", "#C8795A", "#7FB9B0", "#EDC860")]
@@ -177,7 +177,10 @@ FRAMEC = [_hex(h) for h in ("#8E9499", "#B8BDC1", "#2F4A3A", "#34506A", "#E9E6DF
 GRILLC = [_hex(h) for h in ("#2A2B2C", "#2E3B33", "#3A3F46", "#E6E3DA")]
 CURTC = [_hex(h) for h in ("#E9DCC0", "#D9A441", "#E3C7B0", "#B5573A", "#EAD9A8", "#C98A4A", "#8FA7C4", "#E9DCC0")]
 CLOTHC = [_hex(h) for h in ("#B83A32", "#2F5D8A", "#E0B23C", "#EDE7DA", "#3F7F5A", "#7A3F6B", "#D9D2C4")]
-SIGNC = [_hex(h) for h in ("#C8322E", "#1F5FA8", "#E8B321", "#1E7F4E", "#F2F0EA", "#E26A1C")]
+SHOPIN = [_hex(h) for h in ("#E8E2D4", "#CFE3E8", "#D8EBD2", "#F0D9C8", "#E6E0F0", "#F2EBD9")]
+GOODC = [_hex(h) for h in ("#C8322E", "#1F5FA8", "#E8B321", "#1E7F4E", "#F2F0EA", "#E26A1C", "#6B3FA0", "#2A2A2A", "#D8C9A8", "#4FA3C7")]
+# no orange-white-green side by side (it reads as the flag): reds, blues, yellow, cream, maroon, teal, purple only
+SIGNC = [_hex(h) for h in ("#C8322E", "#1F5FA8", "#E8B321", "#F2E6C8", "#7A1F2B", "#1D7A86", "#5B3A8C", "#24408E")]
 _ROADS = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("ACV_road")]
 _dgf = bpy.context.evaluated_depsgraph_get()
 
@@ -271,21 +274,41 @@ def _facade(p0, p1, z0, z1, n, bcol, bi, shopok, atground):
                     s_ = a_ - 0.3 + r.random() * (b_ - a_ + 0.6); cw = r.uniform(0.25, 0.6); ch = r.uniform(0.35, 0.8)
                     B["cloth"].q(P(s_, rl + 0.03, zf + 1.05 - ch), P(s_ + cw, rl + 0.03, zf + 1.05 - ch), P(s_ + cw, rl + 0.03, zf + 1.05), P(s_, rl + 0.03, zf + 1.05), col=CLOTHC[r.integers(len(CLOTHC))])
     # ground floor: shops by a road, else a plinth and windows
-    if shop:
-        zs = z0 + 0.15; zt = z0 + gh - 0.55
-        rect(0, w, zt, z0 + gh); rect(0, w, z0 - 0.5, zs)
+    if shop:   # the shops come forward under the first floor's slab, as most do here: a real box with depth, shelves, a tube light
+        D = float(r.choice((1.8, 2.2, 2.6))); zs = z0 + 0.2; zt = z0 + gh - 0.2
+        rect(0, w, z0 - 0.5, z0 + gh)                                                            # the old wall: the shops' back wall
+        T.box(P, -0.05, w + 0.05, SK, D + 0.1, zt, zt + 0.22, col=lite)                          # the slab over the shops
+        T.box(P, 0.0, w, SK, D, z0 - 0.4, zs, col=_hex("#A29D94"))                               # the raised floor
+        T.box(P, 0.0, w, D, D + 0.32, z0 - 0.4, z0 + 0.02, col=_hex("#8E8A82"))                  # one step down to the road
+        cuts = [0.0] + [mg + k * bw for k in range(1, m)] + [w]
+        for c_ in cuts:                                                                           # piers between the shops
+            a0, a1 = max(-0.02, c_ - 0.14), min(w + 0.02, c_ + 0.14); Wq.box(P, a0, a1, SK, D, zs, zt, col=bcol)
         for k in range(m):
-            bs0, bs1 = bay(k); s0 = mg + k * bw + 0.12; s1 = mg + (k + 1) * bw - 0.12
-            rect(bs0, s0, zs, zt); rect(s1, bs1, zs, zt)
-            for sa in (s0, s1):
-                Wq.q(P(sa, SK, zs), P(sa, 0.0, zs), P(sa, 0.0, zt), P(sa, SK, zt), col=tuple(c * 0.9 for c in bcol))
-            if r.random() < 0.5:   # open: the lit shop behind, the shutter rolled up into its box
-                B["shop"].q(P(s0, 0.03, zs), P(s1, 0.03, zs), P(s1, 0.03, zt), P(s0, 0.03, zt), col=tuple(float(0.95 - 0.25 * r.random()) for _ in range(3)))
-                sh_h = float(r.uniform(0.25, 0.6)); B["shutter"].box(P, s0, s1, SK - 0.1, SK - 0.02, zt - sh_h, zt, col=(0.55, 0.56, 0.57))
+            s0, s1 = cuts[k] + 0.14, cuts[k + 1] - 0.14
+            if s1 - s0 < 1.2: continue
+            ic = SHOPIN[r.integers(len(SHOPIN))]
+            Wq.q(P(s0, SK + 0.01, zs), P(s1, SK + 0.01, zs), P(s1, SK + 0.01, zt), P(s0, SK + 0.01, zt), col=ic)        # inside, painted
+            for sa, sb in ((s0, s0 + 0.01), (s1 - 0.01, s1)):
+                pass
+            Wq.q(P(s0 + 0.005, D, zs), P(s0 + 0.005, SK, zs), P(s0 + 0.005, SK, zt), P(s0 + 0.005, D, zt), col=ic)        # side walls inside
+            Wq.q(P(s1 - 0.005, SK, zs), P(s1 - 0.005, D, zs), P(s1 - 0.005, D, zt), P(s1 - 0.005, SK, zt), col=ic)
+            B["shop"].box(P, s0 + 0.3, s1 - 0.3, SK + 0.5, SK + 0.56, zt - 0.06, zt - 0.02, col=(1.0, 0.97, 0.9) if r.random() < 0.5 else (0.9, 0.96, 1.0))   # the tube
+            if r.random() < 0.8:                                                                  # shelves of goods on the back wall
+                for lv in range(4):
+                    zz = zs + 0.35 + lv * 0.55; B["frame"].box(P, s0 + 0.1, s1 - 0.1, SK, SK + 0.45, zz - 0.03, zz, col=_hex("#B8B2A6"))
+                    x_ = s0 + 0.15
+                    while x_ < s1 - 0.3:
+                        gw = float(r.uniform(0.12, 0.4)); gh_ = float(r.uniform(0.15, 0.42))
+                        if r.random() < 0.85: B["goods"].box(P, x_, min(x_ + gw, s1 - 0.15), SK + 0.05, SK + float(r.uniform(0.25, 0.42)), zz, zz + gh_, col=GOODC[r.integers(len(GOODC))])
+                        x_ += gw + 0.03
+            if r.random() < 0.6:                                                                  # open: the shutter rolled up into its box
+                B["shutter"].box(P, s0, s1, D - 0.34, D - 0.04, zt - 0.34, zt, col=(0.55, 0.56, 0.57))
+                if r.random() < 0.6:                                                              # a counter or crates at the front
+                    B["goods"].box(P, s0 + 0.2, s0 + 0.2 + float(r.uniform(0.8, 1.6)), D - 0.9, D - 0.3, zs, zs + 0.85, col=GOODC[r.integers(len(GOODC))])
             else:
-                B["shutter"].q(P(s0, SK - 0.05, zs), P(s1, SK - 0.05, zs), P(s1, SK - 0.05, zt), P(s0, SK - 0.05, zt), col=(0.5, 0.52, 0.53) if r.random() < 0.6 else _hex("#7D8A6E"))
-        if r.random() < 0.8:   # one blank sign board over the shops, lit at night (no text, no brand)
-            B["sign"].box(P, mg + 0.2, w - mg - 0.2, SK + 0.02, SK + 0.14, zt + 0.05, z0 + gh - 0.08, col=SIGNC[r.integers(len(SIGNC))])
+                B["shutter"].q(P(s0, D - 0.05, zs), P(s1, D - 0.05, zs), P(s1, D - 0.05, zt), P(s0, D - 0.05, zt), col=(0.5, 0.52, 0.53) if r.random() < 0.6 else _hex("#7D8A6E"))
+            if r.random() < 0.8:                                                                  # a blank sign board on the slab's edge (no text, no brand)
+                B["sign"].box(P, s0 - 0.1, s1 + 0.1, D + 0.1, D + 0.2, zt + 0.05, zt + 0.85, col=SIGNC[r.integers(len(SIGNC))])
         f0 = 0
     else:
         rect(0, w, z0 - 0.5, z0 + (0.6 if atground else 0.0))

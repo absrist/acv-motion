@@ -45,6 +45,11 @@ MOVES = {
     "orbit": {"dur": 14.0, "orbit": (232.0, -127.0, -78.0, 82.0, 76.0), "look": (0, 0, 0.0), "lens": 24},
 }
 
+if os.environ.get("SM_EXTRA"):   # more moves from a JSON file {name: {"dur":..,"keys":[[t,[x,y,z],[x,y,z],lens],..]}} (test cameras)
+    import json as _json
+    for _k, _m in _json.load(open(os.environ["SM_EXTRA"], encoding="utf-8")).items():
+        _m["keys"] = [tuple([k[0], tuple(k[1]), tuple(k[2]), k[3]]) for k in _m["keys"]]; MOVES[_k] = _m
+
 
 def _hermite(keys, u, i):
     ks = [(k[0], V(k[i])) for k in keys]
