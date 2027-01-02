@@ -101,6 +101,7 @@ if __name__ == "__main__":
         for k in sys.argv[2:]: [print("%5.1f %4.1f %s" % (a, b - a, B.clean(x) if x else "[pause]")) for a, b, x, s in timed9(k)]; [print("   %5.1f to %5.1f %s" % (q[0], q[1], q[2])) for q in segs9e(k)]
     elif c == "part": k = sys.argv[2]; T3.render(k); open(B.PARTS + f"/{k}.txt", "w").write(stamp(k))
     elif c == "parts":
+        [fresh(k) for k in B.ORDER]      # 2 Jan: first, 1 after the other; into a new OUT folder the parts were built with old working clips otherwise
         todo = [k for k in B.ORDER if not os.path.exists(f"{B.PARTS}/{k}.mp4") or not os.path.exists(f"{B.PARTS}/{k}.txt") or open(f"{B.PARTS}/{k}.txt").read() != stamp(k)]
         with ThreadPoolExecutor(int(os.environ.get("JOBS", "4"))) as ex: bad = [k for k, r in zip(todo, ex.map(lambda k: subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "part", k]).returncode, todo)) if r]
         print("PARTS DONE, built:", todo, "failed:", bad)
