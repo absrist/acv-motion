@@ -2,7 +2,7 @@
 aberration toward the corners (a real lens's red/blue fringe) and a soft vignette. No grain (the edit adds it).
 
 usage: python -I post_finish.py <in.png> <out.png> [--bloom 0.35] [--vig 0.22]
-                                 [--rain PITCH_DEG LENS_MM] [--rain-amount 1.0] [--rain-bright 1.0] [--wind 4] [--seed 11] [--ca 0.7]
+                                 [--rain PITCH_DEG LENS_MM] [--rain-amount 1.0] [--rain-near 1.0] [--rain-bright 1.0] [--wind 4] [--seed 11] [--ca 0.7]
                                  [--night 1.0] [--grad 0.0]
 16-bit PNG in and out. --night G (>1) is a night grade, done first: brightness to the power G (colours kept), so
 the walls, ground and sky go down while the lights stay (a real night photo: the median far below the mean). Bloom = bright parts (over a threshold) blurred at three sizes and added back (screen-like).
@@ -33,7 +33,7 @@ BLOOM = opt("--bloom", default=0.35); VIG = opt("--vig", default=0.22); CA = opt
 NIGHT = opt("--night", default=1.0); GRAD = opt("--grad", default=0.0)   # darkens the bottom third softly (a grad filter)
 BTH = opt("--bloom-th", default=0.55); HALO = opt("--halo", default=0.0); GSAT = opt("--glow-sat", default=1.0)   # glow start, wide glow, glow colour
 VIB = opt("--vib", default=0.0); SPLIT = opt("--split", default=0.0)   # colour in the pale tones; cool shadows and warm lights
-RAIN = opt("--rain", 2); RAMT = opt("--rain-amount", default=1.0); RBRIGHT = opt("--rain-bright", default=1.0); WIND = opt("--wind", default=4.0); SEED = int(opt("--seed", default=11))
+RAIN = opt("--rain", 2); RAMT = opt("--rain-amount", default=1.0); RNEAR = opt("--rain-near", default=1.0);   # RNEAR: an aerial sees few drops close to the lens RBRIGHT = opt("--rain-bright", default=1.0); WIND = opt("--wind", default=4.0); SEED = int(opt("--seed", default=11))
 a = cv2.imread(src, cv2.IMREAD_UNCHANGED)
 mx = 65535.0 if a.dtype == np.uint16 else 255.0
 f = a[..., :3].astype(np.float32) / mx
@@ -75,7 +75,7 @@ def rain_streaks(pitch, lens, amount, wind, seed, sensor=36.0):
     for cnt, (l0, l1), th, it, bl in ((4200, (0.004, 0.009), 1, 0.45, 0.0), (1800, (0.01, 0.02), 1, 0.7, 0.6), (140, (0.03, 0.06), 2, 0.8, 2.0)):
         it *= RBRIGHT; th = max(1, int(round(th * k_))); bl *= k_
         lay = np.zeros((h, w), np.float32)
-        n = int(cnt * mp * amount)
+        n = int(cnt * mp * amount * (RNEAR if l0 >= 0.03 else 1.0))
         xs = rng.uniform(-0.05 * w, 1.05 * w, n); ys = rng.uniform(-0.15 * h, h, n)
         ls = rng.uniform(l0, l1, n) * w; br = it * rng.uniform(0.45, 1.0, n)
         for x, y, l_, b_ in zip(xs, ys, ls, br):
