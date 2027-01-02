@@ -129,7 +129,7 @@ if "ACV_flyovers" in M:
     m = M["ACV_flyovers"]; nt, bs, _ = new_nodes(m)
     a_ = attr(nt); c = a_.outputs["Color"]; lu = lum(nt, c)
     sep = N(nt, "ShaderNodeSeparateColor", mode="HSV"); L(nt, c, sep.inputs[0])
-    band = step(nt, sep.outputs[1], 0.35)                # saturated = the Yellow Line / Blue Line band
+    band = step(nt, sep.outputs[1], 0.35)                # saturated = the Yellow Line / Blue Line band (markers override it below)
     asph = N(nt, "ShaderNodeMath", operation="LESS_THAN"); L(nt, lu, asph.inputs[0]); asph.inputs[1].default_value = 0.45
     # weathered RCC: grey with grime and vertical rain streaks (world Z stretched noise)
     tc = nt.nodes.new("ShaderNodeTexCoord"); mp = N(nt, "ShaderNodeMapping"); mp.inputs["Scale"].default_value = (0.35, 0.35, 0.04)
@@ -143,8 +143,31 @@ if "ACV_flyovers" in M:
     c1 = mixc(nt, asph.outputs[0], cm.outputs[2], asp)
     bandc = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); bandc.inputs[0].default_value = 1.0
     L(nt, c, bandc.inputs[6]); bandc.inputs[7].default_value = (0.75, 0.75, 0.75, 1)
-    c2 = mixc(nt, band, c1, bandc.outputs[2]); L(nt, c2, bs.inputs["Base Color"])
-    rc = mixf(nt, asph.outputs[0], 0.85, 0.35); L(nt, rc, bs.inputs["Roughness"])
+    c2 = mixc(nt, band, c1, bandc.outputs[2])
+    # marker colours from flyover_kit (FK_MARK=1): magenta = outer face of the parapet, green = hatched merge zone
+    def hue_in(lo, hi):
+        a1 = step(nt, sep.outputs[0], lo); a2 = N(nt, "ShaderNodeMath", operation="LESS_THAN"); L(nt, sep.outputs[0], a2.inputs[0]); a2.inputs[1].default_value = hi
+        m1 = N(nt, "ShaderNodeMath", operation="MULTIPLY"); L(nt, a1, m1.inputs[0]); L(nt, a2.outputs[0], m1.inputs[1])
+        m2 = N(nt, "ShaderNodeMath", operation="MULTIPLY"); L(nt, m1.outputs[0], m2.inputs[0]); L(nt, step(nt, sep.outputs[1], 0.9), m2.inputs[1]); return m2.outputs[0]
+    is_str = hue_in(0.78, 0.88); is_hat = hue_in(0.28, 0.38)
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    cr = N(nt, "ShaderNodeVectorMath", operation="CROSS_PRODUCT"); L(nt, geo.outputs["Normal"], cr.inputs[0]); cr.inputs[1].default_value = (0, 0, 1)
+    nr = N(nt, "ShaderNodeVectorMath", operation="NORMALIZE"); L(nt, cr.outputs[0], nr.inputs[0])
+    dt = N(nt, "ShaderNodeVectorMath", operation="DOT_PRODUCT"); L(nt, geo.outputs["Position"], dt.inputs[0]); L(nt, nr.outputs[0], dt.inputs[1])
+    sz = N(nt, "ShaderNodeSeparateXYZ"); L(nt, geo.outputs["Position"], sz.inputs[0])
+    ad = N(nt, "ShaderNodeMath", operation="ADD"); L(nt, dt.outputs["Value"], ad.inputs[0]); L(nt, sz.outputs["Z"], ad.inputs[1])
+    dv = N(nt, "ShaderNodeMath", operation="DIVIDE"); L(nt, ad.outputs[0], dv.inputs[0]); dv.inputs[1].default_value = 0.9
+    fr = N(nt, "ShaderNodeMath", operation="FRACT"); L(nt, dv.outputs[0], fr.inputs[0])
+    yel = step(nt, fr.outputs[0], 0.5)
+    stripes = mixc(nt, yel, lin("#151413"), lin("#E3A90F"))
+    hx = N(nt, "ShaderNodeMath", operation="ADD"); L(nt, sz.outputs["X"], hx.inputs[0]); L(nt, sz.outputs["Y"], hx.inputs[1])
+    hd = N(nt, "ShaderNodeMath", operation="DIVIDE"); L(nt, hx.outputs[0], hd.inputs[0]); hd.inputs[1].default_value = 2.4
+    hf = N(nt, "ShaderNodeMath", operation="FRACT"); L(nt, hd.outputs[0], hf.inputs[0])
+    hl = N(nt, "ShaderNodeMath", operation="LESS_THAN"); L(nt, hf.outputs[0], hl.inputs[0]); hl.inputs[1].default_value = 0.2
+    hatch = mixc(nt, hl.outputs[0], asp, lin("#D9A514"))
+    c3 = mixc(nt, is_hat, c2, hatch); c4 = mixc(nt, is_str, c3, stripes); L(nt, c4, bs.inputs["Base Color"])
+    rc0 = mixf(nt, asph.outputs[0], 0.85, 0.35); rc1 = mixf(nt, is_str, rc0, 0.55)
+    L(nt, rc1, bs.inputs["Roughness"])
     bs.inputs["Specular IOR Level"].default_value = 0.35
 
 # ---- terrain: red earth, dusty grass, worn ground (the original land classes are lost here; noise decides) ----
@@ -298,12 +321,26 @@ if NIGHT:
         if k in seen: continue
         seen.add(k); keep.append(p)
     keep = keep[:int(os.environ.get("RF_LAMPS", "500"))]
-    ld = bpy.data.lights.new("sodium", "POINT"); ld.energy = 900.0; ld.color = (1.0, 0.62, 0.28); ld.shadow_soft_size = 0.25
+    ld = bpy.data.lights.new("sodium", "POINT"); ld.energy = 900.0; ld.color = (1.0, 0.62, 0.28); ld.shadow_soft_size = 0.12
     try: ld.use_soft_falloff = False
     except Exception: pass
     coll = bpy.data.collections.new("RF_lamps"); scn.collection.children.link(coll)
     for i, p in enumerate(keep):
         lo = bpy.data.objects.new("lamp_%03d" % i, ld); lo.location = (p.x, p.y, p.z + 9.0); coll.objects.link(lo)
+    # poles and arms under the sodium lamps (grey steel), so the lights hang from something
+    import bmesh
+    pb = bmesh.new()
+    for p in keep:
+        g = bmesh.ops.create_cone(pb, cap_ends=True, segments=6, radius1=0.16, radius2=0.09, depth=9.4)
+        for vv in g["verts"]: vv.co += Vector((p.x, p.y, p.z + 4.7))
+        g2 = bmesh.ops.create_cube(pb, size=1.0)
+        for vv in g2["verts"]: vv.co = Vector((vv.co.x * 1.6 + p.x - 0.7, vv.co.y * 0.12 + p.y, vv.co.z * 0.12 + p.z + 9.35))
+    pme = bpy.data.meshes.new("RF_poles"); pb.to_mesh(pme); pb.free()
+    po = bpy.data.objects.new("RF_poles", pme); coll.objects.link(po)
+    pm = bpy.data.materials.new("RF_poles"); pm.use_nodes = True; pbs = pm.node_tree.nodes["Principled BSDF"]
+    pbs.inputs["Base Color"].default_value = lin("#4A4C4E"); pbs.inputs["Metallic"].default_value = 0.6; pbs.inputs["Roughness"].default_value = 0.45
+    po.data.materials.append(pm)
+    for lo in [o for o in coll.objects if o.name.startswith("lamp_")]: lo.location.x -= 1.3; lo.location.z += 0.1
     # a cool LED set on the flyover decks: sample the deck's top faces
     if fo:
         me = fo.data; mw = fo.matrix_world; dpts = []

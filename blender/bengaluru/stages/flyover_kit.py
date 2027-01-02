@@ -20,6 +20,8 @@ import numpy as np
 
 H_LAYER = {1: 15.0, 2: 26.0, 3: 31.0}
 CONC = "#E9E5DC"; CONC_D = "#D6D1C7"; PIER = "#DCD7CD"; CAP = "#E3DFD6"; PARA = "#F0EDE6"
+MARK = os.environ.get("FK_MARK") == "1"                  # realistic pass: code the striped barriers and hatching by colour
+PARA_O = "#FF00FF" if MARK else "#F0EDE6"; HATCH = "#00FF00" if MARK else "#8E8983"
 ASPH = "#8E8983"; PAINT = "#F6F3EC"; MBED = "#C9C5BC"; RAIL = "#5B5D5E"
 BAND = {"Yellow": "#E5B323", "Phase 2A": "#2E6FB5", "Blue": "#2E6FB5"}
 
@@ -143,6 +145,10 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
         Lp = np.c_[X + nx * W / 2, Y + ny * W / 2]; Rp = np.c_[X - nx * W / 2, Y - ny * W / 2]
         topcol = ASPH if w["kind"] == "road" else MBED
         strip(Lp, Rp, top, top, topcol)
+        if MARK and w["kind"] == "road":                                     # yellow hatching where decks split or merge
+            for a_, b_ in _runs(d["ext"]):
+                sl = slice(max(a_ - 1, 0), b_ + 2)
+                if len(top[sl]) >= 2: strip(Lp[sl], Rp[sl], top[sl] + 0.015, top[sl] + 0.015, HATCH)
         wall(Rp, bot, top, CONC); wall(Lp[::-1], bot[::-1], top[::-1], CONC)
         strip(Rp, Lp, bot, bot, CONC_D)                                     # underside
         for i, open_ in ((0, d["open0"]), (-1, d["open1"])):                 # end faces where a deck stops in the air
@@ -160,7 +166,7 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
                 if len(t_) < 2: continue
                 strip(Po_, Pi_, z_, z_, PARA) if sgn == 1 else strip(Pi_, Po_, z_, z_, PARA)
                 (wall(Pi_[::-1], t_[::-1], z_[::-1], PARA) if sgn == 1 else wall(Pi_, t_, z_, PARA))
-                (wall(Po_, t_, z_, PARA) if sgn == 1 else wall(Po_[::-1], t_[::-1], z_[::-1], PARA))
+                (wall(Po_, t_, z_, PARA_O) if sgn == 1 else wall(Po_[::-1], t_[::-1], z_[::-1], PARA_O))
         if w["kind"] == "road":   # lane dashes, and a solid double line between directions on two-way decks
             n = w["lanes"]; ss = d["ss"]
             offs = [(j - n / 2) * LW for j in range(1, n)]
