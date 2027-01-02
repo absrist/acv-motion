@@ -1672,5 +1672,77 @@
 "folder": "ENDING v1",
 "first": 5,
 "noise": ".05"
+},
+{
+"name": "CH03_S11_hearing_v1",
+"frames": 480,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH03 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH03_S11b_files-on-the-table_v1",
+"frames": 456,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH03 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH03_S12_one-chair_v1",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH03 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH03_S13_66-pairs_v1",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH03 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH03_S14_cell-years_v1",
+"frames": 600,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH03 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH09_S06c_27-shells_v1",
+"frames": 288,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH09 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH06_S35_cell-night_v1",
+"frames": 384,
+"w": 30.0,
+"who": "PC",
+"folder": "CH06 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH12_S11b_shells-on-the-road_v1",
+"frames": 288,
+"w": 30.0,
+"who": "PC",
+"folder": "CH12 v1",
+"first": 5,
+"noise": ".05"
 }
 ]

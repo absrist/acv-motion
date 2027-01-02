@@ -36,23 +36,35 @@ def woman(n, x, y, h, turn, mat, lean=0.0):
     me = bpy.data.meshes.new(n); me.from_pydata(V_, [], [(i * NA + j, i * NA + (j + 1) % NA, (i + 1) * NA + (j + 1) % NA, (i + 1) * NA + j) for i in range(NZ_ - 1) for j in range(NA)]); [setattr(p, "use_smooth", True) for p in me.polygons]; me.materials.append(mat); me.materials.append(BORD); o = bpy.data.objects.new(n, me); col.objects.link(o); o.location = (x, y, 0); o.rotation_euler.z = math.radians(turn); s2 = o.modifiers.new("s", "SUBSURF"); s2.levels = s2.render_levels = 1; return o
 import facecheck as FC
 CAM0 = [float(v) for v in os.environ["CAMP"].split()][:3] if os.environ.get("CAMP") else (-3.75, -1.00, 1.56)
+MEN_ = []
 def sit(n, x, y, h, look, turn=0, head=0, lean=3, mirror=False, nod=0):
     """2 Jan, 18:05 ("No faces please"): every head is turned half the way from the room's axis to our line of sight and bowed a little: from the lens only hair and necks"""
-    phi = math.degrees(math.atan2(y - CAM0[1], x - CAM0[0])); hd = max(-26, min(26, (phi - turn) * E("AWAY", ".62"))); f = ST.man(n, "man-lungi-sitting", h, look, .445, col, mirror=mirror, turn=hd); f.location = (x, y, 0); f.rotation_euler.z = math.radians(-90 + turn); ST.key(f, 1, lean=lean, nod=nod); f["face"] = turn + hd; return f
+    phi = math.degrees(math.atan2(y - CAM0[1], x - CAM0[0])); hd = max(-26, min(26, (phi - turn) * E("AWAY", ".62"))); f = ST.man(n, "man-lungi-sitting", h, look, .445, col, mirror=mirror, turn=hd); f.location = (x, y, 0); f.rotation_euler.z = math.radians(-90 + turn); ST.key(f, 1, lean=lean, nod=nod); f["face"] = turn + hd; f["lean"], f["nod"] = float(lean), float(nod); MEN_.append(f); return f
 if VIEW == "HEAR":
     sit("ACV_one", WX_ + .02, WY_, 1.68, "pale", 2, 0, 6, nod=9)
     for i, (r, y, h, lk, t, hd, ln, mi) in enumerate(((0, -1.50, 1.66, "villager_a", -3, -10, 4, False), (0, 1.12, 1.70, "villager_b", 2, 8, 1, True), (1, .20, 1.72, "villager_c", 4, -6, 5, True))): sit(f"ACV_wait_{i}", ROWS[r] - .02, y, h, lk, t, hd, ln, mi, 7 + 4 * (i % 2))
     HB = solid("ACV_hr_hair", "#0b0b0b", .55)
-    def bun(f):      # a woman of this region: her hair in a knot at the neck, no cloth over the head
+    def bun(f):
+        f["bun"] = 1      # a woman of this region: her hair in a knot at the neck, no cloth over the head
         o = f.children[0]; bpy.context.view_layer.update(); ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); W = np.array([(o.matrix_world @ v.co)[:] for v in ev.vertices]); top = W[:, 2].max(); hd = W[(W[:, 2] > top - .17) & (W[:, 2] < top - .09)]; cx_b, cy = (np.quantile(hd[:, 0], .01) + np.quantile(hd[:, 0], .99)) / 2, (np.quantile(hd[:, 1], .01) + np.quantile(hd[:, 1], .99)) / 2; a_b = math.radians(f["face"]); r_b = .118; q = Y.ell(f.name + "_bun", (cx_b - r_b * math.cos(a_b), cy - r_b * math.sin(a_b), top - .160), (.048, .062, .054), HB, 40, 24); q.rotation_euler.z = a_b; d_ = q.modifiers.new("d", "DISPLACE"); t_ = bpy.data.textures.new("ACV_hr_strands", "WOOD"); t_.wood_type = "RINGS"; t_.noise_scale = .022; d_.texture = t_; d_.strength = .006; d_.texture_coords = "LOCAL"
     for i, (r, y, h, lk, t, hd, ln, mi) in enumerate(((0, .44, 1.55, "villager_b", -3, 4, 4, False), (1, -1.42, 1.56, "villager_c", -5, 7, 6, True), (0, -2.18, 1.53, "villager_a", 5, -5, 4, False))): bun(sit(f"ACV_wait_w{i}", ROWS[r] - .01, y, h, lk, t, hd, ln, mi))
 # ---------------------------------------------------------------- light: the court room's own day, 1 window falls on the chair
 Q.sky((.52, .66, .68), (.74, .80, .78), E("SKY", ".9"), .5); day = area_data("ACV_window_light", WW, WT - WS, E("WIN", "38"), (.72, .88, .92), 170)
 for i, x in enumerate(WX): o = bpy.data.objects.new(f"ACV_window_light{i}", day); C.col().objects.link(o); o.location = (x, W2 + .10, (WS + WT) / 2); o.rotation_euler = Vector((0, -1, -.28)).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = False
 K.lamp("ACV_fill", "AREA", (0, 0, HH - .3), E("FILL", "22"), (.70, .86, .88), (0, 0, 0), size=8).visible_camera = False; keep = ["ACV_sun", "ACV_beam_haze", "ACV_lit"]; Q.sun(E("SUN", "15"), E("EL", "24"), E("AZ", "3.5"), .7, (1.0, .86, .66)); q = C.box("ACV_hr_blind", (-3.0, W2 + .75, 2.8), (9.0, .05, 3.4), dark_ if "dark_" in globals() else dx, 0); q.visible_camera = False      # only the last window lets the sun in K.haze((0, 0, HH / 2), (X1 - X0 - .1, 2 * W2 - .1, HH - .1), E("HAZE", ".016"), .55)
+if VIEW == "FILES":      # the panel's table: 1 cool window light low over the files, a little warm sun on the nearest corner
+    l = K.lamp("ACV_lit_table", "AREA", (3.2, 1.9, 2.15), E("TBL", "26"), (.86, .95, .93), (4.5, -.1, .78), size=.9); l.visible_camera = False
+# ---------------------------------------------------------------- a little life (MOVE=1): everybody breathes, a head sinks or turns by 1 or 2 degrees
+if E("MOVE", "0") and VIEW == "HEAR":
+    for i, f in enumerate(MEN_):
+        if f.get("bun"): continue
+        w_ = f.name == "ACV_one"; a_ = r7.uniform(0, 6.28)
+        for k in range(1, int(os.environ["FB1_FRAMES"]) + 40, 24): t_ = k / 24; ST.key(f, k, lean=f["lean"] + .35 * math.sin(2 * math.pi * t_ / 4.1 + a_), nod=f["nod"] + (3.2 * (.5 - .5 * math.cos(2 * math.pi * min(1, t_ / 15))) if w_ else 1.3 * math.sin(2 * math.pi * t_ / 9.3 + 2 * a_)), turn=(.8 if w_ else 1.6) * math.sin(2 * math.pi * t_ / 11.7 + 3 * a_))
 # ---------------------------------------------------------------- camera
-CAMS = {"HEAR": ((-3.75, -1.00, 1.56), (2.62, .10, 1.06), (WX_, WY_, 1.0), 38, 2.8), "ONE": ((.35, -1.95, 1.22), (3.05, .22, .74), (WX_, WY_, .6), 36, 3.2)}[VIEW]; c0, l0, f0, lens, fst = CAMS
+CAMS = {"FILES": ((3.28, -.95, 1.13), (4.72, .28, .86), (4.45, .05, .87), 42, 2.0), "HEAR": ((-3.75, -1.00, 1.56), (2.62, .10, 1.06), (WX_, WY_, 1.0), 38, 2.8), "ONE": ((.35, -1.95, 1.22), (3.05, .22, .74), (WX_, WY_, .6), 36, 3.2)}[VIEW]; c0, l0, f0, lens, fst = CAMS
 if os.environ.get("CAMP"): q = [float(v) for v in os.environ["CAMP"].split()]; c0, l0, lens = q[:3], q[3:6], q[6]
-fly([(0, tuple(c0), tuple(l0), tuple(f0))], lens, fst)
+KEYS = [(0, tuple(c0), tuple(l0), tuple(f0))]
+if E("MOVE", "0"): KEYS = {"HEAR": [(0, (-3.75, -1.62, 1.40), (2.62, -.16, 1.04), f0), (1, (-3.75, -.42, 1.60), (2.62, .02, 1.06), f0)], "ONE": [(0, (.98, -1.42, 1.03), (3.02, .16, .70), f0), (1, (.16, -2.12, 1.28), (3.10, .10, .70), f0)], "FILES": [(0, (3.34, -1.22, 1.06), (4.74, .10, .87), (4.39, -.42, .78)), (1, (3.24, -.58, 1.18), (4.74, .56, .85), (4.55, .05, .84))]}[VIEW]
+fly(KEYS, lens, fst, r=.18)
 bpy.context.view_layer.update(); FC.check(log=log) if VIEW == "HEAR" else None
 wrap(["ACV_ct_chair", "ACV_ct_wood"], [], keep, E("EXP", ".62"), ARGS, log, sat=.16, ssat=E("SSAT", ".6"), sup=.95)

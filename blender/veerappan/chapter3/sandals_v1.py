@@ -30,5 +30,7 @@ H_ = 3.0; k_ = H_ / d.z; yh = d.y * k_; xh = d.x * k_; V_ = [(xb + xh, -12 + yh,
 # ---------------------------------------------------------------- camera
 c0, l0, lens = ((.0, -3.35, 6.0), (.0, 1.88, .0), 31)
 if os.environ.get("CAMP"): q = [float(v) for v in os.environ["CAMP"].split()]; c0, l0, lens = q[:3], q[3:6], q[6]
-fly([(0, c0, l0, (0, 1.2, 0))], lens, E("FST", "5.6"))
+if E("MOVE", "0"):
+    K_ = [(0, (-1.30, -1.55, .56), (-.80, -.38, .0), (-.95, .05, .02)), (.55, (-.42, -2.35, 2.9), (-.18, 1.15, .0), (-.2, .9, 0)), (1, (.0, -2.05, 6.55), (.0, 1.66, .0), (0, 1.5, 0))]; w_ = rising(K_, 0.0, .22, .03); fly(K_, lens, E("FST", "5.6"), warp=lambda x: w_(min(1, x / .84)))      # the end of the ride is w_(1), not 1: between them lies a jump (2 Jan)
+else: fly([(0, c0, l0, (0, 1.2, 0))], lens, E("FST", "5.6"))
 wrap(["ACV_sd_rubber"], [], ["ACV_sun"], E("EXP", ".55"), ARGS, log, sat=.18, ssat=E("SSAT", ".5"), sup=.95)

@@ -47,5 +47,9 @@ K.haze((0, .5, HH / 2), (2 * XW - .05, 3.5, HH - .05), E("HAZE", ".012"), .5)
 # ---------------------------------------------------------------- camera
 c0, l0, lens = ((.18, -2.75, 1.42), (-.06, 2.3, 1.28), 27) if VIEW == "DAY" else ((-.60, -2.60, 1.25), (-.10, 2.1, .80), 30)
 if os.environ.get("CAMP"): q = [float(v) for v in os.environ["CAMP"].split()]; c0, l0, lens = q[:3], q[3:6], q[6]
-fly([(0, c0, l0, (0, 2.1, 1.2))], lens, E("FST", "1.9")); sc_ = bpy.context.scene; fr = int(1 + U * (int(os.environ["FB1_FRAMES"]) - 1)); ARGS = (*ARGS[:3], str(fr)) if VIEW == "DAY" else ARGS
+fo_ = (0, 2.1, 1.2); KEYS = [(0, c0, l0, fo_)]
+if E("MOVE", "0"): KEYS = [(0, (-.22, -2.75, 1.42), (-.24, 2.3, 1.28), fo_), (1, (.50, -2.75, 1.42), (.12, 2.3, 1.28), fo_)] if VIEW == "DAY" else [(0, (-.52, -2.52, 1.22), (-.12, 2.1, .80), (-.3, 1.5, .1)), (1, (-.66, -2.98, 1.30), (-.20, 2.1, .84), (-.3, 1.5, .1))]
+if E("MOVE", "0") and VIEW == "NIGHT":
+    for f in range(1, int(os.environ["FB1_FRAMES"]) + 1): q_ = .5 - .5 * math.cos(2 * math.pi * min(1, max(0, (f - 60) / 290))); su.data.energy = E("SUN", "4.5") * (1 - .62 * q_ ** 1.5); su.data.keyframe_insert("energy", frame=f)
+fly(KEYS, lens, E("FST", "1.9"), r=.16); sc_ = bpy.context.scene; fr = int(1 + U * (int(os.environ["FB1_FRAMES"]) - 1)); ARGS = (*ARGS[:3], str(fr)) if VIEW == "DAY" else ARGS
 wrap(["ACV_cl_steel", "ACV_cl_clay"], [], keep, E("EXP", ".62"), ARGS, log, sat=.16, ssat=E("SSAT", ".5"), sup=.95)

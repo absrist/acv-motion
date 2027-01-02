@@ -54,7 +54,7 @@ def door(name, root, hinge, L_, z0, z1, ang, mat, side):
     hole = lambda i, j: .60 < (j + .5) / nv < .94 and .10 < (i + .5) / nu < .90
     F = [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu) if not hole(i, j)]
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(mat); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .035; [setattr(p, "use_smooth", True) for p in me.polygons]; o.parent = root; o.location = (hinge[0], hinge[1], 0); o.rotation_euler = (0, 0, math.radians(ang)); return o
-if VIEW != "DRIVE":
+if VIEW not in ("DRIVE", "BEND"):
     door("ACV_amb_door1", car, (.42, .80), .88, .34, 1.40, -62, paint, 1); door("ACV_amb_door2", car, (.42, -.80), .88, .34, 1.40, 55, paint, -1)
     for s_ in (1, -1):      # the dark hole behind each door
         o = C.box("ACV_amb_hole", (0, 0, 0), (.80, .02, .66), plain("ACV_amb_dark", "#050707", .9), rnd=.02); o.parent = car; o.location = (.0, s_ * .815, .70)
@@ -69,9 +69,11 @@ CAMF = (103.5, -7.5)
 MEN = [] if VIEW != "FIGHT" else [
     (107.2, -1.72, "stand_up", 1.72, "plain_a", 1), (109.0, -1.55, "kneel_up", 1.69, "plain_c", 0), (105.1, -2.05, "kneel_ready", 1.70, "plain_b", None),
     (111.7, -1.95, "kneel_up", 1.70, "plain_a", 2), (113.4, -1.75, "stand_up", 1.68, "plain_c", 0)]      # the last number: which flash he aims at; None = he looks away from us, rifle ready
-COPS = []
+COPS = []; MOVER = {}
 for i, (s, d, how, h, lk, turn) in enumerate(MEN):      # turn = degrees to the right of the road's direction
-    f = PO.cop(f"ACV_man_{i}", how, h, lk, hat=False); x, y = at(s, d); f.location = (x, y, gz(x, y) - .012); tg = at(*SHOTS[turn][:2]) if turn is not None else (2 * x - at(*CAMF)[0], 2 * y - at(*CAMF)[1]); f.rotation_euler.z = math.atan2(-(tg[0] - x), tg[1] - y); COPS.append(f)
+    if E("MOVE", "0") and i in (0, 2): f, MOVER[i] = PO.mover(f"ACV_man_{i}", {0: "ready", 2: "kneel_ready"}[i], {0: "stand_up", 2: "kneel_up"}[i], h, lk, hat=False)
+    else: f = PO.cop(f"ACV_man_{i}", how, h, lk, hat=False)
+    x, y = at(s, d); f.location = (x, y, gz(x, y) - .012); tg = at(*SHOTS[turn][:2]) if turn is not None else (2 * x - at(*CAMF)[0], 2 * y - at(*CAMF)[1]); f.rotation_euler.z = math.atan2(-(tg[0] - x), tg[1] - y); COPS.append(f)
 log("men", len(COPS))
 # ---------------------------------------------------------------- light, colours, air: the builder's own lines, darker
 b_ = b_.replace("LOW = (.47, .535, .515)", "LOW = tuple(float(v) for v in os.environ.get('LOWC', '.315 .395 .385').split())").replace("Q.sky((.13, .21, .215)", "Q.sky((.085, .145, .150)").replace("SK, .5)", "SK, 1.6)").replace("1.6, (1.0, .89, .74)", "14, (.86, .95, .96)")
@@ -80,7 +82,7 @@ exec(compile("# midday:" + b_, "meenyam_b", "exec"))
 sc = bpy.context.scene; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; sc.render.resolution_x, sc.render.resolution_y = RES; cam = C.camera("camA", (0, 0, 2.4), (0, 10, 2), 35); cam.animation_data_clear(); cam.rotation_mode = "QUATERNION"; sc.frame_start, sc.frame_end = 1, FRAMES
 def look(s0, d0, h0, s1, d1, h1, lens, fst=5.6):
     ax, ay = at(s0, d0); bx, by = at(s1, d1); ca = Vector((ax, ay, gz(ax, ay) + h0 if h0 < 90 else gz(*at(s0, 0)) + h0 - 100)); la = Vector((bx, by, gz(bx, by) + h1)); cam.location = ca; cam.rotation_quaternion = (la - ca).to_track_quat("-Z", "Y"); cam.data.lens = lens; cam.data.dof.use_dof = True; cam.data.dof.focus_object = None; cam.data.dof.focus_distance = (la - ca).length; cam.data.dof.aperture_fstop = fst; cam.data.clip_start = .05; sc.camera = cam
-P6 = [float(v) for v in os.environ.get("CAMP", {"DRIVE": "94 7.6 3.4 80.5 -.2 .9 32", "FIGHT": "103.5 -7.5 101.75 111 0 2.6 28", "AFTER": "98.6 -5.3 102.35 110 2.3 1.9 27"}[VIEW]).split()]; look(*P6[:7], E("FST", "4.0"))
+P6 = [float(v) for v in os.environ.get("CAMP", {"DRIVE": "94 7.6 3.4 80.5 -.2 .9 32", "FIGHT": "103.5 -7.5 101.75 111 0 2.6 28", "AFTER": "98.6 -5.3 102.35 110 2.3 1.9 27", "BEND": "102.3 -3.15 101.0 116.6 .1 .95 32"}[VIEW]).split()]; look(*P6[:7], E("FST", "4.0"))
 # ---------------------------------------------------------------- red flashes between the trees on the bank: nobody to be seen behind them. Never more than 3 big ones in a second
 def spark(s, d, h, k, seed, r=2.2, power=15):
     x, y = at(s, d); tx, ty = at(s - 3, -1.0); e = bpy.data.objects.new(f"ACV_shot_{seed}", None); sc.collection.objects.link(e); p = Vector((x, y, gz(x, y) + h)); t = Vector((tx, ty, gz(tx, ty) + 1.0)); e.location = p; e.rotation_euler = (t - p).to_track_quat("Y", "Z").to_euler(); e["muzzle"] = (0.0, 0.0, 0.0); out = MZ.flash(e, k, seed, power=power, glow_r=r, glow=.85, star=7)
@@ -90,7 +92,7 @@ def spark(s, d, h, k, seed, r=2.2, power=15):
                 if q.type == "MAP_RANGE" and abs(q.inputs[2].default_value - .17) < 1e-4: q.inputs[2].default_value = .42
         if o.name.startswith("ACV_flash_star"): v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3); c = np.array(p); fw = np.array((t - p).normalized()); o.data.vertices.foreach_set("co", (c + (v - c) * 2.1 - np.outer((v - c) @ fw, fw) * 1.5).ravel().astype(np.float32))
     return out
-if VIEW == "FIGHT":
+if VIEW == "FIGHT" and not E("MOVE", "0"):
     for s, d, h, k, seed in SHOTS: spark(s, d, h, k, seed, 3.4)
 # ---------------------------------------------------------------- dust and smoke: soft volumes near the car and along the road
 def puff(name, s, d, h, size, dens, seed, col=(.60, .66, .64)):
@@ -106,4 +108,5 @@ KS = E("SMOKE", "7")
 if VIEW == "FIGHT" and KS: puff("ACV_smoke_1", 117.5, .6, 1.2, (5.2, 3.4, 2.6), .55 * KS, 1); puff("ACV_smoke_2", 109.5, 3.0, 1.0, (4.5, 2.0, 2.2), .30 * KS, 2); puff("ACV_smoke_3", 99.5, 2.6, .5, (4.0, 1.8, 1.1), .28 * KS, 3)
 if VIEW == "AFTER" and KS: puff("ACV_smoke_1", 116, .4, 1.5, (6.5, 4.2, 3.2), .42 * KS, 1); puff("ACV_smoke_2", 106, 1.2, 1.1, (8, 3.2, 2.2), .22 * KS, 4)
 if VIEW == "DRIVE" and KS: puff("ACV_dust_1", LS - 9, -.1, .7, (6.5, 2.6, 1.5), .38 * KS, 2, (.56, .62, .60)); puff("ACV_dust_2", CS - 4.5, -.1, .4, (3.0, 1.8, .8), .30 * KS, 5, (.56, .62, .60))
+if E("MOVE", "0"): exec(compile(open(os.path.join(VEER, "chapter4", "meenyam_moves.py"), encoding="utf8").read(), "meenyam_moves", "exec"))
 sc.cycles.volume_bounces = 1; sc.render.use_motion_blur = False; sc.frame_set(1); bpy.context.view_layer.update(); import facecheck as FC; FC.check(log=log) if VIEW == "FIGHT" else None; Q.finish(OUTB, STILL, SMP, FR or "1", E("EXP", "0"), log)
