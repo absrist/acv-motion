@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ST = os.path.join(HERE, "..",
 PLACES = {"ulsoor": dict(npz="lake_ulsoor", c=(0, 0), cam="-400,300", head="130", half="62"),
           "onekm": dict(npz="orr_east", c=(-5270, 2490), cam="-5330,1850", head="5", half="60", white=True),
           "tenkm": dict(npz="city_lakes", fill=("orr_east", "ch04_stopped"), c=(900, -3650), cam="-900,-4300", head="75", half="40", white=True, wide=True, view=(7300, -10300, 340, 40, 36000)),
+          "core": dict(npz="city_core", fill=("lake_ulsoor", "city_se"), c=(-1200, -3600), cam="-1500,-7200", head="12", half="48", wide=True, noline=True, view=(-1500, -7200, 12, 48, 17000)),     # shots 0.2, 0.3, 1.9, 2.7: the whole old city from the south, in any year (UL_YEAR)
           "flats": dict(npz="orr_east", c=(2540, 3010), cam="2500,3000", head="90", half="80"),
           "market": dict(npz="lake_ulsoor", c=(-1275, -85), cam="-1090,-150", head="289", half="80"),
           "soudha": dict(npz="lake_ulsoor", c=(-3180, -368), cam="-3030,-512", head="314", half="72")}   # shot 4.6, 10 km of the Outer Ring Road; view = the high camera: x, y, heading, half angle, reach
@@ -131,7 +132,9 @@ g = NT("UL_roof"); nz = g.noise(.3, 7); g.set(g.p.inputs["Base Color"], g.mix(.8
 
 # ---------- lake, islands, land ----------
 FAR_TRI = np.array([[9e5, 9e5], [9e5 + 9, 9e5], [9e5, 9e5 + 9]])   # no lake here: one far away, so every test below says "dry land"
-lakes = [closed(p) for p in unpack("lake")]; main = -1 if not LAKESIDE else max((i for i, p in enumerate(lakes) if np.hypot(*p.mean(0)) < 400), key=lambda i: len(lakes[i])); LAKE = chaikin(lakes[main], 1) if LAKESIDE else FAR_TRI
+lakes = [closed(p) for p in unpack("lake")]
+if WIDE and YEAR < 2026: lakes += [chaikin(closed(p), 1) for k_ in ("w73", "lost") if k_ + "_pts" in D.files for p, y_ in zip(unpack(k_), D[k_ + "_yr"]) if y_ > YEAR and len(closed(p)) > 2]      # the lakes that were still there that year
+main = -1 if not LAKESIDE else max((i for i, p in enumerate(lakes) if np.hypot(*p.mean(0)) < 400), key=lambda i: len(lakes[i])); LAKE = chaikin(lakes[main], 1) if LAKESIDE else FAR_TRI
 ISL = [chaikin(closed(h), 2) for h, o in zip(unpack("lakeh"), D["lakeh_of"]) if o == main]; log("lake", len(LAKE), "islands", len(ISL))
 x0, y0, x1, y1 = M["box"]; GH = D["GH"] - M["at_h"]; GH = blur(GH, 2)
 if WIDE: GH, LAKEZ = sink_lakes(GH, lakes, x0, y0)
@@ -185,7 +188,7 @@ BH = D["bh"].astype(float); bp = D["bpts"].astype(float); bn = D["bn"].astype(in
 keep = (da < HALF) & (d < 7200) | (np.hypot(cen[:, 0] - CX0, cen[:, 1] - CY0) < 1000); vin = inside(bp[:, 0], bp[:, 1], LAKE); keep &= np.add.reduceat(vin.astype(int), o[:-1]) < 2   # 5 stray footprints stand in the water
 _nl = np.hypot(cen[:, 0], cen[:, 1]) < 900; dl = np.full(len(cen), 1e9); dl[_nl] = dist(cen[_nl, 0], cen[_nl, 1], LAKE); BH = np.where(dl < 16, np.minimum(BH, 4.2), BH)   # the boat club and pump rooms on the bank are low
 tower = D["btw"].astype(bool); ROADLINE = None
-if WIDE: keep = wide_keep(cen)
+if WIDE: keep = wide_keep(cen); BH = year_heights(BH)
 if PLACE == "market": BH[266] = 16.0      # shot 5.7, Commercial Street: the map data says 54.7 m here, Google's satellite picture shows low roofs
 if PLACE == "soudha":      # shot 6.6: Vidhana Soudha itself comes from soudha_block.py, so the map's blocks on its ground go; no photo from the front shows anything taller behind it
     keep[[91140, 20613, 36840, 35483, 146525, 28729]] = False; BH[93467] = 22.0; _r = cen - [-3180, -368]; _u, _n = _r @ [.6919, .7220], _r @ [.7220, -.6919]; keep[(np.abs(_u) < 126) & (_n > -70) & (_n < 166)] = False; BH = np.where((_n < 0) & (np.hypot(_u, _n) < 2200), np.minimum(BH, 13.0), BH)
@@ -238,7 +241,7 @@ RM, RM0, RMS = np.zeros((1500, 1500), bool), (CAM[0] - 3000, CAM[1] - 3000), 4.0
 for key, w in (("road_major", 15), ("road_primary", 13), ("road_secondary", 10), ("road_tertiary", 8), ("road_minor", 5.5)):
     V, F, vo = [], [], 0
     for p in unpack(key):
-        if len(p) < 2 or np.hypot(*(p.mean(0) - CAM)) > (1e9 if WIDE else 4200): continue
+        if len(p) < 2 or np.hypot(*(p.mean(0) - CAM)) > (1e9 if WIDE else 4200) or (WIDE and not road_then(key, p)): continue
         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); n = max(2, int(s[-1] / 14) + 1); t = np.linspace(0, s[-1], n); q = np.c_[np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])]; dq = np.linspace(0, 1, 5)[:, None, None]; fq = (q[:-1] * (1 - dq) + q[1:] * dq).reshape(-1, 2); rj = ((fq - RM0) / RMS).astype(int); rk = (rj >= 1).all(1) & (rj < 1499).all(1); RM[rj[rk, 1], rj[rk, 0]] = True; tg = np.gradient(q, axis=0); tg /= np.linalg.norm(tg, axis=1)[:, None] + 1e-9; nn = np.c_[-tg[:, 1], tg[:, 0]] * w / 2; a, b = q + nn, q - nn; V.append(np.concatenate([np.c_[a, land(a[:, 0], a[:, 1]) + .22], np.c_[b, land(b[:, 0], b[:, 1]) + .22]])); i = np.arange(n - 1); F.append(np.c_[i + n, i + n + 1, i + 1, i] + vo); vo += 2 * n
     if V: mesh("UL_" + key, np.concatenate(V), np.concatenate(F), [ROAD])
 log("roads")
