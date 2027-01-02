@@ -64,17 +64,19 @@ else:
     def _ground_z(x, y, z):
         """the surface under (x, y) nearest the road level the point was made for (about 8 cm under it), from 2 m over it to
         3 m under it (realify_ground may have laid the road a little higher or lower); None if nothing there"""
-        best = None
+        best = None; ter = None
         for o, mi in _surf_inv:
             ok, loc, nor, idx = o.ray_cast(mi @ _V((x, y, z + 2.0)), (mi.to_3x3() @ _V((0, 0, -1))).normalized(), distance=5.0, depsgraph=_dgw)
             if ok:
                 zz = (o.matrix_world @ loc).z
+                if o.name == "ACV_terrain": ter = zz; continue                 # the ground lies under the road: a road wins
                 if best is None or abs(zz - (z - 0.08)) < abs(best - (z - 0.08)): best = zz
+        if best is None or (ter is not None and ter > best + 0.03): return ter          # no road, or the road is under the ground
         return best
     # wheel contact points per kind: half wheelbase (front, rear) and half track along +Y
     _AX = {"scooter": (0.60, 0.55, 0.0), "motorbike": (0.62, 0.55, 0.0), "auto": (0.95, 0.92, 0.55), "hatchback": (1.21, 1.29, 0.72),
            "sedan": (1.26, 1.26, 0.72), "suv": (1.46, 1.46, 0.78), "bus": (3.35, 2.8, 0.95), "truck": (2.4, 2.07, 0.95)}   # measured on the kit
-    _fr0 = float(_scn.frame_current); _nset = 0; _dz = []
+    _fr0 = float(_scn.frame_current); _nset = 0; _dz = []; _rec = []
     for _o in list(_scn.objects):
         if not _o.name.startswith("ACV_junction_") or _o.type != "MESH" or "fr" not in _o.data.attributes: continue
         _kind = _o.name[len("ACV_junction_"):]; _ax = _AX.get(_kind)
@@ -105,7 +107,7 @@ else:
             th = -_m.atan2(zf - zr, hf + hr)                              # nose up when the front is higher (rotation about +Y)
             ph = _m.atan2(zl - zrt, 2 * ht) if ht > 0 else 0.0            # left side up when the left is higher (about +X)
             zc = zr + (zf - zr) * hr / (hf + hr)                          # the road under the origin, on the line through both axles
-            _dz.append(z - zc); _w[i, 2] = zc; _pitch[i] = th; _roll[i] = ph; _nset += 1
+            _dz.append(z - zc); _w[i, 2] = zc; _pitch[i] = th; _roll[i] = ph; _nset += 1; _rec.append((_o.name, int(i), float(x), float(y), float(z), float(zc), a, _kind))
         _p = (_np.c_[_w, _np.ones(_n)] @ _mwi.T)[:, :3].astype(_np.float32)
         _me.attributes["position"].data.foreach_set("vector", _p.ravel())
         for nm_, arr in (("pitch", _pitch), ("roll", _roll)):
@@ -119,6 +121,72 @@ else:
                 _ngw.links.new(na.outputs[0], _ngw.nodes["Combine XYZ"].inputs[sock])
     if _dz:
         _dz = _np.array(_dz); print("realify_vehicles: %d vehicles set on the road; they floated %.3f m on average (%.3f to %.3f)" % (_nset, _dz.mean(), _dz.min(), _dz.max()), flush=True)
+    # no two vehicles in one place (3 Jan: an auto stood inside a hatchback): where two bodies overlap, the smaller one goes
+    from mathutils.kdtree import KDTree as _KD
+    _HALF = {"scooter": (0.95, 0.38), "motorbike": (1.0, 0.38), "auto": (1.35, 0.68), "hatchback": (1.9, 0.84), "sedan": (2.2, 0.88),
+             "suv": (2.3, 0.94), "bus": (5.8, 1.28), "truck": (4.0, 1.22)}
+    _all = []
+    for _o in list(_scn.objects):
+        if not _o.name.startswith("ACV_junction_") or _o.type != "MESH" or "fr" not in _o.data.attributes: continue
+        _kind = _o.name[len("ACV_junction_"):]
+        if _kind not in _HALF: continue
+        _me = _o.data; _n = len(_me.vertices); _mw = _np.array(_o.matrix_world)
+        _fr = _np.empty(_n, _np.float32); _me.attributes["fr"].data.foreach_get("value", _fr)
+        _an = _np.empty(_n, _np.float32); _me.attributes["ang"].data.foreach_get("value", _an)
+        _p = _np.empty(_n * 3, _np.float32); _me.attributes["position"].data.foreach_get("vector", _p); _p = _p.reshape(-1, 3)
+        _w = (_np.c_[_p, _np.ones(_n)] @ _mw.T)[:, :3]
+        _near = _np.min(_np.linalg.norm(_w[None, :, :2] - _cams[:, None, :2], axis=2), axis=0) < 150
+        for i in _np.nonzero(_near & (_np.abs(_fr - _fr0) < 0.5))[0]:
+            _all.append((_o, int(i), _w[i], float(_an[i]), _HALF[_kind]))
+    def _corners(c, a, h):
+        fx, fy = _m.cos(a), _m.sin(a); L, W_ = h[0] * 0.92, h[1] * 0.92
+        return [(c[0] + fx * sl * L - fy * sw * W_, c[1] + fy * sl * L + fx * sw * W_) for sl, sw in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+    def _apart(A, B):
+        for P_ in (A, B):
+            for k in range(4):
+                ex, ey = P_[(k + 1) % 4][0] - P_[k][0], P_[(k + 1) % 4][1] - P_[k][1]; nx, ny = -ey, ex
+                pa = [nx * q[0] + ny * q[1] for q in A]; pb = [nx * q[0] + ny * q[1] for q in B]
+                if max(pa) < min(pb) or max(pb) < min(pa): return True
+        return False
+    if _all:
+        kd = _KD(len(_all))
+        for k, t_ in enumerate(_all): kd.insert((t_[2][0], t_[2][1], 0.0), k)
+        kd.balance(); gone = set()
+        order = sorted(range(len(_all)), key=lambda k: -_all[k][4][0] * _all[k][4][1])       # big ones first: they stay
+        for k in order:
+            if k in gone: continue
+            A = _corners(_all[k][2], _all[k][3], _all[k][4])
+            for (_, q, d) in kd.find_range((_all[k][2][0], _all[k][2][1], 0.0), _all[k][4][0] + 6.0):
+                if q == k or q in gone or abs(_all[q][2][2] - _all[k][2][2]) > 2.5: continue
+                if (_all[q][4][0] * _all[q][4][1], q) > (_all[k][4][0] * _all[k][4][1], k): continue
+                if not _apart(A, _corners(_all[q][2], _all[q][3], _all[q][4])): gone.add(q)
+        byobj = {}
+        for q in gone: byobj.setdefault(_all[q][0], []).append(_all[q][1])
+        for _o, idx in byobj.items():
+            _me = _o.data; _n = len(_me.vertices); _p = _np.empty(_n * 3, _np.float32); _me.attributes["position"].data.foreach_get("vector", _p); _p = _p.reshape(-1, 3)
+            _p[idx, 2] -= 5000.0; _me.attributes["position"].data.foreach_set("vector", _p.ravel()); _me.update()
+        print("realify_vehicles: %d of %d vehicles stood inside another one: taken away" % (len(gone), len(_all)), flush=True)
+        _gone = {(_all[q][0].name, _all[q][1]) for q in gone}
+    else:
+        _gone = set()
+    # the night's head and tail lamps (realify_cars, made before the vehicles were set on the road) follow their vehicle; a vehicle
+    # taken away takes its lamps with it
+    _hc = bpy.data.collections.get("RF_headlights")
+    if _hc is not None and len(_hc.objects) and _rec:
+        _kdF = _KD(len(_rec)); _kdR = _KD(len(_rec))
+        for k, (on, i, x, y, z0_, z1_, a, kind) in enumerate(_rec):
+            tpl = bpy.data.objects.get("GPT_veh_" + kind); half = (tpl.dimensions.x / 2 if tpl else 2.2) + 0.08
+            _kdF.insert((x + _m.cos(a) * half, y + _m.sin(a) * half, 0.0), k); _kdR.insert((x - _m.cos(a) * half, y - _m.sin(a) * half, 0.0), k)
+        _kdF.balance(); _kdR.balance(); nmv = nhid = 0
+        for lo in _hc.objects:
+            kd = _kdF if lo.name.startswith("hl_") else _kdR if lo.name.startswith("tl_") else None
+            if kd is None: continue
+            co_, k, d = kd.find((lo.location.x, lo.location.y, 0.0))
+            if k is None or d > 0.4: continue
+            on, i, x, y, z0_, z1_, a, kind = _rec[k]
+            if (on, i) in _gone: lo.hide_render = True; lo.hide_viewport = True; nhid += 1; continue
+            lo.location.z += z1_ - z0_; nmv += 1
+        print("realify_vehicles: %d lamps moved with their vehicle, %d put out with it" % (nmv, nhid), flush=True)
     for _o in list(bpy.context.scene.objects):
         if not _o.name.startswith("ACV_junction_") or _o.type != "MESH" or not _o.modifiers: continue
         _kind = _o.name[len("ACV_junction_"):]

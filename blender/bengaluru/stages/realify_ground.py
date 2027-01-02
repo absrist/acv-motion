@@ -22,6 +22,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 _GR = float(os.environ.get("RF_GROUND_R", "360")); _GC = float(os.environ.get("RF_GROUND_CELL", "2.0"))
+_ELEV = float(os.environ.get("RF_GROUND_ELEV", "12"))     # a road this high over the old terrain is a raised road, whatever it lies on
 _scn = bpy.context.scene
 
 
@@ -118,6 +119,10 @@ def _realify_ground():
             if not inb.any(): continue
             fm = np.array([inb[list(p.vertices)].any() for p in o.data.polygons])
             RZ = np.fmax(RZ, _rast(_tris(o, fm), "max"))
+        fy = bpy.data.objects.get("ACV_flyovers"); FZ = np.full((Ny, Nx), np.nan); fb = None
+        if fy is not None:
+            FW = _world(fy); FZ = _rast(_tris(fy), "max")
+            fb = BVHTree.FromPolygons([tuple(v) for v in FW.tolist()], [tuple(p.vertices) for p in fy.data.polygons])
         LZ = np.full((Ny, Nx), np.nan)
         lk = bpy.data.objects.get("ACV_lakes")
         if lk is not None: LZ = _rast(_tris(lk), "max")
@@ -126,13 +131,28 @@ def _realify_ground():
         J = ~np.isnan(JZ); Jd = J.copy()
         for _ in range(int(24 / _GC)):
             Jd = Jd | np.roll(Jd, 1, 0) | np.roll(Jd, -1, 0) | np.roll(Jd, 1, 1) | np.roll(Jd, -1, 1)
+        # raised: a road on a flyover deck (the deck within 2.5 m of it) or far over the old terrain. Those cells tell nothing of the ground.
+        on_fly = lambda H: ~np.isnan(FZ) & (np.abs(H - FZ) < 2.5)
+        RUP = ~np.isnan(RZ) & (on_fly(RZ) | (RZ - T0 > _ELEV)); JUP = J & (on_fly(JZ) | (JZ - T0 > _ELEV))
+        Jg = J & ~JUP
+        Jd = Jg.copy()
+        for _ in range(int(24 / _GC)):
+            Jd = Jd | np.roll(Jd, 1, 0) | np.roll(Jd, -1, 0) | np.roll(Jd, 1, 1) | np.roll(Jd, -1, 1)
+        # what is filled in is the LIFT over the old terrain, not the height: away from the roads the ground keeps the old terrain's shape,
+        # raised as much as the roads around it say. Edge: no lift.
         A = np.zeros((Ny, Nx), bool); Z = np.zeros((Ny, Nx))
-        m = ~np.isnan(RZ) & ~Jd; A |= m; Z[m] = RZ[m]
-        m = ~np.isnan(LZ); A |= m; Z[m] = LZ[m] - 1.0
-        A |= J; Z[J] = JZ[J] - 0.15
-        # the edge: the old terrain
+        m = ~np.isnan(RZ) & ~RUP & ~Jd; A |= m; Z[m] = RZ[m] - T0[m]
+        m = ~np.isnan(LZ) & ~Jg; A |= m; Z[m] = LZ[m] - 1.0 - T0[m]
+        A |= Jg; Z[Jg] = JZ[Jg] - 0.15 - T0[Jg]
+        # just outside the junction's road the ground meets its edge (3 cm under it): no step the light can get under
+        ring = (np.roll(Jg, 1, 0) | np.roll(Jg, -1, 0) | np.roll(Jg, 1, 1) | np.roll(Jg, -1, 1)) & ~Jg
+        JZn = np.where(Jg, JZ, np.nan)
+        with np.errstate(all="ignore"):
+            nb = np.nanmean(np.stack([np.roll(JZn, 1, 0), np.roll(JZn, -1, 0), np.roll(JZn, 1, 1), np.roll(JZn, -1, 1)]), axis=0)
+        ring &= ~np.isnan(nb); A |= ring; Z[ring] = nb[ring] - 0.03 - T0[ring]
         A[0, :] = A[-1, :] = A[:, 0] = A[:, -1] = True
-        for e in (np.s_[0, :], np.s_[-1, :], np.s_[:, 0], np.s_[:, -1]): Z[e] = T0[e]
+        for e in (np.s_[0, :], np.s_[-1, :], np.s_[:, 0], np.s_[:, -1]): Z[e] = 0.0
+        J = Jg                                                               # ribbons hide only under the junction's ground-level road
 
         # ---- the smoothest surface through them (multigrid relaxation) ----
         def _relax(Z, A, it):
@@ -150,9 +170,9 @@ def _realify_ground():
             Zc = _solve(Zc, Ac)
             Zu = np.repeat(np.repeat(Zc, 2, 0), 2, 1)[:h, :w]
             return _relax(np.where(A, Z, Zu), A, 60)
-        G = _solve(Z, A)
+        G = T0 + _solve(Z, A)
         if os.environ.get("RF_GROUND_DUMP"):
-            np.savez(os.environ["RF_GROUND_DUMP"], G=G, T0=T0, J=J, R=~np.isnan(RZ), L=~np.isnan(LZ), JZ=JZ, RZ=RZ, ext=np.array([xa, xb, ya, yb, c0.x, c0.y, c0.z]))
+            np.savez(os.environ["RF_GROUND_DUMP"], G=G, T0=T0, J=J, R=~np.isnan(RZ), L=~np.isnan(LZ), JZ=JZ, RZ=RZ, RUP=RUP, JUP=JUP, FZ=FZ, ext=np.array([xa, xb, ya, yb, c0.x, c0.y, c0.z]))
 
         # ---- the new ACV_terrain: the old one outside the square, the grid inside it ----
         tme = _ter.data; keep = []
@@ -202,6 +222,10 @@ def _realify_ground():
             for v in bm.verts:
                 w = M @ v.co
                 if not _inside(w.x, w.y, 0.5): continue
+                if fb is not None:                                           # a road on a flyover stays up
+                    hf = fb.ray_cast(Vector((w.x, w.y, w.z + 2.5)), Vector((0, 0, -1)), 5.0)
+                    if hf[0] is not None: continue
+                if w.z - float(_gz(w.x, w.y)) > _ELEV: continue
                 z = float(_gz(w.x, w.y)) + (-0.3 if (o.name != "ACV_drains" and _under_junction(w.x, w.y)) else lift)
                 v.co = Mi @ Vector((w.x, w.y, z)); nrib += 1
             bm.normal_update()
@@ -220,14 +244,16 @@ def _realify_ground():
             if col is not None and col.domain == "FACE":
                 fcol = np.empty(len(me.polygons) * 4, np.float32); col.data.foreach_get("color", fcol); fcol = fcol.reshape(-1, 4)
 
-            def _support(x, y, z_pref, up=1.0, down=2.5):
-                """the junction road or the ground under (x, y), the one nearest z_pref"""
-                best = None; z = z_pref + up
-                for _ in range(4):
-                    h = jb.ray_cast(Vector((x, y, z)), Vector((0, 0, -1)), up + down)
-                    if h[0] is None: break
-                    if best is None or abs(h[0].z - z_pref) < abs(best - z_pref): best = h[0].z
-                    z = h[0].z - 0.01
+            def _support(x, y, z_pref, up=1.0, down=2.5, fly=False):
+                """the junction road (or a flyover deck) or the ground under (x, y), the one nearest z_pref"""
+                best = None
+                for bt in ((jb, fb) if (fly and fb is not None) else (jb,)):
+                    z = z_pref + up
+                    for _ in range(4):
+                        h = bt.ray_cast(Vector((x, y, z)), Vector((0, 0, -1)), up + down)
+                        if h[0] is None: break
+                        if abs(h[1].z) > 0.3 and (best is None or abs(h[0].z - z_pref) < abs(best - z_pref)): best = h[0].z
+                        z = h[0].z - 0.01
                 g = float(_gz(x, y)) if _inside(x, y) else None                  # the ground itself
                 if best is None and g is not None and abs(g - z_pref) < up + down: best = g
                 return best
@@ -246,7 +272,7 @@ def _realify_ground():
                 if d[2] > 2.0 and max(d[0], d[1]) < 0.5: poles.append((l, vs, P))
             for l, vs, P in poles:
                 foot = P[:, 2].min(); x, y = P[:, 0].mean(), P[:, 1].mean()
-                s = _support(x, y, foot, up=1.0, down=3.0)
+                s = _support(x, y, foot, up=1.0, down=3.0, fly=True)
                 if s is None: continue
                 dz = s - 0.05 - foot; npole += 1; _pmoved.append((x, y, dz))
                 for l2, vs2 in isl.items():
@@ -263,33 +289,53 @@ def _realify_ground():
             for l, vs in isl.items():
                 if l in moves: continue
                 fs = pfaces.get(l, [])
-                if not fs or len(fs) > 4: continue
+                if not fs or len(fs) > 60: continue
                 P = JW[vs]
                 if np.ptp(P[:, 2]) > 0.45 or not _inside(P[:, 0].mean(), P[:, 1].mean()): continue
-                if fcol is not None and np.mean(fcol[fs, :3]) < 0.6: continue
+                if min(abs(me.polygons[f_].normal.z) for f_ in fs) < 0.9: continue       # only flat plates (paint of any colour, arrows)
                 paint.update(vs)
             if paint:
+                # every dash becomes a strip of 0.3 m pieces whose corners lie 3 mm over the road, in an object of its own that
+                # casts no shadow and blocks no bounce light: a plate over a road, however thin, darkens the road under its edge
+                # (3 Jan: a thin dark line under each dash read as "hovering")
                 bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); M = jr.matrix_world; Mi_ = M.inverted()
-                cl = bm.faces.layers.float_color.get("col"); old_f = []; old_v = set()
-                for f in bm.faces:
-                    if len(f.verts) != 4 or not all(v.index in paint for v in f.verts): continue
+                cl = bm.faces.layers.float_color.get("col"); old_v = set(); newf = []
+                for f in list(bm.faces):
+                    if not all(v.index in paint for v in f.verts): continue
+                    if len(f.verts) != 4:
+                        for v in f.verts:
+                            w = M @ v.co; sz = _support(w.x, w.y, w.z - 0.06, up=0.6, down=1.2)
+                            if sz is not None: v.co = Mi_ @ Vector((w.x, w.y, sz + 0.003)); npaint += 1
+                        newf.append(f); continue
                     A_, B_, C_, D_ = [M @ v.co for v in f.verts]
                     if (B_ - A_).length < (C_ - B_).length: A_, B_, C_, D_ = B_, C_, D_, A_
-                    n_ = max(1, int(math.ceil((B_ - A_).length / 0.75)))
+                    n_ = max(1, int(math.ceil((B_ - A_).length / 0.3)))
                     rows = []
                     for k in range(n_ + 1):
                         pr = []
                         for q in (A_.lerp(B_, k / n_), D_.lerp(C_, k / n_)):
                             sz = _support(q.x, q.y, q.z - 0.06, up=0.6, down=1.2)
-                            pr.append(bm.verts.new(Mi_ @ Vector((q.x, q.y, (sz + 0.006) if sz is not None else q.z)))); npaint += 1
+                            pr.append(bm.verts.new(Mi_ @ Vector((q.x, q.y, (sz + 0.003) if sz is not None else q.z)))); npaint += 1
                         rows.append(pr)
                     for k in range(n_):
                         nf = bm.faces.new((rows[k][0], rows[k + 1][0], rows[k + 1][1], rows[k][1]))
                         nf.material_index = f.material_index; nf.smooth = f.smooth
                         if cl is not None: nf[cl] = f[cl]
-                    old_f.append(f); old_v.update(f.verts)
+                        newf.append(nf)
+                    old_v.update(f.verts)
                 bmesh.ops.delete(bm, geom=list(old_v), context="VERTS")
+                bm.faces.index_update(); pidx = {f.index for f in newf if f.is_valid}
                 bm.to_mesh(me); bm.free(); me.update()
+                pm = me.copy(); pm.name = "RF_lane_paint"
+                for mesh_, keep in ((pm, True), (me, False)):
+                    b2 = bmesh.new(); b2.from_mesh(mesh_); b2.faces.ensure_lookup_table()
+                    bmesh.ops.delete(b2, geom=[f for f in b2.faces if (f.index in pidx) != keep], context="FACES")
+                    b2.to_mesh(mesh_); b2.free(); mesh_.update()
+                po = bpy.data.objects.new("RF_lane_paint", pm)
+                for c_ in jr.users_collection: c_.objects.link(po)
+                po.matrix_world = jr.matrix_world.copy(); po.visible_shadow = False; po.visible_diffuse = False
+                if jr.modifiers: print("realify_ground: NOTE ACV_junction_roads has modifiers the paint does not copy:", [m_.name for m_ in jr.modifiers], flush=True)
+                print("realify_ground: lane paint, %d faces, in RF_lane_paint (no shadow)" % len(pm.polygons), flush=True)
         # the lamp heads that hang on the poles move with them
         jl = bpy.data.objects.get("ACV_junction_lamps")
         if jl is not None and jr is not None and _pmoved:
@@ -349,9 +395,10 @@ def _realify_ground():
                 P = W[grp]; lo = P[:, 2].min(); d = np.ptp(P, axis=0)
                 if tall and not (d[2] > 3.0 and max(d[0], d[1]) < 5.0): continue
                 base = grp[P[:, 2] < lo + 0.05]; g = _gz(W[base, 0], W[base, 1])
-                gap = lo - float(np.max(g))
-                if 0.02 < gap < 4.0:
-                    W[base, 2] = g - 0.3; nreach += 1; changed = True
+                if np.min(W[base, 2] - g) > 4.0: continue                      # a roof tank, a deck: not standing on the ground
+                up_ = W[base, 2] - g > -0.05                                     # each foot corner that is over the ground (or just in it) goes down into it
+                if up_.any():
+                    W[base[up_], 2] = g[up_] - 0.3; nreach += 1; changed = True
             if changed:
                 Mi = np.array(o.matrix_world.inverted()); me.vertices.foreach_set("co", (np.c_[W, np.ones(len(W))] @ Mi.T)[:, :3].astype(np.float32).ravel()); me.update()
         big = np.abs(G - T0) > 6.0
@@ -364,4 +411,25 @@ def _realify_ground():
         print("realify_ground: %dx%d grid of %.1f m over %.0fx%.0f m (ground %+.2f m over the old terrain on average, %.2f..%.2f); "
               "%d ribbon points laid, %d paint points, %d poles, %d trees" % (Nx, Ny, _GC, xb - xa, yb - ya, float(np.mean(G - T0)), float(np.min(G - T0)), float(np.max(G - T0)), nrib, npaint, npole, ntree), flush=True)
 
+
+def _ground_cameras():
+    """test cameras marked "ground": true in SM_EXTRA give their heights over the ground, not over the aim: written out as plain heights
+    (a new JSON next to the old one, which every later stage reads)"""
+    import json
+    f = os.environ.get("SM_EXTRA"); g = globals().get("_GROUND")
+    if not f or g is None: return
+    d = json.load(open(f, encoding="utf-8")); n = 0
+    for k, m in d.items():
+        if not m.pop("ground", False): continue
+        for key in m["keys"]:
+            for j in (1, 2):
+                x, y, h = key[j]; X, Y = x + c0.x, y + c0.y
+                if g["inside"](X, Y): key[j] = [x, y, float(g["gz"](X, Y)) - c0.z + h]
+        n += 1
+    if n:
+        out = os.path.splitext(f)[0] + "_abs.json"; json.dump(d, open(out, "w", encoding="utf-8"), indent=1); os.environ["SM_EXTRA"] = out
+        print("realify_ground: %d test cameras set over the ground (%s)" % (n, out), flush=True)
+
+
 _realify_ground()
+_ground_cameras()

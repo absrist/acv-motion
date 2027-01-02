@@ -1764,6 +1764,15 @@
 "noise": ".05"
 },
 {
+"name": "CH04_S05b_they-drive_v2",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH04 v1",
+"first": 5,
+"noise": ".05"
+},
+{
 "name": "CH04_S05c_boulders_v1",
 "frames": 384,
 "w": 30.0,
