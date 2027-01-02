@@ -3,11 +3,11 @@
 # It reads the walls that build_ulsoor made (bays and floors are in their UV map), so everything sits exactly on the windows that are there: frames, bars, sills, AC units, water pipes,
 # and shops with boards, shutters, awnings and goods. House, place, height = the map's; all of this detail is ours. Boards carry general words in Kannada and English, no real shop names.
 import json as _fj, math as _fm
-def fronts(cam, radius=130., shop=None, seed=17, night=False, paint=True, words=True):
+def fronts(cam, radius=130., shop=None, seed=17, night=False, paint=True, words=True, allsides=False):      # allsides: also the walls that look away from cam (for a camera that flies through)
     fr = np.random.default_rng(seed); ob = bpy.data.objects["UL_buildings"]; me = ob.data; nf = len(me.polygons); get = lambda a, k, n, t=np.float32: (lambda v: (a.foreach_get(k, v), v)[1])(np.empty(n, t)); co = get(me.vertices, "co", len(me.vertices) * 3).reshape(-1, 3)
     lv = get(me.loops, "vertex_index", len(me.loops), np.int32).reshape(nf, 4); uv = get(me.uv_layers["UV"].data, "uv", len(me.loops) * 2).reshape(nf, 4, 2); win = get(me.attributes["win"].data, "value", nf); bid = get(me.attributes["bid"].data, "value", nf); mi = get(me.polygons, "material_index", nf, np.int32)
     p0, p1, p3 = co[lv[:, 0]], co[lv[:, 1]], co[lv[:, 3]]; L = np.linalg.norm(p1 - p0, axis=1); mid = (p0 + p1) / 2; T = (p1 - p0) / np.maximum(L, 1e-6)[:, None]; N = np.c_[T[:, 1], -T[:, 0], np.zeros(nf)]; v_ = np.r_[cam, 0] - mid; d = np.hypot(v_[:, 0], v_[:, 1])
-    sel = np.where((win > .5) & (mi == 0) & (d < radius) & ((v_ * N).sum(1) > 0) & (p0[:, 2] > -500) & (L > 2.2))[0]; B, BC, BR = [], [], []; hexl = lambda h: [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))]
+    sel = np.where((win > .5) & (mi == 0) & (d < radius) & (allsides | ((v_ * N).sum(1) > 0)) & (p0[:, 2] > -500) & (L > 2.2))[0]; B, BC, BR = [], [], []; hexl = lambda h: [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))]
     def bx(f, t0, t1, n0, n1, z0, z1, hx, r=.6): B.append([*p0[f][:2], *T[f][:2], *N[f][:2], t0, t1, n0, n1, p0[f][2] + z0, p0[f][2] + z1]); BC.append(hexl(hx) if isinstance(hx, str) else hx); BR.append(r)
     FH = 3.15; bcol = {}; PAINT = ["#E9DCC0", "#E3C4AE", "#C4D2D6", "#CFD9C4", "#E4D79C", "#D2C0AC", "#EDE9E0", "#D9D4CA", "#E6B79B", "#B9C7CF"]; BOARD = ["#8E2420", "#1F4E79", "#1E6B45", "#C9A227", "#E8E4DA", "#5B2C6F", "#B5541C", "#20262B", "#0E6E78", "#D8D2C4"]; GOODS = ["#C4472F", "#E0A93B", "#3E7CB1", "#5E9C5A", "#E9E2D0", "#B8558F", "#F0C75E", "#7A4B2E"]; WRD = []; ns = 0
     for f in sel:

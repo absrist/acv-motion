@@ -1,6 +1,6 @@
 # Shots 4.4 and 4.9, 100 Feet Road (run inside render_still.py with UL_BLOCK=street_block.py, scene = UL_PLACE=onekm). Mac, 3 Jan 2027.
 # Textured vehicles (kit v2) with every wheel on the road, two-wheelers in red, wet road after rain, painted houses, and shops, window frames, AC units and pipes near the camera.
-# Env: ST_WET (0 = dry, .8), ST_FRONTS = how far from the camera the houses get detail (m), ST_EYE = x,y of the camera (the same for every view of one shot, so nothing changes between stills)
+# Env: ST_WET (0 = dry, .8), ST_FRONTS = how far from the camera the houses get detail (m), ST_ALL=1 = all walls around ST_EYE, for a camera that flies through; ST_EYE = x,y of the camera (the same for every view of one shot, so nothing changes between stills)
 HERE = os.path.dirname(os.path.abspath(__file__)); WET = float(E("ST_WET", ".8")); EYE = tuple(float(v) for v in E("ST_EYE", "-5258,1900").split(","))
 if WET > 0:      # mirror puddles only on roads; open ground is damp, never a sheet of water (user, 2 Jan: "sunk in a river")
     _t = open(os.path.join(HERE, "night_block.py")).read(); _t = _t[_t.index("# ---- everything is wet"):_t.index("WATP = ")]; a_ = 'wet("UL_ground", .5, .12, .6, .1, .5, .66)'; assert a_ in _t; exec(_t.replace(a_, 'wet("UL_ground", .66, .5, .85, .1, .5, .66)').replace('wet("UL_roof", .55, .05, .5,', 'wet("UL_roof", .72, .16, .6,'))
@@ -24,4 +24,4 @@ if float(E("ST_RED", ".85")) > 0:      # from the air you mostly see the rider, 
 # ---- detail on the houses; shops only on walls that face the road ----
 c_ = np.array([q.co[:2] for n_ in ("UL_lane_1", "UL_lane_-1") for q in bpy.data.objects[n_].data.vertices]); c_ = c_[c_[:, 1].argsort()]; yb = np.arange(c_[0, 1], c_[-1, 1], 8.); xb = np.array([c_[np.abs(c_[:, 1] - y) < 9][:, 0].mean() for y in yb])
 def _shop(m_, n_): dx = float(np.interp(m_[1], yb, xb)) - float(m_[0]); return 12 < abs(dx) < 36 and float(n_[0]) * np.sign(dx) > .8
-if float(E("ST_FRONTS", "260")) > 0: exec(open(os.path.join(HERE, "fronts.py")).read()); fronts(EYE, float(E("ST_FRONTS", "260")), _shop)
+if float(E("ST_FRONTS", "260")) > 0: exec(open(os.path.join(HERE, "fronts.py")).read()); fronts(EYE, float(E("ST_FRONTS", "260")), _shop, allsides=E("ST_ALL", "0") == "1")
