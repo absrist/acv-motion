@@ -1663,5 +1663,14 @@
 "noise": ".05",
 "prefer": "PC",
 "why": "IX, His family turns down the state funeral: the house on a grey morning, nobody there. The finished house of S01 has the gang in front of it"
+},
+{
+"name": "ENDING_S12_checkpost-with-cows_v3",
+"frames": 300,
+"w": 91.0,
+"who": "Mac",
+"folder": "ENDING v1",
+"first": 5,
+"noise": ".05"
 }
 ]
