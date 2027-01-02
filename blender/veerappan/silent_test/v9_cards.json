@@ -2372,6 +2372,30 @@
 "in": 0.3
 },
 {
+"a": 1550.542,
+"b": 1553.142,
+"png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/gang_over-40.png",
+"name": "gang_over-40",
+"i": 379,
+"z": "M",
+"kind": "S",
+"blur": 0,
+"out": 0.35,
+"in": 0.45
+},
+{
+"a": 1553.242,
+"b": 1555.648,
+"png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/gang_8-or-10.png",
+"name": "gang_8-or-10",
+"i": 379,
+"z": "M",
+"kind": "S",
+"blur": 0,
+"out": 0.35,
+"in": 0.45
+},
+{
 "a": 1563.61,
 "b": 1571.01,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/mark-10.png",

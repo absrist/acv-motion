@@ -43,6 +43,9 @@ def sets():
     e = lambda i: line(i)[0]
     add("3-statements_shade", 221, dark(.50), e(221) - .1, e(225) - .05, z="0", fi=.5, grp="a")
     for i, w, l, y in ((221, "The task force", ["It’s all made up, for money."], 190), (222, "The panel", ["Some of it could be false, or exaggerated."], 350), (224, "Its finding", ["Villagers were beaten,", "and given electric shocks."], 510)): add("3-statements_" + w.lower().replace(" ", "-"), i, stmt(w, l, 150, y), e(i) + (.9 if i == 221 else .3), e(225) - .05, grp="a")
+    t8 = line(379)[0] + 2.95      # the gang gets smaller: 42 sleeping mats, then 8 (no dots for people)
+    add("gang_over-40", 379, shade("top", .72, 46) + big("Over 40", ["men in his gang"], 120, 52, 130), line(379)[0] + .35, t8, grp="g")
+    add("gang_8-or-10", 379, shade("top", .72, 46) + big("8 or 10", ["men are left"], 120, 52, 130), t8 + .1, line(380)[0] - .05, grp="g")
     y0 = next(F.B.start("III") + z[0] for z in F.segs("III") if "v9years" in z[2]) + .1      # not over the page before
     add("years-in-jail_shade", 237, shade("low", .80, 62), max(y0, e(237) - .1), e(244) - .05, z="0", fi=.5, run=True, grp="b")
     for k, (i, y, t) in enumerate(Y12): add("years-in-jail_" + y, i, row(y, t, 150, 560 + 73 * k), max(y0 + .1, (cue(i, y) or e(i)) - .1), e(244) - .05, run=True, grp="b")
@@ -69,7 +72,7 @@ def sets():
     for n, i in enumerate(MARK):
         if i in W: add("mark-%02d" % (n + 1), i, num(n + 1), line(i)[0] + .1, max(said(i) + .7, line(i)[0] + 2.6), z="R", fi=.3, fo=.3, run=True, kind="R")
 page_quote = lambda ls, who, when, size=54: dark(.66) + quote(ls, who, when, sh=None, size=size)
-OV = {18: dict(blur=11, html=lambda: page_quote(["…Veerappan’s major demands have", "been money and amnesty."], "A police officer he’d once held", "7 August 2000")), 19: dict(blur=11, html=lambda: page_quote(["The demands have certainly not", "been drafted by Veerappan."], "A police officer he’d once held", "7 August 2000")),
+OV = {124: dict(html=lambda: person("Trial court", "Gobichettipalayam, Tamil Nadu")), 220: dict(html=lambda: person("Special court (TADA)", "Mysuru")), 18: dict(blur=11, html=lambda: page_quote(["…Veerappan’s major demands have", "been money and amnesty."], "A police officer he’d once held", "7 August 2000")), 19: dict(blur=11, html=lambda: page_quote(["The demands have certainly not", "been drafted by Veerappan."], "A police officer he’d once held", "7 August 2000")),
     23: dict(html=lambda: shade("low", .7, 46) + stmt("Veerappan, to Gopal, August 2000", ["4 days on foot."], 150, 830, 60)), 16: dict(html=lambda: date2("5 AUGUST", "2000", "DAY 7 / 108")), 24: dict(html=lambda: date2("LATE AUGUST", "2000").replace("left:44px;", "left:40px;font-size:42px;")), 141: dict(html=lambda: shade("top", .84, 34) + date("MAY 2000", None)),
     93: dict(html=lambda: shade("left", .9, 76) + stmt("R. R. Gopal, September 1997", ["A cold-blooded killer."], 150, 348, 58)), 100: dict(html=lambda: shade("top", .84, 56) + stmt("Veerappan, to Gopal, August 2000", ["I’m fighting for 6 crore people."], 150, 190, 56)), 122: dict(html=lambda: shade("low", .84, 52) + quote(["We have given him that word and it is our duty", "to carry on with the work from now on."], "Pazha Nedumaran", "17 November 2000", top=690, sh=None, size=44)),
     138: dict(html=lambda: quote(["I asked him right then…", "whether he was after money.", "He said a flat no."], "Rajkumar", "30 July 2001", a=.84, size=48)),

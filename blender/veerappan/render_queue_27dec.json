@@ -1906,5 +1906,23 @@
 "folder": "ENDING v1",
 "first": 5,
 "noise": ".05"
+},
+{
+"name": "CH05_S15_gang-over-40_v1",
+"frames": 240,
+"w": 30.0,
+"who": "any",
+"folder": "CH05 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH05_S15_gang-8-left_v1",
+"frames": 240,
+"w": 30.0,
+"who": "any",
+"folder": "CH05 v1",
+"first": 5,
+"noise": ".05"
 }
 ]

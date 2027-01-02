@@ -254,7 +254,7 @@ def check(name, film, n=60):
         assert all(a[1] <= b[0] for a, b in zip(L, L[1:])), "overlap"; TR.append(L)
     random.seed(int(os.environ.get("SEED", "1"))); vf = cv2.VideoCapture(film); END = min(int(seq.find("duration").text), int(vf.get(7))); cut = {b for L in TR for a, b, *_ in L} | {a for L in TR for a, *_ in L}; Q = sorted(random.sample([i for i in range(max(24, int(float(os.environ.get("FROM", "0")) * 24)), min(END - 24, int(float(os.environ.get("TO", "1e6")) * 24))) if not any(i - j in cut for j in range(-1, 9))], n)); bad = []; al = []; sh = []
     def grab(p, k, a=False):
-        o = subprocess.run([FF, "-v", "error", "-ss", f"{max(0, k - .4) / 24:.5f}", "-i", p, "-frames:v", "1", "-vf", "scale=1040:586:flags=bicubic,format=" + ("rgba" if a else "rgb24"), "-f", "rawvideo", "-"], capture_output=True).stdout; c = 4 if a else 3; return np.frombuffer(o, np.uint8).reshape(586, 1040, c).astype(np.float32) if len(o) == 586 * 1040 * c else None
+        o = subprocess.run([FF, "-v", "error", *([] if p[-4:] == ".png" else ["-ss", f"{max(0, k - .4) / 24:.5f}"]), "-i", p, "-frames:v", "1", "-vf", "scale=1040:586:flags=bicubic,format=" + ("rgba" if a else "rgb24"), "-f", "rawvideo", "-"], capture_output=True).stdout; c = 4 if a else 3; return np.frombuffer(o, np.uint8).reshape(586, 1040, c).astype(np.float32) if len(o) == 586 * 1040 * c else None
     def at(n):
         im = np.zeros((586, 1040, 3), np.float32); w = []
         for j, L in enumerate(TR):

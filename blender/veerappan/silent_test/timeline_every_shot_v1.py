@@ -13,7 +13,7 @@ for tr in seq.find("media/video").findall("track"):
     for c in tr.findall("clipitem"): sp = c.find("filter/effect/parameter[parameterid='speed']/value"); L.append((int(c.find("start").text), int(c.find("end").text), int(c.find("in").text), float(sp.text) / 100 if sp is not None else 1., fl[c.find("file").get("id")], c.find("labels/label2").text))
     TR.append(L)
 def run(a, n, *x): o = subprocess.run([FF, "-v", "error", *a, "-frames:v", "1", *x, "-f", "rawvideo", "-"], capture_output=True).stdout; return o if len(o) == n else None
-def grab(p, k, a): o = run(["-ss", f"{max(0, k - .4) / 24:.5f}", "-i", p], W * H * (4 if a else 3), "-vf", f"scale={W}:{H}:flags=bicubic,format=" + ("rgba" if a else "rgb24")); return np.frombuffer(o, np.uint8).reshape(H, W, -1).astype(np.float32) if o else None
+def grab(p, k, a): o = run([*([] if p[-4:] == ".png" else ["-ss", f"{max(0, k - .4) / 24:.5f}"]), "-i", p], W * H * (4 if a else 3), "-vf", f"scale={W}:{H}:flags=bicubic,format=" + ("rgba" if a else "rgb24")); return np.frombuffer(o, np.uint8).reshape(H, W, -1).astype(np.float32) if o else None
 def shot(s):
     n = min(s[1] - 3, max(s[0] + 3, int(s[0] + (s[1] - s[0]) * AT))); im = np.zeros((H, W, 3), np.float32); w = []
     for j, L in enumerate(TR):
