@@ -161,6 +161,21 @@ for k_, A_ in list(pts.items()):
     A_ = np.asarray(A_, float)
     if not len(A_): continue
     r_ = A_[:, :2] - VC; gu, gn = r_ @ VU, r_ @ VN; m_ = (np.abs(gu) < 126) & (gn > -70) & (gn < 164) | (np.abs(gu) < 260) & (gn > 131) & (gn < 163) | (np.abs(gu) < 75) & (gn >= 131) & (gn < 262); cut += int(m_.sum()); pts[k_] = A_[~m_]
+from mathutils.bvhtree import BVHTree as _BT; from mathutils import Vector as _VV      # 3 Jan 2027: the ground was lowered here, so trees and houses at the edge must follow it (some stood up to 10 m in the air, hidden behind the building)
+_gt = _BT.FromPolygons([tuple(v.co) for v in gm.vertices], [list(q.vertices) for q in gm.polygons]); _gz = lambda x, y: (lambda h: None if h[0] is None else h[0].z)(_gt.ray_cast(_VV((float(x), float(y), 900.)), _VV((0, 0, -1)))); low = hs = 0
+for k_, A_ in list(pts.items()):
+    if not k_.startswith("T_") or not len(A_): continue
+    A_ = np.array(A_, float)
+    for i_ in np.where(np.hypot(A_[:, 0] - VC[0], A_[:, 1] - VC[1]) < 330)[0]:
+        g_ = _gz(*A_[i_, :2])
+        if g_ is not None and A_[i_, 2] > g_ + .05: A_[i_, 2] = g_ - .2; low += 1
+    pts[k_] = A_
+_b = bpy.data.objects["UL_buildings"].data; c_ = np.empty(len(_b.vertices) * 3, np.float32); _b.vertices.foreach_get("co", c_); c_ = c_.reshape(-1, 3); q_ = np.empty(len(_b.loops), np.int32); _b.loops.foreach_get("vertex_index", q_); q_ = q_.reshape(-1, 4); b_ = np.empty(len(q_), np.float32); _b.attributes["bid"].data.foreach_get("value", b_)
+nr = np.hypot(c_[q_[:, 0], 0] - VC[0], c_[q_[:, 0], 1] - VC[1]) < 330
+for u_ in np.unique(b_[nr]):
+    v_ = np.unique(q_[b_ == u_]); z0_ = c_[v_, 2].min(); bt = v_[c_[v_, 2] < z0_ + .05]; g_ = [x for x in (_gz(*c_[j, :2]) for j in bt) if x is not None]
+    if g_ and z0_ > min(g_) - .3: c_[bt, 2] = min(g_) - 1.; hs += 1
+_b.vertices.foreach_set("co", c_.ravel()); _b.update(); log("soudha: trees set down on the lowered ground", low, "houses let down to it", hs)
 for s_ in (1, -1):                                                  # a few garden trees at both ends of the lawn (photo), none before the front
     for uu, nn_ in ((112, 84), (117, 104), (110, 121), (119, 62)): x_, y_ = VC + VU * s_ * uu + VN * nn_; pts["T_round_a"] = np.r_[np.asarray(pts["T_round_a"], float).reshape(-1, 5), [[x_, y_, Z0 - .2, .8, uu + nn_]]]
 log("soudha: trees taken out of the forecourt and the camera's way", cut)
