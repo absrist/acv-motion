@@ -104,6 +104,7 @@ for m in list(M):
 print("realify_rain: wet", len(_done), "materials", flush=True)
 
 # ---- the sky: overcast night, a warm city glow under the clouds near the horizon ----
+import numpy as np, math
 if not globals().get("WETDAY"):                  # a wet day keeps its own sky (realify_wetday)
     _W = scn.world; _wt = _W.node_tree
     _bgs = [n for n in _wt.nodes if n.bl_idname == "ShaderNodeBackground"]
@@ -125,6 +126,27 @@ if not globals().get("WETDAY"):                  # a wet day keeps its own sky (
             ov = _wt.nodes.new("ShaderNodeMix"); ov.data_type = "RGBA"; ov.blend_type = "OVERLAY"; ov.inputs[0].default_value = 0.22
             _wt.links.new(rp.outputs[0], ov.inputs[6]); _wt.links.new(cl.outputs["Color"], ov.inputs[7])
             _wt.links.new(ov.outputs[2], n.inputs["Color"]); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_SKY", "1.5" if NIGHT else "1.0"))
+            _hd = os.environ.get("RF_HDRI", "")
+            if _hd:   # a photographed overcast sky instead of the drawn one (the Mac's look, user 2 Jan 23:10): real cloud shapes
+                if _hd == "1": _hd = "S:/ACViO/Assets/_Channel Assets/Library/06 3D/HDRI skies (Poly Haven, CC0)/overcast_soil_puresky_4k.hdr"
+                if not os.path.exists(_hd):
+                    _hd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "blender-assets", "hdri", os.path.basename(_hd))
+                if os.path.exists(_hd):
+                    _im = bpy.data.images.load(_hd, check_existing=True); _w, _h = _im.size
+                    _px = np.empty(_w * _h * 4, np.float32); _im.pixels.foreach_get(_px); _px = _px.reshape(_h, _w, 4)[_h // 2 + _h // 40: _h * 3 // 4, :, :3]
+                    _mean = float(_px.mean()) or 1.0                   # the sky band just above the horizon, to set its brightness
+                    _tgt = float(os.environ.get("RF_HDRI_LUM", "0.010" if NIGHT else "0.40")); _k = _tgt / _mean
+                    _tint = (0.42, 0.52, 0.85) if NIGHT else (0.96, 0.99, 1.04)
+                    mp_ = _wt.nodes.new("ShaderNodeMapping"); mp_.inputs["Rotation"].default_value = (0, 0, math.radians(float(os.environ.get("RF_HDRI_ROT", "0"))))
+                    _wt.links.new(tc.outputs["Generated"], mp_.inputs[0])
+                    ev_ = _wt.nodes.new("ShaderNodeTexEnvironment"); ev_.image = _im; _wt.links.new(mp_.outputs[0], ev_.inputs[0])
+                    mt_ = _wt.nodes.new("ShaderNodeMix"); mt_.data_type = "RGBA"; mt_.blend_type = "MULTIPLY"; mt_.inputs[0].default_value = 1.0
+                    _wt.links.new(ev_.outputs[0], mt_.inputs[6]); mt_.inputs[7].default_value = tuple(c * _k for c in _tint) + (1,)
+                    gl_ = _wt.nodes.new("ShaderNodeMix"); gl_.data_type = "RGBA"; gl_.blend_type = "ADD"
+                    gl_.inputs[0].default_value = float(os.environ.get("RF_HDRI_GLOW", "0.5" if NIGHT else "0.0"))   # the city's glow under the clouds
+                    _wt.links.new(mt_.outputs[2], gl_.inputs[6]); _wt.links.new(rp.outputs[0], gl_.inputs[7])
+                    _wt.links.new(gl_.outputs[2], n.inputs["Color"]); n.inputs["Strength"].default_value = 1.0
+                    print("realify_rain: sky from", os.path.basename(_hd), "scale", round(_k, 4), flush=True)
         else:                                            # the light the scene gets from the sky: darker, cooler under rain clouds
             n.inputs["Color"].default_value = lin("#243040" if NIGHT else "#B3BAC2"); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_FILL", "2.2" if NIGHT else "1.0"))
     # the wet mirrors see the rainy sky too (they saw the flat fill light): glossy rays join the camera's

@@ -12,12 +12,13 @@ Not tested in Premiere yet: if a sped-up clip starts at the wrong place there, w
 import os, sys, re, json, math, csv, random, hashlib, subprocess, importlib, urllib.parse, xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as X
 from concurrent.futures import ThreadPoolExecutor
-A = sys.argv[1:]; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + "/checks"]; os.chdir(HERE); VER = os.environ.get("VER", "silent_test_v8"); os.environ["MOD"] = VER; sys.argv = ["x", "none"]
+A = sys.argv[1:]; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + "/checks"]; os.chdir(HERE); VER = os.environ.get("VER", "silent_test_v8"); os.environ["MOD"] = VER; sys.argv = ["x", "none"]; V9F = VER == "film_v9"      # version 9: VER=film_v9 (cards as stills with a dissolve on both sides, the chapter titles in full, no voice yet for the new lines)
+if V9F: os.environ["NOPHOTO"] = "1"
 import numpy as np, cv2
 M = importlib.import_module(VER); import need, functools, joined_cuts_v1 as JC, even_v1 as EV
 T3, B, N = M.T3, M.B, M.N; EVEN = os.environ.get("EVEN", "1") != "0"
-if VER != "silent_test_v9" and EVEN: s0 = T3.segs; T3.segs = functools.lru_cache(None)(lambda k: [tuple(z) for z in EV.apply(T3, N, B, k, s0(k))])      # V9 does it itself
-V7 = getattr(M, "V7", None) or M.V8.V7; FF = B.FF; G = N.G; F = os.path.normpath(G + "../..").replace("\\", "/") + "/"; W, H = 1920, 1080; TAG = {"silent_test_v8": "V8", "silent_test_v9": "V9"}.get(VER, VER)
+if VER not in ("silent_test_v9", "film_v9") and EVEN: s0 = T3.segs; T3.segs = functools.lru_cache(None)(lambda k: [tuple(z) for z in EV.apply(T3, N, B, k, s0(k))])      # V9 does it itself
+V7 = getattr(M, "V7", None) or M.V8.V7; FF = B.FF; G = N.G; F = os.path.normpath(G + "../..").replace("\\", "/") + "/"; W, H = 1920, 1080; TAG = {"silent_test_v8": "V8", "silent_test_v9": "V9", "film_v9": "V9"}.get(VER, VER)
 OUT = F + "05 Videos/Placeholders/"; PH, MV = OUT + "Scenes still rendering/", OUT + f"Timeline {TAG}/Moves over stills/"; PRJ = os.environ.get("PRJ", F + "08 Premiere Pro/Project Files/"); R = F + "10 Exports/Review Drafts/"
 FULL = {"C": R + "CH01-FB1_joined_cut_v3.mp4", "O": R + "Veerappan_cold_open_cut_v2.mp4", "roadf": G + "Cold open v1/INTRO_S07_papparapatti_ambulance_road_v2.mp4", **({"slips3": G + "CH08 v1/CH08_A_slips_v2.mp4"} if os.path.exists(G + "CH08 v1/CH08_A_slips_v2.mp4") else {})}
 K4 = {"VI37": "CH06 v1/CH06_S37_magazines_4K_v1", "VIII18": "CH08 v1/CH08_S18_tied-file_4K_v1", "book": "CH08 v1/CH08_S23_one-book_4K_v1", "five1": "CH08 v1/CH08_S21_5-men_at-gunpoint_4K_v2", "five0": "CH08 v1/CH08_S21_5-men_by-choice_4K_v2", "river7": "CH10 v1/CH10_S07_river-dusk-wide_4K_v1", "river9": "CH10 v1/CH10_S09_river-dusk-close_4K_v1",
@@ -39,6 +40,7 @@ def lit(f):
 CUT = JC.table(G, F); live = need.live; _n = {}; FASTER = ("CH10_S05_slate", "CH11_S06_bus-stop"); LEN = {e["name"]: e["frames"] for e in need.L}
 TAIL = {"LAMP"}      # the film's last picture runs on after the last word, as long as its clip is
 def frames(f):
+    if f[-4:] == ".png" and "/Cards v1/" in f: return 10 ** 7, W, H      # a card: a still, as long as it's needed
     if f not in _n: v = cv2.VideoCapture(f); _n[f] = (int(v.get(7)), int(v.get(3)), int(v.get(4))); v.release()
     return _n[f]
 def typed(n):                      # a typed page, card or layer: its finished file on S:
@@ -51,6 +53,7 @@ def source(n):
     """film code -> (kind, plate, [layers], factor its length changes by)"""
     if n in V7.EVEN and n in V7.FIN: f = V7.FIN[n][0]; return "final", f, V7.FIN[n][1:], frames(f)[0] / V7.EVEN[n]      # a final that is evenly slower than its preview
     L = [str(x) for x in N.MOV[n]]; f = FULL.get(n) or L[0]
+    if V9F and f in M.WAIT: return "waits", PH + "/".join(M.WAIT[f]) + ".mp4", L[1:], 1.
     if f.startswith(F) and "preview" not in os.path.basename(f): return "final", f, [x for x in L[1:]], 1.
     if "/typed-04-12/out/" in f:
         q = typed(os.path.basename(f)[:-4]); assert q, f; return "final", q, L[1:], 1.
@@ -113,13 +116,14 @@ def collect():
                 for j, x in enumerate(L): run and O.append((k, nr, f0, f0 + run, x, q.a, q.sp, "Lavender", l, j))
             else: prev = None; n = re.split(r"[~^=]", c[2:])[0]; h = f"{MV}{base}_{re.sub('[^A-Za-z0-9]', '', n)}_move.mp4"; h = h if h not in do else h[:-4] + f"_{i + 1}.mp4"; do[h] = ("move", c, b - a, i); P.append((k, nr, f0, f1, h, 1., 1., "Cerulean", l, c))
         T = [x for x in B.timed(k) if x[2]]; c = title(k)
+        if V9F and c: h, g = M.TITLE[k]; n = round(h * 24); O += [(k, None, fr(0), fr(0) + n, c, .875, 1., "Lavender", "chapter title", 8), (k, None, fr(0) + n, fr(0) + n + 27, c, 8.0, 1., "Lavender", "chapter title", 8)]; c = None
         if k == "VI" and c: MK.append((fr(0), "TITLE GOES HERE: VI, THE MOUSTACHE", "About 6 s of black in front of this line, with " + os.path.basename(c) + ". The chapter opens on a name card in the middle of the picture, so the title can't lie over it"))
         elif c:      # the chapter's title: from the second its number comes. In a short first shot it stands 1.6 s after its last letter and then fades: 2 pieces of the same file, the cut between them can't be seen
             z = S[0][1] - S[0][0]; u = TITLE[k] + 1.6
             if z >= 8: O.append((k, None, fr(0), fr(0) + 197, c, .9, 1., "Lavender", "chapter title", 8))
             else: n = round((u - .9) * 24); O += [(k, None, fr(0), fr(0) + n, c, .9, 1., "Lavender", "chapter title", 8), (k, None, fr(0) + n, fr(0) + n + 26, c, 8.08, 1., "Lavender", "chapter title", 8)]
         for (k2, l), (no, d, v, y) in FLASH.items():
-            if k2 != k: continue
+            if k2 != k or V9F and l == "19 May 1992": continue      # there the picture itself winds back
             a = next((x[0] for x in T if x[2].startswith(l)), None)
             if a is None: continue      # the line is cut
             f = f"SWITCH_FB{no}_{d}_counter_v{v}.mov"; assert os.path.exists(G + "Flashback switch/Flashback 2 to 7/" + f), f; MK.append((fr(a), ("FLASHBACK, the film winds back: " if d == "in" else "FLASHBACK ends, the film winds forward: ") + y, f"{f} + SWITCH_tape-lines_{'rewind-short' if d == 'in' else 'forward'}_v1.mov + its sound, in Graphics/Flashback switch (README.md)"))
@@ -135,7 +139,11 @@ def collect():
             O.append((k, None, fr(s), fr(z), f, 0., sp, "Lavender", l, 9)) if fr(z) > fr(s) else None
         for a, b, x, _ in B.timed(k):
             if not x and b - a > 2.5: MK.append((fr(a), f"silence {b - a:.0f} s", ""))
-    O = standing(O, do); P, O = joined(P, O); return P, O, sorted(MK), do
+    O = standing(O, do); P, O = joined(P, O)
+    if V9F:
+        import importlib.util as iu; q = iu.spec_from_file_location("cards_v9", HERE + "/../cards_v9/cards_v9.py"); a_ = sys.argv; sys.path.insert(0, HERE + "/../cards_v9"); CV = iu.module_from_spec(q); q.loader.exec_module(CV); sys.argv = a_
+        for c in M.CARDS: O.append((M.where()[c["i"]][0], None, math.ceil(c["a"] * 24 - 1e-6), math.ceil(c["b"] * 24 - 1e-6), CV.file(c), 0., 1., {"T": "Tan", "B": "Teal", "R": "Brown"}.get(c["z"], "Yellow"), "card: " + c["name"], 20 + "0MBTR".index(c["z"]))); c["blur"] and MK.append((math.ceil(c["a"] * 24), "BLUR under the quote", f"The picture below {c['name']} goes out of focus while the quote stands (Gaussian Blur, about 30)"))
+    return P, O, sorted(MK), do
 def standing(O, do):
     """a caption that is needed longer than its file: a longer file with the last picture held (only if something still stands in it), else it ends with its file"""
     mx, long = {}, {}; [mx.__setitem__(r[4], max(mx.get(r[4], 0), r[5] + (r[3] - r[2]) / 24 * r[6])) for r in O if r[8] != "chapter title"]
@@ -179,6 +187,7 @@ def make(o, d):
 def tc(n): return "%d:%02d:%02d" % (n // 86400, n // 1440 % 60, n // 24 % 60)
 def voice_lines():
     """[(first frame, end frame, words)] of every spoken line on the film"""
+    if V9F: o = [[math.floor((a - .13) * 24), math.ceil((b + .22) * 24), t] for a, b, t in M.spoken_at()]; [a.__setitem__(1, min(a[1], b[0])) for a, b in zip(o, o[1:])]; return o
     L = getattr(M, "LINES"); LP = [(k, a) for k in B.ORDER for a, b, t, s in B.timed(k) if t]; keep = getattr(M, "KEPT", None) or range(len(L)); o = []
     for (k, a), i in zip(LP, keep):
         l = L[i]; s = B.start(k) + a; o.append([math.floor((s - .13) * 24), math.ceil((s + l["b"] - l["a"] - getattr(M, "SKIP", {}).get(i, 0) + .22) * 24), l["text"]])
@@ -194,7 +203,13 @@ def write(name, wav, film=None):
         if f[-4:] == ".wav": return h + f"<duration>{END}</duration><media><audio><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>1</channelcount></audio></media></file>"
         n, w, q = frames(f); return h + f"<duration>{n}</duration><media><video><samplecharacteristics>{RT}<width>{w}</width><height>{q}</height><pixelaspectratio>square</pixelaspectratio></samplecharacteristics></video></media></file>"
     par = lambda i, v, lo=None, hi=None: f'<parameter authoringApp="PremierePro"><parameterid>{i}</parameterid><name>{i}</name>' + (f"<valuemin>{lo}</valuemin><valuemax>{hi}</valuemax>" if hi is not None else "") + f"<value>{v}</value></parameter>"
+    PLAIN = os.environ.get("DISSOLVE") == "0"
+    def fade(a, b, al): return f'<transitionitem><start>{a}</start><end>{b}</end><alignment>{al}</alignment><cutPointTicks>0</cutPointTicks>{RT}<effect><name>Cross Dissolve</name><effectid>Cross Dissolve</effectid><effectcategory>Dissolve</effectcategory><effecttype>transition</effecttype><mediatype>video</mediatype><wipecode>0</wipecode><wipeaccuracy>100</wipeaccuracy><startratio>0</startratio><endratio>1</endratio><reverse>FALSE</reverse></effect></transitionitem>'
+    def still_(r):      # a card: a still picture with its dissolves
+        k, nr, f0, f1, f, a, sp, col, l = r[:9]; c_[0] += 1; n = f1 - f0; x = 86400; h = f'<clipitem id="ci-{c_[0]}"><name>{X(os.path.basename(f))}</name><enabled>TRUE</enabled><duration>1036800</duration>{RT}<start>{f0 if PLAIN else -1}</start><end>{f1 if PLAIN else -1}</end><in>{x}</in><out>{x + n}</out><alphatype>straight</alphatype>{fel(f)}<labels><label2>{col}</label2></labels><comments><mastercomment1>{X((str(k) + " | " + l)[:120])}</mastercomment1></comments></clipitem>'
+        return h if PLAIN else fade(f0, f0 + 11, "start-black") + h + fade(f1 - 8, f1, "end-black")
     def clip(r):
+        if r[4][-4:] == ".png": return still_(r)
         k, nr, f0, f1, f, a, sp, col, l = r[:9]; c_[0] += 1; n = frames(f)[0]; one = abs(sp - 1) < .004; s_ = 1 if one else min(sp, (n - a * 24) / (f1 - f0 + .5)) if sp > .2 else sp; i0 = int(a * 24 + 1e-6) if one else round(a * 24 / s_); d = int(n / s_)
         if i0 + f1 - f0 > d: i0 = max(0, d - (f1 - f0))
         i1 = i0 + f1 - f0
@@ -203,10 +218,13 @@ def write(name, wav, film=None):
         return f'<clipitem id="ci-{c_[0]}"><name>{X(os.path.basename(f))}</name><enabled>TRUE</enabled><duration>{d}</duration>{RT}<start>{f0}</start><end>{f1}</end><in>{i0}</in><out>{i1}</out>{fel(f)}{flt}<labels><label2>{col}</label2></labels><comments><mastercomment1>{X((str(k) + " " + str(nr or "") + " | " + l)[:120])}</mastercomment1></comments></clipitem>'
     tr = [[]]; ends = [0]
     for r in sorted(P, key=lambda r: r[2]): tr[0].append(clip(r))
-    for r in sorted(O, key=lambda r: (r[2], r[9])):
-        j = next((j for j in range(1, len(tr)) if ends[j] <= r[2]), None)
-        if j is None: tr.append([]); ends.append(0); j = len(tr) - 1
-        tr[j].append(clip(r)); ends[j] = r[3]
+    lay_ = [[r for r in O if r[9] in g] for g in ((0, 1, 2, 3, 4, 5, 6, 7), (20,), (21,), (9, 23), (22,), (24,), (8,))] if V9F else [O]      # version 9, from below: map lines, dark sides, quotes and numbers, dates and typed words, names and places, source numbers, chapter titles
+    for g in lay_:
+        z = len(tr)
+        for r in sorted(g, key=lambda r: (r[2], r[9])):
+            j = next((j for j in range(z, len(tr)) if ends[j] <= r[2]), None)
+            if j is None: tr.append([]); ends.append(0); j = len(tr) - 1
+            tr[j].append(clip(r)); ends[j] = r[3]
     if film: tr.append([f'<clipitem id="ref-1"><name>{X(os.path.basename(film))}</name><enabled>FALSE</enabled><duration>{frames(film)[0]}</duration>{RT}<start>0</start><end>{min(END, frames(film)[0])}</end><in>0</in><out>{min(END, frames(film)[0])}</out>{fel(film)}<filter><effect><name>Basic Motion</name><effectid>basic</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>{par("scale", round(100 * W / frames(film)[1], 2), 0, 1000)}</effect></filter><labels><label2>Violet</label2></labels><comments><mastercomment1>The rough film, switched off. Switch it on (Shift+E) to compare.</mastercomment1></comments></clipitem>'])
     au = [f'<clipitem id="vo-{i + 1}"><name>{X(t[:60])}</name><enabled>TRUE</enabled><duration>{END}</duration>{RT}<start>{max(0, a)}</start><end>{min(b, END)}</end><in>{max(0, a)}</in><out>{min(b, END)}</out>{fel(wav)}<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack></clipitem>' for i, (a, b, t) in enumerate(voice_lines())]
     mk = "".join(f"<marker><name>{X(n)}</name><comment>{X(c)}</comment><in>{f}</in><out>-1</out></marker>" for f, n, c in MK)

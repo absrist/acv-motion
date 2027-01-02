@@ -70,6 +70,8 @@ SCENE = {
 }
 # ---- my own corrections (2 Jan, evening): every line with a quote card was compared with its source again. line: (new words, why)
 FACT = {
+    553: ("The police believed an armed Tamil group had planned it with Veerappan.", "2 Jan, 23:12: since lines 549 to 552 are cut, 'with him' pointed at Govindaraj"),
+    601: ("And for the kidnapping itself? We haven't found 1 conviction we can be sure of.", "2 Jan, 23:12: the old line went against 596 ('1 says the kidnap')"),
     159: ("He's in good health, he tells them. And please, no violence.", "What he said on the tapes, as AP reported it. \"Home soon\" stood in no source."),
     160: ("He won't be home for another 3 months.", "Goes with the line before."),
     222: ("And the panel is careful. Some of it could be false, or exaggerated, it writes.", "The panel wrote both words: incorrect, and exaggerated."),

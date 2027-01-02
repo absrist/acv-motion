@@ -465,6 +465,8 @@ if WETDAY:                                # broken cloud, and glass and puddles 
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_wetday.py"), encoding="utf-8").read())
 if os.environ.get("RF_PLUS") == "1":      # the extra realism pass (PBR maps, mirror puddles, volumetric lamps)
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_plus.py"), encoding="utf-8").read())
+if os.environ.get("RF_FAC") == "1":   # real facades on the buildings near the camera (realify_facade.py)
+    exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_facade.py"), encoding="utf-8").read(), "realify_facade.py", "exec"))
 if os.environ.get("RF_WORDS"):            # words standing in the city (user, 2 Jan: "we can blend some texts or words with the city")
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_words.py"), encoding="utf-8").read())
 if os.environ.get("RF_VEH") == "1":       # close-up vehicles (kit v2) within RF_VEH_R m of the camera (user, 2 Jan)

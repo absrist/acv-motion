@@ -8,11 +8,11 @@
 "z": "0",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.5
 },
 {
-"a": 932.178,
+"a": 939.473,
 "b": 962.549,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/years-in-jail_shade.png",
 "name": "years-in-jail_shade",
@@ -20,7 +20,7 @@
 "z": "0",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.5
 },
 {
@@ -32,7 +32,7 @@
 "z": "0",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.5
 },
 {
@@ -44,43 +44,43 @@
 "z": "0",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2931.24,
-"b": 2946.868,
+"a": 2933.082,
+"b": 2948.71,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/she_shade.png",
 "name": "she_shade",
 "i": 674,
 "z": "0",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.5
 },
 {
-"a": 3392.016,
-"b": 3409.748,
+"a": 3393.858,
+"b": 3411.591,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/who-fired_shade.png",
 "name": "who-fired_shade",
 "i": 804,
 "z": "0",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.5
 },
 {
-"a": 3412.158,
-"b": 3421.952,
+"a": 3414.001,
+"b": 3423.795,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/4-men_shade.png",
 "name": "4-men_shade",
 "i": 812,
 "z": "0",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.5
 },
 {
@@ -92,7 +92,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -104,7 +104,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -116,7 +116,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -128,7 +128,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -140,7 +140,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -152,7 +152,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -164,7 +164,7 @@
 "z": "B",
 "kind": "P3",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -176,7 +176,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -188,7 +188,7 @@
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
@@ -200,7 +200,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -212,7 +212,7 @@
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
@@ -224,7 +224,7 @@
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
@@ -236,7 +236,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -248,7 +248,7 @@
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
@@ -260,7 +260,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -272,7 +272,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -284,7 +284,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -296,7 +296,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -308,7 +308,7 @@
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
@@ -320,7 +320,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -332,7 +332,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -344,7 +344,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -356,7 +356,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -367,8 +367,8 @@
 "i": 136,
 "z": "M",
 "kind": "Q",
-"blur": 0,
-"fo": 0.35,
+"blur": 11,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -379,8 +379,8 @@
 "i": 137,
 "z": "M",
 "kind": "Q",
-"blur": 0,
-"fo": 0.35,
+"blur": 11,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -392,7 +392,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -404,7 +404,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -416,7 +416,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -428,7 +428,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -440,7 +440,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -452,7 +452,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -464,7 +464,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -476,7 +476,7 @@
 "z": "M",
 "kind": "N",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -488,7 +488,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -500,7 +500,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -512,7 +512,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -524,7 +524,7 @@
 "z": "M",
 "kind": "N",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -536,7 +536,7 @@
 "z": "M",
 "kind": "N",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -548,7 +548,7 @@
 "z": "M",
 "kind": "N",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -560,7 +560,7 @@
 "z": "M",
 "kind": "N",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -572,7 +572,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -584,11 +584,11 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 932.218,
+"a": 939.573,
 "b": 962.549,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/years-in-jail_1995.png",
 "name": "years-in-jail_1995",
@@ -596,11 +596,11 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 939.273,
+"a": 939.573,
 "b": 962.549,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/years-in-jail_1996.png",
 "name": "years-in-jail_1996",
@@ -608,7 +608,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -620,7 +620,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -632,7 +632,7 @@
 "z": "T",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -644,7 +644,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -656,19 +656,19 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
 "a": 974.974,
-"b": 981.284,
+"b": 981.974,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/043_2001.png",
 "name": "043_2001",
 "i": 247,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -680,7 +680,31 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
+"in": 0.45
+},
+{
+"a": 979.064,
+"b": 981.204,
+"png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/50-tried.png",
+"name": "50-tried",
+"i": 248,
+"z": "M",
+"kind": "S",
+"blur": 0,
+"out": 0.35,
+"in": 0.45
+},
+{
+"a": 981.254,
+"b": 984.104,
+"png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/4-convicted.png",
+"name": "4-convicted",
+"i": 249,
+"z": "M",
+"kind": "S",
+"blur": 0,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -692,7 +716,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -704,7 +728,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -716,7 +740,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -728,7 +752,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -740,7 +764,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -752,7 +776,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -764,7 +788,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -776,7 +800,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -788,7 +812,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -800,7 +824,7 @@
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
@@ -812,7 +836,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -824,7 +848,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -836,7 +860,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -848,7 +872,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -860,7 +884,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -872,7 +896,7 @@
 "z": "M",
 "kind": "X",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45,
 "track": {
 "ax": 1290,
@@ -1470,7 +1494,7 @@
 "z": "M",
 "kind": "X",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45,
 "track": {
 "ax": 560,
@@ -2068,7 +2092,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2080,7 +2104,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2092,7 +2116,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2104,7 +2128,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2116,7 +2140,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2128,19 +2152,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
-"in": 0.45
-},
-{
-"a": 1199.075,
-"b": 1203.275,
-"png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/064_special-court-tada.png",
-"name": "064_special-court-tada",
-"i": 299,
-"z": "B",
-"kind": "L",
-"blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2152,7 +2164,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2164,7 +2176,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2176,7 +2188,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2188,7 +2200,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2200,7 +2212,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2212,7 +2224,7 @@
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
@@ -2224,7 +2236,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2236,7 +2248,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2248,19 +2260,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
-"in": 0.45
-},
-{
-"a": 1355.634,
-"b": 1361.008,
-"png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/074_kandahar-they-could-bargain-then-so-wh.png",
-"name": "074_kandahar-they-could-bargain-then-so-wh",
-"i": 335,
-"z": "M",
-"kind": "S",
-"blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2272,7 +2272,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2284,7 +2284,7 @@
 "z": "M",
 "kind": "N",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2296,7 +2296,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2308,7 +2308,7 @@
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
@@ -2320,7 +2320,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2332,7 +2332,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2344,7 +2344,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2356,7 +2356,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2368,7 +2368,7 @@
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
@@ -2380,7 +2380,7 @@
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
@@ -2392,7 +2392,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2404,7 +2404,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2416,7 +2416,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2428,7 +2428,7 @@
 "z": "M",
 "kind": "X",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45,
 "track": {
 "ax": 1330,
@@ -2882,7 +2882,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2894,7 +2894,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2906,7 +2906,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2918,7 +2918,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2930,7 +2930,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2942,7 +2942,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2954,7 +2954,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2966,7 +2966,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2978,7 +2978,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -2990,7 +2990,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3002,7 +3002,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3014,7 +3014,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3026,7 +3026,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3038,7 +3038,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3050,7 +3050,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3062,7 +3062,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3074,7 +3074,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3086,7 +3086,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3098,7 +3098,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3110,7 +3110,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3122,7 +3122,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3134,7 +3134,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3146,7 +3146,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3158,7 +3158,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3170,7 +3170,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3182,7 +3182,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3194,7 +3194,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3206,7 +3206,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3218,7 +3218,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3230,7 +3230,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3242,7 +3242,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3254,7 +3254,7 @@
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3266,7 +3266,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3278,7 +3278,7 @@
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3290,7 +3290,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3302,7 +3302,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3314,7 +3314,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3326,7 +3326,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3338,7 +3338,7 @@
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3350,7 +3350,7 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3362,7 +3362,7 @@
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
@@ -3374,463 +3374,463 @@
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2385.625,
-"b": 2389.825,
+"a": 2386.463,
+"b": 2390.663,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/126_trial-court.png",
 "name": "126_trial-court",
 "i": 559,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2402.963,
-"b": 2407.163,
+"a": 2403.801,
+"b": 2408.001,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/127_dr-rajkumar.png",
 "name": "127_dr-rajkumar",
 "i": 563,
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2413.884,
-"b": 2419.474,
+"a": 2414.722,
+"b": 2420.312,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/128_february-2026.png",
 "name": "128_february-2026",
 "i": 566,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2417.424,
-"b": 2419.474,
+"a": 2418.262,
+"b": 2420.312,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/129_madras-high-court.png",
 "name": "129_madras-high-court",
 "i": 566,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2456.016,
-"b": 2463.016,
+"a": 2456.854,
+"b": 2463.854,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/130_date.png",
 "name": "130_date",
 "i": 576,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2458.29,
-"b": 2462.49,
+"a": 2459.128,
+"b": 2463.328,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/130_c-dinakar.png",
 "name": "130_c-dinakar",
 "i": 576,
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2474.048,
-"b": 2479.588,
+"a": 2474.886,
+"b": 2480.426,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/132_july-2002.png",
 "name": "132_july-2002",
 "i": 579,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2477.438,
-"b": 2479.588,
+"a": 2478.276,
+"b": 2480.426,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/133_a-court-in-erode.png",
 "name": "133_a-court-in-erode",
 "i": 579,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2488.225,
-"b": 2494.898,
+"a": 2489.063,
+"b": 2495.736,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/134_november-2002.png",
 "name": "134_november-2002",
 "i": 582,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2495.018,
-"b": 2498.998,
+"a": 2495.856,
+"b": 2499.836,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/135_no-money-was-paid-to-veerappan.png",
 "name": "135_no-money-was-paid-to-veerappan",
 "i": 583,
 "z": "M",
 "kind": "Q",
 "blur": 11,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2508.965,
-"b": 2515.969,
+"a": 2509.803,
+"b": 2516.807,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/21-people.png",
 "name": "21-people",
 "i": 586,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2513.335,
-"b": 2515.969,
+"a": 2514.173,
+"b": 2516.807,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/21-people_answer.png",
 "name": "21-people_answer",
 "i": 587,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2517.139,
-"b": 2521.339,
+"a": 2517.977,
+"b": 2522.177,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/137_karnataka-high-court.png",
 "name": "137_karnataka-high-court",
 "i": 588,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2533.133,
-"b": 2537.907,
+"a": 2533.971,
+"b": 2538.744,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/138_i-asked-him-right-then-whether-he.png",
 "name": "138_i-asked-him-right-then-whether-he",
 "i": 591,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2542.124,
-"b": 2549.124,
+"a": 2542.961,
+"b": 2549.961,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/139_october-2012.png",
 "name": "139_october-2012",
 "i": 594,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2543.424,
-"b": 2547.624,
+"a": 2544.261,
+"b": 2548.461,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/140_magistrate-s-court.png",
 "name": "140_magistrate-s-court",
 "i": 594,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2589.775,
-"b": 2595.382,
+"a": 2590.017,
+"b": 2595.624,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/141_may-2000.png",
 "name": "141_may-2000",
 "i": 603,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2657.519,
-"b": 2661.719,
+"a": 2657.762,
+"b": 2661.962,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/145_h-nagappa.png",
 "name": "145_h-nagappa",
 "i": 615,
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2664.209,
-"b": 2668.102,
+"a": 2664.452,
+"b": 2668.344,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/146_he-never-raised-his-voice-at-anyone.png",
 "name": "146_he-never-raised-his-voice-at-anyone",
 "i": 616,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2711.092,
-"b": 2714.232,
+"a": 2711.334,
+"b": 2714.474,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/148_keep-your-lights-on.png",
 "name": "148_keep-your-lights-on",
 "i": 627,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2714.352,
-"b": 2718.244,
+"a": 2714.594,
+"b": 2718.487,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/149_h-nagappa-a-former-minister.png",
 "name": "149_h-nagappa-a-former-minister",
 "i": 628,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2723.343,
-"b": 2729.154,
+"a": 2723.586,
+"b": 2729.396,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/caught-once.png",
 "name": "caught-once",
 "i": 631,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2729.554,
-"b": 2733.954,
+"a": 2729.796,
+"b": 2734.196,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/forest-guest-house.png",
 "name": "forest-guest-house",
 "i": 632,
 "z": "B",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2734.754,
-"b": 2741.684,
+"a": 2734.997,
+"b": 2741.927,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/paid-and-got-out.png",
 "name": "paid-and-got-out",
 "i": 633,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2754.167,
-"b": 2758.059,
+"a": 2754.409,
+"b": 2758.302,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/151_he-blames-nagappa-for-his.png",
 "name": "151_he-blames-nagappa-for-his",
 "i": 637,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2762.716,
-"b": 2766.916,
+"a": 2762.958,
+"b": 2767.158,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/152_kolathur-mani.png",
 "name": "152_kolathur-mani",
 "i": 638,
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2786.362,
-"b": 2790.162,
+"a": 2786.605,
+"b": 2790.405,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/153_om-namah-shivaya.png",
 "name": "153_om-namah-shivaya",
 "i": 643,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2796.762,
-"b": 2799.672,
+"a": 2797.005,
+"b": 2799.915,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/154_he-can-t-live-like-this-for-long.png",
 "name": "154_he-can-t-live-like-this-for-long",
 "i": 645,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2809.144,
-"b": 2812.944,
+"a": 2809.386,
+"b": 2813.186,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/155_cooked-up-diary.png",
 "name": "155_cooked-up-diary",
 "i": 648,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2825.248,
-"b": 2829.881,
+"a": 2825.49,
+"b": 2830.124,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/158_the-police-fired-at-us.png",
 "name": "158_the-police-fired-at-us",
 "i": 651,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2836.493,
-"b": 2840.186,
+"a": 2836.735,
+"b": 2840.428,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/changadi-forest.png",
 "name": "changadi-forest",
 "i": 652,
 "z": "B",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2836.493,
-"b": 2841.827,
+"a": 2836.735,
+"b": 2842.069,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/8-december_ridge.png",
 "name": "8-december_ridge",
 "i": 652,
 "z": "T",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2851.935,
-"b": 2855.555,
+"a": 2852.177,
+"b": 2855.798,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/160_27.png",
 "name": "160_27",
 "i": 657,
 "z": "M",
 "kind": "N",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2862.356,
-"b": 2869.356,
+"a": 2862.599,
+"b": 2869.599,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/161_march-2010.png",
 "name": "161_march-2010",
 "i": 660,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2870.607,
-"b": 2877.607,
+"a": 2870.849,
+"b": 2877.849,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/162_5-december-2002.png",
 "name": "162_5-december-2002",
 "i": 662,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2889.028,
-"b": 2891.578,
+"a": 2889.271,
+"b": 2891.821,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/164_k-vijay-kumar.png",
 "name": "164_k-vijay-kumar",
 "i": 664,
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2891.628,
-"b": 2893.826,
-"png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/163_task-force-camp.png",
-"name": "163_task-force-camp",
+"a": 2891.871,
+"b": 2894.271,
+"png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/task-force-camp.png",
+"name": "task-force-camp",
 "i": 664,
 "z": "B",
-"kind": "L",
+"kind": "first",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2891.756,
-"b": 2895.556,
+"a": 2893.598,
+"b": 2897.398,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/165_veerappan.png",
 "name": "165_veerappan",
 "i": 665,
 "z": "M",
 "kind": "X",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45,
 "track": {
 "ax": 1180,
@@ -4378,241 +4378,241 @@
 ]
 ],
 "clip": "HILLS",
-"sec": 0.2599999999995026,
+"sec": 0.259999999999976,
 "sp": 1.3,
-"t": 2891.9057856553827
+"t": 2893.748328028264
 }
 },
 {
-"a": 2916.404,
-"b": 2921.702,
+"a": 2918.247,
+"b": 2923.545,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/167_my-family-didn-t-have-an-option.png",
 "name": "167_my-family-didn-t-have-an-option",
 "i": 671,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2931.39,
-"b": 2946.868,
+"a": 2933.232,
+"b": 2948.71,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/she_1989.png",
 "name": "she_1989",
 "i": 674,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2935.93,
-"b": 2946.868,
+"a": 2937.772,
+"b": 2948.71,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/she_1993.png",
 "name": "she_1993",
 "i": 675,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2942.028,
-"b": 2946.868,
+"a": 2943.87,
+"b": 2948.71,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/she_2000.png",
 "name": "she_2000",
 "i": 677,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2947.018,
-"b": 2950.233,
+"a": 2948.86,
+"b": 2952.075,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/171_i-told-him-not-to-harm-him-in-any.png",
 "name": "171_i-told-him-not-to-harm-him-in-any",
 "i": 678,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2957.223,
-"b": 2961.423,
+"a": 2959.065,
+"b": 2963.265,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/172_coimbatore.png",
 "name": "172_coimbatore",
 "i": 681,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 2978.726,
-"b": 2981.226,
+"a": 2980.569,
+"b": 2983.069,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/mark-11.png",
 "name": "mark-11",
 "i": 687,
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
-"a": 2988.117,
-"b": 2992.317,
+"a": 2989.96,
+"b": 2994.16,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/173_k-vijay-kumar.png",
 "name": "173_k-vijay-kumar",
 "i": 690,
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3003.551,
-"b": 3007.141,
+"a": 3005.393,
+"b": 3008.983,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/175_near-kotagiri.png",
 "name": "175_near-kotagiri",
 "i": 694,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3030.402,
-"b": 3034.202,
+"a": 3032.245,
+"b": 3036.045,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/176_he-d-smelt-a-trap.png",
 "name": "176_he-d-smelt-a-trap",
 "i": 703,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3037.006,
-"b": 3040.248,
+"a": 3038.848,
+"b": 3042.091,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/mark-12.png",
 "name": "mark-12",
 "i": 706,
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
-"a": 3068.031,
-"b": 3072.231,
+"a": 3069.874,
+"b": 3074.074,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/177_gopinatham.png",
 "name": "177_gopinatham",
 "i": 713,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3092.526,
-"b": 3097.53,
+"a": 3094.368,
+"b": 3099.372,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/178_the-left-eye-saw-nothing.png",
 "name": "178_the-left-eye-saw-nothing",
 "i": 721,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3152.132,
-"b": 3159.132,
+"a": 3153.974,
+"b": 3160.974,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/180_september-2004.png",
 "name": "180_september-2004",
 "i": 736,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3154.102,
-"b": 3157.902,
+"a": 3155.944,
+"b": 3159.744,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/181_a-police-officer.png",
 "name": "181_a-police-officer",
 "i": 736,
 "z": "B",
 "kind": "X",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3197.846,
-"b": 3201.428,
+"a": 3199.689,
+"b": 3203.271,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/mark-13.png",
 "name": "mark-13",
 "i": 746,
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
-"a": 3261.325,
-"b": 3265.525,
+"a": 3263.168,
+"b": 3267.368,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/183_coimbatore.png",
 "name": "183_coimbatore",
 "i": 762,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3284.016,
-"b": 3286.976,
+"a": 3285.858,
+"b": 3288.818,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/184_outside-papparapatti.png",
 "name": "184_outside-papparapatti",
 "i": 768,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3287.046,
-"b": 3290.846,
+"a": 3288.888,
+"b": 3292.688,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/185_the-driver.png",
 "name": "185_the-driver",
 "i": 769,
 "z": "M",
 "kind": "X",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45,
 "track": {
-"ax": 1560,
-"ay": 236,
+"ax": 1190,
+"ay": 226,
 "pts": [
 [
 1,
@@ -5410,31 +5410,31 @@
 "clip": "xcab",
 "sec": 0.2503999999996833,
 "sp": 1.252,
-"t": 3287.195751564818
+"t": 3289.038293937699
 }
 },
 {
-"a": 3292.666,
-"b": 3303.272,
+"a": 3294.508,
+"b": 3305.115,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/what-the-officer-said.png",
 "name": "what-the-officer-said",
 "i": 771,
 "z": "B",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3296.559,
-"b": 3300.359,
+"a": 3298.401,
+"b": 3302.201,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/186_the-officer.png",
 "name": "186_the-officer",
 "i": 772,
 "z": "M",
 "kind": "X",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45,
 "track": {
 "ax": 330,
@@ -6236,535 +6236,523 @@
 "clip": "xcab",
 "sec": 12.223211925556114,
 "sp": 1.252,
-"t": 3296.758700387147
+"t": 3298.6012427600285
 }
 },
 {
-"a": 3311.773,
-"b": 3315.373,
+"a": 3313.615,
+"b": 3317.215,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/187_veerappan.png",
 "name": "187_veerappan",
 "i": 778,
 "z": "B",
 "kind": "X",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3342.248,
-"b": 3346.448,
+"a": 3344.09,
+"b": 3348.29,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/188_near-padi.png",
 "name": "188_near-padi",
 "i": 790,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3353.545,
-"b": 3356.788,
+"a": 3355.387,
+"b": 3358.63,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/mark-14.png",
 "name": "mark-14",
 "i": 794,
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
-"a": 3366.903,
-"b": 3372.403,
+"a": 3368.745,
+"b": 3374.245,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/189_what-the-police-chief-said.png",
 "name": "189_what-the-police-chief-said",
 "i": 797,
 "z": "B",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3375.18,
-"b": 3377.68,
+"a": 3377.022,
+"b": 3379.522,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/mark-15.png",
 "name": "mark-15",
 "i": 800,
 "z": "R",
 "kind": "R",
 "blur": 0,
-"fo": 0.3,
+"out": 0.3,
 "in": 0.3
 },
 {
-"a": 3392.366,
-"b": 3409.748,
+"a": 3394.208,
+"b": 3411.591,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/who-fired_police-chief.png",
 "name": "who-fired_police-chief",
 "i": 805,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3400.062,
-"b": 3409.748,
+"a": 3401.904,
+"b": 3411.591,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/who-fired_officer.png",
 "name": "who-fired_officer",
 "i": 807,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3412.258,
-"b": 3421.952,
+"a": 3414.101,
+"b": 3423.795,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/4-men_1.png",
 "name": "4-men_1",
 "i": 812,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3414.618,
-"b": 3421.952,
+"a": 3416.461,
+"b": 3423.795,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/4-men_2.png",
 "name": "4-men_2",
 "i": 813,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3416.728,
-"b": 3421.952,
+"a": 3418.571,
+"b": 3423.795,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/4-men_3.png",
 "name": "4-men_3",
 "i": 814,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3418.898,
-"b": 3421.952,
+"a": 3420.741,
+"b": 3423.795,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/4-men_4.png",
 "name": "4-men_4",
 "i": 815,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3428.099,
-"b": 3436.436,
+"a": 3429.941,
+"b": 3438.278,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/193_we-were-not-sure-whether-he-was.png",
 "name": "193_we-were-not-sure-whether-he-was",
 "i": 819,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3438.052,
-"b": 3445.732,
+"a": 3439.895,
+"b": 3447.575,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/194_why-could-the-100-armed-police-officer.png",
 "name": "194_why-could-the-100-armed-police-officer",
 "i": 820,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3445.852,
-"b": 3451.597,
+"a": 3447.695,
+"b": 3453.439,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/195_killing-him-was-never-the-aim.png",
 "name": "195_killing-him-was-never-the-aim",
 "i": 821,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3455.209,
-"b": 3459.463,
+"a": 3457.052,
+"b": 3461.305,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/196_you-have-every-liberty-to-come.png",
 "name": "196_you-have-every-liberty-to-come",
 "i": 825,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3463.49,
-"b": 3467.753,
+"a": 3465.332,
+"b": 3469.595,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/197_caught-3-days-earlier.png",
 "name": "197_caught-3-days-earlier",
 "i": 829,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3472.376,
-"b": 3476.576,
+"a": 3474.219,
+"b": 3478.419,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/199_p-sivasubramaniam.png",
 "name": "199_p-sivasubramaniam",
 "i": 830,
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3472.376,
-"b": 3477.206,
+"a": 3474.219,
+"b": 3479.049,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/198_2023.png",
 "name": "198_2023",
 "i": 830,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3483.896,
-"b": 3488.529,
+"a": 3485.739,
+"b": 3490.372,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/201_he-knows-the-truth-but.png",
 "name": "201_he-knows-the-truth-but",
 "i": 832,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3491.697,
-"b": 3495.589,
+"a": 3493.539,
+"b": 3497.432,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/202_sivasubramaniam-is-welcome.png",
 "name": "202_sivasubramaniam-is-welcome",
 "i": 833,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3496.437,
-"b": 3501.07,
+"a": 3498.279,
+"b": 3502.912,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/203_whatever-anyone-says-needs-to-be.png",
 "name": "203_whatever-anyone-says-needs-to-be",
 "i": 834,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3503.559,
-"b": 3507.459,
+"a": 3505.401,
+"b": 3509.301,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/204_196.png",
 "name": "204_196",
 "i": 835,
 "z": "M",
 "kind": "N",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3510.541,
-"b": 3517.541,
+"a": 3512.383,
+"b": 3519.383,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/205_2-march-2006.png",
 "name": "205_2-march-2006",
 "i": 836,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3513.091,
-"b": 3515.961,
+"a": 3514.933,
+"b": 3519.133,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/206_madras-high-court.png",
 "name": "206_madras-high-court",
 "i": 836,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3516.011,
-"b": 3519.811,
-"png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/207_all-only-hear-say-and.png",
-"name": "207_all-only-hear-say-and",
-"i": 837,
-"z": "M",
-"kind": "Q",
-"blur": 0,
-"fo": 0.35,
-"in": 0.45
-},
-{
-"a": 3573.701,
-"b": 3577.901,
+"a": 3575.544,
+"b": 3579.744,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/208_moolakadu.png",
 "name": "208_moolakadu",
 "i": 848,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3591.251,
-"b": 3598.251,
+"a": 3593.094,
+"b": 3600.094,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/209_19-october-2004.png",
 "name": "209_19-october-2004",
 "i": 852,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3593.421,
-"b": 3597.621,
+"a": 3595.264,
+"b": 3599.464,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/210_government-hospital.png",
 "name": "210_government-hospital",
 "i": 852,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3596.721,
-"b": 3600.521,
+"a": 3598.564,
+"b": 3602.364,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/211_a-great-warrior.png",
 "name": "211_a-great-warrior",
 "i": 853,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3601.925,
-"b": 3606.125,
+"a": 3603.767,
+"b": 3607.967,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/212_gopinatham.png",
 "name": "212_gopinatham",
 "i": 854,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3628.756,
-"b": 3631.792,
+"a": 3630.598,
+"b": 3633.635,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/213_nothing.png",
 "name": "213_nothing",
 "i": 859,
 "z": "M",
 "kind": "S",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3634.612,
-"b": 3637.512,
+"a": 3636.455,
+"b": 3639.355,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/214_sandhanakaadu-2007.png",
 "name": "214_sandhanakaadu-2007",
 "i": 861,
 "z": "M",
 "kind": "B",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3637.612,
-"b": 3640.162,
+"a": 3639.455,
+"b": 3642.005,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/215_the-hunt-for-veerappan-2023.png",
 "name": "215_the-hunt-for-veerappan-2023",
 "i": 861,
 "z": "M",
 "kind": "B",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3640.212,
-"b": 3643.412,
+"a": 3642.055,
+"b": 3645.255,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/216_attahasa-2013.png",
 "name": "216_attahasa-2013",
 "i": 862,
 "z": "M",
 "kind": "B",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3643.562,
-"b": 3647.362,
+"a": 3645.405,
+"b": 3649.205,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/217_killing-veerappan-2016.png",
 "name": "217_killing-veerappan-2016",
 "i": 863,
 "z": "M",
 "kind": "B",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3666.182,
-"b": 3670.082,
+"a": 3668.024,
+"b": 3671.924,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/218_2-000.png",
 "name": "218_2-000",
 "i": 868,
 "z": "M",
 "kind": "N",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3680.488,
-"b": 3684.688,
+"a": 3682.331,
+"b": 3686.531,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/220_special-court-tada.png",
 "name": "220_special-court-tada",
 "i": 870,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3680.588,
-"b": 3687.588,
+"a": 3682.431,
+"b": 3689.431,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/219_2001.png",
 "name": "219_2001",
 "i": 870,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3693.885,
-"b": 3698.515,
+"a": 3695.727,
+"b": 3700.357,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/221_1993.png",
 "name": "221_1993",
 "i": 872,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3698.565,
-"b": 3705.565,
+"a": 3700.407,
+"b": 3707.407,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/222_october-2025.png",
 "name": "222_october-2025",
 "i": 873,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3698.715,
-"b": 3702.607,
+"a": 3700.557,
+"b": 3704.45,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/223_some-of-these-accused.png",
 "name": "223_some-of-these-accused",
 "i": 873,
 "z": "M",
 "kind": "Q",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3713.108,
-"b": 3719.934,
+"a": 3714.95,
+"b": 3721.777,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/224_october-2005.png",
 "name": "224_october-2005",
 "i": 876,
 "z": "T",
 "kind": "D",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3720.024,
-"b": 3722.434,
+"a": 3721.867,
+"b": 3724.277,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/225_gopinatham.png",
 "name": "225_gopinatham",
 "i": 878,
 "z": "B",
 "kind": "L",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 },
 {
-"a": 3722.484,
-"b": 3726.684,
+"a": 3724.327,
+"b": 3728.527,
 "png": "S:/ACViO/Veerappan - The Man The Forest Hid/05 Videos/Graphics/Cards v1/png/226_p-srinivas.png",
 "name": "226_p-srinivas",
 "i": 879,
 "z": "B",
 "kind": "P",
 "blur": 0,
-"fo": 0.35,
+"out": 0.35,
 "in": 0.45
 }
 ]
