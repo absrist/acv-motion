@@ -47,4 +47,5 @@ for o_ in list(bpy.data.objects):                                   # street lam
     if o_.name.startswith("UL_") and ("lamp" in o_.name.lower() or "pole" in o_.name.lower()):
         if o_.type == "LIGHT": r_ = np.array(o_.location[:2]) - sC[:2]; o_.hide_render = o_.hide_render or bool(abs(r_ @ sU[:2]) < 48 and 144 < r_ @ sN[:2] < 215)
         elif o_.type == "MESH": q_ = coords(o_); r_ = q_[:, :2] - sC[:2]; q_[(np.abs(r_ @ sU[:2]) < 48) & (r_ @ sN[:2] > 144) & (r_ @ sN[:2] < 215), 2] -= 300; o_.data.vertices.foreach_set("co", q_.ravel()); o_.data.update()
+for u_ in (-68, -46, -28, 28, 46, 68): spot(sp_(u_, -37.5, 1.0), sp_(u_, -41.7, 15), 1100 * FK, WARM, 80)      # yard lamps wash the back wing from below
 print("SB: windows lit", nw, "of", SBY.size // 3, "=", round(100 * nw / (SBY.size // 3), 1), "%", flush=True)

@@ -53,6 +53,7 @@ for o in list(sc.objects):
 ed = []
 for nm in ("UL_land_near", "UL_land_far"): c = rd(bpy.data.objects[nm]); s, n = sn(c); k = np.abs(n - OFF) < .02; ed.append(np.c_[s[k], c[k, 2]] if nm.endswith("near") else np.c_[s[k], c[k, 2]][np.abs(s[k]) > 905])
 ed = np.concatenate(ed); ed = ed[ed[:, 0].argsort()]; LIFT = 0. if STAGE == "past" else .12; top = lambda s: np.interp(s, ed[:, 0], ed[:, 1]) + LIFT; ZT = float(top(S0)); print("section: ground at the cut", round(ZT, 2), "level", round(LVL, 2), flush=True)
+if STAGE != "past" and E("SEC_K2", "1") == "1": exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit2.py")).read()); k2_swap(False, .8)      # the shared textured vehicles (user, 2 Jan: "the vehicle details aren't updated yet"); SEC_K2=0 = the old simple ones
 if STAGE != "past":      # this shot counts nothing: no red two-wheelers, mixed colours as on the road
     for nm, cols in (("UL_two_wheeler", ("#1B1D20", "#2A3340", "#5A1F1C", "#70757A", "#23384A")), ("UL_car", ("#E6E6E2", "#A7ABAE", "#3A3E43", "#7C1F1E", "#27405C", "#C9C5BA")), ("UL_bus", ("#2F5E8C", "#8C3A2C", "#3E6B45", "#B8B2A2"))):
         mv = bpy.data.materials.get(nm)

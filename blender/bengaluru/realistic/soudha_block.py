@@ -55,6 +55,15 @@ for sgn in (1, -1):                                                 # the 2 shor
 T3 = ZF[2] + FH + .1
 for r_ in ((-101, 101, FR - 15, FR - .3), (-101, 101, -57, -42), (-101, -86, -57, FR), (86, 101, -57, FR), (-19, 19, -57, FR)): box(r_[0], r_[1], r_[2], r_[3], T3 - .5, T3 + .25, 4)
 for r_ in ((-86, -19, FR - 15.2, FR - 14.9), (19, 86, FR - 15.2, FR - 14.9), (-86, 86, -42, -41.7), (-19, -18.7, -42, FR - 15), (18.7, 19, -42, FR - 15), (-86, -85.7, -42, FR - 15), (85.7, 86, -42, FR - 15), (-101, 101, -57.2, -57)): box(*r_, 0, T3, 0)
+# the 2 courtyards seen from the air: square windows with frames, sills and sunshades (simple ones, so nobody counts them with the 108 arches of the front)
+for z_ in (T3 * k_ / 3 for k_ in range(3)):
+    for s_ in (1, -1):
+        cu_ = s_ * np.arange(22.5, 84, 3.6); n0_ = -41.7; lo, hi = lambda a, w: a - w, lambda a, w: a + w
+        for w_, d0, d1, za, zb_, m_ in ((.62, .0, .05, 1.5, 3.6, 2), (.05, .0, .14, 1.5, 3.6, 0), (.95, .0, .34, 1.28, 1.44, 3), (1.05, .0, .75, 3.85, 4.0, 3)): bxs(np.c_[lo(cu_, w_), hi(cu_, w_), np.full(len(cu_), n0_ + d0), np.full(len(cu_), n0_ + d1), np.full(len(cu_), z_ + za), np.full(len(cu_), z_ + zb_)], m_)
+        cu2 = s_ * (np.arange(22.5, 82, 3.6) + 1.8); bxs(np.c_[cu2 - .22, cu2 + .22, np.full(len(cu2), n0_), np.full(len(cu2), n0_ + .3), np.full(len(cu2), z_), np.full(len(cu2), z_ + T3 / 3)], 0)
+        cn_ = np.arange(-37, FR - 18, 3.6)
+        for w_, d1, za, zb_, m_ in ((.62, .05, 1.5, 3.6, 2), (.95, .34, 1.28, 1.44, 3), (1.05, .75, 3.85, 4.0, 3)): a_ = np.sort(np.c_[np.full(len(cn_), s_ * 85.7), np.full(len(cn_), s_ * (85.7 - d1))], 1); bxs(np.c_[a_, cn_ - w_, cn_ + w_, np.full(len(cn_), z_ + za), np.full(len(cn_), z_ + zb_)], m_)
+[box(s_ * 52.4 - 33.4, s_ * 52.4 + 33.4, -41.7, -41.1, z_, z_ + .22, 3) for s_ in (1, -1) for z_ in (T3 / 3, T3 * 2 / 3, T3 - .1)]
 # ---- corner towers and turrets ----
 def tower(u, n, s=1., zb=21., m=0, body=True, face=True, seg=8):       # s = size of the dome part, zb = where the first eave sits
     r8 = np.pi / 8
