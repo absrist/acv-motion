@@ -50,7 +50,7 @@ for i in range(-n, n + 1):
         r = math.hypot(cx - c0.x, cy - c0.y)
         if r > RAD: continue
         ang = math.radians(8.0 * noise.noise(Vector((cx / 400.0, cy / 400.0, 0.3))) + 4.0)   # layouts run roughly N-S
-        w = rnd.uniform(8.0, CELL - 2.5); d = rnd.uniform(8.0, CELL - 2.5)
+        w = rnd.uniform(9.5, CELL - 1.8); d = rnd.uniform(9.5, CELL - 1.8)
         ca, sa = math.cos(ang), math.sin(ang)
         pts = [(0, 0)] + [(sx * (w / 2 + 1.0), sy * (d / 2 + 1.0)) for sx in (-1, 1) for sy in (-1, 1)] + [(0, d / 2 + 1), (0, -d / 2 - 1), (w / 2 + 1, 0), (-w / 2 - 1, 0)]
         zs = []
@@ -63,7 +63,7 @@ for i in range(-n, n + 1):
         if rnd.random() < 0.13:                                                  # a gap with a tree or two
             trees.append((cx, cy, min(zs))); continue
         u = rnd.random()
-        fl = rnd.randint(2, 3) if u < 0.5 else (rnd.randint(4, 5) if u < 0.9 else rnd.randint(6, 10))
+        fl = rnd.randint(2, 3) if u < 0.6 else (4 if u < 0.92 else rnd.randint(5, 7))   # south Bengaluru: mostly G+2, G+3
         houses.append((cx, cy, min(zs) - 0.5, w, d, ang, fl))
 print("city_fill: houses", len(houses), "tree spots", len(trees), flush=True)
 
