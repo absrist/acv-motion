@@ -1477,5 +1477,78 @@
    }
   ],
   "calm_land": 0.5
+ },
+ "RC_CH04_S02_silkboard_blue": {
+  "view": "silk_board",
+  "slot": "4.2 realistic test",
+  "frames": 300,
+  "junction": {
+   "r0": 70,
+   "arm_len": 1500,
+   "fill": [
+    [
+     1,
+     1.0
+    ],
+    [
+     300,
+     1.0
+    ]
+   ],
+   "out_rate": [
+    [
+     1,
+     0.5
+    ],
+    [
+     300,
+     0.5
+    ]
+   ],
+   "free_rate": [
+    [
+     1,
+     0.3
+    ],
+    [
+     300,
+     0.3
+    ]
+   ],
+   "kit": "gpt3d",
+   "flyovers": "silkboard_flyovers.json",
+   "scale": 1.0
+  },
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.9158,
+     77.6217,
+     150
+    ],
+    "at": [
+     12.9172,
+     77.6229,
+     0
+    ],
+    "lens": 35
+   },
+   {
+    "f": 300,
+    "cam": [
+     12.9158,
+     77.6217,
+     150
+    ],
+    "at": [
+     12.9172,
+     77.6229,
+     0
+    ],
+    "lens": 35
+   }
+  ],
+  "_note": "2 Jan 2027: realistic test still, 150 m, 35 mm, 45 deg down; geometry from the Living Terrain build, materials by realify_silkboard.py"
  }
 }
