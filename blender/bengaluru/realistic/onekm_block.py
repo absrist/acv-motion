@@ -19,6 +19,10 @@ for sg in (-1, 1):
     strip(f"UL_lane_{sg}", *sorted((sg * W0, sg * W1)), .0, ASPH); strip(f"UL_foot_{sg}", *sorted((sg * (W1 + .2), sg * (15.2 if NL == 3 else 15.5))), .17, PAVE); strip(f"UL_kerb_{sg}", *sorted((sg * (W1 - .02), sg * (W1 + .25))), .175, KERB)
     for e_ in (W0 + .25, W1 - .3): strip(f"UL_edge_{sg}_{e_}", sg * e_ - .07, sg * e_ + .07, .015, PAINT)
 strip("UL_median", -W0, W0, .24, KERB); strip("UL_median_soil", -W0 + .25, W0 - .25, .26, GRASS)
+def skirt(name, off, z0, z1, mats, step=.75):      # the upright face of a kerb, in painted stones (3 Jan 2027: before, one looked under the pavement into a black gap)
+    s = np.arange(0, _s[-1], step); p = at(s, off); n_ = len(s); i = np.arange(n_ - 1); o = mesh(name, np.concatenate([np.c_[p[0], p[1], p[2] + z0], np.c_[p[0], p[1], p[2] + z1]]), np.c_[i, i + 1, i + n_ + 1, i + n_], mats); o = o or bpy.data.objects[name]; o.data.polygons.foreach_set("material_index", (i % len(mats)).astype(np.int32)); return o
+KBLK, KWHT, KYEL = flat("UL_kerb_black", "#26282A", .7), flat("UL_kerb_white", "#E4E0D4", .7), flat("UL_kerb_yellow", "#D9A92B", .7)
+for sg in (-1, 1): skirt(f"UL_medianface_{sg}", sg * W0, -.06, .24, [KBLK, KYEL]); skirt(f"UL_kerbface_{sg}", sg * (W1 - .02), -.06, .175, [KBLK, KWHT]); skirt(f"UL_footface_{sg}", sg * (15.2 if NL == 3 else 15.5), -1.2, .17, [PAVE], 4.)
 V, Fq = [], []
 for sg in (-1, 1):
     for ln in range(1, NL):

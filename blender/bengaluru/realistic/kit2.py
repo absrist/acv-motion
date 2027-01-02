@@ -28,8 +28,8 @@ def k2(kind, x, y, z, heading, col="#EDEDEA", lamps=True, var=0, power=1.):
     l_ = bpy.data.lights.new("K2_tail", "POINT"); l_.energy = 5 * power; l_.color = (1, .05, .02); l_.shadow_soft_size = .1; q = bpy.data.objects.new("K2_tail", l_); q.location = p0 - f_ * (L_ + .35) + _V2((0, 0, H_)); sc.collection.objects.link(q)
     return o
 K2PAL = [("#EDEDEA", .30), ("#B9BDC0", .20), ("#6E7276", .13), ("#1E2022", .10), ("#8E1F1F", .08), ("#2E3F5C", .07), ("#C9C2B0", .07), ("#4A5A48", .05)]      # Bengaluru's cars: mostly white, silver, grey (same list as the PC's realify_vehicles.py)
-def k2_swap(night=False, wet=.8, kit=None):
-    """every vehicle that build_ulsoor scattered (UL_V_<kind>) becomes the textured one, at the same place; paint differs from car to car"""
+def k2_swap(night=False, wet=.8, kit=None, pal=None):
+    """every vehicle that build_ulsoor scattered (UL_V_<kind>) becomes the textured one, at the same place; paint differs from car to car. pal = {"scooter": [("#C9281E", .5), ("#E23D2C", .5)]} gives one kind its own colours"""
     if not K2: k2_load(night, wet, kit)
     done = {}
     for o in list(sc.objects):
@@ -42,8 +42,9 @@ def k2_swap(night=False, wet=.8, kit=None):
         so = lambda n_, nm, out=False: next(s for s in (n_.outputs if out else n_.inputs) if s.name == nm and s.enabled)
         rv = N("FunctionNodeRandomValue"); rv.data_type = "INT"; so(rv, "Min").default_value = 0; so(rv, "Max").default_value = len(ms) - 1; rv.inputs["Seed"].default_value = 11; L(so(rv, "Value", True), ip.inputs["Instance Index"])
         rc = N("FunctionNodeRandomValue"); rc.data_type = "FLOAT"; rc.inputs["Seed"].default_value = 29; rp = N("ShaderNodeValToRGB"); rp.color_ramp.interpolation = "CONSTANT"; e = rp.color_ramp.elements; acc = 0.
-        while len(e) < len(K2PAL): e.new(.5)
-        for el, (h, w) in zip(e, K2PAL): el.position = acc; el.color = (*_k2l(h), 1.); acc += w
+        PL = (pal or {}).get(kd, K2PAL)
+        while len(e) < len(PL): e.new(.5)
+        for el, (h, w) in zip(e, PL): el.position = acc; el.color = (*_k2l(h), 1.); acc += w
         L(so(rc, "Value", True), rp.inputs[0]); st = N("GeometryNodeStoreNamedAttribute"); st.data_type = "FLOAT_COLOR"; st.domain = "INSTANCE"; st.inputs["Name"].default_value = "vcol"; L(rp.outputs[0], so(st, "Value")); L(ip.outputs[0], st.inputs["Geometry"]); [t.links.remove(l) for l in list(go.inputs[0].links)]; L(st.outputs[0], go.inputs[0]); done[kd] = len(o.data.vertices)
     print("kit2: swapped", done, flush=True)
 
