@@ -70,6 +70,97 @@ if "ACV_terrain" in M:
     nrm = _img(nt, "dry_ground_01_nor_gl_2k.jpg", True, 0.08); nm = N(nt, "ShaderNodeNormalMap", Strength=0.6)
     L(nt, nrm.outputs["Color"], nm.inputs["Color"]); L(nt, nm.outputs[0], bs.inputs["Normal"])
 
+# ---- the OSM buildings: real-size windows with dark glass, plaster walls in Bengaluru colours, lit shops near main roads ----
+# (replaces the Living Terrain facade tiles, whose small drawn windows read as graph paper up close)
+if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
+    m = M["ACV_bld"]; nt, bs, _ = new_nodes(m)
+
+    def A_(name, out="Fac"):
+        a = nt.nodes.new("ShaderNodeAttribute"); a.attribute_name = name; a.attribute_type = "GEOMETRY"; return a.outputs[out]
+
+    def MM(op, a, b=None):
+        n_ = N(nt, "ShaderNodeMath", operation=op)
+        for i, s_ in enumerate((a, b)):
+            if s_ is None: continue
+            if isinstance(s_, (int, float)): n_.inputs[i].default_value = float(s_)
+            else: L(nt, s_, n_.inputs[i])
+        return n_.outputs[0]
+
+    def band(s_, a, b): return MM("MULTIPLY", MM("GREATER_THAN", s_, a), MM("LESS_THAN", s_, b))
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sp = N(nt, "ShaderNodeSeparateXYZ"); L(nt, geo.outputs["Position"], sp.inputs[0])
+    sn = N(nt, "ShaderNodeSeparateXYZ"); L(nt, geo.outputs["Normal"], sn.inputs[0])
+    cr = N(nt, "ShaderNodeVectorMath", operation="CROSS_PRODUCT"); L(nt, geo.outputs["Normal"], cr.inputs[0]); cr.inputs[1].default_value = (0, 0, 1)
+    nr = N(nt, "ShaderNodeVectorMath", operation="NORMALIZE"); L(nt, cr.outputs[0], nr.inputs[0])
+    dt = N(nt, "ShaderNodeVectorMath", operation="DOT_PRODUCT"); L(nt, geo.outputs["Position"], dt.inputs[0]); L(nt, nr.outputs[0], dt.inputs[1])
+    fk, zb, shop, prop = A_("fk"), A_("zb"), A_("shop"), A_("prop"); col = A_("col", "Color")
+    zr = MM("SUBTRACT", sp.outputs["Z"], zb)
+    vert = MM("LESS_THAN", MM("ABSOLUTE", sn.outputs["Z"]), 0.3)
+    roof = MM("GREATER_THAN", sn.outputs["Z"], 0.6)
+    office = band(fk, 1.5, 2.5); tower = MM("GREATER_THAN", fk, 2.5)
+    bay = MM("SUBTRACT", 3.0, MM("MULTIPLY", office, 1.5))
+    u = MM("DIVIDE", dt.outputs["Value"], bay); v = MM("DIVIDE", zr, 3.1)
+    fu, fv = MM("FRACT", u), MM("FRACT", v)
+    wres = MM("MULTIPLY", band(fu, 0.26, 0.74), band(fv, 0.30, 0.80))
+    woff = MM("MULTIPLY", band(fu, 0.04, 0.96), band(fv, 0.08, 0.93))
+    wsel = mixf(nt, office, wres, woff)
+    shopfl = MM("MULTIPLY", MM("MULTIPLY", MM("GREATER_THAN", shop, 0.5), MM("LESS_THAN", zr, 3.1)), vert)
+    noprop = MM("LESS_THAN", prop, 0.5)
+    win = MM("MULTIPLY", MM("MULTIPLY", MM("MULTIPLY", vert, wsel), MM("SUBTRACT", 1.0, shopfl)), MM("MULTIPLY", MM("GREATER_THAN", zr, 0.6), noprop))
+    # one random number per building (its ground level and tone differ from its neighbours')
+    sc = N(nt, "ShaderNodeSeparateColor"); L(nt, col, sc.inputs[0])
+    bv = N(nt, "ShaderNodeCombineXYZ"); L(nt, MM("MULTIPLY", zb, 1.731), bv.inputs[0]); L(nt, MM("MULTIPLY", sc.outputs[0], 13.7), bv.inputs[1]); L(nt, MM("MULTIPLY", sc.outputs[2], 7.9), bv.inputs[2])
+    bw = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, bv.outputs[0], bw.inputs["Vector"]); br = bw.outputs["Value"]
+    bo = N(nt, "ShaderNodeVectorMath", operation="ADD"); L(nt, bv.outputs[0], bo.inputs[0]); bo.inputs[1].default_value = (0.51, 0.23, 0.77)
+    bw2 = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, bo.outputs[0], bw2.inputs["Vector"]); br2 = bw2.outputs["Value"]
+    pal = ramp(nt, br, [(0.0, "#EDE3CF"), (0.14, "#F2EEE6"), (0.28, "#E8D9C0"), (0.38, "#EBCFC8"), (0.48, "#CFDDE6"), (0.57, "#F0D5B5"),
+                        (0.65, "#D3E2CF"), (0.72, "#EEE2A8"), (0.79, "#D6D4CF"), (0.85, "#E3B4A0"), (0.9, "#D8CFE3"), (0.95, "#E7C55A")], "CONSTANT")
+    tpal = ramp(nt, br, [(0.0, "#ECEAE4"), (0.35, "#DCD8CF"), (0.6, "#E6DED0"), (0.8, "#C9CDD0")], "CONSTANT")
+    wallc = mixc(nt, tower, pal.outputs[0], tpal.outputs[0]); wallc = mixc(nt, office, wallc, lin("#AEB3B6"))
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = N(nt, "ShaderNodeMapping"); mp.inputs["Scale"].default_value = (0.5, 0.5, 0.07); L(nt, tc.outputs["Object"], mp.inputs["Vector"])
+    st = N(nt, "ShaderNodeTexNoise", Scale=5.0, Detail=5.0); L(nt, mp.outputs[0], st.inputs["Vector"])
+    stain = ramp(nt, st.outputs["Fac"], [(0.42, "#FFFFFF"), (0.68, "#9A9386")])
+    sm = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); sm.inputs[0].default_value = 0.8
+    L(nt, wallc, sm.inputs[6]); L(nt, stain.outputs[0], sm.inputs[7])
+    pl = _img(nt, "white_plaster_02_diff_2k.jpg", False, 0.25)
+    po = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="OVERLAY"); po.inputs[0].default_value = 0.5
+    L(nt, sm.outputs[2], po.inputs[6]); L(nt, pl.outputs["Color"], po.inputs[7])
+    glass = mixc(nt, office, lin("#161B20"), lin("#24343E"))
+    basec = mixc(nt, win, po.outputs[2], glass)
+    shopin = MM("MULTIPLY", shopfl, band(zr, 0.25, 2.55)); signb = MM("MULTIPLY", shopfl, band(zr, 2.65, 3.1))
+    spal = ramp(nt, br2, [(0.0, "#D8262E"), (0.12, "#F2C230"), (0.25, "#2E8B57"), (0.37, "#F4F1E8"), (0.5, "#1F6FB8"), (0.62, "#E86A1C"),
+                          (0.75, "#E23C8E"), (0.87, "#19A7A0")], "CONSTANT")
+    basec = mixc(nt, shopin, basec, lin("#D9BE98")); basec = mixc(nt, signb, basec, spal.outputs[0])
+    rn = noise(nt, 0.25, 5.0)
+    rc_ = ramp(nt, rn.outputs["Fac"], [(0.35, "#77746D"), (0.55, "#8F8B83"), (0.75, "#A29D93")])
+    rcol = mixc(nt, MM("GREATER_THAN", br2, 0.7), rc_.outputs[0], lin("#D2D0C9"))
+    cc = _img(nt, "concrete_floor_worn_001_diff_2k.jpg", False, 0.12)
+    ro_ = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="OVERLAY"); ro_.inputs[0].default_value = 0.7
+    L(nt, rcol, ro_.inputs[6]); L(nt, cc.outputs["Color"], ro_.inputs[7])
+    basec = mixc(nt, roof, basec, ro_.outputs[2])
+    basec = mixc(nt, MM("LESS_THAN", noprop, 0.5), basec, col)          # landmarks keep their own colour
+    if NIGHT:
+        dm = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); dm.inputs[0].default_value = 1.0
+        L(nt, basec, dm.inputs[6]); dm.inputs[7].default_value = (0.78, 0.78, 0.78, 1); basec = dm.outputs[2]
+    L(nt, basec, bs.inputs["Base Color"])
+    pn = _img(nt, "white_plaster_02_nor_gl_2k.jpg", True, 0.25); nm_ = N(nt, "ShaderNodeNormalMap", Strength=0.3)
+    L(nt, pn.outputs["Color"], nm_.inputs["Color"]); L(nt, nm_.outputs[0], bs.inputs["Normal"])
+    L(nt, mixf(nt, win, 0.85, 0.07), bs.inputs["Roughness"]); bs.inputs["Specular IOR Level"].default_value = 0.5
+    cm = N(nt, "ShaderNodeCombineXYZ"); L(nt, MM("FLOOR", u), cm.inputs[0]); L(nt, MM("FLOOR", v), cm.inputs[1]); L(nt, zb, cm.inputs[2])
+    w1 = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, cm.outputs[0], w1.inputs["Vector"])
+    co = N(nt, "ShaderNodeVectorMath", operation="ADD"); L(nt, cm.outputs[0], co.inputs[0]); co.inputs[1].default_value = (0.37, 0.71, 0.13)
+    w2 = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, co.outputs[0], w2.inputs["Vector"])
+    lit = MM("MULTIPLY", win, MM("GREATER_THAN", w1.outputs["Value"], mixf(nt, office, 0.78, 0.55)))
+    wc_ = ramp(nt, w2.outputs["Value"], [(0.0, "#FFB870"), (0.55, "#FFD9A8"), (0.86, "#E0ECFF")], "CONSTANT")
+    ec = mixc(nt, office, wc_.outputs[0], lin("#E6F0FF")); ec = mixc(nt, shopin, ec, lin("#FFD6A0")); ec = mixc(nt, signb, ec, spal.outputs[0])
+    L(nt, ec, bs.inputs["Emission Color"])
+    if NIGHT:
+        es = MM("MULTIPLY", lit, MM("ADD", 1.2, MM("MULTIPLY", w2.outputs["Value"], 1.2)))
+        es = MM("ADD", es, MM("ADD", MM("MULTIPLY", shopin, MM("MULTIPLY", MM("GREATER_THAN", br2, 0.15), 2.2)), MM("MULTIPLY", signb, 3.0)))
+        L(nt, es, bs.inputs["Emission Strength"])
+    print("realify_plus: OSM buildings re-dressed", flush=True)
+
 # ---- volumetric light: lamps as down-facing spots; haze thick near the ground ----
 if NIGHT:
     sod = bpy.data.lights.new("sodium_spot", "SPOT"); sod.energy = 2200.0; sod.color = (1.0, 0.6, 0.27)
@@ -89,14 +180,20 @@ if hz:
     geo = nt.nodes.new("ShaderNodeNewGeometry"); sp = N(nt, "ShaderNodeSeparateXYZ"); L(nt, geo.outputs["Position"], sp.inputs[0])
     zg = float(c0.z)
     d0 = N(nt, "ShaderNodeMath", operation="SUBTRACT"); L(nt, sp.outputs["Z"], d0.inputs[0]); d0.inputs[1].default_value = zg
-    d1 = N(nt, "ShaderNodeMath", operation="DIVIDE"); L(nt, d0.outputs[0], d1.inputs[0]); d1.inputs[1].default_value = -45.0
-    d2 = N(nt, "ShaderNodeMath", operation="EXPONENT"); L(nt, d1.outputs[0], d2.inputs[0])
-    d3 = N(nt, "ShaderNodeMath", operation="MULTIPLY_ADD"); L(nt, d2.outputs[0], d3.inputs[0])
-    d3.inputs[1].default_value = float(os.environ.get("RF_FOG", "0.0011")); d3.inputs[2].default_value = 0.00012
-    d4 = N(nt, "ShaderNodeMath", operation="MINIMUM"); L(nt, d3.outputs[0], d4.inputs[0]); d4.inputs[1].default_value = 0.004
+
+    def _layer(scale_h, dens, add):
+        a = N(nt, "ShaderNodeMath", operation="DIVIDE"); L(nt, d0.outputs[0], a.inputs[0]); a.inputs[1].default_value = -scale_h
+        b = N(nt, "ShaderNodeMath", operation="EXPONENT"); L(nt, a.outputs[0], b.inputs[0])
+        c = N(nt, "ShaderNodeMath", operation="MULTIPLY_ADD"); L(nt, b.outputs[0], c.inputs[0]); c.inputs[1].default_value = dens
+        if isinstance(add, float): c.inputs[2].default_value = add
+        else: L(nt, add, c.inputs[2])
+        return c.outputs[0]
+    hi = _layer(45.0, float(os.environ.get("RF_FOG", "0.0009")), 0.00012)
+    d3 = _layer(12.0, float(os.environ.get("RF_FOG_LOW", "0.003")), hi)
+    d4 = N(nt, "ShaderNodeMath", operation="MINIMUM"); L(nt, d3, d4.inputs[0]); d4.inputs[1].default_value = 0.006
     L(nt, d4.outputs[0], vp.inputs["Density"])
     vp.inputs["Color"].default_value = lin("#A9B4C4" if NIGHT else "#EADCC8")
-    try: vp.inputs["Anisotropy"].default_value = 0.55                      # forward scatter: light halos around lamps
+    try: vp.inputs["Anisotropy"].default_value = 0.2                       # near even: lamp cones show from a drone too
     except Exception: pass
     scn.cycles.volume_bounces = 1
     try:
