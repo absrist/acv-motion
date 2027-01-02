@@ -1,7 +1,7 @@
 """The film's last 2 pictures with white flowers and with movement (PC, 2 Jan 2027). User, 2 Jan: "Add some flowers around the temple at the end, maybe white flowers"; 2 Jan, 20:18: "Render everything". Crape jasmine (nandi battalu):
 5 white petals like a pinwheel, a small yellow middle, dark glossy leaves; built after photos on Wikimedia Commons (Tabernaemontana divaricata). Opens ENDING_S13_temple-flame_v2.blend and saves a scene that renders in 1 pass:
   VIEW=DAY  N=288  the camera comes up out of the flowers and finds the temple ("And in Gopinatham, there's a temple.")
-  VIEW=EVE  N=744  slowly closer between the flowers: the lamp is lit by nobody (picture LIT), the evening comes (FADE), the lamp stays. Later, in the edit, the shrine can sink into the dark: sink_v1.py, times from the voice
+  VIEW=EVE  N=744  slowly closer between the flowers: the lamp burns from the start (LIT=-60; 62 = lit at picture 62), the evening comes (FADE), the lamp stays. Later, in the edit, the shrine can sink into the dark: sink_v1.py, times from the voice
   VIEW=DAY N=288 blender -b <scene> -y --python temple_flowers_v3.py -- <out.blend or -> [<still.png> <samples> <percent> <picture>]
 The evening is the one of the test picture (day x .281 .402 .462, flame x 1.1), made with 1 shared colour that sun, sky and haze are multiplied with. env GAR=0|1 garlands ; FALLEN=blossoms on the steps ; LIT, FADE, N"""
 import bpy, sys, os, math, random, numpy as np
@@ -91,7 +91,7 @@ if E("GAR", "1") == "1":
     string("ACV_flower_door", sw(-.80, .80, 46.84, 2.70, .15)); [string("ACV_flower_doors%d" % q, [(q * .80, 46.84, 2.70), (q * .805, 46.84, 1.72)], .021) for q in (-1, 1)]
 # ------------------------------------------------ the light: 1 colour for the whole day
 def curves(i): x = i.animation_data.action; return [c for l in x.layers for st in l.strips for bag in st.channelbags for c in bag.fcurves] if len(getattr(x, "layers", [])) else list(x.fcurves)
-ss = lambda x: (lambda u: u * u * (3 - 2 * u))(min(max(x, 0), 1)); LIT = int(E("LIT", "62")); F0, F1 = (int(v) for v in E("FADE", "96-300").split("-")); EVE = [float(v) for v in E("EVE", ".281 .402 .462").split()]; EV2 = [float(v) for v in E("EVE2", ".20 .31 .37").split()]
+ss = lambda x: (lambda u: u * u * (3 - 2 * u))(min(max(x, 0), 1)); LIT = int(E("LIT", "-60")); F0, F1 = (int(v) for v in E("FADE", "96-300").split("-")); EVE = [float(v) for v in E("EVE", ".281 .402 .462").split()]; EV2 = [float(v) for v in E("EVE2", ".20 .31 .37").split()]
 def left(n):      # how much daylight is left at picture n
     if VIEW == "DAY": return (1, 1, 1)
     u = ss((n - F0) / (F1 - F0)); w = ss((n - F1) / (N - F1)); return tuple((e * (1 - w) + e2 * w) + (1 - e) * (1 - u) ** 2.2 * (1 - u * (1 - (.55 + .45 * t))) for e, e2, t in zip(EVE, EV2, (.40, .80, 1.0)))
@@ -107,7 +107,7 @@ for m in D.materials:
 w = sc.world.node_tree; w.animation_data_clear(); [dim(w, q.inputs[0]) for q in list(w.nodes) if q.type == "BACKGROUND"]; sun = D.lights["ACV_sun"]; sun.animation_data_clear(); SC = tuple(sun.color); SE = 6.4; sun.energy = SE; KEYS = list(range(1, N + 3, 6)) + [N + 3]
 for k in KEYS:
     c = left(k); rgb.outputs[0].default_value = (*c, 1); sun.color = tuple(x * y for x, y in zip(SC, c)); (rgb.outputs[0].keyframe_insert("default_value", frame=k), sun.keyframe_insert("color", frame=k)) if VIEW != "DAY" else None
-# ------------------------------------------------ the flame: lit at picture LIT, then it burns; the 100 pictures of a standing flame, blended into each other where they start again
+# ------------------------------------------------ the flame: lit at picture LIT (negative = long before the first picture), then it burns; the 100 pictures of a standing flame, blended into each other where they start again
 TR = [D.objects["ACV_flame_drop"], D.objects["ACV_flame_root"], D.lights["ACV_flame_lamp"], D.lights["ACV_flame_lamp_rim"], D.materials["ACV_lantern_halo_fl1"].node_tree, D.materials["ACV_lantern_halo_fl2"].node_tree]; A0, A1, X = 745, 844, 24; LOOP = A1 - A0 + 1 - X; GAIN = float(E("FLAME", "1.1"))
 def val(c, n):
     t = n - LIT - 1
@@ -116,10 +116,7 @@ def val(c, n):
     if t >= 24 and j >= LOOP - X: u = ss((j - (LOOP - X) + 1) / (X + 1)); b = (1 - u) * b + u * c.evaluate(A0 + j - (LOOP - X))      # the next round fades in
     if t < 48: g_ = c.evaluate(min(268 + t, 291)); u = ss((t - 24 + 1) / (X + 1)) if t >= 24 else 0; b = u * b + (1 - u) * g_
     return b
-if VIEW == "DAY":
-    for o in sc.objects:
-        if o.name.startswith(("ACV_flame", "ACV_brass_lamp", "ACV_brass_plate", "ACV_lantern_halo_fl")): o.hide_render = True
-else:
+if True:      # the lamp burns from the first picture, by day too (promised to the user on the page of 2 Jan: "The lamp is burning from the start now, it doesn't light up by itself")
     for o in sc.objects:      # the painted ceiling mirrored the flame: a second flame in the air
         if o.name.startswith(("ACV_flame_drop", "ACV_lantern_halo_fl")) or o.name == "ACV_flame_lamp": o.visible_glossy = False
     for i in TR:

@@ -446,7 +446,7 @@ hz = bpy.data.materials.get("ACV_haze")
 if hz:
     for n in hz.node_tree.nodes:
         if n.bl_idname == "ShaderNodeVolumePrincipled":
-            dens = {"blue": 0.00025, "dawn": 0.0005, "noon": 0.00015, "rain": 0.0006}[MOOD]
+            dens = float(os.environ.get("RF_HAZE_D", "0") or 0) or {"blue": 0.00025, "dawn": 0.0005, "noon": 0.00015, "rain": 0.0006}[MOOD]   # RF_HAZE_D: an aerial over 3 km wants less
             n.inputs["Density"].default_value = dens
             n.inputs["Color"].default_value = lin("#9DA9B8" if NIGHT else ("#B8BFC7" if RAINDAY else "#EADCC8"))
             n.inputs["Emission Strength"].default_value = 0.0

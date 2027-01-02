@@ -253,7 +253,7 @@ if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
         frame = MM("MINIMUM", MM("ADD", band_f, band_m), 1.0)
         if _has_bh: frame = MM("MINIMUM", MM("ADD", frame, MM("GREATER_THAN", zr, MM("SUBTRACT", bh, 0.7))), 1.0)   # the parapet
         itv = MM("MULTIPLY", itp, vert); itg = MM("MULTIPLY", itv, MM("SUBTRACT", 1.0, frame)); itf = MM("MULTIPLY", itv, frame)
-        gpal = ramp(nt, br, [(0.0, "#2F6A9E"), (0.3, "#3C7FB0"), (0.55, "#2C8592"), (0.75, "#4A7797"), (0.9, "#2A5F93")], "CONSTANT")
+        gpal = ramp(nt, br, [(0.0, "#3F7FB8"), (0.3, "#4A8CC4"), (0.55, "#3A96A0"), (0.75, "#5A86A8"), (0.9, "#3872A8")], "CONSTANT")   # blue, some teal (Ecospace)
         basec = mixc(nt, itg, basec, gpal.outputs[0]); basec = mixc(nt, itf, basec, lin("#D5DADE"))
     L(nt, basec, bs.inputs["Base Color"])
     pn = _img(nt, "white_plaster_02_nor_gl_2k.jpg", True, 0.25); nm_ = N(nt, "ShaderNodeNormalMap", Strength=0.3)
