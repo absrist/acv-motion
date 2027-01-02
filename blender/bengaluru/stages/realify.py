@@ -224,7 +224,7 @@ if "ACV_bld" in M:
         fl = N(nt, "ShaderNodeVectorMath", operation="FLOOR"); L(nt, cv.outputs[0], fl.inputs[0])
         fr = N(nt, "ShaderNodeVectorMath", operation="FRACTION"); L(nt, cv.outputs[0], fr.inputs[0])
         wn = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, fl.outputs[0], wn.inputs["Vector"])
-        on = step(nt, wn.outputs["Value"], 0.58)
+        on = step(nt, wn.outputs["Value"], 0.80)
         sf = N(nt, "ShaderNodeSeparateXYZ"); L(nt, fr.outputs[0], sf.inputs[0])
         def band_(s, a, b):
             g1 = step(nt, s, a); g2 = N(nt, "ShaderNodeMath", operation="LESS_THAN"); L(nt, s, g2.inputs[0]); g2.inputs[1].default_value = b
@@ -238,7 +238,7 @@ if "ACV_bld" in M:
         cool = step(nt, wn.outputs["Value"], 0.9)
         wc = mixc(nt, cool, lin("#FFB56B"), lin("#CFE3FF"))
         L(nt, wc, bs.inputs["Emission Color"]); L(nt, w4.outputs[0], bs.inputs["Emission Strength"])
-        em = N(nt, "ShaderNodeMath", operation="MULTIPLY"); L(nt, w4.outputs[0], em.inputs[0]); em.inputs[1].default_value = 2.2
+        em = N(nt, "ShaderNodeMath", operation="MULTIPLY"); L(nt, w4.outputs[0], em.inputs[0]); em.inputs[1].default_value = 1.6
         L(nt, em.outputs[0], bs.inputs["Emission Strength"])
 
 # ---- trees: natural greens, a little translucency ----
