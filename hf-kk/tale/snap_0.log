@@ -1,16 +1,22 @@
-◆  Capturing 4 frames at [2.2s, 5s, 8s, 11s] from tale
+◆  Capturing 7 frames at [3s, 15s, 30.25s, 55s, 70s, 83s, 103.5s] from tale
 
    Fonts: 2 loaded
-[hyperframes] snapshot: frame 1/4 at 2.2s
-[hyperframes] snapshot: frame 2/4 at 5s
-[hyperframes] snapshot: frame 3/4 at 8s
-[hyperframes] snapshot: frame 4/4 at 11s
+[hyperframes] snapshot: frame 1/7 at 3s
+[hyperframes] snapshot: frame 2/7 at 15s
+[hyperframes] snapshot: frame 3/7 at 30.25s
+[hyperframes] snapshot: frame 4/7 at 55s
+[hyperframes] snapshot: frame 5/7 at 70s
+[hyperframes] snapshot: frame 6/7 at 83s
+[hyperframes] snapshot: frame 7/7 at 103.5s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\.hyperframes\video-state.json
 
-◇  4 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-00-at-2.2s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-01-at-5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-02-at-8s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-03-at-11s.png
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-00-at-3s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-01-at-15s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-02-at-30.25s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-03-at-55s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-04-at-70s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-05-at-83s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\frame-06-at-103.5s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale\snap_0\contact-sheet.jpg (grid view for AI review)
