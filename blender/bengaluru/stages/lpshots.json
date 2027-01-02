@@ -1550,5 +1550,81 @@
    }
   ],
   "_note": "2 Jan 2027: realistic test still, 150 m, 35 mm, 45 deg down; geometry from the Living Terrain build, materials by realify_silkboard.py"
+ },
+ "RC_CH04_S05_itcorridor": {
+  "view": "orr_east",
+  "slot": "4.5 realistic test",
+  "frames": 300,
+  "junction": {
+   "at": [
+    12.927337,
+    77.679611
+   ],
+   "r0": 60,
+   "arm_len": 2600,
+   "fill": [
+    [
+     1,
+     1.0
+    ],
+    [
+     300,
+     1.0
+    ]
+   ],
+   "out_rate": [
+    [
+     1,
+     0.5
+    ],
+    [
+     300,
+     0.5
+    ]
+   ],
+   "free_rate": [
+    [
+     1,
+     0.3
+    ],
+    [
+     300,
+     0.3
+    ]
+   ],
+   "kit": "gpt3d",
+   "scale": 1.0
+  },
+  "cam": [
+   {
+    "f": 1,
+    "cam": [
+     12.923114,
+     77.671123,
+     150
+    ],
+    "at": [
+     12.929626,
+     77.684475,
+     0
+    ],
+    "lens": 28
+   },
+   {
+    "f": 300,
+    "cam": [
+     12.923114,
+     77.671123,
+     150
+    ],
+    "at": [
+     12.929626,
+     77.684475,
+     0
+    ],
+    "lens": 28
+   }
+  ],
+  "_note": "2 Jan 2027 (user: 'Show the IT in those blue window pane (Glass) buildings'): the Outer Ring Road at Bellandur from 150 m, looking ENE along it: RMZ Ecospace and Ecoworld on the right, Embassy TechVillage ahead, Bellandur Lake on the left. Park positions from Google Maps (2 Jan). Traffic: the junction simulation at the ORR point nearest Ecospace."
  }
 }

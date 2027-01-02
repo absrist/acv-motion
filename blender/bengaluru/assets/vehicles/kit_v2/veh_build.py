@@ -145,7 +145,8 @@ def sheet_material(name, img, kind):
     vt = N.new("ShaderNodeVectorTransform"); vt.vector_type = "NORMAL"; vt.convert_from = "WORLD"; vt.convert_to = "OBJECT"
     Lk.new(geo.outputs["Normal"], vt.inputs[0])
     sep = N.new("ShaderNodeSeparateXYZ"); Lk.new(vt.outputs[0], sep.inputs[0])
-    ax, ay, az = (_math(nt, "POWER", _math(nt, "ABSOLUTE", sep.outputs[k]), 4.0) for k in ("X", "Y", "Z"))
+    _pw = float(os.environ.get("KIT_BLEND_POW", "8"))               # 8: each face takes its own view (4 let a view bleed onto doors)
+    ax, ay, az = (_math(nt, "POWER", _math(nt, "ABSOLUTE", sep.outputs[k]), _pw) for k in ("X", "Y", "Z"))
     tot = _math(nt, "ADD", _math(nt, "ADD", ax, ay), _math(nt, "ADD", az, 1e-5))
     posx = _math(nt, "GREATER_THAN", sep.outputs["X"], 0.0); posz = _math(nt, "GREATER_THAN", sep.outputs["Z"], 0.0)
     w_side = _math(nt, "DIVIDE", ay, tot)
@@ -179,8 +180,8 @@ def sheet_material(name, img, kind):
     if kind == "two_wheeler":                                      # only low parts are scooter panels, not the rider's shirt
         pz = N.new("ShaderNodeSeparateXYZ"); tc = N.new("ShaderNodeTexCoord"); Lk.new(tc.outputs["Object"], pz.inputs[0])
         paint = _math(nt, "MULTIPLY", paint, _band(nt, pz.outputs["Z"], -1.0, 1.05, 0.05))
-    if kind in ("bus", "auto", "truck"):
-        paint = _math(nt, "MULTIPLY", paint, 0.0)                  # real liveries: no recolouring
+    if kind in ("bus", "auto", "truck", "rider"):
+        paint = _math(nt, "MULTIPLY", paint, 0.0)                  # real liveries and clothes: no recolouring
     lum = _math(nt, "DIVIDE", Vv, 0.93)
     repaint = N.new("ShaderNodeMix"); repaint.data_type = "RGBA"; repaint.blend_type = "MULTIPLY"; repaint.inputs[0].default_value = 1.0
     cl = N.new("ShaderNodeCombineColor"); Lk.new(lum, cl.inputs[0]); Lk.new(lum, cl.inputs[1]); Lk.new(lum, cl.inputs[2])
@@ -190,6 +191,13 @@ def sheet_material(name, img, kind):
     dark = _band(nt, Vv, -1.0, 0.22, 0.05)
     if kind == "two_wheeler":                                      # no windows; the helmet and visor are glossy instead
         glass = _math(nt, "MULTIPLY", dark, _band(nt, pz.outputs["Z"], 1.22, 9.0, 0.04))
+    elif kind == "rider":                                          # the helmet shell and visor glossy (object coords after rider_join: on the bike)
+        rz_ = N.new("ShaderNodeSeparateXYZ"); rtc = N.new("ShaderNodeTexCoord"); Lk.new(rtc.outputs["Object"], rz_.inputs[0])
+        glass = _math(nt, "MULTIPLY", dark, _band(nt, rz_.outputs["Z"], float(os.environ.get("KIT_HELMET_Z", "1.28")), 9.0, 0.04))
+    elif kind in ("truck", "bus"):                                 # glass only in the window band (a blue-grey box or blue panels are paint)
+        oz = N.new("ShaderNodeSeparateXYZ"); tco = N.new("ShaderNodeTexCoord"); Lk.new(tco.outputs["Object"], oz.inputs[0])
+        if kind == "bus": glass = _math(nt, "MULTIPLY", glass, _band(nt, oz.outputs["Z"], 1.25, 2.95, 0.05))
+        else: glass = _math(nt, "MULTIPLY", glass, _math(nt, "MULTIPLY", _band(nt, oz.outputs["Z"], 1.35, 2.75, 0.05), _band(nt, oz.outputs["X"], float(os.environ.get("KIT_CAB_X", "1.4")), 99.0, 0.05)))
     red = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", _math(nt, "MAXIMUM", _band(nt, Hh, -1.0, 0.035, 0.015), _band(nt, Hh, 0.955, 2.0, 0.015)),
                                                    _band(nt, Ss, 0.55, 1.5, 0.06)), _band(nt, Vv, 0.35, 2.0, 0.06))
     wet = N.new("ShaderNodeValue"); wet.name = wet.label = "ACV_wet"; wet.outputs[0].default_value = 0.0

@@ -1,0 +1,85 @@
+"""rider_join.py: seat a rider (a rider-only ChatGPT sheet) on a bare two-wheeler (a bike-only sheet) as ONE object (PC, 2 Jan 2027).
+
+A rider carved together with the bike left slabs between arms and chest; two hulls, each carved from its own 3 views,
+are clean. The riders were asked for in a fixed pose (the prompts in GPT References): on a small scooter the seat is
+0.78 m up, the floorboard 0.30 m, the grips 1.02 m; on a commuter motorcycle the seat 0.80 m, the pegs 0.35 m, the
+grips 1.05 m. Placement (physics first: nobody floats, nobody sinks):
+  - the bottom of the rider's seat (the lowest point of the side outline in the rear part, behind the knees) sits on
+    the bike's seat top, 2 cm into the cushion, at the seat's middle (a pillion pair: the pillion's seat on the rear);
+  - then the feet: if they end up under the floorboard or pegs, the rider is raised until they stand on them.
+  - RJ_FIX = "name:dx,dz;..." moves one variant by hand after a look at the check renders.
+Used by kit_make.py; veh_build.build does the hulls, UVs and materials.
+"""
+import bpy, os, json
+import numpy as np
+from mathutils import Vector
+
+POSE = {"scooter": dict(seat=0.78, floor=0.30, grip=1.02), "moto": dict(seat=0.80, floor=0.35, grip=1.05)}
+
+
+def _poly_profile(poly, x0, x1, top=True, step=0.01):
+    """the top (or bottom) edge of a closed outline [[x, z], ...] sampled from x0 to x1: z or nan where the outline is absent"""
+    P = np.asarray(poly, float); xs = np.arange(x0, x1 + 1e-9, step); out = np.full(len(xs), np.nan)
+    A, B = P, np.roll(P, -1, 0)
+    for i, x in enumerate(xs):
+        m = ((A[:, 0] - x) * (B[:, 0] - x) <= 0) & (np.abs(B[:, 0] - A[:, 0]) > 1e-9)
+        if not m.any(): continue
+        t = (x - A[m, 0]) / (B[m, 0] - A[m, 0]); z = A[m, 1] + t * (B[m, 1] - A[m, 1])
+        out[i] = z.max() if top else z.min()
+    return xs, out
+
+
+def seat_of_bike(J, pose):
+    """x range and height of the bike's seat from its side outline: the long flat top between the handlebar column and the tail"""
+    L = J["length_m"]; xs, zt = _poly_profile(J["side_poly"], -L / 2, L / 2, top=True)
+    p = POSE[pose]; ok = np.abs(zt - p["seat"]) < 0.13                        # near the seat height the prompt asked for
+    ok &= xs < 0.35 * L / 2                                                    # behind the handlebar column
+    if not ok.any(): return -0.2 * L / 2, p["seat"], (-0.45, 0.05)
+    # the longest run of seat-height samples
+    runs, cur = [], []
+    for i in range(len(xs)):
+        if ok[i]: cur.append(i)
+        elif cur: runs.append(cur); cur = []
+    if cur: runs.append(cur)
+    r = max(runs, key=len); xa, xb = xs[r[0]], xs[r[-1]]
+    return float((xa + xb) / 2), float(np.nanmedian(zt[r])), (float(xa), float(xb))
+
+
+def seat_of_rider(R, pair=False):
+    """the rider's seat point in the rider's own coords: the lowest bottom-edge point behind the knees (x, z)"""
+    L = R["length_m"]; xs, zb = _poly_profile(R["side_poly"], -L / 2, L / 2, top=False)
+    good = ~np.isnan(zb)
+    if not good.any(): return 0.0, 0.45
+    xg, zg = xs[good], zb[good]
+    # the legs and feet are in front (+x) and low; the seat is in the rear part of the outline: the lowest bottom point there
+    rear = xg < (xg.min() + (0.45 if not pair else 0.35) * (xg.max() - xg.min()))
+    i = np.argmin(np.where(rear, zg, 9.0))
+    return float(xg[i]), float(zg[i])
+
+
+def feet_of_rider(R):
+    """the lowest point of the rider (the soles): x and z (z is 0 in a traced outline: it starts at the ground line)"""
+    P = np.asarray(R["side_poly"], float); i = np.argmin(P[:, 1]); return float(P[i, 0]), float(P[i, 1])
+
+
+def make(bike_js, rider_js, name, coll, pose="scooter", build=None, fix=None):
+    """build the bare bike and the rider, seat the rider, join them into one object named `name` (origin = the bike's)"""
+    Jb = json.load(open(bike_js)); Jr = json.load(open(rider_js)); p = POSE[pose]
+    pair = "pillion" in os.path.basename(rider_js)
+    sx, sz, (sa, sb) = seat_of_bike(Jb, pose)
+    rx, rz = seat_of_rider(Jr, pair)
+    target_x = (sa + 0.62 * (sb - sa)) if not pair else (sa + 0.22 * (sb - sa))   # solo: middle-front of the seat; a pair: the pillion on the rear
+    dx = target_x - rx; dz = (sz - 0.02) - rz
+    fx, fz = feet_of_rider(Jr)
+    if fz + dz < p["floor"] - 0.03: dz = p["floor"] - fz                          # the soles stand on the floorboard or the pegs, never under them
+    if fix: dx += fix[0]; dz += fix[1]
+    bike = build(bike_js, name + "__bike", coll, kind="two_wheeler")
+    rider = build(rider_js, name + "__rider", coll, kind="rider")
+    rider.data.transform(__import__("mathutils").Matrix.Translation(Vector((dx, 0.0, dz))))
+    with bpy.context.temp_override(active_object=bike, selected_editable_objects=[bike, rider], selected_objects=[bike, rider]):
+        bpy.ops.object.join()
+    bike.name = name; bike.data.name = name
+    bike["acv_rider"] = os.path.basename(rider_js); bike["acv_seat"] = (round(dx, 3), round(dz, 3))
+    print("RIDER %s: seat %.2f..%.2f m at %.2f m, rider seat (%.2f, %.2f) -> moved (%.2f, %.2f)%s" % (
+        name, sa, sb, sz, rx, rz, dx, dz, " pair" if pair else ""), flush=True)
+    return bike
