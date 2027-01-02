@@ -15,10 +15,12 @@ def _spot(pos, to, w, col, size=60): o = _light("SPOT", pos, w, col, .6); o.data
 GR = [("#FFA63C", [(0, 1, c_) for c_ in range(4, 11)]), ("#CFE0FF", [(1, 1, c_) for c_ in range(6, 9)]), ("#FFD23A", [(1, 2, 12)]), ("#FF6E9C", [(0, 2, 14)]), ("#35E0AE", [(1, 1, 14)])]
 nw = 0
 for h_, W_ in GR[:int(_E("SB_N", "5"))]:
-    em_ = _em("SB_lamp", h_, 26)
-    for s_, f_, c_ in W_: p_ = SBY[s_, f_, c_]; _light("POINT", (p_[0], p_[1], p_[2] + 3.9), float(_E("SB_WIN", "500")), h_); _mesh("SB_disc", [p_ + [0, 0, 4.7] + sU * a_ + sN * b_ for a_, b_ in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))], [(0, 1, 2, 3)], [em_]); nw += 1
+    em_ = _em("SB_lamp", h_, 14)
+    for s_, f_, c_ in W_: p_ = SBY[s_, f_, c_]; _light("POINT", (p_[0], p_[1], p_[2] + 3.9), float(_E("SB_WIN", "260")), h_); _mesh("SB_disc", [p_ + [0, 0, 4.7] + sU * a_ + sN * b_ for a_, b_ in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))], [(0, 1, 2, 3)], [em_]); nw += 1
 FK_ = float(_E("SB_FLOOD", "1")); WARM = "#FFC388"
 for u_ in (-9, 9): _spot(sp_(u_, 59, 21.5), sp_(0, 41, 40), 9000 * FK_, WARM, 75)                             # dome, from the porch roof
+for u_, n_ in ((-34, 38), (34, 38), (-30, 46), (30, 46)): _spot(sp_(u_, n_, 18.2), sp_(0, 41.5, 41), 9000 * FK_, WARM, 42)      # dome and lions, from the roofs of the wings
+for u_, n_, w_ in ((-89, 44, 1), (89, 44, 1), (-89, -51, 1), (89, -51, 1), (-17.4, 50.5, .7), (17.4, 50.5, .7)): _spot(sp_(u_ * .84 if abs(u_) > 50 else u_ * 1.7, n_ - 6, 18.4), sp_(u_, n_, 31), 3600 * w_ * FK_, WARM, 60)      # the small domes
 for u_ in (-30, 30): _spot(sp_(u_, 66, .6), sp_(u_ * .55, 50, 26), 16000 * FK_, WARM, 55)                      # turrets
 for u_ in (-20, 20): _spot(sp_(u_, 84, .6), sp_(u_ * .2, 58, 15), 9000 * FK_, "#FFD2A0", 60)                   # porch front
 for s_ in (1, -1):
