@@ -210,7 +210,12 @@ if "ACV_bld" in M:
     L(nt, tint.outputs[2], sm.inputs[6]); L(nt, stain.outputs[0], sm.inputs[7])
     dim = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); dim.inputs[0].default_value = 1.0
     L(nt, sm.outputs[2], dim.inputs[6]); dim.inputs[7].default_value = (0.72, 0.72, 0.72, 1)
-    L(nt, dim.outputs[2], bs.inputs["Base Color"])
+    # roofs: plain weathered concrete instead of the facade kit's speckle (real roofs: grey slab, black tanks)
+    g0 = nt.nodes.new("ShaderNodeNewGeometry"); s0 = N(nt, "ShaderNodeSeparateXYZ"); L(nt, g0.outputs["Normal"], s0.inputs[0])
+    roof = step(nt, s0.outputs["Z"], 0.6)
+    rn = noise(nt, 0.25, 5.0); rc_ = ramp(nt, rn.outputs["Fac"], [(0.35, "#6F6D68"), (0.55, "#8A8780"), (0.75, "#9C978D")])
+    rf = mixc(nt, roof, dim.outputs[2], rc_.outputs[0])
+    L(nt, rf, bs.inputs["Base Color"])
     if not bs.inputs["Roughness"].links: bs.inputs["Roughness"].default_value = 0.72
     if NIGHT:   # lit windows: a floor-and-bay grid on the walls, some bays lit warm, a few cool
         geo = nt.nodes.new("ShaderNodeNewGeometry"); sepn = N(nt, "ShaderNodeSeparateXYZ"); L(nt, geo.outputs["Normal"], sepn.inputs[0])
@@ -365,9 +370,9 @@ sk = [n for n in wt.nodes if n.bl_idname == "ShaderNodeTexSky"]
 if MOOD == "blue":
     if sun: sun.data.energy = 0.0
     if sk:
-        sk[0].sun_elevation = math.radians(-3.5); sk[0].sun_disc = False
+        sk[0].sun_elevation = math.radians(-2.0); sk[0].sun_disc = False
     for n in wt.nodes:
-        if n.bl_idname == "ShaderNodeBackground": n.inputs["Strength"].default_value = 1.6
+        if n.bl_idname == "ShaderNodeBackground": n.inputs["Strength"].default_value = 3.0
     bgc = wt.nodes.get("Background.001")
     if bgc and not bgc.inputs["Color"].links: bgc.inputs["Color"].default_value = lin("#2B3A52")
 elif MOOD == "dawn":
@@ -380,7 +385,7 @@ hz = bpy.data.materials.get("ACV_haze")
 if hz:
     for n in hz.node_tree.nodes:
         if n.bl_idname == "ShaderNodeVolumePrincipled":
-            dens = {"blue": 0.00015, "dawn": 0.0005, "noon": 0.00015}[MOOD]
+            dens = {"blue": 0.00025, "dawn": 0.0005, "noon": 0.00015}[MOOD]
             n.inputs["Density"].default_value = dens
             n.inputs["Color"].default_value = lin("#9DA9B8" if NIGHT else "#EADCC8")
             n.inputs["Emission Strength"].default_value = 0.0
