@@ -1,0 +1,20 @@
+◆  Capturing 4 frames at [5s, 10s, 26s, 33s] from helm_s
+
+   Fonts: 2 loaded
+[hyperframes] snapshot: frame 1/4 at 5s
+[hyperframes] snapshot: frame 2/4 at 10s
+[hyperframes] snapshot: frame 3/4 at 26s
+[hyperframes] snapshot: frame 4/4 at 33s
+   Revision: none (inputs-changed)
+   State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\helm_s\.hyperframes\video-state.json
+
+◇  4 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\helm_s\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\helm_s\snap_0\frame-00-at-5s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\helm_s\snap_0\frame-01-at-10s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\helm_s\snap_0\frame-02-at-26s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\helm_s\snap_0\frame-03-at-33s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\helm_s\snap_0\contact-sheet.jpg (grid view for AI review)
+
+  2 HyperFrames skills out of date or missing.
+  For the user: npx hyperframes skills update refreshes them.
+

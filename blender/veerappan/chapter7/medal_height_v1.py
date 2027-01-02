@@ -1,0 +1,6 @@
+"""relief picture -> 16-bit height map of a round medallion (PC, 2 Jan 2027). medal_height_v1.py <relief.png> <out.png>
+Finds the disc, takes the soft shading out a little, keeps the edges."""
+import sys, cv2, numpy as np
+g = cv2.imread(sys.argv[1], cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255; h, w = g.shape; m = (cv2.GaussianBlur(g, (0, 0), 3) > .12).astype(np.uint8); ys, xs = np.nonzero(m); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max(); cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0 + y1 - y0) / 4; print("picture", w, h, "disc", round(cx, 1), round(cy, 1), "radius", round(r, 1), "round to", round(abs((x1 - x0) - (y1 - y0)), 1), "px")
+n = 2048; M = np.float32([[n / 2 / r, 0, n / 2 - cx * n / 2 / r], [0, n / 2 / r, n / 2 - cy * n / 2 / r]]); q = cv2.warpAffine(g, M, (n, n), flags=cv2.INTER_CUBIC); q = cv2.bilateralFilter(q, 9, .05, 4)
+lo = cv2.GaussianBlur(q, (0, 0), 26); d = q - cv2.GaussianBlur(q, (0, 0), 7); H = .62 * q + .38 * lo + .25 * d; H = np.clip((H - np.percentile(H, 2)) / (np.percentile(H, 99.7) - np.percentile(H, 2)), 0, 1); cv2.imwrite(sys.argv[2], (H * 65535).astype(np.uint16)); print("height map", sys.argv[2], "median", round(float(np.median(H)), 2))

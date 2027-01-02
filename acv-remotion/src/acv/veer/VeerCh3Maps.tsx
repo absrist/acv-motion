@@ -15,15 +15,15 @@ const CX = Math.cos((12.4 * Math.PI) / 180);
 const ll = (lat: number, lon: number): P => [(lon - 77.6) * 420 * CX, (12.4 - lat) * 420];
 const RAMAPURA = ll(12.00367, 77.39789), MMHILLS = ll(12.0307, 77.5914), PALAR = ll(11.9538, 77.6496);
 type Img = { src: string; op?: number; screen?: boolean };
-const Ground: React.FC<{ cam: Cam; ext: number[]; imgs: Img[] }> = ({ cam, ext, imgs }) => !useOn("plate") ? null : (
+export const Ground: React.FC<{ cam: Cam; ext: number[]; imgs: Img[] }> = ({ cam, ext, imgs }) => !useOn("plate") ? null : (
   <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: `translate(960px, 540px) scale(${cam.s}) translate(${-cam.c[0]}px, ${-cam.c[1]}px)` }}>
     {imgs.map((i) => <Pic key={i.src} src={staticFile(`veer/${i.src}`)} style={{ position: "absolute", left: ext[0], top: ext[1], width: ext[2] - ext[0], height: ext[3] - ext[1], opacity: i.op ?? 1, mixBlendMode: i.screen ? "screen" : undefined }} />)}
   </div>
 );
-const Lines: React.FC<{ cam: Cam; lines: P[][]; op: number; w?: number; closed?: boolean }> = ({ cam, lines, op, w = 1.4, closed }) => !useOn("plate") ? null : (
+export const Lines: React.FC<{ cam: Cam; lines: P[][]; op: number; w?: number; closed?: boolean }> = ({ cam, lines, op, w = 1.4, closed }) => !useOn("plate") ? null : (
   <g opacity={op}>{lines.map((l, i) => <path key={i} d={dPath(l.map((p) => toScreen(cam, p))) + (closed ? "Z" : "")} fill="none" stroke="#F2F0E9" strokeWidth={w} strokeLinejoin="round" />)}</g>
 );
-const SVG: React.FC<{ children: React.ReactNode }> = ({ children }) => <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>{children}</svg>;
+export const SVG: React.FC<{ children: React.ReactNode }> = ({ children }) => <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>{children}</svg>;
 
 // ---------------------------------------------------------------- S01
 const N1 = 9 * FPS, C1: Cam[] = [{ f: 0, c: [-20, 60], s: 1.22 }, { f: N1, c: [-78, 150], s: 2.0 }];

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your answers: what changes</title>
+<style>
+:root{--bg:#0a1211;--card:#111c1a;--line:#24403c;--text:#e3e1da;--soft:#a5aba5;--gold:#ffc27a;--teal:#6fc9bb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",sans-serif;padding-bottom:96px}
+header,main{max-width:1380px;margin:0 auto;padding:0 20px}
+h1{font-size:26px;font-weight:600;margin:22px 0 4px}
+h2{font-size:19px;font-weight:600;margin:0}
+p{margin:6px 0;max-width:80ch}
+a{color:var(--teal)}
+.soft{color:var(--soft)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav>div{max-width:1380px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,textarea,input{font:inherit;color:var(--text)}
+button,select{background:#14211f;border:1px solid var(--line);border-radius:4px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+button[aria-pressed=true],button[aria-selected=true]{background:#3a2a12;border-color:var(--gold);color:#ffe3bf}
+button.yes[aria-pressed=true]{background:#123a34;border-color:var(--teal);color:#d5f5ef}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:5px;padding:16px 18px;margin:16px 0}
+.card.y{border-left-color:var(--teal)}.card.c{border-left-color:var(--gold)}
+.head{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline}
+.num{color:var(--gold);font-weight:600}
+.you{color:var(--soft);margin:4px 0 2px;max-width:100ch}
+.what{font-size:17px;margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:minmax(200px,290px) minmax(0,1fr);gap:12px 20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.lab{font-size:14px;color:var(--teal);margin:0 0 4px}
+.old{display:grid;gap:8px}
+.new{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.new.one{grid-template-columns:minmax(0,860px)}
+@media(max-width:620px){.new{grid-template-columns:minmax(0,1fr)}}
+.pic{padding:0;border:1px solid transparent;border-radius:4px;background:#000;position:relative;display:block;width:100%;overflow:hidden;line-height:0}
+.pic img{width:100%;height:auto;display:block}
+.pic span{position:absolute;left:0;bottom:0;background:#000c;font-size:14px;line-height:1.5;padding:0 8px}
+.pic.gone img{opacity:.38}
+.pic.gone i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:20px;line-height:1.3;color:#fff;background:#000b;padding:2px 14px;border-radius:4px}
+video.clip{width:100%;max-width:860px;display:block;border-radius:4px;background:#000;margin-top:4px}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-top:1px solid var(--line)}
+th{color:var(--soft);font-weight:400;border:0;padding-bottom:4px}
+td.t{white-space:nowrap;color:var(--gold)}
+td.was{color:var(--soft)}
+td.cut{color:#e69a86}
+.scroll{overflow-x:auto}
+.words{margin-top:12px}
+.words td:nth-child(2){width:44%}.words td.t,.words th:first-child{width:4.6em}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;align-items:center}
+textarea{width:100%;min-height:46px;background:#0c1514;border:1px solid var(--line);border-radius:4px;padding:8px 10px;resize:vertical;margin-top:8px;display:block}
+input[type=search]{background:#0c1514;border:1px solid var(--line);border-radius:4px;padding:6px 10px;width:min(340px,100%)}
+textarea::placeholder,input::placeholder{color:#8b948f}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#111c1a;border-top:1px solid var(--line);z-index:6}
+#bar>div{max-width:1380px;margin:0 auto;padding:12px 20px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+#copy{background:var(--gold);color:#1b1204;border-color:var(--gold);font-weight:600}
+#box{display:none;width:100%;height:130px;margin:0}
+#player{position:fixed;right:18px;bottom:84px;width:min(720px,calc(100vw - 36px));background:#000;border:1px solid var(--gold);border-radius:5px;z-index:7;display:none}
+#player video{width:100%;display:block}
+#player button{position:absolute;right:8px;top:8px;background:#000c}
+#big{position:fixed;inset:0;background:#050a09f5;z-index:9;display:none;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;padding:14px;gap:10px}
+#big img{max-width:100%;max-height:100%;object-fit:contain}
+#big .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.hide{display:none}
+h2.sec{margin:28px 0 4px}
+</style></head><body>
+<header><h1>Your answers: what changes</h1>
+<p>Everything here is a test. The final pictures come after your yes. Click a new picture to see it big. Click an old one to play version 8 from there.</p>
+<p class="soft">If most of it is fine, only mark what you want changed. Then press “Yes to all the rest” and copy your answers.</p></header>
+<nav><div role="tablist" id="tabs"></div></nav>
+<main id="main"></main>
+<div id="player"><video id="v" src="Veerappan_V8_at-your-pace_v3.mp4" controls preload="none"></video><button id="close">Close</button></div>
+<div id="big" role="dialog" aria-modal="true" aria-label="Picture, big"><div class="row"><button id="bprev">Previous</button><span id="bname"></span><button id="bnext">Next</button><button id="bclose">Close</button></div><img id="bimg" alt=""><div></div></div>
+<div id="bar"><div><button id="copy">Copy my answers</button><button id="rest">Yes to all the rest</button><span id="state" role="status"></span><textarea id="box" readonly aria-label="Your answers as text"></textarea></div></div>
+<script>
+const D=/*DATA*/null, KEY='veer_v9_plan_2jan';
+let A={};try{A=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){};count()};
+const $=s=>document.querySelector(s), E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const TABS=[["sc","1  Your answers ("+D.scenes.length+")"],["fi","2  Your first inputs ("+D.first.length+")"],["w","3  New words"],["k","4  All cards ("+D.cards.length+")"],["buy","5  What I need from you"]];
+let tab='sc';
+function play(t){const v=$('#v');$('#player').style.display='block';const go=()=>{v.currentTime=Math.max(0,t-1);v.play().catch(()=>{})};if(v.readyState>0)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.load()}}
+$('#close').onclick=()=>{$('#v').pause();$('#player').style.display='none'};
+const ids=()=>[...D.scenes.map(s=>s.id),...D.first.map(f=>'First input: '+f.title)];
+const has=id=>A[id]&&(A[id].v||(A[id].x||'').trim());
+function choice(c,id,ph){const r=E('div','chips'),y=E('button','yes','Yes'),n=E('button','','Change it'),t=E('textarea');t.placeholder=ph||'What should be different?';t.setAttribute('aria-label',id+': what should be different');
+ const show=()=>{const a=A[id]||{};y.setAttribute('aria-pressed',a.v=='y');n.setAttribute('aria-pressed',a.v=='c');t.classList.toggle('hide',a.v!='c'&&!(a.x||'').trim());c.classList.toggle('y',a.v=='y');c.classList.toggle('c',a.v=='c')};
+ const set=v=>{const a=A[id]||(A[id]={});a.v=a.v==v?'':v;show();save();if(a.v=='c')t.focus()};y.onclick=()=>set('y');n.onclick=()=>set('c');t.value=(A[id]||{}).x||'';t.oninput=()=>{const a=A[id]||(A[id]={});a.x=t.value;if(t.value.trim())a.v='c';y.setAttribute('aria-pressed',a.v=='y');n.setAttribute('aria-pressed',a.v=='c');c.classList.toggle('y',a.v=='y');c.classList.toggle('c',a.v=='c');save()};
+ r.append(y,n);c.append(r,t);show()}
+let B=[],bi=0;
+function big(L,i,name){B=L;bi=i;const d=$('#big');d.style.display='grid';const s=()=>{$('#bimg').src=B[bi];$('#bimg').alt=name;$('#bname').textContent=name+(B.length>1?', picture '+(bi+1)+' of '+B.length:'');$('#bprev').disabled=bi==0;$('#bnext').disabled=bi==B.length-1};s();$('#bprev').onclick=()=>{if(bi)bi--;s()};$('#bnext').onclick=()=>{if(bi<B.length-1)bi++;s()};$('#bclose').focus()}
+const shut=()=>{$('#big').style.display='none'};$('#bclose').onclick=shut;$('#big').onclick=e=>{if(e.target.id=='big'||e.target.id=='bimg')shut()};
+addEventListener('keydown',e=>{if($('#big').style.display!='grid')return;if(e.key=='Escape')shut();if(e.key=='ArrowRight')$('#bnext').click();if(e.key=='ArrowLeft')$('#bprev').click()});
+function pics(L,name){const n=E('div','new'+(L.length==1?' one':''));L.forEach((u,i)=>{const b=E('button','pic'),m=E('img');m.src=u;m.width=1280;m.height=720;m.loading='lazy';m.alt='New picture: '+name;b.append(m);b.title='See it big';b.onclick=()=>big(L,i,name);n.append(b)});return n}
+function rows(R,why){const s=E('div','scroll'),t=E('table','words'),h=E('tr');['','Now','New'].concat(why?['Why']:[]).forEach(x=>h.append(E('th','',x)));t.append(h);R.forEach(r=>{const q=E('tr');q.append(E('td','t',r[0]),E('td','was',r[1]),r[2]==null?E('td','cut','Cut'):E('td','',r[2]));if(why)q.append(E('td','was',r[3]||''));t.append(q)});s.append(t);return s}
+function draw(){const m=$('#main');m.replaceChildren();$('#tabs').replaceChildren(...TABS.map(([k,n])=>{const b=E('button','',n);b.setAttribute('role','tab');b.setAttribute('aria-selected',k==tab);b.onclick=()=>{tab=k;draw();scrollTo(0,0)};return b}));
+ if(tab=='sc'){const bar=E('div','chips'),sel=E('select');sel.setAttribute('aria-label','Go to a chapter');sel.append(new Option('Go to a chapter',''));[...new Set(D.scenes.map(s=>s.ch))].forEach(c=>sel.append(new Option(c,c)));sel.onchange=()=>{const e=[...document.querySelectorAll('[data-ch]')].find(x=>x.dataset.ch==sel.value);if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-70)};const o=E('button','','Only what I haven\'t answered');o.setAttribute('aria-pressed','false');o.onclick=()=>{const on=o.getAttribute('aria-pressed')!='true';o.setAttribute('aria-pressed',on);document.querySelectorAll('[data-id]').forEach(c=>c.classList.toggle('hide',on&&!!has(c.dataset.id)))};bar.append(sel,o);m.append(bar,E('p','soft','The '+D.open+' scenes you left without an answer follow the idea that stood next to them on the last page. The 7 cuts you chose are in, the other 20 lines stay.'));
+  D.scenes.forEach(s=>{const c=E('section','card');c.dataset.ch=s.ch;c.dataset.id=s.id;const h=E('div','head');h.append(E('span','num',s.n+'.'),E('h2','',s.t),E('span','soft',s.ch));c.append(h);s.you.forEach(y=>c.append(E('p','you','You: '+y)));c.append(E('p','what',s.what));
+   const g=E('div','grid'),o=E('div'),n=E('div'),q=E('div','old');o.append(E('p','lab','Before'));const gone=!s.pics.length&&!s.clip&&s.cut;s.old.forEach(p=>{const b=E('button','pic'+(gone?' gone':'')),i=E('img');i.src=p[2];i.width=560;i.height=315;i.loading='lazy';i.alt='Version 8 at '+p[0];b.append(i,E('span','',p[0]));if(gone)b.append(E('i','','Cut'));b.title='Play version 8 from here';b.onclick=()=>play(p[1]);q.append(b)});o.append(q);
+   if(s.pics.length){n.append(E('p','lab','New'),pics(s.pics,'scene '+s.n))}if(s.clip){const l=E('p','lab',s.clip[1]);if(s.pics.length)l.style.marginTop='12px';const v=E('video','clip');v.src='Your answers - clips/'+s.clip[0];v.controls=true;v.preload='metadata';n.append(l,v)}
+   if(s.lines.length){const l=E('p','lab','The words');if(n.children.length)l.style.marginTop='14px';n.append(l,rows(s.lines))}g.append(o,n);c.append(g);choice(c,s.id);m.append(c)})}
+ if(tab=='fi'){D.first.forEach(f=>{const c=E('section','card');c.append(E('h2','',f.title),E('p','what',f.what),pics(f.pics,f.title.toLowerCase()));choice(c,'First input: '+f.title);m.append(c)})}
+ if(tab=='w'){m.append(E('p','','Your answers changed the words in '+D.w.a+' lines, and '+D.w.cut+' lines are cut. You see most of those next to their scenes. Here are the other '+D.w.o+', which I changed myself.'));
+  D.w.g.forEach(g=>{m.append(E('h2','sec',g.title),E('p','',g.what),rows(g.rows,g.why))});const c=E('section','card');c.append(E('h2','','Your corrections'));choice(c,'New words','Write the time and how you would say it');m.append(c)}
+ if(tab=='k'){m.append(E('p','','Every name, place, date, court, number and quote that comes on screen, by the times of version 8. Never named: the young woman, the trader, his daughters, villagers, the acquitted men, and the officer in the van.'));const r=E('div','chips'),i=E('input');i.type='search';i.placeholder='Find a name or a word';i.setAttribute('aria-label','Find a name or a word');const sel=E('select');sel.setAttribute('aria-label','Kind');sel.append(new Option('All kinds',''));Object.entries(D.kinds).forEach(([k,n])=>sel.append(new Option(n,k)));const cnt=E('span','soft');r.append(i,sel,cnt);m.append(r);const s=E('div','scroll'),t=E('table');s.append(t);m.append(s);
+  const fill=()=>{t.replaceChildren();const h=E('tr');['','Kind','On screen','Under it','The voice says'].forEach(x=>h.append(E('th','',x)));t.append(h);const q=i.value.trim().toLowerCase();let n=0;D.cards.forEach(c=>{if(sel.value&&c[1]!=sel.value)return;if(q&&!c.join(' ').toLowerCase().includes(q))return;n++;const r=E('tr');r.append(E('td','t',c[0]),E('td','was',D.kinds[c[1]]),E('td','',c[2]),E('td','was',c[3]),E('td','was',c[4]));t.append(r)});cnt.textContent=n+' cards'};i.oninput=fill;sel.onchange=fill;fill();const c=E('section','card');c.append(E('h2','','Your corrections'));choice(c,'The cards','Write the time and what should be different');m.append(c)}
+ if(tab=='buy'){m.append(E('p','','Nothing of this stops the work. I use test pictures until you have them.'));D.buy.forEach(b=>{const c=E('section','card');c.append(E('h2','',b[0]),E('p','',b[1]));if(b[2]){const p=E('p'),a=E('a','',b[3]);a.href=b[2];a.target='_blank';a.rel='noopener';p.append(a);c.append(p)}m.append(c)})}
+}
+function text(){const o=['My answers on the new pictures (page of 2 January, evening)'],I=[...ids(),'New words','The cards'],y=[],c=[],n=[];I.forEach(id=>{const a=A[id]||{},x=(a.x||'').trim().replace(/\s*\n\s*/g,' / ');if(a.v=='c')c.push(id+': '+(x||'change it'));else if(a.v=='y')y.push(id);else if(x)c.push(id+': '+x);else if(id!='New words'&&id!='The cards')n.push(id)});
+ if(c.length)o.push('Change:',...c);if(y.length)o.push(y.length==ids().length?'Yes to everything.':n.length?'Yes to: '+y.join('; '):'Yes to all the others.');if(n.length)o.push('Not answered: '+n.join('; '));return o.join('\n')}
+function count(){const I=ids();let y=0,c=0;I.forEach(i=>{const v=(A[i]||{}).v;if(v=='y')y++;if(v=='c')c++});$('#state').textContent=y+' yes, '+c+' to change, '+(I.length-y-c)+' open'}
+$('#rest').onclick=()=>{ids().forEach(i=>{if(!has(i))A[i]={v:'y'}});save();const y=scrollY;draw();scrollTo(0,y)};
+$('#copy').onclick=async()=>{const t=text();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}const b=$('#box');b.style.display='block';b.value=t;if(!ok){b.select();try{ok=document.execCommand('copy')}catch(e){}}$('#state').textContent=ok?'Copied. Paste it into the chat.':'Select the text below and copy it.'};
+draw();count();
+</script></body></html>

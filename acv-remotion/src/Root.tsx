@@ -26,6 +26,7 @@ import { RegVeerI06Chennai } from "./acv/veer/VeerI06Chennai";
 import { RegVeerCh3Maps } from "./acv/veer/VeerCh3Maps";
 import { RegVeerCh2TwoStates } from "./acv/veer/VeerCh2TwoStates";
 import { RegVeerIntroRecord } from "./acv/veer/VeerIntroRecord";
+import { RegVeerV9Maps } from "./acv/veer/VeerV9Maps";
 import { MyComposition } from "./Composition";
 import { BuiltUpCount } from "./acv/BuiltUpCount";
 import { BUILTUP_MAP_FRAMES, BuiltUpMap } from "./acv/BuiltUpMap";
@@ -61,6 +62,7 @@ export const RemotionRoot: React.FC = () => {
       <RegVeerCh3Maps />
       <RegVeerCh2TwoStates />
       <RegVeerIntroRecord />
+      <RegVeerV9Maps />
       <Composition id="ACV-BuiltUpCount" component={BuiltUpCount} durationInFrames={192} fps={24} width={1920} height={1080} />
       <Composition id="CH00-BuiltUpMap" component={BuiltUpMap} durationInFrames={BUILTUP_MAP_FRAMES} fps={24} width={1920} height={1080} />
       <Composition id="CH01-LakeToStation3D" component={LakeToStation3D} durationInFrames={LAKE3D_FRAMES} fps={24} width={1920} height={1080} />

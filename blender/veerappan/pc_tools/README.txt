@@ -75,3 +75,6 @@ patch_nightpath.sh   next start: the men in pictures 1 to 350 of the night path
   tmax_test.py    -- OUT_FOLDER picture ...: does this scene have black specks from too few transparent bounces? The same picture with 32 and 128
   flame_pc.sh     the film's last picture, version 2 (brass lamp that stands on its stone): 1 day still, 124 pictures of the lamp, mix by flame_standing_v1.py, clip. Last job of the loop. Tested from start to end in small on 29 Dec
   flame_pc_v2-circles.sh   the same with the lamp moved in circles (594 pictures, flame_comp_v2.py): only if the user prefers it
+
+2 Jan 2027:
+  smear_check.py  -- clip [clip ...]: finds single pictures in which 1 man or thing is suddenly smeared (something jumps inside the open shutter). Found the 125 smeared pictures of the 5-men walk. Run it on every new clip with people

@@ -1,0 +1,4 @@
+import bpy, os, sys
+a = sys.argv[sys.argv.index("--") + 1:]; sc = bpy.context.scene; t = next(n for n in bpy.data.materials["ACV_sub_film"].node_tree.nodes if n.type == "TEX_IMAGE"); t.image = bpy.data.images.load(a[0]); t.image.colorspace_settings.name = t.image.colorspace_settings.name
+sc.render.resolution_percentage = int(os.environ.get("PCT", "100")); sc.cycles.samples = int(os.environ.get("SMP", "64")); pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "OPTIX"; pr.get_devices(); [setattr(d, "use", d.type == "OPTIX") for d in pr.devices]; sc.cycles.device = "GPU"; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
+for f in a[2].split(","): sc.frame_set(int(f)); sc.render.filepath = f"{a[1]}{int(f):04d}.png"; bpy.ops.render.render(write_still=True); print("[neg]", f, flush=True)

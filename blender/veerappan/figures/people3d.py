@@ -18,8 +18,9 @@ SIT = {"leader-tall-sitting": dict(k=1.40, head=1.0), "gang-rifle-sitting": dict
 PLAIN_STRAPS = ("leader-tall", "leader-tall-sitting")
 BLACK_HAIR = ("leader-tall", "leader-tall-sitting")
 _mesh = {}
+DRY = os.environ.get("ACV_DRY", "0") == "1"      # 2 Jan 2027: True in scenes without rain: with the wet hair of the opening his head shone like plastic in the sun
 AS_IS = ()          # models that already walk along +Y
-FACE = os.environ.get("ACV_FACE", "outline")      # 27 Dec 2026, 18:19, user: "Or just show the face structure in silhouette, as all I see some rounded face." outline = forehead, nose and chin keep their shape and are pure black; smooth = the plain round front of the scenes before that
+FACE = os.environ.get("ACV_FACE", "smooth")      # 2 Jan 2027, 18:05, user: "No faces please, somehow cover them." smooth = no nose, no chin, no glasses, and every head turned away (facecheck.py measures it); the black outline of 27 Dec is only for the finished ambulance scenes. 27 Dec 2026, 18:19, user: "Or just show the face structure in silhouette, as all I see some rounded face." outline = forehead, nose and chin keep their shape and are pure black; smooth = the plain round front of the scenes before that
 
 
 def no_face(me, near=None):
@@ -90,7 +91,7 @@ def look(root, name, amount=None):
             L.new(out, bc)
             for s in ("Metallic", "Roughness"):
                 for k in list(B.inputs[s].links): L.remove(k)
-            B.inputs["Metallic"].default_value = 0; B.inputs["Coat Weight"].default_value = .05; B.inputs["Coat Roughness"].default_value = .4; wet = N.new("ShaderNodeMapRange"); wet.inputs[1].default_value = .66; wet.inputs[2].default_value = .90; wet.inputs[3].default_value = .88; wet.inputs[4].default_value = .52 if root["kind"] not in BLACK_HAIR else .34; L.new(sp.outputs[2], wet.inputs[0]); L.new(wet.outputs[0], B.inputs["Roughness"])      # wet hair and shoulders
+            B.inputs["Metallic"].default_value = 0; B.inputs["Coat Weight"].default_value = .05; B.inputs["Coat Roughness"].default_value = .4; wet = N.new("ShaderNodeMapRange"); wet.inputs[1].default_value = .66; wet.inputs[2].default_value = .90; wet.inputs[3].default_value = .88; wet.inputs[4].default_value = (.52 if root["kind"] not in BLACK_HAIR else .34) + (.30 if DRY else 0); L.new(sp.outputs[2], wet.inputs[0]); L.new(wet.outputs[0], B.inputs["Roughness"])      # wet hair and shoulders
             if edge:
                 lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .30; pw = N.new("ShaderNodeMath"); pw.operation = "MULTIPLY"; L.new(lw.outputs["Facing"], pw.inputs[0]); L.new(f.outputs[0], pw.inputs[1]); q = N.new("ShaderNodeMath"); q.operation = "MULTIPLY"; q.inputs[1].default_value = edge; L.new(pw.outputs[0], q.inputs[0]); mc = max(col); B.inputs["Emission Color"].default_value = (*(c / mc for c in col), 1); L.new(q.outputs[0], B.inputs["Emission Strength"])
             CF.clean(m)      # 28 Dec 2026: no black patches where arm and body touch (the model's own fold picture points the wrong way there)

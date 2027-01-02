@@ -1,0 +1,119 @@
+"""realify_rain.py: a rainy night (RF_RAIN=1), run at the end of realify_plus.py.
+
+Everything is wet, so the lights (lamps, signs, windows, head and tail lights) reflect in the ray-traced scene:
+- roads and flyover decks: darker asphalt, wet all over (roughness .3) with mirror puddles (.02), rain rings on top
+  that break the reflections up; the ground between houses the same; roofs wet with puddles; walls darker with a sheen
+- trees: wet leaves with glints
+- the sky: overcast at night, dark blue-grey above, a warm glow of city light under the clouds at the horizon
+- the air: realify_plus already thickened the haze and the lamp cones (RF_RAIN sets its defaults)
+The falling rain itself is drawn afterwards by post_finish.py --rain, lit by the lights behind each streak.
+Uses names defined in realify.py: bpy, M, N, L, lin, scn, os, math.
+"""
+
+
+def _R(nt, op, a, b=None):
+    n_ = N(nt, "ShaderNodeMath", operation=op)
+    for i, s_ in enumerate((a, b)):
+        if s_ is None: continue
+        if isinstance(s_, (int, float)): n_.inputs[i].default_value = float(s_)
+        else: L(nt, s_, n_.inputs[i])
+    return n_.outputs[0]
+
+
+def _bsdfs(m):
+    return [n for n in m.node_tree.nodes if n.bl_idname == "ShaderNodeBsdfPrincipled"] if m and m.node_tree else []
+
+
+def _darken(m, f):
+    nt = m.node_tree
+    for bs in _bsdfs(m):
+        inp = bs.inputs["Base Color"]
+        if inp.links:
+            src = inp.links[0].from_socket
+            mx = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); mx.inputs[0].default_value = 1.0
+            L(nt, src, mx.inputs[6]); mx.inputs[7].default_value = (f, f, f, 1); L(nt, mx.outputs[2], inp)
+        else:
+            c = inp.default_value; inp.default_value = (c[0] * f, c[1] * f, c[2] * f, c[3])
+
+
+def _wet_rough(m, dry_to, wet_to):
+    """the dry -> wet roughness ranges that realify and realify_plus made (dry end .8 to .95, wet end under .4)"""
+    k = 0
+    for n in m.node_tree.nodes:
+        if n.bl_idname == "ShaderNodeMapRange" and not n.inputs["To Min"].links:
+            a, b = n.inputs["To Min"].default_value, n.inputs["To Max"].default_value
+            if 0.8 < a < 0.95 and b < 0.4:
+                n.inputs["To Min"].default_value = dry_to; n.inputs["To Max"].default_value = wet_to; k += 1
+    return k
+
+
+def _rough_const(m, old, new):
+    """a fixed wall roughness fed through a float Mix (the house materials): old -> new"""
+    for n in m.node_tree.nodes:
+        if n.bl_idname == "ShaderNodeMix" and n.data_type == "FLOAT" and not n.inputs[2].links and abs(n.inputs[2].default_value - old) < 1e-3:
+            n.inputs[2].default_value = new
+
+
+def _ripples(m, strength=0.45, scale=4.0):
+    """rain rings: around each random drop point a ring that fades out, two layers, as a bump on the wet surface"""
+    nt = m.node_tree
+    for bs in _bsdfs(m):
+        tc = nt.nodes.new("ShaderNodeTexCoord"); h = None
+        for sc, ph in ((scale, 0.0), (scale * 0.61, 2.1)):
+            mp = N(nt, "ShaderNodeMapping"); mp.inputs["Location"].default_value = (ph, ph * 0.7, 0.0)
+            L(nt, tc.outputs["Object"], mp.inputs["Vector"])
+            vo = N(nt, "ShaderNodeTexVoronoi", voronoi_dimensions="2D"); vo.inputs["Scale"].default_value = sc
+            L(nt, mp.outputs[0], vo.inputs["Vector"])
+            rs = N(nt, "ShaderNodeSeparateColor"); L(nt, vo.outputs["Color"], rs.inputs[0])
+            ring = _R(nt, "SINE", _R(nt, "SUBTRACT", _R(nt, "MULTIPLY", vo.outputs["Distance"], 25.0), _R(nt, "MULTIPLY", rs.outputs[0], 6.283)))
+            fade = _R(nt, "MAXIMUM", _R(nt, "SUBTRACT", 1.0, _R(nt, "MULTIPLY", vo.outputs["Distance"], 1.6)), 0.0)
+            r_ = _R(nt, "MULTIPLY", ring, _R(nt, "MULTIPLY", fade, fade))
+            h = r_ if h is None else _R(nt, "ADD", h, _R(nt, "MULTIPLY", r_, 0.7))
+        bump = N(nt, "ShaderNodeBump"); bump.inputs["Strength"].default_value = strength; bump.inputs["Distance"].default_value = 0.004
+        L(nt, h, bump.inputs["Height"])
+        if bs.inputs["Normal"].links: L(nt, bs.inputs["Normal"].links[0].from_socket, bump.inputs["Normal"])
+        L(nt, bump.outputs[0], bs.inputs["Normal"])
+
+
+_done = []
+for m in list(M):
+    nm = m.name
+    if not m.node_tree: continue
+    if nm.startswith("ACV_road_") or nm == "ACV_junction_roads":
+        _wet_rough(m, 0.3, 0.02); _darken(m, 0.72); _ripples(m); _done.append(nm)
+    elif nm == "ACV_flyovers":
+        _wet_rough(m, 0.3, 0.02); _darken(m, 0.82); _ripples(m, 0.35); _done.append(nm)
+    elif nm == "ACV_terrain":
+        _wet_rough(m, 0.45, 0.03); _darken(m, 0.65); _ripples(m, 0.35); _done.append(nm)
+    elif nm == "ACV_fill_houses":
+        _wet_rough(m, 0.4, 0.03); _rough_const(m, 0.85, 0.5); _darken(m, 0.82); _done.append(nm)
+    elif nm == "ACV_bld":
+        _rough_const(m, 0.85, 0.5); _darken(m, 0.85); _done.append(nm)
+    elif nm.startswith("ACV_tree") or nm.startswith("ACV_trunk") or nm == "ACV_fill_trees":
+        for bs in _bsdfs(m):
+            if not bs.inputs["Roughness"].links: bs.inputs["Roughness"].default_value = 0.4
+            try: bs.inputs["Specular IOR Level"].default_value = 0.55
+            except Exception: pass
+        _done.append(nm)
+print("realify_rain: wet", len(_done), "materials", flush=True)
+
+# ---- the sky: overcast night, a warm city glow under the clouds near the horizon ----
+_W = scn.world; _wt = _W.node_tree
+_bgs = [n for n in _wt.nodes if n.bl_idname == "ShaderNodeBackground"]
+for n in _bgs:
+    if n.inputs["Color"].links:                      # the one the camera sees (fed by the sky texture)
+        tc = _wt.nodes.new("ShaderNodeTexCoord"); sp = _wt.nodes.new("ShaderNodeSeparateXYZ"); _wt.links.new(tc.outputs["Generated"], sp.inputs[0])
+        mr = _wt.nodes.new("ShaderNodeMapRange"); _wt.links.new(sp.outputs["Z"], mr.inputs[0])
+        mr.inputs["From Min"].default_value = -0.03; mr.inputs["From Max"].default_value = 0.5
+        rp = _wt.nodes.new("ShaderNodeValToRGB"); el = rp.color_ramp.elements
+        el[0].position, el[0].color = 0.0, lin("#6A5446"); el[1].position, el[1].color = 1.0, lin("#141A24")
+        e = el.new(0.12); e.color = lin("#413F46"); e = el.new(0.45); e.color = lin("#222A37")
+        _wt.links.new(mr.outputs[0], rp.inputs[0])
+        cl = _wt.nodes.new("ShaderNodeTexNoise"); cl.inputs["Scale"].default_value = 2.5; cl.inputs["Detail"].default_value = 6.0
+        _wt.links.new(tc.outputs["Generated"], cl.inputs["Vector"])
+        ov = _wt.nodes.new("ShaderNodeMix"); ov.data_type = "RGBA"; ov.blend_type = "OVERLAY"; ov.inputs[0].default_value = 0.22
+        _wt.links.new(rp.outputs[0], ov.inputs[6]); _wt.links.new(cl.outputs["Color"], ov.inputs[7])
+        _wt.links.new(ov.outputs[2], n.inputs["Color"]); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_SKY", "1.7"))
+    else:                                            # the light the scene gets from the sky: darker, cooler under rain clouds
+        n.inputs["Color"].default_value = lin("#243040"); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_FILL", "2.2"))
+print("realify_rain: overcast sky", flush=True)

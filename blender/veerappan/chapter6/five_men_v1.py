@@ -25,8 +25,8 @@ def halt(f, at, T=7.0):
     o = next(c for c in f.children if c.name.endswith("_body")); K = o.data.shape_keys; ks = [k.co.x for k in W.curves(K.animation_data.action)[0].keyframe_points]; s, cyc = ks[0], ks[2] - ks[0]; n = round(((at - s) / cyc - .267) * 2) / 2 + .267; f0 = s + n * cyc - T; w = lambda x: x if x <= f0 else f0 + T * (1 - math.exp(-(x - f0) / T)); X = np.arange(-2, FRAMES + 4)
     for ad in [K.animation_data, f.animation_data] + [c.animation_data for c in f.children if c is not o and c.animation_data]:
         for c in W.curves(ad.action):
-            v = [c.evaluate(w(x)) + (math.radians(.9 if c.array_index == 2 else .25) * min(1, max(0, (x - f0) / 40)) * math.sin((x - f0) / (19 + 7 * c.array_index) + at) if ad is f.animation_data and c.data_path == 'rotation_euler' else 0) for x in X]; c.keyframe_points.clear(); c.keyframe_points.add(len(X)); c.keyframe_points.foreach_set("co", np.stack([X, v], 1).astype(np.float32).ravel())
-            for i, k in enumerate(c.keyframe_points): k.interpolation = "CONSTANT" if ad is K.animation_data and i + 1 < len(v) and v[i + 1] < v[i] else "LINEAR"
+            v = [c.evaluate(w(x)) + (math.radians(.9 if c.array_index == 2 else .25) * min(1, max(0, (x - f0) / 40)) * math.sin((x - f0) / (19 + 7 * c.array_index) + at) if ad == f.animation_data and c.data_path == 'rotation_euler' else 0) for x in X]; c.keyframe_points.clear(); c.keyframe_points.add(len(X)); c.keyframe_points.foreach_set("co", np.stack([X, v], 1).astype(np.float32).ravel())
+            for i, k in enumerate(c.keyframe_points): k.interpolation = "CONSTANT" if ad == K.animation_data and i + 1 < len(v) and v[i + 1] < v[i] else "LINEAR"
             c.update()
     return f0 + T
 def walker(n, kind, h, a, b, look, speed=.80, phase=0.0, stop=None, gun=False, mir=False, f0=-2):

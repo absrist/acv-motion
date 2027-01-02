@@ -3,7 +3,8 @@
 The junction's vehicles are point clouds (one point per vehicle per frame: position, "fr" = frame, "ang" = heading,
 the template's front along +X). For every vehicle in the rendered frame within RF_CARS_R metres of the aim point,
 one spot light sits at its front bumper, aimed along its heading and 12 degrees down, so each car throws a warm
-pool of light on the wet asphalt (and its reflection). Tail lights stay the emissive faces realify already made.
+pool of light on the wet asphalt (and its reflection), and a small red point light sits at its rear bumper: the red
+glow of the tail lights on the road behind it, and their red streaks in the wet road.
 Uses names defined in realify.py: bpy, scn, Vector, math, os, c0.
 """
 import numpy as np
@@ -22,6 +23,15 @@ def _light(kind_en):
         except Exception: pass
         _data[kind_en] = ld
     return _data[kind_en]
+
+
+def _tail(kind_en):
+    k = ("tail", kind_en)
+    if k not in _data:
+        ld = bpy.data.lights.new("taillight_%.1f" % kind_en, "POINT"); ld.energy = float(os.environ.get("RF_TAIL_W", "7")) * kind_en
+        ld.color = (1.0, 0.05, 0.025); ld.shadow_soft_size = 0.12
+        _data[k] = ld
+    return _data[k]
 
 
 _coll = bpy.data.collections.new("RF_headlights"); scn.collection.children.link(_coll)
@@ -51,5 +61,7 @@ for o in list(bpy.data.objects):
         lo.location = wp + f * half + Vector((0, 0, hz))
         d = Vector((f.x * math.cos(_tilt), f.y * math.cos(_tilt), -math.sin(_tilt)))
         lo.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+        lt = bpy.data.objects.new("tl_%05d" % _n, _tail(en)); _coll.objects.link(lt)
+        lt.location = wp - f * half + Vector((0, 0, hz * 1.05))
         _n += 1
 print("realify_cars: headlights", _n, "frame", _fr, flush=True)

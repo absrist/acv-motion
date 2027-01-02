@@ -290,7 +290,8 @@ for m in M:
         col = mixc(nt, front, lin("#FF1A0A"), lin("#FFF1DA"))
         bs.inputs["Base Color"].default_value = lin("#300808")
         L(nt, col, bs.inputs["Emission Color"])
-        st_ = mixf(nt, front, 6.0 if NIGHT else 0.5, 14.0 if NIGHT else 0.8); L(nt, st_, bs.inputs["Emission Strength"])
+        kg_ = float(os.environ.get("RF_CAR_GLOW", "1.0")) if NIGHT else 1.0      # the traffic streams: red tails, white heads
+        st_ = mixf(nt, front, (6.0 if NIGHT else 0.5) * kg_, (14.0 if NIGHT else 0.8) * kg_); L(nt, st_, bs.inputs["Emission Strength"])
     elif m.name.startswith("glass |"):
         nt, bs, _ = new_nodes(m); bs.inputs["Base Color"].default_value = lin("#0C1012"); bs.inputs["Roughness"].default_value = 0.08
         bs.inputs["Specular IOR Level"].default_value = 0.6
@@ -322,16 +323,30 @@ if NIGHT:
     keep, seen = [], set()
     rnd.shuffle(pts)
     for p in pts:
-        k = (int(p.x // 38), int(p.y // 38))
+        G_ = float(os.environ.get("RF_LAMP_GRID", "38"))                   # one lamp per G_ m cell
+        k = (int(p.x // G_), int(p.y // G_))
         if k in seen: continue
         seen.add(k); keep.append(p)
+    if os.environ.get("RF_LAMP_NEAR") == "1": keep.sort(key=lambda q: (q.xy - c0.xy).length)   # full rows near the junction
     keep = keep[:int(os.environ.get("RF_LAMPS", "500"))]
-    ld = bpy.data.lights.new("sodium", "POINT"); ld.energy = 900.0; ld.color = (1.0, 0.62, 0.28); ld.shadow_soft_size = 0.12
-    try: ld.use_soft_falloff = False
-    except Exception: pass
+    # RF_LAMP_MIX=1: amber sodium, warm-white and cool-white LED lamps, one kind per 220 m patch (a ward's roads share one)
+    _mix = os.environ.get("RF_LAMP_MIX", "0") == "1"
+
+    def _ltype(p):
+        if not _mix: return 0
+        r_ = (((int(p.x // 220) * 73856093) ^ (int(p.y // 220) * 19349663)) % 1000) / 1000.0
+        return 0 if r_ < 0.45 else (1 if r_ < 0.75 else 2)
+    LCOL = [(1.0, 0.62, 0.28), (1.0, 0.84, 0.62), (0.86, 0.92, 1.0)]; LHEAD = [(1.0, 0.45, 0.12), (1.0, 0.76, 0.46), (0.78, 0.88, 1.0)]
+    LNAME = ["sodium", "warmled", "coolled"]; lds = []
+    for nm_, c_ in zip(LNAME, LCOL):
+        l_ = bpy.data.lights.new(nm_, "POINT"); l_.energy = 900.0; l_.color = c_; l_.shadow_soft_size = 0.12
+        try: l_.use_soft_falloff = False
+        except Exception: pass
+        lds.append(l_)
+    ld = lds[0]
     coll = bpy.data.collections.new("RF_lamps"); scn.collection.children.link(coll)
     for i, p in enumerate(keep):
-        lo = bpy.data.objects.new("lamp_%03d" % i, ld); lo.location = (p.x, p.y, p.z + 9.0); coll.objects.link(lo)
+        lo = bpy.data.objects.new("lamp_%03d" % i, lds[_ltype(p)]); lo.location = (p.x, p.y, p.z + 9.0); coll.objects.link(lo)
     # poles and arms under the sodium lamps (grey steel), so the lights hang from something
     import bmesh
     pb = bmesh.new()
@@ -346,6 +361,32 @@ if NIGHT:
     pbs.inputs["Base Color"].default_value = lin("#4A4C4E"); pbs.inputs["Metallic"].default_value = 0.6; pbs.inputs["Roughness"].default_value = 0.45
     po.data.materials.append(pm)
     for lo in [o for o in coll.objects if o.name.startswith("lamp_")]: lo.location.x -= 1.3; lo.location.z += 0.1
+
+    # glowing lamp heads (RF_HEAD_E > 0): at night a road is read by its row of lamps, not by the light on the wet tarmac
+    HE = float(os.environ.get("RF_HEAD_E", "0"))
+
+    def _heads(name, boxes, col, strength):
+        hb = bmesh.new()
+        for (cx, cy, cz, sx, sy, sz) in boxes:
+            g_ = bmesh.ops.create_cube(hb, size=1.0)
+            for vv in g_["verts"]: vv.co = Vector((vv.co.x * sx + cx, vv.co.y * sy + cy, vv.co.z * sz + cz))
+        hm = bpy.data.meshes.new(name); hb.to_mesh(hm); hb.free()
+        ho = bpy.data.objects.new(name, hm); coll.objects.link(ho)
+        mt = bpy.data.materials.new(name); mt.use_nodes = True; nt_ = mt.node_tree; nt_.nodes.clear()
+        em = nt_.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (col[0], col[1], col[2], 1.0)
+        em.inputs["Strength"].default_value = strength
+        oo = nt_.nodes.new("ShaderNodeOutputMaterial"); nt_.links.new(em.outputs[0], oo.inputs["Surface"])
+        ho.data.materials.append(mt)
+        try: ho.visible_shadow = False
+        except Exception: pass
+        return len(boxes)
+    HS = float(os.environ.get("RF_HEAD_S", "1.0"))                     # head size (1.0 = 0.62 x 0.26 m)
+    if HE > 0:                                                           # under the arm's end, over the light
+        for t_ in range(3):
+            grp = [p for p in keep if _ltype(p) == t_]
+            if grp:
+                print("lamp heads (roads)", LNAME[t_], _heads("RF_heads_" + LNAME[t_], [(p.x - 1.5 + 0.31 * HS, p.y, p.z + 9.26, 0.62 * HS, 0.26 * HS, 0.12 + 0.03 * (HS - 1))
+                                                                              for p in grp], LHEAD[t_] if _mix else LCOL[t_], HE), flush=True)
     # a cool LED set on the flyover decks: sample the deck's top faces
     if fo:
         me = fo.data; mw = fo.matrix_world; dpts = []
@@ -354,13 +395,28 @@ if NIGHT:
                 p = mw @ poly.center
                 if (p.xy - c0.xy).length < 900 and p.z > c0.z + 5: dpts.append(p)
         ld2 = bpy.data.lights.new("led", "POINT"); ld2.energy = 500.0; ld2.color = (0.86, 0.92, 1.0); ld2.shadow_soft_size = 0.2
-        seen2 = set(); n2 = 0
+        ld2w = bpy.data.lights.new("ledwarm", "POINT"); ld2w.energy = 500.0; ld2w.color = (1.0, 0.84, 0.62); ld2w.shadow_soft_size = 0.2
+        seen2 = set(); n2 = 0; dk = []
         rnd.shuffle(dpts)
         for p in dpts:
-            k = (int(p.x // 45), int(p.y // 45))
-            if k in seen2 or n2 > 260: continue
+            G2 = float(os.environ.get("RF_LED_GRID", "45")); k = (int(p.x // G2), int(p.y // G2))
+            if k in seen2 or n2 > int(os.environ.get("RF_LED_MAX", "260")): continue
             seen2.add(k); n2 += 1
-            lo = bpy.data.objects.new("led_%03d" % n2, ld2); lo.location = (p.x, p.y, p.z + 8.0); coll.objects.link(lo)
+            wrm = _mix and _ltype(p) == 0                                  # half the decks warm white, half cool
+            lo = bpy.data.objects.new("led_%03d" % n2, ld2w if wrm else ld2); lo.location = (p.x, p.y, p.z + 8.0); coll.objects.link(lo)
+            if HE > 0: lo.location = (p.x, p.y + 1.3, p.z + 8.1); dk.append((p, wrm))   # hangs from a median pole's arm
+        if HE > 0 and dk:                                                # median poles with one arm on the decks
+            db = bmesh.new()
+            for p, _w in dk:
+                g = bmesh.ops.create_cone(db, cap_ends=True, segments=6, radius1=0.14, radius2=0.08, depth=8.4)
+                for vv in g["verts"]: vv.co += Vector((p.x, p.y, p.z + 4.2))
+                g2 = bmesh.ops.create_cube(db, size=1.0)
+                for vv in g2["verts"]: vv.co = Vector((vv.co.x * 0.12 + p.x, vv.co.y * 1.5 + p.y + 0.75, vv.co.z * 0.12 + p.z + 8.4))
+            dme = bpy.data.meshes.new("RF_deck_poles"); db.to_mesh(dme); db.free()
+            dob = bpy.data.objects.new("RF_deck_poles", dme); coll.objects.link(dob); dob.data.materials.append(pm)
+            for wv, nm_, hc_ in ((False, "RF_heads_led", (0.78, 0.88, 1.0)), (True, "RF_heads_ledwarm", (1.0, 0.76, 0.46))):
+                grp = [p for p, w_ in dk if w_ == wv]
+                if grp: print("lamp heads (decks)", nm_, _heads(nm_, [(p.x, p.y + 1.3, p.z + 8.27, 0.7 * HS, 0.45 * HS, 0.12 + 0.03 * (HS - 1)) for p in grp], hc_, HE), flush=True)
     print("lamps", len(keep), flush=True)
 
 # ---- sun, sky, haze by mood ----
@@ -415,5 +471,40 @@ except Exception: pass
 scn.render.filepath = OUT
 if os.environ.get("RF_SAVE") == "1":
     bpy.ops.wm.save_as_mainfile(filepath=os.path.splitext(OUT)[0] + ".blend", compress=True, copy=True)
-bpy.ops.render.render(write_still=True)
+if os.environ.get("RF_MOVE"):                                          # camera moves (silk_moves.py): one still per time t
+    _sm = {"__name__": "silk_moves"}; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "silk_moves.py"), encoding="utf-8").read(), _sm)
+    scn.render.use_persistent_data = True                               # keep the city loaded between stills (only the camera changes)
+    _clr = float(os.environ.get("RF_CLEAR", "0"))                      # road-level starts: no vehicle right at the lens
+    def _clear_near(pt, r, back=None):
+        """parks the vehicles (this frame's points) and their head/tail lights within r metres of pt far under the
+        ground; back = what an earlier call returned, to put them back"""
+        if back is not None:
+            for o, idx, pos in back[0]:
+                a_ = np.empty(len(o.data.vertices) * 3, np.float32); o.data.attributes["position"].data.foreach_get("vector", a_)
+                a_ = a_.reshape(-1, 3); a_[idx] = pos; o.data.attributes["position"].data.foreach_set("vector", a_.ravel()); o.data.update()
+            for lo in back[1]: lo.hide_render = False
+            return None
+        moved, hid = [], []
+        for o in scn.objects:
+            if o.type != "MESH" or not o.name.startswith("ACV_junction_") or "fr" not in o.data.attributes: continue
+            a_ = np.empty(len(o.data.vertices) * 3, np.float32); o.data.attributes["position"].data.foreach_get("vector", a_); a_ = a_.reshape(-1, 3)
+            w_ = (np.c_[a_, np.ones(len(a_))] @ np.array(o.matrix_world).T)[:, :3]
+            idx = np.nonzero(np.linalg.norm(w_ - np.array(pt), axis=1) < r)[0]
+            if len(idx): moved.append((o, idx, a_[idx].copy())); a_[idx, 2] -= 5000.0; o.data.attributes["position"].data.foreach_set("vector", a_.ravel()); o.data.update()
+        hc = bpy.data.collections.get("RF_headlights")
+        for lo in (hc.objects if hc else []):
+            if (lo.matrix_world.translation - pt).length < r + 3 and not lo.hide_render: lo.hide_render = True; hid.append(lo)
+        print("RF_CLEAR", sum(len(m[1]) for m in moved), "vehicle points,", len(hid), "lights near", tuple(round(c, 1) for c in pt - c0), flush=True)
+        return (moved, hid)
+    for _mv in os.environ["RF_MOVE"].split(","):
+        for _t in [float(x) for x in os.environ.get("RF_TS", "0,0.5,1").split(",")]:
+            _sm["place"](scn.camera, _mv, _t, c0)
+            _bk = _clear_near(c0 + _sm["pose"](_mv, _t)[0], _clr) if (_clr > 0 and _t == 0) else None     # (matrix_world is not updated yet here)
+            scn.render.filepath = "%s_%s_t%03d.png" % (os.path.splitext(OUT)[0], _mv, round(_t * 100))
+            bpy.ops.render.render(write_still=True)
+            if _bk is not None: _clear_near(None, 0, back=_bk)
+            _fw = scn.camera.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+            print("DONE move", _mv, _t, scn.render.filepath, "pitch %.1f lens %.1f" % (math.degrees(math.asin(max(-1, min(1, -_fw.z)))), scn.camera.data.lens), flush=True)
+else:
+    bpy.ops.render.render(write_still=True)
 print("DONE realify", OUT, flush=True)

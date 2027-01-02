@@ -1,0 +1,9 @@
+import bpy, math, sys
+from mathutils import Vector
+a = sys.argv[sys.argv.index("--") + 1:]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=a[0]); sc = bpy.context.scene; ob = [o for o in sc.objects if o.type == "MESH"]
+P = [o.matrix_world @ Vector(c) for o in ob for c in o.bound_box]; lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)]); print("BOX", [round(v, 3) for v in lo], [round(v, 3) for v in hi], "faces", sum(len(o.data.polygons) for o in ob), [m.name for o in ob for m in o.data.materials])
+c = (lo + hi) / 2; r = (hi - lo).length; w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.5, .5, .5, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .7
+l = bpy.data.lights.new("k", "AREA"); l.energy = 90 * r * r / 4; l.size = 1.5; lo_ = bpy.data.objects.new("k", l); sc.collection.objects.link(lo_); lo_.location = c + Vector((-1.2, -1.6, 1.6)) * r; lo_.rotation_euler = (c - lo_.location).to_track_quat("-Z", "Y").to_euler()
+cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); sc.collection.objects.link(co); sc.camera = co; cam.lens = 70; sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.view_settings.view_transform = "AgX"; cp = bpy.context.preferences.addons["cycles"].preferences; cp.get_devices(); [setattr(d, "use", d.type == "OPTIX") for d in cp.devices]; sc.cycles.device = "CPU"; sc.render.resolution_x = sc.render.resolution_y = 640
+for n, d in (("front", (0, -1, .05)), ("left", (1, 0, .05)), ("right", (-1, 0, .05)), ("q", (.7, -.8, .15)), ("back", (.3, 1, .3)), ("top", (.01, -.25, 1))):
+    co.location = c + Vector(d).normalized() * r * 2.1; co.rotation_euler = (c - co.location).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = a[1] + n + ".png"; bpy.ops.render.render(write_still=True)

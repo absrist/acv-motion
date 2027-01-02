@@ -58,10 +58,10 @@ def pick(weighted):
     return weighted[-1][0]
 
 
-WALLS = [("#EDE3CF", 5), ("#F2EEE6", 5), ("#E8D9C0", 3), ("#EBCFC8", 3), ("#CFDDE6", 3), ("#F0D5B5", 2), ("#D3E2CF", 2),
-         ("#EEE2A8", 2), ("#D6D4CF", 2), ("#E3B4A0", 1), ("#D8CFE3", 1), ("#E7C55A", 1), ("#9FC98F", 0.6), ("#8FB8D8", 0.6)]
+WALLS = [("#EFE6D2", 4), ("#F3F1EC", 4), ("#E6D08A", 2), ("#A9D3B0", 2), ("#93BEDF", 2), ("#E8A47E", 2), ("#F0DDA6", 2),   # 2 Jan: Bengaluru colours
+         ("#C9B6DE", 1), ("#DDA98F", 1), ("#BFD98E", 1), ("#D7D5CF", 2), ("#C8795A", 1), ("#7FB9B0", 1), ("#EDC860", 1)]
 ROOFS = [("#9A968D", 55), ("#D9D7D0", 30), ("#93503C", 10), ("#6E6A62", 5)]
-SIGNS = ["#D8262E", "#F2C230", "#2E8B57", "#F4F1E8", "#1F6FB8", "#E86A1C", "#8A2BE2", "#E23C8E", "#19A7A0"]
+SIGNS = ["#D8262E", "#F2C230", "#2E8B57", "#F4F1E8", "#1F6FB8", "#E86A1C", "#F2A33A", "#24C6D8", "#19A7A0"]   # no pink or purple
 # face codes: the alpha of the "hc" face colour tells the material what a face is
 BODY, BLIGHT, SIGN, SHOP, SHUT, PLAIN, TARP, ROOF, SOLAR, STEEL, TANK = 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25
 
@@ -347,13 +347,13 @@ of = node("ShaderNodeVectorMath", operation="ADD"); Lk(cmb.outputs[0], of.inputs
 wn2 = node("ShaderNodeTexWhiteNoise", noise_dimensions="3D"); Lk(of.outputs[0], wn2.inputs["Vector"])
 r1, r2 = wn.outputs["Value"], wn2.outputs["Value"]
 lit = M_("MULTIPLY", win, M_("GREATER_THAN", r1, 0.78 if NIGHT else 2.0))
-wcol = ramp_(r2, [(0.0, "#FFB870"), (0.55, "#FFD9A8"), (0.86, "#E0ECFF")])
+wcol = ramp_(r2, [(0.0, "#FFB46A"), (0.3, "#FFD9A3"), (0.55, "#FFF3DE"), (0.7, "#DDEBFF"), (0.9, "#C4F2E4")])
 # base colour: wall x grime, a plaster texture on top; glass in the windows; roofs of concrete
 gr = node("ShaderNodeTexNoise", Scale=0.35, Detail=6.0); tc = node("ShaderNodeTexCoord"); Lk(tc.outputs["Object"], gr.inputs["Vector"])
 grr = node("ShaderNodeMapRange", **{"From Min": 0.35, "From Max": 0.7, "To Min": 0.62, "To Max": 1.0}); Lk(gr.outputs["Fac"], grr.inputs[0])
-mp = node("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (0.5, 0.5, 0.07); Lk(tc.outputs["Object"], mp.inputs["Vector"])
-st = node("ShaderNodeTexNoise", Scale=5.0, Detail=5.0); Lk(mp.outputs[0], st.inputs["Vector"])
-stn = node("ShaderNodeMapRange", **{"From Min": 0.42, "From Max": 0.68, "To Min": 1.0, "To Max": 0.6}); Lk(st.outputs["Fac"], stn.inputs[0])
+mp = node("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (0.14, 0.14, 0.035); Lk(tc.outputs["Object"], mp.inputs["Vector"])
+st = node("ShaderNodeTexNoise", Scale=5.0, Detail=3.0); Lk(mp.outputs[0], st.inputs["Vector"])
+stn = node("ShaderNodeMapRange", **{"From Min": 0.55, "From Max": 0.78, "To Min": 1.0, "To Max": 0.8}); Lk(st.outputs["Fac"], stn.inputs[0])
 g2 = M_("MULTIPLY", grr.outputs[0], stn.outputs[0])
 cg = node("ShaderNodeCombineColor"); [Lk(g2, cg.inputs[k]) for k in range(3)]
 wc = node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); wc.inputs[0].default_value = 1.0
@@ -371,7 +371,7 @@ def boximg(name, non_color=False, scale=0.25):
 
 pl = boximg("white_plaster_02_diff_2k.jpg"); pln = boximg("white_plaster_02_nor_gl_2k.jpg", True)
 cc = boximg("concrete_floor_worn_001_diff_2k.jpg", False, 0.12)
-pm = node("ShaderNodeMix", data_type="RGBA", blend_type="OVERLAY"); pm.inputs[0].default_value = 0.5
+pm = node("ShaderNodeMix", data_type="RGBA", blend_type="OVERLAY"); pm.inputs[0].default_value = 0.3
 Lk(wc.outputs[2], pm.inputs[6]); Lk(pl.outputs["Color"], pm.inputs[7])
 roofm = is_(ROOF)
 rm_ = node("ShaderNodeMix", data_type="RGBA", blend_type="OVERLAY"); rm_.inputs[0].default_value = 0.75
@@ -398,7 +398,7 @@ sign, shop, blt = is_(SIGN), is_(SHOP), is_(BLIGHT)
 ec = mixc(sign, wcol, at.outputs["Color"]); ec = mixc(shop, ec, lin("#FFD6A0")); ec = mixc(blt, ec, at.outputs["Color"])
 Lk(ec, bs.inputs["Emission Color"])
 if NIGHT:
-    es = M_("ADD", M_("MULTIPLY", lit, M_("ADD", 1.2, M_("MULTIPLY", r2, 1.2))), M_("MULTIPLY", sign, 3.0))
+    es = M_("ADD", M_("MULTIPLY", lit, M_("ADD", 1.2, M_("MULTIPLY", r2, 1.2))), M_("MULTIPLY", sign, 1.3))
     es = M_("ADD", es, M_("ADD", M_("MULTIPLY", shop, 2.2), M_("MULTIPLY", blt, 16.0)))
     Lk(es, bs.inputs["Emission Strength"])
 ho.data.materials.append(m)
