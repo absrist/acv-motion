@@ -17,7 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ST = os.path.join(HERE, "..",
 PLACES = {"ulsoor": dict(npz="lake_ulsoor", c=(0, 0), cam="-400,300", head="130", half="62"),
           "onekm": dict(npz="orr_east", c=(-5270, 2490), cam="-5330,1850", head="5", half="60", white=True),
           "tenkm": dict(npz="city_lakes", fill=("orr_east", "ch04_stopped"), c=(900, -3650), cam="-900,-4300", head="75", half="40", white=True, wide=True, view=(7300, -10300, 340, 40, 36000)),
-          "flats": dict(npz="orr_east", c=(2540, 3010), cam="2500,3000", head="90", half="80")}   # shot 4.6, 10 km of the Outer Ring Road; view = the high camera: x, y, heading, half angle, reach
+          "flats": dict(npz="orr_east", c=(2540, 3010), cam="2500,3000", head="90", half="80"),
+          "market": dict(npz="lake_ulsoor", c=(-1275, -85), cam="-1090,-150", head="289", half="80")}   # shot 4.6, 10 km of the Outer Ring Road; view = the high camera: x, y, heading, half angle, reach
 PLACE = os.environ.get("UL_PLACE", "ulsoor"); PC = PLACES[PLACE]; LAKESIDE = PLACE == "ulsoor"
 D = np.load(os.path.join(ST, "lpcity", PC["npz"] + ".npz")); M = json.loads(str(D["meta"])); rng = np.random.default_rng(11); WIDE = PC.get("wide", False)
 if WIDE: exec(compile(open(os.path.join(HERE, "wide_city.py")).read(), "wide_city.py", "exec"))      # joins several map pieces and sinks the lakes into the ground
@@ -184,6 +185,7 @@ keep = (da < HALF) & (d < 7200) | (np.hypot(cen[:, 0] - CX0, cen[:, 1] - CY0) < 
 _nl = np.hypot(cen[:, 0], cen[:, 1]) < 900; dl = np.full(len(cen), 1e9); dl[_nl] = dist(cen[_nl, 0], cen[_nl, 1], LAKE); BH = np.where(dl < 16, np.minimum(BH, 4.2), BH)   # the boat club and pump rooms on the bank are low
 tower = D["btw"].astype(bool); ROADLINE = None
 if WIDE: keep = wide_keep(cen)
+if PLACE == "market": BH[266] = 16.0      # shot 5.7, Commercial Street: the map data says 54.7 m here, Google's satellite picture shows low roofs
 if PLACE == "flats": keep[[92038, 91961, 52693]] = False      # shot 5.6: these 2 blocks (and the low outline around them) are built in detail by rent_block.py
 if PLACE == "onekm":   # the real line of 100 Feet Road: the middle between its two carriageways in the map data
     _P = unpack("road_primary"); _n = np.concatenate([_P[i] for i in (477, 163)]); _s = np.concatenate([_P[i][::-1] for i in (181, 178)]); _y = np.linspace(1975, 3010, 208); _o = lambda q: q[np.argsort(q[:, 1])]; ROADLINE = np.c_[(np.interp(_y, *_o(_n).T[::-1]) + np.interp(_y, *_o(_s).T[::-1])) / 2, _y]; ROADLINE[:, 0] = np.convolve(np.pad(ROADLINE[:, 0], 12, mode="edge"), np.ones(25) / 25, "valid")

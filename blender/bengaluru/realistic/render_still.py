@@ -3,7 +3,7 @@
   blender -b <scene.blend> --python render_still.py -- <out.png> <look: dawn|night> [samples] [scale%] [x y height heading pitch lens]
 
 Haze is part of every material (height fog worked out per ray, coloured by the same sky), so it costs nothing, has no noise and shows
-in reflections too. Env: UL_EXP exposure, UL_FOG thickness factor, UL_SAVE=1 keeps <out>.blend, UL_MIST=0 no mist sheets.
+in reflections too. Env: UL_EXP exposure, UL_FOG thickness factor, UL_SAVE=1 keeps <out>.blend, UL_MIST=0 no mist sheets, UL_CPU=4 = 4 processor cores, no graphics card.
 """
 import bpy, math, os, sys
 import numpy as np
@@ -77,6 +77,7 @@ for n in (bpy.data.materials["UL_water"].node_tree.nodes if "UL_water" in bpy.da
 # ---- camera, render ----
 cd = bpy.data.cameras.new("UL_cam"); co = bpy.data.objects.new("UL_cam", cd); sc.collection.objects.link(co); sc.camera = co; cd.lens = LENS; cd.clip_start = 1; cd.clip_end = 60000; cd.shift_y = float(E("UL_SHIFTY", "0")); co.location = (CX, CY, LVL + CH); co.rotation_euler = (math.radians(90 - PITCH), 0, math.radians(-HEAD))
 r = sc.render; r.engine = "CYCLES"; c = sc.cycles; pf = bpy.context.preferences.addons["cycles"].preferences; pf.compute_device_type = "METAL"; pf.get_devices(); [setattr(d, "use", d.type == "METAL") for d in pf.devices]; c.device = "GPU"; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .015; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_use_gpu = True; c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 3; c.transparent_max_bounces = 24; c.sample_clamp_indirect = 6; c.caustics_reflective = False; c.caustics_refractive = False; r.use_persistent_data = True
+if E("UL_CPU"): c.device = "CPU"; c.denoising_use_gpu = False; r.threads_mode = "FIXED"; r.threads = int(E("UL_CPU"))      # a small look on N processor cores while another job has the graphics card
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1920, 1080, PCT; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16" if PCT == 100 else "8"; r.filepath = OUT; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = E("UL_AGX", "AgX - Medium High Contrast" if NIGHT else "AgX - High Contrast"); sc.view_settings.exposure = float(E("UL_EXP", "1.3" if NIGHT else "0"))
 if E("UL_SAVE") == "1": bpy.ops.wm.save_as_mainfile(filepath=OUT[:-4] + ".blend", compress=True)
 VIEWS = E("UL_VIEWS")          # several test views in one run: "a:x,y,h,heading,pitch,lens;b:..." -> <out>_a.png, <out>_b.png
