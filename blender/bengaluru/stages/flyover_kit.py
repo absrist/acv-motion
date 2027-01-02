@@ -1,3 +1,4 @@
+import os
 """Silk Board's real flyovers and metro viaduct for the Living Terrain city (2026-12-20, user: "Add the flyover").
 
 Paths: OpenStreetMap ways (terrain/silkboard_flyovers.py -> lpcity/data/silkboard_flyovers.json): the Silkboard Double
@@ -25,6 +26,18 @@ BAND = {"Yellow": "#E5B323", "Phase 2A": "#2E6FB5", "Blue": "#2E6FB5"}
 
 def _smooth(t):
     t = np.clip(t, 0.0, 1.0); return t * t * (3 - 2 * t)
+
+
+def _runs(m):
+    """(first, last) index of each run of True in a boolean array."""
+    out, i, n = [], 0, len(m)
+    while i < n:
+        if m[i]:
+            j = i
+            while j + 1 < n and m[j + 1]: j += 1
+            out.append((i, j)); i = j + 1
+        else: i += 1
+    return out
 
 
 def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, vt_p=None, vt_len=None, seed=11,
@@ -61,6 +74,11 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
         P = np.array([((lo - G["clon"]) * G["mx"] - ax, (la - G["clat"]) * G["my"] - ay) for la, lo in w["nodes"]])
         seg = np.hypot(*np.diff(P, axis=0).T); L0 = seg.sum()
         if w["kind"] == "road" and w["hw"].startswith("secondary") and L0 < 120: continue   # small bridges over drains
+        Wj = (w["lanes"] * LW + 2.6 * k) if w["kind"] == "road" else 14.0 * k
+        x0 = 0.9 * Wj if w["end0"] == "join" else 0.0; x1 = 0.9 * Wj if w["end1"] == "join" else 0.0   # overlap at a split or merge
+        if x0 or x1:
+            t0 = (P[0] - P[1]) / (np.hypot(*(P[0] - P[1])) + 1e-9); t1 = (P[-1] - P[-2]) / (np.hypot(*(P[-1] - P[-2])) + 1e-9)
+            P = np.vstack([P[:1] + t0 * x0, P, P[-1:] + t1 * x1]); seg = np.hypot(*np.diff(P, axis=0).T)
         s0 = np.r_[0, np.cumsum(seg)]
         ss = np.linspace(0, L0, max(2, int(L0 / 4.0) + 1))
         X = np.interp(ss, s0, P[:, 0]); Y = np.interp(ss, s0, P[:, 1])
@@ -68,6 +86,8 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
         if inside.sum() < 3: continue
         i0, i1 = np.nonzero(inside)[0][[0, -1]]
         cut0, cut1 = i0 > 0, i1 < len(ss) - 1
+        sabs = ss[i0:i1 + 1]
+        ext = ((sabs < x0 - 0.01) | (sabs > L0 + x0 + 0.01)) if (x0 or x1) else np.zeros(len(sabs), bool)
         X, Y, ss = X[i0:i1 + 1], Y[i0:i1 + 1], ss[i0:i1 + 1] - ss[i0]; L = ss[-1]
         H = H_LAYER.get(w["layer"], 15.0) * k
         def endh(kind, joins):
@@ -85,8 +105,13 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
             W = 14.0 * k; T = 2.6 * k
         # the street under the deck: terrain + the road ribbons' lift, sampled across the width
         base = np.maximum.reduce([surf(X + nx * o, Y + ny * o) for o in (-W / 2, 0.0, W / 2)]) + 2.6
-        ways.append(dict(w=w, X=X, Y=Y, ss=ss, L=L, h=h, top=base + h, base=base, nx=nx, ny=ny, tx=tx, ty=ty, W=W, T=T,
-                         open0=(w["end0"] == "open" and not cut0) or (w["end0"] == "join" and e0 > 2), open1=(w["end1"] == "open" and not cut1) or (w["end1"] == "join" and e1 > 2)))
+        top = base + h - np.where(ext, 0.03 if w["lanes"] >= 3 else 0.06, 0.0)   # the overlap sits just under the other deck
+        ways.append(dict(w=w, X=X, Y=Y, ss=ss, L=L, h=h, top=top, base=base, ext=ext, nx=nx, ny=ny, tx=tx, ty=ty, W=W, T=T,
+                         open0=(w["end0"] == "open" and not cut0), open1=(w["end1"] == "open" and not cut1)))
+    if os.environ.get("FK_DEBUG"):
+        for d in ways:
+            if d["w"]["id"] in (519734960, 1299917512, 1299917517, 40696221, 40696222):
+                print("FKDBG", d["w"]["id"], "start %.1f %.1f top %.2f" % (d["X"][0], d["Y"][0], d["top"][0]), "end %.1f %.1f top %.2f" % (d["X"][-1], d["Y"][-1], d["top"][-1]), "ext", int(d["ext"].sum()), "W %.1f" % d["W"], flush=True)
     ways.sort(key=lambda d: -max(d["h"]))   # metro first: its piers carry the road deck where they share a line
 
     piers = []
@@ -108,16 +133,20 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
         for sgn in (1, -1):
             off_o, off_i = sgn * W / 2, sgn * (W / 2 - pw)
             Po = np.c_[X + nx * off_o, Y + ny * off_o]; Pi = np.c_[X + nx * off_i, Y + ny * off_i]
-            zt = top + ph
-            strip(Po, Pi, zt, zt, PARA) if sgn == 1 else strip(Pi, Po, zt, zt, PARA)
-            (wall(Pi[::-1], top[::-1], zt[::-1], PARA) if sgn == 1 else wall(Pi, top, zt, PARA))
-            (wall(Po, top, zt, PARA) if sgn == 1 else wall(Po[::-1], top[::-1], zt[::-1], PARA))
+            zt = top + ph; keep = ~d["ext"]
+            for a_, b_ in _runs(keep):
+                sl = slice(a_, b_ + 1); Po_, Pi_, t_, z_ = Po[sl], Pi[sl], top[sl], zt[sl]
+                if len(t_) < 2: continue
+                strip(Po_, Pi_, z_, z_, PARA) if sgn == 1 else strip(Pi_, Po_, z_, z_, PARA)
+                (wall(Pi_[::-1], t_[::-1], z_[::-1], PARA) if sgn == 1 else wall(Pi_, t_, z_, PARA))
+                (wall(Po_, t_, z_, PARA) if sgn == 1 else wall(Po_[::-1], t_[::-1], z_[::-1], PARA))
         if w["kind"] == "road":   # lane dashes, and a solid double line between directions on two-way decks
             n = w["lanes"]; ss = d["ss"]
             offs = [(j - n / 2) * LW for j in range(1, n)]
             for o in offs:
                 solid_line = (w["oneway"] == 0 and abs(o) < 0.1)
                 for i in range(len(ss) - 1):
+                    if d["ext"][i] or d["ext"][i + 1]: continue
                     if not solid_line and (ss[i] % (12.0 * k)) > 6.0 * k: continue
                     for dd in ((-0.25, 0.25),) if not solid_line else ((-0.6, -0.2), (0.2, 0.6)):
                         a0, a1 = o + dd[0] * k, o + dd[1] * k
@@ -138,7 +167,7 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
         # piers: every pier_step where the deck is high enough; one pier carries decks that share a line
         ss = d["ss"]; nxt = pier_step * 0.5
         for i in range(len(ss)):
-            if ss[i] < nxt or solid[i]: continue
+            if ss[i] < nxt or solid[i] or d["ext"][i]: continue
             nxt = ss[i] + pier_step
             if any(math.hypot(X[i] - px, Y[i] - py) < 10.0 * k for px, py in piers): continue
             piers.append((X[i], Y[i]))
