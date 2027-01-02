@@ -1,20 +1,22 @@
-◆  Capturing 6 frames at [2s, 15.5s, 19s, 31.5s, 42.5s, 48s] from tale-short
+◆  Capturing 7 frames at [17.73s, 17.77s, 17.87s, 19.1s, 19.13s, 19.23s, 31.37s] from tale-short
 
    Fonts: 2 loaded
-[hyperframes] snapshot: frame 1/6 at 2s
-[hyperframes] snapshot: frame 2/6 at 15.5s
-[hyperframes] snapshot: frame 3/6 at 19s
-[hyperframes] snapshot: frame 4/6 at 31.5s
-[hyperframes] snapshot: frame 5/6 at 42.5s
-[hyperframes] snapshot: frame 6/6 at 48s
+[hyperframes] snapshot: frame 1/7 at 17.73s
+[hyperframes] snapshot: frame 2/7 at 17.77s
+[hyperframes] snapshot: frame 3/7 at 17.87s
+[hyperframes] snapshot: frame 4/7 at 19.1s
+[hyperframes] snapshot: frame 5/7 at 19.13s
+[hyperframes] snapshot: frame 6/7 at 19.23s
+[hyperframes] snapshot: frame 7/7 at 31.37s
    Revision: none (inputs-changed)
    State: C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\.hyperframes\video-state.json
 
-◇  6 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-00-at-2s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-01-at-15.5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-02-at-19s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-03-at-31.5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-04-at-42.5s.png
-   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-05-at-48s.png
+◇  7 snapshots saved to C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-00-at-17.73s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-01-at-17.77s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-02-at-17.87s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-03-at-19.1s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-04-at-19.13s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-05-at-19.23s.png
+   C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\frame-06-at-31.37s.png
    C:\Users\ACV\Documents\ACV-CLAUDE-Tools\motion\hf-kk\tale-short\snap_0\contact-sheet.jpg (grid view for AI review)

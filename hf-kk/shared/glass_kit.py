@@ -69,7 +69,7 @@ class Glass(Page):
         self.tw(f"#{i} .cam", dict(scale=cam[0], rotation=rot), dict(scale=cam[1], rotation=-rot), a - lead, b - a + lead)
         if kick: self.beats(f"#{i} .kk", dict(scale=1 + kick), dict(scale=1), a, b)
         for t in hit or ():
-            if a - .01 <= t < b: self.js.append(f'tl.fromTo("#{i} .kk",{{scale:1.12,x:-22,y:12}},{{scale:1.0,x:0,y:0,duration:.55,ease:"elastic.out(1.1,0.22)",immediateRender:false}},{self.nn(t)});')
+            if a - .01 <= t < b: self.js.append(f'tl.fromTo("#{i} .kk",{{scale:1.12}},{{scale:1.0,duration:.7,ease:"power2.out",immediateRender:false}},{self.nn(t)}).fromTo("#{i} .kk",{{x:-22,y:12}},{{x:0,y:0,duration:.55,ease:"elastic.out(1.1,0.22)",immediateRender:false}},{self.nn(t)});')
         if lead:
             f = "inset(0% 0% 0% 100%)" if tin == "glass" else "inset(0% 100% 0% 0%)"
             self.tw(f"#{i} .in", dict(clipPath=f), dict(clipPath="inset(0% 0% 0% 0%)"), a - lead, d, "power1.inOut")
@@ -145,7 +145,7 @@ class Glass(Page):
             if not i: continue
             self.tw(f"#{i} img", dict(objectPosition=f"{pos[0]}% 50%"), dict(objectPosition=f"{pos[1]}% 50%"), a, d)
             if kick and k == "t": self.beats(f"#{i} .in", dict(scale=1 + kick), dict(scale=1), a, b)
-            for t in hit: self.js.append(f'tl.fromTo("#{i} .in",{{scale:1.1,x:-20}},{{scale:1,x:0,duration:.55,ease:"elastic.out(1.1,0.22)",immediateRender:false}},{self.nn(t)});')
+            for t in hit: self.js.append(f'tl.fromTo("#{i} .in",{{scale:1.1}},{{scale:1,duration:.7,ease:"power2.out",immediateRender:false}},{self.nn(t)}).fromTo("#{i} .in",{{x:-20}},{{x:0,duration:.55,ease:"elastic.out(1.1,0.22)",immediateRender:false}},{self.nn(t)});')
 
     def water(self, a, b, y, c1, c2, hits=(), beat=None):
         """the water body with a swinging surface; jumps at every hit"""
