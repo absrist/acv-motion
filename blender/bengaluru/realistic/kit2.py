@@ -46,3 +46,25 @@ def k2_swap(night=False, wet=.8, kit=None):
         for el, (h, w) in zip(e, K2PAL): el.position = acc; el.color = (*_k2l(h), 1.); acc += w
         L(so(rc, "Value", True), rp.inputs[0]); st = N("GeometryNodeStoreNamedAttribute"); st.data_type = "FLOAT_COLOR"; st.domain = "INSTANCE"; st.inputs["Name"].default_value = "vcol"; L(rp.outputs[0], so(st, "Value")); L(ip.outputs[0], st.inputs["Geometry"]); [t.links.remove(l) for l in list(go.inputs[0].links)]; L(st.outputs[0], go.inputs[0]); done[kd] = len(o.data.vertices)
     print("kit2: swapped", done, flush=True)
+
+def k2_ground(pre=("UL_road", "UL_km_road", "UL_lane", "UL_edge", "UL_land", "VS_")):
+    """a mesh of everything a wheel can stand on; gives the height under a point (user, 2 Jan: "The wheels of the vehicles aren't touching the road, check for all")"""
+    from mathutils.bvhtree import BVHTree; V, F = [], []
+    for o in sc.objects:
+        if o.type == "MESH" and o.name.startswith(pre) and not o.hide_render and len(o.data.polygons): k = len(V); M = o.matrix_world; V += [tuple(M @ v.co) for v in o.data.vertices]; F += [[k + i for i in q.vertices] for q in o.data.polygons]
+    t = BVHTree.FromPolygons(V, F); return lambda x, y, z: (lambda h: None if h[0] is None else h[0].z)(t.ray_cast(_V2((x, y, z + 1.2)), _V2((0, 0, -1)), 6.))
+def k2_settle(**k):
+    """puts every swapped vehicle on the road: height and slope from the road under its front and rear wheels. Call after k2_swap()"""
+    g = k2_ground(**k); al, bad, far = [], 0, 0
+    for o in list(sc.objects):
+        kd = o.name[5:].split(".")[0]
+        if not o.name.startswith("UL_V_") or not o.modifiers or kd not in K2: continue
+        me = o.data; n = len(me.vertices); c = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", c); c = c.reshape(-1, 3); r = np.empty(n, np.float32); me.attributes["r"].data.foreach_get("value", r); xs = [v.co.x for v in K2[kd][0].vertices]; h = (max(xs) - min(xs)) * .31; tl = np.zeros(n, np.float32)
+        for i in range(n):
+            if c[i, 2] < -500: continue
+            ca, sa = _m2.cos(r[i]), _m2.sin(r[i]); zf, zr = g(c[i, 0] + ca * h, c[i, 1] + sa * h, c[i, 2]), g(c[i, 0] - ca * h, c[i, 1] - sa * h, c[i, 2])
+            if zf is None or zr is None: bad += 1; continue
+            if abs(zf - zr) > .12 * 2 * h: zf = zr = g(*c[i]) or c[i, 2]; far += 1      # a wheel over a kerb: stay level
+            al.append(c[i, 2] - (zf + zr) / 2); c[i, 2] = (zf + zr) / 2 + .002; tl[i] = -_m2.atan2(zf - zr, 2 * h)
+        me.vertices.foreach_set("co", c.ravel()); a = me.attributes.get("tl") or me.attributes.new("tl", "FLOAT", "POINT"); a.data.foreach_set("value", tl); t = o.modifiers[0].node_group; cx = next(q for q in t.nodes if q.type == "COMBXYZ"); q = t.nodes.new("GeometryNodeInputNamedAttribute"); q.inputs["Name"].default_value = "tl"; t.links.new(next(s_ for s_ in q.outputs if s_.name == "Attribute" and s_.enabled), cx.inputs[1]); me.update()
+    al = np.array(al) * 100; print("kit2: wheels, height over the road before: middle %.1f cm, worst %.1f to %.1f cm; now all at 0.2 cm; no road found %d, over a kerb %d, settled %d" % (np.median(al), al.min(), al.max(), bad, far, len(al)), flush=True)

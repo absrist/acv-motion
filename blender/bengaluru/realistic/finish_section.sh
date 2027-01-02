@@ -1,6 +1,6 @@
 #!/bin/bash
 # shot 7.3: grade (past = good side, now and deep = hard side), rain only above the ground, then the number
-set -e; S=/private/tmp/claude-501/s/665838929554/scratchpad; R=~/Documents/ACV-CLAUDE-Tools/motion/blender/bengaluru/realistic; cd $S/t/full73; cp -f ../ACV_Bengaluru_*_side_v1.cube .
+set -e; S=/private/tmp/claude-501/s/665838929554/scratchpad; R=~/Documents/ACV-CLAUDE-Tools/motion/blender/bengaluru/realistic; cd $S/t/${FDIR:-full73}; cp -f ../ACV_Bengaluru_*_side_v1.cube .
 for k in past:good now:hard deep:hard; do n=${k%%:*}; ffmpeg -v error -y -i p_$n.png -vf "lut3d=ACV_Bengaluru_${k##*:}_side_v1.cube" -pix_fmt rgb48be g_$n.png; done
 ffmpeg -v error -y -i g_past.png -i p_past.png -filter_complex "[0]format=gbrp16le[a];[1]format=gbrp16le[b];[a][b]blend=all_expr='A*.45+B*.55',format=rgb48be" -frames:v 1 g2.png && mv g2.png g_past.png      # the good side at 45 %: at full strength the red soil turns orange
 ffmpeg -v error -y -i g_deep.png -vf "eq=gamma=1.10" -pix_fmt rgb48be g2.png && mv g2.png g_deep.png
