@@ -270,6 +270,13 @@ def build(js_path, name, coll, kind="car", tyre_w=None, front_single=False, tyre
                 tb.normal_update()
                 for f in tb.faces: f.material_index = 0 if abs(f.normal.y) > 0.9 else 1    # the outer caps carry the painted rim
                 tm = bpy.data.meshes.new("tmp"); tb.to_mesh(tm); tb.free(); bm.from_mesh(tm); bpy.data.meshes.remove(tm)
+        for wh in J["wheels"]:                              # a dark block between each pair of tyres: no looking through the arches
+            ra = min(wh["r"], (tyre_r or wh["r"]) + 0.12); inner = max(track - tw * 1.1, 0.2)
+            tb = bmesh.new(); bmesh.ops.create_cube(tb, size=1.0)
+            bmesh.ops.scale(tb, vec=Vector((2 * ra, inner, 2 * ra - 0.1)), verts=tb.verts)
+            bmesh.ops.translate(tb, vec=Vector((wh["x"], 0.0, ra + 0.05)), verts=tb.verts)
+            for f in tb.faces: f.material_index = 1
+            tm = bpy.data.meshes.new("tmp"); tb.to_mesh(tm); tb.free(); bm.from_mesh(tm); bpy.data.meshes.remove(tm)
     out = bpy.data.meshes.new(name); bm.to_mesh(out); bm.free()
     out.materials.append(mat); out.materials.append(rub)
     add_view_uvs(out, J)

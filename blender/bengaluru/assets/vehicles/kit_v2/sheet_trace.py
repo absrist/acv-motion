@@ -17,12 +17,12 @@ import cv2
 from PIL import Image, ImageDraw
 
 a_ = [a for a in sys.argv[1:] if not a.startswith("--")]
-flags_with_value = {"--check", "--wheels"}
+flags_with_value = {"--check", "--wheels", "--arch-max"}
 a_ = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and sys.argv[i - 1] not in flags_with_value]
 sheet, out = a_[0], a_[1]
 L_M, W_M, H_M = (float(a_[2]), float(a_[3]), float(a_[4])) if len(a_) >= 5 else (float(a_[2]), None, None)
 opt = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
-check = opt("--check"); NWH = int(opt("--wheels", 2))
+check = opt("--check"); NWH = int(opt("--wheels", 2)); ARCHMAX = float(opt("--arch-max", 99))   # m: the arch cut never bigger (a bus: tyre + 0.1)
 KEEPW = "--keep-wheels" in sys.argv; FULLW = "--full-width" in sys.argv; UNIFORM = "--uniform" in sys.argv or W_M is None
 im = np.asarray(Image.open(sheet).convert("RGBA")); H, W = im.shape[:2]; A = im[..., 3] > 128
 
@@ -136,8 +136,9 @@ wheels.sort(key=lambda d: d["cx"])
 Mb = M.copy()
 if not KEEPW:
     for wh in wheels:
-        ax_ = (int(round((wh["r"] + 0.02) / sx)), int(round((wh["r"] + 0.02) / sz)))
-        cv2.ellipse(Mb.view(np.uint8), (int(round(wh["cx"])), int(round(wh["cy"]))), ax_, 0, 0, 360, 0, -1)
+        ra_ = min(wh["r"], ARCHMAX); ax_ = (int(round((ra_ + 0.02) / sx)), int(round((ra_ + 0.02) / sz)))
+        cy_ = wh["cy"] + (wh["r"] - ra_) / sz                           # a smaller arch still sits on the ground line
+        cv2.ellipse(Mb.view(np.uint8), (int(round(wh["cx"])), int(round(cy_))), ax_, 0, 0, 360, 0, -1)
     Mb = cv2.morphologyEx(Mb.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(bool)
 sp = outline(Mb)
 H_m = ht_px * sz

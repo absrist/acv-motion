@@ -82,9 +82,10 @@ def cut_arm_slab(rider, R, y_in=0.15):
     legs, arms = [], []
     for x in np.arange(chest + 0.03, fist - 0.02, 0.01):
         iv = _intervals(P, x)
-        if len(iv) >= 2: legs.append(iv[0][1]); arms.append(iv[-1][1])
+        ar_ = [I for I in iv[1:] if I[1] < Ht - 0.25]                      # the arm: over the thighs, under the helmet
+        if len(iv) >= 2 and ar_: legs.append(iv[0][1]); arms.append(ar_[0][1])
     if len(legs) < 3: return None
-    z0, z1 = max(legs) + 0.015, max(arms) + 0.03
+    z0, z1 = max(legs) + 0.015, min(max(arms) + 0.03, Ht - 0.30)        # never into the helmet
     if z1 - z0 < 0.04: return None
     import bmesh as _bm
     bx = bpy.data.meshes.new("rj_cut"); b_ = _bm.new()
