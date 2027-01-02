@@ -105,7 +105,11 @@ def over():
             i, x = next((i, x) for i, x in TXT[k] if x.startswith(l))
             if w in DROP or i not in where(): continue
             a8 = next(e[0] for e in old_table(k) if e[4] == i); a1 = where()[i][1]; e0 = next((z[1] for z in S0 if z[0] - .01 <= a8 < z[1] - .01), None); e1 = next((z[1] for z in S1 if z[0] - .01 <= a1 < z[1] - .01), None); q = min(1, (e1 - a1) / (e0 - a8)) if e0 and e1 else 1
-            r.append(((NEW.get(i) or x), off * q, dur * q if dur else dur, w))
+            o_, d_ = off * q, dur * q if dur else dur; g = TITLE[k][1] - .2 if k in TITLE else 0
+            if a1 + o_ < g:      # not while the chapter's title stands
+                pe = next((z[1] for z in S1 if z[0] - .01 <= g < z[1] - .01), g + 9); d_ = max(5.5, d_ - (g - a1 - o_)) if d_ else d_; o_ = g - a1
+                if pe - g < 1.5: i, x = next((j, y) for j, y in TXT[k] if j in where() and where()[j][1] >= pe - .01); o_ = 0.; d_ = d_ and 7.
+            r.append(((NEW.get(i) or x), o_, d_, w))
         N.OVER[k] = r
 over()
 CARDS = json.load(open(HERE + "/v9_cards.json", encoding="utf8")) if os.path.exists(HERE + "/v9_cards.json") else []

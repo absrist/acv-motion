@@ -30,7 +30,7 @@ def cuts(t):      # the picture that stands at film time t: (start, end, code, s
     for k in F.B.ORDER:
         s = F.B.start(k)
         for z in F.segs(k):
-            if s + z[0] - .01 <= t < s + z[1] - .01: m = F.T3.parse(z[2]); return s + z[0], s + z[1], z[2], (m[1] + (t - s - z[0]) * (m[3] or 1), m[0], m[3] or 1) if m else None
+            if s + z[0] - .01 <= t < s + z[1] - .01: m = F.T3.parse(z[2]); return s + z[0], s + z[1], z[2], ((m[1] or 0) + (t - s - z[0]) * (m[3] or 1), m[0], m[3] or 1) if m else None
 fit = lambda ls, big=54, w=1180: int(min(big, w / (.535 * max(len(l) for l in ls))))
 words_ = lambda s: len(s.replace("/", " ").split())
 Y12 = [(237, "1995", "The law runs out."), (239, "1996", "Supreme Court: bail for most of them."), (241, "1997", "The judge starts reading the charges."), (242, "1998", "Still reading, until the end of March."), (243, "1999", "Still no room for the trial.")]
@@ -98,9 +98,11 @@ def auto():
 def settle():
     R = sorted(J, key=lambda c: c["a"]); T = {k: (F.B.start(k), F.B.start(k) + F.TITLE[k][1] - .25) for k in F.TITLE}
     for c in R:
+        p = cuts(c["a"] + .05)
+        if p and p[2] == "K" and c["b"] is None and p[1] - c["a"] < 5: c["a"] = p[1] + .05      # no label on a black picture
         for k, (s0, s1) in T.items():
             if s0 - .2 <= c["a"] < s1 and c["z"] != "R": c["a"] = s1; c["late"] = True
-        p = cuts(c["a"] + .05); c["a"] = max(c["a"], p[0] + .05) if p and c["a"] < p[0] + .05 else c["a"]
+        p = cuts(c["a"] + .05); c["a"] = p[1] + .05 if p and p[1] - c["a"] < .6 and c["b"] is None else c["a"]; p = cuts(c["a"] + .05); c["a"] = max(c["a"], p[0] + .05) if p and c["a"] < p[0] + .05 else c["a"]
         if c["b"] is None:
             c["b"] = c["a"] + c["dur"]; p = cuts(c["a"] + .1)
             if p and p[1] < c["b"] and not (c["run"] and p[1] - c["a"] < 2.6): c["b"] = p[1] - .02 if p[1] - c["a"] >= 1.9 or not c["run"] else c["b"]
