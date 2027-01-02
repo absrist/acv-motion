@@ -21,12 +21,14 @@ elif SHOT == "TENT":      # as Gopal sees it: a long lens, a dark trunk slides a
     d0 = (V3(el.x, el.y, 1.2) - p0); d0.z = 0; d0.normalize(); a_ = p0 + d0 * 3.2; MC.trunk("ACV_near_trunk_0", a_.x + .03, a_.y, -.1, .155, 6.5, bark, 4, (.012, 0), dark=E("BARK", ".22")); MC.trunk("ACV_near_trunk_1", -.40, -3.75, -.1, .125, 6.5, bark, 9, (-.02, 0), dark=E("BARK", ".22"))
     go([(0, p0, V3(el.x - .50, el.y, 1.16), foc), (1, p1, V3(el.x - .62, el.y, 1.10), foc)])
 elif SHOT == "HERO":      # he stands before the lamp and hides it; the camera comes round his back and finds the film camera
-    stand_still(f); MC.sway(f, N, 8, .30); a0, a1, R0 = math.radians(E("A0", "36")), math.radians(E("A1", "-11")), 3.45; P_ = lambda a, r, z: V3(fx + r * math.sin(a), fy - r * math.cos(a), z)
+    stand_still(f); MC.sway(f, N, 8, .30); a0, a1, R0 = math.radians(E("A0", "31")), math.radians(E("A1", "-11")), 3.45; P_ = lambda a, r, z: V3(fx + r * math.sin(a), fy - r * math.cos(a), z)
     K_ = []
     for i in range(5): u = i / 4; a = a0 + (a1 - a0) * u; K_.append((u, P_(a, R0 + .5 * u, 1.34 + .08 * u), V3(fx - 1.05 - .12 * u, fy + 2.6 + .45 * u, 1.34 - .04 * u), V3(fx, fy + .3 + .5 * u, 1.4)))
     go(K_, end=.9)
 elif SHOT == "TAKEN":      # they walk away from us, the camera follows more slowly and loses them in the haze
     for n_ in ("red", "pale"): MC.hold(D.objects["ACV_on_" + n_], D.objects["ACV_" + n_])
+    for o in D.objects:      # 2 single stars in the bright evening sky looked like broken pixels
+        if o.name.startswith("ACV_star"): o.hide_render = True
     go([(0, V3(-.95, 5.3, 1.30), V3(.42, 14.5, 1.05), V3(.45, 13.2, 1.1)), (1, V3(-.30, 10.2, 1.62), V3(.62, 24.0, 1.10), V3(.55, 21.0, 1.1))], r=.12)
 elif SHOT == "QUEUE":      # along the line of people, from behind, and up until the gate is seen
     for i, q in enumerate([o for o in D.objects if o.name.startswith("ACV_queue_")]): MC.sway(q, N, 100 + i, .55, 16)

@@ -11,6 +11,7 @@ SPP = int(argv[2]) if len(argv) > 2 else 48; ONLY = argv[3].split(",") if len(ar
 VIEWS = argv[4].split(",") if len(argv) > 4 else ["front34", "rear34"]
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import veh_build as VB
+import rider_join as RJ
 TYRE_R = {"hatch": 0.31, "sedan": 0.31, "suv": 0.345, "bus_sarige": 0.52, "bus_vajra": 0.52, "auto": 0.205, "truck": 0.485}   # as kit_make
 KINDS = {"scooter": "two_wheeler", "moto": "two_wheeler", "rider": "two_wheeler", "hatch": "car", "sedan": "car", "suv": "car",
          "auto": "auto", "bus": "bus", "truck": "truck"}
@@ -26,6 +27,13 @@ for js in sorted(glob.glob(os.path.join(HERE, "*.json"))):
     ob.color = (*VB.lin(next((v for k, v in PAINT.items() if nm.startswith(k)), "#EDEDEA")), 1.0)
     built.append((nm, ob))
     print("built", nm, kind, "dims", tuple(round(d, 2) for d in ob.dimensions), "faces", len(ob.data.polygons), flush=True)
+for v in (ONLY or []):                       # a seated rider: <bike>_rider_<r> = <bike>_bare + rider_<r> (rider_join)
+    if "_rider_" not in v: continue
+    bike, r_ = v.split("_rider_")
+    ob = RJ.make(os.path.join(HERE, bike + "_bare.json"), os.path.join(HERE, "rider_" + r_ + ".json"), "ACV_k2_" + v, coll,
+                 pose="moto" if bike == "moto" else "scooter", build=VB.build)
+    ob.color = (*VB.lin(PAINT.get(bike, "#2E3F5C")), 1.0); built.append((v, ob))
+    print("built", v, "dims", tuple(round(d, 2) for d in ob.dimensions), flush=True)
 # wet asphalt with puddles
 bpy.ops.mesh.primitive_plane_add(size=400); gp = bpy.context.object
 gm = bpy.data.materials.new("ground"); gm.use_nodes = True; nt = gm.node_tree; gb = nt.nodes["Principled BSDF"]

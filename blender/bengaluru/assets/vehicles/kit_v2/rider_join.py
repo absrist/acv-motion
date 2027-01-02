@@ -62,6 +62,43 @@ def feet_of_rider(R):
     P = np.asarray(R["side_poly"], float); i = np.argmin(P[:, 1]); return float(P[i, 0]), float(P[i, 1])
 
 
+def _intervals(P, x):
+    """the z ranges inside a closed outline along the vertical line at x, bottom first"""
+    A, B = P, np.roll(P, -1, 0); m = ((A[:, 0] - x) * (B[:, 0] - x) < 0)
+    if not m.any(): return []
+    t = (x - A[m, 0]) / (B[m, 0] - A[m, 0]); z = np.sort(A[m, 1] + t * (B[m, 1] - A[m, 1]))
+    return [(z[i], z[i + 1]) for i in range(0, len(z) - 1, 2)]
+
+
+def cut_arm_slab(rider, R, y_in=0.15):
+    """Three views carve a solid plank between the arms and the chest (the side view sees the arms, the front view the chest
+    between them). Cut it away: in front of the chest, between the arms (|y| < y_in), from just over the thighs to just over
+    the forearms, all measured on the side outline. Returns the box or None."""
+    P = np.asarray(R["side_poly"], float); Ht = P[:, 1].max()
+    hz = (P[:, 1] > Ht - 0.24) & (P[:, 1] < Ht - 0.06)
+    if not hz.any(): return None
+    chest = P[hz, 0].max() - 0.06                                          # the visor front, a little back: the chest
+    armz = (P[:, 1] > 0.45) & (P[:, 1] < Ht - 0.30); fist = P[armz, 0].max() if armz.any() else chest
+    legs, arms = [], []
+    for x in np.arange(chest + 0.03, fist - 0.02, 0.01):
+        iv = _intervals(P, x)
+        if len(iv) >= 2: legs.append(iv[0][1]); arms.append(iv[-1][1])
+    if len(legs) < 3: return None
+    z0, z1 = max(legs) + 0.015, max(arms) + 0.03
+    if z1 - z0 < 0.04: return None
+    import bmesh as _bm
+    bx = bpy.data.meshes.new("rj_cut"); b_ = _bm.new()
+    _bm.ops.create_cube(b_, size=1.0); b_.to_mesh(bx); b_.free()
+    co = bpy.data.objects.new("rj_cut", bx); bpy.context.scene.collection.objects.link(co)
+    co.location = ((chest + fist + 0.4) / 2, 0.0, (z0 + z1) / 2); co.scale = (fist + 0.4 - chest, 2 * y_in, z1 - z0)
+    md = rider.modifiers.new("rj_cut", "BOOLEAN"); md.operation = "DIFFERENCE"; md.solver = "EXACT"; md.object = co
+    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(rider.evaluated_get(dg))
+    old = rider.data; rider.modifiers.remove(md); rider.data = me; me.name = old.name
+    if old.users == 0: bpy.data.meshes.remove(old)
+    bpy.data.objects.remove(co); bpy.data.meshes.remove(bx)
+    return (round(chest, 2), round(fist, 2), round(z0, 2), round(z1, 2))
+
+
 def make(bike_js, rider_js, name, coll, pose="scooter", build=None, fix=None):
     """build the bare bike and the rider, seat the rider, join them into one object named `name` (origin = the bike's)"""
     Jb = json.load(open(bike_js)); Jr = json.load(open(rider_js)); p = POSE[pose]
@@ -75,11 +112,12 @@ def make(bike_js, rider_js, name, coll, pose="scooter", build=None, fix=None):
     if fix: dx += fix[0]; dz += fix[1]
     bike = build(bike_js, name + "__bike", coll, kind="two_wheeler")
     rider = build(rider_js, name + "__rider", coll, kind="rider")
+    cut = None if pair else cut_arm_slab(rider, Jr)
     rider.data.transform(__import__("mathutils").Matrix.Translation(Vector((dx, 0.0, dz))))
     with bpy.context.temp_override(active_object=bike, selected_editable_objects=[bike, rider], selected_objects=[bike, rider]):
         bpy.ops.object.join()
     bike.name = name; bike.data.name = name
     bike["acv_rider"] = os.path.basename(rider_js); bike["acv_seat"] = (round(dx, 3), round(dz, 3))
     print("RIDER %s: seat %.2f..%.2f m at %.2f m, rider seat (%.2f, %.2f) -> moved (%.2f, %.2f)%s" % (
-        name, sa, sb, sz, rx, rz, dx, dz, " pair" if pair else ""), flush=True)
+        name, sa, sb, sz, rx, rz, dx, dz, " pair" if pair else ""), "| arm slab cut (chest, fist, z0, z1):", cut, flush=True)
     return bike

@@ -6,8 +6,10 @@ sharp bend, about an hour). A heavy monsoon noon: teal, mist, dust. The gang is 
 import os, sys, bpy
 HERE = os.path.dirname(os.path.abspath(__file__)); VEER = os.path.dirname(HERE); VIEW = os.environ.get("VIEW", "FIGHT"); os.environ["SHOT"] = "S06"; os.environ["ROCKS"] = "1"; os.environ.setdefault("FB1_FRAMES", "288")
 DEF = dict(SUN="1.15", ELEV="52", AZ="-60", SKY=".70", A0="7", A1="210", AM=".97", SAT=".16", EXP=".45")
+(DEF.update(A1="165") if VIEW == "DRIVE" else None)
 for k, v in DEF.items(): os.environ.setdefault(k, v)
 SRC = open(os.path.join(HERE, "build_ch04_s05-s06_meenyam-road_v1.py"), encoding="utf8").read(); SRC = SRC.replace("os.path.abspath(__file__)", repr(os.path.join(HERE, "build_ch04_s05-s06_meenyam-road_v1.py")))
+SRC = SRC.replace('-330, 330, -60, 420, (560, 420)', '-330, 330, -260, 420, (560, 595)').replace('x0, x1, y0, y1 = -14, 62, -12, 152', 'x0, x1, y0, y1 = -14, 62, -72, 152').replace('(760, 1640)', '(760, 2240)') if VIEW == "DRIVE" else SRC      # the hillside behind the lorry went on only 60 m and ended in an edge
 a_, rest = SRC.split("# ---------------------------------------------------------------- midday:"); b_, c_ = rest.split("# ---------------------------------------------------------------- cameras")
 exec(compile(a_, "meenyam_a", "exec"))
 sys.path[:0] = [os.path.join(VEER, k) for k in ("chapter6", "figures")]
@@ -43,7 +45,7 @@ CS, CD = E("CARS", "114.3"), E("CARD", "-.55"); LS, LD = E("LORS", "106.2"), E("
 if VIEW == "DRIVE": CS, CD, LS, LD = E("CARS", "84"), E("CARD", "-.2"), E("LORS", "71"), E("LORD", "-.1")
 def stand(o, s, d, turn=0.0, up=0.0):
     x, y = at(s, d); h = head(s); q = [gz(*at(s + k, d)) for k in (1.3, -1.3)]; o.rotation_mode = "XYZ"; o.location = (x, y, sum(q) / 2 + up); o.rotation_euler = (0, -math.atan2(q[0] - q[1], 2.6), h + math.radians(turn))
-stand(car, CS, CD, E("CART", "0"), -.015); sys.path.insert(0, os.path.join(VEER, "chapter4")); import car_front as CF; CF.front(car)      # a real windscreen (user, 2 Jan)
+stand(car, CS, CD, E("CART", "0"), -.015); sys.path.insert(0, os.path.join(VEER, "chapter4")); import car_front as CF; CF.front(car); (__import__("car_back").back(car) if VIEW != "DRIVE" else None)      # a real windscreen (user, 2 Jan)
 LM = J6.lorry(); lor = J6.put(LM, "ACV_lorry_1", 0, 0, 0, 0); x, y = at(LS, LD); zf, zr = gz(x, y), gz(*at(LS - 4.2, LD)); lor.location = (x, y, zf - .02); lor.rotation_euler = (0, -math.atan2(zf - zr, 4.2), math.atan2(*(np.array(at(LS, LD)) - np.array(at(LS - 4.2, LD)))[::-1])); log("car at", CS, "lorry at", LS)
 # ---------------------------------------------------------------- an open door on the car's valley side, and 1 on the lorry: they jumped out
 def door(name, root, hinge, L_, z0, z1, ang, mat, side):

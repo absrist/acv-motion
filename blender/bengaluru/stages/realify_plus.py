@@ -131,10 +131,37 @@ def _bld_heights():
         sh = np.empty(nv, np.float32); me.attributes["shop"].data.foreach_get("value", sh)
         sh[bh < 5.5] = 0.0; me.attributes["shop"].data.foreach_set("value", sh)
     print("realify_plus: building heights, islands", len(np.unique(lab)), "low (no shop)", int((bh < 5.5).sum()), flush=True)
+    # IT parks (user, 2 Jan 2027: "Show the IT in those blue window pane (Glass) buildings"): every building whose middle is inside a
+    # real campus outline (OSM landuse=commercial, lpcity/data/it_parks_<view>.json, RF_ITP=<file>) or near a Google pin becomes fk 4
+    itf_ = os.environ.get("RF_ITP", "")
+    if itf_ and os.path.exists(itf_) and "fk" in me.attributes:
+        import json as _js; J_ = _js.load(open(itf_, encoding="utf-8")); mw_ = o.matrix_world
+        cnt_ = np.bincount(lab, minlength=nv).astype(np.float64); roots = np.nonzero(cnt_)[0]
+        X_ = co[0::3].astype(np.float64) + mw_.translation.x; Y_ = co[1::3].astype(np.float64) + mw_.translation.y
+        cx_ = (np.bincount(lab, weights=X_, minlength=nv)[roots] / cnt_[roots]); cy_ = (np.bincount(lab, weights=Y_, minlength=nv)[roots] / cnt_[roots])
+        x0_ = np.full(nv, 1e9); x1_ = np.full(nv, -1e9); y0_ = np.full(nv, 1e9); y1_ = np.full(nv, -1e9)
+        np.minimum.at(x0_, lab, X_); np.maximum.at(x1_, lab, X_); np.minimum.at(y0_, lab, Y_); np.maximum.at(y1_, lab, Y_)
+        area_ = ((x1_ - x0_) * (y1_ - y0_))[roots]; hr_ = top[roots] - zbi[roots] if t_ else top[roots] - zb_[roots]
+        hit = np.zeros(len(roots), bool)
+        for pk in J_.get("parks", []):
+            P = np.asarray(pk["poly"], np.float64); m_ = (cx_ > P[:, 0].min()) & (cx_ < P[:, 0].max()) & (cy_ > P[:, 1].min()) & (cy_ < P[:, 1].max())
+            if not m_.any(): continue
+            px, py = cx_[m_], cy_[m_]; ins = np.zeros(len(px), bool)
+            for (a1, b1), (a2, b2) in zip(P, np.roll(P, -1, 0)):
+                ins ^= ((b1 > py) != (b2 > py)) & (px < (a2 - a1) * (py - b1) / (b2 - b1 + 1e-12) + a1)
+            idx = np.nonzero(m_)[0][ins]; hit[idx[hr_[idx] > 7.0]] = True              # a guard hut or a shed stays as it is
+        for pn in J_.get("pins", []):
+            d_ = np.hypot(cx_ - pn["at"][0], cy_ - pn["at"][1])
+            hit |= (d_ < pn["r"]) & (area_ > pn.get("min_area", 1500)) & (hr_ > pn.get("min_h", 18))
+        isit = np.zeros(nv, bool); isit[roots[hit]] = True
+        fk_ = np.empty(nv, np.float32); me.attributes["fk"].data.foreach_get("value", fk_); fk_[isit[lab]] = 4.0
+        me.attributes["fk"].data.foreach_set("value", fk_); globals()["_ITP_N"] = int(hit.sum())
+        print("realify_plus: IT-park buildings (blue glass)", int(hit.sum()), "from", len(J_.get("parks", [])), "outlines", flush=True)
     return True
 
 
 if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
+    _ITP_N = 0
     _has_bh = _bld_heights()
     m = M["ACV_bld"]; nt, bs, _ = new_nodes(m)
 
@@ -218,10 +245,23 @@ if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
     if NIGHT:
         dm = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); dm.inputs[0].default_value = 1.0
         L(nt, basec, dm.inputs[6]); dm.inputs[7].default_value = (0.78, 0.78, 0.78, 1); basec = dm.outputs[2]
+    itp = MM("GREATER_THAN", fk, 3.5)
+    if _ITP_N:
+        flr = float(os.environ.get("RF_ITP_FLOOR", "4.0"))
+        band_f = MM("LESS_THAN", MM("FRACT", MM("DIVIDE", zr, flr)), 0.09)          # the floor edge: a 0.36 m silver spandrel
+        band_m = MM("LESS_THAN", MM("FRACT", MM("DIVIDE", dt.outputs["Value"], 1.5)), 0.045)   # a mullion every 1.5 m
+        frame = MM("MINIMUM", MM("ADD", band_f, band_m), 1.0)
+        if _has_bh: frame = MM("MINIMUM", MM("ADD", frame, MM("GREATER_THAN", zr, MM("SUBTRACT", bh, 0.7))), 1.0)   # the parapet
+        itv = MM("MULTIPLY", itp, vert); itg = MM("MULTIPLY", itv, MM("SUBTRACT", 1.0, frame)); itf = MM("MULTIPLY", itv, frame)
+        gpal = ramp(nt, br, [(0.0, "#2F6A9E"), (0.3, "#3C7FB0"), (0.55, "#2C8592"), (0.75, "#4A7797"), (0.9, "#2A5F93")], "CONSTANT")
+        basec = mixc(nt, itg, basec, gpal.outputs[0]); basec = mixc(nt, itf, basec, lin("#D5DADE"))
     L(nt, basec, bs.inputs["Base Color"])
     pn = _img(nt, "white_plaster_02_nor_gl_2k.jpg", True, 0.25); nm_ = N(nt, "ShaderNodeNormalMap", Strength=0.3)
     L(nt, pn.outputs["Color"], nm_.inputs["Color"]); L(nt, nm_.outputs[0], bs.inputs["Normal"])
     L(nt, mixf(nt, win, 0.85, 0.07), bs.inputs["Roughness"]); bs.inputs["Specular IOR Level"].default_value = 0.5
+    if _ITP_N:   # the glass is a tinted mirror (metallic: the sky comes back blue), the frame satin aluminium
+        L(nt, mixf(nt, itf, mixf(nt, itg, mixf(nt, win, 0.85, 0.07), float(os.environ.get("RF_ITP_R", "0.05"))), 0.3), bs.inputs["Roughness"])
+        L(nt, MM("ADD", MM("MULTIPLY", itg, float(os.environ.get("RF_ITP_MET", "0.7"))), MM("MULTIPLY", itf, 0.5)), bs.inputs["Metallic"])
     cm = N(nt, "ShaderNodeCombineXYZ"); L(nt, MM("FLOOR", u), cm.inputs[0]); L(nt, MM("FLOOR", v), cm.inputs[1]); L(nt, zb, cm.inputs[2])
     w1 = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, cm.outputs[0], w1.inputs["Vector"])
     co = N(nt, "ShaderNodeVectorMath", operation="ADD"); L(nt, cm.outputs[0], co.inputs[0]); co.inputs[1].default_value = (0.37, 0.71, 0.13)
@@ -240,6 +280,15 @@ if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
             acc = ramp(nt, MM("FRACT", MM("ADD", MM("MULTIPLY", br, 7.31), MM("MULTIPLY", br2, 3.17))), ACCPAL, "CONSTANT")
             L(nt, mixc(nt, crn, ec, acc.outputs[0]), bs.inputs["Emission Color"])
             es = MM("ADD", es, MM("MULTIPLY", crn, float(os.environ.get("RF_CROWN_E", "5"))))
+        if _ITP_N:
+            fcell = N(nt, "ShaderNodeCombineXYZ"); L(nt, MM("FLOOR", MM("DIVIDE", zr, flr)), fcell.inputs[0])
+            L(nt, MM("FLOOR", MM("DIVIDE", dt.outputs["Value"], 9.0)), fcell.inputs[1]); L(nt, zb, fcell.inputs[2])
+            fw = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, fcell.outputs[0], fw.inputs["Vector"])
+            litf = MM("MULTIPLY", itg, MM("GREATER_THAN", fw.outputs["Value"], float(os.environ.get("RF_ITP_DARK", "0.35"))))
+            ofi = ramp(nt, fw.outputs["Value"], [(0.0, "#EAF4FF"), (0.6, "#F4F8FF"), (0.85, "#FFEFD6")], "CONSTANT")
+            cur_ = bs.inputs["Emission Color"].links[0].from_socket
+            L(nt, mixc(nt, litf, cur_, ofi.outputs[0]), bs.inputs["Emission Color"])
+            es = MM("ADD", MM("MULTIPLY", es, MM("SUBTRACT", 1.0, itv)), MM("MULTIPLY", litf, float(os.environ.get("RF_ITP_E", "2.2"))))
         L(nt, es, bs.inputs["Emission Strength"])
     print("realify_plus: OSM buildings re-dressed", flush=True)
 

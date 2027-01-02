@@ -200,6 +200,7 @@ def sheet_material(name, img, kind):
         else: glass = _math(nt, "MULTIPLY", glass, _math(nt, "MULTIPLY", _band(nt, oz.outputs["Z"], 1.35, 2.75, 0.05), _band(nt, oz.outputs["X"], float(os.environ.get("KIT_CAB_X", "1.4")), 99.0, 0.05)))
     red = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", _math(nt, "MAXIMUM", _band(nt, Hh, -1.0, 0.035, 0.015), _band(nt, Hh, 0.955, 2.0, 0.015)),
                                                    _band(nt, Ss, 0.55, 1.5, 0.06)), _band(nt, Vv, 0.35, 2.0, 0.06))
+    if kind == "rider": red = _math(nt, "MULTIPLY", red, 0.0)                # clothes never glow like a tail lamp
     wet = N.new("ShaderNodeValue"); wet.name = wet.label = "ACV_wet"; wet.outputs[0].default_value = 0.0
     lamps = N.new("ShaderNodeValue"); lamps.name = lamps.label = "ACV_lamps"; lamps.outputs[0].default_value = 0.0
     rough = _mixf(nt, dark, 0.62, 0.7)
@@ -265,7 +266,7 @@ def build(js_path, name, coll, kind="car", tyre_w=None, front_single=False, tyre
     out.materials.append(mat); out.materials.append(rub)
     add_view_uvs(out, J)
     for p_ in out.polygons: p_.use_smooth = True
-    try: out.set_sharp_from_angle(angle=math.radians(38))
+    try: out.set_sharp_from_angle(angle=math.radians(80 if kind == "rider" else 38))   # a carved helmet: soft ridges
     except Exception as e: print("sharp by angle:", e)
     for m_ in list(bpy.data.meshes):
         if m_.name.startswith(name + "_hull") and m_.users == 0: bpy.data.meshes.remove(m_)
