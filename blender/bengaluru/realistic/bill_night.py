@@ -4,7 +4,7 @@
 
 Real: roads, drains, lakes, relief, where the houses stand, the line to the airport, the Kaveri pipe (OpenStreetMap), metro phase 3 (traced along its roads,
 stages/prep_metro_phase3.py). Ours: the lights themselves and the colours of the 4 lines. Lines are drawn far wider than they are, so that they can be seen.
-BN_CLOUD=0 no clouds. Env: BN_P3, BN_AIR, BN_DRAIN, BN_KAV = how much of each line is drawn (0 to 1), BN_CPU=4 processor cores instead of the graphics card, BN_EXP, BN_CITY, BN_LINE, BN_FOG, BN_SAVE=1.
+BN_PLACES="fuel,bus,metro,milk,water" (shot 6.5) lights up those kinds of real places instead (places_clean.json); "fuel:0.5" = half of them. BN_CLOUD=0 no clouds. Env: BN_P3, BN_AIR, BN_DRAIN, BN_KAV = how much of each line is drawn (0 to 1), BN_CPU=4 processor cores instead of the graphics card, BN_EXP, BN_CITY, BN_LINE, BN_FOG, BN_SAVE=1.
 """
 import bpy, json, math, os, sys
 import numpy as np
@@ -88,7 +88,7 @@ def chain(LS, start, gap=1500):                                    # loose piece
 js = lambda f: [xy(l) for l in json.load(open(LC + "data/" + f))["lines"]]; km = lambda LS: round(sum(np.linalg.norm(np.diff(P, axis=0), axis=1).sum() for P in LS) / 1000, 1)
 P3 = js("metro_phase3.json"); AIR = chain(js("metro_blue_one.json"), xy([(12.917, 77.623)])[0]); KAV = chain(js("water_pipelines.json"), xy([(12.2968, 77.1496)])[0], 900); KAV = [P for P in KAV]; DR = [P for P in split("drain") if inside(P.mean(0), gba)]; DR.sort(key=lambda P: P[:, 1].mean())
 print("bill: km drawn, metro phase 3", km(P3), "| airport line", km(AIR), "| Kaveri pipe", km(KAV), "| drains inside the city", km(DR), "| lakes inside", sum(inn), flush=True)
-W, fr = float(E("BN_W", "1")), (lambda k: float(E(k, "1"))); LM = {k: mat("BN_" + k, "#000000", 1, h, v * LINE) for k, h, v in (("p3", "#FF3600", 3.5), ("air", "#9A35FF", 4.2), ("kav", "#0A7BFF", 4.0), ("dr", "#00C088", 1.25))}
+W, fr = float(E("BN_W", "1")), (lambda k: float(E(k, "0" if E("BN_PLACES") else "1"))); LM = {k: mat("BN_" + k, "#000000", 1, h, v * LINE) for k, h, v in (("p3", "#FF3600", 3.5), ("air", "#9A35FF", 4.2), ("kav", "#0A7BFF", 4.0), ("dr", "#00C088", 1.25))}
 def line(LS, px, m, up, cam):                                      # a ribbon as wide as px pixels (of 1920) at 20 km, a little wider nearer by, so that depth stays
     V, F, c = [], [], 0
     for P in LS:
@@ -104,6 +104,22 @@ def draw_all(cam):
     if (f := fr("BN_DRAIN")) > 0: line(part(DR, f), 1.5, LM["dr"], 30, cam); line([np.r_[P, P[:1]] for P in L2[:max(1, round(len(L2) * f))]], 1.3, LM["dr"], 32, cam)
     for LS, k, m, up, px in (([P3[0]], "BN_P3", "p3", 60, 5.6), ([P3[1]], "BN_P3", "p3", 60, 5.6), (AIR, "BN_AIR", "air", 64, 5), (KAV, "BN_KAV", "kav", 68, 6)):
         if fr(k) > 0: line(part(LS, fr(k)), px, LM[m], up, cam)
+    if E("BN_PLACES"): places(cam)
+# ---- shot 6.5: real places of 5 kinds, each a soft lamp with a short beam of light, as large on screen near as far ----
+PK = {"fuel": ("#FF2A08", 2.6, 1.0, 620), "bus": ("#1560FF", 1.5, .55, 0), "metro": ("#9A20FF", 3.4, 1.9, 1300), "milk": ("#EAF1FF", 1.9, 1.15, 620), "water": ("#00C8A0", 2.4, 1.15, 620)}; PL = json.load(open(LC + "data/places_clean.json")) if E("BN_PLACES") else {}      # colour, strength, size, height of the beam in m
+def add_mat(name, h, k):                                            # light only: adds to what is behind it
+    m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N, L = t.nodes.new, t.links.new; at, mu, em, tr, ad, o = (N("ShaderNode" + q) for q in ("Attribute", "Math", "Emission", "BsdfTransparent", "AddShader", "OutputMaterial")); at.attribute_name = "lit"; mu.operation = "MULTIPLY"; mu.inputs[1].default_value = k; L(at.outputs["Fac"], mu.inputs[0]); L(mu.outputs[0], em.inputs[1]); em.inputs[0].default_value = lin(h); L(em.outputs[0], ad.inputs[0]); L(tr.outputs[0], ad.inputs[1]); L(ad.outputs[0], o.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
+PM = {k: add_mat("BN_pl_" + k, v[0], v[1] * LINE) for k, v in PK.items()} if PL else {}; PX = {k: xy([q[:2] for q in PL[k]]) for k in PL}
+def places(cam):
+    for it in E("BN_PLACES", "").split(","):
+        if not it: continue
+        k, f = (it.split(":") + ["1"])[:2]; Q = PX[k]; Q = Q[np.argsort(np.hypot(*(Q - Q.mean(0)).T))][:max(1, round(len(Q) * float(f)))]      # from the middle of the city outwards
+        _, _, sz, hb = PK[k]; z = dem(Q[:, 0], Q[:, 1]) + 40; C = np.c_[Q, z]; d_ = np.array(cam[:3]) - C; d = np.linalg.norm(d_, axis=1); f_ = d_ / d[:, None]; side = np.c_[-f_[:, 1], f_[:, 0], np.zeros(len(Q))]; side /= np.linalg.norm(side, axis=1)[:, None] + 1e-9; up_ = np.cross(f_, side); up_ *= np.sign(up_[:, 2:3] + 1e-9); fade = np.exp(-FOG * d / 62000); px = 12.5 * (d / 20000) ** .8 * 30 / cam[3]
+        r = (px * 5.2 * sz)[:, None]; an = np.linspace(0, 2 * np.pi, 11)[:-1]; n_ = len(Q); V = [C] + [C + r * (np.cos(a_) * side + np.sin(a_) * up_) for a_ in an]; A_ = [fade] + [fade * 0] * 10; i = np.arange(n_); F = np.concatenate([np.c_[i, i + n_ * (1 + j), i + n_ * (1 + (j + 1) % 10)] for j in range(10)]); DRAWN.append(mesh("BN_place", np.concatenate(V), F, PM[k], ("lit", np.concatenate(A_))))
+        r2 = (px * 1.5 * sz)[:, None]; DRAWN.append(mesh("BN_core", np.concatenate([C + f_ * 12 + r2 * (np.cos(a_) * side + np.sin(a_) * up_) for a_ in an]), np.stack([i + n_ * j for j in range(10)], 1), PM[k], ("lit", np.tile(fade * 1.5, 10))))
+        if hb <= 0: continue
+        w = (px * .6 * sz)[:, None]; T = np.c_[np.zeros((n_, 2)), np.full(n_, hb)]; V = np.concatenate([C - side * w, C + side * w, C + side * w * .5 + T, C - side * w * .5 + T]); DRAWN.append(mesh("BN_beam", V, np.c_[i, i + n_, i + 2 * n_, i + 3 * n_], PM[k], ("lit", np.r_[fade * .6, fade * .6, fade * 0, fade * 0])))
+if PL: print("places:", {k: len(v) for k, v in PX.items()}, flush=True)
 # ---- sky: last blue light, a warm band over the city ----
 w_ = bpy.data.worlds.new("W"); sc.world = w_; w_.use_nodes = True; t = w_.node_tree; t.nodes.clear(); tc, sp, cr, bg, wo = (t.nodes.new("ShaderNode" + k) for k in ("TexCoord", "SeparateXYZ", "ValToRGB", "Background", "OutputWorld")); t.links.new(tc.outputs["Generated"], sp.inputs[0]); t.links.new(sp.outputs[2], cr.inputs[0]); cr.color_ramp.elements[0].position = 0; cr.color_ramp.elements[0].color = [v * .55 for v in HZ]; cr.color_ramp.elements[1].position = .5; cr.color_ramp.elements[1].color = lin("#101C38"); e1 = cr.color_ramp.elements.new(.035); e1.color = lin("#33374F"); e2 = cr.color_ramp.elements.new(.16); e2.color = lin("#1B2745"); t.links.new(cr.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = float(E("BN_SKY", "1")); t.links.new(bg.outputs[0], wo.inputs[0])
 if float(E("BN_CLOUD", "1")) > 0:
@@ -111,7 +127,7 @@ if float(E("BN_CLOUD", "1")) > 0:
     at.attribute_name = "glow"; mu.operation = "MULTIPLY"; L(rr.outputs[0], mu.inputs[0]); L(lp.outputs["Is Camera Ray"], mu.inputs[1]); cm = N("ShaderNodeMix"); cm.data_type = "RGBA"; cm.inputs[6].default_value = lin("#3A4560"); cm.inputs[7].default_value = lin("#A97B58"); L(at.outputs["Fac"], cm.inputs[0]); L(cm.outputs[2], em.inputs[0]); em.inputs[1].default_value = .62; L(mu.outputs[0], mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs[0]); m.cycles.emission_sampling = "NONE"
     for zc in (1900., 2250., 2600.): u = np.linspace(-70000, 70000, 141); X, Y = np.meshgrid(u, u); i = np.arange(141 * 141).reshape(141, 141); gl = np.where((np.abs(X) < 30000) & (Y > BX[1]) & (Y < BX[3]), bil(glow, X.ravel(), Y.ravel()).reshape(X.shape), 0); mesh("BN_cloud", np.c_[X.ravel(), Y.ravel(), np.full(X.size, zc)], np.c_[i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel()], m, ("glow", np.clip(gl, 0, 1).ravel()))
 # ---- camera and render ----
-r_ = sc.render; r_.engine = "CYCLES"; c = sc.cycles; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = False; c.max_bounces = 3; c.transparent_max_bounces = 12; c.sample_clamp_indirect = 3; c.filter_width = 1.3; r_.resolution_x, r_.resolution_y, r_.resolution_percentage = 1920, 1080, PCT; r_.image_settings.file_format = "PNG"; r_.image_settings.color_depth = "16" if PCT == 100 else "8"; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = float(E("BN_EXP", "0.6"))
+r_ = sc.render; r_.engine = "CYCLES"; c = sc.cycles; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = False; c.max_bounces = 3; c.transparent_max_bounces = 96 if PL else 12; c.sample_clamp_indirect = 3; c.filter_width = 1.3; r_.resolution_x, r_.resolution_y, r_.resolution_percentage = 1920, 1080, PCT; r_.image_settings.file_format = "PNG"; r_.image_settings.color_depth = "16" if PCT == 100 else "8"; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = float(E("BN_EXP", "0.6"))
 if E("BN_CPU"): c.device = "CPU"; r_.threads_mode = "FIXED"; r_.threads = int(E("BN_CPU"))
 else: pf = bpy.context.preferences.addons["cycles"].preferences; pf.compute_device_type = "METAL"; pf.get_devices(); [setattr(d, "use", d.type == "METAL") for d in pf.devices]; c.device = "GPU"
 cd = bpy.data.cameras.new("C"); cam = bpy.data.objects.new("C", cd); sc.collection.objects.link(cam); sc.camera = cam; cd.clip_start, cd.clip_end = 50, 600000
