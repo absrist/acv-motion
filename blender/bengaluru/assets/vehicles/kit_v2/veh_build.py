@@ -210,6 +210,8 @@ def sheet_material(name, img, kind):
     rough = _mixf(nt, glass, rough, 0.05)
     rough = _mixf(nt, red, rough, 0.2)
     rough = _math(nt, "MULTIPLY", rough, _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", wet.outputs[0], 0.55)))
+    wla = N.new("ShaderNodeAttribute"); wla.attribute_name = "well"; wla.attribute_type = "GEOMETRY"
+    base = _mixc(nt, wla.outputs["Fac"], base, lin("#121314")); rough = _mixf(nt, wla.outputs["Fac"], rough, 0.85)
     Lk.new(base, B.inputs["Base Color"]); Lk.new(rough, B.inputs["Roughness"])
     Lk.new(_mixf(nt, paint, 0.0, 0.18), B.inputs["Metallic"])
     coat = _math(nt, "MAXIMUM", _math(nt, "MULTIPLY", paint, 0.45 if kind != "bus" else 0.15), _math(nt, "MULTIPLY", glass, 0.6))
@@ -249,6 +251,12 @@ def build(js_path, name, coll, kind="car", tyre_w=None, front_single=False, tyre
     rub = solid("ACV_k2_rubber", "#1f2120", 0.78)
     bm = bmesh.new(); bm.from_mesh(hull_mesh(J, name, coll))
     for f in bm.faces: f.material_index = 0
+    if not J.get("keep_wheels") and J["wheels"]:        # the inside of each wheel arch: a dark well (it took the roof's paint from the top view)
+        wl_ = bm.faces.layers.float.new("well"); nwl = 0
+        for f in bm.faces:
+            c = f.calc_center_median()
+            for wh in J["wheels"]:
+                if abs(f.normal.y) < 0.7 and (c.x - wh["x"]) ** 2 + (c.z - wh["r"]) ** 2 < (wh["r"] + 0.08) ** 2: f[wl_] = 1.0; nwl += 1; break
     if not J.get("keep_wheels") and J["wheels"]:
         tw = tyre_w or {"car": 0.2, "bus": 0.3, "truck": 0.28, "auto": 0.13}.get(kind, 0.2)
         track = J["width_m"] - tw * 1.05; xf = max(w_["x"] for w_ in J["wheels"])
