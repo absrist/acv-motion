@@ -1,8 +1,81 @@
-# Build part of UL_PLACE=soudha (Vidhana Soudha, shot 6.6), run inside build_ulsoor.py. Mac, 2 Jan 2027. The lit windows come at render time: UL_BLOCK=soudha_light_block.py.
-# Real: where it stands and which way it faces (map data, checked on Google Maps), 213 x 107 m, 18 arches on 3 floors in each front wing (photo on Wikimedia Commons), 12 porch columns of about 12 m,
-# dome about 18 m wide, 2 turrets 35 m apart, 4 corner towers, lawns, hedges and the 2 round fountains. Ours: carving is simplified; the size of small parts is estimated from photos.
-# Local measures: u = along the front (north-east is plus), n = out of the front towards Dr Ambedkar Road, z = up from the forecourt.
-VC, VU, VN = np.array([-3180., -368.]), np.array([.6919, .7220]), np.array([.7220, -.6919]); Z0 = 28.6 - 0.0
+"""soudha_kit.py: puts the real Vidhana Soudha into a scene of the shared Bengaluru kit (shot 6.6; Mac, 2 Jan 2027).
+
+  blender -b <shot>_shot.blend --python soudha_kit.py -- <out.blend>        (after build_lpcity.py, before city_fill.py; build with BLR_ZE=1)
+
+The map data only has plain blocks here, so this one building is its own model; roads, traffic, houses, trees and lamps all come from the kit.
+Real: where it stands and which way it faces (map data, checked on Google Maps), about 204 x 107 m, 18 arches on 3 floors in each front wing (photo, Wikimedia Commons), 12 porch columns
+of about 12 m, the dome about 18 m wide, 2 turrets, 4 corner towers, lawns, hedges, 2 round fountains. Ours: the carving is simplified and small sizes are estimated from photos.
+Local measures: u = along the front (north-east is plus), n = out of the front towards Dr Ambedkar Road, z = up from the forecourt.
+Also: takes the map's blocks, service roads and trees off the site, and lays grass over the parks, so that city_fill.py builds no houses in Cubbon Park.
+Saves in the scene: vs_bays (the 108 corridor windows of the 2 front wings), vs_c, vs_z0. The light comes later: soudha_light.py (RF_BLOCK)."""
+import bpy, bmesh, sys, math, time, os
+import numpy as np
+T0 = time.time(); OUT = sys.argv[sys.argv.index("--") + 1]; sc = bpy.context.scene
+def log(*a): print(f"[{time.time()-T0:5.1f}s]", *a, flush=True)
+def lin(h):
+    h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]; return [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c] + [1.0]
+def mesh(name, V, F, mats=(), mi=None, fa=None, uv=None, smooth=False):
+    """F: (n, 3|4) array or list of such arrays"""
+    Fs = F if isinstance(F, list) else [F]; Fs = [np.asarray(f, np.int32) for f in Fs if len(f)]
+    sizes = np.concatenate([np.full(len(f), f.shape[1]) for f in Fs]).astype(np.int32); loops = np.concatenate([f.ravel() for f in Fs]).astype(np.int32)
+    me = bpy.data.meshes.new(name); me.vertices.add(len(V)); me.vertices.foreach_set("co", np.asarray(V, np.float32).ravel()); me.loops.add(len(loops)); me.loops.foreach_set("vertex_index", loops)
+    me.polygons.add(len(sizes)); me.polygons.foreach_set("loop_start", np.concatenate([[0], np.cumsum(sizes)[:-1]]).astype(np.int32))
+    for m in mats: me.materials.append(m)
+    if mi is not None: me.polygons.foreach_set("material_index", np.asarray(mi, np.int32))
+    me.update(calc_edges=True)
+    for k, v in (fa or {}).items():
+        v = np.asarray(v, np.float32)
+        if v.ndim == 2: a = me.attributes.new(k, "FLOAT_COLOR", "FACE"); a.data.foreach_set("color", np.c_[v[:, :3], np.ones(len(v))].astype(np.float32).ravel())
+        else: a = me.attributes.new(k, "FLOAT", "FACE"); a.data.foreach_set("value", v)
+    if uv is not None: u = me.uv_layers.new(name="UV"); u.data.foreach_set("uv", np.asarray(uv, np.float32).ravel())
+    if smooth: me.polygons.foreach_set("use_smooth", np.ones(len(sizes), bool))
+    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); return ob
+
+class NT:
+    def __init__(s, name):
+        s.m = bpy.data.materials.new(name); s.t = s.m.node_tree; s.t.nodes.clear(); s.out = s.n("OutputMaterial"); s.p = s.n("BsdfPrincipled"); s.l(s.p.outputs[0], s.out.inputs[0])
+    def n(s, kind, **kw):
+        x = s.t.nodes.new("ShaderNode" + kind)
+        for k, v in kw.items():
+            if k in x.inputs: x.inputs[k].default_value = v
+            else: setattr(x, k, v)
+        return x
+    def l(s, a, b): s.t.links.new(a, b)
+    def set(s, sock, v):
+        if hasattr(v, "node"): s.l(v, sock)
+        else: sock.default_value = v
+    def math(s, op, a, b=0.0, c=None, clamp=False):
+        x = s.n("Math", operation=op, use_clamp=clamp); s.set(x.inputs[0], a); s.set(x.inputs[1], b)
+        if c is not None: s.set(x.inputs[2], c)
+        return x.outputs[0]
+    def mix(s, f, a, b, blend="MIX"):
+        x = s.n("Mix", data_type="RGBA", blend_type=blend); s.set(x.inputs[0], f); s.set(x.inputs[6], a); s.set(x.inputs[7], b); return x.outputs[2]
+    def attr(s, name, col=False): x = s.n("Attribute", attribute_name=name); return x.outputs["Color" if col else "Fac"]
+    def noise(s, scale, detail=5.0, rough=.55, vec=None):
+        x = s.n("TexNoise", Scale=scale, Detail=detail, Roughness=rough); s.l(vec or s.n("NewGeometry").outputs["Position"], x.inputs["Vector"]); return x.outputs[0]
+    def rng(s, v, a, b, c=0.0, d=1.0): x = s.n("MapRange"); s.l(v, x.inputs[0]); [setattr(x.inputs[i + 1], "default_value", q) for i, q in enumerate((a, b, c, d))]; return x.outputs[0]
+    def ramp(s, f, stops):
+        r = s.n("ValToRGB"); e = r.color_ramp.elements; e[0].position, e[0].color = stops[0][0], lin(stops[0][1]); e[1].position, e[1].color = stops[-1][0], lin(stops[-1][1])
+        for q, c in stops[1:-1]: k = e.new(q); k.color = lin(c)
+        s.l(f, r.inputs[0]); return r.outputs[0]
+    def bump(s, h, strength, dist_=1.0): b = s.n("Bump", Strength=strength, Distance=dist_); s.l(h, b.inputs["Height"]); s.l(b.outputs[0], s.p.inputs["Normal"])
+
+
+VC, VU, VN = np.array([1.88, 7.95]) - .8 * np.array([.6919, .7220]), np.array([.6919, .7220]), np.array([.7220, -.6919])      # in the view "ch06_runs"
+def co(o): a = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", a); return a.reshape(-1, 3)
+def put(o, a): o.data.vertices.foreach_set("co", np.asarray(a, np.float32).ravel()); o.data.update()
+def un(xy): r = np.asarray(xy, float)[:, :2] - VC; return r @ VU, r @ VN
+jr = bpy.data.objects["ACV_junction_roads"]; a = co(jr); u, n = un(a); m = (np.abs(u) < 60) & (n > 132) & (n < 166); ZR = float(np.percentile(a[m, 2], 30)); Z0 = ZR + .35; log("road level", round(ZR, 2), "road edge nearest the fence, n =", round(float(n[(np.abs(u) < 60) & (n > 100)].min()), 1))
+def cut(name, test):                                                # takes away the faces whose middle passes the test
+    o = bpy.data.objects.get(name)
+    if not o: return
+    bm = bmesh.new(); bm.from_mesh(o.data); f = [q for q in bm.faces if test(*(np.array(q.calc_center_median()[:2]) - VC))]; bmesh.ops.delete(bm, geom=f, context="FACES"); bm.to_mesh(o.data); bm.free(); log("taken off the site:", name, len(f), "faces")
+inn = lambda x, y, e=0.: abs(x * VU[0] + y * VU[1]) < 124 + e and -66 < x * VN[0] + y * VN[1] < 131
+site_ = lambda x, y: abs(x * VU[0] + y * VU[1]) < 126 and -68 < x * VN[0] + y * VN[1] < 180
+# the map's blocks: found by their own footprint (a whole building goes, never a part of it)
+bo = bpy.data.objects["ACV_buildings"]; a = co(bo); u, n = un(a); bad = (np.abs(u) < 126) & (n > -68) & (n < 180); me = bo.data; lt = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", lt); ls = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get("loop_start", ls); hit = np.maximum.reduceat(bad[lt].astype(int), ls) > 0
+bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(hit)[0]], context="FACES"); bm.to_mesh(me); bm.free(); log("map blocks off the site, faces:", int(hit.sum()))
+for r_ in ("ACV_road_minor", "ACV_road_tertiary", "ACV_road_secondary", "ACV_road_primary", "ACV_road_major"): cut(r_, inn)
 QV, QF, QM = [], [], []                                             # everything is quads: corner points, faces, material number
 def W3(P): P = np.asarray(P, float).reshape(-1, 3); return np.c_[VC + P[:, :1] * VU + P[:, 1:2] * VN, Z0 + P[:, 2]]
 def quads(P, F, m): k = sum(len(v) for v in QV); QV.append(W3(P)); F = np.asarray(F, int).reshape(-1, 4); QF.append(F[:, ::-1] + k); QM.append(np.full(len(F), m, int))
@@ -53,8 +126,8 @@ for sgn in (1, -1):                                                 # the 2 shor
     arcade(sgn * 101.0, FR - 15 if sgn > 0 else FR - 15 - 20 * BW, 0, -1 if sgn > 0 else 1, 20)
 # ---- roofs of the ring and of the middle; terracotta terraces, 2 open courtyards ----
 T3 = ZF[2] + FH + .1
-for r_ in ((-101, 101, FR - 15, FR - .3), (-101, 101, -47, -32), (-101, -86, -47, FR), (86, 101, -47, FR), (-19, 19, -47, FR)): box(r_[0], r_[1], r_[2], r_[3], T3 - .5, T3 + .25, 4)
-for r_ in ((-86, -19, FR - 15.2, FR - 14.9), (19, 86, FR - 15.2, FR - 14.9), (-86, 86, -32, -31.7), (-19, -18.7, -32, FR - 15), (18.7, 19, -32, FR - 15), (-86, -85.7, -32, FR - 15), (85.7, 86, -32, FR - 15), (-101, 101, -47.2, -47)): box(*r_, 0, T3, 0)
+for r_ in ((-101, 101, FR - 15, FR - .3), (-101, 101, -57, -42), (-101, -86, -57, FR), (86, 101, -57, FR), (-19, 19, -57, FR)): box(r_[0], r_[1], r_[2], r_[3], T3 - .5, T3 + .25, 4)
+for r_ in ((-86, -19, FR - 15.2, FR - 14.9), (19, 86, FR - 15.2, FR - 14.9), (-86, 86, -42, -41.7), (-19, -18.7, -42, FR - 15), (18.7, 19, -42, FR - 15), (-86, -85.7, -42, FR - 15), (85.7, 86, -42, FR - 15), (-101, 101, -57.2, -57)): box(*r_, 0, T3, 0)
 # ---- corner towers and turrets ----
 def tower(u, n, s=1., zb=21., m=0, body=True, face=True, seg=8):       # s = size of the dome part, zb = where the first eave sits
     r8 = np.pi / 8
@@ -75,7 +148,7 @@ def tower(u, n, s=1., zb=21., m=0, body=True, face=True, seg=8):       # s = siz
     z = zb + 5.1 * s; lathe(u, n, [(k * .76, z), (k * .74, z + .9 * s), (k * .84, z + 1.05 * s), (k * .84, z + 1.3 * s), (k * .74, z + 1.5 * s), (k * .80, z + 2.3 * s), (k * .79, z + 3.1 * s), (k * .70, z + 4.0 * s), (k * .54, z + 4.8 * s), (k * .34, z + 5.4 * s), (k * .20, z + 5.75 * s), (k * .13, z + 6.1 * s)], 28, 5)      # the dome
     lathe(u, n, [(k * .13, z + 6.1 * s), (k * .22, z + 6.35 * s), (k * .10, z + 6.7 * s), (k * .15, z + 7.1 * s), (k * .13, z + 7.5 * s), (k * .04, z + 8.0 * s), (.05, z + 9.6 * s)], 12, m)
     for i in range(4): a_ = i * np.pi / 2 + np.pi / 2; lathe(u + np.cos(a_) * k * .80, n + np.sin(a_) * k * .80, [(.75 * s, z + 1.2 * s), (.8 * s, z + 2.2 * s), (.5 * s, z + 3.0 * s), (.05, z + 3.5 * s)], 10, m)
-for u_, n_ in ((89, 44), (-89, 44), (89, -40), (-89, -40)): tower(u_, n_, 1.0, 20.5)
+for u_, n_ in ((89, 44), (-89, 44), (89, -51), (-89, -51)): tower(u_, n_, 1.0, 20.5)
 for sgn in (1, -1):                                                 # the corner blocks that carry the front towers
     a_, b_ = sorted((sgn * WEND, sgn * 101.3)); box(a_, b_, FR - 15, FR + .6, 0, 17.4, 0); box(a_ - .3, b_ + .3, FR - 15, FR + .95, 17.4, 17.75, 0); box(a_, b_, FR + .3, FR + .6, 17.75, 18.5, 0); [lotus(x_, FR + .45, 18.5, 1.05) for x_ in np.linspace(a_ + .3, b_ - .3, 9)]
     for uu in (sgn * 78.6, sgn * 98.6):                                # smaller windows with a balcony left and right of the tower
@@ -114,7 +187,7 @@ for i in range(4):                                                  # the 4 lion
     a_ = i * np.pi / 2 + np.pi / 2; c_, s_ = np.cos(a_), np.sin(a_); lathe(c_ * .75, DN + s_ * .75, [(.55, 48.2), (.9, 48.8), (1.0, 50.0), (1.02, 51.1), (.8, 51.8), (.3, 52.0)], 12); lathe(c_ * 1.35, DN + s_ * 1.35, [(.1, 50.7), (.55, 51.0), (.72, 51.6), (.68, 52.2), (.4, 52.7), (.05, 52.85)], 10); [lathe(c_ * 1.5 - s_ * d_, DN + s_ * 1.5 + c_ * d_, [(.24, 48.2), (.2, 49.0), (.26, 50.6)], 6) for d_ in (-.42, .42)]
 # ---- forecourt: drive, lawns, hedges, 2 round fountains, fence along the road ----
 def sheet(u0, u1, n0, n1, z, m, k=24): uu, nn_ = np.meshgrid(np.linspace(u0, u1, k), np.linspace(n0, n1, k)); i = (np.arange(k - 1)[:, None] * k + np.arange(k - 1)).ravel(); zz_ = z - np.clip((nn_ - 95) / 36, 0, 1) * .3; quads(np.c_[uu.ravel(), nn_.ravel(), zz_.ravel()], np.c_[i, i + 1, i + 1 + k, i + k], m)
-sheet(-122, 122, -58, 131.5, 0.0, 11)
+sheet(-122, 122, -68, 131.5, 0.0, 11)
 for s_ in (1, -1):
     a_, b_ = sorted((s_ * 31, s_ * 84)); sheet(a_, b_, 55, 73, .12, 12); box(a_ - .25, b_ + .25, 54.75, 55, 0, .28, 3); box(a_ - .25, b_ + .25, 73, 73.25, 0, .28, 3)
     lathe(s_ * 27.5, 68, [(8.6, 0), (8.6, .35), (8.2, .35), (8.2, .1)], 40, 3); lathe(s_ * 27.5, 68, [(4.2, 0), (4.2, .8), (3.8, .8), (3.8, .45), (.0, .45)], 32, 3); lathe(s_ * 27.5, 68, [(.5, 0), (.4, 1.4), (1.5, 1.8), (1.6, 1.95), (.3, 1.9), (.2, 2.8), (.7, 3.0), (.02, 3.1)], 16)
@@ -123,37 +196,36 @@ for s_ in (1, -1):
     bxs([(*sorted((s_ * uu, s_ * (uu + 1.6))), 112, 113.6, -.2, 1.1) for uu in np.arange(16, 116, 4.5)], 13)
 pk = np.arange(-121, 121, .32); pk = pk[np.abs(pk) > 5]; bxs(np.c_[pk - .018, pk + .018, np.full(len(pk), 129.98), np.full(len(pk), 130.02), np.full(len(pk), -.7), np.full(len(pk), 1.15)], 7); po = np.arange(-121, 122, 6.0); po = po[np.abs(po) > 4]; bxs(np.c_[po - .22, po + .22, np.full(len(po), 129.75), np.full(len(po), 130.25), np.full(len(po), -.8), np.full(len(po), 1.45)], 3); [box(*sorted((s_ * 5, s_ * 121)), 129.95, 130.05, z_, z_ + .06, 7) for s_ in (1, -1) for z_ in (-.25, .9)]
 kb = np.arange(-121, 121, 1.0); [bxs(np.c_[kb[i::2], kb[i::2] + 1.0, np.full(len(kb[i::2]), 131.5), np.full(len(kb[i::2]), 131.8), np.full(len(kb[i::2]), -.6), np.full(len(kb[i::2]), -.18)], m) for i, m in ((0, 14), (1, 15))]
-# Dr Ambedkar Road in front: 2 carriageways, lane marks, the middle strip with its green and white kerb, plants and railing (photo)
-RZ = -.45; k_ = 40; uu, nn_ = np.meshgrid(np.linspace(-150, 150, k_), np.linspace(131.8, 168, 6)); i = (np.arange(5)[:, None] * k_ + np.arange(k_ - 1)).ravel(); quads(np.c_[uu.ravel(), nn_.ravel(), np.full(uu.size, RZ)], np.c_[i, i + 1, i + 1 + k_, i + k_], 11)
-lm = np.arange(-148, 148, 9.0); [bxs(np.c_[lm, lm + 3.2, np.full(len(lm), n_ - .07), np.full(len(lm), n_ + .07), np.full(len(lm), RZ), np.full(len(lm), RZ + .012)], 15) for n_ in (136.4, 140.9, 153.2, 157.7)]; box(-150, 150, 146.1, 148.3, RZ - .2, RZ + .2, 12)
-km = np.arange(-150, 150, 1.0); [bxs(np.c_[km[i::2], km[i::2] + 1.0, np.full(len(km[i::2]), a_), np.full(len(km[i::2]), a_ + .25), np.full(len(km[i::2]), RZ), np.full(len(km[i::2]), RZ + .3)], m) for a_ in (145.85, 148.3) for i, m in ((0, 14), (1, 15))]
-pm = np.arange(-150, 150, .4); bxs(np.c_[pm - .018, pm + .018, np.full(len(pm), 147.18), np.full(len(pm), 147.22), np.full(len(pm), RZ), np.full(len(pm), RZ + 1.25)], 7); [box(-150, 150, 147.15, 147.25, RZ + z_, RZ + z_ + .05, 7) for z_ in (.35, 1.05)]; bxs([(x_, x_ + .9, 146.5, 147.0, RZ, RZ + .55 + .2 * np.sin(x_ * 3)) for x_ in np.arange(-148, 148, 2.6)], 13)
 # ---- materials ----
 def granite(name, a_, b_, c_, rough=.72):
     g = NT(name); nz = g.noise(.55, 7); fine = g.noise(6.0, 4); base = g.mix(.28, g.ramp(nz, [(.3, a_), (.52, b_), (.74, c_)]), g.ramp(fine, [(.35, "#5A5046"), (.65, "#FFFFFF")]), "MULTIPLY"); z = g.n("SeparateXYZ"); g.l(g.n("NewGeometry").outputs["Position"], z.inputs[0]); crs = g.math("LESS_THAN", g.math("FRACT", g.math("DIVIDE", z.outputs[2], .46)), .055); st = g.n("Mapping"); st.inputs["Scale"].default_value = (.5, .5, .04); g.l(g.n("NewGeometry").outputs["Position"], st.inputs[0]); stn = g.ramp(g.noise(1.3, 5, .6, st.outputs[0]), [(.45, "#FFFFFF"), (.8, "#9C9080")]); g.set(g.p.inputs["Base Color"], g.mix(g.math("MULTIPLY", crs, .35), g.mix(.5, base, stn, "MULTIPLY"), lin("#4E4438"))); g.p.inputs["Roughness"].default_value = rough; g.bump(fine, .25, .05); return g.m
 def plain(name, h, rough=.8, metal=0.): g = NT(name); g.p.inputs["Base Color"].default_value = lin(h); g.p.inputs["Roughness"].default_value = rough; g.p.inputs["Metallic"].default_value = metal; return g.m
 def leafy(name):
     g = NT(name); nz = g.noise(9, 6); g.set(g.p.inputs["Base Color"], g.ramp(nz, [(.3, "#16260F"), (.55, "#34531F"), (.75, "#5E7E34")])); g.p.inputs["Roughness"].default_value = .7; g.bump(nz, 1.0, .25); return g.m
-VM = [granite("VS_granite", "#A08C6C", "#C4B08C", "#D9C8A6"), plain("VS_corridor", "#D8CFBE", .85), plain("VS_dark", "#14171A", .18), granite("VS_plinth", "#6F675C", "#8F8678", "#A79E8E", .6), plain("VS_terrace", "#9A5B44", .9), granite("VS_dome", "#B29C78", "#CDB993", "#E0D0AE", .6), plain("VS_teal", "#2F8F86", .6), plain("VS_iron", "#1C2423", .45, .6), plain("VS_saffron", "#FF8A1F", .8), plain("VS_white", "#F2F2EE", .8), plain("VS_green", "#138A3A", .8), ROAD, GRASS, leafy("VS_hedge"), plain("VS_kerbg", "#1E6B45", .6), plain("VS_kerbw", "#DAD8D0", .6), plain("VS_red", "#A3201C", .6)]
+VM = [granite("VS_granite", "#A08C6C", "#C4B08C", "#D9C8A6"), plain("VS_corridor", "#D8CFBE", .85), plain("VS_dark", "#14171A", .18), granite("VS_plinth", "#6F675C", "#8F8678", "#A79E8E", .6), plain("VS_terrace", "#9A5B44", .9), granite("VS_dome", "#B29C78", "#CDB993", "#E0D0AE", .6), plain("VS_teal", "#2F8F86", .6), plain("VS_iron", "#1C2423", .45, .6), plain("VS_saffron", "#FF8A1F", .8), plain("VS_white", "#F2F2EE", .8), plain("VS_green", "#138A3A", .8), plain("VS_drive", "#3A3937", .35), leafy("VS_lawn"), leafy("VS_hedge"), plain("VS_kerbg", "#1E6B45", .6), plain("VS_kerbw", "#DAD8D0", .6), plain("VS_red", "#A3201C", .6)]
 mesh("VS_soudha", np.concatenate(QV), np.concatenate(QF), VM, np.concatenate(QM)); log("Vidhana Soudha: faces", sum(len(f) for f in QF))
 # ---- the twin next door (Vikasa Soudha): 4 domes of the same kind on the house from the map ----
-QV, QF, QM = [], [], []; inv = lambda x, y: ((np.array([x, y]) - VC) @ VU, (np.array([x, y]) - VC) @ VN)
-for x_, y_ in ((-3330, -469), (-3367.6, -513), (-3273.6, -522), (-3314.5, -564.6)): tower(*inv(x_, y_), .8, 24.5)
-mesh("VS_vikasa_domes", np.concatenate(QV), np.concatenate(QF), VM, np.concatenate(QM))
+QV, QF, QM = [], [], []; 
+for x_, y_ in ((-3330, -469), (-3367.6, -513), (-3273.6, -522), (-3314.5, -564.6)): tower((np.array([x_ + 3180., y_ + 368.])) @ VU, (np.array([x_ + 3180., y_ + 368.])) @ VN, .8, 24.5)
+log("Vikasa Soudha domes"); mesh("VS_vikasa_domes", np.concatenate(QV), np.concatenate(QF), VM, np.concatenate(QM))
+
 # ---- ground and trees make room ----
-for kn_ in ("road_primary", "road_minor", "road_secondary", "road_tertiary"):                                     # the map's road strips dive under our own road here
-    o_ = bpy.data.objects.get("UL_" + kn_)
-    if o_: q_ = np.empty(len(o_.data.vertices) * 3, np.float32); o_.data.vertices.foreach_get("co", q_); q_ = q_.reshape(-1, 3); r_ = q_[:, :2] - VC; m_ = (np.abs(r_ @ VU) < 150) & (r_ @ VN > 20) & (r_ @ VN < 172); q_[m_, 2] = np.minimum(q_[m_, 2], Z0 - .75); o_.data.vertices.foreach_set("co", q_.ravel()); o_.data.update()
-gm = bpy.data.objects["UL_land_near"].data; c_ = np.empty(len(gm.vertices) * 3, np.float32); gm.vertices.foreach_get("co", c_); c_ = c_.reshape(-1, 3); r_ = c_[:, :2] - VC; gu, gn = r_ @ VU, r_ @ VN; m_ = (np.abs(gu) < 138) & (gn > -66) & (gn < 172); c_[m_, 2] = np.minimum(c_[m_, 2], Z0 - 2.4); gm.vertices.foreach_set("co", c_.ravel()); gm.update(); cut = 0
-for k_, A_ in list(pts.items()):
-    A_ = np.asarray(A_, float)
-    if not len(A_): continue
-    r_ = A_[:, :2] - VC; gu, gn = r_ @ VU, r_ @ VN; m_ = (np.abs(gu) < 126) & (gn > -62) & (gn < 164) | (np.abs(gu) < 260) & (gn > 131) & (gn < 163); cut += int(m_.sum()); pts[k_] = A_[~m_]
-for s_ in (1, -1):                                                  # a few garden trees at both ends of the lawn (photo), none before the front
-    for uu, nn_ in ((112, 84), (117, 104), (110, 121), (119, 62)): x_, y_ = VC + VU * s_ * uu + VN * nn_; pts["T_round_a"] = np.r_[np.asarray(pts["T_round_a"], float).reshape(-1, 5), [[x_, y_, Z0 - .2, .8, uu + nn_]]]
-log("soudha: trees taken out of the forecourt", cut)
+te = bpy.data.objects["ACV_terrain"]; a = co(te); u, n = un(a); m = (np.abs(u) < 190) & (n > -130) & (n < 131 + 60); a[m, 2] = np.minimum(a[m, 2], Z0 - 2.0); put(te, a); gone = 0
+for o in bpy.data.objects:
+    if o.type == "MESH" and o.name.startswith("ACV_trees"):
+        a = co(o); u, n = un(a); m = (np.abs(u) < 124) & (n > -66) & (n < 131) | (np.abs(u) < 60) & (n >= 131) & (n < 260) | (np.abs(u) < 260) & (n > 128) & (n < 168); a[m, 2] -= 500; put(o, a); gone += int(m.sum())
+log("trees taken off the site and the road", gone)
+# grass over the parks (Cubbon Park, the High Court's garden, the golf course): land class trees or green in the map data, and the strip across the road
+D = np.load(os.environ["VS_NPZ"]); cls = D["cls"]; tv = co(te); gx, gy = np.unique(np.round(tv[:, 0], 2)), np.unique(np.round(tv[:, 1], 2)); Zt = np.empty((len(gy), len(gx))); Zt[np.searchsorted(gy, np.round(tv[:, 1], 2)), np.searchsorted(gx, np.round(tv[:, 0], 2))] = tv[:, 2]
+c2 = cls.reshape(cls.shape[0], cls.shape[1], -1)[:, :, 0]; log("land classes", cls.shape, np.unique(c2, return_counts=True)); PV, PF = [], []
+for i in range(c2.shape[0]):
+    for j in range(c2.shape[1]):
+        x_, y_ = (gx[j] + gx[j + 1]) / 2, (gy[i] + gy[i + 1]) / 2
+        if math.hypot(x_, y_) < 2600 and (c2[i, j] in (1, 2) or math.hypot(x_ - VC[0], y_ - VC[1]) < 330): k = len(PV); PV += [(gx[j], gy[i], Zt[i, j] + .25), (gx[j + 1], gy[i], Zt[i, j + 1] + .25), (gx[j + 1], gy[i + 1], Zt[i + 1, j + 1] + .25), (gx[j], gy[i + 1], Zt[i + 1, j] + .25)]; PF += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+g = NT("VS_park"); nz = g.noise(.05, 8); g.set(g.p.inputs["Base Color"], g.ramp(nz, [(.3, "#1E2C14"), (.55, "#33471F"), (.75, "#4D4A2A")])); g.p.inputs["Roughness"].default_value = .85; g.bump(g.noise(3.0, 6), .8, .2); mesh("VS_park", np.array(PV), np.array(PF), [g.m]); log("park pieces of 100 m:", len(PF) // 2)
 BY = []                                                            # the 108 windows: middle of each corridor bay, for the light
 for sgn in (1, -1):
     for fl in range(3):
         for c2 in range(18): p_ = W3([(sgn * (WING + (c2 + .5) * BW), FR - 1.9, ZF[fl])])[0]; BY += [float(v) for v in p_]
-sc["vs_bays"] = BY; sc["vs_z0"] = Z0
+sc["vs_bays"] = BY; sc["vs_z0"] = Z0; sc["vs_c"] = [float(v) for v in VC]
+bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True); log("saved", OUT)

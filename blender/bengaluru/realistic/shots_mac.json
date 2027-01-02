@@ -1,0 +1,4 @@
+{"RC_CH06_S06_guarantees": {"view": "ch06_runs", "slot": "6.6", "frames": 60,
+  "junction": {"at": [12.978752, 77.591695], "r0": 60, "arm_len": 1100, "fill": [[1, 0.55], [60, 0.55]], "out_rate": [[1, 0.6], [60, 0.6]], "free_rate": [[1, 0.25], [60, 0.25]], "kit": "gpt3d", "scale": 1.0},
+  "cam": [{"f": 1, "cam": [12.978287, 77.591789, 45], "at": [12.979378, 77.59103, 12], "lens": 30}, {"f": 60, "cam": [12.978287, 77.591789, 45], "at": [12.979378, 77.59103, 12], "lens": 30}],
+  "_note": "2 Jan 2027, Mac: the 5 guarantees on Vidhana Soudha; build with BLR_ZE=1, then soudha_kit.py, city_fill.py, realify.py with RF_BLOCK=soudha_light.py"}}
