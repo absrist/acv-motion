@@ -41,6 +41,7 @@ def ground(x, y):
     return None
 
 
+SIGNS = ["#D8262E", "#F2C230", "#2E8B57", "#F4F1E8", "#1F6FB8", "#E86A1C", "#8A2BE2", "#E23C8E"]
 WALLS = ["#EDE3CF", "#F2ECE0", "#E8D9C0", "#F3E6DD", "#E9E1D3", "#DCE3E6", "#E7D2CC", "#F1E9D0", "#D9D6CF", "#EFE0C4"]
 houses, trees = [], []
 n = int(RAD // CELL)
@@ -92,6 +93,33 @@ for (cx, cy, z0, w, d, ang, fl) in houses:
     pw = wall[:3] + (0.5,)                                                     # alpha 0.5 = parapet (no windows)
     box(cx, cy, z0 + h, z0 + h + 0.9, w, d, ang, pw, top=False)
     ca, sa = math.cos(ang), math.sin(ang)
+    def at_(ox, oy): return cx + ox * ca - oy * sa, cy + ox * sa + oy * ca
+    slab = (wall[0] * 0.92, wall[1] * 0.92, wall[2] * 0.92, 0.5)
+    for f_ in range(1, fl):                                                    # floor slabs show as bands (RCC frame)
+        box(cx, cy, z0 + f_ * 3.2 - 0.1, z0 + f_ * 3.2 + 0.14, w + 0.35, d + 0.35, ang, slab)
+    face = rnd.choice(((0, 1), (0, -1), (1, 0), (-1, 0)))                     # the street side
+    fx, fy = face
+    for f_ in range(1, fl):                                                    # balconies on the street side
+        if rnd.random() < 0.55:
+            bw = (w if fy else d) * rnd.uniform(0.35, 0.6); off = rnd.uniform(-0.2, 0.2) * (w if fy else d)
+            depth = 1.2
+            ox = off if fy else fx * ((w / 2) + depth / 2); oy = fy * ((d / 2) + depth / 2) if fy else off
+            bx, by = at_(ox, oy)
+            bwx, bdy = (bw, depth) if fy else (depth, bw)
+            zb = z0 + f_ * 3.2
+            box(bx, by, zb - 0.12, zb + 0.1, bwx, bdy, ang, slab)
+            ox2 = off if fy else fx * ((w / 2) + depth - 0.05); oy2 = fy * ((d / 2) + depth - 0.05) if fy else off
+            px_, py_ = at_(ox2, oy2)
+            box(px_, py_, zb + 0.1, zb + 1.05, bwx if fy else 0.12, 0.12 if fy else bdy, ang, pw)   # balcony wall
+    if rnd.random() < 0.38:                                                    # a shop sign over the ground floor
+        sw = (w if fy else d) * rnd.uniform(0.55, 0.9)
+        ox = 0 if fy else fx * (w / 2 + 0.12); oy = fy * (d / 2 + 0.12) if fy else 0
+        sx_, sy_ = at_(ox, oy)
+        sc = lin(rnd.choice(SIGNS)); sc = (sc[0], sc[1], sc[2], 0.75)
+        box(sx_, sy_, z0 + 2.75, z0 + 3.55, sw if fy else 0.18, 0.18 if fy else sw, ang, sc)
+        ox = 0 if fy else fx * (w / 2 + 0.05); oy = fy * (d / 2 + 0.05) if fy else 0
+        sx_, sy_ = at_(ox, oy)
+        box(sx_, sy_, z0 + 0.3, z0 + 2.6, sw if fy else 0.1, 0.1 if fy else sw, ang, (0.33, 0.33, 0.33, 0.6))   # shutter, glow behind
     if rnd.random() < 0.55:                                                    # stair room
         ox, oy = rnd.uniform(-w / 4, w / 4), rnd.uniform(-d / 4, d / 4)
         box(cx + ox * ca - oy * sa, cy + ox * sa + oy * ca, z0 + h, z0 + h + 2.6, 3.2, 3.6, ang, pw)
@@ -151,17 +179,67 @@ Lk(at.outputs["Color"], wc.inputs[6]); cg = node("ShaderNodeCombineColor"); [Lk(
 dim = node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); dim.inputs[0].default_value = 1.0; Lk(wc.outputs[2], dim.inputs[6])
 dim.inputs[7].default_value = (0.55, 0.55, 0.55, 1) if NIGHT else (1, 1, 1, 1)
 fin = node("ShaderNodeMix", data_type="RGBA"); Lk(win, fin.inputs[0]); Lk(dim.outputs[2], fin.inputs[6]); fin.inputs[7].default_value = lin("#15191D")
-Lk(fin.outputs[2], bs.inputs["Base Color"])
+TEX = "S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Poly Haven (CC0)/"
+def boximg(name, non_color=False, scale=0.25):
+    im = bpy.data.images.load(TEX + name, check_existing=True)
+    if non_color: im.colorspace_settings.name = "Non-Color"
+    t = node("ShaderNodeTexImage", projection="BOX", projection_blend=0.25); t.image = im
+    mp = node("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale, scale, scale)
+    tco = node("ShaderNodeTexCoord"); Lk(tco.outputs["Object"], mp.inputs["Vector"]); Lk(mp.outputs[0], t.inputs["Vector"]); return t
+pl = boximg("white_plaster_02_diff_2k.jpg"); pln = boximg("white_plaster_02_nor_gl_2k.jpg", True); plr = boximg("white_plaster_02_rough_2k.jpg", True)
+pm = node("ShaderNodeMix", data_type="RGBA", blend_type="OVERLAY"); pm.inputs[0].default_value = 0.55
+Lk(fin.outputs[2], pm.inputs[6]); Lk(pl.outputs["Color"], pm.inputs[7])
+Lk(pm.outputs[2], bs.inputs["Base Color"])
+nm = node("ShaderNodeNormalMap", Strength=0.35); Lk(pln.outputs["Color"], nm.inputs["Color"]); Lk(nm.outputs[0], bs.inputs["Normal"])
 ro = node("ShaderNodeMix", data_type="FLOAT"); Lk(win, ro.inputs[0]); ro.inputs[2].default_value = 0.9; ro.inputs[3].default_value = 0.12
 Lk(ro.outputs[0], bs.inputs["Roughness"])
-Lk(warm.outputs[2], bs.inputs["Emission Color"])
-es = math_("MULTIPLY", lit, 2.0); Lk(es, bs.inputs["Emission Strength"])
+# signs (alpha .75) glow in their own colour; shutters (alpha .6) glow warm through the slats
+al = at.outputs["Alpha"]
+sign = math_("MULTIPLY", math_("GREATER_THAN", al, 0.7), math_("LESS_THAN", al, 0.8))
+shut = math_("MULTIPLY", math_("GREATER_THAN", al, 0.55), math_("LESS_THAN", al, 0.65))
+slat = math_("LESS_THAN", math_("FRACT", math_("DIVIDE", sz.outputs["Z"], 0.12), 0), 0.5)
+shut_on = math_("MULTIPLY", math_("MULTIPLY", shut, slat), 1.0 if NIGHT else 0.0)
+ec1 = node("ShaderNodeMix", data_type="RGBA"); Lk(sign, ec1.inputs[0]); Lk(warm.outputs[2], ec1.inputs[6]); Lk(at.outputs["Color"], ec1.inputs[7])
+ec2 = node("ShaderNodeMix", data_type="RGBA"); Lk(shut_on, ec2.inputs[0]); Lk(ec1.outputs[2], ec2.inputs[6]); ec2.inputs[7].default_value = lin("#FFB060")
+Lk(ec2.outputs[2], bs.inputs["Emission Color"])
+es = math_("ADD", math_("ADD", math_("MULTIPLY", lit, 2.0), math_("MULTIPLY", sign, 3.5 if NIGHT else 0.0)), math_("MULTIPLY", shut_on, 1.2))
+Lk(es, bs.inputs["Emission Strength"])
 ho.data.materials.append(m)
 
 # ---- trees in the gaps: low-poly crowns, several greens ----
 tb = bmesh.new(); tcl = tb.faces.layers.float_color.new("tc")
 GREENS = ["#2F4A22", "#3A5A28", "#27401D", "#445F2C", "#35502A"]
+def palm(px, py, z):
+    """low-poly coconut palm: a leaning 6-sided trunk and 8 drooping fronds"""
+    H = rnd.uniform(9.0, 14.0); lean = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0)).normalized() * rnd.uniform(0.6, 1.6)
+    top = Vector((px, py, z)) + Vector((0, 0, H)) + lean
+    segs = 4; prev = None
+    for i in range(segs):
+        t0, t1 = i / segs, (i + 1) / segs
+        a0 = Vector((px, py, z)) + Vector((0, 0, H * t0)) + lean * t0 * t0
+        a1 = Vector((px, py, z)) + Vector((0, 0, H * t1)) + lean * t1 * t1
+        c = bmesh.ops.create_cone(tb, cap_ends=False, segments=6, radius1=0.24 - 0.05 * t0, radius2=0.24 - 0.05 * t1, depth=(a1 - a0).length)
+        q = (a1 - a0).to_track_quat("Z", "Y")
+        for vv in c["verts"]: vv.co = q @ vv.co + (a0 + a1) / 2
+        for f in {f for vv in c["verts"] for f in vv.link_faces}: f[tcl] = lin("#5A4A3A")
+    fc = lin(rnd.choice(["#3F6A2A", "#4C7430", "#355E25"]))
+    for k in range(8):
+        ang = k * math.tau / 8 + rnd.uniform(-0.2, 0.2); L_ = rnd.uniform(4.0, 5.5)
+        d_ = Vector((math.cos(ang), math.sin(ang), 0))
+        side = Vector((-d_.y, d_.x, 0)) * 0.55
+        pts = [top + d_ * L_ * u + Vector((0, 0, 1.2 * u - 3.2 * u * u)) for u in (0.0, 0.35, 0.7, 1.0)]
+        vs = []
+        for j, pp in enumerate(pts):
+            wdt = (0.15, 1.0, 0.8, 0.1)[j]
+            vs.append((tb.verts.new(pp + side * wdt), tb.verts.new(pp - side * wdt)))
+        for j in range(3):
+            f = tb.faces.new((vs[j][0], vs[j + 1][0], vs[j + 1][1], vs[j][1])); f[tcl] = fc
+
+
 for (x, y, z) in trees:
+    if rnd.random() < 0.4:
+        for k in range(rnd.randint(1, 3)): palm(x + rnd.uniform(-4, 4), y + rnd.uniform(-4, 4), z)
+        continue
     for k in range(rnd.randint(1, 3)):
         r_ = rnd.uniform(3.0, 5.5); px, py = x + rnd.uniform(-4, 4), y + rnd.uniform(-4, 4)
         g = bmesh.ops.create_icosphere(tb, subdivisions=1, radius=r_)
@@ -177,7 +255,9 @@ tme = bpy.data.meshes.new("ACV_fill_trees"); tb.to_mesh(tme); tb.free()
 to = bpy.data.objects.new("ACV_fill_trees", tme); scn.collection.objects.link(to)
 tm = bpy.data.materials.new("ACV_fill_trees"); tm.use_nodes = True; tbs = tm.node_tree.nodes["Principled BSDF"]
 ta = tm.node_tree.nodes.new("ShaderNodeAttribute"); ta.attribute_name = "tc"; tm.node_tree.links.new(ta.outputs["Color"], tbs.inputs["Base Color"])
-tbs.inputs["Roughness"].default_value = 0.85
+tbs.inputs["Roughness"].default_value = 0.8
+try: tbs.inputs["Subsurface Weight"].default_value = 0.0
+except Exception: pass
 to.data.materials.append(tm)
 
 # ---- optional new fixed camera ----

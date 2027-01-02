@@ -391,6 +391,9 @@ if hz:
             n.inputs["Emission Strength"].default_value = 0.0
     scn.cycles.volume_bounces = 1
 
+if os.environ.get("RF_PLUS") == "1":      # the extra realism pass (PBR maps, mirror puddles, volumetric lamps)
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_plus.py"), encoding="utf-8").read())
+
 # ---- render ----
 pr = bpy.context.preferences.addons["cycles"].preferences
 for t in ("OPTIX", "CUDA"):
