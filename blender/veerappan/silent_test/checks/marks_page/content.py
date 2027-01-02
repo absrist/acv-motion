@@ -1,9 +1,9 @@
 # first mark of the scene -> (what's on screen, idea, group)
 C = {
 "7:12": ("The phone, then Bengaluru at night from above", "New words: “What gets to him is a call from his own reporter in Bengaluru. People here are angry. They think a Tamil won't save a Kannadiga.”", ""),
-"7:56": ("The hut from inside. The light goes day, night, day", "The light is meant to show days going by, but it flips too fast. I'd slow it down and put DAY 5 and DAY 6 on screen.", ""),
+"7:56": ("The hut from inside. The light goes day, night, day", "The light is meant to show 2 days going by, but it flips too fast. I'd slow it down, so you see evening and morning.", ""),
 "8:34": ("The list of demands, then the covered statue", "New words: “And he wants a statue uncovered. By a lake in Bengaluru, a Tamil poet has been sitting under sackcloth since 1991.” If you meant the line before (“running for office”), that one can go.", ""),
-"10:15": ("The video camera, then Rajkumar at the tent. He's sharp only after 7 seconds", "Get to him sooner. And drop 2 waiting lines around it (on the cut list).", ""),
+"10:15": ("The video camera, then Rajkumar at the tent. He's sharp only after 7 seconds", "Get to him sooner. And drop the waiting line before it (on the cut list).", ""),
 "11:22": ("The winding path on the map", "We never say that Veerappan wasn't telling the truth. New words: “That's 4 days on foot, Veerappan tells him. It wasn't. Rajkumar was 400 metres away.”", ""),
 "11:42": ("A forest path, the branches shake", "Cut the whole elephant story, 19 seconds (on the cut list).", ""),
 "12:39": ("The cassette on the floor", "We go back 8 years here. So show the police station at Ramapura right away, or the rewind.", "cassette"),
@@ -24,7 +24,7 @@ C = {
 "24:56": ("The tied rope and the lamp", "Nobody can tell who “he” is here. New words: “Rajkumar tells Veerappan he won't run. He'd rather die here than run.”", ""),
 "25:40": ("The tap and the brass pot", "New words: “He pays for it himself. He even borrows from friends and family.”", ""),
 "26:28": ("The oil lamp in the temple", "New words: “Veerappan is ready to surrender, he's told. But he has to come without police.”", ""),
-"27:19": ("The newspaper page, then the empty blanket", "New words: “Gopal blames the escape. Without it, he'd have brought Rajkumar home this time.”", ""),
+"27:19": ("The newspaper page, then the empty blanket", "New words: “Gopal blames the escape. They'd been close, he said. He was working out how to free them all.”", ""),
 "27:35": ("Black, and the chapter title on black", "Open Chapter VI on a picture, like the other chapters. The desk is already there when we hear the name.", "black"),
 "27:41": ("A stack of papers on a desk", "Most people outside Tamil Nadu won't know him. His real photo belongs here, and fewer words: “A Tamil politician. And he doesn't hide that he feels for the Tamil Tigers.”", "photo"),
 "28:03": ("The police board with the only photo they have", "This is where Veerappan's real photo goes. It waits for your yes and the bought photo.", "photo"),
@@ -70,7 +70,7 @@ C = {
 "45:51": ("Black screen", "No black. The camp's small light stays until the guest house comes.", "black"),
 "46:09": ("The guest house, the camera goes into the dark door", "It ends in black again. Stop at the open door with the lamp.", "black"),
 "46:35": ("6 cassettes on the floor, 4 of them lit", "The film never explains who Kolathur Mani is. Cut both lines, 10 seconds (on the cut list).", "cassette"),
-"47:33": ("The 6th cassette", "Show the forest where they find him, early in the morning, instead of a cassette.", "cassette"),
+"47:33": ("The 6th cassette", "Show the empty forest where he's found, instead of a cassette.", "cassette"),
 "47:58": ("The hills in the evening", "The line is about 27 empty cases. Show them: brass in the leaves.", "empty"),
 "48:21": ("The empty page, closer and closer", "12 seconds on an empty page. Half is enough.", "paper"),
 "48:36": ("The forest from above with 1 fire", "This picture is in the film 6 times. Here: 4 tiny lights in a huge dark forest.", "empty"),
@@ -92,14 +92,14 @@ C = {
 "59:26": ("The lamp between the 2 stacks goes out", "New words: “We weren't there. So we leave it to you.”", ""),
 "60:07": ("The grave on the shore, small and grey", "You can hardly tell it's a grave. Closer: dark fresh earth, footprints all around.", "empty"),
 "60:26": ("An empty rope line in front of a hospital", "The voice says thousands, and nobody's there. Show the queue: a long line of dark figures from behind.", "empty"),
-"60:48": ("A handful of earth in a cloth", "Cut it, 6 seconds (on the cut list). Or plain words: “Some people take earth from his grave home with them.”", ""),
+"60:48": ("A handful of earth in a cloth", "New words: “At the grave, somebody takes a handful of earth home with them.”", ""),
 "61:18": ("An empty chair in the light of a TV", "These are films. So show a cinema: rows of heads from behind, light from the screen.", "empty"),
 "62:26": ("Cows walk past the broken police post", "The cows look stiff, like toys. Small and far off in the mist, or none at all.", ""),
 "62:42": ("The temple. The lamp lights up by itself", "A flame that starts by itself looks strange. It burns from the start, and the camera goes closer.", ""),
 }
 # the patterns: key -> (title, what the user's marks say, idea)
 G = [
-("empty", "Empty places", "The voice talks about people, and the picture shows a place with nobody in it.", "Put people in: small, from behind, as dark shapes, like the policemen in the ambulance scene. No faces."),
+("empty", "Empty places", "The voice talks about people, and the picture shows a place with nobody in it.", "Put people in where the line is about people: small, from behind, as dark shapes, like the policemen in the ambulance scene. No faces. Where it's about a thing, show that thing."),
 ("black", "Black screens", "The picture goes fully black, or words stand on black.", "No more black screens. The picture from before stays, and only gets darker. The chapters VI and IX open on a picture."),
 ("paper", "Papers on a table", "Pages, slips, forms and stacks. They come back again and again.", "Most of them go with the cuts. The rest becomes a place or a thing you can look at."),
 ("cassette", "The same cassette again", "The cassette on the floor comes back in the middle of the film.", "The cassette only at the start, when one really arrives, and at the very end."),
@@ -108,8 +108,8 @@ G = [
 ("wall", "The jail wall", "The same long wall, in Chapter III and again in Chapter VI.", "Once is enough. Inside the jail instead: a cell, a small window, light on the floor."),
 ("dark", "Too dark", "The van and the waiting police.", "Brighter mist and more light from the lamps, so it also reads on a phone."),
 ]
-K = ["I", "II", "II", "III", "IV", "VI", "VI", "VI", "VI", "VI", "VI", "VI", "VII", "VII", "VII", "VIII", "VIII", "VIII", "VIII", "IX", "X", "XI", "XI", "XII", "XII", "XII", "XII", "End"]
-CUTWHY = ["2 of the 5 early killings. 1983 and 1990 stay.", "Waiting, before Rajkumar appears and after it.", "The elephant story.", "1995, 1997 and 1998 in the jail. 1996 and 1999 stay.", "The bail money that came too late.", "The joke about the tusks.", "Gopal calls him a killer.", "The Chief Minister's no to Tamil.", "For whom did he fight? 3 lines.", "Veerappan's advice to Govindaraj.", "The fear of violence, said already in Chapter IV.", "Nedumaran's hope.", "No prisoners to give, said just before.", "The long explanation of “a promise”.", "Word had come days before.", "Which house? We saw that night in the opening.", "The armed group, said already in Chapter II.", "The police chief's book and its 20 crore.", "Which case was it? And was there a ransom?", "Kolathur Mani.", "The farm far away.", "How bad his eyes are, and “Here the accounts don't agree.”", "Looking back on his 2 escapes.", "The second clock time.", "The 338 bullets.", "“He left that to our imagination.”", "The 1 man who lived, by the book.", "The handful of earth."]
+K = ["I", "II", "II", "III", "IV", "VI", "VI", "VI", "VI", "VI", "VI", "VI", "VII", "VII", "VII", "VIII", "VIII", "VIII", "VIII", "IX", "X", "XI", "XI", "XII", "XII", "XII", "XII"]
+CUTWHY = ["2 of the 5 early killings. 1983 and 1990 stay.", "Waiting, before Rajkumar appears.", "The elephant story.", "1995, 1997 and 1998 in the jail. 1996 and 1999 stay.", "The bail money that came too late.", "The joke about the tusks.", "Gopal calls him a killer.", "The Chief Minister's no to Tamil.", "For whom did he fight? 3 lines.", "Veerappan's advice to Govindaraj.", "The fear of violence, said already in Chapter IV.", "Nedumaran's hope.", "No prisoners to give, said just before.", "The long explanation of “a promise”.", "Word had come days before.", "Which house? We saw that night in the opening.", "The armed group, said already in Chapter II.", "The police chief's book and its 20 crore.", "Which case was it? And was there a ransom?", "Kolathur Mani.", "The farm far away.", "How bad his eyes are, and “Here the accounts don't agree.”", "Looking back on his 2 escapes.", "The second clock time.", "The 338 bullets.", "“He left that to our imagination.”", "The 1 man who lived, by the book."]
 CUTNOTE = {13: "His promise was told in Chapter VI already.", 10: "", 22: ""}
 # spoken source -> number on screen: line number: new words
 ONE = {41: "Half past 1. Maybe 3. [1]", 67: "Everybody had to move. His grandfather too. [2]", 75: "His family sold monkey meat. Tusks paid better. [3]", 83: "10 rupees for finding a tree. 25 for cutting it. [4]", 105: "13 times. [5]", 322: "31 August. A deal. [6]", 364: "Men go after Nagappa. If they catch him, they're to kill him. [7]", 379: "The gang gets smaller. From over 40 to 8 or 10. [8]", 381: "His time on the task force runs out in July 1991. His salary stops too. [9]", 687: "2 things come out. [10]", 706: "The operation had a name. Northern Star. [11]", 746: "Or a hospital in Salem. [12]", 794: "There's a truck, parked at the side. [13]", 800: "Then a minute of silence. [14]"}
