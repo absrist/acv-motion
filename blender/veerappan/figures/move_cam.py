@@ -28,14 +28,19 @@ def ride(cam, keys, n, lens=None, fstop=None, r=.18, end=1.0, warp=None, follow=
         u = W((f - 1) / max(1, n - 1)); a, b, c = (path([(k[0], k[i]) for k in keys], u) for i in (1, 2, 3)); s = follow(f) if follow else Vector(); q = (b - a).to_track_quat("-Z", "Y"); q = -q if qp is not None and q.dot(qp) < 0 else q; qp = q.copy(); cam.location = a + s; cam.rotation_quaternion = q; fo.location = c + s; cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_quaternion", frame=f); fo.keyframe_insert("location", frame=f)
         if z: cd.lens = path([(k[0], (k[4], 0, 0)) for k in keys], u).x; cd.keyframe_insert("lens", frame=f)
     sc.camera = cam; sc.frame_start, sc.frame_end = 1, n; sc.render.fps = 24; return cam
-def trunk(name, x, y, z0, r, h, mat, seed=1, lean=(0.0, 0.0)):
-    rs = random.Random(seed); NA, NZ = 48, 40; a0 = [rs.uniform(0, 6.28) for _ in range(6)]; V = []
+def trunk(name, x, y, z0, r, h, mat, seed=1, lean=(0.0, 0.0), dark=None):
+    """dark = how much of the bark's own light is left (.3 = a dark trunk against a lit scene)"""
+    rs = random.Random(seed); bx, by, q1, q2 = rs.uniform(0, 6.28), rs.uniform(0, 6.28), rs.uniform(1.1, 1.7), rs.uniform(1.9, 2.8); knots = [(rs.uniform(.3, h), rs.uniform(0, 6.28), rs.uniform(.12, .30)) for _ in range(9)]; NA, NZ = 48, 160; a0 = [rs.uniform(0, 6.28) for _ in range(6)]; V = []
     for i in range(NZ):
         t = i / (NZ - 1); z = h * t; k = 1 + .55 * math.exp(-z / .22) - .22 * t
-        for j in range(NA): an = 2 * math.pi * j / NA; w = 1 + .055 * math.sin(3 * an + a0[0] + .7 * z) + .035 * math.sin(7 * an + a0[1] - 1.1 * z) + .018 * math.sin(17 * an + a0[2] + 2.3 * z) + .16 * math.exp(-z / .16) * math.sin(5 * an + a0[3]); V.append((r * k * w * math.cos(an) + lean[0] * z, r * k * w * math.sin(an) + lean[1] * z, z))
+        for j in range(NA): an = 2 * math.pi * j / NA; w = 1 + .070 * math.sin(3 * an + a0[0] + .7 * z) + .045 * math.sin(7 * an + a0[1] - 1.1 * z) + .028 * math.sin(17 * an + a0[2] + 2.3 * z) + .16 * math.exp(-z / .16) * math.sin(5 * an + a0[3]) + sum(kh * math.exp(-((z - kz) / .09) ** 2) * max(0, math.cos(an - ka)) ** 4 for kz, ka, kh in knots); V.append((r * k * w * math.cos(an) + lean[0] * z + r * .32 * math.sin(q1 * z + bx), r * k * w * math.sin(an) + lean[1] * z + r * .25 * math.sin(q2 * z + by), z))
     F = [(i * NA + j, i * NA + (j + 1) % NA, (i + 1) * NA + (j + 1) % NA, (i + 1) * NA + j) for i in range(NZ - 1) for j in range(NA)]; me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.polygons.foreach_set("use_smooth", [True] * len(F)); uv = me.uv_layers.new(name="UVMap"); co = np.array(V)
     for p in me.polygons:
         for li, vi in zip(p.loop_indices, p.vertices): uv.data[li].uv = ((vi % NA) / NA * 2, co[vi, 2] * .8)
+    if dark is not None:
+        mat = mat.copy(); mat.name = mat.name + "_near"; t = mat.node_tree
+        for b in [q for q in t.nodes if q.type == "BSDF_PRINCIPLED"]:
+            s_ = b.inputs["Base Color"]; m_ = t.nodes.new("ShaderNodeMix"); m_.data_type = "RGBA"; m_.blend_type = "MULTIPLY"; m_.inputs[0].default_value = 1; m_.inputs[7].default_value = (dark, dark, dark, 1); (t.links.new(s_.links[0].from_socket, m_.inputs[6]) if s_.links else setattr(m_.inputs[6], "default_value", s_.default_value)); t.links.new(m_.outputs[2], s_); b.inputs["Specular IOR Level"].default_value = .1; b.inputs["Coat Weight"].default_value = 0
     me.materials.append(mat); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.location = (x, y, z0 - .05); return o
 def sway(root, n, seed, deg=.32, every=12):
     r = random.Random(seed); root.rotation_mode = "XYZ"; r0 = root.rotation_euler.copy(); a, b, c = (r.uniform(0, 6.28) for _ in range(3)); k1, k2, k3 = r.uniform(4.6, 6.2), r.uniform(6.3, 8.4), r.uniform(8.8, 12.5)

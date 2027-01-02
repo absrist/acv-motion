@@ -7,7 +7,8 @@ Keeps the real geometry (OSM/GHSL buildings, the real flyovers, the junction and
 PBR materials with ChatGPT's starting values (GPT References/Realistic Cinematic v1/GPT_answer_grade_direction_materials_v1.md):
 RCC concrete r .85, weathered paint r .72, wet tarmac r .18 masked, glass .10, water .08, red earth .92, leaves .65;
 real car colours with head and tail lights; sodium street lamps; lit windows; a blue-hour sky; haze by mood.
-mood: blue (blue hour after rain, hard side with one sodium accent) | dawn (good side) | noon (hard side).
+mood: blue (blue hour after rain, hard side with one sodium accent) | dawn (good side) | noon (hard side) |
+      rain (a rainy day: overcast, no sun, wet everything; with RF_RAIN=1. User, 2 Jan: "I like how Bengaluru looks in rain at day and night").
 Env: RF_EXP (exposure), RF_LAMPS (max street lamps, 500), RF_WET (0..1, 0.8 for blue), RF_SAVE=1 keeps <out>.blend.
 """
 import bpy, math, os, sys, random
@@ -19,7 +20,8 @@ OUT = os.path.abspath(argv[0]); FRAME = int(argv[1]) if len(argv) > 1 else 1
 SAMPLES = int(argv[2]) if len(argv) > 2 else 128; SCALE = int(argv[3]) if len(argv) > 3 else 100
 MOOD = argv[4] if len(argv) > 4 else "blue"
 NIGHT = MOOD == "blue"
-WET = float(os.environ.get("RF_WET", "0.8" if NIGHT else "0.0"))
+RAINDAY = MOOD == "rain"
+WET = float(os.environ.get("RF_WET", "0.8" if NIGHT else ("0.9" if RAINDAY else "0.0")))
 scn = bpy.context.scene; scn.frame_set(FRAME)
 rnd = random.Random(7)
 
@@ -431,6 +433,9 @@ if MOOD == "blue":
         if n.bl_idname == "ShaderNodeBackground": n.inputs["Strength"].default_value = 3.0
     bgc = wt.nodes.get("Background.001")
     if bgc and not bgc.inputs["Color"].links: bgc.inputs["Color"].default_value = lin("#2B3A52")
+elif RAINDAY:                              # overcast: no sun, the light comes from the whole grey sky (realify_rain sets it)
+    if sun: sun.data.energy = 0.0
+    if sk: sk[0].sun_elevation = math.radians(30); sk[0].sun_disc = False
 elif MOOD == "dawn":
     if sun: sun.data.energy = 3.0; sun.data.color = (1.0, 0.82, 0.62)
     if sk: sk[0].sun_elevation = math.radians(9)
@@ -441,14 +446,16 @@ hz = bpy.data.materials.get("ACV_haze")
 if hz:
     for n in hz.node_tree.nodes:
         if n.bl_idname == "ShaderNodeVolumePrincipled":
-            dens = {"blue": 0.00025, "dawn": 0.0005, "noon": 0.00015}[MOOD]
+            dens = {"blue": 0.00025, "dawn": 0.0005, "noon": 0.00015, "rain": 0.0006}[MOOD]
             n.inputs["Density"].default_value = dens
-            n.inputs["Color"].default_value = lin("#9DA9B8" if NIGHT else "#EADCC8")
+            n.inputs["Color"].default_value = lin("#9DA9B8" if NIGHT else ("#B8BFC7" if RAINDAY else "#EADCC8"))
             n.inputs["Emission Strength"].default_value = 0.0
     scn.cycles.volume_bounces = 1
 
 if os.environ.get("RF_PLUS") == "1":      # the extra realism pass (PBR maps, mirror puddles, volumetric lamps)
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_plus.py"), encoding="utf-8").read())
+if os.environ.get("RF_VEH") == "1":       # close-up vehicles (kit v2) within RF_VEH_R m of the camera (user, 2 Jan)
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_vehicles.py"), encoding="utf-8").read())
 
 # ---- render ----
 pr = bpy.context.preferences.addons["cycles"].preferences

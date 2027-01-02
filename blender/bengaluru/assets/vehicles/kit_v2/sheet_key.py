@@ -28,8 +28,14 @@ bg = np.isin(cc, list(edge_labels))
 # only if they are big and pale: a hole bigger than 0.2% of the image that matches the background exactly
 for lab_ in range(1, n):
     if lab_ in edge_labels: continue
-    m = cc == lab_
-    if m.sum() > 0.002 * H * W and d[m].mean() < tol * 0.5: bg |= m
+    m = cc == lab_; area = int(m.sum())
+    if area > 0.002 * H * W and d[m].mean() < tol * 0.5: bg |= m; continue
+    # a smaller hole (between spokes, inside a mirror stalk) is background only if it shows BOTH checker colours:
+    # white paint is one smooth colour, a drawn checkerboard alternates
+    if area > 120 and len(cen) == 2 and np.linalg.norm(cen[0] - cen[1]) > 4:
+        px = bgr[m]; da = np.linalg.norm(px - cen[0], axis=1); db = np.linalg.norm(px - cen[1], axis=1)
+        near_a = (da < 3.5).mean(); near_b = (db < 3.5).mean()
+        if near_a > 0.2 and near_b > 0.2 and near_a + near_b > 0.75: bg |= m
 fg = (~bg).astype(np.uint8)
 fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
 # keep only real parts: drop specks smaller than 400 px

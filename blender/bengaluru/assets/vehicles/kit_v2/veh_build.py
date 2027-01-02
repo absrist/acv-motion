@@ -230,11 +230,12 @@ def _cyl(name, r, depth, seg=40):
 
 
 # ------------------------------------------------------------------ build
-def build(js_path, name, coll, kind="car", tyre_w=None, front_single=False):
+def build(js_path, name, coll, kind="car", tyre_w=None, front_single=False, tyre_r=None):
+    """tyre_r: the real tyre radius in m; the traced circle also takes in the wheel arch, so it stays the arch cut-out only"""
     J = json.load(open(js_path)); base = os.path.dirname(os.path.abspath(js_path))
     sheet = next((c for c in (J["sheet"], os.path.join(base, J["sheet"]), os.path.join(base, "gpt_sheets", os.path.basename(J["sheet"])),
                                os.path.join(base, "gpt_sheets", "keyed", os.path.basename(J["sheet"]))) if os.path.exists(c)), J["sheet"])
-    img = bpy.data.images.load(sheet, check_existing=True); img.alpha_mode = "STRAIGHT"
+    img = bpy.data.images.load(os.path.abspath(sheet), check_existing=True); img.alpha_mode = "STRAIGHT"
     mat = sheet_material(name + "_paint", img, kind)
     rub = solid("ACV_k2_rubber", "#1f2120", 0.78)
     bm = bmesh.new(); bm.from_mesh(hull_mesh(J, name, coll))
@@ -243,11 +244,12 @@ def build(js_path, name, coll, kind="car", tyre_w=None, front_single=False):
         tw = tyre_w or {"car": 0.2, "bus": 0.3, "truck": 0.28, "auto": 0.13}.get(kind, 0.2)
         track = J["width_m"] - tw * 1.05; xf = max(w_["x"] for w_ in J["wheels"])
         for wh in J["wheels"]:
+            rt = min(wh["r"], tyre_r) if tyre_r else wh["r"]                  # on the road: the tyre touches it
             for y in ([0.0] if (front_single and wh["x"] == xf) else [track / 2, -track / 2]):
                 tb = bmesh.new()
-                bmesh.ops.create_cone(tb, cap_ends=True, cap_tris=False, segments=40, radius1=wh["r"], radius2=wh["r"], depth=tw)
+                bmesh.ops.create_cone(tb, cap_ends=True, cap_tris=False, segments=40, radius1=rt, radius2=rt, depth=tw)
                 bmesh.ops.rotate(tb, verts=tb.verts, matrix=Matrix.Rotation(math.radians(90), 4, "X"))
-                bmesh.ops.translate(tb, vec=Vector((wh["x"], y, wh["r"])), verts=tb.verts)
+                bmesh.ops.translate(tb, vec=Vector((wh["x"], y, rt)), verts=tb.verts)
                 tb.normal_update()
                 for f in tb.faces: f.material_index = 0 if abs(f.normal.y) > 0.9 else 1    # the outer caps carry the painted rim
                 tm = bpy.data.meshes.new("tmp"); tb.to_mesh(tm); tb.free(); bm.from_mesh(tm); bpy.data.meshes.remove(tm)

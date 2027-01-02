@@ -45,9 +45,9 @@ def clear_path(P, r=2.4):      # no bush in the lens
             bb = [o.matrix_world @ Vector(c) for c in o.bound_box]; lo, hi = [min(q[i] for q in bb) for i in range(3)], [max(q[i] for q in bb) for i in range(3)]
             if any(Vector([max(lo[i] - p[i], 0, p[i] - hi[i]) for i in range(3)]).length < (.35 if max(o.dimensions) > 4 else .6) for p in P[::12]): o.hide_render = True; log("away from the lens", o.name)
 if VIEW == "DRIVE":      # a crane over the road goes ahead of them, lets them come closer and climbs
-    V0 = E("V", "3.3"); cw = lambda t: E("S0", "40") + V0 * t; lw = lambda t: cw(t) - 13.5 - .5 * sm(t / 16); roll_on(car, cw, -.15, (1.3, -1.3), -.015); roll_on(lor, lw, -.10, (0, -4.2), -.02)
+    V0 = E("SPEED", "2.8"); cw = lambda t: E("S0", "40") + V0 * t; lw = lambda t: cw(t) - 13.5 - .5 * sm(t / 16); roll_on(car, cw, -.15, (1.3, -1.3), -.015); roll_on(lor, lw, -.10, (0, -4.2), -.02)
     for o in [o for o in sc.objects if o.name.startswith("ACV_dust_")]: cloud(o, lw if o.name.endswith("1") else cw, 8.2 if o.name.endswith("1") else 4.3, -.1, .7 if o.name.endswith("1") else .4)
-    U = [MC.ease((k - 1) / (N - 1), .2) for k in range(1, N + 1)]; P = even_z([R3(cw(T_(k)) + 15.5 - 9.0 * U[k - 1], -.9 + 1.5 * U[k - 1], 2.7 + 2.9 * U[k - 1]) for k in range(1, N + 1)]); L_ = even_z([R3(cw(T_(k)) - .5 - 4.0 * U[k - 1], -.15, 1.0 - .2 * U[k - 1]) for k in range(1, N + 1)]); Fo = even_z([R3(cw(T_(k)), -.15, 1.0) for k in range(1, N + 1)]); clear_path(P); bake_cam(P, L_, Fo, E("LENS", "32"), 5.0)
+    U = [MC.ease((k - 1) / (N - 1), .2) for k in range(1, N + 1)]; P = even_z([R3(cw(T_(k)) + 15.5 - 7.2 * U[k - 1], -.9 + 1.5 * U[k - 1], 2.7 + 2.9 * U[k - 1]) for k in range(1, N + 1)]); L_ = even_z([R3(cw(T_(k)) - .5 - 2.2 * U[k - 1], -.15, 1.0 - .2 * U[k - 1]) for k in range(1, N + 1)]); Fo = even_z([R3(cw(T_(k)), -.15, 1.0) for k in range(1, N + 1)]); clear_path(P); bake_cam(P, L_, Fo, E("LENS", "32"), 5.0)
 elif VIEW == "BEND":      # from the edge of the road: the boulders; the car comes past us, brakes, the lorry stops behind it, then it's quiet
     v0 = 4.6
     def brake(end, t1, way):
@@ -81,11 +81,11 @@ elif VIEW == "FIGHT":      # nearly still, low, behind them: red flashes between
     burst("ACV_burst_0", 111.3, 2.3, 74, (2.9, 2.3, 2.9), .95, 21); burst("ACV_burst_1", 118.6, 1.2, 246, (2.6, 2.2, 2.6), .85, 33)      # Supreme Court: bombs and guns
     for i, (s_, d_, f0) in enumerate(((104.2, 1.9, 38), (110.3, -.2, 112), (108.3, 2.6, 139), (112.6, 1.4, 190), (103.0, .9, 214), (109.6, 1.6, 301), (115.9, -1.9, 330))): burst(f"ACV_spurt_{i}", s_, d_, f0, (.42, .42, .62), 1.5, 50 + i, (.62, .62, .57), 1.5, .7)
     for f0, s_, d_ in ((74, 111.3, 2.3), (246, 118.6, 1.2)):
-        l = bpy.data.lights.new("ACV_blast", "POINT"); l.color = (1.0, .16, .07); l.shadow_soft_size = .3; o = bpy.data.objects.new("ACV_blast", l); sc.collection.objects.link(o); o.location = P3(s_, d_, .8)
-        for k, v in ((1, 0), (f0, 420), (f0 + 1, 260), (f0 + 2, 110), (f0 + 4, 30), (f0 + 7, 0)): l.energy = v; l.keyframe_insert("energy", frame=k)
+        l = bpy.data.lights.new("ACV_blast", "POINT"); l.color = (1.0, .075, .035); l.shadow_soft_size = .3; o = bpy.data.objects.new("ACV_blast", l); sc.collection.objects.link(o); o.location = P3(s_, d_, .8)
+        for k, v in ((1, 0), (f0, 250), (f0 + 1, 150), (f0 + 2, 62), (f0 + 4, 16), (f0 + 7, 0)): l.energy = v; l.keyframe_insert("energy", frame=k)
         const(l)
     c0, l0 = R3(103.5, -7.5, 1.75), P3(111, 0, 2.6); c1, l1 = R3(104.15, -7.15, 1.55), P3(111.4, .2, 2.55); MC.ride(cam, [(0, c0, l0, P3(108, -1.5, 1)), (1, c1, l1, P3(108, -1.5, 1))], N, 28, E("FST", "4.0"), r=.25)
 elif VIEW == "AFTER":      # the same road, nobody: up through the smoke
     for o in [o for o in sc.objects if o.name.startswith("ACV_smoke_")]: drift(o, (.10, .04, .13), lambda t: 1 - .35 * sm(t / 16))
-    K_ = [(0, R3(98.6, -5.2, 1.75), P3(110, 1.6, 1.5), P3(108, 0, 1)), (.5, R3(98.0, -5.7, 3.7), P3(110.6, 1.2, 1.2), P3(109, 0, 1)), (1, R3(97.3, -6.2, 6.6), P3(111.4, .6, .5), P3(110, 0, 1))]; clear_path([MC.path([(k[0], k[1]) for k in K_], q / 20) for q in range(21) for _ in range(12)]); MC.ride(cam, K_, N, 27, E("FST", "4.0"), r=.22, end=.92)
+    K_ = [(0, R3(98.6, -5.2, 1.75), P3(110, 1.6, 1.5), P3(108, 0, 1)), (.5, R3(97.8, -5.0, 3.9), P3(110.8, 1.0, 1.1), P3(109, 0, 1)), (1, R3(96.7, -3.9, 7.3), P3(111.8, .3, .4), P3(110, 0, 1))]; clear_path([MC.path([(k[0], k[1]) for k in K_], q / 20) for q in range(21) for _ in range(12)]); MC.ride(cam, K_, N, 27, E("FST", "4.0"), r=.22, end=.92)
 sc.frame_start, sc.frame_end = 1, N; sc.frame_set(1)

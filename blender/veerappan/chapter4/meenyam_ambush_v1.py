@@ -43,7 +43,7 @@ CS, CD = E("CARS", "114.3"), E("CARD", "-.55"); LS, LD = E("LORS", "106.2"), E("
 if VIEW == "DRIVE": CS, CD, LS, LD = E("CARS", "84"), E("CARD", "-.2"), E("LORS", "71"), E("LORD", "-.1")
 def stand(o, s, d, turn=0.0, up=0.0):
     x, y = at(s, d); h = head(s); q = [gz(*at(s + k, d)) for k in (1.3, -1.3)]; o.rotation_mode = "XYZ"; o.location = (x, y, sum(q) / 2 + up); o.rotation_euler = (0, -math.atan2(q[0] - q[1], 2.6), h + math.radians(turn))
-stand(car, CS, CD, E("CART", "0"), -.015)
+stand(car, CS, CD, E("CART", "0"), -.015); sys.path.insert(0, os.path.join(VEER, "chapter4")); import car_front as CF; CF.front(car)      # a real windscreen (user, 2 Jan)
 LM = J6.lorry(); lor = J6.put(LM, "ACV_lorry_1", 0, 0, 0, 0); x, y = at(LS, LD); zf, zr = gz(x, y), gz(*at(LS - 4.2, LD)); lor.location = (x, y, zf - .02); lor.rotation_euler = (0, -math.atan2(zf - zr, 4.2), math.atan2(*(np.array(at(LS, LD)) - np.array(at(LS - 4.2, LD)))[::-1])); log("car at", CS, "lorry at", LS)
 # ---------------------------------------------------------------- an open door on the car's valley side, and 1 on the lorry: they jumped out
 def door(name, root, hinge, L_, z0, z1, ang, mat, side):
@@ -73,7 +73,9 @@ COPS = []; MOVER = {}
 for i, (s, d, how, h, lk, turn) in enumerate(MEN):      # turn = degrees to the right of the road's direction
     if E("MOVE", "0") and i in (0, 2): f, MOVER[i] = PO.mover(f"ACV_man_{i}", {0: "ready", 2: "kneel_ready"}[i], {0: "stand_up", 2: "kneel_up"}[i], h, lk, hat=False)
     else: f = PO.cop(f"ACV_man_{i}", how, h, lk, hat=False)
-    x, y = at(s, d); f.location = (x, y, gz(x, y) - .012); tg = at(*SHOTS[turn][:2]) if turn is not None else (2 * x - at(*CAMF)[0], 2 * y - at(*CAMF)[1]); f.rotation_euler.z = math.atan2(-(tg[0] - x), tg[1] - y); COPS.append(f)
+    x, y = at(s, d); f.location = (x, y, gz(x, y) - .012); tg = at(*SHOTS[turn][:2]) if turn is not None else (2 * x - at(*CAMF)[0], 2 * y - at(*CAMF)[1]); f.rotation_euler.z = math.atan2(-(tg[0] - x), tg[1] - y)
+    if E("MOVE", "0") and i in (3, 4): cx, cy = at(103.8, -7.3); v = Matrix.Rotation(math.radians(-E("SIDE", "26")), 2) @ Vector((x - cx, y - cy)); f.rotation_euler.z = math.atan2(-v.x, v.y)      # the 2 at the car turn their backs to us: no side of a face (user, 2 Jan, 18:05)
+    COPS.append(f)
 log("men", len(COPS))
 # ---------------------------------------------------------------- light, colours, air: the builder's own lines, darker
 b_ = b_.replace("LOW = (.47, .535, .515)", "LOW = tuple(float(v) for v in os.environ.get('LOWC', '.315 .395 .385').split())").replace("Q.sky((.13, .21, .215)", "Q.sky((.085, .145, .150)").replace("SK, .5)", "SK, 1.6)").replace("1.6, (1.0, .89, .74)", "14, (.86, .95, .96)")

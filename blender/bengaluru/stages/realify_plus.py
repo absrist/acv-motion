@@ -377,7 +377,7 @@ if hz:
     d3 = _layer(12.0, float(os.environ.get("RF_FOG_LOW", "0.0032" if _rain else "0.0015")), hi)
     d4 = N(nt, "ShaderNodeMath", operation="MINIMUM"); L(nt, d3, d4.inputs[0]); d4.inputs[1].default_value = 0.006
     L(nt, d4.outputs[0], vp.inputs["Density"])
-    vp.inputs["Color"].default_value = lin("#A9B4C4" if NIGHT else "#EADCC8")
+    vp.inputs["Color"].default_value = lin("#A9B4C4" if NIGHT else ("#B4BCC6" if globals().get("RAINDAY") else "#EADCC8"))
     try: vp.inputs["Anisotropy"].default_value = 0.2                       # near even: lamp cones show from a drone too
     except Exception: pass
     scn.cycles.volume_bounces = 1
@@ -532,6 +532,6 @@ if NIGHT and abs(_wk - 1.0) > 1e-6:
             _nw += 1
     print("realify_plus: building lights x%.2f on %d shaders" % (_wk, _nw), flush=True)
 
-if NIGHT and os.environ.get("RF_RAIN") == "1":
+if (NIGHT or globals().get("RAINDAY")) and os.environ.get("RF_RAIN") == "1":
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_rain.py"), encoding="utf-8").read())
 print("realify_plus: done", flush=True)

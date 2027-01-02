@@ -11,6 +11,7 @@ SPP = int(argv[2]) if len(argv) > 2 else 48; ONLY = argv[3].split(",") if len(ar
 VIEWS = argv[4].split(",") if len(argv) > 4 else ["front34", "rear34"]
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import veh_build as VB
+TYRE_R = {"hatch": 0.31, "sedan": 0.31, "suv": 0.345, "bus_sarige": 0.52, "bus_vajra": 0.52, "auto": 0.205, "truck": 0.485}   # as kit_make
 KINDS = {"scooter": "two_wheeler", "moto": "two_wheeler", "rider": "two_wheeler", "hatch": "car", "sedan": "car", "suv": "car",
          "auto": "auto", "bus": "bus", "truck": "truck"}
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
@@ -21,7 +22,7 @@ for js in sorted(glob.glob(os.path.join(HERE, "*.json"))):
     nm = os.path.splitext(os.path.basename(js))[0]
     if ONLY and nm not in ONLY: continue
     kind = next((v for k, v in KINDS.items() if nm.startswith(k)), "car")
-    ob = VB.build(js, "ACV_k2_" + nm, coll, kind=kind, front_single=nm.startswith("auto"))
+    ob = VB.build(js, "ACV_k2_" + nm, coll, kind=kind, front_single=nm.startswith("auto"), tyre_r=TYRE_R.get(nm))
     ob.color = (*VB.lin(next((v for k, v in PAINT.items() if nm.startswith(k)), "#EDEDEA")), 1.0)
     built.append((nm, ob))
     print("built", nm, kind, "dims", tuple(round(d, 2) for d in ob.dimensions), "faces", len(ob.data.polygons), flush=True)

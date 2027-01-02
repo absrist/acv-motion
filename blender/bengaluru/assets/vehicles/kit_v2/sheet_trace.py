@@ -76,15 +76,18 @@ def row_ext(M):
     return e
 
 
+FULL = FULLW or UNIFORM          # two-wheelers and riders: measure the whole drawing (mirrors, helmet and all)
+
+
 def body_top(M, wide):
-    e = row_ext(M); t = np.where(e > 0.3 * wide)[0]
+    e = row_ext(M); t = np.where(e > (0 if FULL else 0.3 * wide))[0]
     return int(t[0]) if len(t) else 0
 
 
 # ---- side view: body length and height in pixels, wheels
 s = V["side"]; M = crop(s); h, w = M.shape; ground = h - 1
 e = row_ext(M); band = e[int(0.35 * h):int(0.85 * h)]
-len_px = float(band.max()) if len(band) else float(w)
+len_px = float(w) if FULL else (float(band.max()) if len(band) else float(w))
 ht_px = float(ground - body_top(M, len_px))
 if UNIFORM:
     sx = sz = (H_M / ht_px) if H_M else L_M / w
@@ -95,7 +98,7 @@ xm = []
 for y in range(int(0.35 * h), int(0.85 * h)):
     r = np.where(M[y])[0]
     if len(r) and (r[-1] - r[0] + 1) >= 0.97 * len_px: xm.append((r[0] + r[-1]) / 2.0)
-cxs = float(np.median(xm)) if xm else w / 2.0
+cxs = float(np.median(xm)) if (xm and not FULL) else (w - 1) / 2.0
 bottom = np.array([np.where(M[:, xx])[0].max() if M[:, xx].any() else -1 for xx in range(w)])
 for slack in (4, 8, 12, 16, 20, 24, int(0.045 * h)):              # a wheel drawn a little above the others still counts
     touch = bottom >= h - slack
@@ -161,7 +164,7 @@ for n in ("front", "rear"):
         fp = outline(Mv); out_d["front_poly"] = [((px - cxv) * sy_, (hh - 1 - py) * sz_) for px, py in fp]
 # ---- top: length and width
 v = V["top"]; Mt = crop(v); ht, wt = Mt.shape; et = row_ext(Mt)
-lt_rows = np.where(et > 0.25 * et.max())[0]; y_top0, y_top1 = int(lt_rows[0]), int(lt_rows[-1]); lt = float(y_top1 - y_top0 + 1)
+lt_rows = np.where(et > (0 if FULL else 0.25 * et.max()))[0]; y_top0, y_top1 = int(lt_rows[0]), int(lt_rows[-1]); lt = float(y_top1 - y_top0 + 1)
 wt_b = float(et.max()) if FULLW else float(np.percentile(et[y_top0 + int(0.15 * lt):y_top0 + int(0.95 * lt)], 80))
 if UNIFORM: stx = sty = L_real / lt
 else: stx, sty = L_M / lt, W_M / wt_b

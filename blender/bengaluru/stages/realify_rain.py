@@ -4,7 +4,8 @@ Everything is wet, so the lights (lamps, signs, windows, head and tail lights) r
 - roads and flyover decks: darker asphalt, wet all over (roughness .3) with mirror puddles (.02), rain rings on top
   that break the reflections up; the ground between houses the same; roofs wet with puddles; walls darker with a sheen
 - trees: wet leaves with glints
-- the sky: overcast at night, dark blue-grey above, a warm glow of city light under the clouds at the horizon
+- the sky: overcast at night, dark blue-grey above, a warm glow of city light under the clouds at the horizon;
+  by day (mood "rain"): a flat light-grey overcast, brighter overhead, darker rain clouds drifting, no sun
 - the air: realify_plus already thickened the haze and the lamp cones (RF_RAIN sets its defaults)
 The falling rain itself is drawn afterwards by post_finish.py --rain, lit by the lights behind each streak.
 Uses names defined in realify.py: bpy, M, N, L, lin, scn, os, math.
@@ -109,16 +110,20 @@ for n in _bgs:
         mr = _wt.nodes.new("ShaderNodeMapRange"); _wt.links.new(sp.outputs["Z"], mr.inputs[0])
         mr.inputs["From Min"].default_value = -0.03; mr.inputs["From Max"].default_value = 0.5
         rp = _wt.nodes.new("ShaderNodeValToRGB"); el = rp.color_ramp.elements
-        el[0].position, el[0].color = 0.0, lin("#4C453F"); el[1].position, el[1].color = 1.0, lin("#10151E")
-        e = el.new(0.06); e.color = lin("#2E2F36"); e = el.new(0.3); e.color = lin("#1C2230")
+        if NIGHT:
+            el[0].position, el[0].color = 0.0, lin("#4C453F"); el[1].position, el[1].color = 1.0, lin("#10151E")
+            e = el.new(0.06); e.color = lin("#2E2F36"); e = el.new(0.3); e.color = lin("#1C2230")
+        else:                                        # a rainy day: overcast, a little brighter overhead (CIE overcast sky)
+            el[0].position, el[0].color = 0.0, lin("#9EA6AE"); el[1].position, el[1].color = 1.0, lin("#C7CCD1")
+            e = el.new(0.08); e.color = lin("#ADB4BB"); e = el.new(0.4); e.color = lin("#BCC2C8")
         _wt.links.new(mr.outputs[0], rp.inputs[0])
         cl = _wt.nodes.new("ShaderNodeTexNoise"); cl.inputs["Scale"].default_value = 2.5; cl.inputs["Detail"].default_value = 6.0
         _wt.links.new(tc.outputs["Generated"], cl.inputs["Vector"])
         ov = _wt.nodes.new("ShaderNodeMix"); ov.data_type = "RGBA"; ov.blend_type = "OVERLAY"; ov.inputs[0].default_value = 0.22
         _wt.links.new(rp.outputs[0], ov.inputs[6]); _wt.links.new(cl.outputs["Color"], ov.inputs[7])
-        _wt.links.new(ov.outputs[2], n.inputs["Color"]); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_SKY", "1.5"))
+        _wt.links.new(ov.outputs[2], n.inputs["Color"]); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_SKY", "1.5" if NIGHT else "1.0"))
     else:                                            # the light the scene gets from the sky: darker, cooler under rain clouds
-        n.inputs["Color"].default_value = lin("#243040"); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_FILL", "2.2"))
+        n.inputs["Color"].default_value = lin("#243040" if NIGHT else "#B3BAC2"); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_FILL", "2.2" if NIGHT else "1.0"))
 # the wet mirrors see the rainy sky too (they saw the flat fill light): glossy rays join the camera's
 for mx in [x for x in _wt.nodes if x.bl_idname == "ShaderNodeMixShader"]:
     fl = mx.inputs["Fac"].links
