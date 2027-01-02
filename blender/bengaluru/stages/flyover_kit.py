@@ -79,6 +79,7 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
         if x0 or x1:
             t0 = (P[0] - P[1]) / (np.hypot(*(P[0] - P[1])) + 1e-9); t1 = (P[-1] - P[-2]) / (np.hypot(*(P[-1] - P[-2])) + 1e-9)
             P = np.vstack([P[:1] + t0 * x0, P, P[-1:] + t1 * x1]); seg = np.hypot(*np.diff(P, axis=0).T)
+        Lorig = L0; L0 = seg.sum()
         s0 = np.r_[0, np.cumsum(seg)]
         ss = np.linspace(0, L0, max(2, int(L0 / 4.0) + 1))
         X = np.interp(ss, s0, P[:, 0]); Y = np.interp(ss, s0, P[:, 1])
@@ -87,7 +88,7 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
         i0, i1 = np.nonzero(inside)[0][[0, -1]]
         cut0, cut1 = i0 > 0, i1 < len(ss) - 1
         sabs = ss[i0:i1 + 1]
-        ext = ((sabs < x0 - 0.01) | (sabs > L0 + x0 + 0.01)) if (x0 or x1) else np.zeros(len(sabs), bool)
+        ext = ((sabs < x0 - 0.01) | (sabs > Lorig + x0 + 0.01)) if (x0 or x1) else np.zeros(len(sabs), bool)
         X, Y, ss = X[i0:i1 + 1], Y[i0:i1 + 1], ss[i0:i1 + 1] - ss[i0]; L = ss[-1]
         H = H_LAYER.get(w["layer"], 15.0) * k
         def endh(kind, joins):
@@ -108,6 +109,26 @@ def build(json_path, M, surf, scale, mesh_obj, mat_flat, srgb, NF, lane_w=3.3, v
         top = base + h - np.where(ext, 0.03 if w["lanes"] >= 3 else 0.06, 0.0)   # the overlap sits just under the other deck
         ways.append(dict(w=w, X=X, Y=Y, ss=ss, L=L, h=h, top=top, base=base, ext=ext, nx=nx, ny=ny, tx=tx, ty=ty, W=W, T=T,
                          open0=(w["end0"] == "open" and not cut0), open1=(w["end1"] == "open" and not cut1)))
+    # decks that meet at a split or merge: one height at the meeting point, eased in over 60 m
+    ends = []
+    for wi, d in enumerate(ways):
+        body = np.nonzero(~d["ext"])[0]
+        if not len(body) or not d["ext"].any(): continue
+        for side, idx in (("s", body[0]), ("e", body[-1])):
+            if (side == "s" and body[0] > 0) or (side == "e" and body[-1] < len(d["ext"]) - 1):
+                ends.append((wi, side, idx, d["X"][idx], d["Y"][idx], d["top"][idx] + (0.03 if d["w"]["lanes"] >= 3 else 0.06) * 0))
+    used = set()
+    for a_ in range(len(ends)):
+        if a_ in used: continue
+        grp = [b_ for b_ in range(len(ends)) if b_ not in used and math.hypot(ends[a_][3] - ends[b_][3], ends[a_][4] - ends[b_][4]) < 6.0]
+        used.update(grp)
+        if len(grp) < 2: continue
+        target = max(ends[g][5] for g in grp)
+        for g in grp:
+            wi, side, idx, _, _, t0_ = ends[g]; d = ways[wi]
+            dist = np.abs(d["ss"] - d["ss"][idx])
+            ease = 1.0 - _smooth(np.clip(dist / 60.0, 0, 1))
+            d["top"] = d["top"] + (target - t0_) * ease
     if os.environ.get("FK_DEBUG"):
         for d in ways:
             if d["w"]["id"] in (519734960, 1299917512, 1299917517, 40696221, 40696222):
