@@ -15,9 +15,11 @@ from mathutils.geometry import tessellate_polygon
 T0 = time.time(); argv = sys.argv[sys.argv.index("--") + 1:]; OUT = os.path.abspath(argv[0])
 HERE = os.path.dirname(os.path.abspath(__file__)); ST = os.path.join(HERE, "..", "stages")
 PLACES = {"ulsoor": dict(npz="lake_ulsoor", c=(0, 0), cam="-400,300", head="130", half="62"),
-          "onekm": dict(npz="orr_east", c=(-5270, 2490), cam="-5330,1850", head="5", half="60", white=True)}
+          "onekm": dict(npz="orr_east", c=(-5270, 2490), cam="-5330,1850", head="5", half="60", white=True),
+          "tenkm": dict(npz="city_lakes", fill=("orr_east", "ch04_stopped"), c=(900, -3650), cam="-900,-4300", head="75", half="40", white=True, wide=True, view=(7300, -10300, 340, 40, 36000))}   # shot 4.6, 10 km of the Outer Ring Road; view = the high camera: x, y, heading, half angle, reach
 PLACE = os.environ.get("UL_PLACE", "ulsoor"); PC = PLACES[PLACE]; LAKESIDE = PLACE == "ulsoor"
-D = np.load(os.path.join(ST, "lpcity", PC["npz"] + ".npz")); M = json.loads(str(D["meta"])); rng = np.random.default_rng(11)
+D = np.load(os.path.join(ST, "lpcity", PC["npz"] + ".npz")); M = json.loads(str(D["meta"])); rng = np.random.default_rng(11); WIDE = PC.get("wide", False)
+if WIDE: exec(compile(open(os.path.join(HERE, "wide_city.py")).read(), "wide_city.py", "exec"))      # joins several map pieces and sinks the lakes into the ground
 CAM = tuple(float(v) for v in os.environ.get("UL_CAM", PC["cam"]).split(",")); HEAD = float(os.environ.get("UL_HEAD", PC["head"])); HALF = float(os.environ.get("UL_HALF", PC["half"]))   # which way the city is built: a fan from the camera
 LVL = 1.0; sc = bpy.context.scene
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
@@ -129,6 +131,7 @@ FAR_TRI = np.array([[9e5, 9e5], [9e5 + 9, 9e5], [9e5, 9e5 + 9]])   # no lake her
 lakes = [closed(p) for p in unpack("lake")]; main = -1 if not LAKESIDE else max((i for i, p in enumerate(lakes) if np.hypot(*p.mean(0)) < 400), key=lambda i: len(lakes[i])); LAKE = chaikin(lakes[main], 1) if LAKESIDE else FAR_TRI
 ISL = [chaikin(closed(h), 2) for h, o in zip(unpack("lakeh"), D["lakeh_of"]) if o == main]; log("lake", len(LAKE), "islands", len(ISL))
 x0, y0, x1, y1 = M["box"]; GH = D["GH"] - M["at_h"]; GH = blur(GH, 2)
+if WIDE: GH, LAKEZ = sink_lakes(GH, lakes, x0, y0)
 def dem(x, y):
     u = np.clip((np.asarray(x, float) - x0) / 100, 0, GH.shape[1] - 1.001); v = np.clip((np.asarray(y, float) - y0) / 100, 0, GH.shape[0] - 1.001); j = u.astype(int); i = v.astype(int); u = u - j; v = v - i
     return (GH[i, j] * (1 - u) + GH[i, j + 1] * u) * (1 - v) + (GH[i + 1, j] * (1 - u) + GH[i + 1, j + 1] * u) * v
@@ -151,6 +154,7 @@ r, g_, b_ = px[..., 0], px[..., 1], px[..., 2]; lum = .3 * r + .59 * g_ + .11 * 
 def groundcol(x, y):
     i, j = sat_xy(x, y); c = sat_soft[i, j]; ok = in_sat(x, y); t = np.clip(can_w[i, j], 0, 1); green, earth, built = np.array(lin("#4A5527")[:3]), np.array(lin("#8A5A3A")[:3]), np.array(lin("#857C6D")[:3]); warm = np.clip((c[..., 0] - c[..., 2]) * 4, 0, 1)
     col = built * (1 - warm)[..., None] + earth * warm[..., None]; col = col * (1 - t)[..., None] + green * t[..., None]; col[~ok] = built * .6 + green * .4; return col
+if WIDE: groundcol = wide_ground
 def grid(name, xs, ys, hole=None):
     X, Y = np.meshgrid(xs, ys); Z = land(X.ravel(), Y.ravel()); n, m = len(ys), len(xs); i = np.arange((n - 1) * (m - 1)); q = i // (m - 1) * m + i % (m - 1); F = np.c_[q, q + 1, q + m + 1, q + m]; cx, cy = X.ravel()[F].mean(1), Y.ravel()[F].mean(1)
     if hole: k = ~((cx > hole[0]) & (cx < hole[2]) & (cy > hole[1]) & (cy < hole[3])); F, cx, cy = F[k], cx[k], cy[k]
@@ -158,6 +162,7 @@ def grid(name, xs, ys, hole=None):
     return mesh(name, np.c_[X.ravel(), Y.ravel(), Z], F, [GROUND], fa={"gcol": groundcol(cx, cy)}, smooth=True)
 NB = (CX0 - 700, CY0 - 900, CX0 + 700, CY0 + 900); grid("UL_land_near", np.arange(NB[0], NB[2] + 1, 7.0), np.arange(NB[1], NB[3] + 1, 7.2))
 if LAKESIDE: grid("UL_land_far", np.arange(-7000, 7001, 50.0), np.arange(-9000, 3001, 50.0), NB)
+elif WIDE: grid("UL_land_far", np.arange(x0 + 50, x1 - 50, 50.0), np.arange(y0 + 50, y1 - 50, 50.0), NB); grid("UL_land_outer", np.arange(x0 - 40000, x1 + 40001, 500.0), np.arange(y0 - 20000, y1 + 50001, 500.0), (x0 + 300, y0 + 300, x1 - 300, y1 - 300))
 else: grid("UL_land_far", np.arange(CX0 - 8000, CX0 + 8001, 50.0), np.arange(CY0 - 2700, CY0 + 9001, 50.0), NB)
 if LAKESIDE: xs = np.array([LAKE[:, 0].min() - 3, LAKE[:, 0].max() + 3]); ys = np.array([LAKE[:, 1].min() - 3, LAKE[:, 1].max() + 3]); mesh("UL_water", [(xs[0], ys[0], LVL), (xs[1], ys[0], LVL), (xs[1], ys[1], LVL), (xs[0], ys[1], LVL)], np.array([[0, 1, 2, 3]]), [WATER])
 def wall_ring(name, P, z0, z1, th, mat_):
@@ -169,6 +174,7 @@ IV, IF, vo = [], [], 0
 for k, p in enumerate(ISL):
     s = np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]); wall_ring(f"UL_island_wall_{k}", p, LVL - 1, LVL + 1.0, .55 if s > 0 else -.55, WHITE); tri = np.array(tessellate_polygon([[Vector((*q, 0)) for q in p]])); IV.append(np.c_[p, np.full(len(p), LVL + .85)]); IF.append(tri + vo); vo += len(p)
 if IV: mesh("UL_island_grass", np.concatenate(IV), np.concatenate(IF), [GRASS])
+if WIDE: wide_lakes()
 log("land done")
 
 # ---------- buildings ----------
@@ -176,6 +182,7 @@ BH = D["bh"].astype(float); bp = D["bpts"].astype(float); bn = D["bn"].astype(in
 keep = (da < HALF) & (d < 7200) | (np.hypot(cen[:, 0] - CX0, cen[:, 1] - CY0) < 1000); vin = inside(bp[:, 0], bp[:, 1], LAKE); keep &= np.add.reduceat(vin.astype(int), o[:-1]) < 2   # 5 stray footprints stand in the water
 _nl = np.hypot(cen[:, 0], cen[:, 1]) < 900; dl = np.full(len(cen), 1e9); dl[_nl] = dist(cen[_nl, 0], cen[_nl, 1], LAKE); BH = np.where(dl < 16, np.minimum(BH, 4.2), BH)   # the boat club and pump rooms on the bank are low
 tower = D["btw"].astype(bool); ROADLINE = None
+if WIDE: keep = wide_keep(cen)
 if PLACE == "onekm":   # the real line of 100 Feet Road: the middle between its two carriageways in the map data
     _P = unpack("road_primary"); _n = np.concatenate([_P[i] for i in (477, 163)]); _s = np.concatenate([_P[i][::-1] for i in (181, 178)]); _y = np.linspace(1975, 3010, 208); _o = lambda q: q[np.argsort(q[:, 1])]; ROADLINE = np.c_[(np.interp(_y, *_o(_n).T[::-1]) + np.interp(_y, *_o(_s).T[::-1])) / 2, _y]; ROADLINE[:, 0] = np.convolve(np.pad(ROADLINE[:, 0], 12, mode="edge"), np.ones(25) / 25, "valid")
     _rx = np.interp(bp[:, 1], ROADLINE[:, 1], ROADLINE[:, 0]); _in = (np.abs(bp[:, 0] - _rx) < 15.6) & (bp[:, 1] > 1975) & (bp[:, 1] < 3010); keep &= np.add.reduceat(_in.astype(int), o[:-1]) == 0; log("footprints on the road taken out", int((np.add.reduceat(_in.astype(int), o[:-1]) > 0).sum()))
@@ -224,7 +231,7 @@ RM, RM0, RMS = np.zeros((1500, 1500), bool), (CAM[0] - 3000, CAM[1] - 3000), 4.0
 for key, w in (("road_major", 15), ("road_primary", 13), ("road_secondary", 10), ("road_tertiary", 8), ("road_minor", 5.5)):
     V, F, vo = [], [], 0
     for p in unpack(key):
-        if len(p) < 2 or np.hypot(*(p.mean(0) - CAM)) > 4200: continue
+        if len(p) < 2 or np.hypot(*(p.mean(0) - CAM)) > (1e9 if WIDE else 4200): continue
         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); n = max(2, int(s[-1] / 14) + 1); t = np.linspace(0, s[-1], n); q = np.c_[np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])]; dq = np.linspace(0, 1, 5)[:, None, None]; fq = (q[:-1] * (1 - dq) + q[1:] * dq).reshape(-1, 2); rj = ((fq - RM0) / RMS).astype(int); rk = (rj >= 1).all(1) & (rj < 1499).all(1); RM[rj[rk, 1], rj[rk, 0]] = True; tg = np.gradient(q, axis=0); tg /= np.linalg.norm(tg, axis=1)[:, None] + 1e-9; nn = np.c_[-tg[:, 1], tg[:, 0]] * w / 2; a, b = q + nn, q - nn; V.append(np.concatenate([np.c_[a, land(a[:, 0], a[:, 1]) + .22], np.c_[b, land(b[:, 0], b[:, 1]) + .22]])); i = np.arange(n - 1); F.append(np.c_[i + n, i + n + 1, i + 1, i] + vo); vo += 2 * n
     if V: mesh("UL_" + key, np.concatenate(V), np.concatenate(F), [ROAD])
 log("roads")
@@ -261,7 +268,7 @@ for (x, y), w, z in zip(cand[ok], cw[ok], cz[ok]):
     big = w > .62 and rng.random() < .55; rr = 11 if big else 5.2
     if free(x, y, rr) and not in_house(x, y): put(rng.choice(rain) if big else rng.choice(rnd_ + tall, p=[.43, .43, .14]), x, y, z, rng.uniform(.62, 1.0) if big else rng.uniform(.65, 1.15)); n += 1
 FAR = -999.0; m = 0                  # beyond the picture: street and garden trees, thick in the old Cantonment, thinner far out
-for _ in range(int(42000 * HALF / 34)):
+for _ in range(0 if WIDE else int(42000 * HALF / 34)):
     dd = math.sqrt(rng.uniform((900 if LAKESIDE else 60) ** 2, (5200 if LAKESIDE else 3600) ** 2)); aa = math.radians(HEAD + rng.uniform(-HALF, HALF)); x, y = CAM[0] + dd * math.sin(aa), CAM[1] + dd * math.cos(aa)
     if in_sat(x, y) or in_house(x, y): continue
     if not LAKESIDE:

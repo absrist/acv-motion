@@ -82,4 +82,9 @@ VIEWS = E("UL_VIEWS")          # several test views in one run: "a:x,y,h,heading
 for v in (VIEWS.split(";") if VIEWS else [None]):
     if v:
         n_, q_ = v.split(":"); x_, y_, h_, hd, pt, ln = [float(k) for k in q_.split(",")]; co.location = (x_, y_, LVL + h_); co.rotation_euler = (math.radians(90 - pt), 0, math.radians(-hd)); cd.lens = ln; r.filepath = OUT[:-4] + "_" + n_ + ".png"
+    if E("UL_TRACK"):      # a line on the ground as screen points for the overlay: [x, y, visible] per point -> <out>_track.json
+        import json; from bpy_extras.object_utils import world_to_camera_view as w2c; from mathutils import Vector; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); T_ = []
+        for q_ in np.load(E("UL_TRACK")):
+            hit, loc, *_ = sc.ray_cast(dg, Vector((q_[0], q_[1], q_[2] + 3)), (co.location - Vector(q_) - Vector((0, 0, 3))).normalized()); u_ = w2c(sc, co, Vector(q_)); T_.append([round(u_.x * 1920, 1), round((1 - u_.y) * 1080, 1), int(u_.z > 0 and not hit)])
+        json.dump(T_, open(r.filepath[:-4] + "_track.json", "w"))
     bpy.ops.render.render(write_still=True)
