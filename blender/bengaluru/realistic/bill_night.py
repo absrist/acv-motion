@@ -129,7 +129,7 @@ if float(E("BN_CLOUD", "1")) > 0:
 # ---- camera and render ----
 r_ = sc.render; r_.engine = "CYCLES"; c = sc.cycles; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = False; c.max_bounces = 3; c.transparent_max_bounces = 96 if PL else 12; c.sample_clamp_indirect = 3; c.filter_width = 1.3; r_.resolution_x, r_.resolution_y, r_.resolution_percentage = 1920, 1080, PCT; r_.image_settings.file_format = "PNG"; r_.image_settings.color_depth = "16" if PCT == 100 else "8"; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = float(E("BN_EXP", "0.6"))
 if E("BN_CPU"): c.device = "CPU"; r_.threads_mode = "FIXED"; r_.threads = int(E("BN_CPU"))
-else: pf = bpy.context.preferences.addons["cycles"].preferences; pf.compute_device_type = "METAL"; pf.get_devices(); [setattr(d, "use", d.type == "METAL") for d in pf.devices]; c.device = "GPU"
+else: pf = bpy.context.preferences.addons["cycles"].preferences; DEV_ = os.environ.get("UL_DEVICE", "METAL"); pf.compute_device_type = DEV_; pf.get_devices(); [setattr(d, "use", d.type == DEV_) for d in pf.devices]; c.device = "GPU"
 cd = bpy.data.cameras.new("C"); cam = bpy.data.objects.new("C", cd); sc.collection.objects.link(cam); sc.camera = cam; cd.clip_start, cd.clip_end = 50, 600000
 for v in VIEWS.split(";"):
     nm, v = v.split(":"); x, y, h, hd, pt, ln = [float(k) for k in v.split(",")]; cam.location = (x, y, h); draw_all((x, y, h, ln)); cam.rotation_euler = (math.radians(90 - pt), 0, -math.radians(hd)); cd.lens = ln; r_.filepath = OUT[:-4] + "_" + nm + ".png"; bpy.ops.render.render(write_still=True)

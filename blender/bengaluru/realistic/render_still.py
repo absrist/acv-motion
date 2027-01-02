@@ -3,14 +3,14 @@
   blender -b <scene.blend> --python render_still.py -- <out.png> <look: dawn|night> [samples] [scale%] [x y height heading pitch lens]
 
 Haze is part of every material (height fog worked out per ray, coloured by the same sky), so it costs nothing, has no noise and shows
-in reflections too. Env: UL_EXP exposure, UL_FOG thickness factor, UL_SAVE=1 keeps <out>.blend, UL_MIST=0 no mist sheets, UL_CPU=4 = 4 processor cores, no graphics card.
+in reflections too. Env: UL_EXP exposure, UL_FOG thickness factor, UL_SAVE=1 keeps <out>.blend, UL_MIST=0 no mist sheets, UL_CPU=4 = 4 processor cores, no graphics card. UL_DEVICE=OPTIX on the PC (default METAL).
 """
 import bpy, math, os, sys
 import numpy as np
 argv = sys.argv[sys.argv.index("--") + 1:]; OUT = os.path.abspath(argv[0]); LOOK = argv[1]; SPP = int(argv[2]) if len(argv) > 2 else 96; PCT = int(argv[3]) if len(argv) > 3 else 100
 CX, CY, CH, HEAD, PITCH, LENS = [float(v) for v in argv[4:10]] if len(argv) > 9 else (-560, 110, 74, 120, 6, 28)
 E = os.environ.get; sc = bpy.context.scene; LVL = sc.get("ul_lvl", 1.0); NIGHT = LOOK == "night"; HARD = LOOK == "hard"      # hard = the film's downside: a bright, cool, hazy late morning
-_SK = os.path.expanduser("~/ACViO/Assets/_Channel Assets/Library/06 3D/HDRI skies (Poly Haven, CC0)/"); import glob; SKY = sorted(glob.glob(_SK + ("overcast_soil_puresky*" if HARD or NIGHT else "kloppenheim_06_puresky*") + ".hdr"))[-1]
+_SK = next((d for d in (os.path.expanduser("~/ACViO/Assets/_Channel Assets/Library/06 3D/HDRI skies (Poly Haven, CC0)/"), "S:/ACViO/Assets/_Channel Assets/Library/06 3D/HDRI skies (Poly Haven, CC0)/") if os.path.isdir(d)), ""); import glob; SKY = sorted(glob.glob(_SK + ("overcast_soil_puresky*" if HARD or NIGHT else "kloppenheim_06_puresky*") + ".hdr"))[-1]
 SUN_AZ, SUN_EL = float(E("UL_SUNAZ", "128" if HARD else "113")), float(E("UL_SUNEL", "34" if HARD else "4.5"))        # Bengaluru, early January, about 20 minutes after sunrise
 # ---- sky: find the sun in the picture, turn it to its real bearing; a tiny soft copy gives the haze its colour ----
 im = bpy.data.images.load(SKY); W, H = im.size; a = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(H, W, 4)[:, :, :3]; lum = a.sum(2); _, jx = np.unravel_index(lum.argmax(), lum.shape); ang = (jx / W - .5) * 2 * math.pi
@@ -76,7 +76,7 @@ for n in (bpy.data.materials["UL_water"].node_tree.nodes if "UL_water" in bpy.da
     if n.bl_idname == "ShaderNodeBump": n.inputs["Distance"].default_value = float(E("UL_RIPPLE", "1.3" if NIGHT else ".9"))
 # ---- camera, render ----
 cd = bpy.data.cameras.new("UL_cam"); co = bpy.data.objects.new("UL_cam", cd); sc.collection.objects.link(co); sc.camera = co; cd.lens = LENS; cd.clip_start = 1; cd.clip_end = 60000; cd.shift_y = float(E("UL_SHIFTY", "0")); co.location = (CX, CY, LVL + CH); co.rotation_euler = (math.radians(90 - PITCH), 0, math.radians(-HEAD))
-r = sc.render; r.engine = "CYCLES"; c = sc.cycles; pf = bpy.context.preferences.addons["cycles"].preferences; pf.compute_device_type = "METAL"; pf.get_devices(); [setattr(d, "use", d.type == "METAL") for d in pf.devices]; c.device = "GPU"; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .015; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_use_gpu = True; c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 3; c.transparent_max_bounces = 24; c.sample_clamp_indirect = 6; c.caustics_reflective = False; c.caustics_refractive = False; r.use_persistent_data = True
+r = sc.render; r.engine = "CYCLES"; c = sc.cycles; pf = bpy.context.preferences.addons["cycles"].preferences; DEV_ = E("UL_DEVICE", "METAL"); pf.compute_device_type = DEV_; pf.get_devices(); [setattr(d, "use", d.type == DEV_) for d in pf.devices]; c.device = "GPU"; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .015; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_use_gpu = True; c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 3; c.transparent_max_bounces = 24; c.sample_clamp_indirect = 6; c.caustics_reflective = False; c.caustics_refractive = False; r.use_persistent_data = True
 if E("UL_CPU"): c.device = "CPU"; c.denoising_use_gpu = False; r.threads_mode = "FIXED"; r.threads = int(E("UL_CPU"))      # a small look on N processor cores while another job has the graphics card
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1920, 1080, PCT; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16" if PCT == 100 else "8"; r.filepath = OUT; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = E("UL_AGX", "AgX - Medium High Contrast" if NIGHT else "AgX - High Contrast"); sc.view_settings.exposure = float(E("UL_EXP", "1.3" if NIGHT else "0"))
 if E("UL_SAVE") == "1": bpy.ops.wm.save_as_mainfile(filepath=OUT[:-4] + ".blend", compress=True)

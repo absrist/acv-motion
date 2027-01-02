@@ -2,7 +2,7 @@
 # 13 of the 108 windows of the 2 front wings are lit = 12.0% (the 5 guarantees: 12.4% of the state's spending, 2026-27, without debt repayment), in 5 groups: 7, 3, 1, 1, 1.
 # SB_N = how many of the 5 groups are on (0 to 5); SB_WIN lamp strength; SB_FLOOD the soft light on the stone; SB_PORCH; SB_MOON cool fill.
 SBY = np.array(sc["vs_bays"]).reshape(2, 3, 18, 3); SZ = float(sc["vs_z0"]); sU, sN, sC = np.array([.6919, .7220, 0]), np.array([.7220, -.6919, 0]), np.array([*sc["vs_c"], 0.]); sp_ = lambda u, n, z: tuple(sC + sU * u + sN * n + [0, 0, SZ + z])
-GR = [("#FFA63C", [(0, 1, c_) for c_ in range(4, 11)]), ("#CFE0FF", [(1, 1, c_) for c_ in range(6, 9)]), ("#FFD23A", [(1, 2, 12)]), ("#FF6E9C", [(0, 2, 14)]), ("#35E0AE", [(1, 1, 14)])]      # money for women, power, food grains, bus travel, graduates; (side: 0 = right, floor, window from the middle)
+GR = [("#FF9A2A", [(0, 1, c_) for c_ in range(4, 11)]), ("#CFE0FF", [(1, 1, c_) for c_ in range(6, 9)]), ("#FFD23A", [(1, 2, 12)]), ("#FF6E9C", [(0, 2, 14)]), ("#35E0AE", [(1, 1, 14)])]      # money for women, power, food grains, bus travel, graduates; (side: 0 = right, floor, window from the middle)
 nw = 0
 for h_, W_ in GR[:int(E("SB_N", "5"))]:
     l_ = bpy.data.lights.new("SB_win", "POINT"); l_.color = nlin(h_)[:3]; l_.energy = float(E("SB_WIN", "520")); l_.shadow_soft_size = .25; em_ = emat("SB_lamp", h_, 14)
@@ -48,4 +48,7 @@ for o_ in list(bpy.data.objects):                                   # street lam
         if o_.type == "LIGHT": r_ = np.array(o_.location[:2]) - sC[:2]; o_.hide_render = o_.hide_render or bool(abs(r_ @ sU[:2]) < 48 and 144 < r_ @ sN[:2] < 215)
         elif o_.type == "MESH": q_ = coords(o_); r_ = q_[:, :2] - sC[:2]; q_[(np.abs(r_ @ sU[:2]) < 48) & (r_ @ sN[:2] > 144) & (r_ @ sN[:2] < 215), 2] -= 300; o_.data.vertices.foreach_set("co", q_.ravel()); o_.data.update()
 for u_ in (-68, -46, -28, 28, 46, 68): spot(sp_(u_, -37.5, 1.0), sp_(u_, -41.7, 15), 1100 * FK, WARM, 80)      # yard lamps wash the back wing from below
+if float(E("SB_GRASS", "0")) > 0:                                   # real blades on the lawn, SB_GRASS metres out from the gate (only for cameras near the ground)
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "grass.py")).read()); gr_ = float(E("SB_GRASS")); gs_ = .8
+    uu, nn_ = [v.ravel() for v in np.meshgrid(np.arange(9.4, 9.4 + gr_, gs_), np.arange(99.9, 127.8, gs_))]; uu, nn_ = np.r_[uu, -uu], np.r_[nn_, nn_]; k_ = np.hypot(uu + 1.2, nn_ - 129.4) < gr_ + 8; uu, nn_ = uu[k_], nn_[k_]; grass(np.c_[sC[:2] + uu[:, None] * sU[:2] + nn_[:, None] * sN[:2], SZ + .11 - np.clip((nn_ - 95) / 36, 0, 1) * .3], gs_)
 print("SB: windows lit", nw, "of", SBY.size // 3, "=", round(100 * nw / (SBY.size // 3), 1), "%", flush=True)

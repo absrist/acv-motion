@@ -1,0 +1,12 @@
+# grass.py: real blades of grass near the camera (Mac, 2 Jan 2027). exec() it inside a render-time block, then grass(points, size): points = rows x, y, z of patch centres, size = metres per patch.
+# 4 patch meshes are made once and placed many times, so 5,000 patches cost almost no memory. h = blade height in metres (lawn .05 to .1, wild field .15 to .4).
+def grass(P, size=.8, blades=420, h=(.05, .11), w=.011, hexs=("#24361A", "#3F5A24", "#6C7A36"), seed=7, wet=.35):
+    gr = np.random.default_rng(seed); m = bpy.data.materials.new("UL_blades"); t = m.node_tree; p = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED"); at = t.nodes.new("ShaderNodeAttribute"); at.attribute_name = "gv"; rp = t.nodes.new("ShaderNodeValToRGB"); e = rp.color_ramp.elements; e.new(.5)
+    for el, ps, hx in zip(e, (0, .55, 1), hexs): c = [int(hx[i:i + 2], 16) / 255 for i in (1, 3, 5)]; el.position = ps; el.color = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c] + [1]
+    t.links.new(at.outputs["Fac"], rp.inputs[0]); t.links.new(rp.outputs[0], p.inputs["Base Color"]); p.inputs["Roughness"].default_value = wet; ms = []
+    for k in range(4):
+        n = blades; b = np.c_[gr.uniform(-.5, .5, (n, 2)) * size * 1.08, np.zeros(n)]; a = gr.uniform(0, 2 * np.pi, n); s_ = np.c_[np.cos(a), np.sin(a), np.zeros(n)]; f = np.c_[-np.sin(a), np.cos(a), np.zeros(n)]; H = gr.uniform(*h, n)[:, None]; le = gr.uniform(.15, .8, n)[:, None]; W = w * gr.uniform(.7, 1.3, n)[:, None]; up = np.array([[0, 0, 1.]])
+        V = np.stack([b - s_ * W / 2, b + s_ * W / 2, b + s_ * W * .38 + up * H * .55 + f * H * le * .3, b - s_ * W * .38 + up * H * .55 + f * H * le * .3, b + up * H * (1 - le * .25) + f * H * le], 1).reshape(-1, 3); q = np.arange(n) * 5
+        F = [tuple(x) for x in np.c_[q, q + 1, q + 2, q + 3].tolist()] + [tuple(x) for x in np.c_[q + 3, q + 2, q + 4].tolist()]; me = bpy.data.meshes.new(f"UL_grass_{k}"); me.from_pydata(V.tolist(), [], F); me.materials.append(m); g_ = np.repeat(gr.random(n) * .6, 5) + np.tile([0, 0, .22, .22, .4], n); me.attributes.new("gv", "FLOAT", "POINT").data.foreach_set("value", g_.astype(np.float32)); ms.append(me)
+    for i, q in enumerate(np.asarray(P, float)): o = bpy.data.objects.new("UL_grassp", ms[i % 4]); o.location = q; o.rotation_euler = (0, 0, float(gr.integers(0, 4)) * np.pi / 2 + gr.normal(0, .2)); sc_ = float(gr.uniform(.8, 1.25)); o.scale = (1, 1, sc_); sc.collection.objects.link(o)
+    print("grass: patches", len(P), flush=True)
