@@ -295,10 +295,10 @@ if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
             es = MM("ADD", es, MM("MULTIPLY", crn, float(os.environ.get("RF_CROWN_E", "5"))))
         if _ITP_N:
             fcell = N(nt, "ShaderNodeCombineXYZ"); L(nt, MM("FLOOR", MM("DIVIDE", zr, flr)), fcell.inputs[0])
-            L(nt, MM("FLOOR", MM("DIVIDE", dt.outputs["Value"], 9.0)), fcell.inputs[1]); L(nt, zb, fcell.inputs[2])
+            L(nt, MM("FLOOR", MM("DIVIDE", dt.outputs["Value"], float(os.environ.get("RF_ITP_CELL", "48")))), fcell.inputs[1])   # a lit stretch of a whole floor, not 9 m squares (read as pixels, 2 Jan); L(nt, zb, fcell.inputs[2])
             fw = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, fcell.outputs[0], fw.inputs["Vector"])
-            litf = MM("MULTIPLY", itg, MM("GREATER_THAN", fw.outputs["Value"], float(os.environ.get("RF_ITP_DARK", "0.45"))))
-            ofi = ramp(nt, fw.outputs["Value"], [(0.0, "#8FBFFF"), (0.55, "#B3D4FF"), (0.88, "#FFE2B5")], "CONSTANT")   # office light through blue glass, a few warm floors
+            litf = MM("MULTIPLY", itg, MM("GREATER_THAN", fw.outputs["Value"], float(os.environ.get("RF_ITP_DARK", "0.3"))))
+            ofi = ramp(nt, fw.outputs["Value"], [(0.0, "#5E9BEA"), (0.5, "#7FB2F0"), (0.9, "#FFD9A8")], "CONSTANT")   # office light through blue glass, a few warm floors
             cur_ = bs.inputs["Emission Color"].links[0].from_socket
             L(nt, mixc(nt, litf, mixc(nt, itg, cur_, lin("#3E74C8")), ofi.outputs[0]), bs.inputs["Emission Color"])
             es = MM("ADD", MM("MULTIPLY", es, MM("SUBTRACT", 1.0, itv)), MM("MULTIPLY", litf, float(os.environ.get("RF_ITP_E", "0.9"))))

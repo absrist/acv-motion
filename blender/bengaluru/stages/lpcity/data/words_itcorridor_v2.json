@@ -1,0 +1,24 @@
+{
+ "view": "orr_east",
+ "shot": "RC_CH04_S05_itcorridor",
+ "made": "2 Jan 2027 (PC): base test, the 4.5 line 'Along seventeen kilometres of this one road'",
+ "words": [
+  {
+   "text": "17 km",
+   "at": [
+    -1665,
+    -2206
+   ],
+   "size": 26,
+   "extrude": 1.6,
+   "bevel": 0.25,
+   "color": "#F4F1EA",
+   "glow": "#FFF1D8",
+   "emit_day": 0.25,
+   "emit_night": 1.2,
+   "lean": 4,
+   "lift": 20
+  }
+ ],
+ "note": "v2, 2 Jan: 20 m above the ORR itself, 440 m from the camera (on the ground the new houses hid it); spot by realify_word_spot.py with WS_LIFT=20, 15 of 15 points seen"
+}

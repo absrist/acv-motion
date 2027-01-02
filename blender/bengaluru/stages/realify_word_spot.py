@@ -10,6 +10,8 @@ def seen(p):
     v = p - C; dist = v.length; h, loc, n, i, ob, m = scn.ray_cast(dg, C, v.normalized(), distance=dist - 3.0)
     return not h
 fwd = (Vector((-600, -1700, 0)) - C); fwd.z = 0; fwd.normalize(); lef = Vector((-fwd.y, fwd.x, 0))
+import os
+LIFT = float(os.environ.get('WS_LIFT', '0'))   # the word raised over the roofs by this many m
 res = []
 for along in range(180, 620, 20):
     for side in range(-300, 301, 20):
@@ -18,7 +20,7 @@ for along in range(180, 620, 20):
         f = Vector((C.x - b.x, C.y - b.y, 0)).normalized(); r = Vector((-f.y, f.x, 0))   # the word's right, as the camera sees it
         half = 30.0; ok = 0; tot = 0; vis = []
         for s in (-1.0, -0.5, 0.0, 0.5, 1.0):
-            for hgt in (2.0, 9.0, 16.0):
+            for hgt in (2.0 + LIFT, 9.0 + LIFT, 16.0 + LIFT):
                 p = Vector((b.x, b.y, z + hgt)) + r * (s * half); tot += 1
                 cv = world_to_camera_view(scn, cam, p)
                 if 0.03 < cv.x < 0.97 and 0.05 < cv.y < 0.95 and seen(p): ok += 1

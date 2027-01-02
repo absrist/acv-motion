@@ -5,7 +5,32 @@
 "$S/rewind/rewind_1080.mp4"
 ],
 "v9eyes": [
-"$S/rewind/eyes_1080.mp4"
+"$G/CH10 v1/CH10_S12_through-his-eyes_v1.mp4"
+],
+"v9count": [
+"$G/CH06 v1/Maps/CH06_S16_map-119-and-64_plate_v1.mp4",
+"$G/CH06 v1/Maps/CH06_S16_map-119-and-64_dates_v1.mov",
+"$G/CH06 v1/Maps/CH06_S16_map-119-and-64_places_v1.mov"
+],
+"v9delhi": [
+"$G/CH09 v1/Maps/CH09_S01_map-krishna-in-delhi_plate_v1.mp4",
+"$G/CH09 v1/Maps/CH09_S01_map-krishna-in-delhi_routes_v1.mov",
+"$G/CH09 v1/Maps/CH09_S01_map-krishna-in-delhi_dates_v1.mov",
+"$G/CH09 v1/Maps/CH09_S01_map-krishna-in-delhi_places_v1.mov"
+],
+"v9camp": [
+"$G/CH09 v1/Maps/CH09_S03_map-camp-6-km_plate_v1.mp4",
+"$G/CH09 v1/Maps/CH09_S03_map-camp-6-km_routes_v1.mov",
+"$G/CH09 v1/Maps/CH09_S03_map-camp-6-km_places_v1.mov"
+],
+"v9cal": [
+"$G/CH09 v1/Full graphics/CH09_S07_calendar-december-2002_v1.mp4"
+],
+"v9dem": [
+"$G/CH06 v1/Pages/CH06_S34_demands-open_page_v1.mp4"
+],
+"v9smoke": [
+"$G/CH12 v1/CH12_S08c_smoke-over-the-road_v1.mp4"
 ]
 },
 "stills": {
