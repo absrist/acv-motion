@@ -1710,6 +1710,15 @@
 "noise": ".05"
 },
 {
+"name": "CH03_S13_66-pairs_v2",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH03 v1",
+"first": 5,
+"noise": ".05"
+},
+{
 "name": "CH03_S14_cell-years_v1",
 "frames": 600,
 "w": 30.0,
