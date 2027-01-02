@@ -32,7 +32,7 @@ two_films.py OLD.mp4 NEW.mp4    (29 Dec) where 2 versions of the test film diffe
 
 After every rebuild of the test film: two_films.py old new, then two_films_sheet.py with a moment out of EVERY place it names, and look at each pair with its line. On 29 Dec a man walked under "Alone." because the working clip was older than the finished scene; silent_test_v9.py now makes such clips again by itself (its function fresh()). Folders of preview pictures have their own step (1, 2, 3 or 4 pictures): only silent_test_v5.clip() reads it, T3.make() counts every picture as 2 and plays them at the wrong speed.
 
-Version 8 exists twice (29 Dec): v1 = silent_test_v8.py; v2 = silent_test_v9.py without CUTS, ENDTAIL=6.58, OUT=S/v9c. Same lines, same times, so marks and tools with V8 fit both.
+Version 8 exists 3 times: v1 = silent_test_v8.py (28 Dec); v2 = silent_test_v9.py without CUTS, ENDTAIL=6.58, OUT=S/v9c (29 Dec); v3 = the same with all finished pictures, OUT=S/v10 (2 Jan; about 6 minutes with JOBS=4; `parts` now renews old working clips first). Same lines, same times, so marks and tools with V8 fit both.
 
 AFTER A SCENE IS FINISHED (29 Dec): new_in_timeline.py OUT.jpg NAME ... shows every use of it, film V8 v2 beside the Premiere timeline (difference under about 9 = same moment). If it differs and the clip has another length than its preview:
 even_or_cut.py PREVIEW FINISHED says whether it's evenly slower (then its code goes into EVEN in ../silent_test_v7.py) or only cut at the end. In EVEN: notebook (984 -> 1344, tested), answers (720 -> 1200), razor (384 -> 576).
