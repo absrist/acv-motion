@@ -235,15 +235,40 @@ for i in range(-m_, m_ + 1):
         if not ok: continue
         ZB[0] = z - 3.0
         H = (x, y, 1.0, 0.0); u = rnd.random()
-        if u < 0.18:
-            lbox(H, 0, 0, 3.0, 3.4, z, z + 2.6, lin(pick(WALLS), PLAIN), topcol=lin(pick(ROOFS), ROOF))
+        if u < 0.07:
+            lbox(H, 0, 0, 2.6, 3.0, z, z + 2.4, lin(pick([("#A9A397", 3), ("#B8AE9C", 2), ("#9C9A94", 2)]), PLAIN), topcol=lin(pick(ROOFS), ROOF))
             tanks(H, 0, 0, 3.0, 3.4, z + 2.6, rnd.choice((1, 2)))
-        elif u < 0.3:
+        elif u < 0.2:
             solar(H, 0, 0, z)
         else:
             tanks(H, 0, 0, 3.0, 3.0, z, rnd.choice((1, 1, 2, 3)))
         nr += 1
 print("city_fill: OSM roof items", nr, flush=True)
+
+# ---- street lights over the inner lanes (mostly white LED, some old sodium): the blocks are lit from the street ----
+nl = 0
+if NIGHT:
+    led = bpy.data.lights.new("lane_led", "SPOT"); led.energy = 450.0; led.color = (0.88, 0.93, 1.0)
+    sod = bpy.data.lights.new("lane_sodium", "SPOT"); sod.energy = 650.0; sod.color = (1.0, 0.62, 0.3)
+    for ld in (led, sod): ld.spot_size = math.radians(125); ld.spot_blend = 0.6; ld.shadow_soft_size = 0.15
+    lcoll = bpy.data.collections.new("CF_lane_lights"); scn.collection.children.link(lcoll)
+    g = 28.0; m2 = int(RAD // g)
+    for i in range(-m2, m2 + 1):
+        for j in range(-m2, m2 + 1):
+            x, y = c0.x + i * g + rnd.uniform(-6, 6), c0.y + j * g + rnd.uniform(-6, 6)
+            r = math.hypot(x - c0.x, y - c0.y)
+            if r > RAD: continue
+            nm, z, _ = hit(x, y)
+            if nm not in MINOR: continue
+            ZB[0] = z; H = (x, y, 1.0, 0.0); warm = rnd.random() < 0.25
+            lbox(H, 0, 0, 0.14, 0.14, z, z + 7.0, lin("#5E6164", STEEL))                      # pole
+            lbox(H, 0.55, 0, 1.1, 0.1, z + 6.9, z + 7.0, lin("#5E6164", STEEL))                 # arm
+            lbox(H, 1.05, 0, 0.55, 0.25, z + 6.78, z + 6.9, lin("#FFB060" if warm else "#EEF4FF", BLIGHT))
+            if r < 750:
+                lo = bpy.data.objects.new("lane_%04d" % nl, sod if warm else led); lcoll.objects.link(lo)
+                lo.location = (x + 1.05, y, z + 6.7)
+            nl += 1
+print("city_fill: lane lights", nl, flush=True)
 me = bpy.data.meshes.new("ACV_fill_houses"); bm.to_mesh(me); bm.free()
 ho = bpy.data.objects.new("ACV_fill_houses", me); scn.collection.objects.link(ho)
 
@@ -370,11 +395,11 @@ Lk(ro, bs.inputs["Roughness"])
 Lk(M_("MULTIPLY", is_(STEEL), 0.6), bs.inputs["Metallic"])
 # light: windows, shop interiors, signs in their own colour, tube lights on balconies
 sign, shop, blt = is_(SIGN), is_(SHOP), is_(BLIGHT)
-ec = mixc(sign, wcol, at.outputs["Color"]); ec = mixc(shop, ec, lin("#FFD6A0")); ec = mixc(blt, ec, lin("#EEF4FF"))
+ec = mixc(sign, wcol, at.outputs["Color"]); ec = mixc(shop, ec, lin("#FFD6A0")); ec = mixc(blt, ec, at.outputs["Color"])
 Lk(ec, bs.inputs["Emission Color"])
 if NIGHT:
     es = M_("ADD", M_("MULTIPLY", lit, M_("ADD", 1.2, M_("MULTIPLY", r2, 1.2))), M_("MULTIPLY", sign, 3.0))
-    es = M_("ADD", es, M_("ADD", M_("MULTIPLY", shop, 2.2), M_("MULTIPLY", blt, 10.0)))
+    es = M_("ADD", es, M_("ADD", M_("MULTIPLY", shop, 2.2), M_("MULTIPLY", blt, 16.0)))
     Lk(es, bs.inputs["Emission Strength"])
 ho.data.materials.append(m)
 

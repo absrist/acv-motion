@@ -72,7 +72,31 @@ if "ACV_terrain" in M:
 
 # ---- the OSM buildings: real-size windows with dark glass, plaster walls in Bengaluru colours, lit shops near main roads ----
 # (replaces the Living Terrain facade tiles, whose small drawn windows read as graph paper up close)
+def _bld_heights():
+    """per-vertex building height "bh" (each building is one mesh island); low sheds and walls lose their shop flag"""
+    o = bpy.data.objects.get("ACV_buildings")
+    if not o or "zb" not in o.data.attributes: return False
+    me = o.data; nv = len(me.vertices)
+    co = np.empty(nv * 3, np.float32); me.vertices.foreach_get("co", co); z = co[2::3]
+    ev = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get("vertices", ev); a, b = ev[0::2], ev[1::2]
+    lab = np.arange(nv, dtype=np.int64)
+    for _ in range(80):
+        m_ = np.minimum(lab[a], lab[b]); new = lab.copy(); np.minimum.at(new, a, m_); np.minimum.at(new, b, m_); new = new[new]
+        if np.array_equal(new, lab): break
+        lab = new
+    top = np.full(nv, -1e9, np.float32); np.maximum.at(top, lab, z)
+    zb_ = np.empty(nv, np.float32); me.attributes["zb"].data.foreach_get("value", zb_)
+    bh = (top[lab] - zb_).astype(np.float32)
+    at_ = me.attributes.get("bh") or me.attributes.new("bh", "FLOAT", "POINT"); at_.data.foreach_set("value", bh)
+    if "shop" in me.attributes:
+        sh = np.empty(nv, np.float32); me.attributes["shop"].data.foreach_get("value", sh)
+        sh[bh < 5.5] = 0.0; me.attributes["shop"].data.foreach_set("value", sh)
+    print("realify_plus: building heights, islands", len(np.unique(lab)), "low (no shop)", int((bh < 5.5).sum()), flush=True)
+    return True
+
+
 if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
+    _has_bh = _bld_heights()
     m = M["ACV_bld"]; nt, bs, _ = new_nodes(m)
 
     def A_(name, out="Fac"):
@@ -102,11 +126,14 @@ if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
     u = MM("DIVIDE", dt.outputs["Value"], bay); v = MM("DIVIDE", zr, 3.1)
     fu, fv = MM("FRACT", u), MM("FRACT", v)
     wres = MM("MULTIPLY", band(fu, 0.26, 0.74), band(fv, 0.30, 0.80))
-    woff = MM("MULTIPLY", band(fu, 0.04, 0.96), band(fv, 0.08, 0.93))
+    woff = MM("MULTIPLY", band(fu, 0.05, 0.95), band(fv, 0.16, 0.84))
     wsel = mixf(nt, office, wres, woff)
     shopfl = MM("MULTIPLY", MM("MULTIPLY", MM("GREATER_THAN", shop, 0.5), MM("LESS_THAN", zr, 3.1)), vert)
     noprop = MM("LESS_THAN", prop, 0.5)
     win = MM("MULTIPLY", MM("MULTIPLY", MM("MULTIPLY", vert, wsel), MM("SUBTRACT", 1.0, shopfl)), MM("MULTIPLY", MM("GREATER_THAN", zr, 0.6), noprop))
+    if _has_bh:   # no windows on walls and sheds under 2.8 m, none in the top 0.9 m (the parapet)
+        bh = A_("bh")
+        win = MM("MULTIPLY", win, MM("MULTIPLY", MM("GREATER_THAN", bh, 2.8), MM("LESS_THAN", zr, MM("SUBTRACT", bh, 0.9))))
     # one random number per building (its ground level and tone differ from its neighbours')
     sc = N(nt, "ShaderNodeSeparateColor"); L(nt, col, sc.inputs[0])
     bv = N(nt, "ShaderNodeCombineXYZ"); L(nt, MM("MULTIPLY", zb, 1.731), bv.inputs[0]); L(nt, MM("MULTIPLY", sc.outputs[0], 13.7), bv.inputs[1]); L(nt, MM("MULTIPLY", sc.outputs[2], 7.9), bv.inputs[2])
@@ -151,12 +178,12 @@ if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
     w1 = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, cm.outputs[0], w1.inputs["Vector"])
     co = N(nt, "ShaderNodeVectorMath", operation="ADD"); L(nt, cm.outputs[0], co.inputs[0]); co.inputs[1].default_value = (0.37, 0.71, 0.13)
     w2 = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, co.outputs[0], w2.inputs["Vector"])
-    lit = MM("MULTIPLY", win, MM("GREATER_THAN", w1.outputs["Value"], mixf(nt, office, 0.78, 0.55)))
+    lit = MM("MULTIPLY", win, MM("GREATER_THAN", w1.outputs["Value"], mixf(nt, office, 0.78, 0.7)))
     wc_ = ramp(nt, w2.outputs["Value"], [(0.0, "#FFB870"), (0.55, "#FFD9A8"), (0.86, "#E0ECFF")], "CONSTANT")
     ec = mixc(nt, office, wc_.outputs[0], lin("#E6F0FF")); ec = mixc(nt, shopin, ec, lin("#FFD6A0")); ec = mixc(nt, signb, ec, spal.outputs[0])
     L(nt, ec, bs.inputs["Emission Color"])
     if NIGHT:
-        es = MM("MULTIPLY", lit, MM("ADD", 1.2, MM("MULTIPLY", w2.outputs["Value"], 1.2)))
+        es = MM("MULTIPLY", MM("MULTIPLY", lit, MM("ADD", 1.2, MM("MULTIPLY", w2.outputs["Value"], 1.2))), mixf(nt, office, 1.0, 0.6))
         es = MM("ADD", es, MM("ADD", MM("MULTIPLY", shopin, MM("MULTIPLY", MM("GREATER_THAN", br2, 0.15), 2.2)), MM("MULTIPLY", signb, 3.0)))
         L(nt, es, bs.inputs["Emission Strength"])
     print("realify_plus: OSM buildings re-dressed", flush=True)
@@ -189,7 +216,7 @@ if hz:
         else: L(nt, add, c.inputs[2])
         return c.outputs[0]
     hi = _layer(45.0, float(os.environ.get("RF_FOG", "0.0009")), 0.00012)
-    d3 = _layer(12.0, float(os.environ.get("RF_FOG_LOW", "0.003")), hi)
+    d3 = _layer(12.0, float(os.environ.get("RF_FOG_LOW", "0.0015")), hi)
     d4 = N(nt, "ShaderNodeMath", operation="MINIMUM"); L(nt, d3, d4.inputs[0]); d4.inputs[1].default_value = 0.006
     L(nt, d4.outputs[0], vp.inputs["Density"])
     vp.inputs["Color"].default_value = lin("#A9B4C4" if NIGHT else "#EADCC8")
@@ -199,6 +226,45 @@ if hz:
     try:
         scn.cycles.volume_step_rate = 1.0; scn.cycles.volume_max_steps = 256
     except Exception: pass
+
+# ---- light cones: a small soft volume under every street lamp near the aim (the haze alone is too thin to show them) ----
+if NIGHT and os.environ.get("RF_CONES", "1") == "1":
+    import bmesh as _bm
+    H_, R0, R1 = 8.5, 0.25, 5.5
+    cme = bpy.data.meshes.new("RF_cone"); b_ = _bm.new()
+    _bm.ops.create_cone(b_, cap_ends=True, cap_tris=False, segments=12, radius1=R1, radius2=R0, depth=H_)
+    for v_ in b_.verts: v_.co.z -= H_ / 2                     # the tip at the lamp (z = 0), the base 8.5 m below
+    b_.to_mesh(cme); b_.free()
+    vm = bpy.data.materials.new("RF_cone_vol"); vnt = vm.node_tree if vm.node_tree else None
+    vm.use_nodes = True; vnt = vm.node_tree; vnt.nodes.clear()
+    vo = vnt.nodes.new("ShaderNodeOutputMaterial"); vv = vnt.nodes.new("ShaderNodeVolumePrincipled")
+    tco = vnt.nodes.new("ShaderNodeTexCoord"); sx_ = N(vnt, "ShaderNodeSeparateXYZ"); L(vnt, tco.outputs["Object"], sx_.inputs[0])
+    def VM(op, a, b=None):
+        n_ = N(vnt, "ShaderNodeMath", operation=op)
+        for i, s_ in enumerate((a, b)):
+            if s_ is None: continue
+            if isinstance(s_, (int, float)): n_.inputs[i].default_value = float(s_)
+            else: L(vnt, s_, n_.inputs[i])
+        return n_.outputs[0]
+    rr = VM("SQRT", VM("ADD", VM("MULTIPLY", sx_.outputs["X"], sx_.outputs["X"]), VM("MULTIPLY", sx_.outputs["Y"], sx_.outputs["Y"])))
+    Rz = VM("SUBTRACT", R0, VM("MULTIPLY", sx_.outputs["Z"], (R1 - R0) / H_))          # cone radius at this height
+    t_ = VM("MAXIMUM", VM("SUBTRACT", 1.0, VM("DIVIDE", rr, Rz)), 0.0)
+    fade = VM("MINIMUM", VM("DIVIDE", VM("ADD", sx_.outputs["Z"], H_), 2.5), 1.0)       # thins out near the ground
+    dens = VM("MULTIPLY", VM("MULTIPLY", VM("POWER", t_, 1.6), fade), float(os.environ.get("RF_CONE_D", "0.03")))
+    L(vnt, dens, vv.inputs["Density"]); vv.inputs["Color"].default_value = (0.92, 0.94, 0.97, 1)
+    try: vv.inputs["Anisotropy"].default_value = 0.3
+    except Exception: pass
+    L(vnt, vv.outputs[0], vo.inputs["Volume"]); cme.materials.append(vm)
+    ccoll = bpy.data.collections.new("RF_cones"); scn.collection.children.link(ccoll)
+    nc = 0
+    for o in list(bpy.data.objects):
+        if o.type != "LIGHT" or not o.name.startswith(("lamp_", "led_", "lane_")): continue
+        p_ = o.matrix_world.translation
+        if (p_ - c0).length > float(os.environ.get("RF_CONES_R", "800")): continue
+        co_ = bpy.data.objects.new("cone_%04d" % nc, cme); ccoll.objects.link(co_); co_.location = p_; nc += 1
+    print("realify_plus: light cones", nc, flush=True)
+if NIGHT and os.environ.get("RF_CARS", "1") == "1":
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_cars.py"), encoding="utf-8").read())
 
 # ---- a faint cool moon: soft shadows under trees and flyovers ----
 if NIGHT:
