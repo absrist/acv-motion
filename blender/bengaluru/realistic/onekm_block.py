@@ -17,8 +17,8 @@ ASPH = ROAD; PAVE = flat("UL_pave", "#B9B1A3"); KERB = flat("UL_kerb", "#D9D4C8"
 W0, W1 = .9, .9 + 3.5 * NL                          # one carriageway: from the median to the kerb, 3 lanes of 3.5 m
 for sg in (-1, 1):
     strip(f"UL_lane_{sg}", *sorted((sg * W0, sg * W1)), .0, ASPH); strip(f"UL_foot_{sg}", *sorted((sg * (W1 + .2), sg * (15.2 if NL == 3 else 15.5))), .17, PAVE); strip(f"UL_kerb_{sg}", *sorted((sg * (W1 - .02), sg * (W1 + .25))), .175, KERB)
-    for e_ in (W0 + .25, W1 - .3): strip(f"UL_edge_{sg}_{e_}", sg * e_ - .07, sg * e_ + .07, .006, PAINT)
-strip("UL_median", -W0, W0, .24, KERB); strip("UL_median_soil", -W0 + .25, W0 - .25, .26, GRASS)
+    for e_ in (W0 + .25, W1 - .3): strip(f"UL_edge_{sg}_{e_}", sg * e_ - .07, sg * e_ + .07, .0012, PAINT)
+strip("UL_median", -W0, W0, .24, KERB); strip("UL_median_soil", -W0 + .25, W0 - .25, .2425, GRASS)
 def skirt(name, off, z0, z1, mats, step=.75):      # the upright face of a kerb, in painted stones (3 Jan 2027: before, one looked under the pavement into a black gap)
     s = np.arange(0, _s[-1], step); p = at(s, off); n_ = len(s); i = np.arange(n_ - 1); o = mesh(name, np.concatenate([np.c_[p[0], p[1], p[2] + z0], np.c_[p[0], p[1], p[2] + z1]]), np.c_[i, i + 1, i + n_ + 1, i + n_], mats); o = o or bpy.data.objects[name]; o.data.polygons.foreach_set("material_index", (i % len(mats)).astype(np.int32)); return o
 KBLK, KWHT, KYEL = flat("UL_kerb_black", "#26282A", .7), flat("UL_kerb_white", "#E4E0D4", .7), flat("UL_kerb_yellow", "#D9A92B", .7)
@@ -27,7 +27,7 @@ V, Fq = [], []
 for sg in (-1, 1):
     for ln in range(1, NL):
         for s0 in np.arange(2, _s[-1] - 4, 9.0):
-            o_ = sg * (W0 + 3.5 * ln); k = len(V); a, b, c, d_ = (at(s0 + q, o_ + w) for q, w in ((0, -.07), (0, .07), (3, .07), (3, -.07))); V += [(float(q[0]), float(q[1]), float(q[2]) + .006) for q in (a, b, c, d_)]; Fq.append((k, k + 1, k + 2, k + 3))
+            o_ = sg * (W0 + 3.5 * ln); k = len(V); a, b, c, d_ = (at(s0 + q, o_ + w) for q, w in ((0, -.07), (0, .07), (3, .07), (3, -.07))); V += [(float(q[0]), float(q[1]), float(q[2]) + .0012) for q in (a, b, c, d_)]; Fq.append((k, k + 1, k + 2, k + 3))
 mesh("UL_lane_marks", np.array(V), np.array(Fq), [PAINT])
 for s0 in (KM0, KM0 + 1000) if KML else (): strip(f"UL_km_line_{int(s0)}", -W1, W1, .03, MARK, s0 - .9, s0 + .9)
 # ---- the 900 ----

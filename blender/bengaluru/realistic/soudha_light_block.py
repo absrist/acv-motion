@@ -24,7 +24,7 @@ for u_ in (-8.8, -4.6, 0, 4.6, 8.8): l_ = bpy.data.lights.new("SB_porch", "POINT
 gl_ = emat("SB_globe", "#FFF0D2", 22); pm_ = bpy.data.materials.new("SB_post"); pm_.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.75, .75, .72, 1); gC, gH, gW = [], [], []
 for s_ in (1, -1):
     for u_ in (20, 42, 64, 86, 108):
-        for n_ in ((86.5,) if u_ > 30 else (80, 127)): c_ = np.array(sp_(s_ * u_, n_, 0)); gC.append(c_ + [0, 0, 2.1]); gH.append((.06, .06, 2.1)); gW.append(0); l_ = bpy.data.lights.new("SB_gl", "POINT"); l_.energy = float(E("SB_GARDEN", "260")); l_.color = nlin("#FFE2B8")[:3]; l_.shadow_soft_size = .22; o = bpy.data.objects.new("SB_gl", l_); o.location = tuple(c_ + [0, 0, 4.75]); sc.collection.objects.link(o); [(gC.append(c_ + sU * d_ + [0, 0, 4.35]), gH.append((.17, .17, .2)), gW.append(1)) for d_ in (-.35, .35)]
+        for n_ in ((86.5,) if u_ > 30 else (80, 127)): c_ = np.array(sp_(s_ * u_, n_, 0)); gC.append(c_ + [0, 0, 1.9]); gH.append((.06, .06, 2.3)); gW.append(0); l_ = bpy.data.lights.new("SB_gl", "POINT"); l_.energy = float(E("SB_GARDEN", "260")); l_.color = nlin("#FFE2B8")[:3]; l_.shadow_soft_size = .22; o = bpy.data.objects.new("SB_gl", l_); o.location = tuple(c_ + [0, 0, 4.75]); sc.collection.objects.link(o); [(gC.append(c_ + sU * d_ + [0, 0, 4.35]), gH.append((.17, .17, .2)), gW.append(1)) for d_ in (-.35, .35)]
 boxes("SB_posts", np.array(gC), np.array(gH), [pm_, gl_], np.array(gW))
 # wet stone and wet ground: rain darkens them and makes them mirror; puddles where the noise says so
 for nm_, lo_, hi_ in (("VS_plinth", .12, .4), ("VS_granite", .42, .7), ("VS_dome", .35, .6)):
@@ -43,6 +43,24 @@ if E("SB_CARS", "1") == "1":                                        # a few of t
     for kd_, u_, n_, hd_, c_, v_ in (("auto", -31, 155.6, HS_, "#F2C21A", 0), ("sedan", -12.5, 151.4, HS_, "#EDEDEA", 0), ("scooter", -2.5, 156.2, HS_, "#8E1F1F", 0), ("bus", 22, 155.4, HS_, "#EDEDEA", 0), ("hatchback", 9, 151.2, HS_, "#B9BDC0", 0), ("auto", 41, 151.6, HS_, "#F2C21A", 0), ("suv", -58, 151.4, HS_, "#1E2022", 0),
                                      ("bus", -44, 138.4, HN, "#EDEDEA", 1), ("auto", -23, 138.6, HN, "#F2C21A", 0), ("motorbike", -9, 142.9, HN, "#1E2022", 0), ("suv", 3.5, 138.5, HN, "#6E7276", 0), ("hatchback", -34, 143.0, HN, "#8E1F1F", 0), ("scooter", 15, 142.8, HN, "#2E3F5C", 0), ("sedan", 31, 138.4, HN, "#2E3F5C", 0), ("auto", 52, 142.8, HN, "#F2C21A", 0), ("truck", 74, 138.6, HN, "#C9C2B0", 0)):
         x_, y_, z_ = sp_(u_, n_, -.45); k2(kd_, x_, y_, z_, hd_, c_, True, v_, float(E("SB_CARK", "1")))
+# 3 Jan 2027: the map's street lamps stood on the asphalt of our wider Dr Ambedkar Road: to the footpath (n 130.9), into the middle strip (146.7, 147.8) or behind the far kerb (168.7), with their heads and lights
+pl_ = bpy.data.objects.get("UL_lamppoles")
+if pl_:
+    q_ = coords(pl_); r_ = q_[:, :2] - sC[:2]; PU, PN = r_ @ sU[:2], r_ @ sN[:2]; on_ = (np.abs(PU) < 150) & (PN > 131) & (PN < 168.5)
+    to_ = lambda n: np.array([130.9, 146.7, 147.8, 168.7])[np.abs(np.asarray(n)[:, None] - np.array([130.9, 146.7, 147.8, 168.7])).argmin(1)] - n
+    mid_ = [(PU[on_][k], PN[on_][k]) for k in np.unique(np.round(np.c_[PU[on_], PN[on_]] / 1.5).astype(int), axis=0, return_index=True)[1]]; B_ = []
+    for u_, n_ in mid_:
+        k = on_ & (np.hypot(PU - u_, PN - n_) < 1.2); c_ = (PU[k].mean(), PN[k].mean())
+        if not any(np.hypot(c_[0] - b[0], c_[1] - b[1]) < 1.0 for b in B_): B_.append(c_)
+    B_ = np.array(B_).reshape(-1, 2); sh_ = to_(B_[:, 1]) if len(B_) else []
+    def lampmove(xy, reach):
+        r = np.asarray(xy, float)[:, :2] - sC[:2]; u, n = r @ sU[:2], r @ sN[:2]; d = np.hypot(u[:, None] - B_[:, 0], n[:, None] - B_[:, 1]); i = d.argmin(1); return np.where(d[np.arange(len(u)), i] < reach, np.asarray(sh_)[i], 0.)[:, None] * np.asarray(sN[:2], float)[None]
+    if len(B_):
+        for o_ in list(bpy.data.objects):
+            if not (o_.name.startswith("UL_") and "lamp" in o_.name.lower()): continue
+            if o_.type == "MESH": q_ = coords(o_); q_[:, :2] += lampmove(q_, 1.2 if o_ is pl_ else 3.2); o_.data.vertices.foreach_set("co", q_.ravel()); o_.data.update()
+            elif o_.type == "LIGHT": m_ = lampmove([o_.location[:2]], 3.2)[0]; o_.location.x += m_[0]; o_.location.y += m_[1]
+        print("SB: street lamps moved off the road", len(B_), "by", np.round(sorted(set(np.round(sh_, 1))), 1))
 for o_ in list(bpy.data.objects):                                   # street lamps of the near side out of the camera's way
     if o_.name.startswith("UL_") and ("lamp" in o_.name.lower() or "pole" in o_.name.lower()):
         if o_.type == "LIGHT": r_ = np.array(o_.location[:2]) - sC[:2]; o_.hide_render = o_.hide_render or bool(abs(r_ @ sU[:2]) < 48 and 144 < r_ @ sN[:2] < 215)

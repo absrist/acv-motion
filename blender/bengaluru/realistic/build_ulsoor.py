@@ -288,6 +288,30 @@ for k_, P_ in pts.items():              # ground height for the far trees, all a
     if len(A_): w_ = A_[:, 2] == FAR; A_[w_, 2] = land(A_[w_, 0], A_[w_, 1]) - .2; pts[k_] = A_
 log("bank and city trees", n, "farther", m)
 if PLACE != "ulsoor": exec(compile(open(os.path.join(HERE, PLACE + "_block.py")).read(), PLACE + "_block.py", "exec"))
+# ---- last check in every place: nothing stands in the air (3 Jan 2027; user: "Check everything carefully and fix them"). Trees go down to what is under them, houses get walls down into the ground ----
+if not WIDE:
+    from mathutils.bvhtree import BVHTree as _BT; gz_ = lambda t, x, y, h=900.: (lambda q: None if q[0] is None else q[0].z)(t.ray_cast(Vector((float(x), float(y), float(h))), Vector((0, 0, -1))))
+    def solid(pre):
+        V_, F_ = [], []
+        for o in bpy.data.objects:
+            if o.type == "MESH" and o.name.startswith(pre): k = len(V_); V_ += [tuple(v.co) for v in o.data.vertices]; F_ += [[k + i for i in q.vertices] for q in o.data.polygons]
+        return _BT.FromPolygons(V_, F_)
+    ground_, stand_ = solid(("UL_land",)), solid(("UL_land", "UL_island_grass", "VS_soudha")); low = hs = 0
+    for k_, A_ in list(pts.items()):
+        if not k_.startswith("T_") or not len(A_): continue
+        A_ = np.array(A_, float)
+        for i_ in np.where(np.hypot(A_[:, 0] - CAM[0], A_[:, 1] - CAM[1]) < 1500)[0]:
+            g_ = gz_(stand_, A_[i_, 0], A_[i_, 1], A_[i_, 2] + .6)
+            if g_ is not None and A_[i_, 2] > g_ + .02: A_[i_, 2] = g_ - .2; low += 1
+        pts[k_] = A_
+    b_ = bpy.data.objects["UL_buildings"].data; c_ = np.empty(len(b_.vertices) * 3, np.float32); b_.vertices.foreach_get("co", c_); c_ = c_.reshape(-1, 3); q_ = np.empty(len(b_.loops), np.int32); b_.loops.foreach_get("vertex_index", q_); q_ = q_.reshape(-1, 4); d_ = np.empty(len(q_), np.float32); b_.attributes["bid"].data.foreach_get("value", d_)
+    so_ = np.argsort(d_, kind="stable"); cut_ = np.r_[0, np.where(np.diff(d_[so_]) > 0)[0] + 1, len(so_)]
+    for i_, j_ in zip(cut_[:-1], cut_[1:]):
+        v_ = np.unique(q_[so_[i_:j_]]); z0_ = c_[v_, 2].min(); bt_ = v_[c_[v_, 2] < z0_ + .05]
+        if np.hypot(c_[bt_[0], 0] - CAM[0], c_[bt_[0], 1] - CAM[1]) > 1500: continue
+        g_ = [x for x in (gz_(ground_, *c_[j, :2]) for j in bt_) if x is not None]
+        if g_ and z0_ > min(g_) - .3: c_[bt_, 2] = min(g_) - 1.; hs += 1
+    b_.vertices.foreach_set("co", c_.ravel()); b_.update(); log("standing on the ground: trees set down", low, "houses with longer walls", hs)
 def scatter(name, P, kind):
     me = bpy.data.meshes.new(name); P = np.array(P); me.vertices.add(len(P)); me.vertices.foreach_set("co", P[:, :3].astype(np.float32).ravel())
     for k, c in (("s", 3), ("r", 4)): a = me.attributes.new(k, "FLOAT", "POINT"); a.data.foreach_set("value", P[:, c].astype(np.float32))

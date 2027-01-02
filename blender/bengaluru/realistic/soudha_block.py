@@ -128,8 +128,15 @@ for s_ in (1, -1):
     a_, b_ = sorted((s_ * 31, s_ * 84)); sheet(a_, b_, 55, 73, .12, 12); box(a_ - .25, b_ + .25, 54.75, 55, 0, .28, 3); box(a_ - .25, b_ + .25, 73, 73.25, 0, .28, 3)
     lathe(s_ * 27.5, 68, [(8.6, 0), (8.6, .35), (8.2, .35), (8.2, .1)], 40, 3); lathe(s_ * 27.5, 68, [(4.2, 0), (4.2, .8), (3.8, .8), (3.8, .45), (.0, .45)], 32, 3); lathe(s_ * 27.5, 68, [(.5, 0), (.4, 1.4), (1.5, 1.8), (1.6, 1.95), (.3, 1.9), (.2, 2.8), (.7, 3.0), (.02, 3.1)], 16)
     a_, b_ = sorted((s_ * 9, s_ * 118)); sheet(a_, b_, 89.5, 128, .12, 12)
-    for uu in np.arange(14, 112, 9.0): x0, x1 = sorted((s_ * uu, s_ * (uu + 7.6))); box(x0, x1, 91, 99.5, .1, .5, 13); box(x0 + .9, x1 - .9, 91.9, 98.6, .4, .6, 17); bxs([(x0 + 1 + i * .62, x0 + 1.58 + i * .62, 92.0 + j * .64, 92.58 + j * .64, .5, .74 + .2 * abs(np.sin(i * 2.3 + j * 1.9 + uu))) for i in range(max(1, int((x1 - x0 - 2) / .62))) for j in range(10)], 17); bxs([(x0, x1, 91, 92, .1, 1.0), (x0, x1, 98.5, 99.5, .1, 1.0), (x0, x0 + 1, 91, 99.5, .1, 1.0), (x1 - 1, x1, 91, 99.5, .1, 1.0)], 13); bxs([(x0 + 1 + i * .8, x0 + 1.5 + i * .8, 92.1 + .3 * np.sin(i * 2.1 + uu), 98.3 - .3 * np.cos(i * 1.7 + uu), .3, .78 + .14 * np.sin(i * 2.9 + uu)) for i in range(7)], 17)      # clipped beds with flowering shrubs
+    for uu in np.arange(14, 112, 9.0): x0, x1 = sorted((s_ * uu, s_ * (uu + 7.6))); box(x0, x1, 91, 99.5, -.1, .5, 13); box(x0 + .9, x1 - .9, 91.9, 98.6, .4, .6, 17); bxs([(x0 + 1 + i * .62, x0 + 1.58 + i * .62, 92.0 + j * .64, 92.58 + j * .64, .5, .74 + .2 * abs(np.sin(i * 2.3 + j * 1.9 + uu))) for i in range(max(1, int((x1 - x0 - 2) / .62))) for j in range(10)], 17); bxs([(x0, x1, 91, 92, -.1, 1.0), (x0, x1, 98.5, 99.5, -.1, 1.0), (x0, x0 + 1, 91, 99.5, -.1, 1.0), (x1 - 1, x1, 91, 99.5, -.1, 1.0)], 13); bxs([(x0 + 1 + i * .8, x0 + 1.5 + i * .8, 92.1 + .3 * np.sin(i * 2.1 + uu), 98.3 - .3 * np.cos(i * 1.7 + uu), .3, .78 + .14 * np.sin(i * 2.9 + uu)) for i in range(7)], 17)      # clipped beds with flowering shrubs
     bxs([(*sorted((s_ * uu, s_ * (uu + 1.6))), 112, 113.6, -.2, 1.1) for uu in np.arange(16, 116, 4.5)], 13)
+# 3 Jan 2027: the lawns were sheets 12 cm over the drive with open edges, and 30 cm of ground was missing at the gate (black gaps in the picture): kerb stones round the lawns, a ramp at the gate
+def fall(n_): return -np.clip((n_ - 95) / 36, 0, 1) * .3
+def stones(u0, u1, n0, n1):
+    for a0 in np.arange(n0, n1, 1.0): zt = float(fall(a0 + .5)) + .17; bxs([(u0 - .2, u0 + .02, a0 + .01, min(a0 + .99, n1), zt - .9, zt), (u1 - .02, u1 + .2, a0 + .01, min(a0 + .99, n1), zt - .9, zt)], 3)
+    for a0 in np.arange(u0 - .2, u1 + .2, 1.0): bxs([(a0 + .01, min(a0 + .99, u1 + .2), nn - .2 * (nn == n0) - .02 * (nn == n1), nn + .2 * (nn == n1) + .02 * (nn == n0), float(fall(nn)) - .73, float(fall(nn)) + .17) for nn in (n0, n1)], 3)
+for s_ in (1, -1): stones(*sorted((s_ * 9, s_ * 118)), 89.5, 128); stones(*sorted((s_ * 31, s_ * 84)), 55, 73)
+quads(np.array([(-8, 131.3, -.296), (8, 131.3, -.296), (8, 132.7, -.45 + .004), (-8, 132.7, -.45 + .004)], float), np.array([[0, 1, 2, 3]]), 11)
 pk = np.arange(-121, 121, .32); pk = pk[np.abs(pk) > 5]; bxs(np.c_[pk - .018, pk + .018, np.full(len(pk), 129.98), np.full(len(pk), 130.02), np.full(len(pk), -.7), np.full(len(pk), 1.15)], 7); po = np.arange(-121, 122, 6.0); po = po[np.abs(po) > 4]; bxs(np.c_[po - .22, po + .22, np.full(len(po), 129.75), np.full(len(po), 130.25), np.full(len(po), -.8), np.full(len(po), 1.45)], 3); [box(*sorted((s_ * 5, s_ * 121)), 129.95, 130.05, z_, z_ + .06, 7) for s_ in (1, -1) for z_ in (-.25, .9)]
 kb = np.r_[np.arange(-121, -8, 1.0), np.arange(8, 121, 1.0)]; [bxs(np.c_[kb[i::2], kb[i::2] + 1.0, np.full(len(kb[i::2]), 131.5), np.full(len(kb[i::2]), 131.8), np.full(len(kb[i::2]), -.6), np.full(len(kb[i::2]), -.18)], m) for i, m in ((0, 14), (1, 15))]
 # Dr Ambedkar Road in front: 2 carriageways, lane marks, the middle strip with its green and white kerb, plants and railing (photo)
@@ -161,21 +168,6 @@ for k_, A_ in list(pts.items()):
     A_ = np.asarray(A_, float)
     if not len(A_): continue
     r_ = A_[:, :2] - VC; gu, gn = r_ @ VU, r_ @ VN; m_ = (np.abs(gu) < 126) & (gn > -70) & (gn < 164) | (np.abs(gu) < 260) & (gn > 131) & (gn < 163) | (np.abs(gu) < 75) & (gn >= 131) & (gn < 262); cut += int(m_.sum()); pts[k_] = A_[~m_]
-from mathutils.bvhtree import BVHTree as _BT; from mathutils import Vector as _VV      # 3 Jan 2027: the ground was lowered here, so trees and houses at the edge must follow it (some stood up to 10 m in the air, hidden behind the building)
-_gt = _BT.FromPolygons([tuple(v.co) for v in gm.vertices], [list(q.vertices) for q in gm.polygons]); _gz = lambda x, y: (lambda h: None if h[0] is None else h[0].z)(_gt.ray_cast(_VV((float(x), float(y), 900.)), _VV((0, 0, -1)))); low = hs = 0
-for k_, A_ in list(pts.items()):
-    if not k_.startswith("T_") or not len(A_): continue
-    A_ = np.array(A_, float)
-    for i_ in np.where(np.hypot(A_[:, 0] - VC[0], A_[:, 1] - VC[1]) < 330)[0]:
-        g_ = _gz(*A_[i_, :2])
-        if g_ is not None and A_[i_, 2] > g_ + .05: A_[i_, 2] = g_ - .2; low += 1
-    pts[k_] = A_
-_b = bpy.data.objects["UL_buildings"].data; c_ = np.empty(len(_b.vertices) * 3, np.float32); _b.vertices.foreach_get("co", c_); c_ = c_.reshape(-1, 3); q_ = np.empty(len(_b.loops), np.int32); _b.loops.foreach_get("vertex_index", q_); q_ = q_.reshape(-1, 4); b_ = np.empty(len(q_), np.float32); _b.attributes["bid"].data.foreach_get("value", b_)
-nr = np.hypot(c_[q_[:, 0], 0] - VC[0], c_[q_[:, 0], 1] - VC[1]) < 330
-for u_ in np.unique(b_[nr]):
-    v_ = np.unique(q_[b_ == u_]); z0_ = c_[v_, 2].min(); bt = v_[c_[v_, 2] < z0_ + .05]; g_ = [x for x in (_gz(*c_[j, :2]) for j in bt) if x is not None]
-    if g_ and z0_ > min(g_) - .3: c_[bt, 2] = min(g_) - 1.; hs += 1
-_b.vertices.foreach_set("co", c_.ravel()); _b.update(); log("soudha: trees set down on the lowered ground", low, "houses let down to it", hs)
 for s_ in (1, -1):                                                  # a few garden trees at both ends of the lawn (photo), none before the front
     for uu, nn_ in ((112, 84), (117, 104), (110, 121), (119, 62)): x_, y_ = VC + VU * s_ * uu + VN * nn_; pts["T_round_a"] = np.r_[np.asarray(pts["T_round_a"], float).reshape(-1, 5), [[x_, y_, Z0 - .2, .8, uu + nn_]]]
 log("soudha: trees taken out of the forecourt and the camera's way", cut)
