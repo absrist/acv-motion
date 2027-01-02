@@ -77,18 +77,20 @@ def _ripples(m, strength=0.45, scale=4.0):
 
 
 _done = []
+_RIPK = 0.0 if globals().get("WETDAY") else 1.0      # after the rain: still puddles, no rings
 for m in list(M):
     nm = m.name
     if not m.node_tree: continue
     if nm.startswith("ACV_road_") or nm == "ACV_junction_roads":
-        _wet_rough(m, 0.3, 0.02); _darken(m, 0.72); _ripples(m, 0.3); _done.append(nm)
+        _wet_rough(m, 0.3, 0.02); _darken(m, 0.72); _ripples(m, _RIPK * 0.3); _done.append(nm)
     elif nm == "ACV_flyovers":
-        _wet_rough(m, 0.3, 0.02); _darken(m, 0.82); _ripples(m, 0.25); _done.append(nm)
+        _wet_rough(m, 0.3, 0.02); _darken(m, 0.82); _ripples(m, _RIPK * 0.25); _done.append(nm)
     elif nm == "ACV_terrain":
-        _wet_rough(m, 0.62, 0.04); _darken(m, 0.7); _ripples(m, 0.25); _done.append(nm)        # damp soil is duller than tarmac
+        _tw = [float(v) for v in os.environ.get("RF_TERRAIN_WET", "0.82,0.38").split(",")]   # damp soil, no mirror: open ground as a mirror read as a flood (user, 2 Jan)
+        _wet_rough(m, _tw[0], _tw[1]); _darken(m, 0.72); _ripples(m, _RIPK * 0.15); _done.append(nm)
     elif nm in ("ACV_lakes", "ACV_drains"):                 # open water: rain rings break the mirror up a little
         for bs in _bsdfs(m): bs.inputs["Roughness"].default_value = 0.04
-        _ripples(m, 0.3, 3.0); _done.append(nm)
+        _ripples(m, _RIPK * 0.3, 3.0); _done.append(nm)
     elif nm == "ACV_fill_houses":
         _wet_rough(m, 0.4, 0.03); _rough_const(m, 0.85, 0.5); _darken(m, 0.82); _done.append(nm)
     elif nm == "ACV_bld":
@@ -102,35 +104,36 @@ for m in list(M):
 print("realify_rain: wet", len(_done), "materials", flush=True)
 
 # ---- the sky: overcast night, a warm city glow under the clouds near the horizon ----
-_W = scn.world; _wt = _W.node_tree
-_bgs = [n for n in _wt.nodes if n.bl_idname == "ShaderNodeBackground"]
-for n in _bgs:
-    if n.inputs["Color"].links:                      # the one the camera sees (fed by the sky texture)
-        tc = _wt.nodes.new("ShaderNodeTexCoord"); sp = _wt.nodes.new("ShaderNodeSeparateXYZ"); _wt.links.new(tc.outputs["Generated"], sp.inputs[0])
-        mr = _wt.nodes.new("ShaderNodeMapRange"); _wt.links.new(sp.outputs["Z"], mr.inputs[0])
-        mr.inputs["From Min"].default_value = -0.03; mr.inputs["From Max"].default_value = 0.5
-        rp = _wt.nodes.new("ShaderNodeValToRGB"); el = rp.color_ramp.elements
-        if NIGHT:
-            el[0].position, el[0].color = 0.0, lin("#4C453F"); el[1].position, el[1].color = 1.0, lin("#10151E")
-            e = el.new(0.06); e.color = lin("#2E2F36"); e = el.new(0.3); e.color = lin("#1C2230")
-        else:                                        # a rainy day: overcast, a little brighter overhead (CIE overcast sky)
-            el[0].position, el[0].color = 0.0, lin("#9EA6AE"); el[1].position, el[1].color = 1.0, lin("#C7CCD1")
-            e = el.new(0.08); e.color = lin("#ADB4BB"); e = el.new(0.4); e.color = lin("#BCC2C8")
-        _wt.links.new(mr.outputs[0], rp.inputs[0])
-        cl = _wt.nodes.new("ShaderNodeTexNoise"); cl.inputs["Scale"].default_value = 2.5; cl.inputs["Detail"].default_value = 6.0
-        _wt.links.new(tc.outputs["Generated"], cl.inputs["Vector"])
-        ov = _wt.nodes.new("ShaderNodeMix"); ov.data_type = "RGBA"; ov.blend_type = "OVERLAY"; ov.inputs[0].default_value = 0.22
-        _wt.links.new(rp.outputs[0], ov.inputs[6]); _wt.links.new(cl.outputs["Color"], ov.inputs[7])
-        _wt.links.new(ov.outputs[2], n.inputs["Color"]); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_SKY", "1.5" if NIGHT else "1.0"))
-    else:                                            # the light the scene gets from the sky: darker, cooler under rain clouds
-        n.inputs["Color"].default_value = lin("#243040" if NIGHT else "#B3BAC2"); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_FILL", "2.2" if NIGHT else "1.0"))
-# the wet mirrors see the rainy sky too (they saw the flat fill light): glossy rays join the camera's
-for mx in [x for x in _wt.nodes if x.bl_idname == "ShaderNodeMixShader"]:
-    fl = mx.inputs["Fac"].links
-    if fl and fl[0].from_node.bl_idname == "ShaderNodeLightPath":
-        lp_ = fl[0].from_node; mm_ = _wt.nodes.new("ShaderNodeMath"); mm_.operation = "MAXIMUM"
-        _wt.links.new(lp_.outputs["Is Camera Ray"], mm_.inputs[0]); _wt.links.new(lp_.outputs["Is Glossy Ray"], mm_.inputs[1])
-        _wt.links.new(mm_.outputs[0], mx.inputs["Fac"])
-_mo = bpy.data.objects.get("moon")
-if _mo and _mo.type == "LIGHT": _mo.data.energy = 0.0          # no moon under rain clouds
-print("realify_rain: overcast sky, reflections see it", flush=True)
+if not globals().get("WETDAY"):                  # a wet day keeps its own sky (realify_wetday)
+    _W = scn.world; _wt = _W.node_tree
+    _bgs = [n for n in _wt.nodes if n.bl_idname == "ShaderNodeBackground"]
+    for n in _bgs:
+        if n.inputs["Color"].links:                      # the one the camera sees (fed by the sky texture)
+            tc = _wt.nodes.new("ShaderNodeTexCoord"); sp = _wt.nodes.new("ShaderNodeSeparateXYZ"); _wt.links.new(tc.outputs["Generated"], sp.inputs[0])
+            mr = _wt.nodes.new("ShaderNodeMapRange"); _wt.links.new(sp.outputs["Z"], mr.inputs[0])
+            mr.inputs["From Min"].default_value = -0.03; mr.inputs["From Max"].default_value = 0.5
+            rp = _wt.nodes.new("ShaderNodeValToRGB"); el = rp.color_ramp.elements
+            if NIGHT:
+                el[0].position, el[0].color = 0.0, lin("#4C453F"); el[1].position, el[1].color = 1.0, lin("#10151E")
+                e = el.new(0.06); e.color = lin("#2E2F36"); e = el.new(0.3); e.color = lin("#1C2230")
+            else:                                        # a rainy day: overcast, a little brighter overhead (CIE overcast sky)
+                el[0].position, el[0].color = 0.0, lin("#9EA6AE"); el[1].position, el[1].color = 1.0, lin("#C7CCD1")
+                e = el.new(0.08); e.color = lin("#ADB4BB"); e = el.new(0.4); e.color = lin("#BCC2C8")
+            _wt.links.new(mr.outputs[0], rp.inputs[0])
+            cl = _wt.nodes.new("ShaderNodeTexNoise"); cl.inputs["Scale"].default_value = 2.5; cl.inputs["Detail"].default_value = 6.0
+            _wt.links.new(tc.outputs["Generated"], cl.inputs["Vector"])
+            ov = _wt.nodes.new("ShaderNodeMix"); ov.data_type = "RGBA"; ov.blend_type = "OVERLAY"; ov.inputs[0].default_value = 0.22
+            _wt.links.new(rp.outputs[0], ov.inputs[6]); _wt.links.new(cl.outputs["Color"], ov.inputs[7])
+            _wt.links.new(ov.outputs[2], n.inputs["Color"]); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_SKY", "1.5" if NIGHT else "1.0"))
+        else:                                            # the light the scene gets from the sky: darker, cooler under rain clouds
+            n.inputs["Color"].default_value = lin("#243040" if NIGHT else "#B3BAC2"); n.inputs["Strength"].default_value = float(os.environ.get("RF_RAIN_FILL", "2.2" if NIGHT else "1.0"))
+    # the wet mirrors see the rainy sky too (they saw the flat fill light): glossy rays join the camera's
+    for mx in [x for x in _wt.nodes if x.bl_idname == "ShaderNodeMixShader"]:
+        fl = mx.inputs["Fac"].links
+        if fl and fl[0].from_node.bl_idname == "ShaderNodeLightPath":
+            lp_ = fl[0].from_node; mm_ = _wt.nodes.new("ShaderNodeMath"); mm_.operation = "MAXIMUM"
+            _wt.links.new(lp_.outputs["Is Camera Ray"], mm_.inputs[0]); _wt.links.new(lp_.outputs["Is Glossy Ray"], mm_.inputs[1])
+            _wt.links.new(mm_.outputs[0], mx.inputs["Fac"])
+    _mo = bpy.data.objects.get("moon")
+    if _mo and _mo.type == "LIGHT": _mo.data.energy = 0.0          # no moon under rain clouds
+    print("realify_rain: overcast sky, reflections see it", flush=True)

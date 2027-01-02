@@ -14,6 +14,9 @@ few polygons): the realism comes from the light, the PBR maps and the amount of 
 
 usage: blender -b <scene.blend> --python city_fill.py -- <out.blend> [radius_m 1300] [cell_m 15]
 env:   CF_NIGHT=1 lit windows; CF_CAM="dx,dy,dz,lens" moves the camera relative to the aim point (fixed camera)
+       CF_CENTER="x,y" fill around this point instead of the aim; CF_FRUST=1 only where the camera looks (wide aerials:
+       a 3 km view took over 15 min without it); CF_FAR=m no fill farther than this from the camera;
+       CF_TREES=1 every tree of the build becomes one of these rain trees or palms (the stylised map trees go)
 """
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, noise
@@ -29,6 +32,21 @@ dg = bpy.context.evaluated_depsgraph_get()
 aim = bpy.data.objects.get("aim")
 c0 = aim.matrix_world.translation.copy() if aim else Vector((0, 0, 0))
 terrain = bpy.data.objects["ACV_terrain"]
+if os.environ.get("CF_CENTER"):
+    _cc = [float(v) for v in os.environ["CF_CENTER"].split(",")]; c0 = Vector((_cc[0], _cc[1], c0.z))
+from bpy_extras.object_utils import world_to_camera_view as _w2c
+_FR = os.environ.get("CF_FRUST") == "1"; _FAR = float(os.environ.get("CF_FAR", "1e9"))
+_camo = scn.camera; _CP = _camo.matrix_world.translation.copy()
+
+
+def inview(x, y):
+    """is (x, y) where the fixed camera looks (with a margin), and near enough"""
+    if math.hypot(x - _CP.x, y - _CP.y) > _FAR: return False
+    if not _FR: return True
+    for z_ in (c0.z + 40.0, c0.z + 75.0):
+        v = _w2c(scn, _camo, Vector((x, y, z_)))
+        if v.z > 0 and -0.12 < v.x < 1.12 and -0.2 < v.y < 1.12: return True
+    return False
 MAIN = {"ACV_road_primary", "ACV_road_secondary", "ACV_road_major", "ACV_junction_roads", "ACV_flyovers"}
 MINOR = {"ACV_road_tertiary", "ACV_road_minor"}
 SIDES = ((0, 1), (0, -1), (1, 0), (-1, 0))
@@ -69,9 +87,10 @@ BODY, BLIGHT, SIGN, SHOP, SHUT, PLAIN, TARP, ROOF, SOLAR, STEEL, TANK = 1.0, 0.9
 houses, trees = [], []
 n = int(RAD // CELL)
 for i in range(-n, n + 1):
+    if (i + n) % 15 == 0: print("city_fill: row", i + n, "of", 2 * n + 1, "houses so far", len(houses), flush=True)
     for j in range(-n, n + 1):
         cx = c0.x + i * CELL + rnd.uniform(-1.5, 1.5); cy = c0.y + j * CELL + rnd.uniform(-1.5, 1.5)
-        if math.hypot(cx - c0.x, cy - c0.y) > RAD: continue
+        if math.hypot(cx - c0.x, cy - c0.y) > RAD or not inview(cx, cy): continue
         ang = math.radians(8.0 * noise.noise(Vector((cx / 400.0, cy / 400.0, 0.3))) + 4.0)   # layouts run roughly N-S
         w = rnd.uniform(9.5, CELL - 1.8); d = rnd.uniform(9.5, CELL - 1.8)
         ca, sa = math.cos(ang), math.sin(ang)
@@ -228,7 +247,7 @@ m_ = int(RAD // 12.0)
 for i in range(-m_, m_ + 1):
     for j in range(-m_, m_ + 1):
         x, y = c0.x + i * 12.0 + rnd.uniform(-3, 3), c0.y + j * 12.0 + rnd.uniform(-3, 3)
-        if math.hypot(x - c0.x, y - c0.y) > RAD or rnd.random() > 0.55: continue
+        if math.hypot(x - c0.x, y - c0.y) > RAD or rnd.random() > 0.55 or not inview(x, y): continue
         nm, z, nor = hit(x, y)
         if nm != "ACV_buildings" or nor is None or nor.z < 0.95: continue
         ok = all(abs((hit(x + ex, y + ey)[1] or -1e9) - z) < 0.05 for ex, ey in ((2.2, 0), (-2.2, 0), (0, 2.2), (0, -2.2)))
@@ -358,7 +377,9 @@ g2 = M_("MULTIPLY", grr.outputs[0], stn.outputs[0])
 cg = node("ShaderNodeCombineColor"); [Lk(g2, cg.inputs[k]) for k in range(3)]
 wc = node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); wc.inputs[0].default_value = 1.0
 Lk(at.outputs["Color"], wc.inputs[6]); Lk(cg.outputs[0], wc.inputs[7])
-TEX = "S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Poly Haven (CC0)/"
+TEX = "S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Poly Haven (CC0)/"   # the same files on both machines:
+if not os.path.isdir(TEX):    # the Mac (and a PC without S:) uses the tools copy
+    TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "blender-assets", "polyhaven", "textures").replace("\\", "/") + "/"
 
 
 def boximg(name, non_color=False, scale=0.25):
@@ -459,6 +480,27 @@ tm = bpy.data.materials.new("ACV_fill_trees"); tm.use_nodes = True; tbs = tm.nod
 ta = tm.node_tree.nodes.new("ShaderNodeAttribute"); ta.attribute_name = "tc"; tm.node_tree.links.new(ta.outputs["Color"], tbs.inputs["Base Color"])
 tbs.inputs["Roughness"].default_value = 0.75
 to.data.materials.append(tm)
+
+# ---- CF_TREES=1: the build's stylised trees take these shapes (same places, same sizes) ----
+if os.environ.get("CF_TREES") == "1":
+    def _tpl_mesh(kind, seed):
+        global tb, tcl
+        keep = (tb, tcl); tb = bmesh.new(); tcl = tb.faces.layers.float_color.new("tc"); rnd.seed(seed)
+        (palm if kind == "palm" else rain_tree)(0.0, 0.0, 0.0)
+        me = bpy.data.meshes.new("ACV_treereal_" + kind + str(seed)); tb.to_mesh(me); tb.free(); tb, tcl = keep
+        return me
+    nsw = 0
+    for tpl in [o for o in bpy.data.objects if o.name.startswith("ACV_tree_tpl_") or o.name == "ACV_tree_template"]:
+        import numpy as _np
+        old = tpl.data; vs = _np.empty(len(old.vertices) * 3, _np.float32); old.vertices.foreach_get("co", vs); vs = vs.reshape(-1, 3)
+        h_old = float(vs[:, 2].max() - vs[:, 2].min())
+        kind = "palm" if "palm" in tpl.name else "rain"
+        me = _tpl_mesh(kind, 100 + nsw)
+        vn = _np.empty(len(me.vertices) * 3, _np.float32); me.vertices.foreach_get("co", vn); vn = vn.reshape(-1, 3)
+        k_ = 0.85 * h_old / max(1e-3, float(vn[:, 2].max()))
+        vn *= k_; me.vertices.foreach_set("co", vn.ravel()); me.update()
+        me.materials.append(tm); tpl.data = me; nsw += 1
+    print("city_fill: build trees now rain trees and palms, templates", nsw, flush=True)
 
 # ---- optional new fixed camera ----
 cc_ = os.environ.get("CF_CAM")

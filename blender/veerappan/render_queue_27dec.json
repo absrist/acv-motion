@@ -1744,5 +1744,158 @@
 "folder": "CH12 v1",
 "first": 5,
 "noise": ".05"
+},
+{
+"name": "CH04_S05b_they-drive_v1",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH04 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH04_S05c_boulders_v1",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH04 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH04_S06b_ambush_v1",
+"frames": 384,
+"w": 30.0,
+"who": "PC",
+"folder": "CH04 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH11_S03b_he-leaves-by-boat_v1",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH11 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH05_S08b_he-gets-up_v1",
+"frames": 288,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH05 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH04_S06c_after_v1",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH04 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH06_S08_officer-taken_v1",
+"frames": 288,
+"w": 30.0,
+"who": "PC",
+"folder": "CH06 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH05_S08c_he-is-gone_v1",
+"frames": 288,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH05 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH10_S04b_river-with-him_v1",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH10 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH02_S08b_tent-from-far_v1",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "CH02 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "ENDING_S03b_queue_v1",
+"frames": 384,
+"w": 30.0,
+"who": "Mac",
+"folder": "ENDING v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "ENDING_S13_temple-flowers-day_v3",
+"frames": 288,
+"w": 30.0,
+"who": "Mac",
+"folder": "ENDING v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH07_S04b_medallion_v1",
+"frames": 288,
+"w": 30.0,
+"who": "PC",
+"folder": "CH07 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH06_S10_film-hero_v1",
+"frames": 384,
+"w": 30.0,
+"who": "PC",
+"folder": "CH06 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH04_S03_four-pegs_v1",
+"frames": 288,
+"w": 30.0,
+"who": "PC",
+"folder": "CH04 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "CH11_S10b_officer-at-the-mirror_v1",
+"frames": 432,
+"w": 30.0,
+"who": "PC",
+"folder": "CH11 v1",
+"first": 5,
+"noise": ".05"
+},
+{
+"name": "ENDING_S13_temple-flowers-evening_v3",
+"frames": 744,
+"w": 30.0,
+"who": "Mac",
+"folder": "ENDING v1",
+"first": 5,
+"noise": ".05"
 }
 ]

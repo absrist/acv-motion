@@ -1,0 +1,18 @@
+{
+"about": "version 9: graphics that aren't Blender scenes. $G = 05 Videos/Graphics, $S = the PC's work folder",
+"clips": {
+"v9rew": [
+"$S/rewind/rewind_1080.mp4"
+],
+"v9eyes": [
+"$S/rewind/eyes_1080.mp4"
+]
+},
+"stills": {
+"v9dinakar": "$S/v9pics/book_dinakar.png",
+"v9kvk": "$S/v9pics/book_kvk.png",
+"v9saga": "$S/v9pics/book_saga.png",
+"v9board": "$S/v9pics/s28_board.png",
+"v9neg": "$S/v9pics/s29_neg.png"
+}
+}

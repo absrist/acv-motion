@@ -6,17 +6,18 @@
   {
    "text": "17 km",
    "at": [
-    -1595.7,
-    -2278.1
+    -1674.0,
+    -2278.0
    ],
-   "size": 46,
-   "extrude": 2.5,
-   "bevel": 0.35,
+   "size": 26,
+   "extrude": 1.6,
+   "bevel": 0.25,
    "color": "#F4F1EA",
    "glow": "#FFF1D8",
-   "emit_day": 0.5,
-   "emit_night": 3.0,
-   "lean": 8
+   "emit_day": 0.25,
+   "emit_night": 2.0,
+   "lean": 4
   }
- ]
+ ],
+ "note": "right beside the ORR, about 420 m from the camera; spot chosen by word_spot.py: 14 of 15 test points seen by the camera"
 }

@@ -15,15 +15,15 @@ _dgw = bpy.context.evaluated_depsgraph_get()
 _camw = scn.camera.matrix_world.translation.copy()
 
 
+_ter = bpy.data.objects.get("ACV_terrain")
+
+
 def _ground(x, y):
-    o = _V((x, y, 900.0))
-    for _ in range(6):
-        h, loc, nor, idx, ob, mx = scn.ray_cast(_dgw, o, _V((0, 0, -1)))
-        if not h: return 0.0
-        if ob is not None and ("haze" in ob.name.lower() or ob.name.startswith("ACV_word")): o = loc + _V((0, 0, -0.05)); continue
-        if ob is not None and ob.name != "ACV_terrain": o = loc + _V((0, 0, -0.05)); continue     # through roofs and trees: the ground
-        return loc.z
-    return 0.0
+    """the terrain's own height at (x, y): a ray against the terrain object alone (roads, roofs, cars and haze ignored)"""
+    if _ter is None: return 0.0
+    mi = _ter.matrix_world.inverted()
+    ok, loc, nor, idx = _ter.ray_cast(mi @ _V((x, y, 5000.0)), (mi.to_3x3() @ _V((0, 0, -1))).normalized(), depsgraph=_dgw)
+    return (_ter.matrix_world @ loc).z if ok else 0.0
 
 
 for _i, _w in enumerate(_wj.get("words", [])):

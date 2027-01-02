@@ -21,7 +21,8 @@ SAMPLES = int(argv[2]) if len(argv) > 2 else 128; SCALE = int(argv[3]) if len(ar
 MOOD = argv[4] if len(argv) > 4 else "blue"
 NIGHT = MOOD == "blue"
 RAINDAY = MOOD == "rain"
-WET = float(os.environ.get("RF_WET", "0.8" if NIGHT else ("0.9" if RAINDAY else "0.0")))
+WETDAY = MOOD == "wet"      # a day just after the rain: sun through broken cloud, wet roads, no falling rain (user, 2 Jan 2027)
+WET = float(os.environ.get("RF_WET", "0.8" if NIGHT else ("0.9" if RAINDAY else ("0.75" if WETDAY else "0.0"))))
 scn = bpy.context.scene; scn.frame_set(FRAME)
 rnd = random.Random(7)
 
@@ -436,6 +437,14 @@ if MOOD == "blue":
 elif RAINDAY:                              # overcast: no sun, the light comes from the whole grey sky (realify_rain sets it)
     if sun: sun.data.energy = 0.0
     if sk: sk[0].sun_elevation = math.radians(30); sk[0].sun_disc = False
+elif WETDAY:                               # the sun out between clouds; lamp and sky from RF_SUN_EL / RF_SUN_AZ (compass degrees)
+    _el, _az = math.radians(float(os.environ.get("RF_SUN_EL", "40"))), math.radians(float(os.environ.get("RF_SUN_AZ", "150")))
+    if sun:
+        sun.data.energy = float(os.environ.get("RF_SUN_E", "4.2")); sun.data.color = (1.0, 0.965, 0.92)
+        sun.rotation_euler = (math.pi / 2 - _el, 0, -_az + math.pi)
+    if sk: sk[0].sun_elevation = _el; sk[0].sun_rotation = _az; sk[0].sun_disc = False
+    try: sk[0].aerosol_density = float(os.environ.get("RF_AEROSOL", "0.5"))   # rain washed the dust out: a clearer horizon
+    except Exception: pass
 elif MOOD == "dawn":
     if sun: sun.data.energy = 3.0; sun.data.color = (1.0, 0.82, 0.62)
     if sk: sk[0].sun_elevation = math.radians(9)
@@ -446,18 +455,25 @@ hz = bpy.data.materials.get("ACV_haze")
 if hz:
     for n in hz.node_tree.nodes:
         if n.bl_idname == "ShaderNodeVolumePrincipled":
-            dens = float(os.environ.get("RF_HAZE_D", "0") or 0) or {"blue": 0.00025, "dawn": 0.0005, "noon": 0.00015, "rain": 0.0006}[MOOD]   # RF_HAZE_D: an aerial over 3 km wants less
+            dens = float(os.environ.get("RF_HAZE_D", "0") or 0) or {"blue": 0.00025, "dawn": 0.0005, "noon": 0.00015, "rain": 0.0006, "wet": 0.0001}[MOOD]   # RF_HAZE_D: an aerial over 3 km wants less
             n.inputs["Density"].default_value = dens
-            n.inputs["Color"].default_value = lin("#9DA9B8" if NIGHT else ("#B8BFC7" if RAINDAY else "#EADCC8"))
+            n.inputs["Color"].default_value = lin("#9DA9B8" if NIGHT else ("#B8BFC7" if RAINDAY else ("#C8D2DC" if WETDAY else "#EADCC8")))
             n.inputs["Emission Strength"].default_value = 0.0
     scn.cycles.volume_bounces = 1
 
+if WETDAY:                                # broken cloud, and glass and puddles see the sky
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_wetday.py"), encoding="utf-8").read())
 if os.environ.get("RF_PLUS") == "1":      # the extra realism pass (PBR maps, mirror puddles, volumetric lamps)
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_plus.py"), encoding="utf-8").read())
 if os.environ.get("RF_WORDS"):            # words standing in the city (user, 2 Jan: "we can blend some texts or words with the city")
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_words.py"), encoding="utf-8").read())
 if os.environ.get("RF_VEH") == "1":       # close-up vehicles (kit v2) within RF_VEH_R m of the camera (user, 2 Jan)
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_vehicles.py"), encoding="utf-8").read())
+
+# ---- RF_BLOCK=<file.py>: one more pass of the caller's own (the Mac's number shots: lit windows, coloured places), run last ----
+if os.environ.get("RF_BLOCK"):
+    for _bf in os.environ["RF_BLOCK"].split(";"):
+        exec(compile(open(_bf, encoding="utf-8").read(), _bf, "exec"))
 
 # ---- render ----
 pr = bpy.context.preferences.addons["cycles"].preferences

@@ -33,7 +33,7 @@ BLOOM = opt("--bloom", default=0.35); VIG = opt("--vig", default=0.22); CA = opt
 NIGHT = opt("--night", default=1.0); GRAD = opt("--grad", default=0.0)   # darkens the bottom third softly (a grad filter)
 BTH = opt("--bloom-th", default=0.55); HALO = opt("--halo", default=0.0); GSAT = opt("--glow-sat", default=1.0)   # glow start, wide glow, glow colour
 VIB = opt("--vib", default=0.0); SPLIT = opt("--split", default=0.0)   # colour in the pale tones; cool shadows and warm lights
-RAIN = opt("--rain", 2); RAMT = opt("--rain-amount", default=1.0); RNEAR = opt("--rain-near", default=1.0);   # RNEAR: an aerial sees few drops close to the lens RBRIGHT = opt("--rain-bright", default=1.0); WIND = opt("--wind", default=4.0); SEED = int(opt("--seed", default=11))
+RAIN = opt("--rain", 2); RAMT = opt("--rain-amount", default=1.0); RNEAR = opt("--rain-near", default=1.0); RBRIGHT = opt("--rain-bright", default=1.0); WIND = opt("--wind", default=4.0); SEED = int(opt("--seed", default=11))   # RNEAR: an aerial sees few drops close to the lens
 a = cv2.imread(src, cv2.IMREAD_UNCHANGED)
 mx = 65535.0 if a.dtype == np.uint16 else 255.0
 f = a[..., :3].astype(np.float32) / mx

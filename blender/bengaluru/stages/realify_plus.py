@@ -9,7 +9,9 @@ Adds, on top of realify's PBR swap (low-poly geometry stays flat-shaded on purpo
 - A faint cool moon for soft shadows and a lifted sky.
 Uses names defined in realify.py: bpy, M, N, L, lin, noise, mixc, mixf, step, NIGHT, MOOD, scn, Vector, c0.
 """
-TEX = "S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Poly Haven (CC0)/"
+TEX = "S:/ACViO/Assets/_Channel Assets/Library/03 Textures/Poly Haven (CC0)/"   # the same files on both machines:
+if not os.path.isdir(TEX):    # the Mac (and a PC without S:) uses the tools copy
+    TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "blender-assets", "polyhaven", "textures").replace("\\", "/") + "/"
 
 
 def _img(nt, name, non_color=False, scale=0.2, coord="Object"):
@@ -63,7 +65,18 @@ if "ACV_terrain" in M:
     mix = N(nt, "ShaderNodeMix", data_type="RGBA"); L(nt, mk.outputs[0], mix.inputs[0]); L(nt, g.outputs["Color"], mix.inputs[6]); L(nt, cc.outputs["Color"], mix.inputs[7])
     dk = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); dk.inputs[0].default_value = 1.0
     L(nt, mix.outputs[2], dk.inputs[6]); dk.inputs[7].default_value = lin("#8A8070")
-    L(nt, dk.outputs[2], bs.inputs["Base Color"])
+    _gr = float(os.environ.get("RF_GROUND_GREEN", "0.6"))
+    if _gr > 0:   # vacant plots after the rains: weeds and grass in patches, red earth where it is bare (Bengaluru, by day)
+        gz_ = noise(nt, 0.018, 6.0); gm_ = N(nt, "ShaderNodeMapRange", **{"From Min": 0.44, "From Max": 0.56}); L(nt, gz_.outputs["Fac"], gm_.inputs[0])
+        gv_ = noise(nt, 0.35, 4.0); gc_ = N(nt, "ShaderNodeValToRGB"); L(nt, gv_.outputs["Fac"], gc_.inputs[0])
+        gc_.color_ramp.elements[0].color = lin("#4A6330"); gc_.color_ramp.elements[1].color = lin("#6E7F3C")
+        rz_ = noise(nt, 0.05, 5.0); rm_ = N(nt, "ShaderNodeMapRange", **{"From Min": 0.55, "From Max": 0.62}); L(nt, rz_.outputs["Fac"], rm_.inputs[0])
+        rd_ = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); rd_.inputs[0].default_value = 1.0
+        L(nt, mix.outputs[2], rd_.inputs[6]); rd_.inputs[7].default_value = lin("#A8674A")
+        e1 = N(nt, "ShaderNodeMix", data_type="RGBA"); L(nt, rm_.outputs[0], e1.inputs[0]); L(nt, dk.outputs[2], e1.inputs[6]); L(nt, rd_.outputs[2], e1.inputs[7])
+        gm2 = N(nt, "ShaderNodeMath", operation="MULTIPLY"); L(nt, gm_.outputs[0], gm2.inputs[0]); gm2.inputs[1].default_value = _gr
+        e2 = N(nt, "ShaderNodeMix", data_type="RGBA"); L(nt, gm2.outputs[0], e2.inputs[0]); L(nt, e1.outputs[2], e2.inputs[6]); L(nt, gc_.outputs[0], e2.inputs[7])
+        L(nt, e2.outputs[2], bs.inputs["Base Color"])
     wn = noise(nt, 0.06, 6.0)
     wr = N(nt, "ShaderNodeMapRange", **{"From Min": 0.5, "From Max": 0.6, "To Min": 0.9, "To Max": 0.25}); L(nt, wn.outputs["Fac"], wr.inputs[0])
     L(nt, wr.outputs[0], bs.inputs["Roughness"])
@@ -253,7 +266,7 @@ if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
         frame = MM("MINIMUM", MM("ADD", band_f, band_m), 1.0)
         if _has_bh: frame = MM("MINIMUM", MM("ADD", frame, MM("GREATER_THAN", zr, MM("SUBTRACT", bh, 0.7))), 1.0)   # the parapet
         itv = MM("MULTIPLY", itp, vert); itg = MM("MULTIPLY", itv, MM("SUBTRACT", 1.0, frame)); itf = MM("MULTIPLY", itv, frame)
-        gpal = ramp(nt, br, [(0.0, "#3F7FB8"), (0.3, "#4A8CC4"), (0.55, "#3A96A0"), (0.75, "#5A86A8"), (0.9, "#3872A8")], "CONSTANT")   # blue, some teal (Ecospace)
+        gpal = ramp(nt, br, [(0.0, "#2F7DC4"), (0.3, "#3B8ED2"), (0.55, "#2A9AA6"), (0.75, "#4C8AC0"), (0.9, "#2B6FB5")], "CONSTANT")   # blue, some teal (Ecospace)
         basec = mixc(nt, itg, basec, gpal.outputs[0]); basec = mixc(nt, itf, basec, lin("#D5DADE"))
     L(nt, basec, bs.inputs["Base Color"])
     pn = _img(nt, "white_plaster_02_nor_gl_2k.jpg", True, 0.25); nm_ = N(nt, "ShaderNodeNormalMap", Strength=0.3)
@@ -284,11 +297,12 @@ if "ACV_bld" in M and os.environ.get("RF_BLD", "1") == "1":
             fcell = N(nt, "ShaderNodeCombineXYZ"); L(nt, MM("FLOOR", MM("DIVIDE", zr, flr)), fcell.inputs[0])
             L(nt, MM("FLOOR", MM("DIVIDE", dt.outputs["Value"], 9.0)), fcell.inputs[1]); L(nt, zb, fcell.inputs[2])
             fw = N(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L(nt, fcell.outputs[0], fw.inputs["Vector"])
-            litf = MM("MULTIPLY", itg, MM("GREATER_THAN", fw.outputs["Value"], float(os.environ.get("RF_ITP_DARK", "0.35"))))
-            ofi = ramp(nt, fw.outputs["Value"], [(0.0, "#EAF4FF"), (0.6, "#F4F8FF"), (0.85, "#FFEFD6")], "CONSTANT")
+            litf = MM("MULTIPLY", itg, MM("GREATER_THAN", fw.outputs["Value"], float(os.environ.get("RF_ITP_DARK", "0.45"))))
+            ofi = ramp(nt, fw.outputs["Value"], [(0.0, "#8FBFFF"), (0.55, "#B3D4FF"), (0.88, "#FFE2B5")], "CONSTANT")   # office light through blue glass, a few warm floors
             cur_ = bs.inputs["Emission Color"].links[0].from_socket
-            L(nt, mixc(nt, litf, cur_, ofi.outputs[0]), bs.inputs["Emission Color"])
-            es = MM("ADD", MM("MULTIPLY", es, MM("SUBTRACT", 1.0, itv)), MM("MULTIPLY", litf, float(os.environ.get("RF_ITP_E", "2.2"))))
+            L(nt, mixc(nt, litf, mixc(nt, itg, cur_, lin("#3E74C8")), ofi.outputs[0]), bs.inputs["Emission Color"])
+            es = MM("ADD", MM("MULTIPLY", es, MM("SUBTRACT", 1.0, itv)), MM("MULTIPLY", litf, float(os.environ.get("RF_ITP_E", "0.9"))))
+            es = MM("ADD", es, MM("MULTIPLY", MM("SUBTRACT", itg, litf), float(os.environ.get("RF_ITP_BASE", "0.12"))))   # the dark floors still read as blue glass
         L(nt, es, bs.inputs["Emission Strength"])
     print("realify_plus: OSM buildings re-dressed", flush=True)
 
@@ -426,7 +440,7 @@ if hz:
     d3 = _layer(12.0, float(os.environ.get("RF_FOG_LOW", "0.0032" if _rain else "0.0015")), hi)
     d4 = N(nt, "ShaderNodeMath", operation="MINIMUM"); L(nt, d3, d4.inputs[0]); d4.inputs[1].default_value = 0.006
     L(nt, d4.outputs[0], vp.inputs["Density"])
-    vp.inputs["Color"].default_value = lin("#A9B4C4" if NIGHT else ("#B4BCC6" if globals().get("RAINDAY") else "#EADCC8"))
+    vp.inputs["Color"].default_value = lin("#A9B4C4" if NIGHT else ("#B4BCC6" if globals().get("RAINDAY") else ("#C9D2DB" if globals().get("WETDAY") else "#EADCC8")))
     try: vp.inputs["Anisotropy"].default_value = 0.2                       # near even: lamp cones show from a drone too
     except Exception: pass
     scn.cycles.volume_bounces = 1
@@ -581,6 +595,6 @@ if NIGHT and abs(_wk - 1.0) > 1e-6:
             _nw += 1
     print("realify_plus: building lights x%.2f on %d shaders" % (_wk, _nw), flush=True)
 
-if (NIGHT or globals().get("RAINDAY")) and os.environ.get("RF_RAIN") == "1":
+if (NIGHT or globals().get("RAINDAY") or globals().get("WETDAY")) and os.environ.get("RF_RAIN") == "1":
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_rain.py"), encoding="utf-8").read())
 print("realify_plus: done", flush=True)
