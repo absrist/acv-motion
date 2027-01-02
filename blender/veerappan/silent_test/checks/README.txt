@@ -57,3 +57,6 @@ missed_moments.py OUT.jpg [NAME ...]   (1 Jan 2027) planned moments that the cut
 BEGINNING AND END OF EVERY SHOT (1 Jan, 23:55): ../timeline_every_shot_v1.py with AT=.07 and AT=.93 (about 70 to 95 s each) shows a shot that begins or ends at another moment than in V8 v2; the middle (AT=.5) alone misses it. timeline_pairs.py compares with V8 v2 (S/v9c/film_silent.mp4) since then; before, it used an older film (28 Dec), where XII G shows no player.
 
 marks_page/  The page "Your marks on version 8" (2 Jan 2027). data.py = marks to shots and lines; content.py = what is seen, ideas, patterns, new lines; cuts.py = seconds every cut saves; num.py = samples of the [1] mark; build.py <scratchpad> <out.html> puts them into page.html (needs the film and data.json in the scratchpad).
+
+page_v9.py OUT.html VIDEO.mp4 KEY "TITLE" "HINT html"     the watch page of version 9 (3 Jan 2027): V8's page with new times and chapters; lines without a voice stand in gold below the picture
+new_lines_page.py PAGE.html SCRIPT.md     all lines without a voice as a page to tick off while recording, and the whole script with times (run it again after every change of words)

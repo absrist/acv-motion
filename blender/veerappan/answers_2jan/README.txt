@@ -20,3 +20,12 @@ people/             his real photo on the police board and on the film strips
 cow/                looking at a picture-to-3D animal from 6 sides, measuring it
 walk5/clip.py       before and after of the 5-men walk
 page/               the page "Your answers - what changes": texts (plan.py), all new words (newlines.py), builder, look
+
+Scripts of this job that live outside this folder:
+../figures/answers_2jan_v1.py, answers_2jan_moves.py     the scenes with people and their camera moves (MOVE=1)
+../figures/move_cam.py                camera rides: ride(), path(), hold(), trunk()
+../chapter4/meenyam_ambush_v1.py, meenyam_moves.py, four_pegs_v1.py     the ambush of 1992, the 4 hooks
+../chapter5/escape_v1.py, gang_smaller_v1.py (MATS=42 or 8)     Nagappa's escape; the gang gets smaller
+../chapter6/temple_flowers_v3.py, sink_v1.py     the temple with white flowers; the film's last picture
+../add_scene_v1.py NAME FRAMES Mac|PC|any "CHxx v1" first=5 w=30     puts a packed scene on the render list
+../silent_test/film_v9.py, ../cards_v9/     version 9 and its cards
