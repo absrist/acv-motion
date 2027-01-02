@@ -10,6 +10,11 @@ def k2_load(night=True, wet=.8, kit=None):
     for c in b.collections:
         for o in c.objects:
             if o.type == "MESH": K2.setdefault(c.name[7:], []).append(o.data)
+    for me in K2.get("auto", []):      # the kit's dark wheel box is wider than the auto's nose and sticks out in front (seen 3 Jan 2027 at eye level): make it narrow. Does nothing once the kit itself is mended
+        bx_ = [v for v in me.vertices if abs(abs(v.co.y) - .51) < .008 and min(abs(v.co.x - .85), abs(v.co.x - 1.35)) < .01 and min(abs(v.co.z - .1), abs(v.co.z - .5)) < .01]
+        if len(bx_) == 8:
+            for v in bx_: v.co.y *= .28; v.co.x = min(v.co.x, 1.16)
+            me.update(); print("kit2: auto's front wheel box made narrow", flush=True)
     for m in bpy.data.materials:
         if m.get("acv_kit") == "k2" and m.node_tree:
             if "ACV_wet" in m.node_tree.nodes: m.node_tree.nodes["ACV_wet"].outputs[0].default_value = wet

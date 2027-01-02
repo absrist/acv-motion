@@ -6,7 +6,7 @@ R="$(cd "$(dirname "$0")" && pwd)"; W="$1"; PC=$2; SP=$3; shift 3; export UL_BLO
 go(){ nice -n 10 blender -b "$W/$1.blend" --python "$R/render_still.py" -- "$W/p.png" hard $SP $PC 2>&1 | grep -E "Error|rror:|line [0-9]|wheels|fronts:"; }
 for k in ${@:-44_1 44_2 44_3 44_4 49_1 49_2 49_3}; do
   case $k in
-    44_1) ST_RED=0   ST_EYE=-5260,2150 ST_ALL=1 ST_FRONTS=320 UL_VIEWS="$k:-5263.5,2300,-1.75,2,-4,24" go k44;;
+    44_1) ST_RED=0   ST_EYE=-5260,2150 ST_ALL=1 ST_FRONTS=320 UL_VIEWS="$k:-5263.3,2303.3,-1.6,2,-3,24" go k44;;
     44_2) ST_RED=0   ST_EYE=-5260,2150 ST_ALL=1 ST_FRONTS=320 UL_VIEWS="$k:-5260.5,2150,14,1,8,28" go k44;;
     44_3) ST_RED=0   ST_EYE=-5260,2150 ST_ALL=1 ST_FRONTS=320 UL_VIEWS="$k:-5258,1900,78,359.5,11.5,40" go k44;;
     44_4) ST_RED=.85 ST_EYE=-5260,2150 ST_ALL=1 ST_FRONTS=320 UL_VIEWS="$k:-5259,2010,34,359.5,10.5,34" go k44;;
