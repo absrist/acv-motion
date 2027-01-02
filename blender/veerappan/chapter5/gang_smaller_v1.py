@@ -29,7 +29,7 @@ for o in B + P + GEAR: o.hide_render = True
 for o in bpy.data.objects:
     if o.name.startswith("ACV_radio"): o.hide_render = True      # it would stand on a mat now
 print("MATS", made)
-L = bpy.data.objects["ACV_lantern_embers"]; L.data.energy *= float(os.environ.get("FIRE", "7")); L.location.z = .32; L.data.shadow_soft_size = .16; L.data.animation_data_clear(); sc.view_settings.exposure += float(os.environ.get("EV", "-.35"))      # the glow reaches the mats round it
+L = bpy.data.objects["ACV_lantern_embers"]; L.data.energy *= float(os.environ.get("FIRE", "18")); L.location.z = .32; L.data.shadow_soft_size = .16; L.data.animation_data_clear(); sc.view_settings.exposure += float(os.environ.get("EV", "-.85"))      # the glow reaches the mats round it
 cam = sc.camera; K = [(0., Vector((-7.5, -3.3, 3.2)), Vector((.5, .25, .15)), Vector((0, 0, 0))), (1., Vector((-7.4, .0, 4.2)), Vector((.5, -.1, 0)), Vector((0, 0, 0)))]      # inside the clearing, under the branches: along the edge, slowly higher
 if os.environ.get("CAM"): v = [float(x) for x in os.environ["CAM"].split(",")]; K = [(0., Vector(v[0:3]), Vector(v[3:6]), Vector((0, 0, 0))), (1., Vector(v[6:9]), Vector(v[9:12]), Vector((0, 0, 0)))]
 MC.ride(cam, K, N, lens=float(os.environ.get("LENS", "22")), fstop=8.)
