@@ -196,7 +196,7 @@ def _near_road(p, n):
     return False
 
 
-_TER = bpy.data.objects.get("ACV_terrain")
+_TER = bpy.data.objects.get("ACV_terrain"); _FSKIN = 0.5
 
 
 def _ground(x, y, z):
@@ -227,8 +227,8 @@ def _facade(p0, p1, z0, z1, n, bcol, bi, shopok, atground):
         Wq.q(P(s0, d, za), P(s1, d, za), P(s1, d, zb), P(s0, d, zb), col=bcol)
     def bay(k): return (0.0 if k == 0 else mg + k * bw), (w if k == m - 1 else mg + (k + 1) * bw)
     # corners of the skin and the parapet
-    Wq.q(P(0, SK, z0 - 0.5), P(0, 0, z0 - 0.5), P(0, 0, z1 + 0.75), P(0, SK, z1 + 0.75), col=bcol)
-    Wq.q(P(w, 0, z0 - 0.5), P(w, SK, z0 - 0.5), P(w, SK, z1 + 0.75), P(w, 0, z1 + 0.75), col=bcol)
+    Wq.q(P(0, SK, z0 - _FSKIN), P(0, 0, z0 - _FSKIN), P(0, 0, z1 + 0.75), P(0, SK, z1 + 0.75), col=bcol)
+    Wq.q(P(w, 0, z0 - _FSKIN), P(w, SK, z0 - _FSKIN), P(w, SK, z1 + 0.75), P(w, 0, z1 + 0.75), col=bcol)
     T.box(P, -0.02, w + 0.02, -0.05, SK + 0.06, z1 + 0.75, z1 + 0.85, col=lite)
     rect(0, w, z0 + gh + upper * fh, z1 + 0.75)
     def windows(zf, top_band=True, balcs=True):
@@ -276,10 +276,10 @@ def _facade(p0, p1, z0, z1, n, bcol, bi, shopok, atground):
     # ground floor: shops by a road, else a plinth and windows
     if shop:   # the shops come forward under the first floor's slab, as most do here: a real box with depth, shelves, a tube light
         D = float(r.choice((1.8, 2.2, 2.6))); zs = z0 + 0.2; zt = z0 + gh - 0.2
-        rect(0, w, z0 - 0.5, z0 + gh)                                                            # the old wall: the shops' back wall
+        rect(0, w, z0 - _FSKIN, z0 + gh)                                                            # the old wall: the shops' back wall
         T.box(P, -0.05, w + 0.05, SK, D + 0.1, zt, zt + 0.22, col=lite)                          # the slab over the shops
-        T.box(P, 0.0, w, SK, D, z0 - 0.4, zs, col=_hex("#A29D94"))                               # the raised floor
-        T.box(P, 0.0, w, D, D + 0.32, z0 - 0.4, z0 + 0.02, col=_hex("#8E8A82"))                  # one step down to the road
+        T.box(P, 0.0, w, SK, D, z0 - _FSKIN + 0.1, zs, col=_hex("#A29D94"))                               # the raised floor
+        T.box(P, 0.0, w, D, D + 0.32, z0 - _FSKIN + 0.1, z0 + 0.02, col=_hex("#8E8A82"))                  # one step down to the road
         cuts = [0.0] + [mg + k * bw for k in range(1, m)] + [w]
         for c_ in cuts:                                                                           # piers between the shops
             a0, a1 = max(-0.02, c_ - 0.14), min(w + 0.02, c_ + 0.14); Wq.box(P, a0, a1, SK, D, zs, zt, col=bcol)
@@ -311,7 +311,7 @@ def _facade(p0, p1, z0, z1, n, bcol, bi, shopok, atground):
                 B["sign"].box(P, s0 - 0.1, s1 + 0.1, D + 0.1, D + 0.2, zt + 0.05, zt + 0.85, col=SIGNC[r.integers(len(SIGNC))])
         f0 = 0
     else:
-        rect(0, w, z0 - 0.5, z0 + (0.6 if atground else 0.0))
+        rect(0, w, z0 - _FSKIN, z0 + (0.6 if atground else 0.0))
         if atground: T.box(P, -0.02, w + 0.02, SK, SK + 0.06, z0 + 0.5, z0 + 0.6, col=lite)    # plinth
         gz0 = z0 + (0.6 if atground else 0.0)
         windows(z0 + (0.3 if atground else 0.0), top_band=False, balcs=False); rect(0, w, z0 + (0.3 if atground else 0.0) + sill + wh, z0 + gh)
@@ -372,7 +372,14 @@ for _on in ("ACV_buildings", "ACV_fill_houses"):
             if cr > 0: pa, pb = pb, pa                             # walk the wall left to right as seen from outside
             z0, z1 = float(zs.min()), float(zs.max())
             foot = np.array([(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, z0])
-            atg = z0 - _ground(foot[0], foot[1], z0) < 1.5
+            # the ground along the wall (user, 3 Jan: "Fix every issue you find"): the map's walls start 2 to 4 m under the ground, or
+            # over it; a wall at the ground starts its ground floor at the ground's mean height along it, its skin reaching the lowest
+            gs = [_ground(q[0], q[1], z0) for q in (pa, foot, pb)]; zg = float(np.mean(gs))
+            atg = z0 - zg < 1.5
+            if atg: z0 = zg
+            _FSKIN = max(0.5, z0 - min(gs) + 0.35) if atg else 0.5
+            globals()["_FSKIN"] = _FSKIN
+            if z1 - z0 < 2.6: continue
             done += _facade(np.array([pa[0], pa[1], z0]), np.array([pb[0], pb[1], z0]), z0, z1, nrm, bcol, bi, atg and _near_road(foot, nrm), atg)
         _nw += done; _nb += 1 if done else 0
 

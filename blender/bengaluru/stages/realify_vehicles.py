@@ -62,11 +62,11 @@ else:
     _surf = [o for o in _scn.objects if o.type == "MESH" and (o.name.startswith("ACV_road_") or o.name in ("ACV_junction_roads", "ACV_flyovers", "ACV_terrain"))]
     _surf_inv = [(o, o.matrix_world.inverted()) for o in _surf]
     def _ground_z(x, y, z):
-        """the surface under (x, y) nearest the road level the point was made for (about 8 cm under it): never more
-        than 35 cm up (a kerb, a barrier) nor 1 m down; None if nothing there"""
+        """the surface under (x, y) nearest the road level the point was made for (about 8 cm under it), from 2 m over it to
+        3 m under it (realify_ground may have laid the road a little higher or lower); None if nothing there"""
         best = None
         for o, mi in _surf_inv:
-            ok, loc, nor, idx = o.ray_cast(mi @ _V((x, y, z + 0.35)), (mi.to_3x3() @ _V((0, 0, -1))).normalized(), distance=1.35, depsgraph=_dgw)
+            ok, loc, nor, idx = o.ray_cast(mi @ _V((x, y, z + 2.0)), (mi.to_3x3() @ _V((0, 0, -1))).normalized(), distance=5.0, depsgraph=_dgw)
             if ok:
                 zz = (o.matrix_world @ loc).z
                 if best is None or abs(zz - (z - 0.08)) < abs(best - (z - 0.08)): best = zz
@@ -84,7 +84,7 @@ else:
         _an = _np.empty(_n, _np.float32); _me.attributes["ang"].data.foreach_get("value", _an)
         _p = _np.empty(_n * 3, _np.float32); _me.attributes["position"].data.foreach_get("vector", _p); _p = _p.reshape(-1, 3)
         _w = (_np.c_[_p, _np.ones(_n)] @ _mw.T)[:, :3]
-        _near = _np.min(_np.linalg.norm(_w[None, :, :2] - _cams[:, None, :2], axis=2), axis=0) < _R + 15
+        _near = _np.min(_np.linalg.norm(_w[None, :, :2] - _cams[:, None, :2], axis=2), axis=0) < max(_R + 15, float(os.environ.get("RF_SEAT_R", "300")))
         _sel = _np.nonzero(_near & (_np.abs(_fr - _fr0) < 0.5))[0]
         _pitch = _np.zeros(_n, _np.float32); _roll = _np.zeros(_n, _np.float32)
         if "pitch" in _me.attributes: _me.attributes["pitch"].data.foreach_get("value", _pitch)

@@ -313,6 +313,8 @@ if "ACV_signal_lamp" in M and NIGHT:
 # ---- street lamps (sodium) along the bigger roads near the aim point ----
 aim = bpy.data.objects.get("aim"); cam = scn.camera
 c0 = (aim.matrix_world.translation if aim else Vector((0, 0, 0)))
+if os.environ.get("RF_GROUND") == "1":   # one ground for roads, lane paint, poles, trees and walls near the cameras (realify_ground.py, 3 Jan)
+    exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realify_ground.py"), encoding="utf-8").read(), "realify_ground.py", "exec"))
 if NIGHT:
     pts = []
     for on in ("ACV_road_major", "ACV_road_primary", "ACV_road_secondary"):
@@ -528,10 +530,10 @@ if os.environ.get("RF_MOVE"):                                          # camera 
             _sm["place"](scn.camera, _mv, _t, c0)
             _bk = _clear_near(c0 + _sm["pose"](_mv, _t)[0], _clr) if (_clr > 0 and _t == 0) else None     # (matrix_world is not updated yet here)
             scn.render.filepath = "%s_%s_t%03d.png" % (os.path.splitext(OUT)[0], _mv, round(_t * 100))
-            bpy.ops.render.render(write_still=True)
+            (None if os.environ.get('RF_NORENDER') == '1' else bpy.ops.render.render(write_still=True))
             if _bk is not None: _clear_near(None, 0, back=_bk)
             _fw = scn.camera.matrix_world.to_quaternion() @ Vector((0, 0, -1))
             print("DONE move", _mv, _t, scn.render.filepath, "pitch %.1f lens %.1f" % (math.degrees(math.asin(max(-1, min(1, -_fw.z)))), scn.camera.data.lens), flush=True)
 else:
-    bpy.ops.render.render(write_still=True)
+    (None if os.environ.get('RF_NORENDER') == '1' else bpy.ops.render.render(write_still=True))
 print("DONE realify", OUT, flush=True)
