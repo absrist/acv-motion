@@ -1,0 +1,8 @@
+"""A number on a plate, in the film's overlay style (same CSS as hf-shots/blr-lt-overlays), as one still for review.
+  python3 number_still.py <plate.png> <out.png> "KICKER" "900 vehicles" "CHIP" ["480 vehicles" "CHIP 2"]"""
+import html, os, re, subprocess, sys, glob
+pl, out, kick, big, chip = sys.argv[1:6]; cmp_ = sys.argv[6:8]; e = html.escape; HF = os.path.expanduser("~/Documents/ACV-CLAUDE-Tools/motion/hf-shots/blr-lt-overlays/CH04_S03_vehicles_double"); css = re.search(r"<style>(.*?)</style>", open(HF + "/index.html").read(), re.S).group(1).replace("assets/", "file://" + HF + "/assets/")
+c2 = f'<div id="cmp" style="opacity:1"><div class="cv"><div class="v">{e(cmp_[0])}</div><span class="chip">{e(cmp_[1])}</span></div><div class="bar"></div></div>' if cmp_ else ""
+h = f'<!doctype html><meta charset="utf-8"><style>{css}</style><div id="root"><img id="plate" src="file://{os.path.abspath(pl)}"><div id="corner" style="opacity:1"></div><div id="cnt" class="g"><div class="kick">{e(kick)}</div><div class="rule"></div><div class="yr">{e(big)}</div><div><span class="chip">{e(chip)}</span></div>{c2}</div><div class="grade"></div></div>'
+t = os.path.splitext(os.path.abspath(out))[0] + "_tmp.html"; open(t, "w").write(h); b = [p for d in ("~/.cache", "~/Library/Caches", "~/Documents/ACV-CLAUDE-Tools/motion/acv-remotion/node_modules/.remotion") for p in glob.glob(os.path.expanduser(d) + "/**/chrome-headless-shell", recursive=True) if os.path.isfile(p)][0]
+subprocess.run([b, "--headless", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--window-size=1920,1080", "--virtual-time-budget=3000", "--screenshot=" + os.path.abspath(out), "file://" + t], check=True, stderr=subprocess.DEVNULL); os.remove(t); print("saved", out)
