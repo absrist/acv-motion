@@ -8,8 +8,10 @@ let list: [(String, String, String)] = [
  ("Marathi","मराठी","KohinoorDevanagari-Semibold"),("Bengali","বাংলা","KohinoorBangla-Semibold"),("Gujarati","ગુજરાતી","KohinoorGujarati-Bold"),("Odia","ଓଡ଼ିଆ","OriyaSangamMN-Bold"),("Punjabi","ਪੰਜਾਬੀ","GurmukhiSangamMN-Bold"),("Assamese","অসমীয়া","KohinoorBangla-Semibold"),
  ("Nepali","नेपाली","KohinoorDevanagari-Semibold"),("Konkani","कोंकणी","KohinoorDevanagari-Semibold"),("Sindhi","سنڌي","GeezaPro-Bold"),("Kashmiri","کٲشُر","NotoNastaliqUrdu-Bold"),("Maithili","मैथिली","KohinoorDevanagari-Semibold"),("Sanskrit","संस्कृतम्","KohinoorDevanagari-Semibold"),
  ("Santali","ᱥᱟᱱᱛᱟᱲᱤ","NotoSansOlChiki-Regular"),("Manipuri","ꯃꯤꯇꯩꯂꯣꯟ","NotoSansMeeteiMayek-Regular"),("Dogri","डोगरी","KohinoorDevanagari-Semibold"),("Bodo","बर'","KohinoorDevanagari-Semibold"),("Tulu","ತುಳು","KannadaSangamMN-Bold"),("Kodava","ಕೊಡವ","KannadaSangamMN-Bold"),("English","English","AvenirNext-Bold")]
+// other words: swift lang_glyphs.swift <out.json> <in.json>, in.json = [[key, text, font], ...]
+let extra: [[String]] = CommandLine.arguments.count > 2 ? try! JSONDecoder().decode([[String]].self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2]))) : []
 var out: [W] = []
-for (k, t, fn) in list {
+for (k, t, fn) in (extra.isEmpty ? list : extra.map { ($0[0], $0[1], $0[2]) }) {
   let f = CTFontCreateWithName(fn as CFString, 100, nil); let a = NSAttributedString(string: t, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): f]); let line = CTLineCreateWithAttributedString(a)
   var loops: [[[Double]]] = []; var gi: [Int] = []; var gn = 0; var used = Set<String>()
   for r in CTLineGetGlyphRuns(line) as! [CTRun] {
