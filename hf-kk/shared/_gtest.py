@@ -1,0 +1,10 @@
+import sys,os; sys.path.insert(0,os.path.dirname(__file__))
+from glass_kit import Glass
+K=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+p=Glass("tale",1920,1080,12,title="t",bg="#000")
+p.pic("eye.jpg",0,3); p.pic("sun.jpg",3,6,"glass"); p.pic("king.jpg",6,9); p.pic("hush.jpg",9,12)
+p.line([[("ಕಣ್",.3),("ತೆಗ್ದೆ,",.5),("ಸೂರ್ಯ",.7),("ಬಂದು",.9)]],.2,3,"eye.jpg","day",170)
+p.line([[("THE",3.3),("SUN",3.4),("IS",3.5),("TOO",3.6),("LOUD",3.7)]],3.2,6,"sun.jpg","ice",120,en=True)
+p.line([[("ನಿನ್ನೆ",6.3),("ರಾತ್ರಿ",6.5),("king-u",6.7)]],6.2,9,"king.jpg","night",200)
+p.line([[("ತಲೆ",9.3),("ನೋವು",9.5),("ಗುರು,",9.7),("ಮೆಲ್ಲಗೆ",9.8),("ಮಾತಾಡು",9.9)]],9.2,12,"hush.jpg","hot",170)
+p.write(os.path.join(K,"tale"))

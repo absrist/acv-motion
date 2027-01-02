@@ -343,7 +343,7 @@ hz = bpy.data.materials.get("ACV_haze")
 if hz:
     for n in hz.node_tree.nodes:
         if n.bl_idname == "ShaderNodeVolumePrincipled":
-            dens = {"blue": 0.00045, "dawn": 0.0006, "noon": 0.0002}[MOOD]
+            dens = {"blue": 0.00015, "dawn": 0.0005, "noon": 0.00015}[MOOD]
             n.inputs["Density"].default_value = dens
             n.inputs["Color"].default_value = lin("#9DA9B8" if NIGHT else "#EADCC8")
             n.inputs["Emission Strength"].default_value = 0.0
