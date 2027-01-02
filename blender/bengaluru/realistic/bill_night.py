@@ -26,6 +26,7 @@ def mat(name, base="#101214", rough=.9, emit=None, k=0., attr=None, flick=0.):
         e_ = N("ShaderNodeEmission"); e_.inputs[0].default_value = lin(emit); e_.inputs[1].default_value = k
         if attr: at = N("ShaderNodeAttribute"); at.attribute_name = attr; mu = N("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = k; L(at.outputs["Fac"], mu.inputs[0]); L(mu.outputs[0], e_.inputs[1])
         if flick: nz, g_, rr = N("ShaderNodeTexNoise"), N("ShaderNodeNewGeometry"), N("ShaderNodeMapRange"); nz.inputs["Scale"].default_value = flick; L(g_.outputs["Position"], nz.inputs[0]); L(nz.outputs[0], rr.inputs[0]); [setattr(rr.inputs[i], "default_value", v) for i, v in ((1, .42), (2, .66), (3, .12 * k), (4, 1.9 * k))]; L(rr.outputs[0], e_.inputs[1])
+        if flick and attr: m2 = N("ShaderNodeMath"); m2.operation = "MULTIPLY"; L(rr.outputs[0], m2.inputs[0]); L(at.outputs["Fac"], m2.inputs[1]); L(m2.outputs[0], e_.inputs[1])
         ad = N("ShaderNodeAddShader"); L(s, ad.inputs[0]); L(e_.outputs[0], ad.inputs[1]); s = ad.outputs[0]
     cd, lp, f1, f2, f3, hz, mx, o = N("ShaderNodeCameraData"), N("ShaderNodeLightPath"), N("ShaderNodeMath"), N("ShaderNodeMath"), N("ShaderNodeMath"), N("ShaderNodeEmission"), N("ShaderNodeMixShader"), N("ShaderNodeOutputMaterial"); f1.operation = "MULTIPLY"; f1.inputs[1].default_value = -FOG / 62000; L(cd.outputs["View Distance"], f1.inputs[0]); f2.operation = "EXPONENT"; L(f1.outputs[0], f2.inputs[0]); f3.operation = "SUBTRACT"; f3.inputs[0].default_value = 1; L(f2.outputs[0], f3.inputs[1]); f4 = N("ShaderNodeMath"); f4.operation = "MULTIPLY"; L(f3.outputs[0], f4.inputs[0]); L(lp.outputs["Is Camera Ray"], f4.inputs[1])
     hz.inputs[0].default_value = HZ; hz.inputs[1].default_value = .55; L(f4.outputs[0], mx.inputs[0]); L(s, mx.inputs[1]); L(hz.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
@@ -40,13 +41,13 @@ def dens(P, step):                                                # a point ever
     L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     if L[-1] < 1: return P
     q = np.unique(np.r_[L, np.arange(0, L[-1], step)]); return np.c_[np.interp(q, L, P[:, 0]), np.interp(q, L, P[:, 1])]
-def ribbons(name, LS, w, up, m, step=250):
-    V, F, c = [], [], 0
+def ribbons(name, LS, w, up, m, step=250, lit=None):
+    V, F, c, A_ = [], [], 0, []
     for P in LS:
         P = dens(P, step); keep = np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > .5]; P = P[keep]
         if len(P) < 2: continue
-        t = np.gradient(P, axis=0); t /= np.linalg.norm(t, axis=1)[:, None] + 1e-9; s = np.c_[-t[:, 1], t[:, 0]] * w / 2; z = dem(P[:, 0], P[:, 1]) + up; k = len(P); V += [np.c_[P + s, z], np.c_[P - s, z]]; i = np.arange(k - 1); F.append(np.c_[c + i, c + k + i, c + k + i + 1, c + i + 1]); c += 2 * k
-    return mesh(name, np.concatenate(V), np.concatenate(F), m) if V else None
+        t = np.gradient(P, axis=0); t /= np.linalg.norm(t, axis=1)[:, None] + 1e-9; s = np.c_[-t[:, 1], t[:, 0]] * w / 2; z = dem(P[:, 0], P[:, 1]) + up; k = len(P); V += [np.c_[P + s, z], np.c_[P - s, z]]; A_.append(np.tile(lit(P), 2) if lit else np.zeros(2 * k)); i = np.arange(k - 1); F.append(np.c_[c + i, c + k + i, c + k + i + 1, c + i + 1]); c += 2 * k
+    return mesh(name, np.concatenate(V), np.concatenate(F), m, ("lit", np.concatenate(A_))) if V else None
 # ---- ground, with the glow of the houses on it ----
 CL, FY = D["cls"], D["fyr"].astype(float); DW = np.where((CL == 0) & (FY <= 2026), np.interp(FY, [1975, 1990, 2000, 2010, 2020, 2026], [1, .85, .62, .42, .26, .16]), 0.); DW = DW if int(np.argmin(err)) == 0 else DW[::-1]      # built-up land and the year it was built (satellite): older = denser
 hist = np.zeros((n, n)); hist[:-1, :-1] = DW; ker = np.exp(-np.linspace(-2, 2, 9) ** 2); ker /= ker.sum()
@@ -54,7 +55,7 @@ for ax in (0, 1): hist = np.apply_along_axis(lambda r: np.convolve(r, ker, "same
 glow = np.clip(hist / .8, 0, 1.25); gx, gy = np.meshgrid(BX[0] + np.arange(n) * st, BX[1] + np.arange(n) * st); i = np.arange(n * n).reshape(n, n); mesh("BN_ground", np.c_[gx.ravel(), gy.ravel(), (GH - H0).ravel()], np.c_[i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel()], mat("BN_land", "#2A3129", .95, "#C98A4E", .050 * CITY, "glow"), ("glow", glow.ravel()))
 far = 260000.; mesh("BN_far", [(-far, -far, -260), (far, -far, -260), (far, far, -260), (-far, far, -260)], [(0, 1, 2, 3)], mat("BN_farland", "#2A3129"))
 # ---- roads as strings of lamps ----
-for k, w, e_, hexs in (("major", 42, 2.6, "#FFB468"), ("primary", 34, 2.0, "#FFA24E"), ("secondary", 26, 1.35, "#FFC58A"), ("tertiary", 18, .8, "#FFD9AE"), ("minor", 14, .6, "#F4E3C8")): ribbons("BN_road_" + k, split("road_" + k), w, 5, mat("BN_r_" + k, "#0C0D0F", .6, hexs, e_ * CITY, flick=1 / 55))
+for k, w, e_, hexs in (("major", 42, 2.6, "#FFB468"), ("primary", 34, 2.0, "#FFA24E"), ("secondary", 26, 1.35, "#FFC58A"), ("tertiary", 18, .8, "#FFD9AE"), ("minor", 14, .6, "#F4E3C8")): ribbons("BN_road_" + k, split("road_" + k), w, 5, mat("BN_r_" + k, "#0C0D0F", .6, hexs, e_ * CITY, attr="lit", flick=1 / 55), lit=lambda P, lo=dict(major=.34, primary=.2).get(k, .1): lo + (1 - lo) * np.clip(bil(glow, P[:, 0], P[:, 1]) * 1.3, 0, 1))      # lamps follow the built-up land; country roads stay almost dark
 # ---- the lights of houses: small squares near real houses, more where the city is dense ----
 NL = int(E("BN_LIGHTS", "620000")); cw = (DW ** 1.25).ravel(); k_ = rng.choice(len(cw), NL, p=cw / cw.sum()); q = np.c_[BX[0] + (k_ % (n - 1) + rng.random(NL)) * st, BX[1] + (k_ // (n - 1) + rng.random(NL)) * st]; r = rng.uniform(2.2, 5.2, len(q)) * np.where(rng.random(len(q)) < .03, 2.2, 1); z = dem(q[:, 0], q[:, 1]) + rng.uniform(5, 16, len(q)); V = np.stack([np.c_[q[:, 0] + sx * r, q[:, 1] + sy * r, z + sy * r * .5] for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1).reshape(-1, 3)
 mesh("BN_lights", V, np.arange(len(V)).reshape(-1, 4), [mat(f"BN_l{j}", "#000000", 1, h, k_ * CITY) for j, (h, k_) in enumerate((("#FFC27A", 2.6), ("#FFE2BC", 2.4), ("#DDE8FF", 2.0), ("#FF9E4A", 2.6)))], mi=rng.choice(4, len(q), p=[.42, .28, .16, .14])); print("bill: lights", len(q), flush=True)
@@ -87,7 +88,7 @@ def chain(LS, start, gap=1500):                                    # loose piece
 js = lambda f: [xy(l) for l in json.load(open(LC + "data/" + f))["lines"]]; km = lambda LS: round(sum(np.linalg.norm(np.diff(P, axis=0), axis=1).sum() for P in LS) / 1000, 1)
 P3 = js("metro_phase3.json"); AIR = chain(js("metro_blue_one.json"), xy([(12.917, 77.623)])[0]); KAV = chain(js("water_pipelines.json"), xy([(12.2968, 77.1496)])[0], 900); KAV = [P for P in KAV]; DR = [P for P in split("drain") if inside(P.mean(0), gba)]; DR.sort(key=lambda P: P[:, 1].mean())
 print("bill: km drawn, metro phase 3", km(P3), "| airport line", km(AIR), "| Kaveri pipe", km(KAV), "| drains inside the city", km(DR), "| lakes inside", sum(inn), flush=True)
-W, fr = float(E("BN_W", "1")), (lambda k: float(E(k, "1"))); LM = {k: mat("BN_" + k, "#000000", 1, h, v * LINE) for k, h, v in (("p3", "#FF5A14", 9), ("air", "#B56BFF", 9), ("kav", "#2F9BFF", 10), ("dr", "#18D6A0", 2.6), ("core", "#FFF4E6", 9))}
+W, fr = float(E("BN_W", "1")), (lambda k: float(E(k, "1"))); LM = {k: mat("BN_" + k, "#000000", 1, h, v * LINE) for k, h, v in (("p3", "#FF3600", 3.5), ("air", "#9A35FF", 4.2), ("kav", "#0A7BFF", 4.0), ("dr", "#00C088", 1.25))}
 def line(LS, px, m, up, cam):                                      # a ribbon as wide as px pixels (of 1920) at 20 km, a little wider nearer by, so that depth stays
     V, F, c = [], [], 0
     for P in LS:
@@ -101,10 +102,10 @@ def draw_all(cam):
     for o in DRAWN: bpy.data.objects.remove(o)
     DRAWN.clear()
     if (f := fr("BN_DRAIN")) > 0: line(part(DR, f), 1.5, LM["dr"], 30, cam); line([np.r_[P, P[:1]] for P in L2[:max(1, round(len(L2) * f))]], 1.3, LM["dr"], 32, cam)
-    for LS, k, m, up, px in (([P3[0]], "BN_P3", "p3", 60, 5), ([P3[1]], "BN_P3", "p3", 60, 5), (AIR, "BN_AIR", "air", 64, 5), (KAV, "BN_KAV", "kav", 68, 6)):
-        if fr(k) > 0: Q_ = part(LS, fr(k)); line(Q_, px, LM[m], up, cam); line(Q_, px * .3, LM["core"], up + 4, cam)
+    for LS, k, m, up, px in (([P3[0]], "BN_P3", "p3", 60, 5.6), ([P3[1]], "BN_P3", "p3", 60, 5.6), (AIR, "BN_AIR", "air", 64, 5), (KAV, "BN_KAV", "kav", 68, 6)):
+        if fr(k) > 0: line(part(LS, fr(k)), px, LM[m], up, cam)
 # ---- sky: last blue light, a warm band over the city ----
-w_ = bpy.data.worlds.new("W"); sc.world = w_; w_.use_nodes = True; t = w_.node_tree; t.nodes.clear(); tc, sp, cr, bg, wo = (t.nodes.new("ShaderNode" + k) for k in ("TexCoord", "SeparateXYZ", "ValToRGB", "Background", "OutputWorld")); t.links.new(tc.outputs["Generated"], sp.inputs[0]); t.links.new(sp.outputs[2], cr.inputs[0]); cr.color_ramp.elements[0].position = 0; cr.color_ramp.elements[0].color = [v * .55 for v in HZ]; cr.color_ramp.elements[1].position = .5; cr.color_ramp.elements[1].color = lin("#101C38"); e1 = cr.color_ramp.elements.new(.035); e1.color = lin("#4A4A66"); e2 = cr.color_ramp.elements.new(.16); e2.color = lin("#22305A"); t.links.new(cr.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = float(E("BN_SKY", "1")); t.links.new(bg.outputs[0], wo.inputs[0])
+w_ = bpy.data.worlds.new("W"); sc.world = w_; w_.use_nodes = True; t = w_.node_tree; t.nodes.clear(); tc, sp, cr, bg, wo = (t.nodes.new("ShaderNode" + k) for k in ("TexCoord", "SeparateXYZ", "ValToRGB", "Background", "OutputWorld")); t.links.new(tc.outputs["Generated"], sp.inputs[0]); t.links.new(sp.outputs[2], cr.inputs[0]); cr.color_ramp.elements[0].position = 0; cr.color_ramp.elements[0].color = [v * .55 for v in HZ]; cr.color_ramp.elements[1].position = .5; cr.color_ramp.elements[1].color = lin("#101C38"); e1 = cr.color_ramp.elements.new(.035); e1.color = lin("#33374F"); e2 = cr.color_ramp.elements.new(.16); e2.color = lin("#1B2745"); t.links.new(cr.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = float(E("BN_SKY", "1")); t.links.new(bg.outputs[0], wo.inputs[0])
 if float(E("BN_CLOUD", "1")) > 0:
     m = bpy.data.materials.new("BN_cloud"); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N, L = t.nodes.new, t.links.new; g_, mp, nz, rr, at, mu, tr, em, mx, lp, o = (N("ShaderNode" + k) for k in ("NewGeometry", "Mapping", "TexNoise", "MapRange", "Attribute", "Math", "BsdfTransparent", "Emission", "MixShader", "LightPath", "OutputMaterial")); mp.inputs["Scale"].default_value = (1 / 9000, 1 / 5200, 1 / 3000); nz.inputs["Scale"].default_value = 1; nz.inputs["Detail"].default_value = 9; nz.inputs["Roughness"].default_value = .58; L(g_.outputs["Position"], mp.inputs[0]); L(mp.outputs[0], nz.inputs[0]); L(nz.outputs[0], rr.inputs[0]); [setattr(rr.inputs[i], "default_value", v) for i, v in ((1, .53), (2, .80), (3, 0), (4, .30 * float(E("BN_CLOUD", "1"))))]
     at.attribute_name = "glow"; mu.operation = "MULTIPLY"; L(rr.outputs[0], mu.inputs[0]); L(lp.outputs["Is Camera Ray"], mu.inputs[1]); cm = N("ShaderNodeMix"); cm.data_type = "RGBA"; cm.inputs[6].default_value = lin("#3A4560"); cm.inputs[7].default_value = lin("#A97B58"); L(at.outputs["Fac"], cm.inputs[0]); L(cm.outputs[2], em.inputs[0]); em.inputs[1].default_value = .62; L(mu.outputs[0], mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs[0]); m.cycles.emission_sampling = "NONE"
