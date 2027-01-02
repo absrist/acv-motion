@@ -1,0 +1,2 @@
+# glow.sh in.png out.png : a soft light bloom (only for looks on the Mac; the PC's post_finish makes the final one)
+ffmpeg -v error -y -i "$1" -filter_complex "format=gbrp,split=3[a][b][c];[b]colorlevels=rimin=.42:gimin=.42:bimin=.42,gblur=sigma=${3:-5}[b1];[c]colorlevels=rimin=.34:gimin=.34:bimin=.34,gblur=sigma=${4:-26}[c1];[a][b1]blend=all_mode=screen:all_opacity=.50[d];[d][c1]blend=all_mode=screen:all_opacity=.45" -frames:v 1 "$2"
